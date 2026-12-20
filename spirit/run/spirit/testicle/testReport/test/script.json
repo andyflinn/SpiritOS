@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/testReport/script.js",
-      "hash": "4931990fb55f170c7a2d2a3120a520aab729bf3c07c9be1b14ffe9335218a8fc",
-      "size": 19383
+      "hash": "400498af90fca1e699812265c408a7e33b3ad39bc21e5db9bf45e23649478f29",
+      "size": 19300
     },
     "reds": 0,
     "browser": false,
@@ -41,8 +41,8 @@
       "spirit/testicle/test/any/titleRules/script.js"
     ],
     "testFile": {
-      "hash": "68cf3d35c4e9f0bc09fa81da9f236d0fbe772f4d8f761ec70b90bb8f243e1fa9",
-      "size": 53741
+      "hash": "6691ea8a788314391544b649fde8f3e2f47d9f55999925629402fc953aef497a",
+      "size": 54949
     },
     "tests": [
       {
@@ -167,11 +167,6 @@
       },
       {
         "title": "a checkout with no node runs the probe suite",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with no node a suite reports nowhere and still prints its lines",
         "green": true,
         "severity": 0.2
       },
@@ -486,6 +481,16 @@
         "severity": 0.6
       },
       {
+        "title": "a suite not started by testicle refuses to run: started with no testicle run mark it says so, runs no test, reports nothing and ",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "with no node a suite still prints its lines, counts its reports lost and exits 1",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -499,7 +504,7 @@
     "generalTests": [
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

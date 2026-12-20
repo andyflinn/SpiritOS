@@ -5,11 +5,10 @@
       "hash": "a1a7b2462095bf6960f53d382031fb38271cac6582e56911968900b279f91a60",
       "size": 7219
     },
-    "reds": 1,
+    "reds": 0,
     "browser": true,
-    "node": true,
+    "node": false,
     "exposed": [
-      "spirit.element.nodeInfo.code",
       "spirit.element.nodeInfo.create"
     ],
     "requires": [
@@ -143,11 +142,6 @@
       },
       {
         "title": "no key is shown, neither the node's nor a relay's",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a part refused is said as Info could not be loaded",
         "green": true,
         "severity": 0.2
       },
@@ -487,6 +481,11 @@
         "severity": 0.2
       },
       {
+        "title": "a part refused is said by its error: spirit/element/changeMyLabel/script.js could not be loaded",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -532,11 +531,6 @@
             "title": "nothing it runs throws",
             "green": true,
             "severity": 0.8
-          },
-          {
-            "title": "every file it asks for is there",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "it says no error on the console",
@@ -594,11 +588,6 @@
             "severity": 0.4
           },
           {
-            "title": "a change written into what it watches redraws it",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself, before the call or the watch",
             "green": true,
             "severity": 0.8
@@ -617,58 +606,21 @@
             "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
             "green": true,
             "severity": 0.4
-          }
-        ]
-      },
-      {
-        "name": "spirit/testicle/run/node/script.js",
-        "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
-        "size": 1538,
-        "tests": [
-          {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": true,
-            "severity": 0.7
           },
           {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "title": "every BRANCH it calls or watches could be judged: no BRANCH's interface was asked by other scripts past the watch's count before",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "title": "every file it asks for is there",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
+            "title": "a change written into what it watches redraws it",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
           }
         ]
       },
@@ -1073,11 +1025,6 @@
             "severity": 0.4
           },
           {
-            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
-            "green": false,
-            "severity": 0.6
-          },
-          {
             "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
             "green": true,
             "severity": 0.8
@@ -1106,12 +1053,17 @@
             "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
             "green": true,
             "severity": 0.6
+          },
+          {
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
+            "green": true,
+            "severity": 0.6
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

@@ -5,7 +5,7 @@
       "hash": "52a346b3c7871fe74ea5f41efaa2ef7c70f109bd855d4b79388333f7943af2e5",
       "size": 4255
     },
-    "reds": 1,
+    "reds": 0,
     "browser": true,
     "node": false,
     "exposed": [
@@ -286,6 +286,11 @@
           },
           {
             "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every BRANCH it calls or watches could be judged: no BRANCH's interface was asked by other scripts past the watch's count before",
             "green": true,
             "severity": 0.4
           }
@@ -762,11 +767,6 @@
             "severity": 0.4
           },
           {
-            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
-            "green": false,
-            "severity": 0.6
-          },
-          {
             "title": "its requires list names, by its full path, the type file of every field it hands to fieldInput.attach",
             "green": true,
             "severity": 0.4
@@ -830,12 +830,17 @@
             "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
             "green": true,
             "severity": 0.6
+          },
+          {
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
+            "green": true,
+            "severity": 0.6
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

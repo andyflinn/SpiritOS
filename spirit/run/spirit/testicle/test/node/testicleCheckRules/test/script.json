@@ -5,7 +5,7 @@
       "hash": "149c82f0d64f2ddbfb98080b5556b1687d0dcb446dcd2a72c3f0a146338f9978",
       "size": 749
     },
-    "reds": 1,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [
@@ -38,16 +38,6 @@
         "severity": 0.2
       },
       {
-        "title": "a script whose first plain require is the spirit object, by its relative path or as spirit/script.js, passes, and so does one th",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a script whose first plain require is another module is red",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "it leaves nothing new in the run folder",
         "green": true,
         "severity": 0.7
@@ -58,6 +48,16 @@
         "severity": 0.5
       },
       {
+        "title": "node --check is its one check: how a script loads spirit/script.js is judged by the module rules alone",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a script node can read passes \"node --check\" even if it throws when run, and one with a syntax error, or none there, is red",
+        "green": true,
+        "severity": 0.8
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -66,16 +66,6 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "a script node can read passes \"node --check\" even if it throws when run, and one with a syntax error, or none there, is red",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "node --check is its one check: how a script loads spirit/script.js is judged by the module rules alone",
-        "green": true,
-        "severity": 0.4
       }
     ],
     "generalTests": [
@@ -389,7 +379,7 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

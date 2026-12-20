@@ -2,10 +2,10 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/engine/script.js",
-      "hash": "4625cdf25e79201901133f616f66103ccc7a8eb8d04aa01781bb5e52337a53ee",
-      "size": 88471
+      "hash": "2b7f95c05279dc66bbde101026c23b49af5e0941212d2e0897da8b174c61183e",
+      "size": 88425
     },
-    "reds": 4,
+    "reds": 3,
     "browser": false,
     "node": true,
     "exposed": [
@@ -38,6 +38,7 @@
       "spirit.app.testicle.engine.wholeLab"
     ],
     "requires": [
+      "spirit/app/testicle/database/script.js",
       "spirit/app/testicle/dependency/script.js",
       "spirit/app/testicle/engine/processes/script.js",
       "spirit/app/testicle/exposed/script.js",
@@ -79,8 +80,8 @@
       "spirit/app/testicle/server/script.js"
     ],
     "testFile": {
-      "hash": "23cd8dbb7a3d44ff5bde6376bbd9137a04a18f461d80074007e37d725c008534",
-      "size": 166348
+      "hash": "c4c2850654bd0df3322c678a45ba1f792cded1a6fafe9a902a13945c54350b08",
+      "size": 166285
     },
     "tests": [
       {
@@ -92,16 +93,6 @@
         "title": "at the start the three are classified: browser browser only, node node only, none neither",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "it leaves nothing new in the run folder",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "a search with a result that is neither red nor green is refused",
-        "green": true,
-        "severity": 0.4
       },
       {
         "title": "the testicle table holds the columns ms and limitMs, whole numbers, 0 for every row that had none",
@@ -229,79 +220,9 @@
         "severity": 0.6
       },
       {
-        "title": "red answers at most 10 failed rows, the most severe first, and leaves out the two least severe of twelve planted",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "red leaves out a failed row whose suite is flagged to run again, though testicle.search still answers it",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "a row of testicle.search holds its key and the fields the testicle list draws, no hashes, no ids",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a row of the red verb holds its key and the fields the testicle list draws, no hashes, no ids",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a row of suite.search holds its key and the fields the suite list draws, no hashes",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "script.search answers the script rows of the table as items and more, the engine of testicle among them",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "script.search with the full path of a script answers that script first",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a row of script.search holds its key and the fields the script list draws, no hash and no deleted",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "runLimit.get answers the limit of the whole run in ms as runLimit, 0 for none, and runLimit.set sets it and answers it, 0 taking",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "runLimit.set with a runLimit that is no count is refused",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the red verb leaves out the rows of the cognitive suite, however severe, and keeps those of a test folder under cognitive/job",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a run that ends past the whole run's limit has the engine tell \"running everything took X ms, past its limit Y\" in the stream",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "while a run goes on past the limit the stream says \"and runs on\", and the next run starts with the alarm told empty",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "testicle.db holds an index of the testicle table on script, suite, test and id, in that order, and a testHash column",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "testicle's manifest.json sets remote false, and its remote refuses every call with \"no remote support\"",
-        "green": true,
-        "severity": 0.6
       },
       {
         "title": "a node restarts with a stand-in cognitive job app planted, and the stand-in answers run",
@@ -369,51 +290,6 @@
         "severity": 0.9
       },
       {
-        "title": "runners planted, an idle queue and a changed tree start each once with no argument: none, then node, then browser",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the none runner's whole-tree run set a current red under browser, the runner as its suite",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the marker taken away, the runners run over the whole tree again, and browser's stale red of that check is erased",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "testicle.search, result red, answers current reds only, the red set through the verb among them",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "testicle.search of one script and suite answers its rows",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "script.get answers the row; of a script that is not there, the error \"no such file\"",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "every variation of the test search, by script, suite, result and words, answers every current row it matches",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "suite.set with success false sets that suite row at once, red, its flag cleared; with success true, green",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a failing test row sent alone leaves the suite row as suite.set left it: none stays green",
-        "green": true,
-        "severity": 0.6
-      },
-      {
         "title": "turned on again, the tables follow the tree: nothing of browser's own suite is left in any of the four tables; none holds its ne",
         "green": true,
         "severity": 0.8
@@ -424,24 +300,9 @@
         "severity": 0.4
       },
       {
-        "title": "a change of a judged script has testicle start the job's run with no script, in auto and not while interactive",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "once the job has reported, testicle does not start it again while nothing changes",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "the limit set by hand is kept on the test's row in the table",
         "green": true,
         "severity": 0.6
-      },
-      {
-        "title": "flagging the suite of a failed row to run again leaves the error count the stream tells as it was",
-        "green": true,
-        "severity": 0.8
       },
       {
         "title": "the ttl is revised after every recorded result: a suite of four tests of a second each, pressed again, streams four or more diff",
@@ -532,46 +393,6 @@
         "title": "browser, which reported before the stop, is done: its general suite row green, its flag cleared",
         "green": true,
         "severity": 0.6
-      },
-      {
-        "title": "during none's slow run a change to browser, holding no red, waits its turn: none's run ends whole first",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a press during none's slow run jumps it: none stopped, the pressed run first, none run again after, its results untouched",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "switched to interactive during a run it started itself, testicle stops that run, starts it no more while interactive, and runs i",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "switched to interactive during a classification run, testicle ends that run at once as well: its process is gone within four sec",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a red reported again at a lower severity holds the lower one: node answers at 0.9, then at 0.3",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a red flipping to green holds the green's severity, lower than the red's: node answers green at 0.2",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the general fake red on all three, none at 0.9, browser and node at 0.6",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a change to none, holding the general suite's slot, during browser's slow run stops it",
-        "green": true,
-        "severity": 0.8
       },
       {
         "title": "node made red; then all three change in one quiet second, and testicle rests again",
@@ -694,16 +515,6 @@
         "severity": 0.8
       },
       {
-        "title": "a failed row of the cognitive suite, at any severity, leaves the error count the stream tells and the red search as they were, a",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the stream tells as blues how many scripts hold a failed row of the cognitive suite: two on one script count once, passed ones l",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "due answers a script deeper under a test folder, a rule module, and never a file directly in one",
         "green": true,
         "severity": 0.8
@@ -730,11 +541,6 @@
       },
       {
         "title": "in auto busy is one flag: with two suites flagged it is heard true from the first job and never false between them, and false at",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "in auto while testicle is busy no message of the stream carries a ttl of 0, and every message carries busy, running, ttl, owed, ",
         "green": true,
         "severity": 0.9
       },
@@ -789,19 +595,9 @@
         "severity": 0.9
       },
       {
-        "title": "the red count of the stream counts only rows of scripts that are on the disc: a red row of a script gone from the disc is not co",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "preferences refuses a name the object does not hold and a value of the wrong type, and changes nothing",
         "green": true,
         "severity": 0.4
-      },
-      {
-        "title": "with the labs held the queue is not counted: scripts changed in auto while labsHeld is set, no ttl above zero is heard",
-        "green": true,
-        "severity": 0.9
       },
       {
         "title": "a runAll that ends is kept in runAllResults.json among the last runs, with suites, tests, hangs, crashes and ms",
@@ -830,11 +626,6 @@
       },
       {
         "title": "scriptJson.clear flags no suite and owes no classification: the script rows and suite rows are as they were, and in auto no run ",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "scriptJson.clear leaves a classification run in flight as it is: that run ends by itself and the classifier's answer is kept",
         "green": true,
         "severity": 0.8
       },
@@ -869,36 +660,6 @@
         "severity": 0.8
       },
       {
-        "title": "while labsHeld is true a suite pressed by hand does not start, and when it is false the pressed suite runs: it waits its turn, i",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "while labsHeld is true testicle in auto starts nothing by itself, and starts the flagged suite when it is false",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "labsHeld is false again at every start of the node: a publishdata that died holding the lab nodes cannot hold testicle for good",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "a publishdata job that holds the labs and is cancelled: testicle clears labsHeld, so its engine starts work again; the mode is l",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "after that cancel a second publishdata run can hold the labs again and a second cancel clears them again",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "a change to browser, red only in the general suite whose slot is none's, during none's slow run waits its turn",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "run.red runs again a pair that holds a red row, though nothing changed, and starts no suite that held no red row (Andy: \"runRed\"",
         "green": true,
         "severity": 0.8
@@ -924,22 +685,7 @@
         "severity": 0.8
       },
       {
-        "title": "it leaves no temp folder behind",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
-      },
-      {
         "title": "a script's own test run adds nothing to its requires: none's own test loads spirit/tempFolder, and none still lists no tempFolde",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "suite.wholeLab grants the whole lab to the running suite before its first result alone: refused suite-not-running when it is not",
         "green": true,
         "severity": 0.8
       },
@@ -947,11 +693,6 @@
         "title": "runAll asked while a run goes on ends that run's process, and the whole run follows",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "in manual the ttl counts only the run in hand: two scripts changed and one suite pressed, no ttl heard above that suite's own ti",
-        "green": false,
-        "severity": 0.9
       },
       {
         "title": "suite.whole.lab grants the whole lab to the running suite before its first result alone: refused suite-not-running when it is no",
@@ -985,8 +726,203 @@
       },
       {
         "title": "preferences answers one object, preferences: interactive true and scriptJson false by default",
-        "green": false,
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "runners planted, an idle queue and a changed tree start each once with no argument: none, then node, then browser",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the none runner's whole-tree run set a current red under browser, the runner as its suite",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the marker taken away, the runners run over the whole tree again, and browser's stale red of that check is erased",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "testicle.search, result red, answers current reds only, the red set through the verb among them",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "testicle.search of one script and suite answers its rows",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "script.get answers the row; of a script that is not there, the error \"no such file\"",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a search with a result that is neither red nor green is refused",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "suite.set with success false sets that suite row at once, red, its flag cleared; with success true, green",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a failing test row sent alone leaves the suite row as suite.set left it: none stays green",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "testicle.timeLimit sets the limit of a test with a row by hand and answers its row holding it; ms 0 takes it off",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "red answers at most 10 failed rows, the most severe first, and leaves out the two least severe of twelve planted",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a row of testicle.search holds its key and the fields the testicle list draws, no hashes, no ids",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a row of the red verb holds its key and the fields the testicle list draws, no hashes, no ids",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a row of suite.search holds its key and the fields the suite list draws, no hashes",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "script.search answers the script rows of the table as items and more, the engine of testicle among them",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "script.search with the full path of a script answers that script first",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "runLimit.get answers the limit of the whole run in ms as runLimit, 0 for none, and runLimit.set sets it and answers it, 0 taking",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a row of script.search holds its key and the fields the script list draws, no hash and no deleted",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "runLimit.set with a runLimit that is no count is refused",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "flagging the suite of a failed row to run again leaves the error count the stream tells as it was",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a failed row of the cognitive suite, at any severity, leaves the error count the stream tells and the red search as they were, a",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the red verb leaves out the rows of the cognitive suite, however severe, and keeps those of a test folder under cognitive/job",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the stream tells as blues how many scripts hold a failed row of the cognitive suite: two on one script count once, passed ones l",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a run that ends past the whole run's limit has the engine tell \"running everything took X ms, past its limit Y\" in the stream",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "while a run goes on past the limit the stream says \"and runs on\", and the next run starts with the alarm told empty",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "testicle.db holds an index of the testicle table on script, suite, test and id, in that order, and a testHash column",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "testicle's manifest.json sets remote false, and its remote refuses every call with \"no remote support\"",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "a change of a judged script never starts the job's run, interactive or auto: a cognitive job runs only when it is asked (Andy: \"",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "during none's slow run a change to browser, holding no red, waits its turn: none's run ends whole first",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a press during none's slow run jumps it: none stopped, the pressed run first, none run again after, its results untouched",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "switched to interactive during a run it started itself, testicle stops that run, starts it no more while interactive, and runs i",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "switched to interactive during a classification run, testicle ends that run at once as well: its process is gone within four sec",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a red reported again at a lower severity holds the lower one: node answers at 0.9, then at 0.3",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a red flipping to green holds the green's severity, lower than the red's: node answers green at 0.2",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the general fake red on all three, none at 0.9, browser and node at 0.6",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a change to none, holding the general suite's slot, during browser's slow run stops it",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a change to browser, red only in the general suite whose slot is none's, during none's slow run waits its turn",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "scriptJson.clear leaves a classification run in flight as it is: that run ends by itself and the classifier's answer is kept",
+        "green": true,
+        "severity": 0.8
       },
       {
         "title": "while the classifier runs testicle's own stream carries in ttlParts.classify the milliseconds left of the classify run, from abo",
@@ -994,9 +930,64 @@
         "severity": 0.9
       },
       {
-        "title": "testicle.timeLimit sets the limit of a test with a row by hand and answers its row holding it; ms 0 takes it off",
+        "title": "in auto while testicle is busy no message of the stream carries a ttl of 0, every status message carries busy, running and ttl, ",
         "green": true,
-        "severity": 0.6
+        "severity": 0.9
+      },
+      {
+        "title": "in manual the ttl counts only the run in hand: two scripts changed and one suite pressed, no ttl heard above that suite's own ti",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "every variation of the test search, by script, suite, result and words, answers every current row it matches",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the red count of the stream counts only rows of scripts that are on the disc: a red row of a script gone from the disc is not co",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "while a publishdata job runs the queue is not counted: scripts changed in auto during it, no ttl above zero is heard",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "while a publishdata job runs a suite pressed by hand does not start, and once the job has ended the pressed suite runs: it waits",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "while a publishdata job runs testicle in auto starts nothing by itself, and starts the flagged suite once the job has ended",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a suite running when a publishdata job starts is stopped at once, not run to its end, and nothing starts while the hold lasts",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "while a publishdata job runs a pressed suite whose script is owed a class starts neither the classifier nor the suite; once it h",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a publishdata run cancelled and a second one started: each run pauses testicle and each cancel frees it, so a pressed suite wait",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -1004,88 +995,7 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
         "size": 1538,
-        "tests": [
-          {
-            "title": "the branch folders are recognized, an app's (desk) and a system one (fs) among them",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it declares none of the five verbs spirit/server/app/verbs describes",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server's",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "the shared scratch node comes up",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the node its runner hands it, with the apps of the scripts on, is the tree to require the scripts in",
-            "green": true,
-            "severity": 0.2
-          }
-        ]
+        "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
@@ -1603,11 +1513,6 @@
             "severity": 0.8
           },
           {
-            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
-            "green": false,
-            "severity": 0.6
-          },
-          {
             "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
             "green": true,
             "severity": 0.8
@@ -1636,12 +1541,22 @@
             "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
             "green": true,
             "severity": 0.6
+          },
+          {
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "a database file is named and opened by its owner script alone: every other script reaches its rows through the owner",
+            "green": true,
+            "severity": 0.8
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

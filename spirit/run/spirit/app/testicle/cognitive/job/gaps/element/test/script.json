@@ -7,9 +7,8 @@
     },
     "reds": 0,
     "browser": true,
-    "node": true,
+    "node": false,
     "exposed": [
-      "spirit.app.testicle.cognitive.job.gaps.element.code",
       "spirit.app.testicle.cognitive.job.gaps.element.create"
     ],
     "requires": [
@@ -723,7 +722,7 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

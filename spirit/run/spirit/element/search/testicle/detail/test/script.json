@@ -5,11 +5,10 @@
       "hash": "0e86d9626e896e410f29824d436c74dd04522742cacca3498e98aefef462bc38",
       "size": 8581
     },
-    "reds": 25,
+    "reds": 0,
     "browser": true,
-    "node": true,
+    "node": false,
     "exposed": [
-      "spirit.element.search.testicle.detail.code",
       "spirit.element.search.testicle.detail.create"
     ],
     "requires": [
@@ -60,6 +59,126 @@
         "severity": 0.2
       },
       {
+        "title": "no row of another test of the same suite shows",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a flip set on the node shows at the top with no press",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "after that flip, its row is the bold one, and the row it replaced is no longer bold",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the detail shows its full script path and its full suite path",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the full script path and then the full suite path come under the limit form that follows the rename form",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the detail has a 🏃 run form with a run button for its script and suite",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a press of the detail's run button asks spirit.app.testicle.run for its script and suite",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "row 2, right under the title's run form, is the row form holding the title input",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "row 2 reads ✏️, the word Title, the input, then its Change button",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the title input holds the test's title and takes no more than 128 bytes",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a press of Change asks spirit.app.testicle.testicle.rename with the script, the suite, the old title and the typed one",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a refused rename says why below the forms, and the title line stays",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test with no row says so",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "destroy leaves its container empty",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "once the detail is destroyed, a flip set on the node draws nothing in its container",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the test flips three times, passing, failing and passing, and another test of its suite is set",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the detail's title line is the test's title in full",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "row 1 is a row form holding the title, with its run button on the right",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the detail's columns are Last run, then the test row's Result and Severity, with no Title, Script or Suite",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "below the title, every row of the test shows, current or not, the newest flip first",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "each column heading is aligned as the cells of its column",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the current row, the newest flip, is drawn bold, and no older row is",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "each row shows the date it last ran",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "each row is drawn by the test row, with its result as an icon and its severity, and no title or file names",
+        "green": true,
+        "severity": 0.4
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -68,126 +187,6 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "the test flips three times, passing, failing and passing, and another test of its suite is set",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "the detail's title line is the test's title in full",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "row 1 is a row form holding the title, with its run button on the right",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "the detail's columns are Last run, then the test row's Result and Severity, with no Title, Script or Suite",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "below the title, every row of the test shows, current or not, the newest flip first",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "row 2, right under the title's run form, is the row form holding the title input",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "no row of another test of the same suite shows",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the current row, the newest flip, is drawn bold, and no older row is",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "each row is drawn by the test row, with its result as an icon and its severity, and no title or file names",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "the full script path and then the full suite path come under the limit form that follows the rename form",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "after that flip, its row is the bold one, and the row it replaced is no longer bold",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "each row shows the date it last ran",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a flip set on the node shows at the top with no press",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "destroy leaves its container empty",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the detail shows its full script path and its full suite path",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "the detail has a 🏃 run form with a run button for its script and suite",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "each column heading is aligned as the cells of its column",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "a press of the detail's run button asks spirit.app.testicle.run for its script and suite",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "a press of Change asks spirit.app.testicle.testicle.rename with the script, the suite, the old title and the typed one",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "once the detail is destroyed, a flip set on the node draws nothing in its container",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the title input holds the test's title and takes no more than 128 bytes",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "a refused rename says why below the forms, and the title line stays",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "row 2 reads ✏️, the word Title, the input, then its Change button",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "a test with no row says so",
-        "green": false,
-        "severity": 0.2
       }
     ],
     "generalTests": [
@@ -282,11 +281,6 @@
             "severity": 0.4
           },
           {
-            "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "the page it is mounted on holds no name on the window but spirit",
             "green": true,
             "severity": 0.7
@@ -320,56 +314,34 @@
             "title": "its search keeps the search rules",
             "green": true,
             "severity": 0.4
-          }
-        ]
-      },
-      {
-        "name": "spirit/testicle/run/node/script.js",
-        "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
-        "size": 1538,
-        "tests": [
+          },
           {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "title": "every BRANCH it calls or watches could be judged: no BRANCH's interface was asked by other scripts past the watch's count before",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the shared scratch node comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the shared Chrome comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it leaves no temp folder behind",
             "green": true,
             "severity": 0.7
           },
           {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
+            "title": "it leaves no process behind",
             "green": true,
             "severity": 0.7
           }
@@ -856,11 +828,6 @@
             "severity": 0.4
           },
           {
-            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
-            "green": false,
-            "severity": 0.6
-          },
-          {
             "title": "its requires list names, by its full path, the type file of every field it hands to fieldInput.attach",
             "green": true,
             "severity": 0.4
@@ -891,20 +858,20 @@
             "severity": 0.4
           },
           {
-            "title": "it leaves no temp folder behind",
+            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
             "green": true,
-            "severity": 0.7
+            "severity": 0.6
           },
           {
-            "title": "it leaves no process behind",
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
             "green": true,
-            "severity": 0.7
+            "severity": 0.6
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

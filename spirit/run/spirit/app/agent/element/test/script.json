@@ -5,11 +5,10 @@
       "hash": "9954169406670cc800f89c34d8b7ef0787bbb386b6f9ec6bc76b0956f302f52f",
       "size": 8899
     },
-    "reds": 1,
+    "reds": 0,
     "browser": true,
-    "node": true,
+    "node": false,
     "exposed": [
-      "spirit.app.agent.element.code",
       "spirit.app.agent.element.create"
     ],
     "requires": [
@@ -399,6 +398,26 @@
         "severity": 0.5
       },
       {
+        "title": "the model tool's list stands in a fill box, and every box up to the app is fill too",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the persona tool's list stands in a fill box, and every box up to the app is fill too",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the pane draws one 🧠 Models title row",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the title row comes before the Ask button",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -456,27 +475,12 @@
             "severity": 0.4
           },
           {
-            "title": "it says no error on the console",
+            "title": "the page it is mounted on holds no name on the window but spirit",
             "green": true,
-            "severity": 0.4
+            "severity": 0.7
           },
           {
             "title": "every call it puts on the wire goes through spirit",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every pictograph it draws lies inside the icon element",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "destroyed, it lets every subscription it made go",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "mounted empty, the box it puts into its container declares a constraint: overflow not visible",
             "green": true,
             "severity": 0.4
           },
@@ -486,14 +490,9 @@
             "severity": 0.4
           },
           {
-            "title": "every field it draws stops at its limit, typed past it",
+            "title": "every pictograph it draws lies inside the icon element",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "it does not pollute the window namespace: no name of its own lands on the window",
-            "green": true,
-            "severity": 0.7
           },
           {
             "title": "it never grows its box, and the page never scrolls sideways",
@@ -501,12 +500,7 @@
             "severity": 0.4
           },
           {
-            "title": "the page it is mounted on holds no name on the window but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "its searches are each made with a branch of the store, no rows of their own",
+            "title": "every field it draws stops at its limit, typed past it",
             "green": true,
             "severity": 0.4
           },
@@ -516,9 +510,29 @@
             "severity": 0.4
           },
           {
-            "title": "mounted empty, every input and button it draws has a listener on itself or on a node between it and its box",
+            "title": "it says no error on the console",
             "green": true,
-            "severity": 0.6
+            "severity": 0.4
+          },
+          {
+            "title": "every BRANCH it calls or watches could be judged: no BRANCH's interface was asked by other scripts past the watch's count before",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself, before the call or the watch",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "its searches are each made with a branch of the store, no rows of their own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "mounted empty, the box it puts into its container declares a constraint: overflow not visible",
+            "green": true,
+            "severity": 0.4
           },
           {
             "title": "mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them",
@@ -531,106 +545,29 @@
             "severity": 0.4
           },
           {
+            "title": "it does not pollute the window namespace: no name of its own lands on the window",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "destroyed, it lets every subscription it made go",
+            "green": true,
+            "severity": 0.4
+          },
+          {
             "title": "destroyed, its box is empty",
             "green": true,
             "severity": 0.4
           },
           {
+            "title": "mounted empty, every input and button it draws has a listener on itself or on a node between it and its box",
+            "green": true,
+            "severity": 0.6
+          },
+          {
             "title": "a change written into what it watches redraws it",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself, before the call or the watch",
-            "green": true,
-            "severity": 0.8
-          }
-        ]
-      },
-      {
-        "name": "spirit/testicle/run/node/script.js",
-        "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
-        "size": 1538,
-        "tests": [
-          {
-            "title": "the shared scratch node comes up",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the branch folders are recognized, an app's (desk) and a system one (fs) among them",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it declares none of the five verbs spirit/server/app/verbs describes",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server's",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the node its runner hands it, with the apps of the scripts on, is the tree to require the scripts in",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
           }
         ]
       },
@@ -1145,11 +1082,6 @@
             "severity": 0.4
           },
           {
-            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
-            "green": false,
-            "severity": 0.6
-          },
-          {
             "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
             "green": true,
             "severity": 0.8
@@ -1178,12 +1110,17 @@
             "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
             "green": true,
             "severity": 0.6
+          },
+          {
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
+            "green": true,
+            "severity": 0.6
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

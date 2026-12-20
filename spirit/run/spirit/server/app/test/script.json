@@ -198,10 +198,10 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/server/app/script.js",
-      "hash": "ddc65444a397b576e1fc5d348be0c06b3e43343b6133fa8fb2cd26c3b02ee3b4",
-      "size": 44790
+      "hash": "0d5995b7a411c90a06003afce9065e4a18de7a80978d22ba6c9915eb1edbd67a",
+      "size": 44936
     },
-    "reds": 1,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [
@@ -253,8 +253,8 @@
       "spirit/testicle/test/any/movedFileRules/script.js"
     ],
     "testFile": {
-      "hash": "87dbf8b82ea8538a0eb0aed2be8a51ec5f0c2dd24b4f121568ca156053a7dd7c",
-      "size": 87299
+      "hash": "b058fb84d1c87ee3b099770570ec90ce64bfed05fe90301a2b3806b19ea5094a",
+      "size": 87296
     },
     "tests": [
       {
@@ -738,11 +738,6 @@
         "severity": 0.2
       },
       {
-        "title": "within the limit the cache keeps every row the sender sends, no filtering on the client side",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the cache keeps to the node cap, 16 MB and never below 4 MB, past it rows go",
         "green": true,
         "severity": 0.2
@@ -778,53 +773,7 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
         "size": 1538,
-        "tests": [
-          {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          }
-        ]
+        "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
@@ -1187,11 +1136,6 @@
             "severity": 0.8
           },
           {
-            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
-            "green": false,
-            "severity": 0.6
-          },
-          {
             "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
             "green": true,
             "severity": 0.8
@@ -1215,12 +1159,22 @@
             "title": "no production module names or loads a test file or a suite: its requires list holds none",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
+            "green": true,
+            "severity": 0.6
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

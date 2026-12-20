@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/headLessChrome/script.js",
-      "hash": "3e39902fee18400c5128e174801637c139305788be9fe2870201f90384d0fb04",
-      "size": 33689
+      "hash": "c64b66880eab6d54fca1bd834311a42d2205bef9f108cddd584babe052a9f952",
+      "size": 33666
     },
     "reds": 0,
     "browser": false,
@@ -50,7 +50,6 @@
       "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/job/publishdata/measure/script.js",
       "spirit/app/testicle/lab/script.js",
-      "spirit/app/testicle/testAll/script.js",
       "spirit/path/script.js",
       "spirit/testicle/pageMount/script.js",
       "spirit/testicle/run/browser/script.js",
@@ -69,8 +68,8 @@
       "spirit/testicle/test/node/placeRules/script.js"
     ],
     "testFile": {
-      "hash": "9c8b96a53aa4a14cb67365b02a383cf25183d513377e6aa3936fccd7f97c97b6",
-      "size": 40190
+      "hash": "68498d8ab2a6ee29e09dc8e75a2295d78c0b5c2cc44c5eeb12154e664dcd5712",
+      "size": 40173
     },
     "tests": [
       {
@@ -664,7 +663,7 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

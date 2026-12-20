@@ -105,7 +105,7 @@
       "hash": "686e33ce05acd6476040412a81944e817e5a8ff57bb6e35e8a8c56e2ac82c51a",
       "size": 18611
     },
-    "reds": 50,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [
@@ -433,6 +433,256 @@
         "severity": 0.5
       },
       {
+        "title": "the node says its key",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a real relay comes up",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the node joins it by its mail and sets a face",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the face logs in by the mailed token",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay has no star",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "with no faceable mark on the relay, a call from the face is refused and never reaches the door",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "spirit.contact.faceable at home puts the star on the relay's row",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "owner.command from the face reaches the door",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a cgi app's run called from the face runs it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.job.create of /bin/sh is still refused, starred or not",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "spirit.contact.faceable from the face is refused even here, and the star stays",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "spirit.fs.save from the face writes the file",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the node holds a face on the relay",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.contact.faceable at home takes the star away",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the node holds no face on that relay any more",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the star put back opens nothing, because the face is gone, not hidden",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "with the star off, spirit.card through it is refused",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a relay for the stream is joined and a face is set on it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the face logs in",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the star is put on at home",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the stream opens and carries the node's file tree",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "when starred, a job runs and is deleted at home",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "when starred, the running job reaches the face",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "when starred, the bundle reaches the face",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "when starred, a first contact appears at home",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "when starred, the join steps reach the face as the join news of the spirit job",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the first relay's star is taken off again",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "starring another relay from it is refused, and no star lands",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "taking its own star off from it is refused, and the star stays",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "when starred, spirit.contact.face on the relay it is called through is not refused by the face's rule",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the face has its new name on the relay",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on the real stream, the node holds no face on that relay any more",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the star is taken off at home while the stream is open",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a relay whose owner mark is this node's key is joined and a face is set on it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay has sent this node its owner's report",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the face logs in there",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "owner.command from that face is refused, because the relay's word opens nothing",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a third relay is joined and no face is asked for",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay has made a face this node never asked for, and logged in to it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit.card through it is refused with no-face-here",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a star does not open it, because with no face of mine nothing opens",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a real node has a real face, logged in",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the browser holds the login",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "at home the desktop shows Text Editor and Media Viewer",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the star is put on at home to check every app",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every app on the home desktop is on the starred face",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the tile of an app it shows is there to press",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "pressing that tile throws nothing in the page",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the star is taken off at home",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with the star off again, the face draws none of the apps of the home desktop",
+        "green": true,
+        "severity": 0.8
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -441,256 +691,6 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "the face logs in there",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "owner.command from that face is refused, because the relay's word opens nothing",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "the node says its key",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a real relay comes up",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "the node holds no face on that relay any more",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "the node joins it by its mail and sets a face",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the face logs in by the mailed token",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the relay has no star",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "with no faceable mark on the relay, a call from the face is refused and never reaches the door",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "spirit.contact.faceable at home puts the star on the relay's row",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a cgi app's run called from the face runs it",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the node holds a face on the relay",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the star is taken off at home while the stream is open",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "spirit.fs.save from the face writes the file",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "when starred, a job runs and is deleted at home",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the face logs in",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "spirit.contact.faceable at home takes the star away",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the first relay's star is taken off again",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "when starred, the running job reaches the face",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "when starred, spirit.contact.face on the relay it is called through is not refused by the face's rule",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "when starred, the bundle reaches the face",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "when starred, a first contact appears at home",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "spirit.contact.faceable from the face is refused even here, and the star stays",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "the face has its new name on the relay",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "with the star off, spirit.card through it is refused",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "on the real stream, the node holds no face on that relay any more",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "the stream opens and carries the node's file tree",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "starring another relay from it is refused, and no star lands",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "the star put back opens nothing, because the face is gone, not hidden",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "a relay for the stream is joined and a face is set on it",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the star is put on at home",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a third relay is joined and no face is asked for",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "owner.command from the face reaches the door",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a real node has a real face, logged in",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "the browser holds the login",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "at home the desktop shows Text Editor and Media Viewer",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the star is put on at home to check every app",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "every app on the home desktop is on the starred face",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the tile of an app it shows is there to press",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "pressing that tile throws nothing in the page",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the star is taken off at home",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "with the star off again, the face draws none of the apps of the home desktop",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "when starred, the join steps reach the face as the join news of the spirit job",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "spirit.job.create of /bin/sh is still refused, starred or not",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "taking its own star off from it is refused, and the star stays",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "a relay whose owner mark is this node's key is joined and a face is set on it",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "the relay has sent this node its owner's report",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a star does not open it, because with no face of mine nothing opens",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "spirit.card through it is refused with no-face-here",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "the relay has made a face this node never asked for, and logged in to it",
-        "green": false,
-        "severity": 0.2
       }
     ],
     "generalTests": [
@@ -698,53 +698,7 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
         "size": 1538,
-        "tests": [
-          {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          }
-        ]
+        "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
@@ -1107,11 +1061,6 @@
             "severity": 0.8
           },
           {
-            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
-            "green": false,
-            "severity": 0.6
-          },
-          {
             "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
             "green": true,
             "severity": 0.8
@@ -1140,12 +1089,17 @@
             "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
             "green": true,
             "severity": 0.6
+          },
+          {
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
+            "green": true,
+            "severity": 0.6
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

@@ -98,5 +98,135 @@
         "quote": "RULE.checks('', { test: T, run: PLANT, spirit: SPIRIT });"
       }
     ]
+  },
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/test/any/dbOwnerRules/script.js",
+      "hash": "01e624b51c36260e4775dc6a5d9a1a1b10a6d09f5b9b7144212ff87a2eaaff78",
+      "size": 2945
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.testicle.test.any.dbOwnerRules.appliesTo",
+      "spirit.testicle.test.any.dbOwnerRules.checks",
+      "spirit.testicle.test.any.dbOwnerRules.forbids",
+      "spirit.testicle.test.any.dbOwnerRules.namedDbs",
+      "spirit.testicle.test.any.dbOwnerRules.opens",
+      "spirit.testicle.test.any.dbOwnerRules.own",
+      "spirit.testicle.test.any.dbOwnerRules.resource",
+      "spirit.testicle.test.any.dbOwnerRules.strays"
+    ],
+    "requires": [
+      "spirit/app/agent/engine/script.js",
+      "spirit/app/chat/engine/script.js",
+      "spirit/app/desk/engine/script.js",
+      "spirit/app/testicle/database/script.js",
+      "spirit/nodeStore/script.js",
+      "spirit/path/script.js",
+      "spirit/testicle/test/any/moduleRules/script.js"
+    ],
+    "requiredBy": [],
+    "testFile": {
+      "hash": "f6795efac460ec96e0b453331a2f9c20c076ff0f11a3ec6aedc83b44b6903ef3",
+      "size": 5382
+    },
+    "tests": [
+      {
+        "title": "it hands out appliesTo, resource none, own false, its forbids, checks, namedDbs, opens and strays",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it applies to product scripts, not to suites",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a script naming testicle.db that is not the testicle database script is red, by its bare name or its whole path",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "namedDbs finds a database file named in a string, bare or at the end of a path, in any quote, each once",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the owner names its own database freely, and no other one",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "opens finds a sqlite database opened in code, not one written inside a string",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a script that is no owner and opens a database itself is red, whatever file it opens; an owner opens freely",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the rule itself, which writes every owner and opener down as data, is no stray",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a database with no owner written in the rule is red wherever it is named",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "checks judges every product script of a tree: the planted name red, the owner and the suite green",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
+        "size": 16479,
+        "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          }
+        ]
+      }
+    ]
   }
 }

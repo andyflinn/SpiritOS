@@ -2,24 +2,27 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/job/publishdata/cgi/script.js",
-      "hash": "9fa7897e68ec1b7a3c24e8679e8c87df47943dd3d8459ed37ae9968b84bc6a0d",
-      "size": 35924
+      "hash": "f1503007b68461b1a31ed8ad5c9d8ad799451221284912b01a5209e8549e3306",
+      "size": 34214
     },
-    "reds": 4,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [
       "spirit.app.testicle.job.publishdata.cgi.run"
     ],
     "requires": [
+      "spirit/app/testicle/database/script.js",
       "spirit/app/testicle/job/publishdata/agentReadme/script.js",
       "spirit/app/testicle/job/publishdata/measure/script.js",
       "spirit/app/testicle/job/publishdata/scriptRecord/script.js",
       "spirit/app/testicle/job/publishdata/times/script.js",
       "spirit/app/testicle/script.js",
+      "spirit/app/testicle/script/script.js",
       "spirit/element/testicleWords/script.js",
       "spirit/git/push/script.js",
       "spirit/limits/script.js",
+      "spirit/nodeStore/script.js",
       "spirit/path/script.js",
       "spirit/server/app/script.js",
       "spirit/tempFolder/script.js",
@@ -30,8 +33,8 @@
       "spirit/testicle/test/any/movedFileRules/script.js"
     ],
     "testFile": {
-      "hash": "c8864fac6c6ddf553ad6b107f6fffa7fdbdf914e90e62bfd2dcdc727791752d9",
-      "size": 106364
+      "hash": "d41dbfde71484aadb0c0cb4435b52f27e9cdd4f39c522f4666385ab78bd08116",
+      "size": 100230
     },
     "tests": [
       {
@@ -41,11 +44,6 @@
       },
       {
         "title": "run with no argument, publishdata goes on past its arguments to its first step",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "publishdata reads testicle's testicle.db where testicle keeps it, in its state folder spirit/state/app/testicle/data/",
         "green": true,
         "severity": 0.2
       },
@@ -200,11 +198,6 @@
         "severity": 0.2
       },
       {
-        "title": "found interactive with scripts owed a classification, it sets testicle to auto before it measures",
-        "green": true,
-        "severity": 0.5
-      },
-      {
         "title": "only the files publishdata wrote are committed: his tool in the platform folder is not, and his edit is still there",
         "green": true,
         "severity": 0.2
@@ -235,11 +228,6 @@
         "severity": 0.2
       },
       {
-        "title": "it measures only once no script is owed a classification, the deleted and the settled ones not counted",
-        "green": true,
-        "severity": 0.5
-      },
-      {
         "title": "a whole run whose measuring fails exits failed",
         "green": true,
         "severity": 0.4
@@ -258,11 +246,6 @@
         "title": "it reads testicle's mode once, before it sets any",
         "green": true,
         "severity": 0.5
-      },
-      {
-        "title": "its first act towards testicle is to clear the lab hold, labsHeld false, before it asks busy or reads or sets the mode: a run ki",
-        "green": true,
-        "severity": 0.9
       },
       {
         "title": "testState.md starts with a table of the ten files with the most severe reds, the most severe first",
@@ -310,11 +293,6 @@
         "severity": 0.2
       },
       {
-        "title": "the node's own traffic log is read from a copy, untouched",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "started as the node starts it, through the launcher with --pipe, its server stays up and answers on its pipe",
         "green": true,
         "severity": 0.8
@@ -345,11 +323,6 @@
         "severity": 0.2
       },
       {
-        "title": "the same when it finds testicle in auto: the clear of the hold is its first act",
-        "green": true,
-        "severity": 0.9
-      },
-      {
         "title": "a whole run prints nothing: nothing on its stdout or its stderr",
         "green": true,
         "severity": 0.2
@@ -358,11 +331,6 @@
         "title": "the table under \"## Red\" has one row for every red but the ten shown on top: ❌, file, severity, suite and title",
         "green": true,
         "severity": 0.6
-      },
-      {
-        "title": "when the classification never falls, the run ends failed and measures nothing",
-        "green": true,
-        "severity": 0.5
       },
       {
         "title": "the cognitive table lists the newest checked first",
@@ -485,11 +453,6 @@
         "severity": 0.4
       },
       {
-        "title": "when the classification never falls, testicle is put back to interactive as it was found",
-        "green": true,
-        "severity": 0.5
-      },
-      {
         "title": "after a rejection no one handles, testicle is set back to auto as it was found",
         "green": true,
         "severity": 0.4
@@ -498,11 +461,6 @@
         "title": "testState.json's test and red counts match testicle's current rows, and every red names its script, suite and test",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "with a run in progress, publishdata cancels it and holds the labs in one ask: run.all.cancel, then preferences interactive true ",
-        "green": true,
-        "severity": 0.9
       },
       {
         "title": "a throw at once in the measuring ends the job failed with its message",
@@ -525,11 +483,6 @@
         "severity": 0.2
       },
       {
-        "title": "found in auto with scripts owed a classification, it measures only once none is owed",
-        "green": true,
-        "severity": 0.5
-      },
-      {
         "title": "cognitive reds are out of testState.json's tests and reds, and stand in a list of their own, cognitive",
         "green": true,
         "severity": 0.8
@@ -538,11 +491,6 @@
         "title": "another clone pushes a commit of its own to the origin",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "found in auto with scripts owed a classification, it puts testicle back to auto after it has measured",
-        "green": true,
-        "severity": 0.5
       },
       {
         "title": "packets.json counts as posts the closing rows since it began: replies in, and requests out refused or unanswered",
@@ -650,29 +598,9 @@
         "severity": 0.6
       },
       {
-        "title": "what those progress of step 1 say is not all the same: it tells how many scripts are still owed",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "while it waits for the classification, the job speaks again as a progress of step 1 at every fall of the number owed: three owed",
-        "green": true,
-        "severity": 0.7
-      },
-      {
         "title": "with testicle writing its database as it reads, the test state is still written",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "publishdata sets labsHeld true through testicle's preferences before it measures, and false after it ended (Andy: testicle keeps",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "publishdata sets labsHeld false when its measurement fails, so testicle is never held for good",
-        "green": true,
-        "severity": 0.9
       },
       {
         "title": "it leaves nothing new in the run folder",
@@ -698,11 +626,6 @@
         "title": "the eta of step k is the saved times from step k on, less the time already gone in it: at most that sum and near it",
         "green": true,
         "severity": 0.6
-      },
-      {
-        "title": "while the classification never falls, a job that waits speaks at least every 10 seconds: no two progress of step 1 are further a",
-        "green": true,
-        "severity": 0.7
       },
       {
         "title": "with no times.json saved, no progress of the job carries an eta",
@@ -860,16 +783,6 @@
         "severity": 0.2
       },
       {
-        "title": "it leaves no temp folder behind",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
-      },
-      {
         "title": "run outside a git clone, publishdata exits 1 saying so and asks nothing",
         "green": true,
         "severity": 0.2
@@ -906,18 +819,68 @@
       },
       {
         "title": "a clean clone, behind origin by another clone commit outside platform/, publishes and exits 0",
-        "green": false,
-        "severity": 0.7
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "after the publish, the clone's working tree is clean",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "after the publish, the other clone's file holds origin's version in the clone",
-        "green": false,
+        "green": true,
         "severity": 0.2
+      },
+      {
+        "title": "publishdata opens testicle's database only through spirit/app/testicle/database/script.js, and names no testicle.db of its own",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the node's own traffic log is read in place, untouched",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with scripts owed a classification it does not start: the run ends failed, its error saying how many are owed, and it measures n",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "with a run in progress, publishdata cancels testicle's run, then sets it interactive, both before it measures",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "with scripts owed a classification it neither cancels testicle's run nor sets its mode",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "found interactive, it sets testicle interactive before it measures, and back only after it has measured",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "found in auto, it sets testicle interactive as well and puts it back to auto after it has measured",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "publishdata asks testicle for its mode alone: no preferences ask carries more than interactive, since testicle pauses by itself ",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -925,78 +888,7 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
         "size": 1538,
-        "tests": [
-          {
-            "title": "the branch folders are recognized, an app's (desk) and a system one (fs) among them",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it declares none of the five verbs spirit/server/app/verbs describes",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server's",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          }
-        ]
+        "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
@@ -1514,11 +1406,6 @@
             "severity": 0.8
           },
           {
-            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
-            "green": false,
-            "severity": 0.6
-          },
-          {
             "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
             "green": true,
             "severity": 0.8
@@ -1547,12 +1434,22 @@
             "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
             "green": true,
             "severity": 0.6
+          },
+          {
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "a database file is named and opened by its owner script alone: every other script reaches its rows through the owner",
+            "green": true,
+            "severity": 0.8
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

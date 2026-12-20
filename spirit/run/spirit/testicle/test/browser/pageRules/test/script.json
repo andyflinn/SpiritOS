@@ -5,7 +5,7 @@
       "hash": "0baab842725a9db3582adb4d4bd00c16f2016fc793f8b818f279ef37d351443a",
       "size": 35297
     },
-    "reds": 4,
+    "reds": 13,
     "browser": false,
     "node": true,
     "exposed": [
@@ -75,13 +75,18 @@
         "severity": 0.4
       },
       {
-        "title": "the real tree holds no plant after the run: none of the planted paths is there",
+        "title": "handed a node by its base alone, it turns on that node the servers a script of an app with a server needs, and asks it for the a",
         "green": true,
         "severity": 0.4
       },
       {
-        "title": "the run ends by itself, within four minutes",
-        "green": true,
+        "title": "an element that watches a BRANCH whose interface other scripts asked 25 times before it asked itself mounts, and is red on could",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "the same element asking the BRANCH's interface itself before the others mounts, and is green on could be judged",
+        "green": false,
         "severity": 0.4
       },
       {
@@ -90,27 +95,7 @@
         "severity": 0.4
       },
       {
-        "title": "the whole run starts no Chrome: it takes the one provided",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "every element after the hung script is judged, and its results stand in testicle from this run",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "the hung script is judged red",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the first element's result stands in testicle while the run still goes",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "handed a node by its base alone, it turns on that node the servers a script of an app with a server needs, and asks it for the a",
         "green": true,
         "severity": 0.4
       },
@@ -125,23 +110,48 @@
         "severity": 0.7
       },
       {
-        "title": "an element that declares a var outside any function is judged red for polluting the window",
+        "title": "the general test runs on six elements with the hung script among them, watched from outside",
         "green": false,
         "severity": 0.7
       },
       {
-        "title": "an element that declares a const outside any function is judged red for polluting the window",
+        "title": "the real tree holds no plant after the run: none of the planted paths is there",
         "green": false,
         "severity": 0.4
       },
       {
-        "title": "the general test runs on six elements with the hung script among them, watched from outside",
-        "green": true,
-        "severity": 0.2
+        "title": "the run ends by itself, within four minutes",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "the whole run starts no Chrome: it takes the one provided",
+        "green": false,
+        "severity": 0.4
       },
       {
         "title": "after the run the provided node answers again, its environment.json as it was",
-        "green": true,
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "every element after the hung script is judged, and its results stand in testicle from this run",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "the first element's result stands in testicle while the run still goes",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "an element that declares a var outside any function is judged red for polluting the window",
+        "green": false,
+        "severity": 0.4
+      },
+      {
+        "title": "an element that declares a const outside any function is judged red for polluting the window",
+        "green": false,
         "severity": 0.4
       }
     ],
@@ -456,7 +466,7 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

@@ -2,10 +2,10 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/preferences/script.js",
-      "hash": "b9c374620fea536a582b06003c83c0703a2b595a6997ff9f124c8c65dbc032a1",
-      "size": 1728
+      "hash": "fb2d36dbb7ca81428ffd741a940d068b07ba52726379ce37db86abbe91acf7e3",
+      "size": 1650
     },
-    "reds": 1,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [
@@ -16,24 +16,14 @@
       "spirit/app/testicle/engine/script.js"
     ],
     "testFile": {
-      "hash": "00117a0e9d4f52c397ee2d4216e008c65647cfedcc9a209b6689d1982e50d19a",
-      "size": 7125
+      "hash": "ee0ad0d478064414be3ac3a325494ad0bc2f601c7eb7e71ef0b0947e9746a648",
+      "size": 6385
     },
     "tests": [
       {
         "title": "spirit/app/testicle/preferences/script.js exists and loads, handing out open",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "open of a file that is not there answers get with the defaults: interactive true, scriptJson false, labsHeld false; the answer i",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "open reads interactive and scriptJson of the file, and labsHeld is false whatever the file says: it is false at every start",
-        "green": true,
-        "severity": 0.4
       },
       {
         "title": "open takes each preference of the file that is a boolean, and the default for one that is not; a file that is not JSON gives eve",
@@ -54,11 +44,6 @@
         "title": "set of what is already so answers changed false and writes no file; set of nothing, {} or undefined, does the same",
         "green": true,
         "severity": 0.4
-      },
-      {
-        "title": "set of labsHeld is a change in memory only: get answers it, the file never holds labsHeld, and the next open has it false",
-        "green": true,
-        "severity": 0.6
       },
       {
         "title": "set refuses with no-such-argument a name the preferences do not hold, a value that is not a boolean, and a preferences that is n",
@@ -91,6 +76,16 @@
         "severity": 0.5
       },
       {
+        "title": "open of a file that is not there answers get with the defaults: interactive true, scriptJson false; the answer is a copy, changi",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "open reads interactive and scriptJson of the file and nothing else: another name the file holds is not taken",
+        "green": true,
+        "severity": 0.4
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -106,78 +101,7 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
         "size": 1538,
-        "tests": [
-          {
-            "title": "the branch folders are recognized, an app's (desk) and a system one (fs) among them",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it declares none of the five verbs spirit/server/app/verbs describes",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server's",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          }
-        ]
+        "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
@@ -695,11 +619,6 @@
             "severity": 0.8
           },
           {
-            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
-            "green": false,
-            "severity": 0.6
-          },
-          {
             "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
             "green": true,
             "severity": 0.8
@@ -728,12 +647,22 @@
             "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
             "green": true,
             "severity": 0.6
+          },
+          {
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "a database file is named and opened by its owner script alone: every other script reaches its rows through the owner",
+            "green": true,
+            "severity": 0.8
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

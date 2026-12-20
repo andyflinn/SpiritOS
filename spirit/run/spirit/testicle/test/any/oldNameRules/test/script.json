@@ -5,7 +5,7 @@
       "hash": "0c083c1fbf63d40d58e250f9d1be3866a70afa29a49c3a9880e7907c24758fa0",
       "size": 10710
     },
-    "reds": 2,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [
@@ -23,8 +23,8 @@
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "61bc4f9b00a88752417c9d4db6f2d820c7707c990baafd07c2113a8d59e348a6",
-      "size": 11266
+      "hash": "43a8c280ee617dfffe1acac5aebaaa613f5ba2ce479e0cde749423f2186cbaff",
+      "size": 11284
     },
     "tests": [
       {
@@ -65,11 +65,6 @@
       {
         "title": "a planted repository missing one lower-case folder is red for the stand-in-lower-case rule",
         "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a mixed-case folder in a planted repository is red for the names rule",
-        "green": false,
         "severity": 0.4
       },
       {
@@ -153,6 +148,16 @@
         "severity": 0.6
       },
       {
+        "title": "a mixed-case folder in a planted repository is red for the names rule",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a folder named backup in a planted repository is red for the backup rule",
+        "green": true,
+        "severity": 0.4
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -160,11 +165,6 @@
       {
         "title": "it leaves no process behind",
         "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "a folder named backup in a planted repository is red for the backup rule",
-        "green": false,
         "severity": 0.7
       }
     ],
@@ -479,7 +479,7 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

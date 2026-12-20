@@ -114,10 +114,10 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/element/codeEditor/script.js",
-      "hash": "17b3ffbe4e4fc05dfc883e041d887bdc4adb8376cf7ee1e9994a7488356c4d9e",
-      "size": 3205
+      "hash": "77de5203733a88ef70945c3def520105c3d06f86c94c8b19ad8ad45237cc48bb",
+      "size": 3158
     },
-    "reds": 20,
+    "reds": 0,
     "browser": true,
     "node": true,
     "exposed": [
@@ -364,101 +364,6 @@
         "size": 4244,
         "tests": [
           {
-            "title": "it mounts by itself on a bare page that loads spirit.js and then this file alone",
-            "green": false,
-            "severity": 0.8
-          },
-          {
-            "title": "mounted empty, the box it puts into its container declares a constraint: overflow not visible",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "mounted empty, every input it draws has a maxlength",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "mounted empty, every input and button it draws has a listener on itself or on a node between it and its box",
-            "green": false,
-            "severity": 0.6
-          },
-          {
-            "title": "mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "it keeps its height and its width when given far more than it holds",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "every pictograph it draws lies inside the icon element",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "it never grows its box, and the page never scrolls sideways",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "every field it draws stops at its limit, typed past it",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "every call it puts on the wire goes through spirit",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "a change written into what it watches redraws it",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "every BRANCH it calls or watches, it required that BRANCH's interface itself, before the call or the watch",
-            "green": false,
-            "severity": 0.8
-          },
-          {
-            "title": "it sent writes and watches the store's paths for them",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "while its writes were out it changed only busy marks, disabled buttons and fine print",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "its searches are each made with a branch of the store, no rows of their own",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "every row its searches draw is a row their branch of the store holds",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "destroyed, its box is empty",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "destroyed, it lets every subscription it made go",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page",
-            "green": false,
-            "severity": 0.4
-          },
-          {
             "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
@@ -500,6 +405,46 @@
           },
           {
             "title": "the node answers its DEBUG page for it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it mounts by itself on a bare page that loads spirit.js and then this file alone",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "mounted empty, the box it puts into its container declares a constraint: overflow not visible",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it keeps its height and its width when given far more than it holds",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every pictograph it draws lies inside the icon element",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it never grows its box, and the page never scrolls sideways",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every call it puts on the wire goes through spirit",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it has no destroy of its own (an app is closed by the face)",
             "green": true,
             "severity": 0.4
           }
@@ -912,11 +857,6 @@
             "severity": 0.8
           },
           {
-            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
-            "green": false,
-            "severity": 0.6
-          },
-          {
             "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
             "green": true,
             "severity": 0.8
@@ -940,12 +880,17 @@
             "title": "no production module names or loads a test file or a suite: its requires list holds none",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
+            "green": true,
+            "severity": 0.6
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

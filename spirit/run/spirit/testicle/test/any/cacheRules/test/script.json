@@ -25,11 +25,77 @@
       "hash": "030610a39a5c2dbdf244e09fe7834aee58ce2625b8a2ef412da87ebbea1c129f",
       "size": 5590
     },
-    "tests": [],
+    "tests": [
+      {
+        "title": "it hands out appliesTo, its resource none, own false, its forbids and checks",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a script that asks requireScript at each use and keeps nothing is green, and the rule says something about it",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the old keepAnswer, an ANSWER object filled from requireScript by path, is red",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "storing a requireScript answer under its own literal path is red",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the same keeping under other names, a held object and a grab function, is red",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "keeping a branch by its path inside the .then of its requireScript is red",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "an object keyed by path that holds no loaded script, rows of its own, is green",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the spirit object, spirit/script.js, the one place a loaded script is kept, is not judged; nor is a test file",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "a vendored file is not judged: appliesTo says no",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
     "generalTests": [
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

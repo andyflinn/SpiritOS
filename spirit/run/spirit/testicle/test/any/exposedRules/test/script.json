@@ -114,10 +114,10 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/test/any/exposedRules/script.js",
-      "hash": "dffda033615c2209a3ee5bbc38a7c973e08c523689697dc7195f02cde7cff205",
-      "size": 8297
+      "hash": "a440a4a095209f8632106e7f5ce32bd52617527aa58ffe6bf34afb0fb4088e71",
+      "size": 8382
     },
-    "reds": 1,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [
@@ -163,11 +163,6 @@
         "severity": 0.4
       },
       {
-        "title": "namesIn takes from what testicle files for a script the first name after the script's own path",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "judgeFile: a script using only exposed names, through a variable, a spirit path or the spirit object, is green",
         "green": true,
         "severity": 0.6
@@ -185,11 +180,6 @@
       {
         "title": "judgeFile: a script reaching its own functions, by name or computed on its own table, is green",
         "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "checks judges a script through testicle's filing on the node it runs with: a reach past what spirit/time exposes is red, its exp",
-        "green": false,
         "severity": 0.6
       },
       {
@@ -213,6 +203,26 @@
         "severity": 0.6
       },
       {
+        "title": "namesIn takes from what testicle files for a script the first name after the script's own path, and the whole dotted name after ",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "judgeFile: a dotted verb named by a string in brackets counts as that name: green when testicle files it, red when not",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "judgeFile: a use of a script the tree does not hold, or of a vendored one, is not judged here: green",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "checks judges a script through testicle's filing on the node it runs with: a reach past what spirit/time exposes is red, its exp",
+        "green": true,
+        "severity": 0.6
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -226,7 +236,7 @@
     "generalTests": [
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

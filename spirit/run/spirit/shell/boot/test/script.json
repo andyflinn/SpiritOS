@@ -7,10 +7,8 @@
     },
     "reds": 0,
     "browser": true,
-    "node": true,
-    "exposed": [
-      "spirit.shell.boot.code"
-    ],
+    "node": false,
+    "exposed": [],
     "requires": [
       "spirit/contact/script.js",
       "spirit/element/joinSteps/script.js",
@@ -45,11 +43,6 @@
       },
       {
         "title": "nothing of them is left at the run root or in shell/",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "no page address map: the servers have no pageFile, and face.html names /spirit/script.js and /spirit/shell/favicon.svg",
         "green": true,
         "severity": 0.2
       },
@@ -147,6 +140,11 @@
         "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
         "green": true,
         "severity": 0.5
+      },
+      {
+        "title": "face.html names /spirit/script.js and /spirit/shell/favicon.svg by their own paths",
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "it leaves no temp folder behind",
@@ -581,7 +579,7 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

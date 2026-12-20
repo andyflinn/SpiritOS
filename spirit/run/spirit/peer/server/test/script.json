@@ -5,7 +5,7 @@
       "hash": "14d306df83672e065231f58e1ebc31eac1177592434b1e01d57eca0d9891291d",
       "size": 339
     },
-    "reds": 12,
+    "reds": 0,
     "browser": true,
     "node": true,
     "exposed": [
@@ -99,8 +99,58 @@
         "severity": 0.2
       },
       {
+        "title": "two scratch nodes come up seated on one scratch relay, A its owner and B a member by A's invite",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a card asked of B answers 202 with the post's hash, a string",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the card post's life on A's stream is accepted, try 1, delivered, in that order",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the card post's delivered event carries B's card, signed by B, as its text",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a post to B answers 202 with its hash before its delivered event is on A's stream",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the post's life on A's stream is accepted, try 1, delivered, in that order",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every event of the post names its queue, the scratch relay's url, and carries its queue's count of posts, a number",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the post's delivered event carries no text, B's receipt being empty",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "B, granted spirit.peer by A, asking A for spirit.peer.post is refused",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "B, granted spirit by A, asking A for spirit.subscribe is refused",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "with B stopped, a post to B with patienceMs 3000 answers 202 and ends expired, 3 to 6 s after it was accepted",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
@@ -112,56 +162,6 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "two scratch nodes come up seated on one scratch relay, A its owner and B a member by A's invite",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "a card asked of B answers 202 with the post's hash, a string",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the card post's life on A's stream is accepted, try 1, delivered, in that order",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the card post's delivered event carries B's card, signed by B, as its text",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a post to B answers 202 with its hash before its delivered event is on A's stream",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the post's life on A's stream is accepted, try 1, delivered, in that order",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "every event of the post names its queue, the scratch relay's url, and carries its queue's count of posts, a number",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the post's delivered event carries no text, B's receipt being empty",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "B, granted spirit.peer by A, asking A for spirit.peer.post is refused",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "B, granted spirit by A, asking A for spirit.subscribe is refused",
-        "green": false,
-        "severity": 0.2
       }
     ],
     "generalTests": [
@@ -169,53 +169,7 @@
         "name": "spirit/testicle/run/node/script.js",
         "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
         "size": 1538,
-        "tests": [
-          {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          }
-        ]
+        "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
@@ -578,11 +532,6 @@
             "severity": 0.8
           },
           {
-            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
-            "green": false,
-            "severity": 0.6
-          },
-          {
             "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
             "green": true,
             "severity": 0.8
@@ -606,12 +555,22 @@
             "title": "no production module names or loads a test file or a suite: its requires list holds none",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
+            "green": true,
+            "severity": 0.6
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

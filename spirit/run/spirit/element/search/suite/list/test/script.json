@@ -5,11 +5,10 @@
       "hash": "4ce1db4f7bfb3db493ff7f640a52f153eb21cc1c34b672ea0e1077f2b477bd63",
       "size": 3672
     },
-    "reds": 16,
+    "reds": 0,
     "browser": true,
-    "node": true,
+    "node": false,
     "exposed": [
-      "spirit.element.search.suite.list.code",
       "spirit.element.search.suite.list.create"
     ],
     "requires": [
@@ -56,6 +55,81 @@
         "severity": 0.2
       },
       {
+        "title": "tests of alpha and beta are set, each in its own suite and in one general suite",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it lists the script's own suite rows: its own test and the general suite",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it lists no suite row of another script",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it lists each suite once",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its columns are the run button first with no sort, then Suite and Status, each a sort trigger",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its rows are sorted by suite, ascending",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "each row shows its suite as testicleWords names it and its status, the server's word",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a row pressed is handed to pick, by its key",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with no script, it lists every suite, each once: the general suite of both scripts once",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a script no suite row concerns, delta, never planted, says no suite concerns it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a suite row written for the script shows by itself",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a drawn row follows its suite row: when a success is reported for it, the row shows \"green\" by itself",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "when a failure is reported after that success, the same row shows \"still red\" by itself",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "as a dropdown, it shows its placeholder in its field",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "destroy leaves its container empty",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -64,81 +138,6 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "tests of alpha and beta are set, each in its own suite and in one general suite",
-        "green": false,
-        "severity": 0.7
-      },
-      {
-        "title": "it lists the script's own suite rows: its own test and the general suite",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "it lists no suite row of another script",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "it lists each suite once",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "its columns are the run button first with no sort, then Suite and Status, each a sort trigger",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "each row shows its suite as testicleWords names it and its status, the server's word",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "with no script, it lists every suite, each once: the general suite of both scripts once",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "when a failure is reported after that success, the same row shows \"still red\" by itself",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "its rows are sorted by suite, ascending",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a row pressed is handed to pick, by its key",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a suite row written for the script shows by itself",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "a drawn row follows its suite row: when a success is reported for it, the row shows \"green\" by itself",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "a script no suite row concerns, delta, never planted, says no suite concerns it",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "as a dropdown, it shows its placeholder in its field",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "destroy leaves its container empty",
-        "green": false,
-        "severity": 0.2
       }
     ],
     "generalTests": [
@@ -276,58 +275,16 @@
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
-          }
-        ]
-      },
-      {
-        "name": "spirit/testicle/run/node/script.js",
-        "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
-        "size": 1538,
-        "tests": [
-          {
-            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
-            "green": true,
-            "severity": 0.7
           },
           {
-            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "title": "every BRANCH it calls or watches could be judged: no BRANCH's interface was asked by other scripts past the watch's count before",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "title": "every row its searches draw is a row their branch of the store holds",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "on the node, loading it prints nothing",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, loading it leaves no timer running",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "on the node, every connection it opens as it loads goes through spirit",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
           }
         ]
       },
@@ -807,11 +764,6 @@
             "severity": 0.4
           },
           {
-            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
-            "green": false,
-            "severity": 0.6
-          },
-          {
             "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
             "green": true,
             "severity": 0.8
@@ -837,20 +789,20 @@
             "severity": 0.4
           },
           {
-            "title": "it leaves no temp folder behind",
+            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
             "green": true,
-            "severity": 0.7
+            "severity": 0.6
           },
           {
-            "title": "it leaves no process behind",
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
             "green": true,
-            "severity": 0.7
+            "severity": 0.6
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

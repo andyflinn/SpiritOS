@@ -2,8 +2,8 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/suite/script.js",
-      "hash": "be3aec73eaf6ca6e3f5f455243cd5321b6d833f4a1708bced61a6a73a472f082",
-      "size": 5612
+      "hash": "873d275dddae6da0ec2a3a6f608fa600f962e4c90e4cb4aa87f0c37d247f16b8",
+      "size": 5696
     },
     "reds": 0,
     "browser": true,
@@ -11,13 +11,15 @@
     "exposed": [
       "spirit.app.testicle.suite.open"
     ],
-    "requires": [],
+    "requires": [
+      "spirit/app/testicle/testicle/script.js"
+    ],
     "requiredBy": [
       "spirit/app/testicle/engine/script.js"
     ],
     "testFile": {
-      "hash": "51df8ff30f51ffe29b058e86938427717b335d491054449c5568f776ad962469",
-      "size": 12142
+      "hash": "ce1bb2f8fb8f27f189eeb96a2a183398f4b268426aabcecb5a239575f6d17bac",
+      "size": 12704
     },
     "tests": [
       {
@@ -131,6 +133,11 @@
         "severity": 0.5
       },
       {
+        "title": "owedRows counts the live rows owing a run that testicle runs itself: a row of a gaps-job suite (a .json in a cognitive/job folde",
+        "green": true,
+        "severity": 0.6
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -196,20 +203,15 @@
       },
       {
         "name": "spirit/testicle/run/node/script.js",
-        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
+        "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
         "size": 1538,
         "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
+        "hash": "8308ef0b3b76d768da45f29c4a6a2d6faf616de7026e3da2ac5c15d98c2f6598",
         "size": 10384,
         "tests": [
-          {
-            "title": "its first plain require is the spirit object, spirit/script.js",
-            "green": true,
-            "severity": 0.2
-          },
           {
             "title": "it throws nothing at its top level",
             "green": true,
@@ -331,11 +333,6 @@
             "severity": 0.5
           },
           {
-            "title": "it starts with 'use strict', takes spirit first, and loads the tree only through spirit.requireScript",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "spirit/job/script.js holds the verbs search, get, create, cancel and delete, their words unchanged",
             "green": true,
             "severity": 0.4
@@ -387,11 +384,6 @@
           },
           {
             "title": "it seats every row a search offers its bucket, the words only ranking",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it requires spirit.js first",
             "green": true,
             "severity": 0.4
           },
@@ -454,11 +446,6 @@
             "title": "there is a module to judge for its buckets",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "no production module loads or requires a test file",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "the app's data.js, or client/script.js in the new format, is there",
@@ -724,12 +711,62 @@
             "title": "node reads it as a script: node --check passes",
             "green": true,
             "severity": 0.2
+          },
+          {
+            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "a database file is named and opened by its owner script alone: every other script reaches its rows through the owner",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it loads only node's own modules by a plain require",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands out every function under the name it is declared with",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no production module names or loads a test file or a suite: its requires list holds none",
+            "green": true,
+            "severity": 0.4
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

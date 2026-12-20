@@ -5,7 +5,7 @@
       "hash": "1545c1bbe56528f09400ba0afc8cf422594ea85eca3dcc3ef0b1e3691cac0806",
       "size": 907
     },
-    "reds": 1,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [
@@ -18,8 +18,8 @@
     "requires": [],
     "requiredBy": [],
     "testFile": {
-      "hash": "a837bfcc71ab6e7499b283f3104917571489485f3dc39b88b3c51b2432eb1331",
-      "size": 4563
+      "hash": "6af311a7cab73a6ec79ce2f1258dbedac9a243e074a165c6ed6cd6fdf3d2b688",
+      "size": 4587
     },
     "tests": [
       {
@@ -31,11 +31,6 @@
         "title": "it applies to a product script under spirit/app/testicle, and not to a test file, a temp file, another branch or a file that is ",
         "green": true,
         "severity": 0.4
-      },
-      {
-        "title": "the planted repositories are git trees",
-        "green": false,
-        "severity": 0.2
       },
       {
         "title": "a script with no NUL byte passes, and one holding a real NUL byte, or none there, is red; the text of an escape is no NUL byte",
@@ -56,6 +51,11 @@
         "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
         "green": true,
         "severity": 0.5
+      },
+      {
+        "title": "the planted repositories are git trees",
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "it leaves no temp folder behind",
@@ -379,7 +379,7 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

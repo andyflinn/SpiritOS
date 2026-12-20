@@ -17,8 +17,8 @@
     "requires": [],
     "requiredBy": [],
     "testFile": {
-      "hash": "ec12899f1179a20eeab20f3888ada13ec7639f3129046e7634fc1d3b165e658b",
-      "size": 2592
+      "hash": "b1e0fa638b33619f895e4fc17f867a2cec52b2f0f66dcf015c8283a08d614def",
+      "size": 2575
     },
     "tests": [
       {
@@ -560,7 +560,7 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "944aac3fc7cafc4f689c91d36fa22579648701734854fe8c0694826ff8d711fc",
+        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {
