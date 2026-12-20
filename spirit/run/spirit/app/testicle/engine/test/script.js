@@ -1974,7 +1974,7 @@ test.run('in auto busy is one flag: with two suites flagged it is heard true fro
   const between = flags.slice(first).filter(function (f) { return f.at <= end; });
   return (between.every(function (f) { return f.busy; }) && flags.length > 0 && !flags[flags.length - 1].busy) || false;
 }, test.limit.long, { why: 'it changes two scripts in auto and reads the busy flags of testicle\'s stream until it is idle again' });
-test.run('in auto while testicle is busy no message of the stream carries a ttl of 0, and every message carries busy, running, ttl, owed, reds and blues', 0.9, async function () {
+test.run('in auto while testicle is busy no message of the stream carries a ttl of 0, every status message carries busy, running and ttl, and its job row the reported owed, reds and blues', 0.9, async function () {
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: false, labsHeld: false } });
   await idle(30000);
@@ -1985,9 +1985,10 @@ test.run('in auto while testicle is busy no message of the stream carries a ttl 
   await heardEnd(heard, 12000);
   heard.stop();
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
-  const parts = heard.text.split('"testicle":{').slice(1).filter(function (x) { return /^"(busy|running|ttl)"/.test(x); });
+  const lines = heard.text.split('\n').filter(function (l) { return /"testicle":\{"(busy|running|ttl)"/.test(l); });
+  const parts = lines.map(function (l) { return l.split('"testicle":{')[1]; });
   const busy = parts.filter(function (x) { return /"busy":true/.test(x); });
-  const whole = parts.every(function (x) { return ['"busy"', '"running"', '"ttl"', '"owed"', '"reds"', '"blues"'].every(function (f) { return x.indexOf(f) !== -1; }); });
+  const whole = lines.every(function (l) { const x = l.split('"testicle":{')[1]; return ['"busy"', '"running"', '"ttl"'].every(function (f) { return x.indexOf(f) !== -1; }) && ['"owed"', '"reds"', '"blues"'].every(function (f) { return l.indexOf(f) !== -1; }); });
   const zero = busy.filter(function (x) { return /"ttl":0[,}]/.test(x); });
   return (busy.length >= 1 && whole && zero.length === 0) || false;
 }, test.limit.slow, { why: 'it changes two scripts in auto, listens for twelve seconds and reads every status message of the stream' });

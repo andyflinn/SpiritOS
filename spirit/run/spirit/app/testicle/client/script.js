@@ -46,10 +46,6 @@
         if (typeof a.busy === 'boolean') mon.busy = a.busy;
         if (typeof a.running === 'string') { mon.running = a.running; mon.ttl = typeof a.ttl === 'number' && a.ttl >= 0 ? a.ttl : undefined; } else if (typeof a.ttl === 'number' && a.ttl >= 0) mon.ttl = a.ttl;
         if (typeof a.alarm === 'string') mon.alarm = a.alarm;
-        if (isOwed(a.owed)) mon.owed = { suites: a.owed.suites, classifications: a.owed.classifications };
-        if (typeof a.reds === 'number') mon.reds = a.reds;
-        if (typeof a.blues === 'number') mon.blues = a.blues;
-        if (isLeaders(a.leaders)) mon.leaders = a.leaders;
         var row = TABLES.indexOf(a.table) !== -1 && a.row && typeof a.row === 'object' ? a.row : null;
         var k = row ? keyOf(a.table, row) : '';
         if (k && a.table === 'testicle' && a.change === 'deleted') V.del(a.table + '/' + k);

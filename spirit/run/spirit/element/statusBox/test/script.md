@@ -36,7 +36,7 @@ On a fake stream the test publishes itself (goal/G49.40; Andy: *"a status box te
 event-stream to the browser via spirit.publish????"*, then *"a test-owner publisher streams every scenario to browser elements you
 want tested"*). A scratch lab node with testicle's server stood in (`spirit/testicle/headLessChrome/script.js`, `standIn`: it answers
 the mode interactive and does nothing else), and every event of testicle's stream published by the test, in testicle's own shape
-(`app.testicle`: busy, running, owed, reds, leaders, preferences, a table row), through `spirit.publish` (`publisher`, `play`:
+(`app.testicle`: busy, running, preferences, a table row; the job's `data`: owed, reds, blues, leaders), through `spirit.publish` (`publisher`, `play`:
 each step waited for until the box shows it). What testicle streams and when is judged in testicle's own tests.
 
 It judges: the box mounted alone on a page that loaded it by itself; one box with the mode and the busy icon; the icons in a block on the left, the whole block one shared bubble, the icons vertically centred in it, at twice the container's font size; the mode testicle answers (🖖); 🛌 when the stream says idle; 🚶‍➡️ while the stream says the classifier runs; the mode streamed to auto and back, 🤖 then 🖖 by itself (box v143); the number of reds in a red box at the bar's right edge, its number 2em, the box 3em wide, raised and lowered as the stream's count moves, unseen at zero; destroyed, an empty container.

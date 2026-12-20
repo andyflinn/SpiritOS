@@ -42,7 +42,7 @@ test.run('the node testicle provides is there with its DEBUG on and testicle\'s 
 }, test.limit.slow, { why: 'it stands testicle\'s server in on the provided node' });
 test.run('the test publishes on testicle\'s job through spirit.publish', 0.2, async function () {
   if (!W.node || !W.node.up) return false;
-  return (await H.until(function () { return say({ busy: false, running: '', owed: { suites: 0, classifications: 0 }, reds: 0, leaders: NO_LEADERS }); }, H.WAIT)) || false;
+  return (await H.until(function () { return say({ busy: false, running: '' }, { owed: { suites: 0, classifications: 0 }, reds: 0, leaders: NO_LEADERS }); }, H.WAIT)) || false;
 }, test.limit.slow, { why: 'it waits for testicle\'s job to stand' });
 test.run('a page loads the box by itself and mounts it alone', 0.2, async function () {
   if (!W.chrome || !W.node || !W.node.up) return false;
@@ -86,12 +86,12 @@ test.run('it shows the mode testicle answers: 🖖, interactive', 0.2, async fun
 }, test.limit.slow, { why: 'it waits for the box' });
 test.run('when the stream says idle, the box shows 🛌', 0.2, async function () {
   if (!W.ok) return false;
-  return (await W.pub.play([{ app: { testicle: { busy: false, running: '', leaders: NO_LEADERS } }, landed: function () { return lastIcon().then(function (g) { return /🛌/.test(g); }); } }]))[0] || false;
+  return (await W.pub.play([{ app: { testicle: { busy: false, running: '' } }, data: { leaders: NO_LEADERS }, landed: function () { return lastIcon().then(function (g) { return /🛌/.test(g); }); } }]))[0] || false;
 }, test.limit.slow, { why: 'it publishes and waits for the box' });
 test.run('while the stream says testicle classifies, the box shows its walking icon', 0.2, async function () {
   if (!W.ok) return false;
   const steps = [1, 2, 3, 4, 5].map(function (n) {
-    return { app: { testicle: { busy: true, owed: { suites: 0, classifications: 30 - n }, running: running({ classifier: CLASSIFIER, total: 30, classified: n, script: Z + 'zzC' + n + '.js' }) } },
+    return { app: { testicle: { busy: true, running: running({ classifier: CLASSIFIER, total: 30, classified: n, script: Z + 'zzC' + n + '.js' }) } }, data: { owed: { suites: 0, classifications: 30 - n } },
       landed: function () { return lastIcon().then(function (g) { return /\u{1F6B6}/u.test(g); }); } };
   });
   const got = await W.pub.play(steps);
@@ -115,7 +115,7 @@ const RED_BOX = '(function () { var b = document.getElementById("zzA"); if (!b) 
   ' var r = box.getBoundingClientRect(); var sb = box.parentElement && box.parentElement !== b ? box.parentElement : b; var sr = sb.getBoundingClientRect(), sc = getComputedStyle(sb);' +
   ' var inner = sr.right - parseFloat(sc.paddingRight) - parseFloat(sc.borderRightWidth); return JSON.stringify({ n: Number(String(hit.textContent).trim()), right: r.right, barRight: inner, px: parseFloat(getComputedStyle(hit).fontSize), barPx: parseFloat(getComputedStyle(b).fontSize), w: r.width, hw: hit.getBoundingClientRect().width, boxPx: parseFloat(getComputedStyle(box).fontSize) }); }())';
 const redBox = function () { return ev(RED_BOX).then(function (t) { return t ? JSON.parse(t) : null; }); };
-const redsStep = function (n) { return { app: { testicle: { reds: n } }, landed: function () { return redBox().then(function (x) { W.box = x; return !!x && !x.none && x.n === n; }); } }; };
+const redsStep = function (n) { return { data: { reds: n }, landed: function () { return redBox().then(function (x) { W.box = x; return !!x && !x.none && x.n === n; }); } }; };
 test.run('the status bar shows the number of reds the stream brings in a red box', 0.4, async function () {
   if (!W.ok) return false;
   return (await W.pub.play([redsStep(3)]))[0] || false;
@@ -151,12 +151,12 @@ test.run('a count of five digits stands whole in the red box, which stays 3em wi
 }, test.limit.slow, { why: 'it publishes the reds and waits for the box' });
 test.run('with no reds in the stream the red box is not seen', 0.4, async function () {
   if (!W.ok) return false;
-  return (await W.pub.play([{ app: { testicle: { reds: 0 } }, landed: function () { return redBox().then(function (x) { return !!x && x.none === true; }); } }]))[0] || false;
+  return (await W.pub.play([{ data: { reds: 0 }, landed: function () { return redBox().then(function (x) { return !!x && x.none === true; }); } }]))[0] || false;
 }, test.limit.slow, { why: 'it publishes the reds and waits for the box' });
 const ALARM = 'running everything took 2500 ms, past its limit 1000';
 const BLUE_BOX = RED_BOX.replace('Number(m[1]) >= 150 && Number(m[2]) <= 110 && Number(m[3]) <= 110', 'Number(m[3]) >= 150 && Number(m[1]) <= 110');
 const blueBox = function () { return ev(BLUE_BOX).then(function (t) { return t ? JSON.parse(t) : null; }); };
-const colourStep = function (reds, blues) { return { app: { testicle: { reds: reds, blues: blues } }, landed: async function () { const r = await redBox(), b = await blueBox(); W.red = r; W.blue = b; return !!r && !!b && (reds ? r.n === reds : r.none === true) && (blues ? b.n === blues : b.none === true); } }; };
+const colourStep = function (reds, blues) { return { data: { reds: reds, blues: blues }, landed: async function () { const r = await redBox(), b = await blueBox(); W.red = r; W.blue = b; return !!r && !!b && (reds ? r.n === reds : r.none === true) && (blues ? b.n === blues : b.none === true); } }; };
 test.run('the cognitive count the stream brings as blues is shown in a blue box, beside the red box and its own number', 0.8, async function () {
   if (!W.ok) return false;
   return (await W.pub.play([colourStep(3, 5)]))[0] || false;
@@ -184,10 +184,10 @@ test.run('big counts never widen the bar: in a 520 px space it stays 520 px wide
   if (!W.ok) return false;
   await ev('(function () { var g = document.createElement("div"); g.id = "zzG"; g.style.cssText = "display:grid;width:520px"; var b = document.createElement("div"); g.appendChild(b); document.body.appendChild(g); window.m_zzG = window.spirit.element.statusBox.create(b); return true; }())');
   const long = Z + 'a/very/long/way/down/to/a/script/with/a/long/name/indeed/'.repeat(3) + 'zzLong.js';
-  await W.pub.play([{ app: { testicle: { busy: true, running: running({ suite: long, script: long, tested: 1 }), reds: 1234, blues: 567 } }, landed: function () { return ev('String(document.querySelector("#zzG .testicle-reds").textContent) === "1234"').then(function (v) { return v === true; }); } }]);
+  await W.pub.play([{ app: { testicle: { busy: true, running: running({ suite: long, script: long, tested: 1 }) } }, data: { reds: 1234, blues: 567 }, landed: function () { return ev('String(document.querySelector("#zzG .testicle-reds").textContent) === "1234"').then(function (v) { return v === true; }); } }]);
   const w = await ev('(function () { var g = document.getElementById("zzG").getBoundingClientRect(); var at = function (q) { var r = document.querySelector("#zzG " + q).getBoundingClientRect(); return { w: r.width, right: r.right - g.left }; }; return { bar: at(".testicle-status"), red: at(".testicle-reds"), blue: at(".testicle-blues") }; }())');
   await ev('(function () { window.m_zzG.destroy(); document.getElementById("zzG").remove(); return true; }())');
-  await W.pub.play([{ app: { testicle: { busy: false, running: '', reds: 0, blues: 0 } }, landed: function () { return Promise.resolve(true); } }]);
+  await W.pub.play([{ app: { testicle: { busy: false, running: '' } }, data: { reds: 0, blues: 0 }, landed: function () { return Promise.resolve(true); } }]);
   return (!!w && w.bar.w <= 521 && w.red.right <= 521 && w.blue.right <= 521) || false;
 }, test.limit.slow, { why: 'it mounts a second box and publishes a long path' });
 
@@ -236,7 +236,7 @@ test.run('a job that ends takes its icon away, the others stay', 0.8, async func
   return !!(await jobIconsAre([])) || false;
 }, test.limit.slow, { why: 'it feeds ended job rows and waits for the icons to go' });
 const COUNT_AT = function (sel) { return ev('(function () { var e = document.querySelector("#zzA ' + sel + '"); if (!e) return null; var q = e.getBoundingClientRect(); return JSON.stringify({ text: String(e.textContent || "").trim(), title: String(e.title || ""), left: q.left, right: q.right, shown: q.width > 0 && getComputedStyle(e).visibility !== "hidden" }); }())').then(function (s) { return s ? JSON.parse(s) : null; }); };
-const countsStep = function (cls, owed, want) { return { app: { testicle: { owed: { classifications: cls, suites: owed }, reds: 5, blues: 6 } }, landed: function () { return COUNT_AT('[data-unclassified]').then(function (u) { return COUNT_AT('[data-needrun]').then(function (n) { return !!u && !!n && u.text === String(cls) && n.text === String(owed); }); }); } }; };
+const countsStep = function (cls, owed, want) { return { data: { owed: { classifications: cls, suites: owed }, reds: 5, blues: 6 }, landed: function () { return COUNT_AT('[data-unclassified]').then(function (u) { return COUNT_AT('[data-needrun]').then(function (n) { return !!u && !!n && u.text === String(cls) && n.text === String(owed); }); }); } }; };
 test.run('the right side shows the unclassified count and the need running count, the stream\'s, each titled with its words', 0.8, async function () {
   if (!W.ok) return false;
   if (!(await W.pub.play([countsStep(7, 3)]))[0]) return false;

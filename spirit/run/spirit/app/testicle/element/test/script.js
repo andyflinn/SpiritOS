@@ -737,7 +737,6 @@ test.run('once the server is back to listening, the monitor shows 🛌', 0.2, as
 const LONGFILE = Z + 'zzMonitor' + 'Long'.repeat(60) + '.js';
 const PUB = function () { return LABH.publisher(N, 'spirit.app.testicle'); };
 const RUNNING = function (o) { return JSON.stringify(o); };
-const IDLE = { app: { testicle: { busy: false, running: '', owed: { suites: 0, classifications: 0 } } } };
 let monitorBefore = null, barLong = null;
 
 const GEAR = '(function () { var b = document.getElementById("zzBox"); var t = b ? Array.prototype.slice.call(b.querySelectorAll("button[data-side=\\"left\\"][data-tool]")).filter(function (i) { return /⚙/.test(String(i.textContent || "") + String(i.getAttribute("title") || "")); })[0] : null; if (!t) return false; t.click(); return true; }())';
@@ -1323,7 +1322,7 @@ const STATUS_TAB = function () { return T('tabs()').then(function (ts) { return 
 const TILES = '(function () { var c = window.__t.center(); if (!c) return null; var seen = function (e) { return e.getClientRects().length > 0; }; var tab = Array.prototype.slice.call(c.querySelectorAll(".tab-content")).filter(seen)[0]; if (!tab) return null; var tiles = Array.prototype.slice.call(tab.querySelectorAll("[data-tile]")).filter(seen).map(function (e) { var v = e.querySelector(".value"); return { label: e.getAttribute("data-tile"), value: v ? String(v.textContent || "").trim() : "", text: String(e.innerText || e.textContent || "") }; }); return { tiles: tiles, text: String(tab.innerText || "") }; }())';
 const ENDED_WORDS = ['completed', 'failed', 'cancelled', 'stopped'];
 const feedNode = function (job, tick) { const ticks = tick === undefined ? ENDED_WORDS.indexOf(String(job.status)) === -1 : tick === true; return c.evaluate('(function () { window.__nodeFed = false; Promise.resolve(window.spirit.requireScript("spirit/client/script.js")).then(function (m) { m.takeJob(' + JSON.stringify(job) + '); ' + (ticks ? 'm.takeJob(' + JSON.stringify({ id: job.id, alive: true }) + '); ' : '') + 'window.__nodeFed = true; }); return true; }())').then(function () { return until(function () { return c.evaluate('window.__nodeFed === true'); }, 10000); }); };
-const monitorRow = function (owed, reds, blues) { return { id: 'spirit.app.testicle', module: 'spirit.app.testicle', kind: 'server', status: 'running', updatedAt: Date.now(), app: { testicle: { busy: false, running: '', owed: owed, reds: reds, blues: blues } } }; };
+const monitorRow = function (owed, reds, blues) { return { id: 'spirit.app.testicle', module: 'spirit.app.testicle', kind: 'server', status: 'running', updatedAt: Date.now(), data: { owed: owed, reds: reds, blues: blues }, app: { testicle: { busy: false, running: '' } } }; };
 async function openStatusTab() {
   if (!face()) return false;
   const tab = await STATUS_TAB();

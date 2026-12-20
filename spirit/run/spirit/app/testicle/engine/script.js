@@ -118,7 +118,6 @@ let job = null;
 let classifyMs = 0;
 let classifyNext = 0;
 let spentNow = 0;
-let heldState = {};
 let recordedAt = 0;
 let periodExpect = 0;
 let periodAt = 0;
@@ -1011,7 +1010,6 @@ function toldOwed() {
     if (reds !== leadersAt) { leaders = leadersNow(); leadersAt = reds; }
   } catch (e) { return; }
   const top = leaders;
-  heldState = { owed: o, reds: reds, blues: blues, leaders: top };
   const s = JSON.stringify([o, reds, blues, top]);
   if (s === owedTold) return;
   const since = Date.now() - owedToldAt;
@@ -1021,7 +1019,7 @@ function toldOwed() {
   }
   owedTold = s;
   owedToldAt = Date.now();
-  const say = function () { if (owedTold === s) appServer.publish({ testicle: { owed: o, reds: reds, blues: blues, leaders: top, busy: busyNow(), running: runningNow(), ttl: ttlNow() } }); };
+  const say = function () { if (owedTold === s) appServer.publish({ testicle: { busy: busyNow(), running: runningNow(), ttl: ttlNow() } }); };
   Promise.resolve(spirit.requireScript('spirit/server/app/script.js').job.report({ data: { owed: o, reds: reds, blues: blues, leaders: top } })).then(say, say);
 }
 let busyTold = false;
@@ -1267,7 +1265,7 @@ function ttlFigured() {
 function stateMessage(v) {
   const b = busyNow();
   if (b && !(v > 0)) return null;
-  return Object.assign({ busy: b, running: runningNow() }, heldState, { ttl: v || 0 }, ttlParts ? { ttlParts: ttlParts } : {});
+  return Object.assign({ busy: b, running: runningNow() }, { ttl: v || 0 }, ttlParts ? { ttlParts: ttlParts } : {});
 }
 function tellTtl() {
   const v = ttlNow();
