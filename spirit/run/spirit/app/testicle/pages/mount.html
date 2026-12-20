@@ -4,21 +4,6 @@
 <meta charset="utf-8">
 <title>mount</title>
 <link rel="stylesheet" href="/spirit/shell/shell.css" />
-<link rel="stylesheet" href="/spirit/element/codeMirror/lib/codemirror.css" />
-<link rel="stylesheet" href="/spirit/element/codeMirror/theme/material-darker.css" />
-<link rel="stylesheet" href="/spirit/element/codeMirror/addon/dialog/dialog.css" />
-<script src="/spirit/element/codeMirror/lib/codemirror.js"></script>
-<script src="/spirit/element/codeMirror/addon/dialog/dialog.js"></script>
-<script src="/spirit/element/codeMirror/addon/search/searchcursor.js"></script>
-<script src="/spirit/element/codeMirror/addon/search/search.js"></script>
-<script src="/spirit/element/codeMirror/addon/search/jump-to-line.js"></script>
-<script src="/spirit/element/codeMirror/mode/xml/xml.js"></script>
-<script src="/spirit/element/codeMirror/mode/javascript/javascript.js"></script>
-<script src="/spirit/element/codeMirror/mode/css/css.js"></script>
-<script src="/spirit/element/codeMirror/mode/markdown/markdown.js"></script>
-<script src="/spirit/element/codeMirror/mode/htmlmixed/htmlmixed.js"></script>
-<link rel="stylesheet" href="/spirit/element/mdViewer/mdViewer.css" />
-<script src="/spirit/element/markdownIt/lib/markdown-it.umd.min.js"></script>
 <style>html, body { height: 100%; margin: 0; } body { display: flex; flex-direction: column; }</style>
 </head>
 <body>
@@ -32,8 +17,22 @@
   function failed(e) { report.state = "failed"; report.error = String((e && e.message) || e || "failed"); }
   var module = new URLSearchParams(location.search).get("module") || "";
   if (!/^spirit\/[A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+)*$/.test(module) || module.indexOf("..") !== -1) { failed(new Error("no module to mount: " + module)); return; }
+  function faceTags() {
+    return fetch("/spirit/shell/face.html").then(function (r) { return r.text(); }).then(function (html) {
+      var head = new DOMParser().parseFromString(html, "text/html").head;
+      var tags = Array.prototype.filter.call(head.querySelectorAll("link[rel=stylesheet][href], script[src]"), function (t) { var at = t.getAttribute("href") || t.getAttribute("src"); return at !== "/spirit/script.js" && !document.querySelector("[src=\"" + at + "\"],[href=\"" + at + "\"]"); });
+      return tags.reduce(function (done, t) {
+        return done.then(function () { return new Promise(function (ok) {
+          var el = document.createElement(t.tagName.toLowerCase() === "script" ? "script" : "link");
+          if (el.tagName === "SCRIPT") el.src = t.getAttribute("src"); else { el.rel = "stylesheet"; el.href = t.getAttribute("href"); }
+          el.onload = function () { ok(); }; el.onerror = function () { ok(); };
+          document.head.appendChild(el);
+        }); });
+      }, Promise.resolve());
+    });
+  }
   var file = module + ".js";
-  Promise.resolve(spirit.startPage()).then(function () { report.requiring = true; return spirit.requireScript(file); }).then(function (el) {
+  faceTags().then(function () { return spirit.startPage(); }).then(function () { report.requiring = true; return spirit.requireScript(file); }).then(function (el) {
     report.loaded = true;
     try { report.exposed = el && (typeof el === "object" || typeof el === "function") ? Object.keys(el).sort() : []; } catch (e) { report.exposed = []; }
     if (file === "spirit/script.js") { try { Object.keys(window.spirit).forEach(function (k) { var v = window.spirit[k]; if (v && typeof v._spiritPath === "string") return; if (v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).some(function (n) { var w = v[n]; return !!w && (typeof w === "object" || typeof w === "function") && typeof w._spiritPath === "string"; })) return; if (report.exposed.indexOf(k) === -1) report.exposed.push(k); }); report.exposed.sort(); } catch (e) {  } }
