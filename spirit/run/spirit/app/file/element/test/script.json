@@ -1119,167 +1119,119 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "c229b6c53ad0b2d74566eb5b8fee81f1875517633abe0c2bba13a1447d191664",
+    "hash": "b364ae9f29921569cb73c6f4f5451a9c96aa3e33e6e18b817f114140d998a591",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797715968853,
-      "executionTime": 77450,
-      "tokensIn": 28634,
-      "tokensOut": 3379
+      "startTime": 1797746177208,
+      "executionTime": 46436,
+      "tokensIn": 28516,
+      "tokensOut": 3659
     },
     "gaps": [
       {
-        "sentence": "open() nulls FS when requireScript answers an Error or a pending promise, then calls FS.kindOf on it, which throws a TypeError. No test provokes this and the doc does not mention it.",
-        "severity": 0.8,
-        "confidence": 0.9,
-        "quote": "if (FS instanceof Error || typeof (FS && FS.then) === 'function') FS = null;\n      var name = String(key).split('/').pop();\n      var opener = OPENERS[FS.kindOf(FS.mimeOf(key))];"
+        "sentence": "The test file has about a dozen tests that facts does not list (move, manifest, icon, label, intrinsic, face, no-server, no-shell checks). Facts and test disagree, and the doc lists none of them as such.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "test.run('shell/files/ is gone', 0.2, function () {"
       },
       {
-        "sentence": "The opts.open hook is reachable through create(container, opts) but is never documented or tested.",
-        "severity": 0.7,
-        "confidence": 0.9,
+        "sentence": "The load-failure path (shows the error message or 'Files could not be loaded.') is undocumented and never provoked by any test.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function (e) { listBox.textContent = (e && e.message) || 'Files could not be loaded.'; }"
+      },
+      {
+        "sentence": "The `opts.open` option, which replaces the internal panel stack, is reachable through create but is undocumented and untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "var into = typeof o.open === 'function' ? o.open : function (k, spec) { return stack.open(k, spec); };"
       },
       {
-        "sentence": "The failure path, where parts do not load, is neither tested nor documented.",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "function () { listBox.textContent = 'Files could not be loaded.'; }"
-      },
-      {
-        "sentence": "Facts list tests that do not exist in the test file.",
+        "sentence": "No test calls create with garbage arguments (null container, non-object opts, a bad key or a non-file row). The doc does not say how errors are handled.",
         "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "\"title\": \"it leaves no temp folder behind\""
+        "confidence": 0.6,
+        "quote": "function create(container, opts) {\n    var o = opts || {};"
       },
       {
-        "sentence": "Facts list a test that does not exist in the test file.",
+        "sentence": "The script exposes `spirit.app.file.element.code` but the doc never mentions it, and no test exercises it.",
         "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "\"title\": \"it leaves no process behind\""
+        "confidence": 0.5,
+        "quote": "\"spirit.app.file.element.code\""
       },
       {
-        "sentence": "The doc gives create only one argument and leaves out the opts argument.",
+        "sentence": "If the fstat script comes back as an Error or a promise, FS is set to null and the next line calls FS.kindOf, which throws. The guard is sloppy dead code, and neither the doc nor any test covers it.",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "`spirit.required.spirit.app.file.element.create(container)` draws into it and answers `{ destroy }`"
+        "confidence": 0.5,
+        "quote": "if (FS instanceof Error || typeof (FS && FS.then) === 'function') FS = null;"
       },
       {
-        "sentence": "No test calls create with garbage arguments, such as a null container. That would throw on innerHTML.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "container.innerHTML = '';"
-      },
-      {
-        "sentence": "The test sleeps on fixed timers, which contradicts the general no-fixed-timer rule. This is undocumented.",
+        "sentence": "destroy before the parts have loaded (the `gone` flag) and the `closed()` guard on the face create are untested. The cleanup of opened layers and of the list is not verified either, only that innerHTML is empty.",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "return new Promise(function (r) { setTimeout(r, 2500); })"
-      },
-      {
-        "sentence": "The title callback handed to faces is reachable but undocumented and untested: bars are never updated from a face title.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "function title(t) { told = t; if (layer) layer.set(barOf(opener, name, told)); }"
-      },
-      {
-        "sentence": "Destroy with opened layers is never tested: the test's destroy only runs on a fresh, unopened instance.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "mine.forEach(function (l) { l.destroy(); });"
-      },
-      {
-        "sentence": "Destroy before parts resolve (the gone flag) is untested.",
-        "severity": 0.4,
-        "confidence": 0.8,
+        "confidence": 0.5,
         "quote": "if (gone) return;"
       },
       {
-        "sentence": "The sizedShrunk check ignores its size arguments and only re-reads W.m. This sloppiness is undocumented.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "function sizedShrunk() {\n  const m = W.m || { none: true };"
-      },
-      {
-        "sentence": "The doc says the shell is /face.html and the appSelector. The test navigates to '/' and uses spirit/element/script.js, and general tests say appSelector is gone.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "real clicks in a real Chrome on the appSelector, on the face shell Andy uses, `/face.html`"
-      },
-      {
-        "sentence": "barOf falls back to a bare name when the app rows are missing. This is undocumented and untested.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "var app = (keptRows('spirit/app/script.js') ? keptRows('spirit/app/script.js').rows()[S.dottedPath(opener)] : null) || {};"
-      },
-      {
-        "sentence": "The claim that tiles are drawn by the file search's tile part is not verified: the test only checks tile keys and icons.",
+        "sentence": "The doc says the entry point is `spirit.required.spirit.app.file.element.create(container)`. The test loads it through spirit.requireScript('spirit/app/file/element/script.js') instead.",
         "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "its tiles drawn by the file search's tile part"
-      },
-      {
-        "sentence": "Passing the line to the text face is never verified; only the words being marked is checked.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "open(key, hit ? list.words() : '', hit ? row.line : 0);"
-      },
-      {
-        "sentence": "The case where o.open answers null, so no layer is kept, is untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "if (!layer) return;"
-      },
-      {
-        "sentence": "The doc names the test file ./file.js, but the suite is the script's own test file.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "Its test is `./file.js`"
-      },
-      {
-        "sentence": "The exposed name in the doc differs from the one in facts.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "\"spirit.app.file.element.create\""
-      },
-      {
-        "sentence": "The redundant top-level requireScript of spirit/app/script.js is dead or duplicate code, and it is not marked for removal.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "['spirit/app/script.js'].forEach(function (p) { window.spirit.requireScript(p); });"
-      },
-      {
-        "sentence": "The test 'a folder's press opens nothing over the list' only checks bars. That is a sloppy check of the pick guard for non-file rows.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "if (!row || row.kind !== 'file') return;"
-      },
-      {
-        "sentence": "In mediaOpens, the variable name is computed but never used. This is sloppy test code.",
-        "severity": 0.1,
-        "confidence": 0.6,
-        "quote": "const name = file.split('/').pop();"
-      },
-      {
-        "sentence": "The test order in facts differs from the test file: headers come before the title-line test.",
-        "severity": 0.1,
-        "confidence": 0.5,
-        "quote": "\"title\": \"the pane has the Name, Size and Changed headers, each a sort\""
-      },
-      {
-        "sentence": "The doc claims an icon of 📁 is documented, but the test only checks that the icon is non-empty.",
-        "severity": 0.2,
         "confidence": 0.4,
-        "quote": "an icon, today 📁"
+        "quote": "spirit.requireScript(\"spirit/app/file/element/script.js\")).then(function (E) { if (!E || typeof E.create !== \"function\")"
       },
       {
-        "sentence": "The setup tests (provided node, Chrome page, face shell) are not documented as requirements.",
-        "severity": 0.2,
+        "sentence": "The title callback, which updates the bar from the opened face after the fact, is undocumented and untested.",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "test.run('a Chrome page opens for this suite'"
+        "quote": "function title(t) { told = t; if (layer) layer.set(barOf(opener, name, told)); }"
+      },
+      {
+        "sentence": "The create/destroy test waits a fixed 2500 ms and only checks that innerHTML is non-empty and then empty. This weak check is not documented as a limitation, and the fixed timer is not mentioned either.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "setTimeout(r, 2500)"
+      },
+      {
+        "sentence": "The doc claims real clicks in a real Chrome. The test uses synthetic el.click() and dispatched input events through injected helpers, and it mounts the face via spirit/element/script.js with face 'tiles', not /face.html.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "(r.querySelector(\"td:last-child\") || r).click(); return true;"
+      },
+      {
+        "sentence": "The opening of a file from a names search (words '' and line 0, so nothing is marked) is not documented or tested. Only the contents-match path is. A row whose kind is not 'file' is ignored; that is only tested for folders.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "var hit = row.line > 0;\n          open(key, hit ? list.words() : '', hit ? row.line : 0);"
+      },
+      {
+        "sentence": "Facts show 28 red general browser and structural tests (no window pollution, destroy cleanup, listeners, required branches). The doc is silent about them, and the suite's own tests do not cover these properties.",
+        "severity": 0.6,
+        "confidence": 0.4,
+        "quote": "\"reds\": 28"
+      },
+      {
+        "sentence": "Test state is chained through the shared W object. One early failure cascades into later tests, which then return false. The doc does not state this dependence on test order.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (!W.page) return false;"
+      },
+      {
+        "sentence": "The doc says the tile is there 'with nothing pressed', but the test only checks that the text 'Files' appears. The ranking test checks only the top three rows, not that missing files rank below.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "indexOf(\"Files\") !== -1'); }, 8000) ? true : false;"
+      },
+      {
+        "sentence": "The sizing tests ignore their arguments: sizedShrunk(w, h) takes no parameters, and the 'shrunk' judgement reads only W.m. The doc does not say the check is only object-fit !== cover.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "function sizedShrunk() {"
+      },
+      {
+        "sentence": "The openers table maps only code, image, audio and video. How other kinds (for example documents) fall to fstat is undocumented, and the OPENERS mapping and the use of spirit/element/panel for the layers are not in the doc.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "var OPENERS = { code: 'spirit/app/text', image: 'spirit/app/media', audio: 'spirit/app/media', video: 'spirit/app/media' };"
       }
     ]
   }

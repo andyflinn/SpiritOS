@@ -1,119 +1,113 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "7926502723cfc9ecb8876a3fcc0482b71d2cc3dc70bc378925a8e1a9dcd00233",
+    "hash": "84e612a52f794a405db931a7e08abd58e965bd1e7a20492348a73dc6637ce7e5",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797658344323,
-      "executionTime": 31171,
-      "tokensIn": 12291,
-      "tokensOut": 1814
+      "startTime": 1797746773655,
+      "executionTime": 33668,
+      "tokensIn": 20961,
+      "tokensOut": 1867
     },
     "gaps": [
       {
-        "sentence": "Spec says the API is window.spirit.required.codeEditor, but the script exports via module.exports and the test reads window.spirit.element.codeEditor",
+        "sentence": "Doc says the API is window.spirit.required.codeEditor.create, but the script exposes it on window.spirit.element.codeEditor (per facts and tests)",
         "severity": 0.6,
         "confidence": 0.6,
         "quote": "`window.spirit.required.codeEditor.create(host, { mode, text, words, line, path })`"
       },
       {
-        "sentence": "Spec says the element asks for no vendored file, but the script has a CodeMirror-absent error path ('CodeMirror is not on this page') that no test provokes and the spec does not document",
+        "sentence": "Error path when CodeMirror is absent ('CodeMirror is not on this page') is neither documented nor tested",
         "severity": 0.6,
         "confidence": 0.6,
         "quote": "if (typeof CodeMirror !== 'function') throw new Error('CodeMirror is not on this page');"
       },
       {
-        "sentence": "No test calls create or mark with garbage arguments (null host, non-string path, non-string words, non-numeric line, null options)",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "function create(host, options) {\n    var o = options || {};"
-      },
-      {
-        "sentence": "The facts file is empty ({}), so no exposed functions or tests are listed and it cannot be reconciled with the test file",
+        "sentence": "The IntersectionObserver/ResizeObserver redraw behaviour is in the script but not documented (doc only mentions refresh after the first turn)",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "ITS FACTS:\n{}"
+        "quote": "new IntersectionObserver(function (entries) {"
       },
       {
-        "sentence": "The spec says the test must check that an unknown extension gets no mode, and that a file with no dot gets none. Only .txt is tested; a path with no extension or no path is untested",
+        "sentence": "No test calls create with garbage arguments (null host, non-string path, non-numeric line, non-string words, missing options); the garbage-tolerant String()/Number() coercions are untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var name = String(p || '');"
+      },
+      {
+        "sentence": "Doc says only face.html and spirit/fs/fileSystem/script.js may name the library's folder; the test allows only spirit/shell/face.html and the test never mentions fileSystem/script.js",
         "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "no product file but\n  `spirit/shell/face.html` and `spirit/fs/fileSystem/script.js` (its one list of vendored folders) names the library's folder"
+      },
+      {
+        "sentence": "Script silently does nothing for matches when spirit.element.search is missing (falls back to empty ranges); undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "var ranges = found && typeof found.matchRanges === 'function' ? found.matchRanges(cm.getValue(), words) : [];"
+      },
+      {
+        "sentence": "Doc claims an unknown extension gets no mode and 'any other none', but only .txt is tested; extensionless paths, uppercase extensions (toLowerCase) and no path are untested and undocumented",
+        "severity": 0.3,
         "confidence": 0.5,
         "quote": "return dot === -1 ? null : MODES[name.slice(dot + 1).toLowerCase()] || null;"
       },
       {
-        "sentence": "Case-insensitive extension matching (toLowerCase) is not documented or tested",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "MODES[name.slice(dot + 1).toLowerCase()]"
-      },
-      {
-        "sentence": "The mark() fallback when spirit.matchRanges is missing (returns no marks) is undocumented and untested",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "typeof sp().matchRanges === 'function' ? sp().matchRanges(cm.getValue(), words) : []"
-      },
-      {
-        "sentence": "The IntersectionObserver/ResizeObserver redraw behaviour is not documented (spec only mentions a refresh after the first turn). The test is weak: it calls the callbacks by hand, swallows errors in try/catch, and the weight is 0.4, undocumented",
+        "sentence": "Facts list tests (no sleeps on timer, leaves nothing in run folder, no temp folder, no process left) that are not in the test file; the test uses fixed settle timers and setTimeout, contradicting the 'no fixed timer' claim",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "new IntersectionObserver(function (entries) {"
+        "quote": "await new Promise(function (r) { setTimeout(r, 10); });"
       },
       {
-        "sentence": "The spec says no product file but face.html AND spirit/fs/fileSystem/script.js names the library folder; the test allows only face.html, so the doc and test disagree",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "const allowed = ['spirit/run/spirit/shell/face.html'];"
-      },
-      {
-        "sentence": "The spec claims the 'old textView element is gone' and that the text element, deskDetails etc. use it; no test verifies those claims",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "deskDetails,\nintroSpector, jobDetail and the agent tables' rows draw with it."
-      },
-      {
-        "sentence": "Spec says the element puts the fill class on its box, but the script only sets className 'text-view fill' on the div it creates; the host itself is never given the class (the test records classList on the host but accepts the cm.host box)",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "place.className = 'text-view fill';"
-      },
-      {
-        "sentence": "The spec says the test file's library part checks the element draws with its sheet and search; the test depends on Chrome and git, and returns false when they are unavailable. Sloppiness is undocumented",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "if (!chrome) return false;"
-      },
-      {
-        "sentence": "The mark() return value, the view's `mode` being 'read' for non-'edit' values and the `line` as a non-positive number are only partly tested. Edit-mode with anything other than 'edit' is not tested",
+        "sentence": "The script puts the fill class on the box (className 'text-view fill flush') and the 'flush' class and 'text-view' are undocumented; the fill test is weak (the host gets no class, only the inner box)",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "var editing = o.mode === 'edit';"
+        "quote": "place.className = 'text-view fill flush';"
       },
       {
-        "sentence": "The inputStyle option 'contenteditable' is set in the script but neither documented nor tested",
+        "sentence": "Doc claims 'Anything but edit is read'; only the absent-mode case is tested, not arbitrary values like 'foo'",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Anything but `'edit'` is read."
+      },
+      {
+        "sentence": "Doc claims the first match is put in view and that a line is 1-based; the line test only checks cursor, not that line <=0 or non-numeric is ignored. The setTimeout scroll after refresh is undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (firstAt) cm.scrollIntoView({ line: firstAt.line, ch: firstAt.ch }, 80);"
+      },
+      {
+        "sentence": "Test suite not described in doc: many tests (e.g., hidden-box refresh, shell.css rule, 15 files, git ls-files) are only partially documented; the shell.css rule 16 test and the observer test are absent from 'what its test must try to break'",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "## What its test must try to break"
+      },
+      {
+        "sentence": "Doc describes users as 'jobDetail and the agent tables' rows', but facts list requiredBy includes cognitiveJobEditor, mdViewer, testicle app, search detail; doc is incomplete/inaccurate",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "deskDetails,\nintrospector, jobDetail and the agent tables' rows draw with it"
+      },
+      {
+        "sentence": "Test uses fake CodeMirror whose mocks mask real behaviour (e.g. setValue guard on readOnly), so 'read view changes nothing' tests the mock rather than the script",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "setValue: function (v) { if (cm.cfg.readOnly === true || cm.cfg.readOnly === 'nocursor') return; value = String(v); }"
+      },
+      {
+        "sentence": "The inputStyle 'contenteditable' option is set by the script but neither documented nor tested",
         "severity": 0.2,
         "confidence": 0.4,
         "quote": "inputStyle: 'contenteditable',"
       },
       {
-        "sentence": "The `shown` variable and `wrapper` alias are redundant; the IntersectionObserver is never disconnected (leak, not documented)",
-        "severity": 0.3,
-        "confidence": 0.3,
+        "sentence": "The unused `wrapper`/`shown` variable pattern and returned mark count: mark() with null words/value of marks untested for the case where line overrides first while marks still counted",
+        "severity": 0.1,
+        "confidence": 0.2,
         "quote": "var wrapper = place;"
-      },
-      {
-        "sentence": "The line option wins over the first match, but the test does not verify the scrolled position of the line, only the cursor. When line is set without words, firstAt is still set; this is undocumented",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "if (Number(o.line) > 0) first = { line: Number(o.line) - 1, ch: 0 };"
-      },
-      {
-        "sentence": "The spec mentions the file `spirit/fs/fileSystem/script.js`, while the test loads VENDORED_FOLDERS from spirit/path/script.js, which is never used; unused code in the test",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "const VENDORED_FOLDERS = LOADER.requireScript('spirit/path/script.js').VENDORED_FOLDERS;"
       }
     ]
   },

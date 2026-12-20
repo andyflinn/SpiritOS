@@ -872,119 +872,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "9d7407ce7352ac801ffee4c82d8081d782d32c6c7ce8ee28cf86e4fdc1dd5343",
+    "hash": "df3afaf09825f31126057311ea4321429bb2641aa376d9069d3d322ed1e52dbe",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797716210375,
-      "executionTime": 31129,
-      "tokensIn": 14708,
-      "tokensOut": 1528
+      "startTime": 1797746317697,
+      "executionTime": 30649,
+      "tokensIn": 14712,
+      "tokensOut": 1435
     },
     "gaps": [
       {
-        "sentence": "Doc says the face is tested by ./join.js; the real test is element/test/script.js (stale path)",
+        "sentence": "The doc says joinList refused writes the error message; the facts title says 'it says Join could not be loaded.' while the test title and the script fallback differ, so the facts and test titles mismatch",
         "severity": 0.4,
-        "confidence": 0.7,
+        "confidence": 0.6,
+        "quote": "when joinList is refused, it writes its error in its place: spirit/element/joinList/script.js could not be loaded"
+      },
+      {
+        "sentence": "The doc says the test is `./join.js` but the test file is element/test/script.js",
+        "severity": 0.4,
+        "confidence": 0.6,
         "quote": "Its test is `./join.js`, on a bare window"
       },
       {
-        "sentence": "Doc says steps are the manifest's join.json, but the manifest holds no steps (they are joinList's); self-contradictory",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "its\nsteps are its manifest's, `join.json`."
-      },
-      {
-        "sentence": "Doc says join.json names step icons and identity.icon; the manifest is now manifest.json with only icon, label and intrinsic, and the test checks manifest.icon",
+        "sentence": "The doc says join.json holds steps and the app's icon in identity.icon; the manifest is now manifest.json with steps owned by joinList; the requirements section is stale and contradicts the later section",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "`join.json` names every step's icon as the glyph itself, and its own icon\n  (`identity.icon`) too"
+        "quote": "`join.json` names every step's icon as the glyph itself, and its own icon (`identity.icon`) too"
       },
       {
-        "sentence": "No test calls create with garbage arguments (null container, missing opts, non-object)",
+        "sentence": "No test calls create with garbage arguments (null container, no container, non-object options); the options argument is ignored and undocumented",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "function create(container) {"
       },
       {
-        "sentence": "Doc says join.js names no icon table; file names are stale (element/script.js)",
+        "sentence": "The doc refers to the wrapper as element.js, join.js, and `spirit.required...`, which are old names; the script is at element/script.js and uses spirit.app.join.element",
         "severity": 0.3,
         "confidence": 0.5,
         "quote": "join.js names no icon table (`iconIndex`, `ICON`)"
       },
       {
-        "sentence": "Doc 'must try to break' claims a step icon given as a key is tested; no test exercises step icons (only the manifest icon)",
+        "sentence": "The doc says the intro that steps are its manifest's, join.json, contradicting the manifest holding no steps",
         "severity": 0.4,
         "confidence": 0.5,
+        "quote": "its\nsteps are its manifest's, `join.json`."
+      },
+      {
+        "sentence": "The fallback message 'Join could not be loaded.' is reachable (an error without message) but is untested and undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "(e && e.message) || 'Join could not be loaded.'"
+      },
+      {
+        "sentence": "The unused variable S and the redundant double requireScript (the module is required twice) are sloppy and undocumented; S is dead code",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "var S = window.spirit = window.spirit || {};"
+      },
+      {
+        "sentence": "The facts list tests (leaves nothing in run folder, no fixed timer, no temp folder, no process) that are not in the test file, a mismatch",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Facts list `code` as exposed, but the script exports only create; the exposed `code` is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "module.exports = { create: create };"
+      },
+      {
+        "sentence": "The test never verifies that the 'A step icon given as a key' or 'a wrapper that draws or asks anything of its own' break cases are tested; a manifest step icon is not checked by any test, yet the doc claims it",
+        "severity": 0.4,
+        "confidence": 0.4,
         "quote": "A step icon given as a key, drawn as nothing."
       },
       {
-        "sentence": "The create's second argument is ignored and opts is hardcoded {}; undocumented",
+        "sentence": "The create function's .then chain error path: if joinList.create throws after load, the message is written; untested. The load rejection path via a thrown exception is also not exercised, only the Error-returned path.",
         "severity": 0.3,
-        "confidence": 0.5,
+        "confidence": 0.4,
+        "quote": "}).then(null, function (e) { if (!gone) container.textContent"
+      },
+      {
+        "sentence": "Destroy is sloppily tested: double destroy, and destroy after a refused load are not tested; destroy writes the container empty even after error",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (made) made.destroy();"
+      },
+      {
+        "sentence": "The test 'create makes joinList in its container' does not verify that options {} are passed; the {} passed to joinList is undocumented",
+        "severity": 0.2,
+        "confidence": 0.3,
         "quote": ".create(container, {});"
       },
       {
-        "sentence": "Test for joinList refusal covers only a returned Error; a thrown or rejecting require or a throwing create is not tested, and the catch also swallows create errors",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "}).then(null, function () { if (!gone) container.textContent = 'Join could not be loaded.'; });"
-      },
-      {
-        "sentence": "Doc claims a wrapper that draws or asks anything of its own is tested; no test verifies this beyond the requires list",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "A wrapper that draws or asks anything of its own"
-      },
-      {
-        "sentence": "The error message is not shown when destroyed before the failure; this branch is untested and undocumented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (!gone) container.textContent"
-      },
-      {
-        "sentence": "destroy is idempotent/double destroy untested and undocumented; destroy before made is null path is only partially tested",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (made) made.destroy();\n        made = null;"
-      },
-      {
-        "sentence": "The script requires joinList twice (once at load, once at create time); the doc says it requires only that, but the double call and load-time require are undocumented. The test checks the required list exactly once only on world load, not that create requires again",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "var parts = window.spirit.requireScript('spirit/element/joinList/script.js');"
-      },
-      {
-        "sentence": "Doc does not mention the generic/general tests (browser, none, classify) that apply, nor the tests for leaving nothing in run folder, temp folders or processes, which facts list but the test file lacks",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "\"it leaves no temp folder behind\""
-      },
-      {
-        "sentence": "Tests order-dependent on shared state W; sloppy and undocumented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const W = {};"
-      },
-      {
-        "sentence": "Doc does not describe the first three file tests (face is there, manifest without steps, icon glyph) as tests; the icon test only checks it is not an uppercase key",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return !!own && !KEY.test(own) ? true : false;"
-      },
-      {
-        "sentence": "Test 'create makes joinList in its container' checks opts only loosely; the {} opts passed is not verified",
+        "sentence": "Slow test reading every file of the tree and tests using regex on source (CODE) are weak, string-matching checks, not documented as sloppy",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "W.w.made.length === 1 && W.w.made[0].host === W.box"
-      },
-      {
-        "sentence": "Facts' requires lists a large, unexplained set of modules, while doc says it requires nothing else; the transitive requires are undocumented",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "It requires `spirit/element/joinList/script.js` and nothing else"
+        "quote": "return !(/iconIndex|\\bICON\\b/).test(CODE) || false;"
       }
     ]
   }

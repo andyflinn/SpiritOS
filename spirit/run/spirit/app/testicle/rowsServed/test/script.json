@@ -803,77 +803,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "2b7199d747c1bdadf83299e33f5a520010d434e556db79e1109b163836cd0ace",
+    "hash": "74882b4cd9031572e936b8b40b7410f96085f3995c25346bb6fb7eab457e5fa8",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797698056570,
-      "executionTime": 31143,
-      "tokensIn": 12580,
-      "tokensOut": 1382
+      "startTime": 1797748555761,
+      "executionTime": 30528,
+      "tokensIn": 13571,
+      "tokensOut": 1340
     },
     "gaps": [
       {
-        "sentence": "Spec says the test claim that `status` yields 'still red'/'green' is documented, but `status` with test truthy and non-boolean values (1, null) is only partly checked; garbage arguments (null/undefined rows, non-objects) are never tested for test(), script(), suite() or lean(): they would throw a TypeError, undocumented",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "function lean(row) {\n  return { current: row.current, verified: row.verified, tested: row.tested, severity: row.severity };"
-      },
-      {
-        "sentence": "The spec does not document the behaviour of non-numeric input: Number(r.id), Number(r.severity), Number(r.tested) and Number(row.changed) yield NaN for missing or garbage values and the tests never provoke this",
-        "severity": 0.6,
-        "confidence": 0.5,
-        "quote": "tested: Number(r.tested), judged: r.judged, suiteHash: String(r.suiteHash || ''), severity: Number(r.severity)"
-      },
-      {
-        "sentence": "The independence test is a regex on source text, sloppy: it does not check that other modules are not required (it misses require('node:fs'), requires through spirit.requireScript), and the spec does not state this weakness",
+        "sentence": "Facts list 4 extra tests (leaves nothing in run folder, no fixed timer sleeps, no temp folder, no process left) that are not in the test file and not in the doc; the test/facts lists mismatch",
         "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "Doc does not document the test that no function mutates its row, nor the source-scan test of no fs/path/child_process requires",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "none of the five changes the row it is given"
+      },
+      {
+        "sentence": "No test calls the functions with garbage arguments (null/undefined row, non-object); they would throw TypeError, undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function test(r) {\n    return {\n      key: r.script"
+      },
+      {
+        "sentence": "The no-dependency claim is verified only by a regex over the source text, which is sloppy (misses require(\"fs\") with double quotes, node:fs, etc.) and is undocumented",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "!/appServer|node:sqlite|testicle\\/engine|child_process|require\\('fs'\\)|require\\('path'\\)/.test(c)"
       },
       {
-        "sentence": "The non-mutation test is sloppy: it calls only four of the five functions (status takes no row) yet is titled 'none of the five', and the spec claim 'none changes the row' is checked with a single row",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "E.test(a); E.script(a); E.suite(a); E.lean(a);"
-      },
-      {
-        "sentence": "Spec says `suite(row)` changed is a number but missing or invalid changed yields NaN, untested and undocumented; suite status test is only checked with limited outcomes",
+        "sentence": "The script's number coercions are not tested for garbage: Number(r.tested) and Number(r.severity) yield NaN for missing or non-numeric values; test() never checks NaN, and doc says only 'are numbers'",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "changed: Number(r.changed) };"
+        "quote": "tested: Number(r.tested), judged: r.judged, suiteHash: String(r.suiteHash || ''), severity: Number(r.severity)"
       },
       {
-        "sentence": "The facts list shared tests (run folder, temp folder, process, timers) that the spec does not mention for this script; the spec lists no general tests",
+        "sentence": "Doc says status is 'needs running' for a test row; the script's nested ternary treats any truthy test this way and the doc does not mention truthy coercion or the garbage-argument handling",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "it leaves nothing new in the run folder"
+        "confidence": 0.3,
+        "quote": "return test ? 'needs running' : outcome === 'red' ? 'still red' : outcome === 'green' ? 'green' : 'needs running';"
       },
       {
-        "sentence": "Spec says lean serves values 'as stored' but the test only checks one row; the spec is silent that lean does no type coercion unlike the others (inconsistent) and that a missing key yields undefined fields",
+        "sentence": "Doc claims lean serves values 'as stored' but the test only checks one case; lean is not tested with missing fields (undefined values) and the doc is silent",
         "severity": 0.3,
         "confidence": 0.3,
         "quote": "return { current: row.current, verified: row.verified, tested: row.tested, severity: row.severity };"
       },
       {
-        "sentence": "The spec says the test row key uses the id as a number (Number(r.id)) but doesn't state that the key uses the converted id; a non-numeric id gives key '...|NaN'. The spec and tests do not address this",
+        "sentence": "The doc says 'changed' is a number for script/suite, but missing changed gives NaN; untested and undocumented. The key uses Number(r.id), which also can be NaN",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "key: r.script + '|' + r.suite + '|' + r.test + '|' + Number(r.id)"
+        "quote": "changed: Number(row.changed)"
       },
       {
-        "sentence": "Spec describes status outcomes but the test of the 'still red'/'green' branch with test truthy only covers a few values; and the spec does not say that status's nested ternary treats any falsy/other outcome (e.g. 'crashed') as 'needs running' beyond a brief mention",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "return test ? 'needs running' : outcome === 'red' ? 'still red' : outcome === 'green' ? 'green' : 'needs running';"
-      },
-      {
-        "sentence": "Spec says script() flags are booleans but nodeOnly null case only; the spec does not say what the engine-name mapping means, and the engine's names are 'taken over' yet the engine/server modules that require this are not documented or tested for use",
-        "severity": 0.2,
-        "confidence": 0.2,
+        "sentence": "The doc says the names are only a suggestion and the engine's old names (statusOf, testServed ...) are taken over; no test verifies that the engine uses these, and the doc is not checked against the engine's requiredBy",
+        "severity": 0.3,
+        "confidence": 0.3,
         "quote": "The names are this test's suggestion; the engine's `statusOf`, `testServed`, `served`, `suiteServed` and `leanRow` are what it takes over."
+      },
+      {
+        "sentence": "The doc says the module needs no file system etc. but the script also has a conditional module.exports for browser/node that is not documented or tested for the browser path",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "if (typeof module === 'object' && module && module.exports) module.exports = { status, test, script, suite, lean };"
+      },
+      {
+        "sentence": "The suite row's 'reason' and 'outcome' are served as stored, but the doc says test(row) 'judged' as stored; the test checks only null judged, not other types. The test does not check the doc's 'a missing ms ... is 0' for NaN strings",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "ms: Number(r.ms) || 0, limitMs: Number(r.limitMs) || 0"
       }
     ]
   }

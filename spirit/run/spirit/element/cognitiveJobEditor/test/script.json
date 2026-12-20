@@ -785,119 +785,119 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "c4bfcf399a26e3e551fddbe861dda56440ba104115b3cfed9e2cb94c9eec5a2a",
+    "hash": "7624cb7d2bb589fdd13208dc3dd751e80c082cc9a3991661699651cb020d5cc5",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797716870674,
-      "executionTime": 30864,
-      "tokensIn": 18114,
-      "tokensOut": 1675
+      "startTime": 1797746808444,
+      "executionTime": 31584,
+      "tokensIn": 18375,
+      "tokensOut": 1797
     },
     "gaps": [
       {
-        "sentence": "The watch callback ('changed on disk', 'saved') is reachable and not documented nor tested",
+        "sentence": "No test calls create with garbage arguments (null container, non-string path, nonexistent path, non-JSON, array JSON file); error paths for loading are untested and undocumented",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "status.textContent = saving ? 'saved' : 'changed on disk';"
+        "quote": "if (!job || typeof job !== 'object' || Array.isArray(job)) { status.textContent = 'not loaded: not a job'; return null; }"
       },
       {
-        "sentence": "Load-failure statuses (no such file, not json, not a job) are reachable and neither documented nor tested",
-        "severity": 0.6,
-        "confidence": 0.7,
+        "sentence": "Doc does not document the status messages the script produces (loaded, changed on disk, saved, saving…, save failed, not loaded: no such file/not json/not a job); none are tested.",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "status.textContent = 'not loaded: not json'"
       },
       {
-        "sentence": "No test gives garbage arguments (null container, non-string path, non-object opts, a missing or invalid job file)",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "function create(container, opts) {"
-      },
-      {
-        "sentence": "Save-failure paths (r.ok === false, rejected save) are undocumented and untested",
-        "severity": 0.5,
-        "confidence": 0.65,
-        "quote": "status.textContent = 'save failed: ' + (r.reason || '')"
-      },
-      {
-        "sentence": "Doc says picker lists jobs; the script's picker uses 'pick' with kind==='file' check, and the accept filter excludes folders, but the test only checks listing, never that picking a row opens the job (pick->edit path is untested)",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "pick: function (r, key) { if (r && r.kind === 'file') edit(key); }"
-      },
-      {
-        "sentence": "Load-failure fallback 'The job editor could not be loaded.' is undocumented and untested",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "box.textContent = 'The job editor could not be loaded.'"
-      },
-      {
-        "sentence": "Doc claims the test must try to break: a field that saves a string; no test sets a string like 'abc' into a numeric field or maxTokens invalid",
+        "sentence": "Watch behaviour ('changed on disk' / 'saved') is reachable but undocumented and untested",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "a field that saves a string"
+        "quote": "status.textContent = saving ? 'saved' : 'changed on disk';"
       },
       {
-        "sentence": "The member() conversion (empty clears the member, numeric strings become numbers, other text stays a string) is undocumented; clearing a field to remove a member is untested",
+        "sentence": "The save-failure paths (r.ok === false, rejected save) are not provoked by any test and not documented",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "var n = Number(t);\n    return isNaN(n) ? t : n;"
+        "quote": "if (r && r.ok === false) { saving = false; status.textContent = 'save failed: ' + (r.reason || ''); }"
       },
       {
-        "sentence": "The maxTokens field is never edited or tested for refusal; only temperature is saved/refused",
-        "severity": 0.4,
+        "sentence": "Doc says it must try to break with 'a field that saves a string' but no test types a non-numeric string into temperature/maxTokens or maxTokens at all; maxTokens refusal untested",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "var t = member(inputs.temperature.value), m = member(inputs.maxTokens.value);"
+        "quote": "member(text)... return isNaN(n) ? t : n;"
       },
       {
-        "sentence": "Doc claims the editor saves a job with a refused wrong value 'the editor says so'; the test regex is loose (/7|temperature|refus|fail|not/) so any 'not ...' status passes",
-        "severity": 0.4,
-        "confidence": 0.55,
+        "sentence": "Refusal test is sloppy: the regex /7|temperature|refus|fail|not/i matches almost any status including 'not loaded', so the message check is weak; this is undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "/7|temperature|refus|fail|not/i.test(said)"
       },
       {
-        "sentence": "Doc does not mention the 'loaded' and 'saving…' statuses nor the status line wording beyond a couple of messages",
-        "severity": 0.3,
+        "sentence": "The member() helper: empty field omits the member, so clearing a field removes it from the job; undocumented and untested",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "status.textContent = 'loaded'"
+        "quote": "if (t === '') return undefined;"
       },
       {
-        "sentence": "Doc says test must try 'a prompt shown read only' but the doc does not list the facts-listed tests; also the doc says data-text names are a guess, while the script has an extra undocumented 'view' data-text",
+        "sentence": "Facts list tests (e.g. 'it leaves nothing new in the run folder', no temp folder, no process behind) that do not appear in the test file; mismatch between facts and test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "Doc does not mention tests: exists, scratch node comes up, destroy leaves container empty, create answers destroy; destroy is not documented as emptying the container",
         "severity": 0.3,
         "confidence": 0.5,
+        "quote": "destroy leaves its container empty"
+      },
+      {
+        "sentence": "Doc mentions the picker as a 'dropdown' face and loading a path via option path; picking a file from the picker (pick handler) is never tested, and the 'dropdown' face, placeholder 'open a job…' are undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "pick: function (r, key) { if (r && r.kind === 'file') edit(key); },"
+      },
+      {
+        "sentence": "Facts list exposed 'spirit.element.cognitiveJobEditor.code', but the script exports only create, and the doc mentions no 'code'. Undocumented/untested exposed item.",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "module.exports = { create: create };"
+      },
+      {
+        "sentence": "Doc says test must check 'a save that drops the member it did not edit'; maxTokens is only checked once, and the maxTokens edit path is never tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "inputs.maxTokens = inputM;"
+      },
+      {
+        "sentence": "Doc claims the refusal message is of form 'not saved: ...', but the test does not verify this prefix; the 'not saved: no job is open' text is also only regex-matched",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "status.textContent = 'not saved: ' + ((fault.body && (fault.body.error"
+      },
+      {
+        "sentence": "Doc says 'its parts are names guessed for the box to confirm' — unresolved claim; the test checks data-text view/status, and 'view' data-text is not documented",
+        "severity": 0.3,
+        "confidence": 0.4,
         "quote": "place.setAttribute('data-text', 'view');"
       },
       {
-        "sentence": "Several tests (disabled fields, no job open, fields values, save with no job) exist in the test file but the facts titles mismatch order; the facts list generic tests (leaves nothing in run folder, no process, no temp folder) that are absent from the test file and undocumented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "test.after(function () {"
-      },
-      {
-        "sentence": "The doc does not mention that switching jobs (edit twice) destroys the previous view and clears fields; untested",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "if (view && typeof view.destroy === 'function') view.destroy();"
-      },
-      {
-        "sentence": "Test 'a changed prompt ... temperature stays' is sloppy: it checks only temperature, not maxTokens, and the sloppiness is undocumented",
+        "sentence": "The destroy test only checks innerHTML on one mount; the cleanup of watch subscription, picker and CodeMirror view is untested, and the doc is silent",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "return (!!ok && !!j && j.temperature === 0.5) || false;"
+        "quote": "destroy: function () { gone = true; off();"
       },
       {
-        "sentence": "Script loads the temperature and count types twice redundantly and has a duplicate requireScript of fs; the initial forEach and the guard are dead/redundant code not flagged for removal",
+        "sentence": "Doc says a failed load of element parts shows a message in the box; the load-failure path is neither documented nor tested",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "Promise.resolve(window.spirit.requireScript('spirit/type/number/temperature/script.js')).catch(function () {});"
+        "quote": "box.textContent = (e && e.message) || 'The job editor could not be loaded.'"
       },
       {
-        "sentence": "Doc states a value typed with no job would be wiped; no test types into disabled fields or confirms disabling after switching job",
+        "sentence": "Redundant code: fileContent type is required but never used besides the list; the 'spirit/fs/script.js' is forEach-required at the top and again; top-level Promise requires are duplicated by TYPES",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "a value typed there would be wiped by the job opened next"
+        "confidence": 0.2,
+        "quote": "['spirit/fs/script.js'].forEach(function (p) { window.spirit.requireScript(p); });"
       }
     ]
   }

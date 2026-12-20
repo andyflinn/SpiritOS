@@ -1,101 +1,119 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "f1e45d03cb3fb5b2eb1497c6b7a212dc146c52ef03679659405ccd97698160d7",
+    "hash": "21db7a054f2b14b59169b28de8057611a3326335f5e936e1624a9637b9f9141d",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797704356508,
-      "executionTime": 30911,
-      "tokensIn": 19131,
-      "tokensOut": 1575
+      "startTime": 1797747874336,
+      "executionTime": 47304,
+      "tokensIn": 20800,
+      "tokensOut": 3962
     },
     "gaps": [
       {
-        "sentence": "The hung path of loadMount (answerMs elapsed, P.hung true, P.report null) is documented but no test exercises it; the test passes no answerMs",
+        "sentence": "loadMount's hung path (answerMs) is documented but no test passes answerMs. P.hung true, P.report null and the immediate return are never provoked.",
         "severity": 0.6,
         "confidence": 0.8,
-        "quote": "if (P.hung) { P.report = null; return P; }"
+        "quote": "const late = new Promise(function (r) { timer = setTimeout(function () { P.hung = true; r(true); }, answerMs); });"
       },
       {
-        "sentence": "The doc claims WATCH counts calls, watches and writes, but no test runs WATCH in a page to verify any of its behaviour; the test only checks it is a non-empty string",
+        "sentence": "quietOf has no direct test. The 2 s cap, the wait on W.out and the two animation frames are all unverified.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "while (Date.now() - t0 < QUIET_LIMIT_MS && await page.evaluate("
+      },
+      {
+        "sentence": "Most of WATCH is untested and only vaguely documented: listener/interval tracking, held, press, settle, probe, drawnOutside, network and write recording, subs, branches, selfCalls and the search hooks. The doc says only that it counts calls, watches and writes. Only the asked/unjudged logic is tested.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "W.press = function (i) {"
+      },
+      {
+        "sentence": "loadMount's outputs thrown, missing, pageNames, pageLexical and leaked are documented but never asserted. The test checks only debugStatus, report.state and errors.",
         "severity": 0.6,
         "confidence": 0.75,
-        "quote": "typeof M.WATCH === 'string' && M.WATCH.length > 0"
+        "quote": "P.leaked = await (async function () {"
       },
       {
-        "sentence": "quietOf is exposed and documented but has no direct test; only used indirectly through loadMount",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "function quietOf(page) {"
-      },
-      {
-        "sentence": "loadMount with a non-200 mount page (early return) is documented but untested",
-        "severity": 0.5,
-        "confidence": 0.7,
+        "sentence": "The non-200 mount page early return of loadMount is untested. Only staged's handling of debugStatus is tested.",
+        "severity": 0.4,
+        "confidence": 0.65,
         "quote": "if (mountPage.status !== 200) return P;"
       },
       {
-        "sentence": "The loadMount test is sloppy: it checks only errors empty and state mounted for one script, never verifies thrown, missing, leaked, pageNames, pageLexical, or exposed; the sloppiness is undocumented",
+        "sentence": "The doc says WATCH comes off the page before loadMount answers. On the hung path the function returns early and never calls removeScriptToEvaluateOnNewDocument, so the watch stays registered on the caller's page.",
         "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "P.debugStatus === 200 && !!P.report && P.report.state === 'mounted' && Array.isArray(P.errors) && P.errors.length === 0 && watchGone"
+        "confidence": 0.6,
+        "quote": "if (P.hung) { P.report = null; return P; }"
       },
       {
-        "sentence": "Doc claims leaked names are computed (via an iframe probe) and thrown/missing counted from this load only; no test verifies leaked, pageLeaked, thrown or missing. pageLeaked is written onto P but not documented",
-        "severity": 0.5,
-        "confidence": 0.7,
+        "sentence": "The facts list only five unique tests. The test file also holds the loadMount Chrome test and four watch/asked/unjudged tests, so facts and test file disagree.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "test.run('its loadMount loads a script alone on the mount page"
+      },
+      {
+        "sentence": "Properties written onto P are not in the doc: pageLeaked, watchId and stage ('debug page'). The doc also omits that leaked returns null on failure.",
+        "severity": 0.4,
+        "confidence": 0.6,
         "quote": "P.pageLeaked = (Array.isArray(P.pageNames)"
       },
       {
-        "sentence": "No test calls any function with garbage arguments (null P, missing page, non-string rel, undefined report)",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "M.staged(P)"
-      },
-      {
-        "sentence": "Doc does not mention P.stage 'debug page', P.watchId, or P.pageLeaked written onto P, nor that P.stage is set by loadMount",
+        "sentence": "The 'hands back no element' branch of staged's regex is untested; only the 'places no element' wording is exercised.",
         "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "P.stage = 'debug page';"
+        "confidence": 0.6,
+        "quote": "/(?:places|hands back) no element with a create/"
       },
       {
-        "sentence": "The spec says WATCH is a page script, but it also hooks fetch, XHR, WebSocket, sendBeacon, listeners, intervals, probe, drawnOutside and press/settle helpers (W.probe, W.drawnOutside, W.press, W.settle) that are undocumented and untested here",
+        "sentence": "No test calls the functions with garbage arguments. staged(undefined) or staged({}) and quietOf/loadMount with bad page or node would throw unhandled, and the doc is silent on this.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function staged(P) {\n  if (P.debugStatus !== 200) return P;"
+      },
+      {
+        "sentence": "Error provocation is incomplete. Nothing provokes thrown exceptions, 4xx/5xx missing files, loadingFailed, or a failed mount report through loadMount. The doc claims they are counted.",
+        "severity": 0.45,
+        "confidence": 0.55,
+        "quote": "P.missing = heard.filter(function (m) { return m.method === 'Network.responseReceived' && m.params.response.status >= 400"
+      },
+      {
+        "sentence": "The loadMount test is sloppy. It returns false silently if no Chrome or node is up, covers one script (busyButton) only, and checks watch removal merely by navigating away. None of this is documented.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "W.probe = function () {"
-      },
-      {
-        "sentence": "The staged test for 'no element' only checks the 'places no element' wording, not 'hands back no element'; and a failed report with null report is untested",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "error: 'it places no element with a create'"
-      },
-      {
-        "sentence": "Doc says quietOf waits at most 2 s; the constant QUIET_LIMIT_MS and 20ms poll are untested and the poll interval is undocumented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const QUIET_LIMIT_MS = 2000;"
-      },
-      {
-        "sentence": "The loadMount test depends on live Chrome and returns false if node is not up, so failure to provision is not distinguishable; the test is only on a single script (busyButton)",
-        "severity": 0.3,
-        "confidence": 0.4,
         "quote": "if (!node.up || !page || page.error || typeof M.loadMount !== 'function') return false;"
       },
       {
-        "sentence": "Dead/unreachable code: the stray `along(els, ['search'], wrap);` sits oddly after W.drawnOutside, and `notFile`/unused constants; PASSING/READ_OPS handling and unused variables like `spirits`, `opened` paths are not flagged for removal",
+        "sentence": "Dead or redundant code in WATCH is not marked for removal. The regex lists both 'spirit/client/' and 'spirit/client/script.js'. P.thrown, errors and missing are arrays of `true`. W.moved and READ_OPS are used only by unused write-tracking, and the `at` name is shadowed.",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "function spirits(f) { return SPIRIT.test(file(f)); }"
+        "confidence": 0.4,
+        "quote": "spirit\\/client\\/|spirit\\/client\\/script\\.js|shell\\/boot\\.js"
       },
       {
-        "sentence": "Doc says the doc references goal/G49.70 and that the classifier no longer takes it from page rules, yet the script's requiredBy lists include pageRules; facts list many requires not used by script (only headLessChrome used)",
+        "sentence": "W.probe and W.drawnOutside are defined inside searches() and exist only after an element with a search is set. This reachability is undocumented and untested.",
+        "severity": 0.35,
+        "confidence": 0.4,
+        "quote": "W.probe = function () {"
+      },
+      {
+        "sentence": "The doc says staged handles 'mounted' only when the report says mounted. Any report state other than mounted or the no-element failure, and a null report, leave P unchanged, and the null-report case is untested.",
+        "severity": 0.25,
+        "confidence": 0.35,
+        "quote": "if (!report || report.state !== 'mounted') return P;"
+      },
+      {
+        "sentence": "The doc does not mention that the script requires spirit/element/search/script.js and spirit/script.js (facts list them), and it calls headLessChrome's sleep and until.",
         "severity": 0.2,
         "confidence": 0.3,
         "quote": "const { sleep, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');"
+      },
+      {
+        "sentence": "One general test is red (a script uses a name on a loaded script it does not expose). The doc does not mention this open failure, which may apply to this script.",
+        "severity": 0.3,
+        "confidence": 0.25,
+        "quote": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it"
       }
     ]
   },

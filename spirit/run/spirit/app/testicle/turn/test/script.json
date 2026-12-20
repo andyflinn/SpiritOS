@@ -804,83 +804,83 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "eeb6ca93d0ab1fcb8d3d366857231332c9b9624bc58a111b34b03d770e1f2539",
+    "hash": "a6a2ed591300eb565ca7b10712cab8d732fab14bdfc9ce41c92d7d3f6c4e1532",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797698346494,
-      "executionTime": 28542,
-      "tokensIn": 10941,
-      "tokensOut": 1145
+      "startTime": 1797748636711,
+      "executionTime": 29793,
+      "tokensIn": 11930,
+      "tokensOut": 1242
     },
     "gaps": [
       {
-        "sentence": "Facts list tests (no sleep on fixed timer, leaves nothing new in run folder, no temp folder, no process left) that are absent from the test file: mismatch between facts and test",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "\"it leaves no temp folder behind\""
-      },
-      {
-        "sentence": "No test calls take with garbage arguments such as undefined, null, numbers or objects; only the string 'lab' is tried, and the rejection message is never checked",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "try { await t.take('lab'); } catch (e) { refused = e instanceof Error; }"
-      },
-      {
-        "sentence": "The spec does not document the facts-listed test 'it leaves no process behind', which the test file does not contain",
+        "sentence": "Doc claims the engine hands its choice of next thing to the turn; the script has no such interface (it only exposes take/busy/holder and picks the next kind itself), so the claim is untrue about the script and unverified by a test",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "\"it leaves no process behind\""
+        "quote": "The engine hands its choice of next thing to it"
       },
       {
-        "sentence": "The spec claims 'the module reads no file and starts no process', but the test only regex-checks for require of fs/path/child_process; it misses other ways (node: prefixed variants are covered, but import, process.binding and dynamic require are not). Sloppy and undocumented",
+        "sentence": "No test calls take with garbage arguments other than the string 'lab' (undefined, null, numbers, objects, and inherited names such as 'toString' are untested); the doc does not mention this",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { await t.take('lab'); }"
+      },
+      {
+        "sentence": "The 'reads no file and starts no process' claim is verified only by a regex on require of fs/path/child_process; it misses other ways such as process.binding, import, or node: prefixed modules other than the listed ones, so the test is sloppy and this is undocumented",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "!/require\\(\\s*['\"](node:)?(fs|path|child_process)['\"]\\s*\\)/.test(c)"
       },
       {
-        "sentence": "Spec does not say that a release called twice is a silent no-op (never throws). The test checks only that the next holder is not freed, not the first double release freeing the turn",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (freed) return;"
+        "sentence": "The facts list tests (no fixed timer sleep, leaves nothing in run folder, no temp folder, no process left) that are not in the test file, so facts and test file do not match and the doc does not mention them",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The classify-first priority is tested only when released from a run; classify priority when a classify is released, and starvation of run by repeated classifies, is neither tested nor documented. Classify can starve run forever",
-        "severity": 0.4,
+        "sentence": "The doc says the names are only the test's suggestion, but it does not say that holder() reflects the kind actually held, and it does not document that the refusal is a rejected Promise with an Error message",
+        "severity": 0.3,
         "confidence": 0.4,
+        "quote": "return Promise.reject(new Error('a turn is taken by run or classify, not ' + String(kind)));"
+      },
+      {
+        "sentence": "The doc does not say that take returns a Promise (asynchronous); a refused kind is a rejection, not a throw",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "`take(kind)` (kind `run` or `classify`, any other refused) answers a release function"
+      },
+      {
+        "sentence": "The 'run asked while classify is held waits' test is sloppy: it never checks that the second run is held by 'run' or that the first is answered in the right order, and the second-run check relies only on one setImmediate tick",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "return (first && a.done === true && second.done === false) || false;"
+      },
+      {
+        "sentence": "The doc does not document that the tests depend on setImmediate ticks for waiting (the settled helper), which is a weak assurance of 'waits'",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const settled = function () { return new Promise(function (r) { setImmediate(r); }); };"
+      },
+      {
+        "sentence": "The classify-priority test does not cover starvation: continuous classify requests can starve run forever, and this behaviour is neither documented nor tested",
+        "severity": 0.3,
+        "confidence": 0.3,
         "quote": "const kind = waiting.classify.length ? 'classify' : (waiting.run.length ? 'run' : '');"
       },
       {
-        "sentence": "The spec does not document the busy/holder values after release with waiting items, or the error message text for a refused kind; the rejection message is undocumented and untested",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "'a turn is taken by run or classify, not ' + String(kind)"
-      },
-      {
-        "sentence": "The spec says 'Two turns opened apart are apart' but the test only checks one direction (holding a leaves b idle)",
+        "sentence": "The 'two turns apart' test does not verify that the waiting queues are separate or that a release on one does not touch the other",
         "severity": 0.2,
         "confidence": 0.3,
         "quote": "return (a.busy() === true && b.busy() === false) || false;"
       },
       {
-        "sentence": "The spec says take 'answers a release function when it is that kind's turn' but the test for the 'classify waits' case checks holder only, not that the release is a function",
+        "sentence": "The doc does not mention the module's environment: it runs in both browser and node and exports only if module exists; the browser path is not documented, and the export guard branch is untested",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "return (waited && w.done === true && t.holder() === 'classify') || false;"
-      },
-      {
-        "sentence": "The spec calls the names 'this test's suggestion' while the script exports only open; the KINDS constant is unexported but its contents are not documented. The 'the engine hands its choice' claim is not verified by any test",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "The engine hands its choice of next thing to it"
-      },
-      {
-        "sentence": "The facts list a long requires list for a script that requires nothing; the spec does not mention it",
-        "severity": 0.1,
-        "confidence": 0.2,
-        "quote": "\"requires\": ["
+        "quote": "if (typeof module === 'object' && module && module.exports) module.exports = { open };"
       }
     ]
   }

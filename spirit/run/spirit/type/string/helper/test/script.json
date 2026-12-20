@@ -1,101 +1,95 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "2a76cb38f3309eb51ee86effb4c7be29b7373e6a6e2efa27b038c620224a17ca",
+    "hash": "d6887c405dc58789f69a903a961252977171700f05ff03a930a1807849136a17",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797722638853,
-      "executionTime": 28981,
-      "tokensIn": 4406,
-      "tokensOut": 1538
+      "startTime": 1797748737437,
+      "executionTime": 31387,
+      "tokensIn": 11777,
+      "tokensOut": 1727
     },
     "gaps": [
       {
-        "sentence": "The spec does not document the exposed functions defaultValue() and ruleDescription(). The default 'spirit.fs.loadFile' is never described.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "defaultValue: function () { return 'spirit.fs.loadFile'; }"
-      },
-      {
-        "sentence": "defaultValue() is never tested, and its result is never checked against isValid.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "defaultValue: function () { return 'spirit.fs.loadFile'; }"
-      },
-      {
-        "sentence": "Facts file is empty ({}), so no exposed functions or tests are listed. The facts cannot be reconciled with the 13 tests in the test file.",
+        "sentence": "The exposed defaultValue is not documented and no test calls it in this suite (only a general test does). Its value 'spirit.fs.loadFile' is unstated in the doc.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "ITS FACTS: {}"
+        "quote": "defaultValue: function () { return 'spirit.fs.loadFile'; },"
       },
       {
-        "sentence": "The spec says the length limit is 260 bytes, but the byte-vs-character distinction is untested. helperOf uses ASCII only, so a multibyte string within 260 chars but over 260 bytes is never tried.",
+        "sentence": "The exposed ruleDescription is not documented in the spec; the test only checks that it mentions 260 and capital/camel, not its exact text. The general test for 1 to 128 bytes of description is red, and the actual text is longer than 128 bytes, which the spec does not mention.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "if (bytes(v) > MAX_BYTES) no('a helper is at most ' + MAX_BYTES + ' bytes');"
+        "quote": "ruleDescription: function () { return 'a helper: dotted names of letters, camel case or underscores, digits only after the last name\\'s first letter, at most 260 bytes'; },"
       },
       {
-        "sentence": "The spec says the route and path types still refuse a capital and a digit, but the test checks only the route type, not path.",
+        "sentence": "The test 'it is a different type from route and path' only checks the route type; the path type that the spec cites is never tested.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "const R = LOADER.requireScript('spirit/type/string/route/script.js');"
+        "quote": "it is a different type from route and path: the route type still throws for a capital and a digit"
       },
       {
-        "sentence": "The spec does not mention MAX_BYTES as an exported item. The 260 limit is stated but the constant is not.",
-        "severity": 0.3,
+        "sentence": "The spec claims a step's length is not pinned, but no test shows a long step or many steps. The byte-limit test builds only 'a.a.a' strings, so multi-byte characters and the byte-versus-character distinction are untested, although the script counts bytes with TextEncoder.",
+        "severity": 0.4,
         "confidence": 0.5,
+        "quote": "function bytes(s) { return new TextEncoder().encode(s).length; }"
+      },
+      {
+        "sentence": "The garbage-argument test bundles many inputs into one every() call. It does not check that each one throws for the right reason (the error message), and it does not test booleans, arrays, numbers, NaN or Symbol.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "['', '.', '.a', 'a.', 'a..b', 'a b', 'a/b', 'a:b', 'a.b.', 5, null, undefined, {}].every(throws)"
+      },
+      {
+        "sentence": "The throws helper accepts any Error, so a TypeError from a bug would count as a pass; the error messages are not checked. The spec does not mention this.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "catch (e) { return e instanceof Error; }"
+      },
+      {
+        "sentence": "The spec's 'what would pass it wrongly' claims are not all verified: a type accepting every string is covered, but the 32-letter word limit is not tested at all (no long-step test), so the 'keeps the 32-letter limit' claim is unverified.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "one that keeps the 32-letter word limit per step with no word to say so."
+      },
+      {
+        "sentence": "The spec says a step starts with a letter 'then letters of either case' and does not state that folder steps may contain underscores while the leaf may hold digits and underscores. The section on underscores does not say that digits are barred from folders even next to underscores, and the script's FOLDER regex differs from the spec wording.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "var FOLDER = /^[A-Za-z][A-Za-z_]*$/;"
+      },
+      {
+        "sentence": "The exposed MAX_BYTES is mentioned only as '260 bytes' and not as an exposed member. The sloppy test only checks the value.",
+        "severity": 0.2,
+        "confidence": 0.4,
         "quote": "MAX_BYTES: MAX_BYTES,"
       },
       {
-        "sentence": "The ruleDescription text is only loosely tested with regexes (260, capital|camel). It does not mention underscores or that digits are leaf-only, and the sloppy check is undocumented.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "/260/.test(T.ruleDescription()) && /capital|camel/i.test(T.ruleDescription())"
-      },
-      {
-        "sentence": "The throws helper only checks that an Error was thrown, not which message. Error provocation is sloppy: a non-string input could be caught by any of several branches, and the specific messages are neither tested nor documented.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };"
-      },
-      {
-        "sentence": "The spec says 'A step starts with a letter, then letters of either case', but the underscores section appears separately. The main rule omits underscores and contradicts the script, and the 'folder step holds no digit' rule is not tied to underscores.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "A step starts with a letter, then letters of either case."
-      },
-      {
-        "sentence": "The spec says anything that is not a string is invalid, but the garbage-input tests are limited (5, null, undefined, {}). Arrays, booleans, symbols and String objects are not tried.",
-        "severity": 0.35,
-        "confidence": 0.4,
-        "quote": "5, null, undefined, {}"
-      },
-      {
-        "sentence": "The spec says 'Not settled and not pinned: the length of one step', and no test covers a very long single step. The spec's 'what would pass it wrongly' claims (32-letter word limit) are not verified by a test.",
+        "sentence": "The spec says an underscore is allowed after a step's first letter, but the tests only check underscores in all-caps constants, not in lower or camel case folder or leaf steps such as 'a_b.c_d', and not a trailing underscore.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "one that keeps the 32-letter word limit per step with no word to say so"
+        "quote": "'spirit.MIME_TYPES', 'spirit.type.string.hex.MAX_BYTES', 'spirit.path.STAND_IN'"
       },
       {
-        "sentence": "The spec says it types the entries of exposed.set and exposed.get, but nothing in the script or tests verifies this integration.",
-        "severity": 0.3,
+        "sentence": "The facts list the titles of the tests truncated, and some test titles in the test file are not named in the spec (e.g. 'exists and loads'). The spec has no list of tests at all, so no test is documented.",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "It types the entries of `exposed.set` and `exposed.get`"
+        "quote": "spirit/type/string/helper/script.js exists and loads"
       },
       {
-        "sentence": "The underscore rules are only partly tested: underscores in leaf and folder steps pass, but a trailing underscore, a double underscore, and a digit in a folder with an underscore are untested. A folder step with a digit after an underscore is also unverified.",
+        "sentence": "The spec says that a leading, trailing or doubled dot and a space or slash are invalid, but not that the error message is specific. The script has three distinct errors, with no test checking which is thrown. The 260-byte test never provokes the length error with non-ASCII characters.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "A step may hold underscores after its first letter"
+        "quote": "no('a helper is at most ' + MAX_BYTES + ' bytes');"
       },
       {
-        "sentence": "The test for a leading underscore is only for a folder-like step 'spirit._a'. A leaf starting with an underscore, such as 'a._b' or '_a', is not covered, and a leaf of digits and underscores is not either.",
+        "sentence": "The spec says a digit is allowed after the first letter 'of the last step', but the tests never check a leaf that is just a digit after underscore (e.g. 'a._1'), a leading underscore in the leaf, or an underscore-only folder.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "'spirit._a'"
+        "quote": "var LEAF = /^[A-Za-z][A-Za-z0-9_]*$/;"
       }
     ]
   },

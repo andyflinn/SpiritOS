@@ -50,5 +50,99 @@
         ]
       }
     ]
+  },
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "6a2c4e785fe4ccf9a7a550ce067d78e2b423ebbe39b4f1b4e844525fd2d42c54",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797747993219,
+      "executionTime": 30308,
+      "tokensIn": 6219,
+      "tokensOut": 1461
+    },
+    "gaps": [
+      {
+        "sentence": "Spec says comments are not read and strings are; no test plants a commented-out keep or a keep inside a string to verify this, and the code() regex for '//' is fragile (it skips '//' preceded by quotes, colons, or backslashes)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "replace(/(^|[^:\\\\'\"])\\/\\/.*$/gm, '$1')"
+      },
+      {
+        "sentence": "The exposed function keeps is never called directly by a test; it is tested only through checks, and the test never asserts its return value",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks, keeps: keeps };"
+      },
+      {
+        "sentence": "No test calls the script with garbage arguments (null, undefined, non-string, empty path, missing file); the null-read and empty-path branches are never exercised",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (!rel) return;"
+      },
+      {
+        "sentence": "Spec says appliesTo says yes to every production script, but the code also rejects empty or non-.js paths; the test only checks one positive case and never checks non-.js or empty input",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!rel || !/\\.js$/.test(rel) || rel === THE_SPIRIT_OBJECT) return false;"
+      },
+      {
+        "sentence": "The 'held' branch of keeps (var x = requireScript(k); then x.then(function(v){obj[k]=v})) and the held direct store are not planted; RENAMED uses a function parameter and goes through the direct regex only",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const held = new RegExp('(?:var|let|const)\\\\s+([A-Za-z_$][\\\\w$]*)'"
+      },
+      {
+        "sentence": "The check's read-failure path returns green silently (text === null), so an unreadable file passes; this is undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "return text === null || keeps(text).length === 0;"
+      },
+      {
+        "sentence": "The spec does not document that the scan window is limited to 600 characters, so a store beyond it is missed; untested and undocumented sloppiness",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "src.slice(m.index, m.index + 600)"
+      },
+      {
+        "sentence": "The spec says the red check holds whatever the variable is called, but the test never plants a store using a non-literal key different from the requireScript argument, or a mismatch case that must stay green; the m[1]===m[2] comparison is textual and fragile",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (m[1].trim() === m[2].trim()) found.push(m[0]);"
+      },
+      {
+        "sentence": "The test helper 'said' swallows errors as ok=null and a missing module returns null; the tests for red use someRed, so a thrown exception or a failure to load is not distinguished; red tests are weak",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "try { ok = (await k.body()) === true; } catch (e) { ok = null; }"
+      },
+      {
+        "sentence": "The facts list no unique tests for the script (tests: []) though the test file contains nine, so facts and the test file do not match",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"tests\": []"
+      },
+      {
+        "sentence": "The tests never verify that a rule's check title or severity is reported, nor that the fake test.run gets test.limit.quick; the severity 0.6 is not asserted",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "test.run('it keeps no loaded script by its path in an object of its own"
+      },
+      {
+        "sentence": "The vendored test depends on VENDORED_FOLDERS from spirit/path and passes false if it is missing; the isUnderTest/isVendored contract is relied upon without direct tests, and the spec's 'a file under a test folder' is tested for only one path",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const vendored = (v.VENDORED_FOLDERS || [])[0];"
+      },
+      {
+        "sentence": "The exported fields resource, own and forbids are not individually documented beyond the constants; forbids is always an empty array, with no explanation",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "forbids: []"
+      }
+    ]
   }
 }

@@ -746,167 +746,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "04ff9aa32850776ce24b78225494e0f1a4a00d8a540473a16a9f8e1ed789b84f",
+    "hash": "bbd85f98fd1b948d41d23ef6099de78c0dfa91dc107fc8d73c307f58b94bffb6",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797716902449,
-      "executionTime": 60312,
-      "tokensIn": 15202,
-      "tokensOut": 3084
+      "startTime": 1797746841233,
+      "executionTime": 29317,
+      "tokensIn": 15377,
+      "tokensOut": 1422
     },
     "gaps": [
       {
-        "sentence": "Facts list four unique tests that do not appear in the test file: run folder, fixed timer, temp folder and process.",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "\"title\": \"it leaves no temp folder behind\""
-      },
-      {
-        "sentence": "The documented '> 75%' sure column has no test: rowWithSure and sureOf are never exercised, including '0 when none' and 'blank with no run'.",
+        "sentence": "The doc requires the '> 75%' column (cognitive-sure) with counts 0 / blank, and following its file; rowWithSure and sureOf are untested (the test's search mock ignores makeRow)",
         "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "each file row holds a narrow column \"> 75%\" (its cell of class `cognitive-sure`)"
+        "confidence": 0.8,
+        "quote": "cell.className = 'cognitive-sure';"
       },
       {
-        "sentence": "The open(path) callback on a click is documented but untested. The pick option is never invoked in the tests.",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "`create(container, { open })` calls `open(path)` on a click"
-      },
-      {
-        "sentence": "Sorting by the severity/confidence headers and the toggle on a second press are untested.",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "sortable by a press of their header, the next press the other way"
-      },
-      {
-        "sentence": "Head lines for provider, run time, duration and tokens are untested; only the model is checked.",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "when it ran, how long it took, the tokens in and out"
-      },
-      {
-        "sentence": "The load-failure messages are neither provoked by any test nor documented.",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "box.textContent = 'the file search could not be loaded.'"
-      },
-      {
-        "sentence": "A loadFile rejection, which says the error message, is untested and undocumented.",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "say(String((e && e.message) || e || 'the file could not be read'))"
-      },
-      {
-        "sentence": "No test calls create or gaps with garbage arguments (null container, missing file).",
-        "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "var file = String((options && options.file) || '');"
-      },
-      {
-        "sentence": "The claim that only test/script.json files are shown is unverified. The isState accept filter is never called; the mock returns {} for PATHS, so calling it would throw.",
+        "sentence": "Sorting by severity/confidence on header click, toggling direction, and the arrow marks have no test",
         "severity": 0.6,
         "confidence": 0.8,
-        "quote": "accept: isState,"
+        "quote": "if (c.field) th.onclick = function () { sort = { field: c.field, down: sort.field === c.field ? !sort.down : true }; draw(); };"
       },
       {
-        "sentence": "Rounding to at most two decimals (twoDecimals) is untested; the test values already have only one decimal.",
-        "severity": 0.4,
+        "sentence": "The pick/open callback (create(container,{open}) calls open(path) on click) is not tested; create is tested only without options",
+        "severity": 0.6,
         "confidence": 0.8,
-        "quote": "function twoDecimals(n)"
+        "quote": "pick: function (row, key) { if (key && typeof o.open === 'function') o.open(String(key)); },"
       },
       {
-        "sentence": "Redrawing when the file changes (C.watch) is untested in the unit test; the mock client is {} without watch.",
+        "sentence": "The filter of test/script.json files only (accept: isState, within: 'script.json') is not tested, and the mock does not check it",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "'spirit/fs/script.js': { loadFile: ..., client: {} }"
-      },
-      {
-        "sentence": "The lazy IntersectionObserver read of the sure cell is reachable but undocumented and untested.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "eye = new IntersectionObserver(function (seen) {"
-      },
-      {
-        "sentence": "Destroying gaps is not verified to release the watch or empty the container; the test calls destroy without checking anything.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "made.destroy();\n  return said;"
-      },
-      {
-        "sentence": "Destroy of a row (disconnect, release, the gone flag) is untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.8,
-        "quote": "el.destroy = function () {"
-      },
-      {
-        "sentence": "The tab label '🔵Cognitive' is claimed but appears nowhere in the script and is not tested here.",
-        "severity": 0.4,
         "confidence": 0.7,
+        "quote": "accept: isState,\n        within: 'script.json',"
+      },
+      {
+        "sentence": "The run head block (cognitive-run: provider, time, duration, tokens, job) is tested only for the model; runLines formatting (rounding, thousands separators) is untested",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "['Tokens', typeof h.tokensIn === 'number' ? number(h.tokensIn) + ' in, ' + number(h.tokensOut || 0) + ' out' : ''],"
+      },
+      {
+        "sentence": "Redraw when the file changes (watch) is documented but no test covers it; the test fs mock has an empty client",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "release = C.watch(file, function () { read(); });"
+      },
+      {
+        "sentence": "Error paths are untested: load failure of modules, loadFile rejection, and garbage arguments (invalid JSON, null container, no options); these are undocumented",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function (e) { if (!gone) say(String((e && e.message) || e || 'the file could not be read')); }"
+      },
+      {
+        "sentence": "The doc claims the tab's label is \"🔵Cognitive\"; the script never sets any label, and no test verifies it",
+        "severity": 0.4,
+        "confidence": 0.6,
         "quote": "The tab's label is \"🔵Cognitive\"."
       },
       {
-        "sentence": "Destroy before loading resolves (the gone race) is untested.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "if (gone) return;"
-      },
-      {
-        "sentence": "The test mock answers search/file/list, which the script never requires: sloppy mocking.",
-        "severity": 0.2,
-        "confidence": 0.7,
-        "quote": "'spirit/element/search/file/list/script.js': search"
-      },
-      {
-        "sentence": "Panel options (flat, within, placeholder, empty) are undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "within: 'script.json',"
-      },
-      {
-        "sentence": "The run block hides when there are no lines; this is undocumented and untested.",
-        "severity": 0.2,
-        "confidence": 0.7,
-        "quote": "block.hidden = !lines.length;"
-      },
-      {
-        "sentence": "The doc says the head shows the job, but the job lives on cognitive.job while the script reads head.job, so the job never shows for the documented shape.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "['Job', String(h.job || '')]"
-      },
-      {
-        "sentence": "Opening a tab '🧠 script-folder-name' is not done by this script, which only calls o.open.",
+        "sentence": "Two-decimals formatting of severity and confidence and the 'quote:'/'gap:' layout are documented but not asserted; the test only checks substrings",
         "severity": 0.4,
         "confidence": 0.6,
+        "quote": "function twoDecimals(n) { var x = Number(n); return isFinite(x) ? String(Math.round(x * 100) / 100) : ''; }"
+      },
+      {
+        "sentence": "The exported gaps and create are documented, but the IntersectionObserver lazy-read behaviour of rows (the count is read only when on screen) is undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "eye = new IntersectionObserver(function (seen) { see(seen[seen.length - 1].isIntersecting); });"
+      },
+      {
+        "sentence": "The doc says the tab shows a 'test/script.json' tab with a title '🧠 script-folder-name' on click; the script does not do that, it only calls open(key) (undocumented delegation)",
+        "severity": 0.3,
+        "confidence": 0.4,
         "quote": "A click on one opens a tab \"🧠 script-folder-name\""
       },
       {
-        "sentence": "The claim that the earlier tab's running text is gone is unverifiable and unverified.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "The running text of the earlier tab is gone."
-      },
-      {
-        "sentence": "The pick callback ignores clicks without a key; this is undocumented.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "if (key && typeof o.open === 'function')"
-      },
-      {
-        "sentence": "Sorting with non-numeric severity yields NaN comparisons; this is untested and undocumented.",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "(Number(a[sort.field]) - Number(b[sort.field]))"
-      },
-      {
-        "sentence": "Facts' 'requires' list is huge and unrelated to the script's five requires, a mismatch with the script.",
-        "severity": 0.2,
+        "sentence": "Facts list tests (leaves no temp folder / no process behind) not in the test file, so facts and test file mismatch; the spec does not document them",
+        "severity": 0.3,
         "confidence": 0.4,
-        "quote": "\"spirit/type/object/suiteVerdict/script.js\""
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The create test's mock requires a different 'list' path and returns {} for others, so the create test is loosely tested; 'the running text of the earlier tab is gone' is unverified",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "The running text of the earlier tab is gone."
       }
     ]
   }

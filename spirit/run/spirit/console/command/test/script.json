@@ -1,113 +1,125 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "6c33bd20370c96f688751582470f979a001d180643a54ef9d1b5a6177713a469",
+    "hash": "76c89d165ce3c5b601c3bb663f8cc2d164d4b97fdaff241bbae14cefdcafb8c8",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797698662590,
-      "executionTime": 32093,
-      "tokensIn": 22485,
-      "tokensOut": 1859
+      "startTime": 1797746738814,
+      "executionTime": 34037,
+      "tokensIn": 31086,
+      "tokensOut": 1909
     },
     "gaps": [
       {
-        "sentence": "Doc says `verb` at the root is a JSON error; the script lists the root verbs and the test confirms the list, so the doc contradicts both",
+        "sentence": "Doc says `verb` at the root is a JSON error and at spirit.nodeFacts lists names; the test lists verbs at the root spirit branch and the doc is stale (nodeFacts, auth bundle op=get/add are not tested)",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "at spirit.auth `bundle op=get id=<n>` finds the bundle `bundle op=add` made, and an unknown id is the node's refusal as a JSON"
+      },
+      {
+        "sentence": "Doc claims `verb` at the root is a JSON error, but the test and script list the verbs at the root",
         "severity": 0.6,
         "confidence": 0.7,
         "quote": "`verb` at the root a JSON error; at spirit.nodeFacts the names its api.js gives"
       },
       {
-        "sentence": "Doc mentions spirit.nodeFacts and spirit.auth `bundle op=get/add` tests; no such tests exist in the test file (the tests use the spirit root and spirit.app.desk, and there is no bundle test)",
-        "severity": 0.6,
+        "sentence": "Open-quote refusal (open-quote code) is untested and undocumented",
+        "severity": 0.5,
         "confidence": 0.7,
-        "quote": "at\nspirit.auth `bundle op=get id=<n>` finds the bundle `bundle op=add` made, and an unknown id is the node's refusal as a JSON\nerror"
+        "quote": "refused(s, 'open-quote', 'a quote is left open: '"
       },
       {
-        "sentence": "Doc says the console fix test is `active key=icons active=true`; the test uses key=spirit.app.icons",
+        "sentence": "Error codes bad-argument, no-such-argument, no-branch, no-such-command (unknown verb) for verb args are untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "refused(s, 'no-such-argument', verb + ' has no argument ' + name)"
+      },
+      {
+        "sentence": "wait add already-there and wait remove no-such-wait refusals are untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "refused(s, 'already-there', 'already a wait-row: ' + text)"
+      },
+      {
+        "sentence": "Doc says wait timeout is a feature, but no test exercises bad arguments (non-integer, zero, extra words), and the console's handling of 'wait timeout' refusals is not documented beyond the name",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (words.length !== 2 || !Number.isInteger(n) || n <= 0) return Promise.resolve(refused(s, 'bad-argument'"
+      },
+      {
+        "sentence": "Doc says `active key=icons`, test uses key=spirit.app.icons",
         "severity": 0.3,
         "confidence": 0.6,
-        "quote": "`active key=icons active=true` answers the empty object"
+        "quote": "`active key=icons active=true`"
       },
       {
-        "sentence": "The exports state, relative, ROOT and HISTORY_MAX, and verbsAt are mostly undocumented; relative, ROOT, HISTORY_MAX and state have no direct tests",
+        "sentence": "The auto verbs remote/debug and verbsAt exposure are only described partly; the exposed items state, relative, ROOT, HISTORY_MAX, verbsAt are not documented as an exported interface",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "module.exports = { run: run, state: state, verbsAt: verbsAt, relative: relative, ROOT: ROOT, HISTORY_MAX: HISTORY_MAX };"
       },
       {
-        "sentence": "The wait pointer file since.json, the shed note, and the wait.pid lock are not documented, and the shed note is untested",
-        "severity": 0.5,
+        "sentence": "relative is exported and has no direct test and no doc line",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "if (oldest && Number(oldest.at) > s.since) notes.push({ shed: true, since: s.since, oldest: oldest.at });"
+        "quote": "function relative(p) { return p === ROOT ? '' : p.slice(ROOT.length + 1); }"
       },
       {
-        "sentence": "Error codes (open-quote, bad-argument, no-such-argument, no-such-verb, no-branch, already-there, no-such-wait, at-the-root) are not documented, and most are not provoked by any test: open quote, bad-argument, no-such-argument, wait timeout validation, duplicate add, removing a missing row",
+        "sentence": "The wait pointer file since.json, lock file wait.pid, shed note, and EBUSY retry are undocumented; shed note untested",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "return Promise.resolve(refused(s, 'open-quote', 'a quote is left open: ' + String(line).trim()));"
+        "quote": "notes.push({ shed: true, since: s.since, oldest: oldest.at })"
       },
       {
-        "sentence": "No test passes garbage arguments, such as an unknown argument name, a non name=value word, an unbalanced quote, or an invalid wait timeout",
+        "sentence": "No test passes garbage arguments (malformed name=value, unknown argument, bad wait rows, nonsense path names with invalid characters)",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "if (eq < 1) return Promise.resolve(refused(s, 'bad-argument', 'not name=value: ' + words[i]));"
+        "quote": "if (!asked.every(function (n) { return NAME.test(n); }))"
       },
       {
-        "sentence": "The facts file is empty, so it lists no exposed functions or tests, which does not match the script's exports or the test file",
+        "sentence": "Spec says state file keeps path and history only; script also stores waits and timeout, and the doc describes the path as empty at the root while the script stores 'spirit'",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "{ \"path\": \"app.desk\" }, the root an empty path"
+      },
+      {
+        "sentence": "The tests 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' are in facts but not in the test file shown and not documented",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "{}"
+        "quote": "\"title\": \"it leaves no temp folder behind\""
       },
       {
-        "sentence": "wait timeout subcommand: validation is untested and the setting is not described in the spec beyond its mention, and the default of 600 is undocumented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "const WAIT_TIMEOUT_DEFAULT = 600;"
-      },
-      {
-        "sentence": "The type-members claim (G49.70) is not tested directly: rulesOf with a string spec, the usage rendering of optional '?' args, and the JSON-object rule",
+        "sentence": "Type-member usage (G49.70) claim is not verified by a specific test; usageOf/rulesOf for string rules untested",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "A verb whose request is one type (goal/G49.70) takes as arguments that type's members"
       },
       {
-        "sentence": "Doc says the node's refusal is returned as JSON and the test checks only the bad-request case; the e.body fallback to code 'refused' is untested",
+        "sentence": "Dead/unneeded code: apiFiles returns a single-element list with an unused loop over files; the fallback in file lookup is redundant",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "code: (e && e.code) || 'refused', error: (e && e.message) || String(e)"
+        "confidence": 0.5,
+        "quote": "function apiFiles(p) { return [spirit.appParts(dirOf(p)).script]; }"
       },
       {
-        "sentence": "A `.functions` mapping in api.js and the AUTO_VERBS remote/debug logic are only tested through verbsAt, and the doc is thin",
+        "sentence": "Doc says history is logged as typed from root prompt; script logs relative-prefixed lines, and the wait-line logging after print (printed callback) is undocumented",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "const AUTO_VERBS = { remote: BUILT_IN.verbs.remote, debug: BUILT_IN.verbs.debug };"
+        "quote": "s.history.push(s.path !== ROOT ? relative(s.path) + ' ' + l : l);"
       },
       {
-        "sentence": "The served() fallback path (searchApp with nodeMount) for non-node environments is reachable but untested and undocumented",
+        "sentence": "Test helper 'history' finds any string-array key, sloppy; the state test is loose about the waits key",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return spirit.app.searchApp({ q: m[1] });"
-      },
-      {
-        "sentence": "The doc says the root path is an empty path, but state stores 'spirit'; also the 'wait' timeout exit code 3 and the exit 1 code are not documented specifically",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const WAIT_TIMED_OUT = 3;"
-      },
-      {
-        "sentence": "Sloppy tests: wait timing checks are loose, and the history test checks only the last two entries; they rely on a guess about the state key by shape",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const k = Object.keys(s).find(function (key) { return key !== 'path' && Array.isArray(s[key])"
-      },
-      {
-        "sentence": "The wait list and wait timeout success paths are logged to history, and waits are limited by WAIT_READ_MAX 500 batching; none of it is documented or tested",
-        "severity": 0.2,
         "confidence": 0.3,
-        "quote": "const WAIT_READ_MAX = 500;"
+        "quote": "const k = Object.keys(s).find(function (key) { return key !== 'path'"
+      },
+      {
+        "sentence": "Doc says fix tests were red before fixes; unverifiable. Test uses timing-based wait assertions (AT_ONCE_MS) that may be flaky",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "All four were red on command.js before the fixes"
       }
     ]
   },

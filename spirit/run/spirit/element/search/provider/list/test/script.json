@@ -828,101 +828,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "0a290e96a71824094de8d9a9a10f4794e1306840aaf6acd800312b04f2c3fbfb",
+    "hash": "1896d8934273a3fc1125cf1f54bb428aa5814f7cc1982ef9a1f168a455f24faf",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797719566942,
-      "executionTime": 28451,
-      "tokensIn": 15923,
-      "tokensOut": 1275
+      "startTime": 1797748667559,
+      "executionTime": 30594,
+      "tokensIn": 15843,
+      "tokensOut": 1379
     },
     "gaps": [
       {
-        "sentence": "The pane's detail opening (openOne, details callback, panel stack, o.open override) is reachable and not documented nor tested",
+        "sentence": "The doc does not document the exposed create function, its options (face, ofApi, open, mark, all, placeholder, pick) or the returned refresh/destroy",
         "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "The providers: in a pane a list with a one-row form that adds one, as a dropdown one to pick."
+      },
+      {
+        "sentence": "The refresh method of the returned handle is never tested nor documented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return { refresh: function () { list.refresh(); }, destroy:"
+      },
+      {
+        "sentence": "The options mark and open (a provider row mark column and the external open handler) are reachable but undocumented and untested",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "columns: (typeof o.mark === 'function' ? [{ field: 'mark', label: '', show: o.mark }] : [])"
+      },
+      {
+        "sentence": "Opening a provider detail by row (openOne, panel stack) is undocumented and untested",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "details: openOne,"
       },
       {
-        "sentence": "The successful add path (icon clear, fields cleared, list refresh) is not tested; only the refusal is tested, and the refusal test is loose (regex matches 'icon|label|url' which also appears in placeholders)",
-        "severity": 0.6,
+        "sentence": "A successful add (clearing the icon, label and url and refreshing the list) is never tested; only the refusal is",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "icon.clear(); label.value = ''; url.value = '';"
       },
       {
-        "sentence": "The o.mark option (extra mark column and row mark) is reachable, undocumented and untested",
+        "sentence": "No test calls create with garbage arguments (null options, missing container, unknown face); error paths such as the load failure message are not provoked",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "typeof o.mark === 'function' ? [{ field: 'mark', label: '', show: o.mark }] : []"
+        "quote": "function (e) { container.textContent = (e && e.message) || 'Providers could not be loaded.'; }"
       },
       {
-        "sentence": "Options placeholder, all, open and face are undocumented in the doc, and placeholder and all are untested",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "placeholder: o.placeholder || 'choose a provider…', all: o.all,"
-      },
-      {
-        "sentence": "No test passes garbage arguments to create (null container, no options, non-string ofApi, non-function pick)",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function create(container, options) {"
-      },
-      {
-        "sentence": "The failure path 'Providers could not be loaded.' is not tested nor documented",
+        "sentence": "The refusal test accepts any text matching required/icon/label/url, so it is sloppy and does not check the reason from the node's error; this is undocumented",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "container.textContent = 'Providers could not be loaded.'"
-      },
-      {
-        "sentence": "The refusal test regex is sloppy: any note containing 'icon', 'label' or 'url' passes, and the sloppiness is not documented",
-        "severity": 0.5,
         "confidence": 0.5,
         "quote": "/required|icon|label|url/i.test("
       },
       {
-        "sentence": "Exposed create and its return methods (refresh, destroy) are only partly documented; refresh is not tested or documented",
+        "sentence": "The load-failure branch of create is untested and undocumented",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "return { refresh: function () { if (made) made.refresh(); }"
+        "quote": "container.textContent = (e && e.message) || 'Providers could not be loaded.'"
       },
       {
-        "sentence": "Destroy is tested only on the pane mount, not the dropdown; destroy before parts load (gone flag) is untested and the doc doesn't say",
+        "sentence": "The destroy test only covers the pane face; the dropdown destroy and destroy before load completes (gone flag) are untested",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "parts.then(function () { if (!gone) made = mount(container, options || {}); }"
+        "quote": "destroy: function () { gone = true; if (made) made.destroy(); made = null; container.innerHTML = ''; }"
       },
       {
-        "sentence": "The icon picker (iconPick) in the add form is undocumented and untested",
+        "sentence": "The pane icon picker (iconPick: show/value/clear/destroy) is untested; show is never called and is effectively dead code",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "var icon = iconPick(form.span);"
+        "quote": "show: function (v) { if (String(v || '') !== held) make(v); }"
       },
       {
-        "sentence": "The ofApi test only checks absence of zbeta within 500ms, a weak negative check; doc does not note it. Also the api filter 'filters' is never exercised",
-        "severity": 0.4,
+        "sentence": "Facts list 'exposed' code and create, but the script exports only create; 'code' is not in module.exports and is undocumented",
+        "severity": 0.5,
         "confidence": 0.4,
-        "quote": "const leaked = await until(async function () { return (await text('b')).indexOf('zbeta') !== -1; }, 500);"
+        "quote": "module.exports = { create: create };"
       },
       {
-        "sentence": "The doc does not list the tests: the shared generic tests (no leftover run folder, temp folder, process, no fixed timers) and the setup test are not documented",
+        "sentence": "The doc claim that the picked row is told to pick is only checked for one pick; the key/row contract is not documented in detail, and the 'all' option and placeholder are untested",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
+        "quote": "face: 'dropdown', placeholder: o.placeholder || 'choose a provider…', all: o.all,"
       },
       {
-        "sentence": "The pick test and the pane test depend on the earlier test state (shared mounts, order), and the pane test only checks for Add and label/url text; the 'where none does' claim only tested for ofApi unknown",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "await press('a', 'zbeta');"
-      },
-      {
-        "sentence": "The doc does not mention the unusable column or the row element display",
+        "sentence": "The pane test creates a face 'pane', but the script treats any non-'dropdown' value as the pane; this default is undocumented",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "{ field: 'unusable', label: '' },"
+        "quote": "if (o.face === 'dropdown') return drop(container, o);"
+      },
+      {
+        "sentence": "The 'no providers' test for ofApi does not show the empty text for an unfiltered empty list, and the doc mentions it in vague terms",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "empty: '(no providers)',"
+      },
+      {
+        "sentence": "The tests are all green with the setup test first; the doc does not mention that the setup test is a precondition",
+        "severity": 0.2,
+        "confidence": 0.2,
+        "quote": "Asked of a scratch node and headless Chrome"
       }
     ]
   }

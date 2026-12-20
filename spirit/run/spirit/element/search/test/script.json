@@ -2201,173 +2201,155 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "06774bfe647ddd4ebc541af091d85824f980517fa341c4c1a7f50ed715ec03a5",
+    "hash": "44aee9aa5d5cce544704269612192a069f17b4eca56960815eaa2681a303bf7c",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
-      "provider": "Anthropic",
+      "model": "deepseek-flash",
+      "provider": "deepseek",
       "mode": "answered",
-      "startTime": 1797719787326,
-      "executionTime": 76649,
-      "tokensIn": 107069,
-      "tokensOut": 2543
+      "startTime": 1797747170432,
+      "executionTime": 499875,
+      "tokensIn": 84739,
+      "tokensOut": 26630
     },
     "gaps": [
       {
-        "sentence": "The doc says the date sort compares by Date.parse, but the script compares the raw values as numbers. A date string reads as 0.",
-        "severity": 0.6,
+        "sentence": "Doc says published(fn) is handled and re-asks when called; script never reads o.published and the green test says published: is never called.",
+        "severity": 1,
+        "confidence": 0.99,
+        "quote": "**published(fn)**, when handed, re-asks each time it calls fn."
+      },
+      {
+        "sentence": "Doc says with nothing preloaded it draws and ranks, but the corresponding test is red in facts (green:false).",
+        "severity": 0.9,
+        "confidence": 0.98,
+        "quote": "test.run('once loaded, with nothing preloaded, it draws and ranks: typing ze puts zed first', 0.2, async function () {"
+      },
+      {
+        "sentence": "Doc says it loads on window.spirit.required.search and puts nothing on spirit; tests/facts expose spirit.element.search.create/order/matchRanges/code.",
+        "severity": 0.95,
+        "confidence": 0.96,
+        "quote": "It loads on `window.spirit.required.search` (the probabilitySearch; goal/G43.18, Q5). It exports `matchRanges`, the one marking rule, beside `create` and `order`; nothing is put on the spirit object."
+      },
+      {
+        "sentence": "Doc says a pressed tile is the list's pick; script returns on any tile click and the tile test says the shared search picks nothing itself.",
+        "severity": 0.8,
+        "confidence": 0.95,
+        "quote": "if (tiles) return;"
+      },
+      {
+        "sentence": "Doc says destroy stops listening to published, but no published listener exists; destroy stops watchList/eventStream/document listeners instead.",
+        "severity": 0.55,
+        "confidence": 0.95,
+        "quote": "Stops listening to `published`, the data watch, and the outside press."
+      },
+      {
+        "sentence": "Doc says it reads only search.object and listLimiter and nothing else of spirit; script also uses requireScript, callOutcome, readyPromise, eventStream and several required files.",
+        "severity": 0.9,
+        "confidence": 0.94,
+        "quote": "It reads `spirit.required.spirit.search.object` (`probabilityStringObjectMatch`, `measureObject`) and `spirit.required.spirit.listLimiter` (`createProbabilityBucket`), and nothing else of\nthe spirit."
+      },
+      {
+        "sentence": "Options list documents server but script uses o.branch (undocumented) for the spirit call; o.server is never read.",
+        "severity": 0.9,
         "confidence": 0.9,
-        "quote": "else if (how === 'date') d = (Number(x) || 0) - (Number(y) || 0);"
+        "quote": "var asked = typeof o.search === 'function' ? Promise.resolve(o.search(args, verb)) : viaSpirit(o.branch, verb, args);"
       },
       {
-        "sentence": "The doc says published(fn) re-asks each time it calls fn, and that destroy stops listening to published. The script never reads o.published, and the test asserts it is never called.",
-        "severity": 0.7,
+        "sentence": "Four tests expecting branch-published rows to show/leave are red in facts, while doc claims published behavior and omits the failing branch-watch path.",
+        "severity": 0.85,
         "confidence": 0.9,
-        "quote": "'a search takes no update hook from its caller: published: is never called'"
+        "quote": "test.run(\"in a pane, a row published on its branch shows in the open list, the caller wiring nothing\", 0.2, publishedShows(FACES[0]), test.limit.quick);"
       },
       {
-        "sentence": "The doc lists `rows` and `server` as options. The script reads neither: the source is o.branch, and rows come only from data.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "var asks = typeof o.search === 'function' || (!!o.branch && !!o.verb);"
-      },
-      {
-        "sentence": "The doc says the server is asked through spirit.requireScript(spirit.branchPath(server)). The script requires o.branch directly and never calls branchPath.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "return S.requireScript(String(branch));"
-      },
-      {
-        "sentence": "Undocumented options that are reachable through create: branch, most, visible, order, keepOne, off, onFace, choices as a function, when, icon, width, align, show.",
-        "severity": 0.5,
-        "confidence": 0.8,
+        "sentence": "Option most limits displayed rows but is undocumented and untested.",
+        "severity": 0.8,
+        "confidence": 0.9,
         "quote": "rows = rows.slice(0, Number(o.most) > 0 ? Math.min(ROWS_MAX, Number(o.most)) : ROWS_MAX);"
       },
       {
-        "sentence": "The order state option `order` (a custom comparator) is not in the doc's state shape and no test exercises it.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "var own = typeof s.order === 'function' ? function (a, b) {"
+        "sentence": "Doc says face tiles draws .app-icon from row.icon and row.label; script only calls the supplied o.tile and has no plain tile drawing.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "n = o.tile(w.row || {}, w.key);"
       },
       {
-        "sentence": "press(key) is in the API list but no test calls it.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "self.press = function (key) { if (key != null && byKey[key]) pressRow(byKey[key]); };"
+        "sentence": "Doc says the server's answers only feed the cache; with data, take seats answers into the branch and returns.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "if (viewOf(o.data)) { o.data.seat(answer && answer.items); return; }"
       },
       {
-        "sentence": "Dead code: three top-level requireScript calls duplicate the forEach load list. The doc does not mark them for removal.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "window.spirit.requireScript('spirit/element/icon/script.js');"
+        "sentence": "Doc lists required files but omits limits and type/string/description, both required by script/facts.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "['spirit/search/string/script.js', 'spirit/search/object/script.js', 'spirit/listLimiter/script.js', 'spirit/element/icon/script.js', 'spirit/element/fieldInput/script.js', 'spirit/limits/script.js']"
       },
       {
-        "sentence": "No test calls create or order with garbage arguments, such as a non-object container or non-array entries.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "function create(container, options) {"
+        "sentence": "Doc says the element's other tests run in node; popup, tiles, kept and reconnect parts all run real Chrome pages.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "Its test is the bubble part of `./script.js` (once `./search-bubble.js`); the\nelement's other tests run in node, the first part of `./script.js`."
       },
       {
-        "sentence": "The doc says the branch's rows come through spirit.required.spirit.data.branchAt. The script calls o.data.whole() and o.data.seat().",
-        "severity": 0.4,
-        "confidence": 0.7,
+        "sentence": "Options list includes rows but script never reads o.rows; test titled for a rows function actually supplies a data branch.",
+        "severity": 0.8,
+        "confidence": 0.86,
+        "quote": "`score`, `rows`, `fold`, `details`, `pick`, `empty`, `placeholder`, `all`, `name`."
+      },
+      {
+        "sentence": "Doc names data access as spirit.required.spirit.data.branchAt; script reads o.data.whole() and calls seat/watch, never branchAt.",
+        "severity": 0.75,
+        "confidence": 0.85,
         "quote": "var held = o.data.whole() || {};"
       },
       {
-        "sentence": "Some titles in facts are absent from the test file: 'it leaves no temp folder behind', 'it leaves no process behind', and 'no test sleeps on a fixed timer…'.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "\"title\": \"it leaves no temp folder behind\""
+        "sentence": "Undocumented/untested option order is read by create/order for arrival tie-breaking.",
+        "severity": 0.65,
+        "confidence": 0.85,
+        "quote": "var own = typeof s.order === 'function' ? function (a, b) { return s.order(a.el ? a.el.row : a.row, b.el ? b.el.row : b.row) || a.at - b.at; } : null;"
       },
       {
-        "sentence": "The date sort test is sloppy: it passes only because Number() of the epoch numbers works. No date string is tried, which would expose the Date.parse claim.",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "'a date sort orders by the parsed date, an unreadable date first'"
+        "sentence": "Test title says a rows function draws at once, but its body uses c1 made with data branch and no rows option.",
+        "severity": 0.55,
+        "confidence": 0.85,
+        "quote": "test.run('given a rows function it draws at once, in the page's order', 0.2, function () {"
       },
       {
-        "sentence": "The test for 'given a rows function' uses data, not a rows function. The title is misleading, and the doc's `rows` option is unverified.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "'given a rows function it draws at once, in the page\\'s order'"
+        "sentence": "Test claims to verify requires but checks only search/string, search/object and listLimiter, leaving limits and type/string/description unchecked.",
+        "severity": 0.55,
+        "confidence": 0.85,
+        "quote": "test.run('it requires spirit/search/string/script.js, spirit/search/object/script.js and spirit/listLimiter/script.js', 0.2, async function () {"
       },
       {
-        "sentence": "The doc says the module loads on window.spirit.required.search. The test reads window.spirit.element.search, and the script exports through module.exports.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "PS = window.spirit.element.search;"
+        "sentence": "Doc lists only arrows/Home/End; script also consumes PageDown and PageUp keys.",
+        "severity": 0.45,
+        "confidence": 0.8,
+        "quote": "if (e.key === 'PageDown') { stop(); move('pagedown'); return true; }"
       },
       {
-        "sentence": "The reconnect path through window.spirit.eventStream onConnection and data.whenReconnected is undocumented beyond one line. whenReconnected is untested.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "unreconnect = o.data.whenReconnected(function () { if (live) ask(); });"
-      },
-      {
-        "sentence": "The watchList subscription (received) is reachable through create. It deletes every cached row not in the published list, and the doc does not describe it.",
-        "severity": 0.5,
-        "confidence": 0.6,
+        "sentence": "Doc says it keeps every row any search brought, but received deletes cached keys absent from the published list.",
+        "severity": 0.6,
+        "confidence": 0.78,
         "quote": "Object.keys(byKey).forEach(function (key) { if (!here[key]) delete byKey[key]; });"
       },
       {
-        "sentence": "viaSpirit's dotted-path walk throws on a missing owner, and no test provokes that error. A thrown o.element is swallowed, also untested and undocumented.",
-        "severity": 0.4,
+        "sentence": "Documented return method press(key) has no test calling it.",
+        "severity": 0.6,
+        "confidence": 0.75,
+        "quote": "self.press = function (key) { if (key != null && byKey[key]) pressRow(byKey[key]); };"
+      },
+      {
+        "sentence": "Facts expose spirit.element.search.code but script exports only create, order and matchRanges; doc never mentions code.",
+        "severity": 0.6,
         "confidence": 0.6,
-        "quote": "return owner[at[at.length - 1]](args || {});"
+        "quote": "module.exports = { create: create, order: order, matchRanges: matchRanges };"
       },
       {
-        "sentence": "Tests are undocumented in the doc: 'its code reads no api off its options', 'drawing itself asks nobody', the published-on-branch pane and dropdown tests, and the measureObject scan tests.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "'its code reads no api off its options'"
-      },
-      {
-        "sentence": "The DRAW_GAP_MS throttling of the data watch is untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "var DRAW_GAP_MS = 50;"
-      },
-      {
-        "sentence": "Dead code: against(entry) takes one argument but is called with two, and the doc does not flag it.",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "against(x.e, s)"
-      },
-      {
-        "sentence": "The doc says the module reads spirit.required.spirit.search.object. The script reads requireScript('spirit/search/object/script.js').",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "var o = window.spirit.requireScript('spirit/search/object/script.js') || {};"
-      },
-      {
-        "sentence": "Escape in the docKeys path (keys pressed outside the container) is ignored. docKeys arrow handling is untested and undocumented.",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "if (keysDoc) keysDoc.addEventListener('keydown', docKeys);"
-      },
-      {
-        "sentence": "The doc says each element its parts loads via requireScript, including spirit/limits, which the script requires but the doc omits.",
-        "severity": 0.1,
-        "confidence": 0.5,
-        "quote": "'spirit/element/fieldInput/script.js', 'spirit/limits/script.js']"
-      },
-      {
-        "sentence": "Dead code: the selector filters' `when` always answers false. The doc does not mention it.",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "when: function () { return false; }"
-      },
-      {
-        "sentence": "The dropdown popup's placement on scroll, resize and ResizeObserver is only loosely checked in Chrome; the flip-above branch is unverified.",
-        "severity": 0.2,
-        "confidence": 0.4,
-        "quote": "else { if (h > above) pop.style.maxHeight = Math.max(0, above) + 'px'; top = r.top - Math.min(h, above); }"
-      },
-      {
-        "sentence": "The doc says a matched letter marks the cells via matchRanges with every row a tr. In tiles face that is not true, and the doc does not distinguish.",
-        "severity": 0.1,
-        "confidence": 0.2,
-        "quote": "Each row is a `tr` with `data-key`"
+        "sentence": "Option visible is documented but no test creates a search with visible.",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "`tile`, `visible`, `filters`, `selectors`, `score`, `rows`, `fold`, `details`, `pick`, `empty`,"
       }
     ]
   }

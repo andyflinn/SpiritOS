@@ -1135,155 +1135,125 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "329c99ff464c21de712ca1aae59bfdca6527e8eef1fb420a884ef6ddb4346df0",
+    "hash": "a7b0af1a29a42a69e8562bef218ac98580029920e9b7c04f2f9cd0d3c2c8601e",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797717424644,
-      "executionTime": 69891,
-      "tokensIn": 37858,
-      "tokensOut": 2184
+      "startTime": 1797746930805,
+      "executionTime": 46358,
+      "tokensIn": 38116,
+      "tokensOut": 3695
     },
     "gaps": [
       {
-        "sentence": "Doc says the email form picks among the relays with pick: 'seated'; the script hands no pick, and the test asserts that no pick is handed",
-        "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "The email form picks among them (`pick: 'seated'`)"
+        "sentence": "The doc says the email form picks among relays with pick:'seated'. The script hands it only {relays}, and a test asserts there is no pick.",
+        "severity": 0.6,
+        "confidence": 0.85,
+        "quote": "drawForm('email', 'spirit/element/joinForm/script.js', 'email', { relays: relays });"
       },
       {
-        "sentence": "Doc says the forms are offered only claimed or owned rows whose roll names a key; the script passes every row, and the test asserts that every row is passed",
-        "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "only a row claimed or owned whose roll names the\n  relay's key"
-      },
-      {
-        "sentence": "Doc says no answer is said as 'node.card did not answer'; the script and the test say 'spirit.card did not answer'",
+        "sentence": "The doc says a missing card answer is said as 'node.card did not answer'. The script says 'spirit.card did not answer'.",
         "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "no answer is said as *node.card did not answer*"
+        "confidence": 0.85,
+        "quote": "say((card && card.error) || 'spirit.card did not answer')"
       },
       {
-        "sentence": "Doc says the element is placed at spirit.elements.nodeInfo; the script exports module.exports and the test checks spirit.element.nodeInfo, so the doc is untrue about both script and test",
+        "sentence": "The doc says the forms get only rows that are claimed or owned and whose roll names the relay's key. The script passes every listed row, and the test asserts every row is handed over.",
         "severity": 0.6,
         "confidence": 0.8,
-        "quote": "it sets `spirit.elements.nodeInfo = { create(container, { open }) -> { ready,"
+        "quote": "gets.forEach(function (g) { if (!g || !g.relay) return; rows.push(g.relay);"
       },
       {
-        "sentence": "Doc says a star is a row's mine field; the test marks a star with the faceable field",
-        "severity": 0.4,
+        "sentence": "The doc says the card is kept in spirit.required.spirit.data.node.data.card. The script keeps it with spirit/script.js client.card.keep.",
+        "severity": 0.5,
         "confidence": 0.8,
-        "quote": "A star is a row's `mine`, the field faceForm reads (faceForm.js:33)"
+        "quote": "window.spirit.requireScript('spirit/script.js').client.card.keep(card);"
       },
       {
-        "sentence": "The test 'with no relay that sends mail, Info shows no email field' is not documented in requirement 9",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "with no relay that sends mail, Info shows no email field"
-      },
-      {
-        "sentence": "Test title 'it asks spirit.relay.status once, with an empty string' is sloppy: it actually checks contact.search with relay:true and keep:true, and this is undocumented",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "it asks spirit.relay.status once, with an empty string"
-      },
-      {
-        "sentence": "No test calls create with garbage arguments such as a null container or non-object opts",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "container.innerHTML = '';"
-      },
-      {
-        "sentence": "Doc says the card is kept in spirit.required.spirit.data.node.data.card; the script keeps it through the spirit branch's client.card.keep",
+        "sentence": "No test calls create with garbage arguments such as an undefined container, null options, or a non-function open. The doc says nothing about them.",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "keeps the answer in `spirit.required.spirit.data.node.data.card`"
+        "quote": "function create(container, opts) { var o = opts || {}; ... container.innerHTML = '';"
       },
       {
-        "sentence": "Doc says the page's node.rotateCipher is replaced; the test replaces rotate.cipher on the spirit branch",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "the page's `node.rotateCipher` is replaced by a recorder that refuses"
-      },
-      {
-        "sentence": "The relaysOf internals are undocumented and untested through the create interface: the non-array items branch, the relayStatus and report handling, mustPick, and the said() error mapping",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "if (!s || !Array.isArray(s.items)) return { status: 200, text: JSON.stringify(s || {}), body: s };"
-      },
-      {
-        "sentence": "relayStatus, ownedUrls, claimedUrls and mustPick are computed but never used by create, which reads only rows; this dead code is not marked for removal",
+        "sentence": "relaysOf computes ownedUrls, claimedUrls, mustPick, relayStatus, more, the name argument and a text field. Only rows is ever used, so the rest is dead code the doc does not mark for removal.",
         "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "mustPick: ownedUrls.length > 1, relayStatus: relayStatus"
+        "confidence": 0.65,
+        "quote": "var body = { name: name || '', rows: rows, ownedUrls: ownedUrls,"
       },
       {
-        "sentence": "Doc says joinForm.mount and faceForm.mount; the script calls create on the first draw and mount only on later draws",
+        "sentence": "The doc says the element is set at spirit.elements.nodeInfo and cites spirit.required.* paths. The script uses module.exports and the test reads spirit.element.nodeInfo, so the doc is stale about mounting.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "module.exports = { create: create };"
+      },
+      {
+        "sentence": "The facts list the test 'a part refused is said as Info could not be loaded'. The test file's title is 'a part refused is said by its error: ... could not be loaded'. The fallback message 'Info could not be loaded.' is untested.",
+        "severity": 0.35,
+        "confidence": 0.6,
+        "quote": "say((e && e.message) || 'Info could not be loaded.')"
+      },
+      {
+        "sentence": "The test title 'it asks spirit.relay.status once, with an empty string' does not match what is checked, which is contact.search with relay:true and keep:true. The doc describes contact.search.",
         "severity": 0.3,
         "confidence": 0.6,
-        "quote": "the email form (`joinForm.mount`) above the face form (`faceForm.mount`)"
+        "quote": "asked.args.relay === true && asked.args.keep === true"
       },
       {
-        "sentence": "Doc says the real-page test runs on /face.html; the test navigates to the base URL '/'",
+        "sentence": "Several tests are source-regex checks, such as 'nodeInfo draws the rotate button' and 'nodeInfo asks relay.status'. They prove little about behaviour, and the doc does not mention this weakness.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "return (/Rotate this node/.test(nodeInfo)) ? true : false;"
+      },
+      {
+        "sentence": "The doc says a star is a row's `mine`, but the forms test uses `faceable`. The doc also still refers to separate nodeInfo-forms.js, nodeInfo-parts.js and nodeInfo-rotate.js files that are now merged.",
         "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "Page.navigate', { url: N.base + '/' }"
+        "confidence": 0.55,
+        "quote": "faceable: starred === 'A'"
       },
       {
-        "sentence": "The per-item get failure path is never provoked by a test and is undocumented",
+        "sentence": "Failures of parts and relays are swallowed silently. When the relay load or the parts load fails, drawForms is never reported, and no test or doc covers parts rejecting while relays load.",
+        "severity": 0.35,
+        "confidence": 0.45,
+        "quote": "return parts.then(drawForms, function () {  });"
+      },
+      {
+        "sentence": "The doc says the page's node.rotateCipher is replaced by a recorder. The test patches N['rotate.cipher'] on the spirit branch, and its test title says spirit.rotateCipher.",
+        "severity": 0.25,
+        "confidence": 0.45,
+        "quote": "N[\"rotate.cipher\"] = function () { window.__rotations += 1;"
+      },
+      {
+        "sentence": "The facts list the exposed item spirit.element.nodeInfo.code, but the script exports only create. The doc and the tests do not account for it.",
         "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "return Promise.resolve(c.get({ key: i.key })).then(null, function () { return null; });"
-      },
-      {
-        "sentence": "Errors thrown by m.destroy are silently swallowed; this is neither documented nor tested",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "try { if (m && m.destroy) m.destroy(); } catch (e) {  }"
-      },
-      {
-        "sentence": "Doc's parts requirement says the element asks contact.get and node.card, but the parts test checks only search with relay:true and the client card keep; the contact.get claim is unverified",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "it asks contact.search, contact.get and node.card"
-      },
-      {
-        "sentence": "Doc names the branch interface as spirit.required.spirit.node.api.card; the script calls s.card on what requireScript('spirit/script.js') returns",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "`spirit.required.spirit.node.api.card`"
-      },
-      {
-        "sentence": "The duplicate requireScript calls at load time, including the fire-and-forget loads of the contact and spirit scripts, are undocumented",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "['spirit/contact/script.js', 'spirit/script.js'].forEach"
-      },
-      {
-        "sentence": "The tests listed in facts and the tests in the test file do not match: facts lists general tests (run folder, temp folder, process) that the test file does not contain",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "Doc says each form holds a contact watch (rule/8); nothing in the tests verifies this",
-        "severity": 0.2,
-        "confidence": 0.5,
-        "quote": "each holds a contact watch, rule/8"
-      },
-      {
-        "sentence": "Doc says 'ready settles once the card is read'; ready also resolves to null or undefined in the gone and refused cases, and this is untested",
-        "severity": 0.2,
         "confidence": 0.4,
-        "quote": "`ready` settles once the card is read and kept"
+        "quote": "module.exports = { create: create };"
       },
       {
-        "sentence": "The test titled 'each is handed every relay...' claims the face form picks a seated, starred relay itself, but its check only compares the URL lists",
-        "severity": 0.2,
+        "sentence": "openRotate can throw when no stack exists, for example before the parts load. The click handler ignores the returned promise, so a rejected open is unhandled. Neither is tested or documented.",
+        "severity": 0.35,
         "confidence": 0.4,
-        "quote": "the face form picks a seated, starred one itself"
+        "quote": "rotate.button.addEventListener('click', function () { openRotate(); });"
+      },
+      {
+        "sentence": "The 'no key is shown' check runs against stand-in fields and forms, so it does not prove that the real fields or forms show no key. The doc does not mention this weakness.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "!/NODEKEY|RELAYKEY/.test(all)"
+      },
+      {
+        "sentence": "The doc says ready settles once the card is read and kept. The test only awaits ready and does not check that ready waits for a held card. Double destroy and the destroy path of a form that throws are untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "ready: fields,"
+      },
+      {
+        "sentence": "The real-Chrome rotate tests depend on external Chrome and a node. They return false when these are missing, so a skipped environment fails instead of being documented. The doc claims they are judged on a real page.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (!N || !N.up) return false;"
       }
     ]
   }

@@ -1903,53 +1903,41 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "224c61239581d8e114890373cec6d2e06ab58652ec65efb429e141be6f8790f0",
+    "hash": "692550eb3f07b16e9504adc394ca358b13cb2b6e1929a7291ff00d69b8bbff58",
     "head": {
       "job": "gaps",
       "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
       "provider": "Unsloth Studio",
       "mode": "answered",
-      "startTime": 1797716333676,
-      "executionTime": 368022,
-      "tokensIn": 85389,
-      "tokensOut": 10292
+      "startTime": 1797746385399,
+      "executionTime": 310984,
+      "tokensIn": 85536,
+      "tokensOut": 41673
     },
     "gaps": [
       {
-        "sentence": "A workBench whose left strip holds two icons, 📁 then ⚙... and whose right strip holds none.",
-        "severity": 1,
+        "sentence": "the exposed function 'code' is listed in facts but not in the script",
+        "severity": 0.8,
         "confidence": 1,
-        "quote": "left: [{ name: 'files', icon: '📁', title: 'Production scripts', ... }, { name: 'run', icon: '🏃‍♂️', ... }, { name: 'documentation', icon: '📖', ... }, { name: 'configuration', icon: '⚙', ... }]"
+        "quote": "\"exposed\": [\"spirit.app.testicle.element.code\", \"spirit.app.testicle.element.create\"]"
       },
       {
-        "sentence": "Its test is `./script.js`",
-        "severity": 0.4,
+        "sentence": "the 'code' function is exposed in facts but is missing from the script's exports",
+        "severity": 0.8,
         "confidence": 1,
-        "quote": "const FACE = path.join(APP, 'element', 'script.js');"
-      },
-      {
-        "sentence": "the spec says it accepts options, but the script does not use them",
-        "severity": 0.4,
-        "confidence": 1,
-        "quote": "create(container, options)"
-      },
-      {
-        "sentence": "A face-only app is its manifest and its element.js, as contact and starter are",
-        "severity": 0.5,
-        "confidence": 0.9,
         "quote": "module.exports = { create: create };"
       },
       {
-        "sentence": "not every error is properly provoked by the tests, not documented",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "parts.catch(function () {});"
+        "sentence": "the run panel is designed without the ability to run a specific job, which is noted as sloppy in the test",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "(Andy: \"A BUTTON TO RUN A SPECIFIC JOB\")"
       },
       {
-        "sentence": "there is no test calling script functions with garbage arguments",
+        "sentence": "the monitor row's visual properties (constant height and ellipsis) are not verified by tests",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "create(container, options)"
+        "confidence": 0.9,
+        "quote": "The row has a constant height, and the message is ellipsed, never wrapped"
       }
     ]
   }

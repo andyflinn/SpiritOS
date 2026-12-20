@@ -1232,107 +1232,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "b54e79b9ca3e42307afdceabc8d3ebcec00c2ae0d0ad96625de4c19a66f3272e",
+    "hash": "1d9f13fd8af454ab4ef8c68abaa975a932911f68770a4966fe85834886cb60c5",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797716047569,
-      "executionTime": 33259,
-      "tokensIn": 36110,
-      "tokensOut": 1700
+      "startTime": 1797746224380,
+      "executionTime": 31744,
+      "tokensIn": 35635,
+      "tokensOut": 1607
     },
     "gaps": [
       {
-        "sentence": "Doc says a branchEditor has a 'Delete <bundle-name> bundle and branches' row; the test checks the words 'Delete zzOne bundle and entries'",
+        "sentence": "Facts list a test 'when an element is refused it says Grants could not be loaded.' but the test file has a different title (writes the path 'could not be loaded: not-found'); the titles mismatch, and the doc describes the path message",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "when an element is refused it writes its error in its place: spirit/element/bundleEditor/script.js could not be loaded"
+      },
+      {
+        "sentence": "Doc says the Delete row reads 'Delete <bundle-name> bundle and branches' but the test checks 'Delete zzOne bundle and entries'",
         "severity": 0.5,
-        "confidence": 0.7,
+        "confidence": 0.8,
         "quote": "\"Delete <bundle-name> bundle and branches\""
       },
       {
-        "sentence": "Tests listed in facts ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') do not appear in the test file; the test file's title list and facts disagree, and these are undocumented. Conversely the facts omit tests the file holds, e.g. 'is there'.",
+        "sentence": "Test 'a server's bundle is planted in the node's database' is red in facts, so the server-bundle claims depend on a failing test; the doc does not mention this",
+        "severity": 0.7,
+        "confidence": 0.7,
+        "quote": "so the test plants one in the provided node's node.db, owned by desk"
+      },
+      {
+        "sentence": "No test calls create with garbage arguments (null container, no options, non-object); the doc is silent on them",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "\"it leaves nothing new in the run folder\""
+        "confidence": 0.7,
+        "quote": "function create(container) {"
       },
       {
-        "sentence": "No test passes garbage arguments to create (null container, undefined, non-object opts). The script dereferences container.innerHTML immediately, which would throw on null.",
-        "severity": 0.6,
+        "sentence": "Doc says the test is `./grants.js` and the wrapper part `./element.js`, but the test file is a different one, and the doc names `grants.js` as the script; the doc names are wrong",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "container.innerHTML = '';"
+        "quote": "Its test is `./grants.js`"
       },
       {
-        "sentence": "Doc says the script sets spirit.required.spirit.app.grants.element; the script uses module.exports and the test reads win.spirit.app.grants.element, so the doc and the script/test disagree on the mount point",
+        "sentence": "The script's error path writes `(e && e.message) || 'Grants could not be loaded.'`; the fallback text is untested and the doc doesn't mention it (the test only checks a message that is present)",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "(e && e.message) || 'Grants could not be loaded.'"
+      },
+      {
+        "sentence": "Only the bundleEditor refusal is tested; refusal of the grantsPanel or tabContainer, and the case of an Error in the middle, are not provoked. Not documented as a limitation",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (m instanceof Error) throw m;"
+      },
+      {
+        "sentence": "Facts expose 'spirit.app.grants.element.code', but the script exports only create and the doc never mentions `code`; the exposed item is undocumented and untested",
         "severity": 0.5,
         "confidence": 0.5,
         "quote": "module.exports = { create: create };"
       },
       {
-        "sentence": "Doc says the test file is ./grants.js and ./element.js, but the test is a single test/script.js and the tests are not split into a wrapper part",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "Its test is `./grants.js`"
-      },
-      {
-        "sentence": "The load-failure path is only tested by refusing the bundleEditor. A refusal of the other two parts, or a rejected promise, is never provoked. The weak refuse test is undocumented.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "function () { if (!gone) container.textContent = 'Grants could not be loaded.'; }"
-      },
-      {
-        "sentence": "Doc says no verb calls such as spirit.callOutcome are made; the test regex checks spirit.outcome instead, and the doc's verb list differs from the test's",
+        "sentence": "The `opts` argument of create is documented but ignored by the script; no test shows it is ignored",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "`spirit.callOutcome`"
+        "confidence": 0.5,
+        "quote": "create(container, opts)"
       },
       {
-        "sentence": "The 'it requires nothing else' test only checks that the Set size is 3, not that the three are the right ones. It is sloppy and the doc does not mention it.",
+        "sentence": "Test world mocks all elements; the 'it requires nothing else' test only counts the size of a Set of 3, so it is sloppy (any 3 paths pass) and the sloppiness is undocumented",
         "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.5,
         "quote": "new Set(U.w.required).size === 3"
       },
       {
-        "sentence": "Calling destroy twice, or destroying while the tabs are unset, is not tested. The destroy-before-load test only checks that no tabs were made.",
+        "sentence": "Many 'asks nothing' and 'draws nothing' checks are regex over source, weak proof of the doc's claims; undocumented",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "!/\\.verb\\s*\\(|\\bapi\\b|\\bauth\\./.test(CODE)"
+      },
+      {
+        "sentence": "The doc says create sets spirit.required.spirit.app.grants.element, but the script uses module.exports. The doc's form of export is not what the script shows",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "gone = true;\n        if (tabs) tabs.destroy();"
+        "quote": "spirit.required.spirit.app.grants.element = { create(container, opts) -> { destroy() } }"
       },
       {
-        "sentence": "Facts' test list lacks 'it requires nothing else', 'it is there' and other titles; some tests in the test file are missing from facts, e.g. 'the Grants app's tile is pressed' names and 'the bundles pane...' appear but 'the Grants app's tile' differs",
+        "sentence": "Facts include tests (e.g. 'it leaves nothing new in the run folder', 'it leaves no temp folder behind') that are not in the test file and the doc does not list them",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "test.run('it requires nothing else'"
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "The script calls requireScript twice per file (top-level and in parts, then again in mount). The redundant calls are undocumented, and an absent requireScript would make `S.requireScript` throw.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/tabContainer/script.js');"
-      },
-      {
-        "sentence": "Doc claims the tab label 'node' when no owner is said. The script also coerces a missing label to '' ('node-'), which is neither tested nor documented.",
+        "sentence": "The script calls requireScript at the top level three times (once for the load, once through the promise chain) and again inside the mounts; this redundancy is undocumented and the extra calls inflate the required list",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "String(row.label || '')"
+        "quote": "window.spirit.requireScript('spirit/element/tabContainer/script.js').create(container, {"
       },
       {
-        "sentence": "The empty-container claim is only checked synchronously. The 'it empties its container' test asserts the innerHTML value captured before the settle, so it verifies little. It is sloppy.",
+        "sentence": "Doc claims the node's reply on tabs for Grants tab is checked by test with 'no reload' only on the real browser; the mocked wrapper tests don't test the Grants tab in the real Chrome beyond the text check; doc says 'Red on the grant auth before bd01744e0', unverifiable by the test",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "const left = U.box.innerHTML;"
-      },
-      {
-        "sentence": "The wrapper test relies on tests that depend on a live Chrome and node. They are skipped silently (return false) when Chrome is unavailable. The doc does not mention this fragility.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "if (!where) return false;"
-      },
-      {
-        "sentence": "The doc describes the test of the server's bundle in the node.db as 'owned by desk'; the test plants 'spirit.app.desk' with an entry for the 'spirit.app.desk.item.get' path, and the unplanting is not fully described.",
-        "severity": 0.2,
-        "confidence": 0.2,
-        "quote": "INSERT INTO bundle (owner, label) VALUES ('spirit.app.desk', 'zzDeskOwned')"
+        "quote": "Red on the grant auth before bd01744e0."
       }
     ]
   }

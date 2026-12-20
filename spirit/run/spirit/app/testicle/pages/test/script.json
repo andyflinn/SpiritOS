@@ -817,89 +817,77 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "4591118a9b88cb9eb34c6e460db099d9e14ed0c17d063d1eb2778ec9cd6f0984",
+    "hash": "b75a6342083e18a2cd364109066580a932372b7b892d174093a626f21c5ce8dd",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797697995005,
-      "executionTime": 29672,
-      "tokensIn": 13577,
-      "tokensOut": 1292
+      "startTime": 1797748526035,
+      "executionTime": 28935,
+      "tokensIn": 14463,
+      "tokensOut": 1159
     },
     "gaps": [
       {
-        "sentence": "The doc says the report field is `required`, but the test reads `loaded` from the report. The doc and the test name different fields.",
+        "sentence": "The doc says the report field is `required`, but the test reads `loaded`; the doc and test disagree on the field name.",
         "severity": 0.6,
         "confidence": 0.6,
         "quote": "`required`, true once spirit.requireScript of the module has answered"
       },
       {
-        "sentence": "The doc says `exposed` is sorted. No test checks the order beyond a two-name case that is already alphabetical.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "`exposed`, the names the script hands out, sorted"
-      },
-      {
-        "sentence": "No test calls url with garbage arguments such as undefined, objects, NaN, Infinity or a missing port. The refusal test covers only a few bad values.",
+        "sentence": "The doc claims the mount page holds its own path test. The test only greps for patterns (regex, requireScript, startPage), so it never runs that test against bad input in the page, which is sloppy and undocumented.",
         "severity": 0.5,
         "confidence": 0.5,
+        "quote": "/\\^spirit\\\\\\/|\\^spirit\\//.test(c) && /requireScript/.test(c) && /startPage/.test(c)"
+      },
+      {
+        "sentence": "The script's url check lets some inputs through that the doc says are refused (a trailing slash, or a part made only of dots such as 'spirit/.'). Only '..' is blocked and the tests never try these.",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "!MODULE.test(module) || module.indexOf('..') !== -1"
+      },
+      {
+        "sentence": "The doc does not list the extra tests found in the test file and facts: the run-folder, temp folder, process and fixed-timer checks. It also does not mention that the module only does the url build and has no other export.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The report's `error` field is read by the test but not in the doc, and is never asserted.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "loadErrors: r.loadErrors, error: r.error"
+      },
+      {
+        "sentence": "The garbage-argument test for url is thin: it has no undefined, object, NaN, Infinity or array cases, and the string port '45500' is the only wrong-type port. The doc does not mention this limit.",
+        "severity": 0.4,
+        "confidence": 0.4,
         "quote": "const ports = [0, -1, 1.5, '45500', null];"
       },
       {
-        "sentence": "The refusal test is sloppy. It uses one combined every() check, so a failure does not say which input broke. Module cases such as 'spirit/' and a trailing slash are missing. Nothing documents this weakness.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "bad.every(function (m) { return P.url(45500, m) === null; })"
-      },
-      {
-        "sentence": "The `..` check in the script is redundant with the regex, because the regex already allows dots. A name like 'spirit/a..b/script' is refused by `indexOf('..')`. This is untested and undocumented. The doc speaks only of a module that 'climbs'.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "module.indexOf('..') !== -1"
-      },
-      {
-        "sentence": "The doc does not mention that the module is not URL-encoded or that the port is not validated for an upper bound. A port above 65535 is accepted, and no test covers it.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "if (!Number.isInteger(port) || port <= 0) return null;"
-      },
-      {
-        "sentence": "The doc does not describe the facts' general tests, which the script is subject to, such as 'it leaves nothing new in the run folder', 'no temp folder' and 'no process left'. It also does not cover the no-sleep test.",
+        "sentence": "The doc says `exposed` is sorted, but the test only checks one already-sorted case, so the sorting is not proven. Empty `exposed` is checked only for a throwing script.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
+        "quote": "JSON.stringify(r.exposed) === JSON.stringify(['zzOne', 'zzTwo'])"
       },
       {
-        "sentence": "The Chrome-dependent tests silently return false or null when Chrome is not found. This conditional weakness is not documented.",
+        "sentence": "The doc does not say the page needs Chrome. The browser tests return false or null when Chrome is missing, so they depend on it undocumented. The doc also does not say how the helper `reported` handles a missing Chrome.",
         "severity": 0.4,
-        "confidence": 0.4,
+        "confidence": 0.3,
         "quote": "const chrome = H.findChrome();\n  if (!chrome) return false;"
       },
       {
-        "sentence": "The doc's claim that the page holds the path test itself is checked only by regex on the page text. The page's behaviour is not tested with a bad module such as an encoded one or one with a space. Only the 'climbs' case is opened in the browser.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "/\\^spirit\\\\\\/|\\^spirit\\//.test(c) && /requireScript/.test(c)"
-      },
-      {
-        "sentence": "The doc says `/DEBUG/` 'answers nothing'. The test only checks status !== 200, which is weak.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "old.status !== 200"
-      },
-      {
-        "sentence": "The doc says the module holds no handle, forward or hook, but the test checks this with a crude regex over the source. It would match any occurrence of the word 'handle' and prove little.",
-        "severity": 0.2,
+        "sentence": "The doc says the classifier reads the report. The test for the old-route check only greps for the word 'handle' in the module, which would also match comments or unrelated names. The 'no hook' claim is therefore checked loosely.",
+        "severity": 0.3,
         "confidence": 0.3,
         "quote": "!/spirit\\/DEBUG|\\/DEBUG\\/|handle|forward|http\\.request|createServer/.test(c)"
       },
       {
-        "sentence": "The facts list requires for the script (client, lab, grant and many others) that the script file does not use. The doc does not explain them. The script itself requires nothing.",
+        "sentence": "The doc does not say the module runs in both node and browser (facts: browser true, node true). The browser path is not tested and not documented.",
         "severity": 0.2,
         "confidence": 0.2,
-        "quote": "module.exports = { url };"
+        "quote": "if (typeof module === 'object' && module && module.exports) module.exports = { url };"
       }
     ]
   }

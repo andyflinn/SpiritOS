@@ -887,113 +887,149 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "f7b4abd4191b765a09c324e6f71f0bcbaa0360f5a4d353318b37d58b8dd5cc7f",
+    "hash": "b07bce4f68e499145de555c3a10e0804dd34486a41b4e1faa78d964da9b1ab7d",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797719435932,
-      "executionTime": 32981,
-      "tokensIn": 18754,
-      "tokensOut": 1679
+      "startTime": 1797747043573,
+      "executionTime": 32104,
+      "tokensIn": 18920,
+      "tokensOut": 2093
     },
     "gaps": [
       {
-        "sentence": "The doc claims the `face: 'dropdown'` option is supported, but no test mounts the list with it; the dropdown face is unverified.",
+        "sentence": "The face:'dropdown' option is documented but no test mounts the list with it; the claim is unverified.",
         "severity": 0.6,
         "confidence": 0.8,
-        "quote": "face: o.face === 'dropdown' ? 'dropdown' : 'pane',"
+        "quote": "face: o.face === 'dropdown' ? 'dropdown' : 'pane'"
       },
       {
-        "sentence": "The load-failure path (parts rejected, 'Jobs could not be loaded.') is undocumented and untested.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "container.textContent = 'Jobs could not be loaded.'"
-      },
-      {
-        "sentence": "The pick callback and placeholder option are neither documented nor tested.",
+        "sentence": "The pick and placeholder options are in the script, but the doc does not mention them and no test exercises them.",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "pick: function (row, key) { if (typeof o.pick === 'function') o.pick(row, key); },"
+        "quote": "pick: function (row, key) { if (typeof o.pick === 'function') o.pick(row, key); }"
       },
       {
-        "sentence": "No test passes garbage arguments (null container, non-function open, no options, bad face) to create.",
+        "sentence": "The load-failure path (parts rejected, container text shows the error message) is undocumented and untested.",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "function create(container, options) {\n    var o = options || {};"
+        "quote": "container.textContent = (e && e.message) || 'Jobs could not be loaded.'"
       },
       {
-        "sentence": "The empty-list text '(no jobs)' and the placeholder are neither documented nor tested.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "empty: '(no jobs)',"
-      },
-      {
-        "sentence": "The doc says nothing about the openJob fallbacks (empty id ignored, default icon 📋, status icon, detail title/close callbacks). None is tested, and the detail's title and close hooks are never exercised.",
+        "sentence": "No test calls create with garbage arguments (null container, non-function open, odd options); the doc is silent on this.",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "var id = String((job && job.id) || '');\n      if (!id) return;"
+        "confidence": 0.7,
+        "quote": "function create(container, options) {"
       },
       {
-        "sentence": "The sort options on columns (text, number) and the 'latest' column are undocumented and untested; the doc column list omits the leading blank latest column.",
+        "sentence": "Sorting by column (Status, Name, Kind, Updated) is in the script but is neither documented nor tested.",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "{ field: 'updated', label: 'Updated', sort: 'number' }"
+        "quote": "{ field: 'status', label: 'Status', sort: 'text' }"
       },
       {
-        "sentence": "The 'servers' filter choice (value 'server') and transient are never tested for what they filter; the failed/node filters are only loosely verified.",
-        "severity": 0.5,
+        "sentence": "The empty-list text '(no jobs)' is not documented or tested.",
+        "severity": 0.3,
         "confidence": 0.6,
-        "quote": "{ value: 'server', word: 'servers' }, { value: 'transient', word: 'transient' }"
+        "quote": "empty: '(no jobs)'"
       },
       {
-        "sentence": "The cancel test passes if the row is simply gone (r === ''), or if it says 'stopped', so it does not prove the row was repainted.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "/cancelled|stopped/.test(r) || r === ''"
-      },
-      {
-        "sentence": "The failed-row test uses a loose OR with operator-precedence ambiguity, so ❌ may be matched anywhere in the box and not on the failed row.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "document.getElementById(\"box\").innerHTML.indexOf(\"❌\") !== -1"
-      },
-      {
-        "sentence": "The doc says a header row is never judged as a job, but no test verifies this; the rows helper only filters out th/thead in the test harness.",
+        "sentence": "The doc says 'a header row is no job and is never judged as one', but no test checks this. The row helper filters header rows only in the test's own helper.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "A header row is no job and is never judged as one."
       },
       {
-        "sentence": "The facts list tests that are absent from the test file (leaves nothing in the run folder, no temp folder, no process left behind, no fixed timer sleep), and the doc mentions none of them. They are probably injected by a harness, but the mismatch is undocumented.",
+        "sentence": "The test for the panel in a default mount only checks the panel's size and text. It does not check the panel's title (layer.set) or that its detail close hides the layer.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "title: function (t) { if (layer) layer.set(t); }"
+      },
+      {
+        "sentence": "The doc says 'a press hands its key and a fill', but the test only checks that the key matches /spirit\\.fs/ and does not check the exact 'job/<id>' key or the icon or label of the spec.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "openOver('job/' + id, { icon: J().row.STATUS_ICON[job.status] || '📋', label: id"
+      },
+      {
+        "sentence": "The doc says destroy empties its container, but the test does not check that the subscription (off) and list are released, nor that destroy is safe when called twice or before load.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (typeof off === 'function') off();"
+      },
+      {
+        "sentence": "The facts list tests about leaving nothing behind in the run folder, no temp folder and no process; they are not in the test file shown and are not documented.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "The doc says a close brings the list back and that a panel is mounted over the list, but a destroyed stack, and destroy while a panel is open, are untested; destroy is only checked for children.length===0, not for released watches or the panel stack.",
+        "sentence": "The doc says 'started through spirit.job.create as Run starts one', but the test plants apps via files and starts them via spirit.app.active and a .run call, not spirit.job.create.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "if (stack) stack.destroy();"
-      },
-      {
-        "sentence": "The dot test is weak: it passes if the dot never stands on any row, and the doc admits the dot may rightly never stand on zzsleep. The sloppiness is partly documented, but a 'no dot at all' pass is not excluded.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "return (saw && wrong === 0) || false;"
-      },
-      {
-        "sentence": "The doc says the test mounts the list through spirit.required..., while the test uses spirit.element.search.job.list.create. The doc also says the apps are started through spirit.job.create, whereas the test uses spirit.app.active and run verbs.",
-        "severity": 0.3,
-        "confidence": 0.4,
         "quote": "started through `spirit.job.create` as Run starts one"
       },
       {
-        "sentence": "A press on a row with a custom open is tested, but the openOver fallback `Promise.resolve(null)` when no stack exists, and the layer set/hide callbacks, are not tested.",
+        "sentence": "The doc says 'a job cancelled ... repaints its row', but the test also accepts an empty row (r === ''), so it passes when the row vanishes; this looseness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "/cancelled|stopped/.test(r) || r === ''"
+      },
+      {
+        "sentence": "The column tests only check that a header word appears somewhere in the box text; this is sloppy and not documented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return t0.indexOf('Status') !== -1 ? true : false;"
+      },
+      {
+        "sentence": "The doc says nothing about the exposed 'code' export (spirit.element.search.job.list.code); it is neither documented nor tested.",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "spirit.element.search.job.list.code"
+      },
+      {
+        "sentence": "The doc claims the row it leaves loses its dot and that the dot lands on the right row, but the test only polls for the dot after the fact. The doc does not say the check depends on a MutationObserver or that a timing window exists.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "J().row.mark(was);"
+      },
+      {
+        "sentence": "The doc says 'Every job of the node is a row', but the test only checks that spirit.fs and the planted apps appear; it does not check every job.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "Every job of the node is a row"
+      },
+      {
+        "sentence": "The 'failed job shows ❌ failed' test has a loose condition that accepts any ❌ anywhere in the box HTML.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "document.getElementById(\"box\").innerHTML.indexOf(\"❌\") !== -1"
+      },
+      {
+        "sentence": "openJob ignores jobs with no id, and the doc and tests do not cover this.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (!id) return;"
+      },
+      {
+        "sentence": "The test file has a 'no test sleeps on a fixed timer' check in facts, but the test defines an unused sleep() helper, and the doc does not mention it.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }"
+      },
+      {
+        "sentence": "The facts report a failing general test (a script using a name not exposed), which hints at a problem in this script; the doc does not mention it. The script is also reachable via an exported 'code' that does not appear in module.exports.",
+        "severity": 0.4,
+        "confidence": 0.3,
+        "quote": "module.exports = { create: create };"
+      },
+      {
+        "sentence": "The latest dot is tracked only if the watch id differs; the doc does not describe the empty-id case or the handling of the previous dot. The empty-id early return is untested.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "function (k, spec) { return stack ? stack.open(k, spec) : Promise.resolve(null); }"
+        "quote": "if (!id || id === latest) return;"
       }
     ]
   }

@@ -874,101 +874,125 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "88343c8ae44cd8675b73e0e91179ad0c128e8f47ddb83f4e22fa7d849d8be7e7",
+    "hash": "4c827c8b1f6665c13b86e63ea5c63fb6a328ab0d6ed7ee46cd8352b454b82f56",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797719955327,
-      "executionTime": 29577,
-      "tokensIn": 18105,
-      "tokensOut": 1323
+      "startTime": 1797747704008,
+      "executionTime": 32830,
+      "tokensIn": 18235,
+      "tokensOut": 1940
     },
     "gaps": [
       {
-        "sentence": "Seven tests are red in facts (own rows, other script, once, columns, sorting, status words, pick), yet the doc states these behaviours as verified, with no note that they fail",
-        "severity": 0.9,
-        "confidence": 0.8,
-        "quote": "The script's own suite rows (its own test and a general suite), no row of another script, each suite once"
-      },
-      {
-        "sentence": "The doc does not cover the generic tests in facts: 'it leaves nothing new in the run folder', 'no temp folder', 'no process left behind', and 'no test sleeps on a fixed timer' are listed in facts but absent from the test file",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The doc says the tests set the rows through testicle.testicle.set, but the test calls spirit.app.testicle.testicle.result and suite.set",
-        "severity": 0.5,
+        "sentence": "The doc says the world is set through testicle.testicle.set, but the test calls spirit.app.testicle.testicle.result",
+        "severity": 0.4,
         "confidence": 0.6,
         "quote": "tests set through `testicle.testicle.set` (which makes the suite rows)"
       },
       {
-        "sentence": "The facts list tests (run folder, temp folder, process, no sleep) that are not in the test file, a mismatch",
-        "severity": 0.5,
+        "sentence": "Most facts tests are red (16 reds). The doc does not say so, and the test setup 'tests of alpha and beta are set' is red, so the downstream tests are unverified",
+        "severity": 0.7,
         "confidence": 0.6,
-        "quote": "it leaves no process behind"
+        "quote": "\"title\": \"tests of alpha and beta are set, each in its own suite and in one general suite\", \"green\": false"
       },
       {
-        "sentence": "The doc does not mention the load-failure path: when the parts fail to load, the container shows 'The suites could not be loaded.' No test provokes it",
+        "sentence": "There is no test with garbage arguments: create with a missing container, non-string script, non-function pick, or null options. The doc does not mention this",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "container.textContent = 'The suites could not be loaded.'"
+        "quote": "function create(container, options) {\n    var o = options || {};"
       },
       {
-        "sentence": "There is no test calling create with garbage arguments (null container, non-string script, non-function pick), and the doc is silent about it",
+        "sentence": "The error path when the required parts fail to load (the container shows the error message or 'The suites could not be loaded.') is untested and undocumented",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "var o = options || {};"
+        "quote": "container.textContent = (e && e.message) || 'The suites could not be loaded.'"
       },
       {
-        "sentence": "The option 'all' is passed on but never tested or explained in the doc",
+        "sentence": "The empty message 'No suite yet.' for no script is untested and undocumented. The doc only covers 'No suite concerns this file.'",
         "severity": 0.4,
         "confidence": 0.6,
+        "quote": "empty: script ? 'No suite concerns this file.' : 'No suite yet.'"
+      },
+      {
+        "sentence": "The doc mentions the planter and restoration, but not the general tests that run on the script (the browser, node and none run scripts), nor the tests 'it leaves nothing new in the run folder' and 'no test sleeps on a fixed timer', which appear in facts but not in the test file",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "Facts list tests (leaves nothing new in run folder, no temp folder, no process behind, no fixed timer) that are absent from the test file, a mismatch, and the doc does not mention them",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"title\": \"no test sleeps on a fixed timer: every wait ends when what it waits for comes\""
+      },
+      {
+        "sentence": "The options `all`, `face` and `placeholder` are claimed handed on. `all` is never tested, and `pick` is only tested with one row",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "all: o.all,"
       },
       {
-        "sentence": "The empty message 'No suite yet.' for no script is never tested, and the doc doesn't mention it",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "script ? 'No suite concerns this file.' : 'No suite yet.'"
-      },
-      {
-        "sentence": "Dead or redundant code: duplicate requireScript calls (the top-level forEach, the inner ifs, and the extra concat) are not marked for removal in the doc",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "concat([window.spirit.requireScript('spirit/app/testicle/script.js')])"
-      },
-      {
-        "sentence": "The test file's 'is there' test and the node coming up/planting tests are not documented",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "spirit/element/search/suite/list/script.js is there"
-      },
-      {
-        "sentence": "The destroy test checks only the container's emptiness, not that list.destroy is called, subscriptions are released, or that a destroy before load is safe (the 'gone' flag)",
+        "sentence": "Redundant and dead code: requireScript is called repeatedly for the same modules, the concat duplicates the testicle load, and the top-level forEach already loads it. The doc does not mark it for removal",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "if (gone) return;"
+        "quote": ".concat([window.spirit.requireScript('spirit/app/testicle/script.js')])"
       },
       {
-        "sentence": "The 'script' filter (when always false) and the ask('') rejection swallow are undocumented and untested; their effect is unclear",
+        "sentence": "The filter named 'script' has a `when` that always returns false and its test hides deleted rows. This is the logic that excludes other scripts and deleted rows, and it is undocumented; deleted rows are not tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "filters: [{ name: 'script', when: function () { return false; }, test: function (row) { return row && row.script === script && !row.deleted ? 1 : 0; } }]"
+      },
+      {
+        "sentence": "rowsOf silently drops rows whose label is not valid JSON, and a failed ask is swallowed. Neither is documented or tested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "try { return JSON.parse(i.label); } catch (e) { return null; }"
+      },
+      {
+        "sentence": "The swallowed failure of the initial ask hides errors, neither documented nor tested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "ask('').then(null, function () {  });"
+      },
+      {
+        "sentence": "The doc claims the destroy test covers an emptied container, but the test does not check that the list is destroyed, that the subscriptions are released, or that destroy is idempotent or safe before the parts load (gone flag)",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "gone = true;"
+      },
+      {
+        "sentence": "The facts list 'spirit.element.search.suite.list.code' as exposed, but the script exports only create; the doc is silent on code and no test covers it",
+        "severity": 0.5,
+        "confidence": 0.4,
+        "quote": "module.exports = { create: create };"
+      },
+      {
+        "sentence": "The sort test is weak: it compares only 2 or 3 rows, and sort-trigger clicks are never exercised",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "filters: [{ name: 'script', when: function () { return false; }"
+        "quote": "return (suites.length > 1 && JSON.stringify(suites) === JSON.stringify(sorted)) || false;"
       },
       {
-        "sentence": "The dropdown test checks only the placeholder; the doc claims 'face' without testing it beyond that; the pick options and non-function pick are untested",
+        "sentence": "The status test accepts any of three words and only the planted AS row, so the 'needs running' and 'still red' mapping is not verified exactly",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "pick: function (row, key) { if (typeof o.pick === 'function') o.pick(row, key); }"
+        "quote": "['needs running', 'still red', 'green'].indexOf(row.cells[2]) !== -1"
       },
       {
-        "sentence": "The doc claims that the world restores the node at the end, but the after hook is not tested as a test and there is no check that restore succeeded",
+        "sentence": "The doc's 'what its test must try to break' says options are not handed on, but the test checks only placeholder and script; the face is checked only for the dropdown",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "all put back and the node restarted at the suite's end"
+        "quote": "face: o.face,\n        placeholder: o.placeholder,"
+      },
+      {
+        "sentence": "The doc says pick is handed the row, but the script wraps pick so that it passes only if o.pick is a function. The no-pick case is untested, and pick is only tested by a click on a cell",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "pick: function (row, key) { if (typeof o.pick === 'function') o.pick(row, key); }"
       }
     ]
   }

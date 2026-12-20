@@ -884,77 +884,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "11b05174c31b22085546e659dada2af1b3bc5a4f7572f3fba1aba2910fad4611",
+    "hash": "49a9067d5565de3af3144dc11f1230408d1aece622b4c11af43c5d6faaad60f8",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797698283040,
-      "executionTime": 30428,
-      "tokensIn": 22615,
-      "tokensOut": 1567
+      "startTime": 1797748587535,
+      "executionTime": 48511,
+      "tokensIn": 23598,
+      "tokensOut": 4083
     },
     "gaps": [
       {
-        "sentence": "No test calls any verb with garbage arguments (null, undefined, wrong types, a non-number n for redsBySeverity); nothing documents that open(db) or add(...) with missing options just throws.",
-        "severity": 0.5,
+        "sentence": "No test calls any verb with garbage or missing arguments. add without its option fields, a negative or non-numeric n for redsBySeverity, null names, or an unknown id for tested/retire/hold are never provoked, and the doc does not say what happens.",
+        "severity": 0.6,
         "confidence": 0.6,
         "quote": "add: function (script, suite, title, o) { return Number(S.add.run(script, suite, title, o.verified, o.tested, o.judged, o.severity, o.suiteHash, o.testHash, o.ms, o.limitMs).lastInsertRowid); }"
       },
       {
-        "sentence": "The doc says nothing of redsBySeverity's LIMIT or its tie order; the test only checks one case with distinct severities and does not cover cognitive exclusion, n=0 or n larger than the number of reds.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "redsBySeverity: p('SELECT script, suite, severity FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE + ' ORDER BY severity DESC, tested DESC LIMIT ?')"
+        "sentence": "The doc says cognitive reds are those of a json suite 'under a cognitive/job folder'. The SQL only matches a suite directly inside cognitive/job/, so a nested folder is not excluded, and the match is case-insensitive. The test only covers one flat case and never tries a nested path, a non-json suite in cognitive/job, or a json suite elsewhere.",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "'/' || rtrim(suite, replace(suite, '/', '')) LIKE '%/cognitive/job/'"
       },
       {
-        "sentence": "The doc says blueCount counts scripts holding a cognitive red, but the test title for redCount/blueCount is the only check, and nothing tests that a cognitive suite whose name is not .json, or not under cognitive/job, is excluded from blueCount. The NOT_COGNITIVE boundary is only sloppily tested.",
+        "sentence": "The titlesElsewhere doc says retired rows count in last, but its test adds no retired row, so the claim is unverified. The titlesElsewhere test also checks nothing about how it treats the excluded script's own rows beyond a single case.",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "const NOT_COGNITIVE = \"NOT (suite LIKE '%.json' AND '/' || rtrim(suite, replace(suite, '/', '')) LIKE '%/cognitive/job/')\";"
+        "confidence": 0.5,
+        "quote": "titlesOf(script, suite)` and `titlesElsewhere(suite, script)` (retired rows count in `last`)"
       },
       {
-        "sentence": "The doc cites engine statements (purgeGone, purgeMissing, startScan, the gone-suite sweep) that are not in this script. It is unclear whether those are exposed verbs, so the claim cannot be verified against this script or its tests.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "purgeGone, purgeMissing, redsBySeverity, redSuitesOf, redCount, blueCount, topTest, topScript, startScan, the gone-suite sweep and testsSince."
+        "sentence": "The ofTitle/retitle test title claims 'every script, every state', but no retired row is created, so the 'every state' behaviour of ofTitle and retitle is untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "ofTitle answers the rows of that title in the suite, every script, every state; retitle gives them another title"
       },
       {
-        "sentence": "The test file's titles are cut off in the facts (the open test title and others are truncated), and the facts list tests absent from the test file (run folder, temp folder, no process behind, no fixed timer sleeps). The test list and the test file do not match.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
+        "sentence": "The doc lists timed(suite) without saying it returns only current rows with ms>0 or limitMs>0, nor the fields it returns. Only the test title describes this.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "`timed(suite)`, `testsSince(ms)`."
       },
       {
-        "sentence": "The doc doesn't say that the ordering of currents, reds, topTest and topScript ties is fixed. The tests don't check tie-breaking on n (the MAX(severity) second key) either.",
-        "severity": 0.3,
-        "confidence": 0.35,
+        "sentence": "The tie-break orders in reds, redsBySeverity, topTest, topScript and redSuitesOf are not tested or not documented. Examples: reds ties on tested, topTest ties on n then max severity, and redSuitesOf ties by suite. The tests use distinct severities, so only a weak ordering is checked.",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "ORDER BY n DESC, MAX(severity) DESC LIMIT 1"
       },
       {
-        "sentence": "The doc says titlesElsewhere and titlesOf count retired rows, but titlesElsewhere is not tested with retired rows. named() filters empty names, which is undocumented and untested.",
-        "severity": 0.2,
-        "confidence": 0.35,
-        "quote": "return S.named.all().map(function (r) { return r.name; }).filter(Boolean); }"
+        "sentence": "The doc says the engine statements this script takes over include purgeGone, purgeMissing, startScan and the gone-suite sweep. No verb in this script is named for or tested against them, and the doc does not say which verb replaces them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "purgeGone, purgeMissing, startScan, the gone-suite sweep and testsSince"
       },
       {
-        "sentence": "The doc claims the old table's rows are kept and the 5 columns are added, but the migration is tested only from the oldest shape. Partial shapes, with some of the columns already present, are not tested, and the doc doesn't mention this.",
+        "sentence": "The migration test only starts from the oldest table shape. Partial shapes (some of the five columns already present) and a repeated open are not tested for the has() guards.",
         "severity": 0.3,
-        "confidence": 0.3,
+        "confidence": 0.4,
         "quote": "if (!has('testHash')) db.exec(\"ALTER TABLE testicle ADD COLUMN testHash TEXT NOT NULL DEFAULT ''\");"
       },
       {
-        "sentence": "The doc doesn't state that the 'no fs' test is a regex on source text, nor that the test relies on SUBJECT being in the run folder; it is weak and misses imports like import() or other forms.",
-        "severity": 0.2,
-        "confidence": 0.3,
+        "sentence": "named() silently drops empty names with filter(Boolean). This is undocumented and untested, so no test uses an empty script or suite name.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "named: function () { return S.named.all().map(function (r) { return r.name; }).filter(Boolean); }"
+      },
+      {
+        "sentence": "The facts list tests such as 'it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind' and 'no test sleeps on a fixed timer' as this script's tests. None of them is in the test file, so facts and the test file disagree, and the doc mentions none of them.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "The 'reads no file' claim is checked only by a regex on require('fs'|'path'|'child_process') in the source. Other ways to read files (process.binding, dynamic require, node:fs/promises) are not caught, and the doc does not mention this weakness.",
+        "severity": 0.3,
+        "confidence": 0.4,
         "quote": "!/require\\(\\s*['\"](node:)?(fs|path|child_process)['\"]\\s*\\)/.test(c)"
       },
       {
-        "sentence": "The test for `tested`, `hold` and `retire` doesn't check an unknown id (no-op) or that the row's current state is unaffected. history of a missing key is also untested.",
+        "sentence": "The doc does not describe hold's meaning. There is no read of heldBy/heldSince beyond row. It also does not say that tested/setLimit/hold/retire on an unknown or retired id are silent no-ops. The tests never exercise those cases.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "hold: function (id, heldBy, heldSince) { S.hold.run(heldBy, heldSince, id); }"
+      },
+      {
+        "sentence": "The doc says testsSince answers current rows tested at or after ms but does not state the boundary. The doc also does not mention that the partial index testicle_current only covers current rows.",
         "severity": 0.2,
-        "confidence": 0.25,
-        "quote": "tested: function (id, o) { S.tested.run(o.tested, o.judged, o.severity, o.suiteHash, o.testHash, o.ms, id); }"
+        "confidence": 0.3,
+        "quote": "testsSince: function (ms) { return S.testsSince.all(ms).map(function (r) { return { verified: r.verified }; }); }"
+      },
+      {
+        "sentence": "redCount and blueCount contain a fallback (|| 0) that is unreachable, since COUNT always returns a number. It is neither tested nor marked as removable.",
+        "severity": 0.1,
+        "confidence": 0.2,
+        "quote": "redCount: function () { return Number(S.redCount.get().n) || 0; }"
       }
     ]
   }

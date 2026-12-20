@@ -877,101 +877,119 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "a5222eda76a27ad2c2801de4beb4b0859a949431fedd77ea028c145c5141e4ff",
+    "hash": "4654ec6188aca9a85ef7c86ec02f20370e33c5f31eeca04f08d738cec815b556",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797719924490,
-      "executionTime": 30135,
-      "tokensIn": 13319,
-      "tokensOut": 1496
+      "startTime": 1797747671183,
+      "executionTime": 31979,
+      "tokensIn": 13722,
+      "tokensOut": 1693
     },
     "gaps": [
       {
-        "sentence": "The test claims destroy destroys the search, but it only checks that innerHTML is empty. The sloppy check is undocumented and the search's destroy is never verified",
-        "severity": 0.5,
-        "confidence": 0.65,
-        "quote": "h.destroy();\n  return (w.box.innerHTML === '') || false;"
+        "sentence": "Load-failure path (parts rejecting, showing the error message in the container) is untested and undocumented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "function (e) { container.textContent = (e && e.message) || 'The scripts could not be loaded.'; }"
       },
       {
-        "sentence": "Error paths are untested and undocumented: the load failure message 'The scripts could not be loaded.', the rejected ask swallowed silently, the JSON.parse failure in rowsOf, and an Error or missing client from keptRows",
+        "sentence": "The test for destroy claims to check that the search is destroyed, but it only checks innerHTML is empty. The doc does not note this sloppiness",
         "severity": 0.5,
-        "confidence": 0.65,
-        "quote": "container.textContent = 'The scripts could not be loaded.'"
+        "confidence": 0.7,
+        "quote": "return (w.box.innerHTML === '') || false;"
       },
       {
-        "sentence": "Dead code: the script requires the same paths several times (a duplicate requireScript at the top, again inside the IIFE, again in the Promise.all, plus a duplicated testicle entry). The doc does not mark it for removal",
+        "sentence": "Dead/redundant code: requireScript calls are repeated and the concat adds a duplicate load of testicle; the doc does not mark them for removal",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "concat([window.spirit.requireScript('spirit/app/testicle/script.js')])"
       },
       {
-        "sentence": "No test calls create with garbage arguments (null container, non-function pick, non-object options). Not documented",
+        "sentence": "Tests use no garbage arguments: create with null container, undefined options, or non-string text, or rows with invalid JSON in labels. The doc says nothing about this",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "function create(container, options) {"
+        "quote": "function rowsOf(body) {"
       },
       {
-        "sentence": "The doc does not mention the columns (name sortable by path, class), the initial sort name asc, or the empty text 'No script matches.', and no test verifies them",
+        "sentence": "rowsOf silently drops rows whose label is not valid JSON, and the doc does not mention this. No test covers it",
         "severity": 0.4,
-        "confidence": 0.55,
+        "confidence": 0.6,
+        "quote": "try { return JSON.parse(i.label); } catch (e) { return null; }"
+      },
+      {
+        "sentence": "Default placeholder 'choose a script…', empty text 'No script matches.' and the column definitions (name sorted by path, class) are neither documented nor tested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "placeholder: o.placeholder || 'choose a script…'"
+      },
+      {
+        "sentence": "Initial sort of name ascending is neither tested (the stub sort is a no-op) nor documented",
+        "severity": 0.3,
+        "confidence": 0.6,
         "quote": "list.sort('name', 'asc');"
       },
       {
-        "sentence": "Facts list 'spirit.element.search.script.row' as exposed, but the script exports only create; the row is not exposed by this file and the doc does not say so",
+        "sentence": "Several tests are unlisted in the doc: the absence of list/script.js, the source regex check for script.search, 'it hands out create and nothing else'. The first two are undocumented",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "the script list built on the file list is gone: spirit/element/search/script/list/script.js does not exist"
+      },
+      {
+        "sentence": "Facts list exposed items code, create and row, but the script exports only create; the doc and test say create only, so the facts disagree with both",
         "severity": 0.5,
         "confidence": 0.5,
         "quote": "module.exports = { create: create };"
       },
       {
-        "sentence": "The doc says the verb is `testicle.script.search`, but the script passes verb 'script.search' and branch 'spirit/app/testicle/script.js'; the test only checks the loose regex /script\\.search/",
+        "sentence": "Doc says the verb is `testicle.script.search`, but the script uses 'script.search' as the verb and the branch is separate",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "verb: 'script.search',"
       },
       {
-        "sentence": "The doc does not mention that rowsOf parses each item's label JSON and silently drops unparsable items. The test never feeds malformed labels",
+        "sentence": "Doc claims 'destroy empties the container', but the script also destroys the inner list and ignores calls made before the load finishes (gone flag). The destroy-before-load race is untested and undocumented",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "try { return JSON.parse(i.label); } catch (e) { return null; }"
+        "quote": "if (gone) return;"
       },
       {
-        "sentence": "The doc says destroy empties the container but does not say it also destroys the list and sets the gone flag, so a late load is ignored. The late-load-after-destroy case is untested",
-        "severity": 0.35,
-        "confidence": 0.45,
-        "quote": "gone = true;"
-      },
-      {
-        "sentence": "The test titled 'the script search asks testicle.script.search' only greps the source for a regex, so it does not verify behaviour. Test and doc differ: the doc says verb `testicle.script.search`",
-        "severity": 0.3,
-        "confidence": 0.45,
+        "sentence": "The source-regex test is weak: it only matches the text script.search anywhere in the source, so it proves nothing about behaviour, and the doc does not note this",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "return /script\\.search/.test(src) || false;"
       },
       {
-        "sentence": "The doc's claim that nothing more is asked until the user types is checked only by waiting a fixed timer, not by typing. The 'once' claim is checked only by a 20ms sleep, which is sloppy",
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', temp folder, process) that are absent from the test file; the tests use fixed 20ms sleeps, which contradicts the 'no fixed timer' test",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const later = function () { return new Promise(function (r) { setTimeout(r, 20); }); };"
+      },
+      {
+        "sentence": "The unused `options` parameter `o` and the swallowed rejection handler are dead or empty code that nothing tests or documents",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "await later();\n  await later();"
+        "quote": "ask('').then(null, function () {  });"
       },
       {
-        "sentence": "Tests in the facts, such as 'it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind' and 'it leaves no process behind', do not appear in the test file. Several tests in the test file are not in the doc, such as the one saying the script list built on the file list is gone",
+        "sentence": "The doc's 'pick' claim does not cover the no-op when o.pick is not a function; the case is untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (typeof o.pick === 'function') o.pick(row, key);"
+      },
+      {
+        "sentence": "The `more` and `items` normalisation in the search function (defaults when the answer is empty) is not documented or tested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "{ items: (b && b.items) || [], more: !!(b && b.more) }"
+      },
+      {
+        "sentence": "The script has a side effect at load, an initial requireScript of testicle at the top; the load-order and keptRows behaviour is not documented. keptRows returning null is not handled and is untested",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "the script list built on the file list is gone: spirit/element/search/script/list/script.js does not exist"
-      },
-      {
-        "sentence": "The doc does not mention the placeholder default 'choose a script…', the face option, or the guarantee that a missing pick callback is harmless",
-        "severity": 0.25,
-        "confidence": 0.4,
-        "quote": "placeholder: o.placeholder || 'choose a script…',"
-      },
-      {
-        "sentence": "The doc does not mention the search's `search` function, which wraps the result with status 200 and coerces `more` to a boolean. The default empty `more` case is untested",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "more: !!(b && b.more)"
+        "quote": "function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b instanceof Error) && b.client ? b.client : null; }"
       }
     ]
   }

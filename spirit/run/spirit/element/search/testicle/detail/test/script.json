@@ -928,119 +928,107 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "0ea3f5857d8e20a9a44e9cc474232611f938c0ae97574a63604a701a5cf0ad9c",
+    "hash": "a31af78a5d3d36ced28f55276731692b7f82fc09b45c37d9d27e0691267438e9",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797720044544,
-      "executionTime": 35169,
-      "tokensIn": 23880,
-      "tokensOut": 2114
+      "startTime": 1797747737857,
+      "executionTime": 33705,
+      "tokensIn": 24200,
+      "tokensOut": 1805
     },
     "gaps": [
       {
-        "sentence": "The doc says the first column is 'Flipped', but the script and test use 'Last run'.",
-        "severity": 0.5,
-        "confidence": 0.85,
-        "quote": "Its columns: Flipped, then Result, Severity"
-      },
-      {
-        "sentence": "The script offers a limit form (testicle.time.limit, Set button, Limit ms input with number/count attach, and a 'best ms' label). The doc does not mention it at all, and no test presses Set or checks the limit input.",
-        "severity": 0.7,
-        "confidence": 0.85,
-        "quote": "limited.span.appendChild(document.createTextNode('Limit ms (best ' + (Number(current.ms) || 0) + ') '));"
-      },
-      {
-        "sentence": "The doc says rename asks `testicle.title`, but the script and test use `testicle.rename` (spirit.app.testicle.testicle.rename).",
+        "sentence": "The doc says the rename asks `testicle.title`; the script and the test use `testicle.rename` (spirit.app.testicle.testicle.rename).",
         "severity": 0.6,
         "confidence": 0.8,
-        "quote": "Its rename asks `testicle.title` with the script, the suite, the old title"
+        "quote": "['testicle.rename']({ script: script, suite: suite, oldTitle: test, title: to })"
       },
       {
-        "sentence": "The limit form press calls testicle.time.limit and is never tested. Its error path (said message) and its success path (ask) are untested and undocumented.",
-        "severity": 0.6,
-        "confidence": 0.75,
+        "sentence": "The doc names the first column 'Flipped'; the script and the test use 'Last run'.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "<th style=\"text-align:left\">Last run</th>"
+      },
+      {
+        "sentence": "The limit form (Set button, 'Limit ms', testicle.time.limit) is undocumented and untested. No test presses Set or reads the limit input; the limit error path is never provoked.",
+        "severity": 0.7,
+        "confidence": 0.8,
         "quote": "['testicle.time.limit']({ script: script, suite: suite, test: test, ms: Number(limitInput.value) })"
       },
       {
-        "sentence": "A successful rename path is never tested: the test only checks a refused rename. The script updates test, prefix, input and titleLine and re-asks, but nothing verifies this, and the doc does not say so.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "test = window.spirit.normalizeString(String(to));\n          prefix = script + '|' + suite + '|' + test + '|';"
-      },
-      {
-        "sentence": "No test passes garbage arguments to create (missing options, empty script or suite, non-string values, undefined container). The script coerces with String(), and a missing suite makes run press a no-op, which is untested.",
+        "sentence": "The rename success path is never tested: the test only covers a refused rename. The script updates test, prefix, input and titleLine after success, and none of that is verified or documented.",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "var o = options || {};\n    var script = String(o.script || '');"
+        "quote": "test = window.spirit.normalizeString(String(to));"
       },
       {
-        "sentence": "The error paths are not provoked: the search failure shown in the table (ask rejection), the 'The history could not be loaded.' fallback and the limit refusal. They are untested and undocumented.",
+        "sentence": "No test passes garbage arguments to create (missing options, an empty script or suite, a non-string test, a null container). The run press with an empty script or suite returns undefined, and that branch is untested.",
         "severity": 0.5,
-        "confidence": 0.65,
-        "quote": "function () { container.textContent = 'The history could not be loaded.'; }"
+        "confidence": 0.7,
+        "quote": "press: function () { return script && suite ? window.spirit.requireScript('spirit/app/testicle/script.js').run({ script: script, suite: suite }) : undefined; }"
       },
       {
-        "sentence": "The doc says rows 3 and 4 are the script and suite paths, but in the script they sit under the limit form, which makes them rows 4 and 5. The test only checks that they follow the limit form. The doc describes three forms (run, title, limit) inconsistently.",
+        "sentence": "The doc says rows 3 and 4 are the paths. In the script the limit form sits between the title form and the paths, so the paths are rows 4 and 5. The doc never mentions the limit form.",
         "severity": 0.4,
         "confidence": 0.6,
         "quote": "rows 3 and 4 the full\n  script path and the full suite path"
       },
       {
-        "sentence": "The run press returns undefined when script or suite is empty. This branch is untested and undocumented.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "return script && suite ? window.spirit.requireScript('spirit/app/testicle/script.js').run({ script: script, suite: suite }) : undefined;"
-      },
-      {
-        "sentence": "Dead or confused code: in forms(), RF is set to null if it is an Error or a thenable and then RF.create is called, which would throw. Also `parts` includes a duplicated requireScript of testicle, and the top-level requireScript calls are repeated. None of this is marked for removal.",
-        "severity": 0.4,
-        "confidence": 0.55,
-        "quote": "if (RF instanceof Error || typeof (RF && RF.then) === 'function') RF = null;"
-      },
-      {
-        "sentence": "The doc describes the title row as a 🏃 icon, but the script's run form passes the icon '🏃‍♂️' and the title line is appended to its span. The doc also says the test uses `testicle.testicle.set` while the test uses `testicle.testicle.result`.",
+        "sentence": "The doc says the test calls 'testicle.testicle.set'; the test uses testicle.testicle.result and suite.set.",
         "severity": 0.3,
-        "confidence": 0.5,
+        "confidence": 0.6,
         "quote": "flipped three times through `testicle.testicle.set`"
       },
       {
-        "sentence": "The test file has generic tests (run folder, temp folder, process left behind, no fixed timers) that appear in the facts but not in the test file, and are not documented. The facts list tests that are missing from the test file.",
-        "severity": 0.3,
+        "sentence": "The doc lists the Change/run/search-failure error display (the search rejection draws the error in the table), but no test provokes a failing search. The ask error path is unverified.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function (e) { if (!gone) body.innerHTML = '<tr><td colspan=\"3\">' + esc((e && e.message) || e) + '</td></tr>'; }"
+      },
+      {
+        "sentence": "The load-failure path is untested: when a required part is an Error the container shows 'The history could not be loaded.'. It is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "container.textContent = (e && e.message) || 'The history could not be loaded.'"
+      },
+      {
+        "sentence": "The doc says the row 1 run form has the 🏃 icon and the title; the script puts 🏃‍♂️ in a runForm and the test checks for 🏃. Also the doc says the run form is row 1 only, but the script adds a separate limit form that the doc never mentions.",
+        "severity": 0.5,
         "confidence": 0.5,
-        "quote": "it leaves no temp folder behind"
+        "quote": "icon: '🏃‍♂️', button: 'run'"
       },
       {
-        "sentence": "The doc says the title input is bounded by 128 bytes, but the test only reads the maxlength attribute. It does not type past it, and the doc does not say this is sloppy. The 'what the test must try to break' items (oldest first, shortened title, rename without the old title) are only partly tested.",
+        "sentence": "Dead or odd code in the script: a duplicated requireScript of testicle in the parts list, an RF that may be null and then dereferenced, and the `typeof ... .local === 'function'` guards. None is documented as due for removal.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (RF instanceof Error || typeof (RF && RF.then) === 'function') RF = null;\n      var run = RF.create("
+      },
+      {
+        "sentence": "The test for the title input's 128-byte bound only checks the maxlength attribute, not typing past it. The doc claims the input is 'bounded by the description rule'. The limit input's number rule is not tested at all.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (!!o && o.value === FLIPS && o.max === '128') || false;"
+      },
+      {
+        "sentence": "The exposed `code` function (spirit.element.search.testicle.detail.code) is listed in the facts, but the script only exports create. It is not documented or tested.",
         "severity": 0.3,
-        "confidence": 0.45,
-        "quote": "o.max === '128'"
+        "confidence": 0.4,
+        "quote": "module.exports = { create: create };"
       },
       {
-        "sentence": "The doc lists the bold current row twice, which is redundant. It claims 'a history that does not follow the stream' is tried, but no test provokes a stale-history case other than a single flip.",
-        "severity": 0.2,
+        "sentence": "The doc lists the bold-current claim twice (duplicate lines). The 'what the test must try to break' items (oldest-first, shortened title, rename without old title) are only weakly checked. The destroyed-detail check only looks at the container, not at timers or watchers.",
+        "severity": 0.3,
         "confidence": 0.4,
         "quote": "The current row (its own current flag) is drawn in bold, the older rows in normal weight"
       },
       {
-        "sentence": "The doc's 'two decimals' claim and the date shown are tested only loosely: the severity is a single 0.30 value across all rows, and the date check is a copy of the script's own formatting rather than an independent check.",
-        "severity": 0.2,
-        "confidence": 0.35,
-        "quote": "[i, '0.30'].join(' | ')"
-      },
-      {
-        "sentence": "The redundant guard `typeof ...local === 'function'` and the repeated requireScript calls and the `ran` fallback to '' are untested. The time-painting branch for a row without `tested` is never exercised.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "var ran = r.tested && typeof window.spirit.requireScript('spirit/time/script.js').local === 'function'"
-      },
-      {
-        "sentence": "The script's watch subscription (testicle.watch redraw) and the sorting by id are not documented. Only a single flip is tested for the live redraw.",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "release = keptRows('spirit/app/testicle/script.js').testicle.watch(function () { draw(fromBranch()); });"
+        "sentence": "The facts list two tests, 'it leaves nothing new in the run folder' and 'it leaves no temp folder/process behind', that are not in the test file (general tests only). Most of the unique tests are red, which the doc does not mention.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "test.run('spirit/element/search/testicle/detail/script.js is there', 0.2"
       }
     ]
   }

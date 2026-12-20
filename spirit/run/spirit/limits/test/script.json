@@ -1,23 +1,101 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "01b4b88bd73ee9fd89946ba2bdcbaa9c45d92a2a43a4e385994658c8058dc01b",
+    "hash": "dd9c502453720ae91e38a45f4c80499ad2da1235b487d8dab32cd80a0559ab51",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797720485405,
-      "executionTime": 20856,
-      "tokensIn": 12096,
-      "tokensOut": 87
+      "startTime": 1797747808612,
+      "executionTime": 30310,
+      "tokensIn": 20754,
+      "tokensOut": 1457
     },
     "gaps": [
       {
-        "sentence": "The doc says SEAL_ENVELOPE is 185, but the script and the test use 169",
+        "sentence": "The doc says SEAL_ENVELOPE is 185, but the script and test use 169",
         "severity": 0.8,
-        "confidence": 0.9,
+        "confidence": 0.95,
         "quote": "`SEAL_ENVELOPE` 185"
+      },
+      {
+        "sentence": "ownIdleBytes is exposed and reachable but undocumented as a function, and no test calls it directly (only indirectly via membersFor).",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function ownIdleBytes() {"
+      },
+      {
+        "sentence": "The doc does not document SEAT_STREAMS (3) as an exposed constant. It only mentions '3 x STREAM_BACKLOG_MAX'. No test checks its value directly.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "var SEAT_STREAMS = 3;"
+      },
+      {
+        "sentence": "The doc does not mention the optional third argument idleBytes of membersFor and idleMembersFor. No test exercises it.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function membersFor(ramLimitMB, atRestMB, idleBytes) {"
+      },
+      {
+        "sentence": "No test calls the script functions with garbage arguments (null, objects, NaN, negative caps, non-string src). The doc names no garbage-argument coverage.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function boundedGet(answer, maxBytes) {"
+      },
+      {
+        "sentence": "The doc says MEMBER_IDLE_BYTES covers a platform with no figure counting with the largest, but no test checks this fallback in ownIdleBytes.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "Math.max.apply(null, Object.keys(MEMBER_IDLE_BYTES)"
+      },
+      {
+        "sentence": "The WIRE_OVERHEAD is constant 246 and WIRE_HEADROOM described as measured. No test verifies it against measured output. It is only compared to a literal, and the constant is not used in any computation (dead code).",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "var WIRE_OVERHEAD = 246;"
+      },
+      {
+        "sentence": "The test for platformName only compares it to platformFrom recomputed the same way, which is a tautology. The sloppiness is not documented.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return L.platformName() === L.platformFrom(m) || false;"
+      },
+      {
+        "sentence": "The browser branch of the export (window without node) is untested and undocumented. Under the browser, platformName returns an empty string.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "} else if (typeof window !== 'undefined') {"
+      },
+      {
+        "sentence": "Tests for the stream constants and the cache caps only compare values to literals or copies of the formula, and the doc does not say so. Test MAX_LAB_NODES checks only >=1, so it is weak.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return (Number.isInteger(L.MAX_LAB_NODES) && L.MAX_LAB_NODES >= 1) || false;"
+      },
+      {
+        "sentence": "The doc claims memberCostText reads such a line back, but the CRLF handling (\\r?$) and malformed entries skipped silently are undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "\\};\\r?$/m.exec(String(src || ''))"
+      },
+      {
+        "sentence": "The doc says ARM adds the processor to the name, but the non-Linux and non-arm case, and the wsl on ARM case, are not tested; wsl check returns without arm suffix and is undocumented.",
+        "severity": 0.25,
+        "confidence": 0.35,
+        "quote": "if (m.platform !== 'linux') return m.platform + arm;"
+      },
+      {
+        "sentence": "The doc describes the fitsWrapped parameters from/to/sig but not the coercion of falsy values to empty strings. It is untested.",
+        "severity": 0.25,
+        "confidence": 0.35,
+        "quote": "String(from || '')"
+      },
+      {
+        "sentence": "Tests are listed in the facts for the general run (run folder, process, temp folder) but the doc does not mention them. The doc also does not mention that the fitsWrapped test checks only the escaping of quotes.",
+        "severity": 0.2,
+        "confidence": 0.25,
+        "quote": "it leaves no process behind"
       }
     ]
   },

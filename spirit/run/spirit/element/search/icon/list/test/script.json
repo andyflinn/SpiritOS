@@ -915,113 +915,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "1ce4aa4e16c7f24442de751e0095a4fd61b1b73a8c23e93a2210a647e3d9529e",
+    "hash": "763d128a4ac3a50dc23e9f1b6a86080a91174ff8ccd637f4285270056c9bc62f",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797719310647,
-      "executionTime": 32674,
-      "tokensIn": 19598,
-      "tokensOut": 1882
+      "startTime": 1797747011766,
+      "executionTime": 30700,
+      "tokensIn": 19645,
+      "tokensOut": 1802
     },
     "gaps": [
       {
-        "sentence": "The doc says nothing about the exposed function `set()`. It is exposed, untested directly and undocumented.",
+        "sentence": "The script exposes `set` (a function returning the icon set promise), but neither the doc nor any test covers it.",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "function set() { return Promise.resolve(cache).then(function () { return held() || load(); }, function () { return {}; }); }"
-      },
-      {
-        "sentence": "The doc never describes the exposed `create` API: its options (face, visible, placeholder, all, pick, details, empty), its return object (value, row, refresh, redraw, reload, destroy), or its destroy behaviour. The test passes only {face:'pane'}.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "var made = { value: '', row: null, refresh: ..., redraw: ..., reload: ..., destroy: ..."
-      },
-      {
-        "sentence": "The exported `set` function is never called by any test of this file.",
-        "severity": 0.5,
-        "confidence": 0.6,
         "quote": "module.exports = { create: create, set: set, SET: SET };"
       },
       {
-        "sentence": "The create options pick, details, empty, placeholder, visible and all are untested. No test picks a row or checks the empty message.",
+        "sentence": "The doc does not document the `create` API (host, opts such as face, visible, placeholder, all, pick, details, empty) or the returned handle (value, row, refresh, redraw, reload, destroy), and no test exercises them directly.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "function create(host, opts) {"
+      },
+      {
+        "sentence": "The `iconRows` filtering with iconRow type validation drops invalid rows. The doc does not mention it and no test plants an invalid row.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "pick: function (row, key) { made.value = key; made.row = row; if (typeof o.pick === 'function') o.pick(row, key); }"
+        "quote": "if (T.isValid({ glyph: g, keywords: set[g] })) kept[g] = set[g];"
       },
       {
-        "sentence": "The iconRows filtering against the iconRow type (dropping invalid rows) is undocumented and untested. It silently drops entries and falls back to the unfiltered set if the type is unavailable.",
+        "sentence": "Load failures (bad JSON, refused read) return an empty set silently. The doc says a refusal is not kept, but no test provokes a corrupt file or a read error. The only face-without-star test checks that nothing is read.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": ".catch(function () { reading = null; return {}; });"
+      },
+      {
+        "sentence": "The cache rejection path, which writes an error message into the host, is untested and undocumented.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "if (T.isValid({ glyph: g, keywords: set[g] })) kept[g] = set[g]; } catch (e) {  }"
+        "quote": "function (e) { if (!gone) host.textContent = (e && e.message) || 'The icons could not be loaded.'; }"
       },
       {
-        "sentence": "The load-failure path is untested and undocumented. A failed load is swallowed and returns an empty set. The doc says a refusal is not kept as an empty set, but no test provokes it. The error message 'The icons could not be loaded.' is also untested.",
+        "sentence": "No test passes garbage arguments to create (null host, non-function pick, bad opts) or garbage set contents (non-object JSON, non-array keywords).",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "var o = opts || {};"
+      },
+      {
+        "sentence": "The `destroy` method is untested here and undocumented. The doc names no destroy behavior (the generic tests are the only coverage).",
         "severity": 0.5,
         "confidence": 0.5,
-        "quote": "}).catch(function () { reading = null; return {}; });"
+        "quote": "destroy: function () { gone = true; if (off) off(); off = null; if (list) list.destroy(); list = null; },"
       },
       {
-        "sentence": "Tests listed in facts (it leaves nothing new in the run folder, it leaves no temp folder behind, it leaves no process behind, no test sleeps on a fixed timer) are absent from the test file shown and not documented, so facts and test file do not match.",
-        "severity": 0.5,
+        "sentence": "The script's redundant, repeated requireScript calls (the duplicate row and search requires, and the early top-level fs require) are dead or duplicate code, and the doc does not mark them for removal.",
+        "severity": 0.3,
         "confidence": 0.5,
-        "quote": "it leaves nothing new in the run folder"
+        "quote": "if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/icon/row/script.js');"
       },
       {
-        "sentence": "The code has redundant requireScript calls, including a duplicated search/icon/row load and an unguarded call, plus a no-op 'visible' fallback. The doc does not flag them for removal. The `search` stub that always returns empty items is dead code.",
+        "sentence": "The search callback is a stub that always returns empty items. That is dead code, undocumented.",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "search: function () { return Promise.resolve({ status: 200, body: { items: [], more: false } }); },"
       },
       {
-        "sentence": "No test calls the functions with garbage arguments: create with a null host, invalid opts, or a non-function pick.",
+        "sentence": "The doc claims the set is kept in the fs branch's cache (`spirit.required.spirit.data.fs.data.icons`), and that a refusal is not kept. The tests verify neither the cache location nor the refusal.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "it is kept in the fs branch's cache (`spirit.required.spirit.data.fs.data.icons`)"
+      },
+      {
+        "sentence": "The doc says the test lists 'A refusal kept as an empty set', 'A reader left on the old path' and 'the old file left in place', but no test checks these. The empty-set fallback returns {} and is not kept distinctly.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "- A refusal kept as an empty set.\n- A reader left on the old path, or the old file left in place."
+      },
+      {
+        "sentence": "The reload method and the pick/details callbacks are reachable but untested and undocumented. The pick callback sets made.value and made.row.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "function create(host, opts) {"
+        "quote": "pick: function (row, key) { made.value = key; made.row = row;"
       },
       {
-        "sentence": "The destroy and reload paths, and the watch cleanup (off), are not tested in this file and are undocumented. They are only exercised by general tests.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "destroy: function () { gone = true; if (off) off(); off = null; if (list) list.destroy(); list = null; },"
-      },
-      {
-        "sentence": "The doc's 'a refusal is not kept as an empty set' is not verified. The catch returns {} without keeping it, but only the unstarred-face read is tested, not what the list shows afterwards.",
+        "sentence": "The facts list `code` as exposed, but the script does not export it and the doc never mentions it.",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "A refusal kept as an empty set."
+        "quote": "spirit.element.search.icon.list.code"
       },
       {
-        "sentence": "Several tests in the test file are not mentioned in the doc: 'there is a glyph the set does not have', 'its file is spirit/iconSet.json', 'the provided node, a scratch relay and Chrome come up', and the star test 'the star is put on at home'.",
+        "sentence": "The facts list tests that are not in the test file (leaves nothing in the run folder, no process/temp folder left, no fixed timer); they come from general suites and the doc does not say so. The test file also states the tests in a different order than the facts.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "test.run('there is a glyph the set does not have'"
+        "quote": "it leaves nothing new in the run folder"
       },
       {
-        "sentence": "Several tests are sloppy: they return false when a prerequisite is missing, and the order of tests depends on shared mutable state. The doc does not mention this. The tests are also weakly asserted, using innerText indexOf.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (one !== 'made') return false;"
-      },
-      {
-        "sentence": "The stamp-based reload logic (stampOf, readStamp, re-reading when the row's modified/size changes) is undocumented, and the held() rows-from-cache path is not documented either.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (row && (stampOf(row) !== readStamp || !held())) load();"
-      },
-      {
-        "sentence": "The doc says the list watches the file's row 'in the fs branch's cache', but the script watches via F().watch. It also says the file is 'kept in the fs branch's cache', while the test only checks the watch names. The cache key and the icons.keep call are not verified.",
+        "sentence": "The tests 'the rows stay after the stream connects' and 'the node goes away and comes back' rely on waits with timeouts and weak assertions (they only look for one word). This sloppiness is undocumented.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "F().icons.keep(set);"
+        "quote": "return (await shows(lastWord, lastOnly)) ? true : false;"
       },
       {
-        "sentence": "The doc mentions 'a wrapper put on a branch before it binds' and 'the old file left in place', but no test in this file checks 'a reader left on the old path'. It only does a source string check on OWN.",
+        "sentence": "The doc describes a test mechanism that mismatches the test: the test uses `window.spirit.element.search.icon.list.create`, not `spirit.required...`, and the doc says the test binds the fs branch before counting reads, which the test does only through a patched loadFile.",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "A reader left on the old path, or the old file left in place."
+        "quote": "the test binds the fs branch before it counts its reads."
       }
     ]
   }

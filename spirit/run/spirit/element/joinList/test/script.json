@@ -765,23 +765,35 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "d258df549966641f83de066f42411f4d22d49dbc868ab00003e6a691d16d486d",
+    "hash": "29fb5d3edb33bca6412af77fde7f6cab778de988d7b8d05d0b6c7dd7a3828243",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797717123566,
-      "executionTime": 22809,
-      "tokensIn": 15650,
-      "tokensOut": 106
+      "startTime": 1797746904839,
+      "executionTime": 24282,
+      "tokensIn": 15782,
+      "tokensOut": 315
     },
     "gaps": [
       {
-        "sentence": "Doc says steps are join.json's, read once; the script has its own STEPS_OWN list and reads no join.json (the doc contradicts itself in a later section)",
+        "sentence": "Doc says steps are join.json's, read once; the script has its own STEPS_OWN list and reads no join.json (the doc contradicts itself with the later section).",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "Its steps are join.json's, read once;"
+      },
+      {
+        "sentence": "The Find someone step form (contact list with say/empty callbacks) is reachable and untested: the test's host.querySelector returns null, so no form is drawn, and the doc does not mention it.",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "Its steps are join.json's, read once;"
+        "quote": "made.push(list.create(box.querySelector('.join-find-list'), {"
+      },
+      {
+        "sentence": "Exposed item `code` (spirit.element.joinList.code) is listed in facts but is neither documented nor tested; the script exports only create.",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "module.exports = { create: create };"
       }
     ]
   }

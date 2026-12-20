@@ -944,107 +944,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "0f8d84b96234ad06fb55f25d42b05ce77005da92c44ad744b38123d09ed1ba4a",
+    "hash": "f8ec7ee70cd9e2a752e7f4bbdbaa47fb75d06c438ff308f62782fed00212b11e",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797718672524,
-      "executionTime": 33111,
-      "tokensIn": 24144,
-      "tokensOut": 1713
+      "startTime": 1797746977969,
+      "executionTime": 32740,
+      "tokensIn": 24198,
+      "tokensOut": 1820
     },
     "gaps": [
       {
-        "sentence": "Doc says the row registers spirit.required.search.file.row.create; the script exports module.exports = { create } and the test checks spirit.element.search.file.row. The doc path is stale.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "It registers `spirit.required.search.file.row.create(row)`."
-      },
-      {
-        "sentence": "Doc says the row's tree comes from the fs data.js and its translation (createDirectory, deleteFile, treeComplete). The script has no such code, so the tests verify the fs client, not this script. The doc attributes it to the element.",
+        "sentence": "Doc says the stream's meaning for the file tree is part of this script; the script has no such code and the test exercises the fs client instead (doc untrue about script, tests of the fs client are misplaced).",
         "severity": 0.6,
         "confidence": 0.6,
         "quote": "**What the stream means for the file tree** (`spirit.required.spirit.data.fs.data`)"
       },
       {
-        "sentence": "The ❌ gone icon and the 📂 open-folder icon are documented but no test checks them.",
+        "sentence": "Doc says a row whose path is gone is marked gone. The script also removes its own table row via el.leave(), which is undocumented.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "v.gone ? '❌' : v.kind === 'folder' ? (v.open ? '📂' : '📁')"
+        "quote": "its path gone, it is marked gone."
       },
       {
-        "sentence": "No test calls create with garbage arguments (null, undefined, non-string path, non-object row). The doc does not mention how they are handled.",
+        "sentence": "The folder open icon 📂 and the gone icon ❌ are documented but no test verifies them. The test only checks the 📁 icon, and the 'none 📄' case is not exercised by the script.",
         "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "📁 for a folder shut, 📂 open, ❌ once gone"
+      },
+      {
+        "sentence": "No test passes garbage arguments to create (null, undefined, a non-string path, a non-object row) or to actions. The script coerces with String(r.path), so the behaviour is unverified.",
+        "severity": 0.4,
         "confidence": 0.6,
         "quote": "var r = row || {};\n    var p = String(r.path || '');"
       },
       {
-        "sentence": "Doc says a gone path marks the row gone. The script also removes the DOM row through el.leave, which is undocumented. The test only covers removal, not the gone flag or the ❌ icon.",
+        "sentence": "Error paths are not provoked. A failing fs.delete or fs.stat, a rejected word script, a missing icon or time script, and an open with no ctx handler (returns null) are never tested or documented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "return null;"
+      },
+      {
+        "sentence": "Doc claims the element registers spirit.required.search.file.row.create; the script exposes it as spirit.element.search.file.row (facts also list an exposed 'code' with no doc and no test).",
         "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "It registers `spirit.required.search.file.row.create(row)`."
+      },
+      {
+        "sentence": "The leave() override, which removes the tr from the DOM, is undocumented. It is tested only with a fake tr.",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "el.leave = function () {"
       },
       {
-        "sentence": "The fallback paths are neither documented nor tested: the esc fallback without spirit.escapeHtml, bytes without formatBytes, when() with a non-numeric value, iconHtml without the icon element, and iconOf returning ❔ without fstat.",
+        "sentence": "Doc says the time is shown 'to the minute'. The script uses T.local(ms) and falls back to String(ms), and the test compares against local() without checking minute precision.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "return f ? f(s) : String(s == null ? '' : s).replace(/&/g, '&amp;')"
-      },
-      {
-        "sentence": "Error paths are not provoked by tests: the open action returns null when ctx has neither open nor launchApp, and remove/expand failures. They are not documented.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "return null;\n        } },"
-      },
-      {
-        "sentence": "The facts list the tests 'it leaves no temp folder behind' and 'it leaves no process behind', which are absent from the test file, so facts and test do not match.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves no process behind"
-      },
-      {
-        "sentence": "The test for the time cell does not check the 'to the minute' claim. It only compares against local().",
-        "severity": 0.3,
-        "confidence": 0.4,
         "quote": "the time to the\n  minute."
       },
       {
-        "sentence": "Doc names a 'none 📄' icon in the test title, but the script has no such case; the test only checks that 📄 is absent. The doc's icon list also leaves it out.",
+        "sentence": "Dead or redundant code: requireScript calls for the row, icon, word and fstat scripts are repeated three times. The unguarded `window.spirit.requireScript` line is a duplicate.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (window.spirit.requireScript) ['spirit/element/row/script.js', 'spirit/element/icon/script.js', 'spirit/word/script.js', 'spirit/element/fstat/script.js'].forEach"
+      },
+      {
+        "sentence": "Doc references row-words.html but its examples (spirit/client, spirit/contact/hub/script.js) are not tested. The tests use spirit/hub and iconSet.json instead, and the doc omits the tested spirit/hub and spirit/iconSet.json.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "(`spirit/client`, `spirit/contact/hub/script.js`)"
+      },
+      {
+        "sentence": "The fs watch dispatch in the script and the destroy cleanup (offWords, live flag) are untested and undocumented. The doc mentions no unsubscribe behaviour.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "el.destroy = function () { live = false; if (offWords) offWords(); return destroy.apply(el, arguments); };"
+      },
+      {
+        "sentence": "The test title claims 'none 📄', but the script never produces 📄, only the ❔ fallback. The test only asserts the absence of 📄.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "any other ❔, none 📄"
       },
       {
-        "sentence": "Redundant and dead code: requireScript for the same scripts is repeated several times, and the window.spirit.requireScript check guards a path that can never be taken. None of it is marked for removal.",
+        "sentence": "The word-colour feature (wordColours, WORD_COLOUR, dirHtml, wordSpan) is documented only in the G43.4 section and not in the requirements. It lacks coverage for a nested file with a non-reserved name, and the red→purple path is tested in the page only.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "if (window.spirit.requireScript) ['spirit/element/row/script.js', 'spirit/element/icon/script.js'"
+        "confidence": 0.3,
+        "quote": "var WORD_COLOUR = { holds: '#87cefa', red: '#d8b4fe' };"
       },
       {
-        "sentence": "The doc does not describe the unwatch/destroy behaviour: destroy stops the word watcher, and the fs watch is released by the dispatch disposer. No test checks that destroy releases the word watch.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "el.destroy = function () { live = false; if (offWords) offWords(); return destroy.apply(el, arguments); };"
-      },
-      {
-        "sentence": "The doc says the test file is ./script.js and the page is ./row-words.html. The word-colour tests need a real Chrome, and the unit tests use mocks (stubbed requireScript, a fake DOM) that the doc does not mention. The test 'it leaves nothing new in the run folder' appears in facts but not in the test file.",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "The doc's colour claims for spirit/client and spirit/contact/hub/script.js (no colour) are not tested. The test covers hub and iconSet.json instead. The doc's api.js purple claim is also tested only through script.js.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "A name not reserved has no colour (`spirit/client`, `spirit/contact/hub/script.js`)"
-      },
-      {
-        "sentence": "The spirit.app.thing word-colour tests are order-dependent on shared state, and the setObject mutation is not documented. Cleanup is skipped when an assertion fails, which is sloppy.",
+        "sentence": "The size field is tested only for file kinds, not for a missing size. The doc says nothing about the empty string for a non-number size.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "del('spirit/app/thing/keep.txt');"
+        "quote": "return typeof n !== 'number' ? '' : (f ? f(n) : n + ' B');"
+      },
+      {
+        "sentence": "The test file's own tests are hardly documented. The doc states 'Its test is ./script.js', which is vague, and the Chrome tests are slow and guarded by returning false when Chrome is missing.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "Its test is `./script.js`."
+      },
+      {
+        "sentence": "The doc says the test brings the node as a page does (nodeFacts.key, homeNode), but the test only sets nodeFacts.key and never checks homeNode.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "(`spirit.nodeFacts.key`, `data.homeNode`)"
       }
     ]
   }

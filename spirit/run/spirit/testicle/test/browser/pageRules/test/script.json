@@ -480,125 +480,143 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "1844d604c9390668efa6d3a45504c8224b2d24361bdcdb0ae1623d9f57caa8bb",
+    "hash": "0008a4795d4c7693cd9e8f37c88e27a0c9b3d7767bb7ed1a6651493107b456c9",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797721950254,
-      "executionTime": 36186,
-      "tokensIn": 46830,
-      "tokensOut": 2332
+      "startTime": 1797748699536,
+      "executionTime": 37209,
+      "tokensIn": 44099,
+      "tokensOut": 2615
     },
     "gaps": [
       {
-        "sentence": "Many checks the script runs (box bounded, input maxlength, listeners, spacing, field limits, icons, destroy, subscriptions, cycle leak, row panels, branch requiring, searches) have no test in the test file. Only the pollution and redraw checks are provoked. The doc says 'what its test must try to break' but the test does not.",
-        "severity": 0.8,
-        "confidence": 0.7,
-        "quote": "test.run('every field it draws stops at its limit, typed past it', 0.4"
-      },
-      {
-        "sentence": "Exposed items (opened, stage) are exported but not in the doc's list of five exports. The test checks only the five documented ones. The doc's hand-out list omits `opened` and `stage`.",
-        "severity": 0.6,
-        "confidence": 0.6,
+        "sentence": "The doc says the module hands out `{ appliesTo, resource, own, forbids, checks }`, but the script also exports `opened` and `stage`, undocumented in the doc",
+        "severity": 0.5,
+        "confidence": 0.8,
         "quote": "module.exports = { opened: opened, appliesTo: appliesTo, resource: 'browser', own: false, stage: 1, forbids: FORBIDS_NAMES, checks: checks };"
       },
       {
-        "sentence": "The doc claims no non-testable reds. The facts list two reds (the flag-row test and the green-wrapped planted test), which are failing and not documented as known failures.",
-        "severity": 0.7,
-        "confidence": 0.6,
-        "quote": "test.run('the same element with every name inside its one function is judged green'"
-      },
-      {
-        "sentence": "The doc and test claim the checks are exercised with a planted element, but no test calls checks() with garbage arguments such as an empty path, a missing file or a non-page script. handedMissing and handedNoPage are never provoked.",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "function handedMissing() { test.run('the file it was handed is there', 0.2, function () { return false; }, test.limit.quick); }"
-      },
-      {
-        "sentence": "appliesTo returns true for any truthy path and is checked only for being a function. The test never calls it, and the doc does not document its behaviour.",
+        "sentence": "appliesTo returns true for any truthy path and is never called with a value; the test only checks it is a function. It is sloppily tested and undocumented.",
         "severity": 0.5,
-        "confidence": 0.6,
+        "confidence": 0.7,
         "quote": "function appliesTo(scriptPath) {\n  return !!scriptPath;\n}"
       },
       {
-        "sentence": "The row-panel check (own panel per row, left as it was) is in the script but absent from the doc and the test.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "a row pressed in it opens its detail in a panel of its own, not in another row\\'s"
-      },
-      {
-        "sentence": "The mount-page address (ADDRESS) is computed but never used. useScript sets ADDRESS and nothing reads it, so it is dead code and the doc does not mark it for removal. The same goes for the unused variables `t0`, `pressed`, `SERVERS`, `rel` shadowing and `SERVABLE`.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "ADDRESS = '/spirit/app/testicle/pages/mount.html?module=' + rel.replace(/\\.js$/, '');"
-      },
-      {
-        "sentence": "The doc says the hung script is found when loadMount leaves a look unanswered for the quick limit, but the test only checks that the hung script is judged red. Nothing verifies the quick-limit detection or that the page is closed early.",
+        "sentence": "Test of exported checks only asserts typeof function; checks is never called with garbage arguments (null, nonexistent file, non-page script); handedMissing/handedNoPage paths are unexercised by any test.",
         "severity": 0.6,
-        "confidence": 0.5,
-        "quote": "if (P.hung) { try { page.kid.kill(); } catch (e) {  } P.fail = true; return P; }"
+        "confidence": 0.7,
+        "quote": "function handedMissing() { test.run('the file it was handed is there', 0.2, function () { return false; }, test.limit.quick); }"
       },
       {
-        "sentence": "The OWN_PROOF path (running a child process on deskDetails/joinList tests) is not tested. The doc mentions deskDetails and join, but the script's table holds only join entries, so the deskDetails proof is stale or false.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "'spirit/app/join/element/script.js': { test: 'spirit/element/joinList/test/script.js'"
-      },
-      {
-        "sentence": "The unused `const t0 = Date.now();` and `pressed` counter are dead code. The doc's note that each press is watched for 2 s is not matched in code, which uses quiet() and settle().",
-        "severity": 0.3,
-        "confidence": 0.5,
+        "sentence": "Dead code: `const t0 = Date.now();` unused in the press loop; `ownCode` is read but never used; `ADDRESS` is set but never used; `REPO`/`path` leftovers; the doc does not mark them for removal",
+        "severity": 0.4,
+        "confidence": 0.7,
         "quote": "const t0 = Date.now();"
       },
       {
-        "sentence": "Doc says the node is started with the agent server on and that the 30 s server wait fails the world; the test checks only the on/verb calls on a stub, not the 30 s failure or the own-server path.",
+        "sentence": "The doc claims the module is itself tested in a way where the rule's own test covers ~many checks; but the facts list tests (\"it leaves nothing new in the run folder\", \"it leaves no temp folder behind\", \"it leaves no process behind\", \"no test sleeps on a fixed timer\") that are absent from the test file, a mismatch between facts and test",
         "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "it leaves no temp folder behind"
+      },
+      {
+        "sentence": "The doc says forbids is part of the hand-out but the script exports an always-empty forbids array; the doc never says what it holds. The `stage: 1` export is undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "own: false, stage: 1, forbids: FORBIDS_NAMES, checks: checks }"
+      },
+      {
+        "sentence": "The handedNoPage branch (a script that is not a page script) is not provoked by any test and not documented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function handedNoPage() { test.run('the file it was handed is a page script of the tree', 0.2, function () { return false; }, test.limit.quick); }"
+      },
+      {
+        "sentence": "ownCode is computed and never used (dead code)",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "const ownCode = fs.readFileSync(ownFull, 'utf8').replace(/\\/\\*[\\s\\S]*?\\*\\//g, '')"
+      },
+      {
+        "sentence": "Many claims in the doc (sized boxes, maxlength, listener, icons, fields, searches, rowPanels, destroy, cycle, margin/padding checks) are verified by no test in this test file; only pollution, flag, judging are planted",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "every field it draws stops at its limit, typed past it"
+      },
+      {
+        "sentence": "The doc describes checks 'titled <path>/headlessbrowser.html: sized box ...' and every test named with the path, but the script titles carry no path and no per-box check; outdated doc content (shell/, headlessbrowser.html, boot.js, testModule.js)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "each box is its own check, titled `<path>/headlessbrowser.html: sized box <its id chain>`"
+      },
+      {
+        "sentence": "The OWN_PROOF path (child_process of joinList's own test) is untested by this test and the doc only partly describes it; the dead/duplicated mapping for two files is not tested",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "const said = require('child_process').spawnSync(process.execPath, [path.join(RUN, p.test)]"
+      },
+      {
+        "sentence": "Dead code: planted() has identical branches for wrapped true or false of the ternary; the `S` var in body is unused; the wrapped flag does nothing in the test helper",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": ".concat(wrapped ? ['(function () {'].concat(body, ['}());']) : ['(function () {'].concat(body, ['}());']))"
+      },
+      {
+        "sentence": "Spec claims the 'processes are counted on Linux only', but the test asserts nodes.size === 1 and chromes.size === 0 on all platforms; on unsupported platforms processRows returns [] so the counts are vacuous (chromes 0 passes), sloppy test undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return (!!W.list && W.chromes.size === 0) || false;"
+      },
+      {
+        "sentence": "Three tests in facts are red (var, const pollution, flag row, green-wrapped) and the doc does not mention the known reds",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "an element that declares a var outside any function is judged red for polluting the window"
+      },
+      {
+        "sentence": "The doc says a rule with nothing to judge says 'not judged' and counts neither green nor red; the script simply skips the test silently with empty blocks, no 'not judged' output, and the 'no destroy' test is green only trivially",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "if (mounted && !P.boxCount) {}"
+      },
+      {
+        "sentence": "Doc says a page-mount with a missing node falls in 30s failure ('fails the world'); the 30 s server-up wait and the 'ownServer' path are tested only for app testicle with a stub; the fail path (not served) is untested",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "}, 30000);\n    if (!served) { P.fail = true; return P; }"
       },
       {
-        "sentence": "The doc is stale: it speaks of shell/, testModule.js, spirit/run/ files and a headless browser html page that are gone. This is untrue about the script, which has no per-file name or 'sized box' titles and no 'headlessbrowser.html' naming.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "each box is its own check, titled `<path>/headlessbrowser.html: sized box <its id chain>`"
-      },
-      {
-        "sentence": "The doc claims the file-reading checks (require rules, no code reading, shell icons, matched() searches, code-based write/watch rules) are part of this page checks. The script has none of them and so the doc is untrue about the script.",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "**Its searches match the whole row**"
-      },
-      {
-        "sentence": "The 'planted' helper in the test has identical branches for wrapped and unwrapped, so the 'wrapped' parameter makes no difference. The var and const cases are red only because of `top`. This is sloppy and undocumented.",
+        "sentence": "The exposed `opened` function has a single test using a stub node and has no doc line; the shared `tools.shared` path and `close` are untested",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "wrapped ? ['(function () {'].concat(body, ['}());']) : ['(function () {'].concat(body, ['}());'])"
+        "quote": "return tools && typeof tools.shared === 'function' ? tools.shared('page:' + one, make) : make();"
       },
       {
-        "sentence": "The doc says the run is done on a scratch copy with its own free port, but the script requires a provided node (tools.node.node.base) and fails otherwise. This is undocumented behaviour: a missing node means P.fail.",
-        "severity": 0.5,
+        "sentence": "The doc requires a hung script to be found hung when the page leaves its mount report unanswered for the quick limit, but this script's own bounded() uses PAGE_MS 15000 timer and the test only checks it ended red; the doc's 13.6s/Windows claim and answerMs are not tested here",
+        "severity": 0.4,
         "confidence": 0.4,
-        "quote": "if (!given || !given.base) { P.fail = true; return P; }"
+        "quote": "const PAGE_MS = 15000;"
       },
       {
-        "sentence": "The test 'the browser runner holds no fixed sleep' reads source line by line and misses sleeps in multi-line forms. This is sloppy, and the test also contains its own sleep(90) poll that is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "await Promise.race([done, sleep(90)]);"
+        "sentence": "Doc says row panels check, dropdown opening, and 'writes only busy marks' exist but the doc about a 'two seconds' watch and 'first 20 asks' are claims not verifiable here; rowPanels checks for app element.js are untested",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "a row pressed in it opens its detail in a panel of its own, not in another row\\'s"
       },
       {
-        "sentence": "The spec claims the process counts apply on Linux only, but the test asserts node/chrome counts on any platform, since descendants() returns [] on others. The 'one node' check would fail on macOS and is not documented as sloppy.",
+        "sentence": "The doc says a load handed in (P.keep) is never closed by the rule; the script's checks batch path closes d.P.page unless keep, but no test covers it",
         "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "return W.nodes.size === 1 || false;"
+        "confidence": 0.4,
+        "quote": "d.P && d.P.page && !d.P.keep ? [d.P.page] : []"
       },
       {
-        "sentence": "The cycle-leak, destroy and cleanup checks of the script are not mentioned with their frame-wait detail, and the quick-limit hung-page behaviour is not tested.",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "P.cycle = JSON.parse("
+        "sentence": "The test file's spec heading about a P.noElement path (with no element installed) has no test and no doc beyond a comment",
+        "severity": 0.4,
+        "confidence": 0.4,
+        "quote": "if (P.noElement) {"
       }
     ]
   }
