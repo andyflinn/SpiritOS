@@ -192,7 +192,7 @@ function personWorld(person, relayRows) {
   win.spirit.requireScript = recorder;
   w.open = function (key) { const box = document.createElement('div'); document.body.appendChild(box); w.box = box; return w.detail.create(box, { key: key, layer: layer }); };
   vm.createContext(win);
-  Promise.resolve(pageRequire(SUBJECT)).then(function (m) { w.detail = m; });
+  const got = pageRequire(SUBJECT); if (got && typeof got.then === 'function') got.then(function (m) { w.detail = m; }); else w.detail = got;
   w.win = win;
   return w;
 }
@@ -279,7 +279,7 @@ function relayWorld(rows, relayStatus) {
   win.spirit.requireScript = recorder;
   w.open = function (key) { const box = document.createElement('div'); document.body.appendChild(box); w.box = box; return w.detail.create(box, { key: key, layer: layer, relay: true }); };
   vm.createContext(win);
-  Promise.resolve(pageRequire(SUBJECT)).then(function (m) { w.detail = m; });
+  const got = pageRequire(SUBJECT); if (got && typeof got.then === 'function') got.then(function (m) { w.detail = m; }); else w.detail = got;
   w.win = win;
   return w;
 }

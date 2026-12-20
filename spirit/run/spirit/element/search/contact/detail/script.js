@@ -1079,7 +1079,7 @@ return panel;
 if (window.spirit && window.spirit.requireScript) window.spirit.requireScript('spirit/element/armingButton/script.js');
 if (window.spirit && window.spirit.requireScript) window.spirit.requireScript('spirit/element/fieldInput/script.js');
 if (window.spirit && typeof window.spirit.requireScript === 'function') { window.spirit.requireScript('spirit/type/string/label/script.js'); window.spirit.requireScript('spirit/type/string/word/script.js'); window.spirit.requireScript('spirit/type/number/integer/script.js'); window.spirit.requireScript('spirit/type/number/float/script.js'); }
-function typedField() { return window.spirit.requireScript('spirit/element/fieldInput/script.js') || null; }
+function typedField() { var FI = window.spirit.requireScript('spirit/element/fieldInput/script.js'); return FI && !(FI instanceof Error) && typeof FI.attach === 'function' ? FI : null; }
 function cdTypeFields(scope) {
   var FI = typedField();
   if (!FI || !scope) return;

@@ -28,12 +28,12 @@ test.run('namedDbs finds a database file named in a string, bare or at the end o
   return (RULE.namedDbs(OPENS).join() === 'testicle.db' && RULE.namedDbs(FULL).join() === 'testicle.db' && RULE.namedDbs(NODE).join() === 'node.db'
     && RULE.namedDbs(OPENS + FULL).join() === 'testicle.db' && RULE.namedDbs(NONE).length === 0) || false;
 }, test.limit.quick);
-test.run('a script naming testicle.db that is not the testicle engine is red, by its bare name or its whole path', 0.8, function () {
+test.run('a script naming testicle.db that is not the testicle database script is red, by its bare name or its whole path', 0.8, function () {
   return (reds('spirit/zz/script.js', OPENS) === 'testicle.db' && reds('spirit/app/testicle/job/publishdata/cgi/script.js', FULL) === 'testicle.db') || false;
 }, test.limit.quick);
 test.run('the owner names its own database freely, and no other one', 0.8, function () {
-  return (reds('spirit/app/testicle/engine/script.js', OPENS) === '' && reds('spirit/nodeStore/script.js', NODE) === ''
-    && reds('spirit/nodeStore/script.js', OPENS) === 'testicle.db' && reds('spirit/app/testicle/engine/script.js', NODE) === 'node.db') || false;
+  return (reds('spirit/app/testicle/database/script.js', OPENS) === '' && reds('spirit/nodeStore/script.js', NODE) === ''
+    && reds('spirit/nodeStore/script.js', OPENS) === 'testicle.db' && reds('spirit/app/testicle/database/script.js', NODE) === 'node.db') || false;
 }, test.limit.quick);
 test.run('opens finds a sqlite database opened in code, not one written inside a string', 0.6, function () {
   return (RULE.opens(OPENER) === true && RULE.opens(STRUNG) === false && RULE.opens(OPENS) === false) || false;
@@ -51,7 +51,7 @@ test.run('a database with no owner written in the rule is red wherever it is nam
 test.run('checks judges every product script of a tree: the planted name red, the owner and the suite green', 0.8, async function () {
   const plant = function (rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); };
   plant('spirit/zz/script.js', OPENS);
-  plant('spirit/app/testicle/engine/script.js', OPENS);
+  plant('spirit/app/testicle/database/script.js', OPENS);
   plant('spirit/zz/test/script.js', OPENS);
   const kept = [];
   const T = { limit: test.limit, over: function (title, severity, files, judge) { kept.push({ files: files, judge: judge }); }, run: function () {} };
@@ -59,5 +59,5 @@ test.run('checks judges every product script of a tree: the planted name red, th
   if (kept.length !== 1) return false;
   const files = kept[0].files() || [];
   const red = files.filter(function (rel) { return kept[0].judge(rel) !== true; });
-  return (files.indexOf('spirit/zz/test/script.js') === -1 && files.indexOf('spirit/app/testicle/engine/script.js') !== -1 && red.join() === 'spirit/zz/script.js') || false;
+  return (files.indexOf('spirit/zz/test/script.js') === -1 && files.indexOf('spirit/app/testicle/database/script.js') !== -1 && red.join() === 'spirit/zz/script.js') || false;
 }, test.limit.quick);

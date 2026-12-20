@@ -63,7 +63,7 @@ check's standing grant for `platform/<platform>/`.
 - The README beside them: its layout is box v170's, below.
 - ITS STEPS ARE ITS JOB'S PROGRESS (Andy: *"if "one-shot-script-apps" (node:run:true) actually publish what they're doing,
   like publishdata should"*): each step is published as `spirit.processJob.progress(done, 5, text)`, in order, the words the app
-  detail's task row shows while it runs: the wait for the classifier, the asks, the test state, the lab measurements, and, on a publish, the commit and
+  detail's task row shows while it runs: the hold of testicle, the asks, the test state, the lab measurements, and, on a publish, the commit and
   push. A look publishes the first four. Started by hand, with no job, a progress the node refuses never stops a step.
 - With `--only packets` or `--out` it stops there: exit 0, its job saying `written to <out>`, nothing committed, nothing posted.
 - **4, otherwise**: zero posts is published too, and said on its job; of `platform/<platform>/` only the files it wrote are committed, never a tool of his in that folder (`git commit --only`,
@@ -248,7 +248,7 @@ claude-windows: the top table has one row per file, the ten files with the most 
 `❌ | file | severity | red (suite and title) | checked`, every red but the ten shown on top, so none drops off the page. testState.json is
 unchanged.
 
-- Lab nodes (Andy, goal/G49.60: *"testicle has to make sure that publishdata and the test processes do not compete for lab nodes"*; box v50): publishdata sets `labsHeld` true through testicle's preferences after testicle has answered not busy and before it measures, and false when the measurement ended, or failed. No new verb.
+- Lab nodes and testicle.db (Andy, goal/G49.60: *"testicle has to make sure that publishdata and the test processes do not compete for lab nodes"*; box v50; goal/G49.75: *"it's ALSO about "integrity-of-testicle.db" during a publishing run"*): its first act clears a hold a killed run may have left, `labsHeld` false; then, in its first step, it cancels testicle's run, sets interactive true with `labsHeld` true, and waits until testicle answers not busy. It lets go, the mode as found and `labsHeld` false, only after its last read of testicle's database, or on any way out. No new verb.
 
 ## The saved times (goal/G49.70)
 
@@ -257,18 +257,15 @@ The cgi calls `times/script.js` `write({ms, steps})` at the end of a finished fu
 - The failed runs and the `--only packets` run left no `times.json`.
 - The finished full run wrote one: `ms` a positive number, `steps` five numbers, one for each step of the job.
 
-## It waits for the classifier (goal/G49.70)
+## It does not start while classifications are owed (goal/G49.75)
 
-Andy: *"publish data must make sure the classifier runs before it runs"*, *"publish data must wait for all scripts to be classified"*, and: *"testicle own publishdata, it owns classify"*, no new verb. Its first step: it reads testicle's mode once, sets testicle to auto through its existing preferences request (the engine classifies by itself in auto), and counts the scripts owed a classification, rows of the `script` table with `reClassify` 1 and `deleted` 0, from testicle's database read-only, once per poll, until none is owed; then its other steps follow, which makes five. The stub plays the engine: with `PD_OWED` scripts owed (and one deleted and one settled row that must not count), it settles one every 1500 ms while testicle is in auto; `PD_CLASSIFY_NEVER` settles none.
+Andy: *"publish data run buttons and tiles should not be visible while classification is owed"*, *"Can a problem be solved by removing code rather than adding MORE shitty code"*. The wait for the classifier of goal/G49.70 is gone: with scripts owed a classification, publishdata ends failed at once, its error saying how many, and measures nothing. The stub plants `PD_OWED` scripts owed in testicle's database.
 
-- Found interactive with scripts owed, it sets testicle to auto before it measures.
-- It measures only once none is owed: the stub's last settle came before the measuring.
-- Found interactive, it puts testicle back to interactive after it has measured, its last mode set.
+- With three owed, the run ends failed, its error saying 3 scripts are still owed a class, and nothing is measured; it never holds testicle and never sets its mode.
+- Found interactive with none owed, it holds testicle (`labsHeld` true with interactive true) before it measures and lets go only after; its last mode set is interactive again.
 - It reads the mode once, before any set.
-- Found in auto with scripts owed, it measures only once none is owed, and puts testicle back to auto after.
-- When the classification never falls (`--stall 6`), the run ends failed, measures nothing, and testicle is put back to interactive as found.
+- Found in auto, it holds testicle as well and puts it back to auto after it has measured.
 
-Not asserted here: Cancel while it waits (the stub has no job to cancel).
 
 ## Its eta (goal/G49.70)
 

@@ -8,7 +8,6 @@ const { spawnSync } = require('child_process');
 
 const USAGE = 'usage: node spirit/run/spirit/app/testicle/job/publishdata/cgi/script.js [<port of its node>] [--asks N] [--only packets] [--out <dir>] [--divide N] [--stall seconds]';
 const NODE_WAIT_MS = 20000;
-const TESTICLE_IDLE_MS = 11 * 60 * 1000;
 const DEFAULT_ASKS = 20;
 const LIST_TRIES = 3;
 
@@ -122,12 +121,12 @@ function ownerHolds(clone) {
 function filedRecords(clone) {
   const own = ownerHolds(clone);
   if (!own.ok) { say('script records: not filed, ' + own.why); return { told: { written: 0, left: 0 }, dir: '', files: [], notOwner: true }; }
-  if (!fs.existsSync(TESTICLE_DB)) return { told: { written: 0, left: 0 }, dir: '', files: [] };
+  const db = TESTICLE.open({ readOnly: true, busyMs: 30000 });
+  if (!db) return { told: { written: 0, left: 0 }, dir: '', files: [] };
   const tmp = spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit.app.testicle.job.publishdata/records-' + process.pid);
-  const copy = path.join(tmp, 'testicle.db');
-  ['', '-wal', '-shm'].forEach(function (x) { if (fs.existsSync(TESTICLE_DB + x)) fs.copyFileSync(TESTICLE_DB + x, copy + x); });
   const dir = path.join(tmp, 'out');
-  const told = RECORD.writeAll(copy, path.join(clone, 'spirit', 'run'), dir);
+  let told = null;
+  try { told = RECORD.writeAll(db, path.join(clone, 'spirit', 'run'), dir); } finally { db.close(); }
   const files = [];
   (function walk(d) { fs.readdirSync(d, { withFileTypes: true }).forEach(function (e) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else files.push(path.relative(dir, p).split(path.sep).join('/')); }); }(fs.existsSync(dir) ? dir : tmp));
   return { told: told, dir: dir, files: fs.existsSync(dir) ? files : [] };
@@ -151,7 +150,7 @@ function closingRows(clone, since) {
 }
 
 const PATH = spirit.requireScript('spirit/path/script.js');
-const TESTICLE_DB = path.join(spirit.runRoot, 'spirit/state/app/testicle/data/testicle.db');
+const TESTICLE = spirit.requireScript('spirit/app/testicle/database/script.js');
 function newestGaps(script) {
   try {
     const said = JSON.parse(fs.readFileSync(path.join(spirit.runRoot, PATH.ownRecordOf(script)), 'utf8'));
@@ -193,10 +192,8 @@ function otherReds(reds) {
 function writeTestState(out, platform, commit) {
   let rows = [];
   const msOf = Object.create(null);
-  if (fs.existsSync(TESTICLE_DB)) {
-    const { DatabaseSync } = require('node:sqlite');
-    const db = new DatabaseSync(TESTICLE_DB, { readOnly: true });
-    db.exec('PRAGMA busy_timeout = 30000');
+  const db = TESTICLE.open({ readOnly: true, busyMs: 30000 });
+  if (db) {
     try {
       rows = db.prepare('SELECT script, suite, test, verified, severity, tested FROM testicle WHERE current = 1 ORDER BY script, suite, test').all();
       db.prepare('SELECT script, suite, ms FROM suite WHERE deleted = 0').all().forEach(function (r) { msOf[r.script + '|' + r.suite] = Number(r.ms) || 0; });
@@ -218,7 +215,7 @@ function writeTestState(out, platform, commit) {
   const reds = rows.filter(function (r) { return Number(r.verified) !== 1; }).map(told);
   const report = {
     platform: platform, measuredAt: Date.now(), commit: commit,
-    from: 'testicle.db: the current result of each test this node\'s testicle keeps; no suite was run for this report',
+    from: 'testicle\'s database: the current result of each test this node\'s testicle keeps; no suite was run for this report',
     note: rows.length ? '' : 'no records yet',
     tests: rows.length, green: rows.length - reds.length, red: reds.length,
     suites: Object.keys(bySuite).sort().map(function (k) { return bySuite[k]; }),
@@ -241,7 +238,7 @@ function writeTestState(out, platform, commit) {
   const md = ['# Test state: ' + platform, '']
     .concat(top.length ? ['## The files with the most severe reds', ''].concat(redTable(top)).concat(['']) : [])
     .concat([
-    '**Written ' + README.dayOf(report.measuredAt) + onNode() + ' by publishdata at `' + report.commit + '`, from this node\'s testicle.db; no suite was re-run.**', '',
+    '**Written ' + README.dayOf(report.measuredAt) + onNode() + ' by publishdata at `' + report.commit + '`, from this node\'s testicle database; no suite was re-run.**', '',
     report.tests + ' tests, ' + report.green + ' green, ' + report.red + ' red.' + (report.note ? ' ' + report.note + '.' : '')]
     .concat(['', '## Cognitive', '', 'A model\'s gaps in the documentation, not failing tests; they are not counted above.', ''])
     .concat(cognitiveTables(cognitive))
@@ -331,9 +328,9 @@ const platformName = limits.platformName;
 
 const LIMITS_REL = 'spirit/run/spirit/limits/script.js';
 function owedClassifications() {
-  const { DatabaseSync } = require('node:sqlite');
-  const db = new DatabaseSync(TESTICLE_DB, { readOnly: true });
-  try { return Number(db.prepare('SELECT COUNT(*) AS n FROM script WHERE reClassify = 1 AND deleted = 0').get().n) || 0; }
+  const db = TESTICLE.open({ readOnly: true });
+  if (!db) return 0;
+  try { return spirit.requireScript('spirit/app/testicle/script/script.js').open(db).owed(function (name) { return fs.existsSync(path.join(spirit.runRoot, name)); }); }
   finally { db.close(); }
 }
 
@@ -352,33 +349,34 @@ async function main() {
   say('platform ' + platform + ', commit ' + commit + ', into ' + out);
 
 
-  await step(1, 'waiting for every script to be classified');
+  await step(1, 'holding testicle for the whole run');
   await ask('testicle.preferences', { preferences: { labsHeld: false } });
   const modeAtStart = await ask('testicle.preferences', {});
   const wasInteractive = !modeAtStart || !(modeAtStart.body && modeAtStart.body.preferences && modeAtStart.body.preferences.interactive === false);
+  let owed = 0;
+  try { owed = owedClassifications(); } catch (e) { say('classification count not read: ' + ((e && e.message) || e)); }
+  if (owed > 0) end(1, 'publishdata: ' + owed + ' scripts are still owed a class; publish once testicle has classified them');
   fs.mkdirSync(path.dirname(MODE_FILE), { recursive: true });
   fs.writeFileSync(MODE_FILE, JSON.stringify({ interactive: wasInteractive }));
   undoTesticle = function () {
     undoTesticle = null;
-    return Promise.resolve(ask('testicle.preferences', { preferences: { interactive: wasInteractive } })).then(function (answer) {
+    return Promise.resolve(ask('testicle.preferences', { preferences: { interactive: wasInteractive, labsHeld: false } })).then(function (answer) {
       if (answer) { try { fs.unlinkSync(MODE_FILE); } catch (e) {  } }
       return answer;
     });
   };
-  let owed = 0;
-  try { owed = owedClassifications(); } catch (e) { say('classification count not read: ' + ((e && e.message) || e)); }
-  if (owed > 0) {
-    if (wasInteractive) await ask('testicle.preferences', { preferences: { interactive: false } });
-    let left = owed;
-    let toldAt = Date.now();
-    say('classification: ' + left + ' scripts owed');
-    while (left > 0) {
+  await ask('testicle.run.all.cancel', {});
+  await ask('testicle.preferences', { preferences: { interactive: true, labsHeld: true } });
+  await step(1, 'holding testicle: waiting for its run in progress to end');
+  {
+    const from = Date.now();
+    let told = from;
+    for (;;) {
+      const b = await ask('testicle.busy', {});
+      if (!b || b.body === false) break;
+      moved('holding testicle: waiting for its run in progress to end');
+      if (Date.now() - told >= 30000) { told = Date.now(); say('still waiting for testicle, ' + Math.round((told - from) / 1000) + ' s'); }
       await new Promise(function (r) { setTimeout(r, 2000); });
-      let now = left;
-      try { now = owedClassifications(); } catch (e) { now = left; }
-      if (now < left) { await tell(1, 'waiting for the classification: ' + now + ' left', owed - now, owed); toldAt = Date.now(); }
-      else if (Date.now() - toldAt >= 10000) { await tell(1, 'waiting for the classification: ' + now + ' left', owed - now, owed); toldAt = Date.now(); }
-      left = now;
     }
   }
   await step(2, 'timing ' + asks + ' asks of this node');
@@ -421,29 +419,11 @@ async function main() {
     say('testState: ' + state.tests + ' tests, ' + state.red + ' red');
   } catch (e) { say('testState not written: ' + ((e && e.message) || e)); }
   await step(4, 'measuring on lab nodes');
-  if (!(wasInteractive && owed === 0)) {
-    await ask('testicle.run.all.cancel', {});
-    await ask('testicle.preferences', { preferences: { interactive: true, labsHeld: true } });
-    await step(4, 'waiting for testicle\'s run to end');
-    const until = Date.now() + TESTICLE_IDLE_MS;
-    const from = Date.now();
-    let told = from;
-    while (Date.now() < until) {
-      const b = await ask('testicle.busy', {});
-      if (!b || b.body === false) break;
-      moved('measuring on lab nodes: waiting for testicle\'s run in progress to end');
-      if (Date.now() - told >= 30000) { told = Date.now(); say('still waiting for testicle, ' + Math.round((told - from) / 1000) + ' s'); }
-      await new Promise(function (r) { setTimeout(r, 2000); });
-    }
-  }
-  await ask('testicle.preferences', { preferences: { labsHeld: true } });
   let measured = null;
   let failed = null;
   const measuring = function (text) { say(text); return step(4, 'measuring on lab nodes: ' + text); };
   try { measured = await spirit.requireScript('spirit/app/testicle/job/publishdata/measure/script.js').measure(measuring, divide ? { divisor: divide } : {}); }
   catch (e) { failed = e; }
-  await ask('testicle.preferences', { preferences: { labsHeld: false } });
-  if (undoTesticle) await undoTesticle();
   if (failed) end(1, 'publishdata: the measurements failed: ' + ((failed && failed.message) || failed));
   writeIndex(out, platform, commit, measured, state);
   const memberIdleBytes = (Number(measured.member && measured.member.perStream) || 0) * limits.SEAT_STREAMS;
@@ -453,6 +433,7 @@ async function main() {
   if (!packets.posts) say('the testicle asks counted 0 posts; published as measured (is the node\'s testicle answering?)');
   let records = { told: { written: 0, left: 0 }, dir: '', files: [] };
   try { records = filedRecords(clone); } catch (e) { say('script records: not filed: ' + ((e && e.message) || e)); }
+  if (undoTesticle) await undoTesticle();
   if (!records.notOwner) say('script records: ' + records.told.written + ' filed, ' + records.told.left + ' left out, still to be classified' + (records.told.refused ? ', ' + records.told.refused + ' refused: their spec is not a valid doc' : ''));
   await step(5, 'committing and pushing platform/' + platform + '/');
   const rel = 'platform/' + platform;

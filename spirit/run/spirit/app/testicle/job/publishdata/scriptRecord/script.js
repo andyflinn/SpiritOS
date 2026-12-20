@@ -142,21 +142,17 @@ function writeRecord(run, script, parts) {
   return { written: true };
 }
 
-function writeAll(dbFile, run, out) {
-  const { DatabaseSync } = require('node:sqlite');
-  const db = new DatabaseSync(dbFile, { readOnly: true });
+function writeAll(db, run, out) {
   const told = { written: 0, left: 0 };
-  try {
-    db.prepare('SELECT name, reClassify FROM script WHERE deleted = 0 ORDER BY name').all().forEach(function (row) {
-      if (row.reClassify === 1) { told.left += 1; return; }
-      if (spelledOtherwise(run, row.name)) { told.left += 1; return; }
-      const own = db.prepare('SELECT hash FROM script WHERE name = ?').get(row.name);
-      if (exposedStale(db, row.name, own ? own.hash : '')) { told.left += 1; return; }
-      try {
-        if (writeRecord(out, row.name, { fact: factOf(db, row.name, run), specMake: specFor(run, row.name) }).written) told.written += 1;
-      } catch (e) { told.refused = (told.refused || 0) + 1; }
-    });
-  } finally { db.close(); }
+  db.prepare('SELECT name, reClassify FROM script WHERE deleted = 0 ORDER BY name').all().forEach(function (row) {
+    if (row.reClassify === 1) { told.left += 1; return; }
+    if (spelledOtherwise(run, row.name)) { told.left += 1; return; }
+    const own = db.prepare('SELECT hash FROM script WHERE name = ?').get(row.name);
+    if (exposedStale(db, row.name, own ? own.hash : '')) { told.left += 1; return; }
+    try {
+      if (writeRecord(out, row.name, { fact: factOf(db, row.name, run), specMake: specFor(run, row.name) }).written) told.written += 1;
+    } catch (e) { told.refused = (told.refused || 0) + 1; }
+  });
   return told;
 }
 

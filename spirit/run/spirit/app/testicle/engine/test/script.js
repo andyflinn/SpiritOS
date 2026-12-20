@@ -1639,29 +1639,19 @@ test.run('a judged script is due again once its script changes, and one that did
   const after = await dueFor(title);
   return (!!before && before.indexOf(NONE) === -1 && !!back && !!after && after.indexOf(BR) === -1) || false;
 }, test.limit.slow, { why: 'it waits for testicle to see the change' });
-let started = false;
-test.run('a change of a judged script has testicle start the job\'s run with no script, in auto and not while interactive', 0.8, async function () {
+test.run('a change of a judged script never starts the job\'s run, interactive or auto: a cognitive job runs only when it is asked (Andy: "identifyGaps must never run automatically since it may affect the users wallet")', 0.9, async function () {
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await ask('testicle.result', { script: NONE, suite: JOB, test: JUDGES, verified: true, severity: 0 });
   await idle(30000);
   fs.writeFileSync(CALLS, '');
   touch(NONE);
-  const quietOne = !(await until(function () { return Promise.resolve(jobCalls().length > 0); }, 3000));
   await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
-  const heard = await until(function () { return Promise.resolve(jobCalls().length >= 1); }, 60000);
-  started = !!heard;
-  return (quietOne && started && jobCalls().every(function (c) { return !!c && c.script === ''; })) || false;
-}, test.limit.slow, { why: 'it waits for testicle to start the job' });
-test.run('once the job has reported, testicle does not start it again while nothing changes', 0.8, async function () {
-  if (!started) return false;
-  await idle(60000);
-  const n = jobCalls().length;
-  await until(function () { return Promise.resolve(jobCalls().length > n); }, 3000);
-  const after = jobCalls().length;
+  const settled = await idle(60000);
+  const none = jobCalls().length === 0;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
-  return (n >= 1 && n <= 2 && after === n) || false;
-}, test.limit.slow, { why: 'it waits to see that no further run starts' });
+  return (!!settled && none) || false;
+}, test.limit.slow, { why: 'it waits for testicle to see the change and to go idle in auto' });
 test.run('due answers a script deeper under a test folder, a rule module, and never a file directly in one', 0.8, async function () {
   if (!up()) return false;
   const deep = 'spirit/app/testicle/zz/test/any/zzRule/script.js';

@@ -41,21 +41,17 @@ test.run('run with no argument, publishdata goes on past its arguments to its fi
   return (W.status === 1) ? true : false;
 }, test.limit.quick);
 
-let line, at, want, readme;
+let want, readme;
 
-const TESTICLE_DB = path.join(RUN, 'spirit', 'state', 'app', 'testicle', 'data', 'testicle.db');
 function testicleCounts() {
   if (!fs.existsSync(PLANTED_DB)) return null;
   const { DatabaseSync } = require('node:sqlite');
   const db = new DatabaseSync(PLANTED_DB, { readOnly: true });
   try { db.exec('PRAGMA busy_timeout = 5000'); return { all: db.prepare('SELECT COUNT(*) n FROM testicle WHERE current = 1 AND suite NOT LIKE \'%/cognitive/job/%.json\'').get().n, red: db.prepare('SELECT COUNT(*) n FROM testicle WHERE current = 1 AND verified = 0 AND suite NOT LIKE \'%/cognitive/job/%.json\'').get().n }; } finally { db.close(); }
 }
-test.run('publishdata reads testicle\'s testicle.db where testicle keeps it, in its state folder spirit/state/app/testicle/data/', 0.2, function () {
-  const lines = code(FILE).split('\n').filter(function (l) { return /const\s+\w+\s*=\s*path\.join\(spirit\.runRoot[^;]*testicle\.db/.test(l); });
-  line = (/=\s*([^;]+);/.exec(lines[0] || '') || [])[1];
-  at = '';
-  try { at = line ? new Function('path', 'spirit', 'return ' + line)(path, { runRoot: RUN }) : ''; } catch (e) { at = ''; }
-  return (path.resolve(String(at)) === TESTICLE_DB && !/verify\.db/.test(code(FILE))) ? true : false;
+test.run('publishdata opens testicle\'s database only through spirit/app/testicle/database/script.js, and names no testicle.db of its own', 0.4, function () {
+  const src = code(FILE);
+  return (src.indexOf("requireScript('spirit/app/testicle/database/script.js')") !== -1 && src.indexOf('testicle.db') === -1 && !/verify\.db/.test(src)) ? true : false;
 }, test.limit.quick);
 test.run('agentReadme.js stands beside publishdata.js and loads', 0.2, function () {
   readme = null;
@@ -150,20 +146,7 @@ const STUB = [
   "const PLANTED = " + JSON.stringify(PLANTED_DB) + ";",
   "const { DatabaseSync } = require('node:sqlite');",
   "const owedN = Number(process.env.PD_OWED) || 0;",
-  "try { const d = new DatabaseSync(PLANTED); d.exec('PRAGMA busy_timeout = 30000'); d.exec('DELETE FROM script'); if (owedN) { const ins = d.prepare('INSERT INTO script (name, hash, deleted, changed, reClassify) VALUES (?, ?, ?, 1, ?)'); for (let i = 0; i < owedN; i++) ins.run('spirit/zzOwed' + i + '/script.js', 'h', 0, 1); ins.run('spirit/zzGone/script.js', 'h', 1, 1); ins.run('spirit/zzDone/script.js', 'h', 0, 0); } d.close(); } catch (e) {  }",
-  "let settler = null;",
-  "const startEngine = function () {",
-  "  if (!owedN || settler || process.env.PD_CLASSIFY_NEVER) return;",
-  "  settler = setInterval(function () {",
-  "    if (interactive) return;",
-  "    const d = new DatabaseSync(PLANTED);",
-  "    let left = -1;",
-  "    try { d.exec('PRAGMA busy_timeout = 5000'); d.exec('UPDATE script SET reClassify = 0 WHERE name = (SELECT name FROM script WHERE reClassify = 1 AND deleted = 0 ORDER BY name LIMIT 1)'); left = Number(d.prepare('SELECT COUNT(*) AS n FROM script WHERE reClassify = 1 AND deleted = 0').get().n); } finally { d.close(); }",
-  "    log({ classified: { left: left } });",
-  "    if (left === 0) { clearInterval(settler); settler = null; }",
-  "  }, 1500);",
-  "};",
-  "if (!interactive) startEngine();",
+  "try { const d = new DatabaseSync(PLANTED); d.exec('PRAGMA busy_timeout = 30000'); d.exec('DELETE FROM script'); if (owedN) { const ins = d.prepare('INSERT INTO script (name, hash, deleted, changed, reClassify) VALUES (?, ?, ?, 1, ?)'); for (let i = 0; i < owedN; i++) { const owedFile = require('path').join(" + JSON.stringify(TREE_RUN) + ", 'spirit', 'zzOwed' + i, 'script.js'); require('fs').mkdirSync(require('path').dirname(owedFile), { recursive: true }); require('fs').writeFileSync(owedFile, \"'use strict';\\n\"); ins.run('spirit/zzOwed' + i + '/script.js', 'h', 0, 1); } ins.run('spirit/zzGone/script.js', 'h', 1, 1); ins.run('spirit/zzDone/script.js', 'h', 0, 0); } d.close(); } catch (e) {  }",
   "const branch = { busy: function (a) {",
   "  const b = busyLeft > 0; if (b) busyLeft -= 1;",
   "  log({ verb: 'busy', args: a, answer: b });",
@@ -175,7 +158,6 @@ const STUB = [
   "  const modeNow = function () { try { return JSON.parse(fs.readFileSync(" + JSON.stringify(MODE_FILE) + ", 'utf8')); } catch (e) { return null; } };",
   "  if (a && a.preferences && typeof a.preferences.interactive === 'boolean') log({ modeFileAtSet: modeNow() });",
   "  if (a && a.preferences && typeof a.preferences.interactive === 'boolean') interactive = a.preferences.interactive;",
-  "  if (!interactive) startEngine();",
   "  log({ verb: 'preferences', args: a, answer: { preferences: { interactive: interactive, scriptJson: false } } });",
   "  return Promise.resolve({ preferences: { interactive: interactive, scriptJson: false } });",
   "} };",
@@ -1086,19 +1068,26 @@ const modeSets = function (all) { return all.filter(function (x) { return x.verb
 const modeReads = function (all) { return all.filter(function (x) { return x.verb === 'preferences' && !(x.args && x.args.preferences); }); };
 const lastModeIs = function (all, v) { const sets = modeSets(all); return sets.length > 0 && sets[sets.length - 1].args.preferences.interactive === v; };
 const CLASSIFY = {};
-test.run('found interactive with scripts owed a classification, it sets testicle to auto before it measures', 0.5, async function () {
+test.run('with scripts owed a classification it does not start: the run ends failed, its error saying how many are owed, and it measures nothing', 0.8, async function () {
   if (!WR.ready) return false;
-  CLASSIFY.kept = await look('kept', { PD_INTERACTIVE: 'true', PD_OWED: '3' });
-  const all = CLASSIFY.kept.all || [];
-  const set = firstAt(all, setsInteractive(false)), m = firstAt(all, isMeasure);
-  return (CLASSIFY.kept.status === 0 && set !== -1 && m !== -1 && set < m) || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in, three scripts owed a classification' });
-test.run('it measures only once no script is owed a classification, the deleted and the settled ones not counted', 0.5, function () {
-  if (!CLASSIFY.kept) return false;
-  const all = CLASSIFY.kept.all || [];
-  const done = firstAt(all, function (x) { return !!x.classified && x.classified.left === 0; }), m = firstAt(all, isMeasure);
-  return (done !== -1 && m !== -1 && done < m) || false;
+  CLASSIFY.owed = await look('owed', { PD_INTERACTIVE: 'true', PD_OWED: '3' });
+  const r = CLASSIFY.owed;
+  return (r.status !== 0 && r.status !== null && failedWith(r, '3 scripts are still owed a class') && firstAt(r.all || [], isMeasure) === -1) || false;
+}, test.limit.slow, { why: 'it runs publishdata as a process, three scripts owed a classification' });
+test.run('with scripts owed a classification it never holds testicle and never sets its mode', 0.8, function () {
+  if (!CLASSIFY.owed) return false;
+  const all = CLASSIFY.owed.all || [];
+  return (firstAt(all, function (x) { return heldOf(x) === true; }) === -1 && modeSets(all).length === 0) || false;
 }, test.limit.quick);
+test.run('found interactive, it holds testicle, labsHeld true with interactive true, before it times its asks, and lets go, labsHeld false, only after it has measured', 0.9, async function () {
+  if (!WR.ready) return false;
+  CLASSIFY.kept = await look('kept', { PD_INTERACTIVE: 'true' });
+  const all = CLASSIFY.kept.all || [];
+  const hold = firstAt(all, function (x) { return heldOf(x) === true && setsInteractive(true)(x); });
+  const m = firstAt(all, isMeasure);
+  const freed = lastAt(all, function (x) { return heldOf(x) === false; });
+  return (CLASSIFY.kept.status === 0 && hold !== -1 && m > hold && freed > m) || false;
+}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
 test.run('found interactive, it puts testicle back to interactive after it has measured, its last mode set', 0.5, function () {
   if (!CLASSIFY.kept) return false;
   const all = CLASSIFY.kept.all || [];
@@ -1112,35 +1101,13 @@ test.run('it reads testicle\'s mode once, before it sets any', 0.5, function () 
   const firstSet = firstAt(all, function (x) { return x.verb === 'preferences' && !!x.args && !!x.args.preferences && typeof x.args.preferences.interactive === 'boolean'; });
   return (reads.length === 1 && firstSet !== -1 && all.indexOf(reads[0]) < firstSet) || false;
 }, test.limit.quick);
-test.run('found in auto with scripts owed a classification, it measures only once none is owed', 0.5, async function () {
+test.run('found in auto, it holds testicle as well and puts it back to auto after it has measured', 0.5, async function () {
   if (!WR.ready) return false;
-  CLASSIFY.auto = await look('owedauto', { PD_OWED: '2' });
-  const all = CLASSIFY.auto.all || [];
-  const done = firstAt(all, function (x) { return !!x.classified && x.classified.left === 0; }), m = firstAt(all, isMeasure);
-  return (CLASSIFY.auto.status === 0 && done !== -1 && m !== -1 && done < m) || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in, two scripts owed a classification' });
-test.run('found in auto with scripts owed a classification, it puts testicle back to auto after it has measured', 0.5, function () {
-  if (!CLASSIFY.auto) return false;
+  CLASSIFY.auto = await look('auto', {});
   const all = CLASSIFY.auto.all || [];
   const m = firstAt(all, isMeasure);
-  return (m !== -1 && lastModeIs(all, false) && lastAt(all, setsInteractive(false)) > m) || false;
-}, test.limit.quick);
-const NEVER = {};
-const neverClassified = async function () {
-  if (!NEVER.r) NEVER.r = await publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'pause-never'), '--asks', '1', '--stall', '6'], Object.assign({}, STOOD_IN, { PD_INTERACTIVE: 'true', PD_OWED: '2', PD_CLASSIFY_NEVER: '1' }));
-  return NEVER.r;
-};
-test.run('when the classification never falls, the run ends failed and measures nothing', 0.5, async function () {
-  if (!WR.ready) return false;
-  const r = await neverClassified();
-  const all = r.all || [];
-  return (r.status !== 0 && r.status !== null && (r.jobs || []).some(function (j) { return j.status === 'failed'; }) && firstAt(all, isMeasure) === -1) || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process until its stall limit, shortened to 6 s, with nothing ever classified' });
-test.run('when the classification never falls, testicle is put back to interactive as it was found', 0.5, function () {
-  if (!NEVER.r) return false;
-  const all = NEVER.r.all || [];
-  return (firstAt(all, setsInteractive(false)) !== -1 && lastModeIs(all, true)) || false;
-}, test.limit.quick);
+  return (CLASSIFY.auto.status === 0 && firstAt(all, function (x) { return heldOf(x) === true; }) !== -1 && m !== -1 && lastModeIs(all, false) && lastAt(all, setsInteractive(false)) > m) || false;
+}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
 
 const filesAtSet = function (all) { return all.filter(function (x) { return Object.prototype.hasOwnProperty.call(x, 'modeFileAtSet'); }).map(function (x) { return x.modeFileAtSet; }); };
 test.run('found interactive, publishdata has written spirit/state/job/publishdata/mode.json {interactive: true} before it first sets the mode, and the file is gone after a run that put the mode back itself', 0.7, function () {
@@ -1154,9 +1121,9 @@ test.run('found in auto, the file holds {interactive: false} at its first mode s
   return (seen.length > 0 && JSON.stringify(seen[0]) === '{"interactive":false}' && !fs.existsSync(MODE_FILE)) || false;
 }, test.limit.quick);
 test.run('a run that ends failed after it put the mode back itself leaves no mode.json', 0.7, function () {
-  if (!NEVER.r) return false;
-  const seen = filesAtSet(NEVER.r.all || []);
-  return (seen.length > 0 && JSON.stringify(seen[0]) === '{"interactive":true}' && !fs.existsSync(MODE_FILE)) || false;
+  if (!PAUSE.fail) return false;
+  const seen = filesAtSet(PAUSE.fail.all || []);
+  return (seen.length > 0 && !fs.existsSync(MODE_FILE)) || false;
 }, test.limit.quick);
 test.run('the mode is read once and the file keeps what was read: every set that follows sees the same file', 0.7, function () {
   if (!CLASSIFY.kept) return false;
@@ -1334,27 +1301,6 @@ test.run('the first step of a run with its five steps saved is told with an eta 
   noTimes();
   return (!!first && first.done === 1 && first.eta <= whole && first.eta >= whole - 60000) || false;
 }, test.limit.quick);
-test.run('while it waits for the classification, the job speaks again as a progress of step 1 at every fall of the number owed: three owed, at least three of them', 0.7, function () {
-  if (!CLASSIFY.kept) return false;
-  const first = (CLASSIFY.kept.progress || []).filter(function (x) { return x.done === 1; });
-  return first.length >= 3 || false;
-}, test.limit.quick);
-test.run('what those progress of step 1 say is not all the same: it tells how many scripts are still owed', 0.7, function () {
-  if (!CLASSIFY.kept) return false;
-  const texts = (CLASSIFY.kept.progress || []).filter(function (x) { return x.done === 1; }).map(function (x) { return x.text; });
-  const different = texts.filter(function (t, i) { return texts.indexOf(t) === i; });
-  return (different.length >= 3 && different.some(function (t) { return /\b[0-2]\b/.test(t); })) || false;
-}, test.limit.quick);
-const QUIET = {};
-test.run('while the classification never falls, a job that waits speaks at least every 10 seconds: no two progress of step 1 are further apart', 0.7, async function () {
-  if (!WR.ready) return false;
-  QUIET.r = await publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'quiet'), '--asks', '1', '--stall', '25'], Object.assign({}, STOOD_IN, { PD_INTERACTIVE: 'true', PD_OWED: '2', PD_CLASSIFY_NEVER: '1' }));
-  const at = (QUIET.r.progress || []).filter(function (x) { return x.done === 1 && typeof x.at === 'number'; }).map(function (x) { return x.at; });
-  let widest = 0;
-  for (let i = 1; i < at.length; i++) widest = Math.max(widest, at[i] - at[i - 1]);
-  return (at.length >= 3 && widest <= 12000) || false;
-}, test.limit.long, { why: 'it runs publishdata as a process for 25 seconds, nothing ever classified' });
-
 test.run('a node whose key is not the repo owner\'s publishes its platform\'s data all the same: it commits and pushes platform files and files no script record', 0.9, async function () {
   if (!WR.ready) return false;
   const was = fs.readFileSync(IDENTITY_FILE, 'utf8');
