@@ -139,7 +139,7 @@ The node its runner provides (goal/G49.70); an app branch switched on first (`ap
 - **Every broken call is refused at the door** (goal/G41.30; Andy: *"this needs fixing in this item."*; an app's in its own
   process, decided 9): from its declaration, a raw call over http breaks each verb's arguments three ways, an argument of
   the wrong type, a required one left out, one the verb does not name; each answers a 4xx with a `code`, never a 2xx, a
-  5xx, a handler failed, or no answer within 8 s. A branch that declares no verb has no call to break, and says so.
+  5xx, a handler failed, or no answer before the test's limit; no clock of its own ends a wait. A branch that declares no verb has no call to break, and says so.
 - **Its `data.js` served at its path** (box v182: a branch file is loaded by its path, `data.js` exactly as `api.js`):
   **the node serves it as a script that calls `makeStore`**. No page is opened: a -general test runs no browser.
 

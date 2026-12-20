@@ -19,7 +19,6 @@ const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const { branchesOf } = SPIRIT.requireScript('spirit/testicle/testModule/script.js');
 const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 
-const ASK_MS = 8000;
 const BATCH = 10;
 function has(rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } }
 function code(file) { let t = ''; try { t = fs.readFileSync(file, 'utf8'); } catch (e) { return ''; } return t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1'); }
@@ -281,9 +280,7 @@ const out = {};
 `;
 const N = { node: null, tree: null };
 function raw(call, args) {
-  let timer = null;
-  const late = new Promise(function (r) { timer = setTimeout(function () { r({ status: 0, body: null, text: '' }); }, ASK_MS); });
-  return Promise.race([H.labCall(N.node.port, call, args === undefined ? {} : args), late]).then(function (r) { clearTimeout(timer); return r; });
+  return H.labCall(N.node.port, call, args === undefined ? {} : args);
 }
 function up() { return !!N.node && N.node.up; }
 async function treeOf() {
@@ -394,8 +391,7 @@ if (onNode.length || relayHere.length) {
           const batch = asks.slice(i, i + BATCH);
           const asked = function (a) {
             if (a.unjudged) return Promise.resolve({ status: 0 });
-            const once = function (left) { return raw(a.fam + '.' + a.verb, a.args).then(function (r) { return r.status === 0 && left > 0 ? once(left - 1) : r; }); };
-            return once(2);
+            return raw(a.fam + '.' + a.verb, a.args);
           };
           const got = await Promise.all(batch.map(asked));
           got.forEach(function (r) {
@@ -468,8 +464,7 @@ process.exit(0);
       for (let i = 0; i < asks.length; i += BATCH) {
         const got = await Promise.all(asks.slice(i, i + BATCH).map(function (a) {
           if (a.unjudged || !a.refused) return Promise.resolve(false);
-          const once = function (left) { return raw(a.call, a.args).then(function (r) { return r.status === 0 && left > 0 ? once(left - 1) : r; }); };
-          return once(2).then(function (r) {
+          return raw(a.call, a.args).then(function (r) {
             const body = r.body || {};
             return r.status >= 400 && r.status < 500 && body.code === a.code && body.error === a.words;
           });

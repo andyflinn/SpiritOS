@@ -86,9 +86,7 @@ function searchVerbs() {
 }
 const N = { node: null };
 function raw(call, args) {
-  let timer = null;
-  const late = new Promise(function (r) { timer = setTimeout(function () { r({ status: 0, body: null }); }, ASK_MS); });
-  return Promise.race([H.labCall(N.node.port, call, args).then(function (r) { return { status: r.status, body: r.body }; }), late]).then(function (r) { clearTimeout(timer); return r; });
+  return H.labCall(N.node.port, call, args).then(function (r) { return { status: r.status, body: r.body }; });
 }
 const itemsOf = function (r) { return r && r.status === 200 && r.body && Array.isArray(r.body.items) ? r.body.items : null; };
 
