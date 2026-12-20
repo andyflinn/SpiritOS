@@ -36,6 +36,7 @@ function load(rel, tell) {
     let served = [];
     try { const A = SPIRIT.requireScript('spirit/server/app/script.js'); if (A && typeof A.serve === 'function') A.serve = function (verbs) { served = Object.keys(verbs && typeof verbs === 'object' ? verbs : {}); }; } catch (e) {  }
     const loaded = SPIRIT.requireScript(rel);
+    if (loaded instanceof Error) throw loaded;
     if (rel === CORE && loaded && typeof loaded.then === 'function') {
       return loaded.then(function (face) { return { err: '', exposed: coreNames(face) }; }, function () { return { err: '', exposed: coreNames(null) }; })
         .then(function (r) { say(r); return r; });
