@@ -27,12 +27,12 @@ async function verdict(side, rel, title) {
 }
 
 plant('good', 'spirit/run/spirit/app/testicle/zz/script.js', "'use strict';\nmodule.exports = {};\n");
-plant('nul', 'spirit/run/spirit/app/testicle/zz/script.js', "'use strict';\nmodule.exports = '\\u0000';\n");
+plant('nulEscape', 'spirit/run/spirit/app/testicle/zz/script.js', "'use strict';\nmodule.exports = '\\u0000';\n");
 fs.mkdirSync(path.join(runOf('nulbyte'), 'spirit/app/testicle/zz'), { recursive: true });
 fs.writeFileSync(path.join(runOf('nulbyte'), 'spirit/app/testicle/zz/script.js'), Buffer.from([0x27, 0x75, 0x00, 0x27, 0x0a]));
 plant('throws', 'spirit/run/spirit/app/testicle/zz/script.js', "'use strict';\nthrow new Error('at the top');\n");
 plant('empty', 'spirit/run/spirit/app/testicle/zz/other.js', "'use strict';\n");
-const MADE = { good: gitTree('good'), nul: gitTree('nul'), nulbyte: gitTree('nulbyte'), throws: gitTree('throws'), empty: gitTree('empty') };
+const MADE = { good: gitTree('good'), nulEscape: gitTree('nulEscape'), nulbyte: gitTree('nulbyte'), throws: gitTree('throws'), empty: gitTree('empty') };
 const REL = 'spirit/app/testicle/zz/script.js';
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
@@ -46,7 +46,7 @@ test.run('the planted repositories are git trees', 0.2, function () {
 }, test.limit.quick);
 test.run('a script with no NUL byte passes, and one holding a real NUL byte, or none there, is red; the text of an escape is no NUL byte', 0.8, async function () {
   const t = 'it holds no NUL byte, so a page can load it as text';
-  return ((await verdict('good', REL, t)) === true && (await verdict('nul', REL, t)) === true && (await verdict('nulbyte', REL, t)) === false && (await verdict('empty', REL, t)) === false) || false;
+  return ((await verdict('good', REL, t)) === true && (await verdict('nulEscape', REL, t)) === true && (await verdict('nulbyte', REL, t)) === false && (await verdict('empty', REL, t)) === false) || false;
 }, test.limit.quick);
 test.run('a script that throws at its top level is red, and one that does not passes', 0.8, async function () {
   const t = 'it throws nothing at its top level';

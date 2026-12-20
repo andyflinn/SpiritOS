@@ -140,7 +140,7 @@ test.run('no file names spirit/app/agent/api/', 0.2, function () {
   const naming = X.tracked.filter(function (f) { return !SELF.test(f) && !REPORT.test(f) && /\.(js|md|json|html|txt)$/.test(f); })
     .filter(function (f) { return (/spirit\/app\/agent\/api\/|app\/agent\/api\b(?!\.js)|'agent', 'api'/).test(fs.readFileSync(path.join(REPO, f), 'utf8')); });
   return !naming.length ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it reads every tracked file of the repo' });
 
 const A = 'spirit/app/agent/';
 const MOVED = [

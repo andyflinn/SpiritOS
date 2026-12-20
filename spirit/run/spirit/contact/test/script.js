@@ -89,7 +89,7 @@ test.run('it asks for its companion client, spirit/contact/client/script.js, and
 }, test.limit.quick);
 test.run('the one server, spirit/server/script.js, mounts the contact branch it finds in the fs cache as spirit.contact', 0.2, function () {
   return mounted('spirit.contact').then(function (m) { W.mounted = m; return !!W.mounted || false; }, function () { return false; });
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it loads the fs cache and every branch, as the server does' });
 
 test.run('it exports its verbs and nothing else: it names no branch of its own', 0.2, function () {
   if (!W.api) return false;

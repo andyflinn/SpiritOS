@@ -49,7 +49,7 @@ test.run('a planted repository holding a <verb>.warning.txt is red', 0.4, async 
 const SIX = [['openai', 'Chat'], ['pull', 'Origin'], ['push', 'Origin'], ['publish', 'Data'], ['peer', 'Branch', 'Search'], ['head', 'Less', 'Browser']].map(function (p) { return p.join(''); });
 SIX.forEach(function (n) {
   plant('sixKeeps', 'spirit/app/' + n.toLowerCase() + '/script.js', "'use strict';\nmodule.exports = {};\n");
-  plant('sixPath', 'spirit/app/' + n.toLowerCase() + '/script.js', "'use strict';\nmodule.exports = {};\n");
+  if (n !== SIX[1]) plant('sixPath', 'spirit/app/' + n.toLowerCase() + '/script.js', "'use strict';\nmodule.exports = {};\n");
   plant('sixContent', 'spirit/app/' + n.toLowerCase() + '/script.js', "'use strict';\nmodule.exports = {};\n");
   plant('sixMissing', 'spirit/app/' + n.toLowerCase() + '/script.js', "'use strict';\nmodule.exports = {};\n");
 });

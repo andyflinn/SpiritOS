@@ -553,7 +553,7 @@ test.run('no file in the repo names a replaced way, neither running uncached nor
   });
   const naming = every.filter(function (f) { let t = ''; try { t = fs.readFileSync(path.join(REPO, f), 'utf8').split(REPLACED_TITLE).join(''); } catch (e) { return false; } return OLD.some(function (re) { return re.test(t); }); });
   return !naming.length ? true : false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it reads every tracked file of the repo' });
 
 
 const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
