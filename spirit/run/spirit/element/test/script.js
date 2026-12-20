@@ -216,9 +216,10 @@ test.after(async function () {
     if (!W1.up) return false;
     disk = path.join(node.run, 'spirit', 'app', 'hearing', 'manifest.json');
     fileBefore = fs.readFileSync(disk, 'utf8');
+    await waitForm(3, function () { return true; });
     l = await forms();
     return (l.length === 4) ? true : false;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it waits for the panel to draw its forms, each from a part it loads' });
   const none = { icon: '', words: '', button: '', input: null, lastIsButton: false };
   test.run('the title bar shows the app\'s icon and label', 0.2, async function () {
     if (!l) return false;

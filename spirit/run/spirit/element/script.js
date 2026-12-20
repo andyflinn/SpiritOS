@@ -68,10 +68,14 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
         });
       }, look);
     }
-    function detailReady() { return window.spirit.requireScript('spirit/element/search/app/detail/script.js'); }
+    function detailReady() { return Promise.resolve(window.spirit.requireScript('spirit/element/search/app/detail/script.js')); }
     function panel(row) {
       open('detail', row, function (pane, closed) {
-        return detailReady().then(function () { return closed() ? null : window.spirit.requireScript('spirit/element/search/app/detail/script.js').create(pane, { row: row, panel: true }); });
+        return detailReady().then(function (D) {
+          if (closed()) return null;
+          if (D instanceof Error) { pane.textContent = D.message; return null; }
+          return D.create(pane, { row: row, panel: true });
+        });
       });
     }
     function clearDetail() { if (detail) detail.destroy(); detail = null; }
@@ -84,10 +88,12 @@ if (window.spirit && typeof window.spirit.requireScript === 'function') ['spirit
       if (row && face === 'pane') { panel(row); return; }
       if (!row) return;
       var asked = root.row;
-      detailReady().then(function () {
+      detailReady().then(function (D) {
         if (gone || root.row !== asked) return;
         clearDetail();
-        detail = window.spirit.requireScript('spirit/element/search/app/detail/script.js').create(detailBox, { row: row });
+        detailBox.textContent = D instanceof Error ? D.message : '';
+        if (D instanceof Error) return;
+        detail = D.create(detailBox, { row: row });
       });
     }
     function onFace(now) {
