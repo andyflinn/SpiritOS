@@ -268,7 +268,7 @@ function ndNoKey(out, cls) {
 
 function ndLabelProblem(name) {
   var T = (typeof window !== 'undefined' && window.spirit && window.spirit.requireScript('spirit/type/string/label/script.js')) || null;
-  if (!T) return '';
+  if (!T || T instanceof Error || typeof T.isValid !== 'function') return '';
   try { T.isValid(name); return ''; } catch (e) { return (e && e.message) || 'not a label'; }
 }
 var ndLayer = {};
