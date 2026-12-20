@@ -80,7 +80,7 @@ test.run('each job search lists is labelled with its id and its status, as get a
     if (!j || i.label !== j.id + ' (' + j.status + ')') all = false;
   }
   return all;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it asks get of every job the node lists, one after the other' });
 test.run('search with q answers the job it names first', 0.2, async function () {
   const last = W.items[W.items.length - 1];
   if (!last) return false;
