@@ -1193,131 +1193,143 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "181cae994fbd3d0ef34b743911e272fca99e9335a9688f7dc1db45a22e55bb81",
+    "hash": "43fca90bf5ea342ebf5a7ec2950cca1c8fade1693848affd0628381813b7d7c8",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797747839513,
-      "executionTime": 33887,
-      "tokensIn": 61798,
-      "tokensOut": 2061
+      "startTime": 1797778555520,
+      "executionTime": 37656,
+      "tokensIn": 63477,
+      "tokensOut": 2495
     },
     "gaps": [
       {
-        "sentence": "Spec says ms() takes an ISO string as its milliseconds; script returns 0 for any non-number, and the test asserts 0 for a text time. The doc is untrue about the script and the test.",
-        "severity": 0.6,
+        "sentence": "Doc says replay.ms takes an ISO string as its milliseconds; script returns 0 for any non-number and the test asserts a text time gives 0.",
+        "severity": 0.7,
         "confidence": 0.9,
-        "quote": "ms(at) takes a number as is, an ISO string as its milliseconds, anything else as 0"
+        "quote": "return typeof at === 'number' && at > 0 ? at : 0;"
       },
       {
-        "sentence": "Spec says lastAt() answers '' when empty; the script returns the number 0 (and the test expects 0).",
+        "sentence": "Doc says auth has `peer` and `relabel`; the script exposes neither, so those claims are false and untested.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "`has`, `paths` (sorted), `peer`, `all`, `knownPath` ... `relabel` refuses a key with no grant."
+      },
+      {
+        "sentence": "Doc says lastAt() answers '' when empty; script and test give the number 0.",
         "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "lastAt() the newest `at`, `''` when empty"
+        "confidence": 0.85,
+        "quote": "lastAt: function () { const r = tq.lastAt.get(); return Number(r && r.at) || 0; }"
       },
       {
-        "sentence": "Spec lists auth.peer and auth.relabel (which refuses a key with no grant), but the script has neither; the doc is untrue.",
+        "sentence": "Members.byKeys and members.each exist in the script but the doc says they are not carried over; they are reachable, untested and not marked for removal as dead code.",
+        "severity": 0.5,
+        "confidence": 0.85,
+        "quote": "byKeys: function (keys) { return (keys || []).map(function (k) { return member(mq.get.get(String(k || ''))); }).filter(Boolean); },"
+      },
+      {
+        "sentence": "read() read-only API is exposed and tested, but the doc has no section on it (traffic.since, contact.get, auth.granted, members, invites.all).",
         "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "`has`, `paths` (sorted), `peer`, `all`, `knownPath`"
+        "confidence": 0.85,
+        "quote": "function read(rootDir) {"
       },
       {
-        "sentence": "Spec says members.byKeys and members.each are not carried over, but both exist in the script and are exposed, untested and contradicting the doc. They are dead code or undocumented.",
-        "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "byKeys: function (keys) { return (keys || []).map("
-      },
-      {
-        "sentence": "Spec says sheddable counts rows with neither keep nor mine, but the script also excludes member rows.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "WHERE keep = 0 AND mine = 0 AND member = 0"
-      },
-      {
-        "sentence": "Undocumented and untested exposed functions: members.bytes, store.fileBytes, neverShedCount, neverShedCap, setNeverShedCap, neverShedFullWords and roomForNeverShed.",
+        "sentence": "Several exposed items are undocumented and untested: members.bytes, contact.byFace, store.fileBytes, neverShedCount, setNeverShedCap, neverShedFullWords, roomForNeverShed, neverShedCap.",
         "severity": 0.5,
         "confidence": 0.8,
-        "quote": "setNeverShedCap: function (n, words)"
+        "quote": "setNeverShedCap: function (n, words) { if (Number(n) > 0) capNeverShed = Math.floor(Number(n)); ... }"
       },
       {
-        "sentence": "providers and offers (keyedTable) are exposed and used but have no documentation and no direct CRUD test; only add and get are used in migration tests. set, all and del are untested.",
+        "sentence": "providers and offers keyedTable APIs (get/all/add/set/del) are exposed but not documented, and only add/get is exercised in migration tests. set, del, all, and the default-offer unique index are untested.",
         "severity": 0.6,
         "confidence": 0.8,
-        "quote": "providers: keyedTable(db, 'provider',"
+        "quote": "providers: keyedTable(db, 'provider', ['icon', 'label', 'url', 'plugin', 'secrets', 'unusable', 'refuseMultipleRequests']),"
       },
       {
-        "sentence": "A dead helper remains: the spiritTime require is never used in the script, and the doc does not mark it for removal.",
+        "sentence": "Doc says sheddable() counts rows with neither keep nor mine; script also excludes member.",
         "severity": 0.4,
-        "confidence": 0.8,
+        "confidence": 0.7,
+        "quote": "SELECT COUNT(*) AS n FROM contact WHERE keep = 0 AND mine = 0 AND member = 0"
+      },
+      {
+        "sentence": "contact.byFace is neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "byFace: function (name) { return row(q.byFace.get(String(name || ''))); },"
+      },
+      {
+        "sentence": "The package tests are not all in the doc: invalid-argument tests are missing. No test calls functions with garbage arguments, such as non-object rows for queue.put, members.put(null), or auth.grant with null.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "put: function (row) {\n        const seq = row.seq || (q.qMaxSeq.get().n + 1);"
+      },
+      {
+        "sentence": "The script requires spirit/time but never uses it (dead import), and the doc doesn't mark it for removal.",
+        "severity": 0.3,
+        "confidence": 0.6,
         "quote": "const spiritTime = spirit.requireScript('spirit/time/script.js');"
       },
       {
-        "sentence": "The doc says sweepToBytes sheds ignored or blocked rows after unflagged ones, and neither ignored nor blocked shedding is tested. The test checks only ignored rows, and blocked is never exercised.",
+        "sentence": "The migration code (spentSince drop, bundle/branch drop, traffic text drop, the contact_label index drop) is reachable at open; the doc covers only some of it, and the bundle-id migration is untested and undocumented.",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "ORDER BY CASE WHEN ignored = 1 OR blocked = 1 THEN 1 ELSE 0 END ASC, lastSeen ASC"
+        "confidence": 0.55,
+        "quote": "if (db.prepare(\"SELECT 1 FROM pragma_table_info('bundle') WHERE name = 'id'\").get()) db.exec('DROP TABLE bundle; DROP TABLE IF EXISTS branch;');"
       },
       {
-        "sentence": "No test calls functions with garbage arguments such as non-object rows. queue.put(null), members.put(null) and invites.add(null) would throw, and this is unmentioned.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "put: function (row) {\n        const seq = row.seq ||"
-      },
-      {
-        "sentence": "The first 'available' test is tautological (`=== true || false`) and always passes. Many tests use `|| false`, which is sloppy, and this is undocumented.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "return nodeStore.available() === true || false;"
-      },
-      {
-        "sentence": "The doc describes the isDiscFailure words (readonly database, EACCES, EPERM), but the test covers only disk full, ENOSPC and EROFS.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "EACCES|EPERM"
-      },
-      {
-        "sentence": "Spec says the sweep covers the keep and mine flags only; it also never sheds members, which is undocumented there.",
+        "sentence": "Doc says sweepToBytes spares only keep and mine and describes the order; the script also spares member and shedding has a 64-pass limit that is undocumented. A member-sweep is tested only at a cap of 1 byte.",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "keep and mine never"
+        "quote": "for (let pass = 0; pass < 64; pass += 1) {"
       },
       {
-        "sentence": "The traffic.bytes and contact.bytes functions have only weak tests, asserting just >0, and this sloppiness is undocumented.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "e.traffic.bytes() > 0"
-      },
-      {
-        "sentence": "The faceable and member-flag column migration, and the spentSince drop, are not documented as being reachable with sloppy tests. Only faceable is tested; other flags, offer.spentSince and the bundle/branch table drop are untested.",
+        "sentence": "The traffic shed (shedToCap) branches for replay sweep and incremental vacuum are not tested separately; the replay sweep in the cap path is not covered and it is undocumented.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "DROP TABLE bundle; DROP TABLE IF EXISTS branch;"
-      },
-      {
-        "sentence": "The never-shed cap (roomForNeverShed) is checked only by a test with try/catch swallowing errors; the 'contact-full' error code is never verified, and the doc does not say what error is raised.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "{ code: 'contact-full' }"
-      },
-      {
-        "sentence": "The traffic.add overflow shedding, the walBytes/foldIn error paths and the 64-pass limit are not tested individually. Also `invites.add` and `bundles.add` reachable errors, and the replay sweep inside shedToCap, are untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.4,
         "quote": "if (q.rSweep.run(Date.now() - BACKLOG_MS).changes) db.exec('PRAGMA incremental_vacuum');"
       },
       {
-        "sentence": "The doc says the face name is refused when it is unique, but the script lets contact.set throw a raw UNIQUE error; this is neither documented nor verified, since the test swallows the exception.",
+        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file, and the facts title is truncated at 120 characters.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "try { s.contact.set('F2', { face: 'andy' }); } catch (e) {  }"
+        "confidence": 0.5,
+        "quote": "it leaves no temp folder behind"
       },
       {
-        "sentence": "The listener test in 'a write that changes nothing' is trivial, and onChange behaviour for members.put or remove events is undocumented and untested.",
+        "sentence": "The doc says isDiscFailure covers EACCES/EPERM/readonly database; the test checks only some words, so EACCES, EPERM, 'attempt to write', 'unable to open database' are untested.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "/database or disk is full|readonly database|attempt to write|disk I\\/O|unable to open database|no space|ENOSPC|EROFS|EACCES|EPERM/i"
+      },
+      {
+        "sentence": "The doc mentions several tests the test file lacks, e.g. relative ordering of ignored/blocked shedding and `blocked` shed order. Blocked is never tested in shedding.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "ORDER BY CASE WHEN ignored = 1 OR blocked = 1 THEN 1 ELSE 0 END ASC, lastSeen ASC"
+      },
+      {
+        "sentence": "The traffic.arrivals default limit of 200 and since-default are undocumented and untested.",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "Number(limit) || 200"
+      },
+      {
+        "sentence": "The queue put and the doc: the doc says all() gives rows in seq order. The put with row.seq of 0 or a non-object is not covered, and queue/backoff errors are not provoked.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "writing(key, function () {\n          q.make.run(key);"
+        "quote": "const seq = row.seq || (q.qMaxSeq.get().n + 1);"
+      },
+      {
+        "sentence": "Timing test (200 writes under 1 ms) is flaky and machine-dependent; the sloppiness is not documented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return ms < 1 || false;"
+      },
+      {
+        "sentence": "The available() test is sloppy: it returns true even when it is false (`=== true || false`) and thus cannot fail meaningfully.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return nodeStore.available() === true || false;"
       }
     ]
   }

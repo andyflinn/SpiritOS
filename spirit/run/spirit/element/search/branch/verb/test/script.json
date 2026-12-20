@@ -818,137 +818,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "67928bf763422eb35cadc2e90ce3aaae99463b72b4d9788d091c5517efdecc5b",
+    "hash": "80285eb2e363e142e30aeb9d66b680032a141af6105cfcac416d70d7d768fff5",
     "head": {
       "job": "gaps",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797718109342,
-      "executionTime": 44640,
-      "tokensIn": 14712,
-      "tokensOut": 2589
+      "startTime": 1797778298496,
+      "executionTime": 31503,
+      "tokensIn": 14810,
+      "tokensOut": 1675
     },
     "gaps": [
       {
-        "sentence": "The doc claims DEBUG is among the listed verbs. The script never adds DEBUG, and no test fixture contains DEBUG.",
-        "severity": 0.7,
-        "confidence": 0.9,
-        "quote": "lists that branch's verbs as its script.js names them, DEBUG among them"
+        "sentence": "The doc says show lists the branch's verbs with DEBUG among them, but the script adds no DEBUG and the test never checks for it. Its test fixture has no DEBUG verb.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "Object.keys(b.verbs).forEach(function (v) { out[v] = { name: v }; });"
       },
       {
-        "sentence": "The 'try to break' list includes 'DEBUG left out', but no test does this.",
+        "sentence": "The doc says 'Another party's tree (own: false) is listed from that tree', but the script has no own or party handling. verbsOf always uses appParts(...).own.script, and the party option the test passes is ignored. No test covers this.",
         "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "- DEBUG left out."
+        "confidence": 0.6,
+        "quote": "var own = S.appParts(S.slashedPath(branch));"
       },
       {
-        "sentence": "The exposed root.destroy is undocumented and untested.",
-        "severity": 0.6,
-        "confidence": 0.9,
+        "sentence": "root.destroy is exposed and undocumented, and no test in this file calls it. Only general tests do.",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "root.destroy = function () { if (root.parentNode) root.parentNode.removeChild(root);"
       },
       {
-        "sentence": "The facts list a test title about keeping verbs in the store. The test file instead says 'kept in no store', so the titles mismatch.",
+        "sentence": "No test passes garbage arguments, such as a non-array tree, a null or non-string server, or missing options and container. An error from requireScript, or a branch script with no verbs, is also never provoked.",
         "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "shown a branch, it keeps that branch's own script.js verbs in the store at '<branch>/verbs'"
+        "confidence": 0.6,
+        "quote": "var next = String(s || '');\n      reachable = Array.isArray(t)"
       },
       {
-        "sentence": "The doc says create is registered at window.spirit.required.spirit.element..., but the test checks win.spirit.element.search.branch.verb, and the script only sets module.exports.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "window.spirit.required.spirit.element.search.branch.verb"
-      },
-      {
-        "sentence": "The doc claims another party's tree (own: false) is listed. The script has no 'own' option, and no test covers it.",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "**Another party's tree** (`own: false`) is listed from that tree"
-      },
-      {
-        "sentence": "The options className and placeholder are reachable through create but are undocumented and untested.",
+        "sentence": "The facts list tests ('it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'it leaves no temp folder behind', 'it leaves no process behind') that are not in the test file, and the doc does not mention them. The facts and the test file do not match.",
         "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "options.className ? ' ' + options.className : ''"
+        "confidence": 0.6,
+        "quote": "test.run('it names no shellCreateListSearch'"
       },
       {
-        "sentence": "No test calls create or show with garbage arguments, such as a null container or a non-array tree.",
+        "sentence": "The doc says the element is registered at window.spirit.required.spirit.element.search.branch.verb, but the test checks window.spirit.element.search.branch.verb.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "E.search.branch.verb === made"
+      },
+      {
+        "sentence": "show(tree, server) is documented as narrowing by what the caller can reach, but the reachable filter is untested for exclusion. The test only passes a tree that contains every verb or null, so the filter never drops a verb. The tree filter test uses ['search'] but only against the fixture where search exists.",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "container.appendChild(root)"
-      },
-      {
-        "sentence": "The verbsOf path for an Error or missing branch script (giving an empty list) is never provoked by a test and is undocumented.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "if (b && !(b instanceof Error) && b.verbs"
-      },
-      {
-        "sentence": "Bubbling of the change event is claimed by the doc but not verified by any test.",
-        "severity": 0.3,
-        "confidence": 0.8,
-        "quote": "A pick sets `value` and fires a bubbling `change`."
-      },
-      {
-        "sentence": "The view's seat, watch and ready are stubs reachable via data. They are undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "seat: function () {},\n      watch: function () { return function () {}; },"
-      },
-      {
-        "sentence": "The pick fallback to key when row.name is null is untested and undocumented.",
-        "severity": 0.2,
-        "confidence": 0.7,
-        "quote": "row.name != null ? row.name : key"
-      },
-      {
-        "sentence": "The empty message 'No verb matches.' and the placeholder default are undocumented and untested.",
-        "severity": 0.2,
-        "confidence": 0.7,
-        "quote": "empty: 'No verb matches.',"
-      },
-      {
-        "sentence": "The facts list unique tests (run folder, temp folder, process) that are absent from the test file.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "The test helper applies filters itself and never runs the real search or the filter 'when'. This is sloppy, and the doc does not mention it.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "return (l.opts.filters || []).every(function (f) { return f.test(r) > 0; })"
-      },
-      {
-        "sentence": "The stale-redraw guard in show (server === next) is untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "if (server === next) list.redraw();"
-      },
-      {
-        "sentence": "The test passes a 'party' option that the script ignores, which is misleading and undocumented.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "made.create(box, { party: PARTY })"
-      },
-      {
-        "sentence": "The redraw on show is never asserted, even though the stand-in counts 'redrawn'.",
-        "severity": 0.2,
-        "confidence": 0.6,
-        "quote": "redraw: function () { l.redrawn += 1; }"
-      },
-      {
-        "sentence": "The conditional require is dead code: requireScript always exists. The doc does not mark it for removal.",
-        "severity": 0.2,
         "confidence": 0.5,
-        "quote": "window.spirit.requireScript ? window.spirit.requireScript('spirit/element/search/script.js') : null"
+        "quote": "test: function (row) { return !reachable || (row && reachable[row.name]) ? 1 : 0; }"
       },
       {
-        "sentence": "The doc says show narrows to the branch's verbs, but narrowing is actually by the reachable names in tree. Narrowing with a tree of unknown names is untested.",
-        "severity": 0.3,
+        "sentence": "The 'exposed' list in facts names a `code` export that the script does not export and the doc does not mention. Only create is exported.",
+        "severity": 0.4,
         "confidence": 0.5,
-        "quote": "`show(tree, server)` narrows it to that branch's verbs"
+        "quote": "module.exports = { create: function (container, options) {"
+      },
+      {
+        "sentence": "The view's seat, watch and ready methods and the filter's `when` are no-op stubs, effectively dead code. The doc does not mark them for removal.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "seat: function () {},\n      watch: function () { return function () {}; },\n      ready: function () { return true; },"
+      },
+      {
+        "sentence": "verbsOf silently swallows an Error returned for a missing branch script or malformed verbs, and returns an empty list. This is neither documented nor tested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (b && !(b instanceof Error) && b.verbs && typeof b.verbs === 'object')"
+      },
+      {
+        "sentence": "The doc says the test must break on 'DEBUG left out' and on 'a control not appended', but no DEBUG test exists. The 'old factory' check only tests the absence of createApiVerbSelector in E.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "The old factory still registered, or a control not appended to its container.\n- DEBUG left out."
+      },
+      {
+        "sentence": "The doc says the value is cleared and the root hidden on show, but the test never checks that a show with a new server clears a previously chosen value. It also never checks that a stale redraw is dropped (server === next race).",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "made = made.then(function () { if (server === next) list.redraw(); });"
+      },
+      {
+        "sentence": "The test is sloppy. The pick test calls opts.pick directly and never exercises the real dropdown. The create test checks only a stand-in search, and the check that the data view reads from '<branch>/verbs' is bundled into one giant boolean expression.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "l.opts.pick({ key: 'search', name: 'search' }, 'search');"
+      },
+      {
+        "sentence": "The doc says the pick fires a bubbling change, but the test never verifies bubbles. The doc's G41.24 and DEPENDENCIES mention is stale history that is unverified.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "root.dispatchEvent(new Event('change', { bubbles: true }));"
       }
     ]
   }

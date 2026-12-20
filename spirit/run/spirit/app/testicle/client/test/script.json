@@ -901,113 +901,155 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "20b64d2d8ec0426ebb6605023183bf6883addde773d52c59d3636eaa69493ddd",
+    "hash": "4bf415a3e69c8b6d49228f09f4aa9e1e6d8a26c4e23a73ce620d277114abdf92",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797697095762,
-      "executionTime": 32402,
-      "tokensIn": 34652,
-      "tokensOut": 1751
+      "startTime": 1797777549748,
+      "executionTime": 68779,
+      "tokensIn": 21531,
+      "tokensOut": 3924
     },
     "gaps": [
       {
-        "sentence": "The preferences object (get, keep, watch, stream merge) is exposed and documented, but no test exercises it",
-        "severity": 0.7,
+        "sentence": "Exposed probability(job, path) has no doc line and no test. Its weights (0.9 red suite, 0.45 neither, 0 green, 0.5+0.4*severity for tests) are only alluded to.",
+        "severity": 0.8,
         "confidence": 0.9,
-        "quote": "testicleReads.preferences = {"
-      },
-      {
-        "sentence": "Doc claims monitor.get().running, ttl, alarm and owed are kept from the stream, but no test publishes running, owed, reds, blues, leaders, ttl or alarm",
-        "severity": 0.7,
-        "confidence": 0.8,
-        "quote": "if (typeof a.running === 'string') { mon.running = a.running; mon.ttl = ..."
-      },
-      {
-        "sentence": "The monitor's reds, blues and leaders fields are published by the translator but are not documented and not tested",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "if (isLeaders(a.leaders)) mon.leaders = a.leaders;"
-      },
-      {
-        "sentence": "The deleted change for a testicle row (V.del) is not documented and not tested; only a script row is tested with change 'deleted' and stays kept",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "if (k && a.table === 'testicle' && a.change === 'deleted') V.del(a.table + '/' + k);"
-      },
-      {
-        "sentence": "rows(table) is exposed and used by tests but is not documented, including its {} answer for an unknown table",
-        "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "rows: function (table) { return TABLES.indexOf(String(table)) === -1 ? {} : HOME.branch(String(table)); }"
-      },
-      {
-        "sentence": "No test calls the functions with garbage arguments (null job, non-object app, non-function watch callbacks, non-string table names, bad row types); only keep is poked lightly",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "W.T.keep('script', 'not a list');"
-      },
-      {
-        "sentence": "probability() is exposed and carries the shedding weights, but there is no direct test of it; the doc speaks only of cache shedding and not of the numeric weights (0.9, 0.45, 0, 0.5+0.4*severity)",
-        "severity": 0.6,
-        "confidence": 0.6,
         "quote": "probability: function (job, path) { return weight(path); }"
       },
       {
-        "sentence": "Doc claims a suite neither red nor green goes before any red, and rows a search kept weigh as script rows; weight() has no test for this (the 0.45 case and the default 1 for non-suite, non-testicle rows)",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "return o === 'red' ? 0.9 : o === 'green' ? 0 : 0.45;"
+        "sentence": "The preferences get/keep/watch interface and the stream's preferences merge are documented but no test exercises them.",
+        "severity": 0.8,
+        "confidence": 0.9,
+        "quote": "`preferences.get()` is `{}` before anything, then what the stream last said"
       },
       {
-        "sentence": "The facts list tests ('it leaves no temp folder behind', 'it leaves no process behind', and others) that are not in the test file, a mismatch; the doc does not mention them",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
+        "sentence": "A testicle row with change 'deleted' is removed from the store. This is reachable via the stream, but it is undocumented and untested.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "if (k && a.table === 'testicle' && a.change === 'deleted') V.del(a.table + '/' + k);"
       },
       {
-        "sentence": "Doc fragment is broken: the monitor bullet is split, with the 'last' sentence cut in two by the running/owed line, so it is wrong about where last is described",
+        "sentence": "Monitor fields reds, blues, leaders, alarm and ttl are undocumented and untested.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "if (job.data && typeof job.data.reds === 'number') V.merge(MONITOR, { reds: job.data.reds });"
+      },
+      {
+        "sentence": "Monitor running and owed are documented but not tested. The job helper always sends data: {}, so no job.data branch is ever exercised.",
+        "severity": 0.6,
+        "confidence": 0.9,
+        "quote": "W.D.takeJob({ id: 'j' + (++n), module: module || 'spirit.app.testicle', data: {}, app: app })"
+      },
+      {
+        "sentence": "The monitor bullet is broken mid-sentence by the running/owed line, which garbles the documentation of `last`.",
         "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "`last` is the last row\n- `monitor.get().running`"
+        "confidence": 0.9,
+        "quote": "`last` is the last row\n- `monitor.get().running` is what the stream last said runs"
       },
       {
-        "sentence": "The doc says the cache's cap is 16 MB in a process and that the monitor and the preferences go last, but the test checks neither the preferences' retention nor the 16 MB boundary, only that 1.6 MB is kept",
+        "sentence": "The suite watch test title claims fn is told the key and the row, but only the key is checked.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "heldBytes(rows) > CAP"
-      },
-      {
-        "sentence": "The suite watch test checks only the keys heard, not the row argument that the doc says is passed as fn(key,row); the script and testicle watches likewise",
-        "severity": 0.3,
-        "confidence": 0.5,
+        "confidence": 0.9,
         "quote": "const release = W.T.suite.watch(function (key, row) { heard.push(key); });"
       },
       {
-        "sentence": "The doc says the monitor, watched, is told on every change, but the test checks only busy; stream-only monitor merges like ttl and alarm are not covered. The alarm field is also undocumented",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "if (typeof a.alarm === 'string') mon.alarm = a.alarm;"
+        "sentence": "Exposed rows(table) is used by the tests but is never documented.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "rows: function (table) { return TABLES.indexOf(String(table)) === -1 ? {} : HOME.branch(String(table)); }"
       },
       {
-        "sentence": "The test 'a suite's own row is deleted only when all its rows are' and 'every suite's row is green' depend on earlier tests' state and order, which is fragile and undocumented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const r = at('suite', '|spirit/seal/test/script.js');"
+        "sentence": "Shedding-order claims are not verified by any test: preferences go last, a neither-red-nor-green suite goes before reds, and search-kept rows weigh as script rows.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "a suite neither red nor green goes before any red; ... Rows a search kept weigh as script rows do."
       },
       {
-        "sentence": "If WORDS has not loaded (a promise) or has no name function, shown() falls back to String(p), a path that is untested and undocumented",
-        "severity": 0.3,
-        "confidence": 0.4,
+        "sentence": "Facts list unique tests that are absent from the test file and from every general test: 'it leaves no temp folder behind' and 'it leaves no process behind'.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "\"title\": \"it leaves no temp folder behind\""
+      },
+      {
+        "sentence": "There is no garbage-argument test for rows, probability, branch(non-string), or the watch functions with a non-function fn. The fn guards go untested.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "if (typeof fn === 'function') fn(HOME.row(whole, t), v);"
+      },
+      {
+        "sentence": "Undocumented and untested fallback: when testicleWords fails to load, names fall back to the raw path.",
+        "severity": 0.4,
+        "confidence": 0.8,
         "quote": "return WORDS && typeof WORDS.name === 'function' ? WORDS.name(p) : String(p == null ? '' : p);"
       },
       {
-        "sentence": "The fallback loader branch (no given client, window.spirit.requireScript path, with a thenable) is reachable but untested and undocumented",
+        "sentence": "The status-to-outcome fallback (outcome derived from status when outcome is missing) is undocumented and untested.",
         "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.8,
+        "quote": "r.outcome !== undefined ? r.outcome : r.status === 'still red' ? 'red'"
+      },
+      {
+        "sentence": "Facts also list general tests ('it leaves nothing new in the run folder', 'no test sleeps on a fixed timer') among the script's own tests. This mismatches the test file.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "\"title\": \"it leaves nothing new in the run folder\""
+      },
+      {
+        "sentence": "A red general test (reds: 1, about using unexposed names on a loaded script) is not mentioned in the doc.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "\"no script uses a name on a loaded script ... that the script does not expose, as testicle files it\", \"green\": false"
+      },
+      {
+        "sentence": "keep does not call everySuite, so suite rows kept by a verb never update the suite's own row. This is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "if (k) HOME.merge(table + '/' + k, kept(table, r));"
+      },
+      {
+        "sentence": "The suiteName produced by keep is never checked. scriptName 'kept.js' is not 'named by its folder' as the doc claims, and this sloppiness is undocumented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "t.scriptName === 'kept.js'"
+      },
+      {
+        "sentence": "The fallback loader path (D missing, then window.spirit.requireScript with promise handling) is never exercised and undocumented. It may be dead code and is not marked for removal.",
+        "severity": 0.4,
+        "confidence": 0.6,
         "quote": "if (!D) { var got = window.spirit.requireScript('spirit/client/script.js');"
+      },
+      {
+        "sentence": "The doc says node loads via spirit/app/testicle/script.js, but the test requires the folder 'spirit/app/testicle'.",
+        "severity": 0.2,
+        "confidence": 0.6,
+        "quote": "await S.requireScript('spirit/app/testicle')"
+      },
+      {
+        "sentence": "A suite row without a script, or a non-suite row, does not rebuild the suite's own row. This is untested and only implied by the doc.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "if (a.table === 'suite' && row.script) everySuite(V, String(row.suite || ''));"
+      },
+      {
+        "sentence": "Cache-cap tests share state through full() and depend on test order, which makes them sloppy. This is undocumented.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "if (F.done || !W.T) return;"
+      },
+      {
+        "sentence": "The doc says owed comes 'from their own message' as well as from job data. The script only reads it from job.data.owed.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "from their own message or from testicle's job's data a page connects with"
+      },
+      {
+        "sentence": "The claim that search-kept rows weigh as script rows seems untrue: weight() depends only on the path's table and the row's outcome, not on how the row arrived.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "var key = HOME.row(path, 'testicle'); if (!key) return 1;"
       }
     ]
   }

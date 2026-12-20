@@ -884,107 +884,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "197bcc9fae9d2c160fda69fbddd08d44487447277070e6cc32cf7e2831c2c269",
+    "hash": "c36fc67605612f2b1ee43c50c780663024e5a8567938da54f0d56fbed58cffc3",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797697785193,
-      "executionTime": 32805,
-      "tokensIn": 25229,
-      "tokensOut": 1918
+      "startTime": 1797778196780,
+      "executionTime": 33121,
+      "tokensIn": 25496,
+      "tokensOut": 1689
     },
     "gaps": [
       {
-        "sentence": "memberCost is exposed and reachable, but the doc has no section on it (members cost, perSender slope, atRest, member answer). Only the test line 'what a member costs' checks that a say is heard; the figures are never checked.",
+        "sentence": "The doc never mentions the exposed memberCost function (nor its result: atRest, perStream, n, steps), and the answer's `member` field is also absent from the documented answer shape. The test only checks the 'what a member costs' step message and never the figures.",
         "severity": 0.7,
         "confidence": 0.8,
         "quote": "module.exports = { measure: measure, rssOf: rssOf, memberCost: memberCost, plan: plan };"
       },
       {
-        "sentence": "Nothing tests the member figures (atRest, perSender, n, steps). The test never checks M.got.member.",
+        "sentence": "The doc says rssOf returns 0 for a process that is gone, but the test 'rssOf answers 0 for a process that has ended' is red in facts, so the claim is not verified.",
         "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "return { atRest: atRest, perStream: Math.max(0, Math.round(perStream)), n: MEMBERS_STEP, steps: MEMBERS_STEPS };"
+        "confidence": 0.6,
+        "quote": "test.run('rssOf answers 0 for a process that has ended'"
       },
       {
-        "sentence": "The doc's answer shape for measure omits the `member` key, which the script returns, so the doc is untrue about the script.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "member: member,"
-      },
-      {
-        "sentence": "The error paths are never provoked: 'a lab node did not come up', 'the lab relay did not come up', 'no node answers', the failed invite or claim, and the inspector failure. The doc says the lab is freed 'whether it succeeds or throws', but no test makes measure throw.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "if (!up) { await stop(child); got.release(); throw new Error('a lab node did not come up'); }"
-      },
-      {
-        "sentence": "The doc says measure takes two lab nodes and one relay, but the script grows up to six nodes and also takes a second relay for memberCost; the doc claim is false.",
+        "sentence": "The doc describes the round fields without wait, flight and relay in one place, and does not describe the member-cost measurement (members step, slope per stream, inspector) at all. Its answer shape omits `member`.",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "Takes two lab nodes and one lab relay from `spirit/testicle/labNodes/script.js`, and frees all three"
+        "quote": "const member = await memberCost(lab, a.key, tell);"
       },
       {
-        "sentence": "The doc says rounds carry `{ nodes, senders, perSender, perPeer, posts, slowest, fastest, average, refused }` but the script also adds `runtime`, which is documented only in passing and never tested.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "refused: refused, runtime: runtime, relay: asked ? cpuUsed / asked : 0,"
-      },
-      {
-        "sentence": "The plan test with divisor 12 and the mesh test per/(n-1) never assert the Math.floor rounding when perSender is not divisible, and plan is not called with garbage (0, negative, NaN, strings); the fallback to the default is untested. Nothing tests rssOf, measure or plan with garbage arguments such as null, a string or a negative pid.",
+        "sentence": "No test calls any function with garbage arguments (rssOf with a non-number, a negative or NaN pid, plan with a negative, string or NaN divisor, measure with no options). plan's fallback to the default for a bad divisor is untested.",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "const d = Number(divisor) > 0 ? Number(divisor) : DIVISOR;"
       },
       {
-        "sentence": "The doc says rssOf gives digits 'grouped as the locale groups them'. The script strips non-digits, and no test covers the Windows path or the grouping. The Windows tasklist branch and cpuOf are never tested.",
-        "severity": 0.4,
+        "sentence": "Error paths are not provoked by tests: node not coming up, relay not coming up, invite not minted, claim failing, pair unreachable, member stream refused, inspector unanswered. The doc does not mention the thrown errors. Only the failure-then-release case is claimed, and it is never tested.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "throw new Error('a lab node did not come up');"
+      },
+      {
+        "sentence": "The doc says all three are freed whether measure succeeds or throws, but the test checks release only after a successful run. The doc names two nodes and one relay, yet the run takes up to six nodes plus a second relay for the member cost.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "for (const h of held.reverse()) { try { await h.release(); } catch (e) {  } }"
+      },
+      {
+        "sentence": "The doc says the rest is 30 s, but the test only checks 20 s. The AT_REST_MS value of 30000 is never verified exactly.",
+        "severity": 0.3,
         "confidence": 0.5,
+        "quote": "Date.now() - M.from > 20000"
+      },
+      {
+        "sentence": "The doc says the relay's rest figure is taken soon after the start, but the test only checks that it exceeds 1 MB. The doc says nothing about this threshold. The nodeAtRestMB test only checks a loose range.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return Number(M.got.relayAtRestRss) > 1048576 || false;"
+      },
+      {
+        "sentence": "The doc says rssOf's digits are grouped as the locale groups them. The script strips every non-digit on Windows only, and the Linux and Windows branches are untested. The cpuOf helper is also not documented.",
+        "severity": 0.3,
+        "confidence": 0.4,
         "quote": "Number(m[1].replace(/[^\\d]/g, '')) * 1024"
       },
       {
-        "sentence": "The doc states the node at rest is measured '30 s after its start', but the test only checks for at least 20 s, so the 30 s claim is unverified. AT_REST_MS is not asserted.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "const AT_REST_MS = 30000;"
-      },
-      {
-        "sentence": "The doc says the relayed figure comes from 'both seated on it' and 'the first owns it', but no test verifies seating or invites. Only a loose check proves the figures are above 0.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "await seatInvited(a, r, b, 'b', packet);"
-      },
-      {
-        "sentence": "The doc says the crypto figure is timed on packets 'of the same size'; the script builds answerText from the first reply, which may be empty. The test only checks that crypto is above 0 and below median, which is loose.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "answerText = JSON.stringify({ v: 1, body: got.body || {} });"
-      },
-      {
-        "sentence": "The doc says nodeAtRestMB is a lab node's memory; the test bound 'below this machine's RAM' is sloppy, and nothing is documented about it. rssOf is checked within 25% of process.memoryUsage, a loose check.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "mb < require('os').totalmem() / 1048576"
-      },
-      {
-        "sentence": "The unused function max/median edge cases and the helper `slope` have no direct tests. The `stop` timeout of 6000 ms and the tries and refused counting (got.tries > 1) are never verified, so refused is checked only to lie between 0 and posts.",
+        "sentence": "The per-request figure `refused` counts posts that failed or needed more than one try. The doc does not define it, and the test only checks its range, so it is loosely verified. The PEER_END_MS 256 s timeout is also undocumented.",
         "severity": 0.3,
         "confidence": 0.4,
         "quote": "if (!got.ok || got.tries > 1) refused++;"
       },
       {
-        "sentence": "The doc says the whole lab is 'five minutes silent' and gives test.wholeLab as claimed; the test calls wholeLab but never verifies the claim.",
-        "severity": 0.2,
-        "confidence": 0.3,
+        "sentence": "The doc says test.wholeLab() is used, but the test only calls it. The doc claim that RAM numbers are the nodes' alone is unverified. Facts list tests such as 'it leaves no process behind' and 'it leaves no temp folder behind' that are not in the test file, so facts and test disagree.",
+        "severity": 0.4,
+        "confidence": 0.4,
         "quote": "test.wholeLab();"
       },
       {
-        "sentence": "The doc says the lab uses 'the lab's six personal nodes' and the test's 'round N of 7' messages; neither the six-node limit nor the 'WORDS' mapping is tested. The tests only check that a stage message is heard, not that rounds are measured.",
+        "sentence": "The doc says the lab has six personal nodes and the 120/720 plan. The test checks neither the mesh perPeer rounding (floor of 60/(n-1) can lose posts), and the test's countsOk uses per/(n-1) and posts = per*n, which only holds when it divides evenly. The doc says the divisor is 'configurable'.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const perPeer = Math.floor(perSender / peers);"
+      },
+      {
+        "sentence": "The doc and test do not state that the lab's `crypto` share is timed on packets of the same size. The doc claims that the loop is 'nothing sealed, nothing relayed', which the test does not verify.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "const WORDS = { 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six' };"
+        "quote": "const crypto = cryptoShare(askText, answerText);"
       }
     ]
   }

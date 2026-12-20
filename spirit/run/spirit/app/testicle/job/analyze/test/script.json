@@ -833,125 +833,125 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "cf08c7d4d0629867a53dece3f70e6532df101dec4b8728c02e7c708835f71b61",
+    "hash": "d45be6cf0e99e99747f556607c4dd20a1dd74b2f59713364e6f6bc4533d36762",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797697580337,
-      "executionTime": 32971,
-      "tokensIn": 24719,
-      "tokensOut": 1811
+      "startTime": 1797778121346,
+      "executionTime": 34423,
+      "tokensIn": 25141,
+      "tokensOut": 2130
     },
     "gaps": [
       {
-        "sentence": "The script has a garbage-argument path (non-JSON argument, non-object JSON, row missing script/suite/test) and none is tested",
+        "sentence": "No test passes garbage arguments (non-JSON, non-object, JSON missing script/suite/test, id 0); the error branches 'the red handed is not JSON', 'is no row', 'names no script, suite and test' are not provoked and not documented",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "fail('the red handed is not JSON')"
+        "quote": "try { g = JSON.parse(given); } catch (e) { fail('the red handed is not JSON'); }"
       },
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are absent from the test file and the doc; facts and test file mismatch",
+        "sentence": "The git-derived blame.changes, shortDiff truncation (DIFF_MAX 1500, diffLinesCut) and suspect diffs are undocumented and never tested (the planted world is no git repo; the git failure path is not asserted)",
         "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
+        "confidence": 0.7,
+        "quote": "unknown.push('git could not be asked for the commits');"
       },
       {
-        "sentence": "The git-derived changes (blame.changes, commit log, diffs, shortDiff truncation) are untested and undocumented; the test environment has no git history and the 'git could not be asked' branch is never checked",
-        "severity": 0.6,
+        "sentence": "Facts list general tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that apply to this script, but the doc does not mention them",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "const log = git(['log', sinceArg, '--format=%h%x09%an%x09%cI%x09%s', '--'].concat(files));"
+        "quote": "it leaves testicle.db as it found it"
       },
       {
-        "sentence": "The 'in a script requiring it' (requiringChanged) verdict is never tested or documented",
+        "sentence": "The 'world' key is always null and is dead/placeholder output. Doc lists it among the keys but does not say it is unused, and no test checks its value",
         "severity": 0.5,
         "confidence": 0.6,
-        "quote": "where: 'in a script requiring it'"
-      },
-      {
-        "sentence": "The doc does not document the unlisted argument forms: id-only, --all, and a row with no script/suite/test; the 'no such red: id' failure is untested",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "fail('no such red: id ' + g.id)"
-      },
-      {
-        "sentence": "The diff truncation (DIFF_MAX 1500, diffLinesCut) is untested and undocumented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (ALL || Buffer.byteLength(s, 'utf8') <= DIFF_MAX) return { diff: s, diffLinesCut: 0 };"
-      },
-      {
-        "sentence": "The 'world' key is always null; it is a placeholder that is untested and undocumented as dead or pending",
-        "severity": 0.4,
-        "confidence": 0.5,
         "quote": "world: null,"
       },
       {
-        "sentence": "The verdict 'both hashes changed -> not known' is untested and undocumented",
+        "sentence": "The id-only lookup failing ('no such red: id') is never tested, and the id path is only tested for success",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "both the script\\'s and the ' + which + '\\'s hash changed since the last green"
+        "confidence": 0.6,
+        "quote": "if (!byId) fail('no such red: id ' + g.id);"
       },
       {
-        "sentence": "The 'not in this script' verdict (3+ other scripts red, or setup red) is untested; the test only checks the list size",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "the same test is red on ' + elsewhereCount + ' other scripts"
-      },
-      {
-        "sentence": "The 'crashed' run reason is untested, only 'hung'",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "runReason === 'hung' || runReason === 'crashed'"
-      },
-      {
-        "sentence": "Several output keys (blameMore, suspectsMore, fixFirstMore, otherReds, contradictsMore) are unchecked and undocumented; the doc covers key order only for the box keys",
-        "severity": 0.3,
-        "confidence": 0.5,
+        "sentence": "Output fields blameMore, suspectsMore, fixFirstMore, otherReds, contradictsMore, diffLinesCut are neither in the doc nor tested",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "blame: blame, blameMore: changes.more,"
       },
       {
-        "sentence": "Tests are sloppy: the ordering test and the 'reason' test check only loose shape, and the blame tests use loose regex or substring checks ('hung', D in JSON); the 'said' content is never verified, only equal across runs",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "return !!a && !!b && typeof a.said === 'string' && a.said.length > 0 && a.said === b.said;"
+        "sentence": "Blame verdicts 'in a script requiring it', 'both hashes changed → not known', 'matching setup check → not in this script', 'the same test red on ≥3 scripts → not in this script', and 'neither changed and nothing changed → not known' are undocumented and untested",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "if (requiringChanged.length) return { where: 'in a script requiring it'"
       },
       {
-        "sentence": "The doc says nothing of the 'in the test' verdict path with the 'suite' versus 'test' hash fallback; the fallback to suiteHash when testHash is absent is untested",
+        "sentence": "The 'said' summary is tested only for being non-empty and stable, not its content (fault, commits, flaky, fix first, elsewhere)",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "function sameTest(a, b) { return byTestHash(a, b) ?"
+        "confidence": 0.6,
+        "quote": "function saidOf() {"
       },
       {
-        "sentence": "The contradicts logic's early stop past LIST_MAX and its 'unknown' note are untested and undocumented; contradictsMore is untested",
-        "severity": 0.3,
-        "confidence": 0.4,
+        "sentence": "The --all flag is only tested for sameTestElsewhere; its effect on the contradicts limit, shortDiff and bounded lists is untested and undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const ALL = args.indexOf('--all') !== -1;"
+      },
+      {
+        "sentence": "The contradicts list limit is sloppy: it stops when length > LIST_MAX (6 collected), and the 'look stopped' unknown note is untested",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "if (!ALL && contradictsAll.length > LIST_MAX) break;"
       },
       {
-        "sentence": "The unknown sentences (never green, no dependency rows, hash not kept) are only checked as strings, never for content, and are undocumented",
+        "sentence": "Several tests are loose: the sameHashes, the red.reason ('fail' default), the contradicts test only uses some() and the 'unknown' test only checks types, so the details of unknown notes are unverified",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "return Array.isArray(u) && u.every(function (x) { return typeof x === 'string' && x.length > 0; });"
+      },
+      {
+        "sentence": "Dead or unused code: unused 'fs' require, and the 'hung'/'crashed' reason 'crashed' is never tested; the 'this row is green now' unknown is not tested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const fs = require('fs');"
+      },
+      {
+        "sentence": "The doc says the tool is handed a red 'or none' but does not document the accepted argument forms (JSON row, {id}, --all) or that posix path normalization applies",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const h = Q.history.all(posix(g.script), posix(g.suite), String(g.test));"
+      },
+      {
+        "sentence": "Facts list titles that differ from the test file: facts has a test title truncated 'world, u'; the test file has the full 'unknown'. Facts also hold tests not in the test file (leaves nothing new in run folder, no temp folder, no process left, no sleeps on timer)",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "unknown.push('never green: no green of this test in its history');"
+        "quote": "test.run('its keys come in the box order: said, red, lastGreen, blame, suspects, fixFirst, sameTestElsewhere, flaky, contradicts, world, unknown'"
       },
       {
-        "sentence": "A green row handed (verified) is accepted and reported as 'no red'; untested and undocumented",
+        "sentence": "The unopenable-database branch (open throws) is not distinguished from missing db; the test only checks a generic stderr. Lock-waiting behaviour is not in the script itself (relies on TESTICLE.open) and is undocumented",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "if (red.verified) unknown.push('this row is green now: it is no red');"
+        "quote": "fail('the testicle database could not be opened: ' + (e && e.message))"
       },
       {
-        "sentence": "The doc does not say the tool is read-only, the 5-second busy timeout, or the DB path under spirit/state; the doc mentions the lock test only",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "{ readOnly: true, timeout: 5000 }"
+        "sentence": "The doc claims the keys listed are the box order, but the output holds extra keys (blameMore, otherReds etc.) and the test filters to the known KEYS, so extra keys go unchecked",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const keys = Object.keys(W.a.json).filter(function (k) { return KEYS.indexOf(k) !== -1; });"
       },
       {
-        "sentence": "The doc claims 'ahead of its changed script hash' and 'never green has no suspects'; the n.js test passes trivially because lastGreen is null, so it does not exercise the dependency",
+        "sentence": "The doc does not mention that the 'no script uses a name on a loaded script that the script does not expose' general test is RED, which may concern this script (it uses spirit.requireScript and testicle database functions)",
+        "severity": 0.5,
+        "confidence": 0.3,
+        "quote": "const TESTICLE = SPIRIT.requireScript('spirit/app/testicle/database/script.js');"
+      },
+      {
+        "sentence": "The flaky determination depends on no suspects or requiring changes, and the test file only tests one flaky case",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "(lastGreen ? deps : [])"
+        "quote": "&& !suspects.items.length && !requiringChanged.length;"
       }
     ]
   }

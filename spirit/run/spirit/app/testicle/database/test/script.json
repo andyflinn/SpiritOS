@@ -1,0 +1,162 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "41c4b27c9b60cfbe4d9efb777900cbd6ebc3e6cb7f383753ba3350f62d5d8af5",
+    "head": {
+      "job": "gaps",
+      "model": "claude-haiku-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797777619623,
+      "executionTime": 17433,
+      "tokensIn": 2927,
+      "tokensOut": 3950
+    },
+    "gaps": [
+      {
+        "sentence": "busyMs option of open() is never exercised by any test, though the spec documents it",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "const o = options || {};"
+      },
+      {
+        "sentence": "No test calls open() or file() with garbage arguments (null, numbers, non-string dir, negative or NaN busyMs)",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "function file(dir) { return path.join(dir || dataDir(), NAME); }"
+      },
+      {
+        "sentence": "The busy timeout PRAGMA line is untested; no test checks the busy timeout was set to busyMs or 5000",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "db.exec('PRAGMA busy_timeout = ' + (Number(o.busyMs) > 0 ? Math.floor(Number(o.busyMs)) : 5000));"
+      },
+      {
+        "sentence": "Errors from DatabaseSync (path is a directory, corrupt or non-database file, unwritable folder) are not provoked by any test",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "const db = new DatabaseSync(at, o.readOnly ? { readOnly: true, timeout: 5000 } : {});"
+      },
+      {
+        "sentence": "Read-only connections use a hard-coded timeout of 5000 that ignores busyMs, contradicting the spec that busyMs sets the busy timeout; undocumented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "o.readOnly ? { readOnly: true, timeout: 5000 } : {}"
+      },
+      {
+        "sentence": "Behaviour for busyMs values of 0, negative, NaN or fractional (falls back to 5000, floors fraction) is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "(Number(o.busyMs) > 0 ? Math.floor(Number(o.busyMs)) : 5000)"
+      },
+      {
+        "sentence": "Facts file is empty, so it lists neither the exposed functions file and open nor the tests, and the required mismatch check against tests cannot be made",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "ITS FACTS:\n{}"
+      },
+      {
+        "sentence": "Falsy dir (empty string) silently falls back to the run data folder; undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "path.join(dir || dataDir(), NAME)"
+      },
+      {
+        "sentence": "Test 'loads and hands out' swallows the require error and turns it into a false result, hiding the cause of failure",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }"
+      },
+      {
+        "sentence": "Dependent tests rely on a module-level 'written' flag; a failing write test silently skips the read test, and the skip is not reported",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (!written) return false;"
+      },
+      {
+        "sentence": "Read-only test checks refusal with a generic catch, so any error (not only a write refusal) counts as 'refused'; sloppy assertion",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "try { db.exec('INSERT INTO zz (n) VALUES (8)'); } catch (e) { refused = true; }"
+      },
+      {
+        "sentence": "Spec claims the engine, publishdata and the analyze job open the database through this script; no test or fact verifies these callers",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "The engine, publishdata and the analyze job open it here and hand the database to testicle's table scripts."
+      },
+      {
+        "sentence": "Test for file() compares against the same statePath computation the script uses, so it is tautological and would not detect a wrong data folder layout",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "const own = path.join(RUN, ...LOADER.statePath('spirit/app/testicle').split('/'), 'data', 'testicle.db');"
+      },
+      {
+        "sentence": "Cleanup swallows all errors silently in the test after hook",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  }"
+      },
+      {
+        "sentence": "Spec claims the general rule of database owners (83089006b) names this script owner of testicle.db; this claim is not verified by any test and no reference is checked",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "the general rule of database owners (83089006b) names this script the owner of testicle.db"
+      },
+      {
+        "sentence": "Spec claim that this is the one place the database is named and opened is unverified; the test cannot detect other scripts naming testicle.db",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "The one place testicle's database is named and opened"
+      },
+      {
+        "sentence": "Read-only open of a folder with no database is tested but a read-only open where the file exists yet is unreadable or locked is not",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "if (o.readOnly && !fs.existsSync(at)) return null;"
+      },
+      {
+        "sentence": "Test for read-only open uses a connection that is never checked for busy timeout, so the readOnly timeout 5000 value is untested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const db = T.open({ dir: DIR, readOnly: true });"
+      },
+      {
+        "sentence": "Spec states 'Node only' but no test or check covers the node:sqlite dependency or its absence",
+        "severity": 0.2,
+        "confidence": 0.4,
+        "quote": "const { DatabaseSync } = require('node:sqlite');"
+      },
+      {
+        "sentence": "dataDir() is reachable only via file() and undocumented as an internal helper; its use of spirit.statePath split on '/' is not described in the spec",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "function dataDir() { return path.join(spirit.runRoot, ...spirit.statePath('spirit/app/testicle').split('/'), 'data'); }"
+      },
+      {
+        "sentence": "Writable open test does not cover the case where file path is absent in a nonexistent dir, so directory creation behaviour is undocumented and untested",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "const db = new DatabaseSync(at, o.readOnly ? { readOnly: true, timeout: 5000 } : {});"
+      },
+      {
+        "sentence": "Read-only null path is checked by existsSync before open, a race/TOCTOU window is untested and undocumented",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (o.readOnly && !fs.existsSync(at)) return null;"
+      },
+      {
+        "sentence": "Writable-open test does not verify the database is writable by a rejected reason; it only checks a row write, and the spec claim 'writable' is checked only indirectly",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return (written && fs.existsSync(path.join(DIR, 'testicle.db'))) || false;"
+      },
+      {
+        "sentence": "Spec does not document that open() with readOnly and an existing file returns a connection the caller must close; no test checks close handling",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "if (o.readOnly && !fs.existsSync(at)) return null;"
+      }
+    ]
+  }
+}

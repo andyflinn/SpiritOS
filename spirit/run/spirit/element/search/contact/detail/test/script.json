@@ -1479,137 +1479,197 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "c91687d0336777e56ecb50480ff0b75a81daaf09152f12c47aec16a7bd8bd096",
+    "hash": "1b769b33bd7b8d96fa38f7469803f59e9e0611859078b00281efed8680f069dd",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
-      "provider": "Anthropic",
+      "model": "deepseek-flash",
+      "provider": "deepseek",
       "mode": "answered",
-      "startTime": 1797718409600,
-      "executionTime": 34175,
-      "tokensIn": 76313,
-      "tokensOut": 2034
+      "startTime": 1797778333261,
+      "executionTime": 157294,
+      "tokensIn": 60377,
+      "tokensOut": 20812
     },
     "gaps": [
       {
-        "sentence": "Invite minting (ndMint: Invite button, days, token) is reachable but never tested and absent from the doc",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "ndPeerPost('relay', relayKey, {\n    invite: { label: label, days: days, token: spoken },"
+        "sentence": "Doc gives the entry point as window.spirit.required.search.contact.detail.create and spirit.required.spirit.element.search.contact.detail.create, but the exposed path is spirit.element.search.contact.detail.create.",
+        "severity": 0.9,
+        "confidence": 0.95,
+        "quote": "`window.spirit.required.search.contact.detail.create(box, { key, layer })` ... `spirit.required.spirit.element.search.contact.detail.create(container, { key, layer, relay: true })`"
       },
       {
-        "sentence": "Relay rename (ndSetRelayLabel) and its validation are untested through the UI and undocumented",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "ndPeerPost('relay', relayKey, { relayLabel: { label: wanted } })"
+        "sentence": "facts exposes spirit.element.search.contact.detail.code, but the doc only documents create.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "spirit.element.search.contact.detail.code"
       },
       {
-        "sentence": "Allocation panel (Save, memory/disc, ndAllocMembers, serves N members) is untested and undocumented beyond the mention of 'Memory and disc'",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function ndAllocSave(button) {"
-      },
-      {
-        "sentence": "The doc does not describe the refused-relay panel, the local/loopback warning panel, or the why-red panels, none of which is tested",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function ndLocalHtml() {\n  if (!ndIsLoopback(ndUrl)) return '';"
-      },
-      {
-        "sentence": "Dead code: ndMinted, ndLabel, ndRelayLabel, ndChanged, cdChanged and ndOwnerGroupOpen leftovers are set but never meaningfully read; ndShown, ndNoKey and cdFaceBlock leftovers are unflagged for removal. The doc never marks them as due for removal",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "var ndMinted = '';\nvar ndChanged = false;"
-      },
-      {
-        "sentence": "The doc says Remove posts to contact.forget with publicKey and closes on forgotten, but the failure path (not removed: ...) is never tested nor documented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (out) out.textContent = 'not removed: ' + (said.error || 'no answer');"
-      },
-      {
-        "sentence": "Leave failure path and success text ('You left this relay.') are untested and undocumented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "out.textContent = 'not left: ' + (said.error || 'no answer');"
-      },
-      {
-        "sentence": "Person Accept/Unblock/label-change handlers and label validation are untested and not specified in detail; Accept never tested",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "if (id === 'cd-accept') { cdPeerAction('accept'); return; }"
-      },
-      {
-        "sentence": "Garbage arguments are never tested: create with missing key is untested, as are a non-element container, bad options, malformed reports and rows",
-        "severity": 0.5,
-        "confidence": 0.5,
+        "sentence": "create with no key draws a message that is undocumented and untested.",
+        "severity": 0.7,
+        "confidence": 0.9,
         "quote": "note.textContent = 'not configured: no contact named';"
       },
       {
-        "sentence": "The 'not configured' branch is undocumented",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "if (!o.key) {"
+        "sentence": "ndMinted, cdChanged and ndChanged are written but never read; the doc does not mark them due for removal.",
+        "severity": 0.2,
+        "confidence": 0.9,
+        "quote": "var ndMinted = ''; ... ndMinted = label;"
       },
       {
-        "sentence": "Email panel, claim panel and the joinForm mounting are reachable and not documented or tested",
-        "severity": 0.4,
-        "confidence": 0.5,
+        "sentence": "Doc says mounting with the key alone reads the row and draws it, but the matching test is red in facts.",
+        "severity": 0.8,
+        "confidence": 0.85,
+        "quote": "Mounted with its key alone it reads the row and draws it."
+      },
+      {
+        "sentence": "Doc says Block is an arming button with the armed wording, but the Block arming tests are red in facts.",
+        "severity": 0.8,
+        "confidence": 0.85,
+        "quote": "Block is an arming button ... label `Block`, armed `Block — press again`"
+      },
+      {
+        "sentence": "Owner control to change the relay's name is reachable, but neither doc nor test exercises it.",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "'Change what this relay is called'"
+      },
+      {
+        "sentence": "Invite creation through ndMint and the Invite button is reachable, but neither doc nor test exercises it.",
+        "severity": 0.7,
+        "confidence": 0.85,
+        "quote": "function ndMint(button) { ... 'Invite name' ... }"
+      },
+      {
+        "sentence": "Doc says Forget is an arming button whose armed words avoid seats or relays, but matching tests are red.",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "Forget is an arming button ... its armed words saying nothing of seats or relays."
+      },
+      {
+        "sentence": "Doc says a refusal is said with the node's status and words, but the matching test is red in facts.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "a refusal said with the node's status and words"
+      },
+      {
+        "sentence": "Doc says a blocked row offers a plain Unblock button, but the matching test is red in facts.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "A blocked row offers Unblock instead, a plain button."
+      },
+      {
+        "sentence": "Doc says a relay with no seat draws no button, but both faceable conditions draw when faceable is true without seat, claim or ownership.",
+        "severity": 0.7,
+        "confidence": 0.8,
+        "quote": "if (!cdPerson.faceable && !cdPerson.seated) return ''; ... if (!ndBadge.faceable && !(ndBadge.claimed || ndBadge.owned)) return '';"
+      },
+      {
+        "sentence": "Memory/disc Save is reachable, but doc only mentions Memory and disc/Restart and tests cover Restart, not Save.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "function ndAllocSave(button) { ... }"
+      },
+      {
+        "sentence": "ndLocalHtml's loopback warning is reachable but not documented or tested.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "'Why this relay is not useful'"
+      },
+      {
+        "sentence": "Doc says two presses on the drawn Block block without the element, but the matching test is red in facts.",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "Two presses on the drawn Block that block without the element."
+      },
+      {
+        "sentence": "Doc says the relay detail's title goes to the layer, but the matching title test is red in facts.",
+        "severity": 0.8,
+        "confidence": 0.8,
+        "quote": "its title goes there"
+      },
+      {
+        "sentence": "ndEmailHtml's email/join panel is reachable but not named in doc or test.",
+        "severity": 0.6,
+        "confidence": 0.75,
         "quote": "function ndEmailHtml() {"
       },
       {
-        "sentence": "Facts list a test 'it leaves nothing new in the run folder', 'no test sleeps', 'leaves no temp folder', 'leaves no process behind' that do not appear in the test file, a mismatch",
+        "sentence": "ndClaimHtml's Claim a seat panel is reachable but not documented or tested.",
+        "severity": 0.6,
+        "confidence": 0.75,
+        "quote": "'Claim a seat on this relay'"
+      },
+      {
+        "sentence": "ndRefusedHtml's refusal panel is reachable but not documented or tested.",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "'This relay refused this node'"
+      },
+      {
+        "sentence": "Test requiring nothing from spirit/fuckingGarbage/ and no spirit.shell.factRow is not documented.",
+        "severity": 0.3,
+        "confidence": 0.75,
+        "quote": "the contact detail requires nothing from spirit/fuckingGarbage/ and reads no spirit.shell.factRow"
+      },
+      {
+        "sentence": "Doc says its two are-you-sure buttons, but the script has Block, Forget and #cd-faceable as arming buttons.",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves nothing new in the run folder"
+        "confidence": 0.7,
+        "quote": "its two are-you-sure buttons are the shell element armingButton"
       },
       {
-        "sentence": "The doc says the relay detail is created with window.spirit.required.search.contact.detail.create, but the test and script use spirit.element.search.contact.detail.create",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "`window.spirit.required.search.contact.detail.create(box, { key, layer })`"
-      },
-      {
-        "sentence": "Invite list rendering (expiry, sort, lapsed) is untested; the test fixture uses expiresAt while the script reads expires, so the expiry rendering is sloppy",
+        "sentence": "Doc says its four are-you-sure buttons, but the script has Leave, Remove, Restart, Revoke and .nd-faceable as arming buttons.",
         "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "return (Number(a && a.expires) || 0) - (Number(b && b.expires) || 0);"
-      },
-      {
-        "sentence": "Many doc claims are tested only by regexes on the source (no api, no data-armed), not by behaviour; this sloppiness is undocumented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return !/data-armed/.test(CODE) || false;"
-      },
-      {
-        "sentence": "The doc claims one armed at a time and the Block run uses publicKey, but the test mocks the arming button entirely, so real arming is never verified",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "const ARMING = {\n    attach: function (button, opts) { return record('attach', button, opts); },"
-      },
-      {
-        "sentence": "The doc says relay detail has 'four' arming buttons, but the script attaches five (the 😏 faceable button as well)",
-        "severity": 0.3,
-        "confidence": 0.4,
+        "confidence": 0.7,
         "quote": "its four are-you-sure buttons are the shell element armingButton"
       },
       {
-        "sentence": "Tests in the file (e.g. 'it has a destroy', 'a later change neither throws nor paints', 'the relay mails a join code') are not described in the doc",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "**Gone from the page, it stops**: after `destroy` a change neither throws nor paints."
+        "sentence": "Relay detail draws a Change My Label block through ndMyLabelHtml, but the relay documentation does not mention it.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "function ndMyLabelHtml() { if (!ndBadge) return ''; return '<div class=\"nd-my-label\">' + labelBlockHtml(...) ... }"
       },
       {
-        "sentence": "The returned destroy/done object is an undocumented exposed item; for a person's detail destroy only clears the container and is untested",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "var done = { destroy: function () { container.innerHTML = ''; } };"
+        "sentence": "Person detail adds a Storage fact row that the documentation does not mention.",
+        "severity": 0.4,
+        "confidence": 0.7,
+        "quote": "if (withStorage) pairs.push(['Storage', spirit.formatBytes(person.bytesHeld || 0)]);"
       },
       {
-        "sentence": "The doc says the relay row is read by contact.search and contact.get, but the test asserts it asks for no relay.status/relay.get; the claim is only partly verified",
-        "severity": 0.3,
-        "confidence": 0.3,
-        "quote": "It reads that relay's row by contact.search and contact.get (goal/G49.11) as it is drawn"
+        "sentence": "ndWhyNotGreen's relay-not-answered/not-on-it panels are reachable but not documented or tested.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "'This relay did not answer'"
+      },
+      {
+        "sentence": "ndAllocMembers calculation and ndAllocTyped update are reachable but untested and undocumented.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "function ndAllocMembers(ramMB) {"
+      },
+      {
+        "sentence": "Doc says face-name behavior is judged on boot.js's shell at /face.html, but tests navigate `/` and inspect Info instead.",
+        "severity": 0.4,
+        "confidence": 0.65,
+        "quote": "Judged on boot.js's shell at /face.html"
+      },
+      {
+        "sentence": "Doc says one armed at a time is the element's job; tests only forbid local armed flags and do not verify one-at-a-time behavior.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "One armed at a time is the element's"
+      },
+      {
+        "sentence": "Doc says the lab holds two relays via spirit/testicle/labNodes/script.js, but the test uses scratchFaceRelay and no labNodes.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "The lab holds two relays (`spirit/testicle/labNodes/script.js`)"
+      },
+      {
+        "sentence": "Doc says it escapes with spirit.escapeHtml, but no test asserts escaping of labels or messages.",
+        "severity": 0.4,
+        "confidence": 0.55,
+        "quote": "it escapes with `spirit.escapeHtml`"
       }
     ]
   }

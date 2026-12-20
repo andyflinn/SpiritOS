@@ -1,0 +1,102 @@
+{
+  "cognitive": {
+    "job": "spirit.app.testicle.cognitive.job.gaps",
+    "hash": "5f09bfdfd1621aae60a14ff7e66fc9d2c577bd810a4e14750faa46facfad0bed",
+    "head": {
+      "job": "gaps",
+      "model": "claude-sonnet-5-5",
+      "provider": "Anthropic",
+      "mode": "answered",
+      "startTime": 1797778828427,
+      "executionTime": 45844,
+      "tokensIn": 5505,
+      "tokensOut": 3479
+    },
+    "gaps": [
+      {
+        "sentence": "Facts is empty ({}), so no exposed function (appliesTo, namedDbs, opens, strays, checks) is mapped to tests. The listed unique and general tests cannot be reconciled with the test file.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "ITS FACTS: {}"
+      },
+      {
+        "sentence": "The doc says each owner names its own database freely and is red on another's. The tests only exercise testicle.db and node.db (desk.db for the opener). chat.db and agent.db ownership is never verified.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "desk.db, chat.db and agent.db their app's engine."
+      },
+      {
+        "sentence": "The exports appliesTo, resource 'none', own false and forbids [] are not described in the doc beyond 'a product script'. The doc also does not say the rule only applies to .js files. The test for them only checks types, not that forbids is empty, and it never tests a non-.js path.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks, namedDbs: namedDbs, opens: opens, strays: strays };"
+      },
+      {
+        "sentence": "No test calls the functions with garbage arguments (null, undefined, numbers, objects). The script coerces them with String(), so null becomes 'null' and undefined becomes 'undefined'. This is neither tested nor documented.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "function strays(rel, text) {\n  const at = String(rel);"
+      },
+      {
+        "sentence": "The doc claims that run with one script handed in, that script alone is judged. The test only calls checks with an empty path. The single-script branch, including the null result for an unreadable file, is untested. The no-scripts-found null result is also untested.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return read(rel) === null ? null : [rel];"
+      },
+      {
+        "sentence": "The directory walk skips state folders, vendored paths and the stand-in prefix. The doc does not mention these exclusions and the test does not plant any of them.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "if (!P.isStateFolder(d.name) && !P.isVendored(r) && r.indexOf(P.STAND_IN) !== 0) walk("
+      },
+      {
+        "sentence": "The checks test replaces test.over with a stub that ignores the title, severity 0.8 and limit. It never verifies the registered rule text or severity, and the judge is run only by the test itself. The sloppy checking is not documented.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "over: function (title, severity, files, judge) { kept.push({ files: files, judge: judge }); }"
+      },
+      {
+        "sentence": "opens relies on moduleRules.codeOf to strip strings and comments. Comments, aliasing and property access such as x.DatabaseSync are untested, and the doc only says 'not inside a string'. Detection by name alone is not documented as a limitation.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "return /(?<![\\w$])DatabaseSync(?![\\w$])/.test(code);"
+      },
+      {
+        "sentence": "The namedDbs regex has untested edge cases: escaped quotes, template literals with interpolation, names with hyphens or underscores, and a multiline backtick string. The doc does not state these limits.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "const re = /(['\"`])((?:(?!\\1)[^\\\\\\n]|\\\\.)*)\\1/g;"
+      },
+      {
+        "sentence": "The doc defines a product script as 'one whose folder is not test'. The script uses P.isSuite and also requires a .js extension, so the definition is imprecise. The test covers only one suite path.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "/\\.js$/.test(String(scriptPath || '')) && !spirit.requireScript('spirit/path/script.js').isSuite(String(scriptPath))"
+      },
+      {
+        "sentence": "strays returns the pseudo-name 'DatabaseSync' mixed into the list of database names. The doc does not describe this return format. The doc says the publishdata and analyze jobs open testicle.db 'there', but the test has publishdata red when it names the file, and nothing verifies the delegation.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "return !owner && opens(text) ? named.concat(['DatabaseSync']) : named;"
+      },
+      {
+        "sentence": "The rule's own path is exempted hard-coded via SELF, so the whole script is skipped, not just its owner and opener data. The test checks only one combination. The doc says only that it is 'no stray'.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "if (at === SELF) return [];"
+      },
+      {
+        "sentence": "The doc says a script opening a database is red unless it owns one, whatever file it opens. The test checks only that desk and node owners open freely. An owner opening another owner's file by path with no name in a string is not tested.",
+        "severity": 0.3,
+        "confidence": 0.3,
+        "quote": "const owner = Object.keys(OWNERS).some(function (name) { return OWNERS[name] === at; });"
+      },
+      {
+        "sentence": "The test passes the unused `spirit: SPIRIT` tool and a no-op `run` in the stub. The script never uses tools.spirit, which is a vestigial contract and is not documented.",
+        "severity": 0.1,
+        "confidence": 0.2,
+        "quote": "RULE.checks('', { test: T, run: PLANT, spirit: SPIRIT });"
+      }
+    ]
+  }
+}

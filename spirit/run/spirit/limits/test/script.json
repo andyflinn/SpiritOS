@@ -1,101 +1,107 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "dd9c502453720ae91e38a45f4c80499ad2da1235b487d8dab32cd80a0559ab51",
+    "hash": "67b7e22986f17a759518088367b1f2173fb14ddd977d4d259f3070ff5f3a8350",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797747808612,
-      "executionTime": 30310,
+      "startTime": 1797778524651,
+      "executionTime": 30188,
       "tokensIn": 20754,
-      "tokensOut": 1457
+      "tokensOut": 1718
     },
     "gaps": [
       {
-        "sentence": "The doc says SEAL_ENVELOPE is 185, but the script and test use 169",
+        "sentence": "The doc says SEAL_ENVELOPE is 185, but the script and the test use 169",
         "severity": 0.8,
-        "confidence": 0.95,
+        "confidence": 0.9,
         "quote": "`SEAL_ENVELOPE` 185"
       },
       {
-        "sentence": "ownIdleBytes is exposed and reachable but undocumented as a function, and no test calls it directly (only indirectly via membersFor).",
+        "sentence": "SEAT_STREAMS is exposed and used in membersFor, but the doc never mentions it, and no test checks it directly",
         "severity": 0.5,
         "confidence": 0.7,
-        "quote": "function ownIdleBytes() {"
-      },
-      {
-        "sentence": "The doc does not document SEAT_STREAMS (3) as an exposed constant. It only mentions '3 x STREAM_BACKLOG_MAX'. No test checks its value directly.",
-        "severity": 0.4,
-        "confidence": 0.6,
         "quote": "var SEAT_STREAMS = 3;"
       },
       {
-        "sentence": "The doc does not mention the optional third argument idleBytes of membersFor and idleMembersFor. No test exercises it.",
-        "severity": 0.4,
+        "sentence": "ownIdleBytes is exposed and has no doc line. It is only tested indirectly through membersFor, and its fallback to the largest figure for an unknown platform is never tested",
+        "severity": 0.5,
         "confidence": 0.6,
-        "quote": "function membersFor(ramLimitMB, atRestMB, idleBytes) {"
+        "quote": "function ownIdleBytes() {"
       },
       {
-        "sentence": "No test calls the script functions with garbage arguments (null, objects, NaN, negative caps, non-string src). The doc names no garbage-argument coverage.",
+        "sentence": "The doc says a platform with no figure counts with the largest, but no test provokes that fallback because IDLE() is taken from the test's own platform function",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "Math.max.apply(null, Object.keys(MEMBER_IDLE_BYTES)"
+      },
+      {
+        "sentence": "No test passes garbage arguments (null, objects, NaN, negative values) to fitsSealed, fitsWrapped, boundedGet, membersFor or platformFrom, and the doc is silent on this",
         "severity": 0.5,
         "confidence": 0.6,
         "quote": "function boundedGet(answer, maxBytes) {"
       },
       {
-        "sentence": "The doc says MEMBER_IDLE_BYTES covers a platform with no figure counting with the largest, but no test checks this fallback in ownIdleBytes.",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "Math.max.apply(null, Object.keys(MEMBER_IDLE_BYTES)"
-      },
-      {
-        "sentence": "The WIRE_OVERHEAD is constant 246 and WIRE_HEADROOM described as measured. No test verifies it against measured output. It is only compared to a literal, and the constant is not used in any computation (dead code).",
+        "sentence": "The doc says membersFor is null with no RAM figure, but the test never checks idleMembersFor for null or zero. It also never checks a custom idleBytes argument or the atRestMB default",
         "severity": 0.4,
         "confidence": 0.5,
+        "quote": "if (!(mb > 0)) return null;"
+      },
+      {
+        "sentence": "The idleBytes third parameter of membersFor and idleMembersFor is undocumented and untested",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "function membersFor(ramLimitMB, atRestMB, idleBytes) {"
+      },
+      {
+        "sentence": "boundedGet's invalid maxBytes fallback (zero, negative or non-number falls back to PLAINTEXT_MAX) is untested and undocumented. Non-integer caps are floored, which is also undocumented",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "typeof maxBytes === 'number' && maxBytes > 0 ? Math.floor(maxBytes) : PLAINTEXT_MAX"
+      },
+      {
+        "sentence": "The doc says the MAX_LAB_NODES test enforces that spirit.type.object.lab refuses more slots, but the limits test only checks that it is an integer of at least 1. The claim is not verified here",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "`spirit.type.object.lab` refuses a list of more slots than this number."
+      },
+      {
+        "sentence": "boundedGet measures bytes with the unescape(encodeURIComponent()) trick, and that unescape is deprecated. The doc is silent on it. A test where JSON.stringify returns undefined (answer undefined) is also missing",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "unescape(encodeURIComponent(JSON.stringify(answer))).length"
+      },
+      {
+        "sentence": "The test for WIRE_OVERHEAD (246) only checks the literal value. WIRE_OVERHEAD is never used or derived anywhere in the script, so it is possibly dead code and the doc does not flag it",
+        "severity": 0.4,
+        "confidence": 0.4,
         "quote": "var WIRE_OVERHEAD = 246;"
       },
       {
-        "sentence": "The test for platformName only compares it to platformFrom recomputed the same way, which is a tautology. The sloppiness is not documented.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "return L.platformName() === L.platformFrom(m) || false;"
-      },
-      {
-        "sentence": "The browser branch of the export (window without node) is untested and undocumented. Under the browser, platformName returns an empty string.",
+        "sentence": "The browser path (window without node) leaves platformName returning '' and nodeFs null, and this is undocumented and untested. platformName is also reachable with nodeOs unset before the exports run",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "} else if (typeof window !== 'undefined') {"
+        "quote": "else if (typeof window !== 'undefined')"
       },
       {
-        "sentence": "Tests for the stream constants and the cache caps only compare values to literals or copies of the formula, and the doc does not say so. Test MAX_LAB_NODES checks only >=1, so it is weak.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return (Number.isInteger(L.MAX_LAB_NODES) && L.MAX_LAB_NODES >= 1) || false;"
-      },
-      {
-        "sentence": "The doc claims memberCostText reads such a line back, but the CRLF handling (\\r?$) and malformed entries skipped silently are undocumented and untested.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "\\};\\r?$/m.exec(String(src || ''))"
-      },
-      {
-        "sentence": "The doc says ARM adds the processor to the name, but the non-Linux and non-arm case, and the wsl on ARM case, are not tested; wsl check returns without arm suffix and is undocumented.",
-        "severity": 0.25,
-        "confidence": 0.35,
-        "quote": "if (m.platform !== 'linux') return m.platform + arm;"
-      },
-      {
-        "sentence": "The doc describes the fitsWrapped parameters from/to/sig but not the coercion of falsy values to empty strings. It is untested.",
-        "severity": 0.25,
-        "confidence": 0.35,
-        "quote": "String(from || '')"
-      },
-      {
-        "sentence": "Tests are listed in the facts for the general run (run folder, process, temp folder) but the doc does not mention them. The doc also does not mention that the fitsWrapped test checks only the escaping of quotes.",
+        "sentence": "The test for the CACHE_MAX_PAGE and CACHE_MAX_NODE constants is weak, only checking the value. The 'never below 4 MB' claim is covered by a loose inequality",
         "severity": 0.2,
-        "confidence": 0.25,
-        "quote": "it leaves no process behind"
+        "confidence": 0.3,
+        "quote": "L.CACHE_MAX_NODE >= 4 * 1024 * 1024"
+      },
+      {
+        "sentence": "The MEMBER_IDLE_BYTES test only checks the three platforms. The doc says it is written by publishdata, but the real script values (29322 etc.) differ from the sample in the test, and nothing verifies they were measured",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "var MEMBER_IDLE_BYTES = { ubuntu: 29322, windows: 60210, wsl: 65322 };"
+      },
+      {
+        "sentence": "The platformFrom doc omits the ARM suffix on non-Linux platforms (freebsd-arm64) and the lowercasing of the ID. The ID regex, which accepts only certain characters, is untested for an uppercase ID",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "id[1].toLowerCase()"
       }
     ]
   },

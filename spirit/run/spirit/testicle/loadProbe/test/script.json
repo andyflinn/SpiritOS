@@ -1,107 +1,113 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "9b5e0c00deb1cd0fb07f061811f5610dbca098b8e44f76132988951a1e3dac85",
+    "hash": "12ab0d2126850f668f93298de816243c64c989d39a88288539baf8f7536cbeb9",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797704316592,
-      "executionTime": 38624,
-      "tokensIn": 12116,
-      "tokensOut": 2756
+      "startTime": 1797778751284,
+      "executionTime": 44772,
+      "tokensIn": 12215,
+      "tokensOut": 3275
     },
     "gaps": [
       {
-        "sentence": "The askOf test title claims api.js files are interfaces, but it only checks a branch script and a plain script. The `/api.js` branch of askOf is never exercised.",
+        "sentence": "The spec says the test takes a lab tree from headLessChrome's `scratchTree`, but the test calls `LAB.providedNode()`.",
         "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "LOAD.askOf(RUN, 'spirit/app/desk/script.js').iface === true && LOAD.askOf(RUN, 'spirit/element/busyButton/script.js').iface === false"
-      },
-      {
-        "sentence": "Every spawned probe uses iface:false, so the interface path is never tested. That covers `await at` on a promise, the `placed` rule for iface, and `promise` being forced to false.",
-        "severity": 0.6,
-        "confidence": 0.7,
-        "quote": "LOAD.spawned(run, { rel: rel, iface: false })"
-      },
-      {
-        "sentence": "The spec says the lab tree is headLessChrome's `scratchTree`, but the test takes it from `LAB.providedNode()`.",
-        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "T.planted = LAB.providedNode().then(function (n) { T.tree = n;"
+        "quote": "LAB.providedNode().then(function (n) { T.tree = n;"
       },
       {
-        "sentence": "measure is never called directly, only through the spawned child. Its custom `write` callback, the `before` parameter and the in-process use are untested and undocumented.",
-        "severity": 0.5,
+        "sentence": "The facts report the test 'a script that throws is told as an error, with its message' as red. The doc does not say the test is failing or flaky.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "test.run('a script that throws is told as an error, with its message'"
+      },
+      {
+        "sentence": "`measure` is exposed and is the core of the module, but no test calls it directly. It is only reached through the spawned child with `iface:false`. Its `write` and `before` arguments, the iface=true await path, and the 'no spirit' error are never exercised, and the doc does not say so.",
+        "severity": 0.6,
         "confidence": 0.6,
         "quote": "async function measure(o, write, before) {"
       },
       {
-        "sentence": "Nothing in the test passes garbage arguments to askOf, measure, spawned or placeKeys: no non-string rel, no missing o, no malformed JSON argv.",
+        "sentence": "The `spawned` helper is always called with `iface:false`. The iface=true branch (awaiting a returned promise, and `placed` computed as `place !== undefined`) is never tested or documented.",
         "severity": 0.5,
         "confidence": 0.6,
+        "quote": "LOAD.spawned(run, { rel: rel, iface: false })"
+      },
+      {
+        "sentence": "The doc describes only the nine planted scripts. It does not mention the three tests on the exports, `placeKeys` and `askOf`, so these tests are undocumented.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "plants nine scripts under `spirit/zz/` (one clean, one that throws"
+      },
+      {
+        "sentence": "The facts list tests such as 'it leaves no temp folder behind', 'it leaves no process behind' and 'it leaves nothing new in the run folder' that are not in the test file. The test file holds only 11 tests against 16 listed. The doc does not explain the mismatch.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "\"title\": \"it leaves no process behind\""
+      },
+      {
+        "sentence": "The doc points to ../script.md for the contract and documents none of the four exposed functions (askOf, measure, spawned, placeKeys) itself. Their arguments and return facts (err, errText, g, p, promise, placed, timers, wire, runNew, printed, program, names) are not described.",
+        "severity": 0.5,
+        "confidence": 0.5,
+        "quote": "(its contract: `../script.md`)"
+      },
+      {
+        "sentence": "`askOf` is tested with only two paths, a branch script and a plain script. The `api.js` case is not tested at all, and neither is a branch path that does not exist on disk.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "LOAD.askOf(RUN, 'spirit/app/desk/script.js').iface === true && LOAD.askOf(RUN, 'spirit/element/busyButton/script.js').iface === false"
+      },
+      {
+        "sentence": "No test passes garbage arguments, such as undefined `o`, a non-string `rel`, bad JSON in argv, or a missing run folder. `String(o.rel)` throws on an undefined `o`, and nothing documents or tests this.",
+        "severity": 0.4,
+        "confidence": 0.5,
         "quote": "const rel = String(o.rel);"
       },
       {
-        "sentence": "The spawned hang path is untested: the 20s timeout, SIGKILL, and the facts of `err:true` for a hung child. The fallback when no @@ JSON is parsed is only reached through the exit case.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "const t = setTimeout(function () { hung = true; kid.kill('SIGKILL'); }, 20000);"
-      },
-      {
-        "sentence": "The 'no spirit' error path and the bad-JSON-argv path in the child entry block are never provoked by a test.",
+        "sentence": "The hung-child path in `spawned` (20 s SIGKILL timeout, giving `err:true`) is not provoked by any test. The fallback `program:true` is only checked for the process-exit script, and neither is documented.",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "try { o = JSON.parse(process.argv[2] || '{}'); } catch (e) { before.errText = String(e && e.message || e); }"
+        "quote": "setTimeout(function () { hung = true; kid.kill('SIGKILL'); }, 20000);"
       },
       {
-        "sentence": "The connection detector ignores connections whose stack shows undici or spirit. That exclusion is never tested, nor is the fetch wrapper that counts a wire.",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "if (!/undici/.test(st) && !viaSpirit(st)) wire += 1;"
-      },
-      {
-        "sentence": "measure patches net.Socket.prototype.connect and globalThis.fetch and never restores them. This side effect on the host process is undocumented and untested.",
+        "sentence": "`measure` patches `net.Socket.prototype.connect` and `globalThis.fetch` and never restores them. This is an undocumented side effect that would leak if `measure` were called in-process.",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "N.Socket.prototype.connect = function () {"
+        "quote": "N.Socket.prototype.connect = function () { const st = stackNow();"
       },
       {
-        "sentence": "placeKeys duplicates the key logic inline in measure and is not used by the script itself. It is exported only, so it is a duplicate that the doc does not mark for removal.",
+        "sentence": "`measure` recomputes the keys inline instead of calling `placeKeys`, so the logic is duplicated. The `keys` computation is redundant code, and the doc does not mark it for removal.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "const keys = rel.replace(/\\.js$/, '').split('/');"
+        "quote": "const keys = rel.replace(/\\.js$/, '').split('/');\n  if (keys.length > 1 && keys[keys.length - 1] === 'script') keys.pop();"
       },
       {
-        "sentence": "The spec does not say the clean script has no promise, and the test never asserts `promise` false for it, although the spec says the clean one 'shows none of them'.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return (!r.err && r.placed === true && r.printed === '' && r.timers === 0"
-      },
-      {
-        "sentence": "The timer, connection and promise tests assert only `> 0` or `=== true`. They do not check counts, so they are sloppy, and this is not documented.",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return (r.timers > 0) || false;"
-      },
-      {
-        "sentence": "The spec does not list the individual tests or the exposed functions. It defers to ../script.md, and nothing documents spawned's returned fields (names, runNew, printed, program).",
+        "sentence": "The module runs itself as a probe when started as 'spirit/testicle/loadProbe/script.js'. It parses argv and always exits with 0. This entry point is reachable and undocumented, and the bad-JSON branch is untested.",
         "severity": 0.4,
         "confidence": 0.4,
-        "quote": "The test of `spirit/testicle/loadProbe/script.js` (its contract: `../script.md`), and of no other module."
+        "quote": "if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/loadProbe/script.js')) {"
       },
       {
-        "sentence": "The facts list tests that are not in the test file (leaves nothing new in the run folder, no sleeps on a fixed timer, no temp folder, no process left). The spec does not mention them.",
+        "sentence": "The doc claims one script's written file is not seen by another's load, because they run one after the other. No test checks the isolation. The timer and wire tests assert only '> 0', and the clean script checks only its own run.",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "it leaves no temp folder behind"
+        "quote": "so a file one writes is not seen by another's load"
       },
       {
-        "sentence": "The runNew check only looks at top-level names beside spirit/. Deleted or modified files are not detected, and the doc does not say so.",
+        "sentence": "The test uses an undeclared `T.planted` and a shared `R.queue` key in the same map as the results. This is sloppy and undocumented. The 'ends' test also asserts only that `program` is true and that one name appears.",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "fs.readdirSync(run).filter(function (n) { return n !== 'spirit'; })"
+        "quote": "R.queue = R[rel] = (R.queue || Promise.resolve())"
+      },
+      {
+        "sentence": "The doc does not say that the `placeKeys` test checks only two inputs. It never checks a non-script path or a path with a single key, so the test is sloppy.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "JSON.stringify(LOAD.placeKeys('spirit/zz/api.js')) === '[\"zz\",\"api\"]'"
       }
     ]
   },

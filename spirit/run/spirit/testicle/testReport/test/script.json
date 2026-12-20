@@ -523,149 +523,197 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "66b2e5aff030b37f619de75f5f0511e025c52a8db9ec026118a02a2e2e9907f8",
+    "hash": "dbc4c37e80771a74adc6e8a455bf714a53b167ca513715a45f57a676fce29bd8",
     "head": {
       "job": "gaps",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-opus-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797722205732,
-      "executionTime": 47005,
-      "tokensIn": 55451,
-      "tokensOut": 4028
+      "startTime": 1797778875756,
+      "executionTime": 84091,
+      "tokensIn": 42353,
+      "tokensOut": 4014
     },
     "gaps": [
       {
-        "sentence": "test.over is a public feature with many behaviours, but the doc never describes it. Its tests exist but are not documented.",
+        "sentence": "The doc says a repeated title fails the second time. The script runs both repeats green and only marks the suite verdict red with reason 'duplicate', which is also what the test asserts.",
         "severity": 0.7,
         "confidence": 0.9,
-        "quote": "test.over = function (title, severity, files, judge, limitMs, opts) {"
-      },
-      {
-        "sentence": "test.hold, release, feed and drained are exposed, reachable and undocumented. They are also untested.",
-        "severity": 0.6,
-        "confidence": 0.85,
-        "quote": "test.hold = function () { holds += 1; start(); };"
-      },
-      {
-        "sentence": "The doc says a title over 128 bytes fails its test, printed whole. The script cuts it to 128 bytes and still runs it, and the test confirms the cut.",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "at 129 bytes its test fails, counted in bytes, printed whole"
-      },
-      {
-        "sentence": "The doc says a repeated title fails the second time. The script and the test run both and show both green, and only the suite verdict goes false with reason 'duplicate'.",
-        "severity": 0.6,
-        "confidence": 0.8,
         "quote": "A title said a second time in one suite fails the second time"
       },
       {
-        "sentence": "test.wholeLab is documented but has no test, and it is missing from the exposed list in facts.",
+        "sentence": "The doc says a 129-byte title fails and is printed whole. The script cuts it to 128 bytes and runs it, and the test asserts that cutting.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "at 129 bytes its test fails, counted in bytes, printed whole"
+      },
+      {
+        "sentence": "test.hold, test.release, test.feed and test.drained are exposed but have no doc line and no test.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "test.hold = function () { holds += 1; start(); };"
+      },
+      {
+        "sentence": "test.over is exposed and tested by many tests but is never documented.",
         "severity": 0.6,
-        "confidence": 0.8,
+        "confidence": 0.9,
+        "quote": "test.over = function (title, severity, files, judge, limitMs, opts)"
+      },
+      {
+        "sentence": "test.wholeLab is documented but no test calls it, so the suite.whole.lab request and the run-anyway-on-refusal path are unverified.",
+        "severity": 0.5,
+        "confidence": 0.9,
         "quote": "test.wholeLab = function () { wholeLabAsked = true; };"
       },
       {
-        "sentence": "test.forScript is exposed and used by the tests only indirectly. It is not documented, and its restore-on-throw behaviour is untested.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "test.forScript = function (script, fn) {"
-      },
-      {
-        "sentence": "SPIRIT_NO_TESTICLE=1 is documented. The test harness strips every SPIRIT_ env var, so no test exercises it.",
-        "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "let nowhere = process.env.SPIRIT_NO_TESTICLE === '1';"
-      },
-      {
-        "sentence": "Facts lists tests that are not in the test file: the three 'it leaves no ...' tests.",
-        "severity": 0.4,
-        "confidence": 0.8,
-        "quote": "it leaves nothing new in the run folder"
-      },
-      {
-        "sentence": "The SPIRIT_TEST_LIMITS environment variable overrides every limit. It is neither documented nor tested.",
-        "severity": 0.5,
-        "confidence": 0.8,
+        "sentence": "The SPIRIT_TEST_LIMITS hand limits override every other limit, but they are undocumented and untested.",
+        "severity": 0.6,
+        "confidence": 0.9,
         "quote": "const file = process.env.SPIRIT_TEST_LIMITS;"
       },
       {
-        "sentence": "The test file has tests that facts does not list: the SIGTERM test, the stand-in spirit test, the windowed stand-in test and the refused-report test. The stand-in, windowed and refused-report behaviours are only partly documented.",
+        "sentence": "Facts lists 'with no node a suite reports nowhere and still prints its lines', but the test file's title is different.",
         "severity": 0.4,
-        "confidence": 0.7,
-        "quote": "a report the node refuses is sent once, never again, counted lost, and the suite ends red"
+        "confidence": 0.9,
+        "quote": "with no node a suite still prints its lines, counts its reports lost and exits 1"
       },
       {
-        "sentence": "No test feeds garbage arguments to test.run or test.over, such as a non-function body, a non-numeric severity or a non-function judge. Only severity 2 and an empty title are tried.",
-        "severity": 0.5,
-        "confidence": 0.7,
-        "quote": "typeof t.severity !== 'number' || !(sev >= 0 && sev <= 1) || typeof t.body !== 'function'"
-      },
-      {
-        "sentence": "The limits slow (15 s) and long (30 s) are documented but untested. Only quick is asserted.",
-        "severity": 0.3,
-        "confidence": 0.7,
-        "quote": "test.limit = Object.freeze({ quick: 1000, slow: 15000, long: 30000 });"
-      },
-      {
-        "sentence": "The doc says the reporter loads the verb types at load time. The script has no such code.",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "At its load, while the global spirit is still the node's, the reporter loads the types of the two verbs it calls"
-      },
-      {
-        "sentence": "The opts.module option and the stderr line it writes are neither documented nor tested.",
-        "severity": 0.3,
-        "confidence": 0.6,
-        "quote": "if (t.module) process.stderr.write(ICON.ERROR + ' ' + rowScript + ' | ' + t.module + ' | ' + title + '\\n');"
-      },
-      {
-        "sentence": "The doc says opts.script reports a result for another script and that a title is then said once per script. No test passes opts.script directly. The tests only use forScript.",
+        "sentence": "The 'refuses to run' test is in the test file but missing from facts.",
         "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "const own = opts && typeof opts.script === 'string' && opts.script ? opts.script : forScript;"
+        "confidence": 0.9,
+        "quote": "a suite not started by testicle refuses to run"
       },
       {
-        "sentence": "The 50 s maximum wait of test.waits is documented but untested.",
+        "sentence": "test.forScript is exposed and used in tests but undocumented; the doc covers only opts.script.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "test.forScript = function (script, fn)"
+      },
+      {
+        "sentence": "startTest, reportSuccessFailureCount, counter, successCount and failureCount are exposed but undocumented and not tested directly.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "startTest: function (suite) {"
+      },
+      {
+        "sentence": "opts.module (prints the failing row to stderr) is reachable through the interface but undocumented and untested.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "if (t.module) process.stderr.write(ICON.ERROR + ' ' + rowScript + ' | ' + t.module"
+      },
+      {
+        "sentence": "The SIGTERM test is in the test file but missing from facts.",
         "severity": 0.3,
-        "confidence": 0.6,
+        "confidence": 0.8,
+        "quote": "a suite sent SIGTERM while a test runs runs its test.after"
+      },
+      {
+        "sentence": "The doc says a body returning a string fails, but no test returns a string.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "returning a string or false fails"
+      },
+      {
+        "sentence": "The .slow (15 s) and .long (30 s) limit values are documented but never asserted; only quick is checked.",
+        "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "`.slow` (15 s, one that starts a scratch node"
+      },
+      {
+        "sentence": "The 50 s cap on test.waits is documented but untested.",
+        "severity": 0.4,
+        "confidence": 0.8,
         "quote": "const WAIT_MAX_MS = 50000;"
       },
       {
-        "sentence": "The counters test.counter, successCount and failureCount, and the startTest and reportSuccessFailureCount functions, are exposed and undocumented. Their tests are indirect.",
+        "sentence": "There are no garbage-argument tests for a non-function body, a non-function judge, or a non-number severity type.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "typeof t.body !== 'function') t.verdict = { pass: false, crash: true }"
+      },
+      {
+        "sentence": "The uncaught exception/rejection outside a test (crashedOutside) is never provoked by a test, and this is undocumented.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "if (!crashedOutside) test.failureCount++;"
+      },
+      {
+        "sentence": "The suite.set reasons 'hung' and 'crashed' are never asserted, and they are undocumented.",
+        "severity": 0.4,
+        "confidence": 0.8,
+        "quote": "reasonOf[script] = (v.hung || reasonOf[script] === 'hung') ? 'hung' : 'crashed'"
+      },
+      {
+        "sentence": "The 'checkout with no node' test always returns true, which is sloppy and not documented.",
         "severity": 0.3,
+        "confidence": 0.8,
+        "quote": "W.quiet = await runSuite(W.quietTree.run, 'spirit/zzprobe/test/probe.js');\n  return true;"
+      },
+      {
+        "sentence": "The doc says the reporter preloads the verb types at load. Nothing in the script loads types for testicle.result or suite.set.",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "At its load, while the global spirit is still the node's, the reporter loads the types of the two verbs"
+      },
+      {
+        "sentence": "Facts lists tests that do not appear in the test file.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "it leaves nothing new in the run folder"
+      },
+      {
+        "sentence": "The empty-title test only checks for a bare ❌ line and never identifies the test, which is sloppy.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "return (marks.indexOf('❌') !== -1 && marks.indexOf('✅') === -1)"
+      },
+      {
+        "sentence": "The REPORTS_AHEAD back-pressure of 200 is undocumented and untested.",
+        "severity": 0.3,
+        "confidence": 0.7,
+        "quote": "if (reportsOut > REPORTS_AHEAD) await reportChain;"
+      },
+      {
+        "sentence": "The 'needed ... ms' note is dead code: any test with tookMs > limit is already turned into a hang by late(). The doc does not mark it for removal.",
+        "severity": 0.4,
         "confidence": 0.6,
-        "quote": "counter: 0,"
-      },
-      {
-        "sentence": "The no-sleep row has severity 0.5, a ≥100 ms threshold and a stderr report. The doc does not give the severity, and no test covers a timer that ends after its test or the stderr output.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "severity: 0.5, testHash: testHash"
-      },
-      {
-        "sentence": "The test with an empty title only checks for a bare ❌ mark. This is sloppy. The 129-byte title is never checked as run, and the reasons 'crashed' and 'hung' sent in suite.set are untested and undocumented.",
-        "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "if (!rec.success && dupTitles[script]) rec.reason = 'duplicate';"
-      },
-      {
-        "sentence": "The `needed` message cannot normally be reached, because late() turns a body past its limit into a hang first. Dead code that the doc does not mark for removal.",
-        "severity": 0.3,
-        "confidence": 0.4,
         "quote": "if (v === true && t.tookMs > limit) t.needed = 'needed '"
       },
       {
-        "sentence": "A --test title that matches no test makes the suite run nothing. This path is untested and undocumented. The runner-argument resolution of SCRIPT through PLAIN_ARGS is likewise not documented in detail.",
+        "sentence": "The 129-byte test never checks what happened to the cut title of the 129-byte case, which is sloppy.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "queue.map(function (t) { return t.title; }).indexOf(ONLY)"
+        "confidence": 0.6,
+        "quote": "markIn(W.twice.out, 'é'.repeat(64)) === '✅'"
       },
       {
-        "sentence": "The doc says that once the node is unreachable, later reports are not sent. The test only covers an environment with no port, not the connection-refused path.",
+        "sentence": "The ordering test (first script's success sent before the second script's results) is not documented.",
         "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "function unreachable(e) { return !!e && (e.code === 'no-node' || (!!e.cause && e.cause.code === 'ECONNREFUSED')); }"
+        "confidence": 0.6,
+        "quote": "a general test reports the first script's success at the time it knows"
+      },
+      {
+        "sentence": "The doc says the slept wait is printed on stderr 'when run by hand', but suites cannot run by hand, and the stderr output is untested.",
+        "severity": 0.3,
+        "confidence": 0.6,
+        "quote": "printed on the suite's own stderr when it is run by hand"
+      },
+      {
+        "sentence": "The claim that the reporter reads the interface from disc and asks the node for none is not verified by any test.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "the reporter reads testicle's interface from disc and asks the node for none"
+      },
+      {
+        "sentence": "The doc lists a 'default (0.2)' severity, but the script has no default: a missing severity fails the test.",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "default (0.2), general rule violation (0.4)"
+      },
+      {
+        "sentence": "The beforeExit report path is undocumented and untested.",
+        "severity": 0.2,
+        "confidence": 0.5,
+        "quote": "process.on('beforeExit', function () {"
       }
     ]
   }

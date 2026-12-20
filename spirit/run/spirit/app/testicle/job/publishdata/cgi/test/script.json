@@ -1576,23 +1576,119 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "7fd31291a26dc184530023eefd649ff0fc9d35448f13fbfaf31b10caf7b779a2",
+    "hash": "0ba6ad8a3e60b4f12c350652b85571ec0749dbb6b4ea61409ebe265918e0c701",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797697711532,
-      "executionTime": 42501,
-      "tokensIn": 90688,
-      "tokensOut": 2187
+      "startTime": 1797778158809,
+      "executionTime": 36873,
+      "tokensIn": 88505,
+      "tokensOut": 2233
     },
     "gaps": [
       {
-        "sentence": "The doc says the rounds come under 'step 3 of 4'. The script has STEPS = 5 and the test checks step 4 of 5.",
+        "sentence": "The doc says the rounds come under step 3 of 4, but the script has 5 steps and the test checks step 4 of 5. The doc is wrong about the script and the test.",
         "severity": 0.5,
         "confidence": 0.8,
         "quote": "the rounds come under step 3 of 4, measuring"
+      },
+      {
+        "sentence": "The doc says the packet rows are read from a read-only copy of node.db. The script reads the store in place with store.read(at), and the test is titled 'read in place'. The facts list a title 'read from a copy', so facts and test disagree.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "from a read-only copy of node.db (the node holds it open)"
+      },
+      {
+        "sentence": "The doc requires the wait for the classifier to be gone and a failed run on owed scripts. Facts list tests for the classification wait, 'when the classification never falls' and 'speaks again at every fall', that do not exist in the test file. Facts and test do not match, and the doc describes a keep-alive the script does not have.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "while it waits for the classification, the job speaks again as a progress of step 1 at every fall of the number owed"
+      },
+      {
+        "sentence": "The doc says the stall limit is exposed and tested. The --stall flag and the 5-minute default are not in the usage section of the doc. The --divide flag is not documented either, and no test uses it.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "const divide = Number(flag('--divide')) > 0 ? Number(flag('--divide')) : 0;"
+      },
+      {
+        "sentence": "The doc says it pushes through pushorigin and that the commit uses git commit --only. The script builds the commit with a temporary index, commit-tree and a push of the sha to refs/heads/master, using spirit/git/push only for commits already ahead. The doc is wrong.",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "git(['commit-tree', tree, '-p', base, '-m', message], clone)"
+      },
+      {
+        "sentence": "The script records filing (filedRecords, ownerHolds, RECORD.mergeText, the loop over records.files) is barely documented. Only the non-owner case is tested. The owner path, the 'refused' count and the merge are untested, because no test checks that records are filed.",
+        "severity": 0.6,
+        "confidence": 0.6,
+        "quote": "text = RECORD.mergeText(was, { fact: JSON.parse(fs.readFileSync(path.join(records.dir, f), 'utf8')).fact })"
+      },
+      {
+        "sentence": "No test calls the script with garbage arguments, such as a non-numeric port, a negative --asks, an unknown --only value or a nonsense --out. Only the missing port is covered.",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "const asks = Math.max(1, Number(flag('--asks')) || DEFAULT_ASKS);"
+      },
+      {
+        "sentence": "The doc says the owed-classification tests are found interactive or in auto and measure only once none is owed. The test file has only the fail-at-once tests. The facts' 'it measures only once no script is owed' tests are not in the test file.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "found in auto with scripts owed a classification, it measures only once none is owed"
+      },
+      {
+        "sentence": "The retry loop (LIST_TRIES = 3) when origin moves, and the fetch-failure, commit-refused and push-refused branches, are not documented. The doc says a refused push is not tested. The retry on a moved origin is untested, because the test moves the origin before the run starts.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!pushed.ok) say('origin master moved meanwhile; built again on its newest');"
+      },
+      {
+        "sentence": "The script has a step that pushes the clone's own unpushed commits when it is on master. The step is not documented and not tested, and its failure path is untested.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "the clone's own commits did not reach origin master"
+      },
+      {
+        "sentence": "Three tests are red in the facts: the clean-clone fast-forward tests. They are undocumented as failing. The script's final fast-forward merge of the clone is not working or is sloppily tested.",
+        "severity": 0.6,
+        "confidence": 0.5,
+        "quote": "git(['merge', '--ff-only', '--quiet', landed], clone);"
+      },
+      {
+        "sentence": "The relayMemory.md file and the limits file writing (memberCostText) are only lightly documented. relayMemory.md's content (relay at rest, idle member, busy member, 512 MB) is not judged by any test beyond its date.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "'- a member at full blast: '"
+      },
+      {
+        "sentence": "The doc says the test reads testicle.db from a state folder and that it names no testicle.db. The facts list a test 'reads testicle's testicle.db where testicle keeps it'. The test file instead says it opens the db only through the database script. This test is not in the doc as written.",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "publishdata opens testicle's database only through spirit/app/testicle/database/script.js, and names no testicle.db of its own"
+      },
+      {
+        "sentence": "The stall timeout and its --stall flag are tested only with a hanging measure. The sloppy check there is only the status being non-zero. The stall message format 'nothing moved for N s' is not documented and is checked only loosely.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "nothing moved for ' + Math.round(STALL_MS / 1000) + ' s; it stood at: '"
+      },
+      {
+        "sentence": "The doc says no agent starts it, and that deskClient.js names no publishdata. No test checks deskClient. The doc mentions the claim and the test does not verify it.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "No agent starts it: `deskClient.js` names no publishdata."
+      },
+      {
+        "sentence": "The script has dead or unreachable code: the outer 'if (!db) return' branch in filedRecords, the unused 'path' of PUBLISHED and the module-level `limitsText` and `paths` variables, which are assigned but never read. The doc does not mark them for removal.",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "let paths = [];\n  let limitsText = null;"
+      },
+      {
+        "sentence": "The doc says the test state counts follow testicle's current rows. The test accepts either the before or the after figure, which is loose. The tolerance is only partly documented.",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "return ((fits(WR.before) || fits(now)) && named) ? true : false;"
       }
     ]
   }

@@ -574,89 +574,101 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "3429dcf3a15246d06894d45c804e7ff14f405e0406005e0ca9d85a81202b1422",
+    "hash": "fc3966a77405ff6ac7302ed909678d860e524967b2aa69f3a8fa08362611dda4",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797702521719,
-      "executionTime": 28722,
-      "tokensIn": 10943,
-      "tokensOut": 1302
+      "startTime": 1797778594427,
+      "executionTime": 27921,
+      "tokensIn": 10864,
+      "tokensOut": 1472
     },
     "gaps": [
       {
-        "sentence": "Doc says label prints at most 10 holders with '(first 10 shown)'; script prints every holder with no limit, and the test requires more than 10 rows",
+        "sentence": "Doc says label prints at most 10 holders with '(first 10 shown)'; script uses LABEL_HOLDERS=100 and never prints that marker, and the test requires more than 10 rows",
         "severity": 0.8,
-        "confidence": 0.95,
-        "quote": "rows.forEach(function (m) {"
+        "confidence": 0.9,
+        "quote": "const LABEL_HOLDERS = 100;"
       },
       {
-        "sentence": "Doc claims a cap of 10 holders; the test asserts rows.length > 10 and no '(first 10 shown)', contradicting the doc",
+        "sentence": "Doc says label is 'never a whole-roll print, at most 10 holders'; the test asserts the opposite (more than 10 rows, no marker)",
         "severity": 0.7,
         "confidence": 0.9,
         "quote": "rows.length > 10 && r.lines.indexOf('(first 10 shown)') === -1"
       },
       {
-        "sentence": "Doc says a label lookup that prints the whole roll must be broken; the test now requires the whole roll (goal/G49.61), which the doc does not mention",
-        "severity": 0.6,
-        "confidence": 0.8,
-        "quote": "the label verb prints every holder of the label, none left out (goal/G49.61: fill the list)"
-      },
-      {
-        "sentence": "Doc does not mention the exit code 2 when node:sqlite is unavailable; the script has that branch and no test covers it",
+        "sentence": "The doc does not mention the exit code 2 when node:sqlite is unavailable; the branch is untested and undocumented",
         "severity": 0.5,
-        "confidence": 0.8,
-        "quote": "if (!nodeStore.available()) {\n    out('node:sqlite is not available in Node '"
+        "confidence": 0.7,
+        "quote": "out('node:sqlite is not available in Node ' + process.version + ' (22.13 or later)');\n    return 2;"
       },
       {
-        "sentence": "The key verb prints email, emailVerified, card, face fields; doc says only 'the member as JSON' and the test checks only publicKey and label",
+        "sentence": "Test checks only that the marker is absent; the 10-holder cap and marker claim is never verified by a test, and the cap at 100 is untested (only 12 holders)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "db.members.byLabel(String(args[1]), LABEL_HOLDERS)"
+      },
+      {
+        "sentence": "Key verb output fields (email, emailVerified, card, face, claimedAt) are undocumented and the test checks only publicKey and label; member data such as email is exposed",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "return { publicKey: m.publicKey, label: m.publicLabel, claimedAt: m.claimedAt, card: m.card, face: m.faceName, email: m.email, emailVerified: m.emailVerified };"
+      },
+      {
+        "sentence": "The doc does not document the CLI entry point (running via isStarted sets process.exitCode); it is untested",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "return { publicKey: r.publicKey, label: r.label, claimedAt: r.claimedAt, card: r.card, face: r.face, email: r.email, emailVerified: !!r.emailVerified };"
+        "quote": "if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/relay/dump/script.js')) {"
       },
       {
-        "sentence": "Doc does not say the label is trimmed/matched on trimmed value and the key lookup is member-only; no test covers whitespace labels or non-member contacts",
+        "sentence": "No test passes garbage arguments (non-string, null args, empty string, array args) to run",
         "severity": 0.4,
         "confidence": 0.6,
-        "quote": "WHERE trim(label) = ? AND member = 1').all(String(args[1]).trim())"
+        "quote": "const verb = args[0];"
       },
       {
-        "sentence": "Facts list tests (leaves nothing in run folder, no temp folder, no process behind, no fixed timer) that are not in the test file and not documented; mismatch between facts and test",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "it leaves no temp folder behind"
-      },
-      {
-        "sentence": "No test passes garbage arguments (non-string, null args, empty string, extra args, corrupt db, missing owner.json)",
-        "severity": 0.4,
-        "confidence": 0.6,
-        "quote": "const got = [said(W.root, ['roll']), said(W.root, ['key']), said(W.root, ['label'])];"
-      },
-      {
-        "sentence": "The 'no invite token printed' test is weak: the key verb with a token as key and the label verb with an invite label only show not-found; no member/invite relationship is exercised, and invites are never reachable through any verb",
+        "sentence": "The owner marking for the key verb is untested, and the test for the owner in the label verb passes only with a valid owner.json; a missing or invalid owner.json is not tested",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "said(W.root, ['key', 'secret-token-1'])"
+        "quote": "const ownerKey = ownerKeyOf(rootDir);"
       },
       {
-        "sentence": "Main-script entry (isStarted) and process.exitCode path are untested and undocumented; the doc speaks only of run()",
+        "sentence": "The unavailable-nodeStore and nodeStore-failure error paths are not provoked; the test silently returns false if the store is unavailable",
+        "severity": 0.4,
+        "confidence": 0.5,
+        "quote": "if (!nodeStore.available()) return false;"
+      },
+      {
+        "sentence": "The invite token test is weak: it queries invalid tokens via label 'ann' (a label, not a token) and a key lookup, and never checks the invites list output with a real hit",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "said(W.root, ['label', 'ann']), said(W.root, ['key', 'secret-token-1'])"
+      },
+      {
+        "sentence": "The doc says the test uses relayStore.js, but the test uses nodeStore, and the script uses nodeStore/relayAuth",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "is made on a scratch root\nwith this tree's relayStore.js"
+      },
+      {
+        "sentence": "The doc does not describe the test-listed items: 'it leaves no temp folder behind', 'no process behind', and the scratch-root cleanup test; facts list tests not in the test file",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "process.exitCode = run(spirit.runRoot, process.argv.slice(2), console.log);"
+        "quote": "test.run('the scratch roots are removed at the end'"
       },
       {
-        "sentence": "The owner marking depends on auth.loadOwner, with no test for a missing or invalid owner.json and no doc of that dependency; busy_timeout also undocumented",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "return auth.loadOwner(rootDir);"
-      },
-      {
-        "sentence": "The test's 'no node.db' check does not verify message text; the 'scratch roots removed' test is a cleanup step rather than a behaviour test and is undocumented",
+        "sentence": "Facts lists general tests such as 'it leaves nothing new in the run folder' and others not in the test file; a mismatch between facts and the test file",
         "severity": 0.2,
         "confidence": 0.4,
-        "quote": "the scratch roots are removed at the end"
+        "quote": "it leaves no process behind"
+      },
+      {
+        "sentence": "The read-only check for no node.db is only verified for the no-verb path, and the 'byte for byte' check is not run on the key/label paths for an empty root",
+        "severity": 0.2,
+        "confidence": 0.3,
+        "quote": "const r = said(W.empty, []);"
       }
     ]
   }

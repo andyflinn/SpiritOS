@@ -543,113 +543,95 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "140b3d834667dc42021488228492ffe68f4202f5a364a33b34f365d15c9df362",
+    "hash": "5c11634fcf60f346073c19d1841e0815f11a5e0d384ba4a0683a5f8d842bd1a7",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797747922560,
-      "executionTime": 31454,
-      "tokensIn": 10666,
-      "tokensOut": 1599
+      "startTime": 1797778796669,
+      "executionTime": 31241,
+      "tokensIn": 10759,
+      "tokensOut": 1547
     },
     "gaps": [
       {
-        "sentence": "Exposed function ownMembers is not documented in the spec, and no test calls it directly (only indirectly via the spirit/script.js load)",
-        "severity": 0.6,
-        "confidence": 0.7,
+        "sentence": "Spec claims that a thrown error returned as a value by requireScript is told as err, but no test provokes that path (loaded instanceof Error)",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (loaded instanceof Error) throw loaded;"
+      },
+      {
+        "sentence": "Exposed function ownMembers has no direct test and is not documented in the spec; only its use via the spirit/script.js test is covered",
+        "severity": 0.5,
+        "confidence": 0.6,
         "quote": "function ownMembers(o) {"
       },
       {
-        "sentence": "Exposed function selfAssigned is undocumented as an export and untested directly; it reads core source with a regex, and the spec only mentions the `self.<name> =` result",
-        "severity": 0.6,
+        "sentence": "Exposed function selfAssigned has no direct test and no spec line (the regex scan of spirit/script.js, defineProperty(own,...) form is undocumented)",
+        "severity": 0.5,
         "confidence": 0.6,
         "quote": "function selfAssigned() {"
       },
       {
-        "sentence": "Spec does not document that the served verbs of spirit/server/app are patched and appended to exposed (A.serve is overridden), and no test verifies it",
-        "severity": 0.6,
-        "confidence": 0.6,
-        "quote": "A.serve = function (verbs) { served = Object.keys(verbs"
+        "sentence": "Spec says nothing about the served-verbs interception: load replaces A.serve to collect verb names and appends them to exposed. This is untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.55,
+        "quote": "A.serve = function (verbs) { served = Object.keys("
       },
       {
-        "sentence": "Spec does not mention the uncaughtException handler in the worker branch, which reports the error and exits; no test provokes an uncaught exception after load",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "process.on('uncaughtException', function (e) {"
-      },
-      {
-        "sentence": "No test calls load with garbage arguments (non-string rel, null, nonexistent path, non-function tell)",
-        "severity": 0.5,
-        "confidence": 0.6,
+        "sentence": "No test calls load with garbage arguments (non-string rel, null, missing script, non-function tell); the failed-load path is only tested with a throwing script",
+        "severity": 0.4,
+        "confidence": 0.55,
         "quote": "function load(rel, tell) {"
       },
       {
-        "sentence": "Spec's claim that the worker loads only when started via path isStarted and workerData.rel is a string is not tested for garbage workerData (non-string rel, missing)",
+        "sentence": "Spec lacks documentation of the uncaughtException handler in worker mode, which reports an error and exits with 0; it is untested",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "&& workerData && typeof workerData.rel === 'string'"
+        "quote": "process.on('uncaughtException', function (e) { try { parentPort.postMessage({ err: String(e && e.message || e) }); }"
       },
       {
-        "sentence": "The core-load rejection path (promise rejected, falling back to coreNames(null)) is untested and undocumented",
+        "sentence": "The core-promise branch (rel === CORE with a thenable, including the rejection handler) is only partly tested; the rejection fallback coreNames(null) is never provoked. Spec mentions waiting but not the rejection fallback",
         "severity": 0.4,
         "confidence": 0.5,
         "quote": "function () { return { err: '', exposed: coreNames(null) }; }"
       },
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'no test sleeps on a fixed timer', 'leaves no temp folder', 'leaves no process behind') not present in the test file; the mismatch is not documented",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "it leaves no process behind"
-      },
-      {
-        "sentence": "Spec says the mount page files the page's own members the same way, but nothing in the script or tests supports this claim",
-        "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "The mount page files the page's own members the same way"
-      },
-      {
-        "sentence": "The spec sentence 'Once code in a string the classifier evaluated.' is garbled and untrue/unverifiable; the script has no such behaviour",
+        "sentence": "Test title in the test file differs from the title in facts (the facts title is shorter and omits the face page clause); the mismatch between test and facts is not explained; facts also lists tests (leaves nothing in run folder, no process behind, no temp folder) not present in the test file",
         "severity": 0.3,
-        "confidence": 0.5,
-        "quote": "Once code in a string the classifier evaluated."
+        "confidence": 0.45,
+        "quote": "for spirit/script.js it files the spirit object\\'s own members beside its verbs, the spirit branch\\'s client, and the names the core puts on itself on a face page"
       },
       {
-        "sentence": "The spirit/script.js test title in the test file differs from the one in facts (includes the client, faceLink and the _spiritPath clause) and the spec doesn't cover the _spiritPath exclusion rule or the name filter (/^[A-Za-z]/)",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "no name that is no spirit helper (_spiritPath)"
-      },
-      {
-        "sentence": "The core test is sloppy: it does not check transport (the spec says it is not seen), and it does not verify that scripts placed on the spirit object are excluded beyond path and app. The test also loads with an empty tell and doesn't assert absence of other placed scripts",
+        "sentence": "The test for spirit/script.js never checks that script-placed members are excluded other than path and app; a name with _spiritPath is not checked, and the title claims 'no path module, no app branch' but the check on a namespace of placed scripts is weak. The test also never checks the claimed 'transport' member, and faceLink/faceState are required while spec says they are not seen on load",
         "severity": 0.4,
         "confidence": 0.4,
         "quote": "e.indexOf('path') === -1 && e.indexOf('app') === -1"
       },
       {
-        "sentence": "Swallowed errors (try/catch with empty handlers in load, postMessage, readFileSync) are undocumented and untested; failure to read core source silently returns []",
-        "severity": 0.4,
-        "confidence": 0.4,
-        "quote": "catch (e) { return []; }"
-      },
-      {
-        "sentence": "ownMembers treats a getter that throws as a member and hides namespaces of placed scripts; this behaviour is undocumented and untested",
+        "sentence": "Spec says the worker handler is added only as a worker, but the code requires isStarted and a string workerData.rel; the isStarted gating is undocumented and the non-started worker case untested",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "try { v = o[k]; } catch (e) { return true; }"
+        "quote": "isStarted('spirit/testicle/scriptClassify/nodeLoad/script.js') && workerData"
       },
       {
-        "sentence": "The test for the worker-loaded script is weak: it only checks that exposed is an array, not that it holds the expected names",
+        "sentence": "Spec has a garbled sentence 'Once code in a string the classifier evaluated.' and claims the classifier suite checks a page script told browser-only, which is not tested in this test file; the 'also when requireScript answers with an error value' claim is unverified by it",
         "severity": 0.3,
         "confidence": 0.4,
-        "quote": "Array.isArray(r.exposed) && r.requires === undefined"
+        "quote": "Once code in a string the classifier evaluated."
       },
       {
-        "sentence": "The doc says a loaded non-core script's exposed names come from Object.keys, and that non-object results give []; this is untested and undocumented",
+        "sentence": "Test returns false on catch/null results, so a failed worker start is not distinguished from a wrong answer; the worker tests are sloppy, passing on a loose regex or Array.isArray only, and the exposed names are never verified",
+        "severity": 0.3,
+        "confidence": 0.35,
+        "quote": "r.err === '' && Array.isArray(r.exposed) && r.requires === undefined"
+      },
+      {
+        "sentence": "Facts reports a red general test (no script uses a name on a loaded script that it does not expose) not mentioned in the spec; ownMembers catching a throwing getter and returning true is also not documented",
         "severity": 0.3,
         "confidence": 0.3,
-        "quote": "Object.keys(loaded) : [];"
+        "quote": "try { v = o[k]; } catch (e) { return true; }"
       }
     ]
   }

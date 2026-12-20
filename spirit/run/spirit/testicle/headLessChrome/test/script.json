@@ -688,107 +688,173 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "fec9730278174455c26f40bdf5b046804c76c5318764e018215d64ce9ce3ac7e",
+    "hash": "31fb13176696b6b44c6d557025a48529bacedee39252bc723653d35580a391fb",
     "head": {
       "job": "gaps",
-      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
-      "provider": "Unsloth Studio",
+      "model": "deepseek-flash",
+      "provider": "deepseek",
       "mode": "answered",
-      "startTime": 1797720969473,
-      "executionTime": 348586,
-      "tokensIn": 39343,
-      "tokensOut": 15175
+      "startTime": 1797778623279,
+      "executionTime": 127333,
+      "tokensIn": 34256,
+      "tokensOut": 13464
     },
     "gaps": [
       {
-        "sentence": "scratchFaceRelay is an exposed function with no test and no documentation",
-        "severity": 1,
+        "sentence": "pageSpirit is exported and tested, but the spec never mentions it",
+        "severity": 0.7,
         "confidence": 0.95,
-        "quote": "module.exports = { ..., scratchFaceRelay, ... };"
-      },
-      {
-        "sentence": "runAsPage is an exposed function with no test and no documentation",
-        "severity": 1,
-        "confidence": 0.94,
-        "quote": "module.exports = { ..., runAsPage, ... };"
-      },
-      {
-        "sentence": "takeNode is an exposed function with no test and no documentation",
-        "severity": 1,
-        "confidence": 0.93,
-        "quote": "function takeNode() {"
-      },
-      {
-        "sentence": "appRuns is an exposed function with no test and no documentation",
-        "severity": 1,
-        "confidence": 0.92,
-        "quote": "function appRuns(root, name) {"
-      },
-      {
-        "sentence": "watchRuns is an exposed function with no test and no documentation",
-        "severity": 1,
-        "confidence": 0.91,
-        "quote": "function watchRuns(root, name, opts) {"
-      },
-      {
-        "sentence": "pageSpirit is an exposed function that is undocumented",
-        "severity": 0.9,
-        "confidence": 0.85,
         "quote": "function pageSpirit(s, loaded, o) {"
       },
       {
-        "sentence": "findChrome is an exposed function that is undocumented",
-        "severity": 0.8,
-        "confidence": 0.8,
+        "sentence": "runAsPage is exported and has no doc line and no test in this suite",
+        "severity": 0.85,
+        "confidence": 0.9,
+        "quote": "function runAsPage(file, context, src) {"
+      },
+      {
+        "sentence": "scratchFaceRelay is exported, has no doc line and no test in this suite",
+        "severity": 0.85,
+        "confidence": 0.85,
+        "quote": "async function scratchFaceRelay(o) {"
+      },
+      {
+        "sentence": "findChrome is exported and used by a test, but has no doc line",
+        "severity": 0.5,
+        "confidence": 0.85,
         "quote": "function findChrome() {"
       },
       {
-        "sentence": "freePort is an exposed function that is undocumented",
-        "severity": 0.7,
-        "confidence": 0.75,
-        "quote": "function freePort() {"
+        "sentence": "freePort is exported and used by a test, but has no doc line",
+        "severity": 0.5,
+        "confidence": 0.85,
+        "quote": "function freePort() { return new Promise(function (resolve) { const s = net.createServer();"
       },
       {
-        "sentence": "sleep is an exposed function that is undocumented",
+        "sentence": "the spec says freeTree deletes nothing, the script deletes any root not under labNodes",
+        "severity": 0.65,
+        "confidence": 0.8,
+        "quote": "if (x.root && !inLab) { try { fs.rmSync(root, { recursive: true, force: true }); } catch (e) {  } }"
+      },
+      {
+        "sentence": "scratchNode's shared option is used by a test but is documented nowhere",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "if (process.env.SPIRIT_MOUNT_BASE && opts.shared === true) return handed(opts);"
+      },
+      {
+        "sentence": "sleep is exported but the spec only mentions until, not sleep",
+        "severity": 0.45,
+        "confidence": 0.8,
+        "quote": "const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };"
+      },
+      {
+        "sentence": "the guard test spawns the test's own copy of the guard, not the production guard, and this sloppiness is not documented",
+        "severity": 0.5,
+        "confidence": 0.75,
+        "quote": "const GIT_GUARD = \"const fs = require('fs'); const f = process.argv[1];"
+      },
+      {
+        "sentence": "appRuns is exported, undocumented and not exercised by this test file",
         "severity": 0.6,
         "confidence": 0.7,
-        "quote": "const sleep = function (ms) {"
+        "quote": "function appRuns(root, name) {"
       },
       {
-        "sentence": "until is an exposed function that is undocumented",
+        "sentence": "syncTree copying the outer lab tree into a nested lab node is undocumented",
         "severity": 0.5,
-        "confidence": 0.65,
-        "quote": "async function until(fn, ms) {"
+        "confidence": 0.7,
+        "quote": "if (LAB.nested) syncTree(RUN, lab.run);"
       },
       {
-        "sentence": "scratchNode's start, stop, and restart are claimed in the doc but not verified by a test",
+        "sentence": "watchRuns is exported, undocumented and not exercised by this test file",
+        "severity": 0.58,
+        "confidence": 0.68,
+        "quote": "function watchRuns(root, name, opts) {"
+      },
+      {
+        "sentence": "doc says providedNode({before, servers}) runs the plant step on the provided tree and restarts; no test does this",
         "severity": 0.4,
-        "confidence": 0.5,
-        "quote": "answers start(), stop(), restart(), release()"
+        "confidence": 0.65,
+        "quote": "providedNode({ before, servers }): a node handed a plant step runs it in the provided tree and restarts"
       },
       {
-        "sentence": "the test 'it leaves nothing new in the run folder' is listed in facts but not found in the test file",
+        "sentence": "the two tests on a page in the shared Chrome being gone are not described in the spec",
+        "severity": 0.4,
+        "confidence": 0.65,
+        "quote": "a page a run opened in the shared Chrome is gone once that run closes it and exits at once"
+      },
+      {
+        "sentence": "the test that the restarted provided node is no process of the suite is undocumented",
         "severity": 0.3,
+        "confidence": 0.65,
+        "quote": "the node started again is no process the suite left: its parent is not the suite"
+      },
+      {
+        "sentence": "takeNode is exported through the module and the spec never names it",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "function takeNode() {"
+      },
+      {
+        "sentence": "doc says provided node and page ask the world when SPIRIT_WORLD_ASK is set; no test sets that variable",
+        "severity": 0.38,
+        "confidence": 0.6,
+        "quote": "The provided node and page ask by themselves when SPIRIT_WORLD_ASK is set; without it nothing changes."
+      },
+      {
+        "sentence": "doc says standInOn's undo runs by itself at the suite's end; the test calls undo() directly, so the auto-hook is untested",
+        "severity": 0.32,
+        "confidence": 0.6,
+        "quote": "if (test && typeof test.after === 'function') test.after(undo);"
+      },
+      {
+        "sentence": "the test that a node and Chrome are ready to hand on is undocumented",
+        "severity": 0.28,
+        "confidence": 0.6,
+        "quote": "a node and a Chrome are ready to hand on"
+      },
+      {
+        "sentence": "doc claims uncommitted checkout edits are in the node handed out; no test verifies that",
+        "severity": 0.38,
+        "confidence": 0.55,
+        "quote": "a file the checkout has not committed is in the node it hands out"
+      },
+      {
+        "sentence": "the spec never says the pools are personal1..personal6 and two relays; only the test claims it",
+        "severity": 0.3,
+        "confidence": 0.55,
+        "quote": "lab holds six personal nodes, personal1 to personal6, and its two relays"
+      },
+      {
+        "sentence": "doc says until polls every 50 ms; no test checks that interval",
+        "severity": 0.28,
+        "confidence": 0.5,
+        "quote": "until polls every 50 ms, below the reporter's 100 ms bar for a sleep"
+      },
+      {
+        "sentence": "the title says pageSpirit answers 'at once', but the test only checks the returned value, no timing",
+        "severity": 0.25,
+        "confidence": 0.45,
+        "quote": "pageSpirit runs a path it was told to load in the world, at once"
+      },
+      {
+        "sentence": "doc says scratchTree waits by blocking while every node is taken; no test exercises the blocking wait",
+        "severity": 0.25,
         "confidence": 0.4,
-        "quote": "\"it leaves nothing new in the run folder\""
+        "quote": "it waits by blocking while every node is taken"
       },
       {
-        "sentence": "the test 'it leaves no temp folder behind' is listed in facts but not found in the test file",
+        "sentence": "doc says standIn answers the file written; the test never checks the return value",
         "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "\"it leaves no temp folder behind\""
+        "confidence": 0.4,
+        "quote": "Answers the file written."
       },
       {
-        "sentence": "the test 'it leaves no process behind' is listed in facts but not found in the test file",
-        "severity": 0.1,
-        "confidence": 0.2,
-        "quote": "\"it leaves no process behind\""
-      },
-      {
-        "sentence": "the test 'no test sleeps on a fixed timer' is listed in facts but not found in the test file",
-        "severity": 0.05,
-        "confidence": 0.1,
-        "quote": "\"no test sleeps on a fixed timer: every wait ends when what it waits for comes\""
+        "sentence": "doc says a run that never asks costs no reset; no test verifies it",
+        "severity": 0.22,
+        "confidence": 0.35,
+        "quote": "A run that never asks costs no reset."
       }
     ]
   }

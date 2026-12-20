@@ -1903,41 +1903,191 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "692550eb3f07b16e9504adc394ca358b13cb2b6e1929a7291ff00d69b8bbff58",
+    "hash": "046433b4f0cfc2ed75aa110eb1c67920908f5e37b258d6691ae7d7806654294a",
     "head": {
       "job": "gaps",
-      "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
-      "provider": "Unsloth Studio",
+      "model": "deepseek-flash",
+      "provider": "deepseek",
       "mode": "answered",
-      "startTime": 1797746385399,
-      "executionTime": 310984,
-      "tokensIn": 85536,
-      "tokensOut": 41673
+      "startTime": 1797777644089,
+      "executionTime": 232387,
+      "tokensIn": 82409,
+      "tokensOut": 26135
     },
     "gaps": [
       {
-        "sentence": "the exposed function 'code' is listed in facts but not in the script",
-        "severity": 0.8,
+        "sentence": "Doc says the workBench left strip holds two icons, 📁 then ⚙; script and tests have four (files, run, documentation, configuration).",
+        "severity": 0.95,
         "confidence": 1,
-        "quote": "\"exposed\": [\"spirit.app.testicle.element.code\", \"spirit.app.testicle.element.create\"]"
+        "quote": "doc: 'A workBench whose left strip holds two icons, 📁 then ⚙' vs script: left: [{ name: 'files', icon: '📁'... }, { name: 'run', icon: '🏃‍♂️'... }, { name: 'documentation', icon: '📖'... }, { name: 'configuration', icon: '⚙'... }]"
       },
       {
-        "sentence": "the 'code' function is exposed in facts but is missing from the script's exports",
-        "severity": 0.8,
+        "sentence": "Doc says the centre holds the testicle search tab alone; script/test start with three permanent tabs: search, cognitive, status.",
+        "severity": 0.9,
         "confidence": 1,
-        "quote": "module.exports = { create: create };"
+        "quote": "doc: 'the centre holds the testicle search's tab alone (below).' vs test: 'at the start the centre holds three tabs, the testicle search, 🔵Cognitive and 🕵 status'"
       },
       {
-        "sentence": "the run panel is designed without the ability to run a specific job, which is noted as sloppy in the test",
+        "sentence": "Doc says the face calls no verbs in this round; the script calls run.all, run.red, script.json.clear and preferences, and tests exercise them.",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "doc: 'testicle's face calls no verbs in this round' vs script: \"return T['run.all']({});\" and \"T['script.json.clear']({})\""
+      },
+      {
+        "sentence": "Doc says the page counts the job ETA down and reads 114–117 s after 120 s; the script passes eta unchanged and the test asserts it still reads 2m.",
+        "severity": 0.9,
+        "confidence": 1,
+        "quote": "doc: 'four seconds after 120 s was fed it reads between 114 s and 117 s' vs script: 'window.spirit.formatTime(eta)' and test: 'four seconds after the eta 120 s was fed it still reads 2m'"
+      },
+      {
+        "sentence": "Doc says ETA tiles and job-ending row behaviour are not tested yet; the test file contains many ETA/tile/row-end tests.",
+        "severity": 0.85,
+        "confidence": 1,
+        "quote": "doc: 'Not tested yet ... the ETA tiles, and what a job row does when its job ends.' vs test: 'the tile ETA gaps stays for the whole run...'"
+      },
+      {
+        "sentence": "Doc says the Configuration panel has one switch; script/test have two toggles, interactive and scriptJson.",
+        "severity": 0.85,
+        "confidence": 1,
+        "quote": "doc: 'one switch, the toggle form the app list uses (rowFormToggle)' vs test: 'two toggles, interactive and scriptJson'"
+      },
+      {
+        "sentence": "Doc says the page keeps test rows under key script|suite|test|flipped; the test verifies the key ends with row.id.",
+        "severity": 0.8,
+        "confidence": 1,
+        "quote": "doc: 'the full key, `script|suite|test|flipped`' vs test: \"e.key !== e.row.script + '|' + e.row.suite + '|' + e.row.test + '|' + e.row.id\""
+      },
+      {
+        "sentence": "Doc says scriptDetail and settingsPanel stand under spirit/element; tests say no scriptDetail or settingsPanel folder is left.",
+        "severity": 0.75,
+        "confidence": 1,
+        "quote": "doc: 'scriptDetail, settingsPanel and statusBox each stand once under spirit/element/, by name' vs test: 'no scriptDetail folder is left' and 'no settingsPanel folder is left'"
+      },
+      {
+        "sentence": "Doc says the server, watch and database come later; the test already checks server/script.js and server/stream behaviours.",
+        "severity": 0.8,
+        "confidence": 0.95,
+        "quote": "doc: 'its server, its watch and its database come later' vs test: 'it has a server beside the face, its server/script.js'"
+      },
+      {
+        "sentence": "Doc says ETA tests and ETA classify show from the monitor row; script/test show one tile labelled ETA.",
+        "severity": 0.75,
+        "confidence": 0.95,
+        "quote": "doc: 'ETA tests and ETA classify show from the monitor row' vs script: \"label: 'ETA'\" and test: \"etaTile('ETA')\""
+      },
+      {
+        "sentence": "Doc names the existing file list as spirit/element/search/file/script.js; the production file pane uses spirit/element/search/script/script.js.",
+        "severity": 0.7,
+        "confidence": 0.95,
+        "quote": "doc: 'the existing file list (`spirit/element/search/file/script.js`)' vs script: \"list = window.spirit.requireScript('spirit/element/search/script/script.js').create(box, ...\""
+      },
+      {
+        "sentence": "Doc places create at spirit.required.spirit.app.testicle.element.create; facts/test use spirit.app.testicle.element.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "doc: '`spirit.required.spirit.app.testicle.element.create(container, options)`' vs facts: 'spirit.app.testicle.element.create' and test: 'window.spirit.app.testicle.element'"
+      },
+      {
+        "sentence": "Doc describes Run All arming (first press arms, second starts, elsewhere/10 s disarms); no test exercises this arming.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "doc: 'The first press of Run All Suites arms it (\"Run All Suites? Press again\"), a second within 10 s starts the run; a press anywhere else, or 10 s, disarms it.'"
+      },
+      {
+        "sentence": "Doc says Run Red pressed asks testicle's run.red and says started; no test presses Run Red or checks run.red.",
+        "severity": 0.7,
+        "confidence": 0.9,
+        "quote": "doc: 'pressed, it asks testicle's run.red and says started.'"
+      },
+      {
+        "sentence": "Tests sort the Cognitive gap table by severity and confidence, but the doc never documents sorting.",
+        "severity": 0.65,
+        "confidence": 0.9,
+        "quote": "test: 'the rows sort by severity at a press of its header' and 'the rows sort by confidence at a press of its header'"
+      },
+      {
+        "sentence": "Test documents a last-run header above the Cognitive gap table (model, provider, mode, when, duration, tokens, job), but the doc omits it.",
+        "severity": 0.65,
+        "confidence": 0.9,
+        "quote": "test: 'above the table, outside it, stands the last run: model, provider, mode, when, how long, tokens in and out, and the job'"
+      },
+      {
+        "sentence": "Test of the Cognitive file row's '> 75%' sure column and live count is undocumented.",
+        "severity": 0.65,
+        "confidence": 0.9,
+        "quote": "test: 'a file row of the Cognitive tab holds a narrow column \"> 75%\": the gaps of the latest run with a confidence above 0.75'"
+      },
+      {
+        "sentence": "Facts list 'it leaves no temp folder behind' and 'it leaves no process behind' as tests of this script, but the test file has no such test.run.",
+        "severity": 0.55,
+        "confidence": 0.9,
+        "quote": "facts: 'it leaves no temp folder behind' and 'it leaves no process behind'; no matching test.run in the test file"
+      },
+      {
+        "sentence": "Test says severity/confidence show at most two decimals and columns are narrow; doc does not mention formatting or column widths.",
         "severity": 0.6,
-        "confidence": 0.9,
-        "quote": "(Andy: \"A BUTTON TO RUN A SPECIFIC JOB\")"
+        "confidence": 0.85,
+        "quote": "test: 'severity and confidence show at most two decimal digits' and 'the severity and confidence columns are narrow and the third fills the rest of the width'"
       },
       {
-        "sentence": "the monitor row's visual properties (constant height and ellipsis) are not verified by tests",
+        "sentence": "Test titled 'script.get ran' actually calls spirit.app.testicle.suite.search, not script.get; the sloppiness is undocumented.",
+        "severity": 0.55,
+        "confidence": 0.85,
+        "quote": "test: \"test.run('the click made the script\\\\'s rows, so script.get ran for it'...\" then \"call(N.base, 'spirit.app.testicle.suite.search', { script: F1, text: '' })\""
+      },
+      {
+        "sentence": "Facts expose spirit.app.testicle.element.code but the doc never documents code and no test covers it; script module.exports only create.",
+        "severity": 0.6,
+        "confidence": 0.8,
+        "quote": "facts: 'spirit.app.testicle.element.code' vs script: 'module.exports = { create: create };'"
+      },
+      {
+        "sentence": "Doc says the monitor row shows the last change (row added, deleted or updated); no test in this suite checks the last-change message.",
         "severity": 0.5,
-        "confidence": 0.9,
-        "quote": "The row has a constant height, and the message is ellipsed, never wrapped"
+        "confidence": 0.8,
+        "quote": "doc: 'then the last change: a row added, deleted or updated in any of its three tables'"
+      },
+      {
+        "sentence": "Doc says the monitor row has constant height and an ellipsed, never wrapped message; no test asserts nowrap/ellipsis/height.",
+        "severity": 0.5,
+        "confidence": 0.8,
+        "quote": "doc: 'The row has a constant height, and the message is ellipsed, never wrapped'; test helper records nowrap/ellipsis but no test asserts them"
+      },
+      {
+        "sentence": "Doc says the face is mounted in Chrome on /face.html; the test navigates to N.base + '/'.",
+        "severity": 0.45,
+        "confidence": 0.8,
+        "quote": "doc: 'mounted in a real Chrome on `/face.html`' vs test: \"await c.send('Page.navigate', { url: N.base + '/' });\""
+      },
+      {
+        "sentence": "Doc says after clear every test/script.json keeps only its spec root; the test plants and checks only spirit/fs/test/script.json.",
+        "severity": 0.45,
+        "confidence": 0.75,
+        "quote": "doc: 'every `test/script.json` keeps only its spec root' vs test: \"P.plant('spirit/fs/test/script.json', ...)\" and clearFile()"
+      },
+      {
+        "sentence": "Doc says the Document tab's markdown is prettily decorated; the test also asserts colour contrast >= 4.5, undocumented.",
+        "severity": 0.45,
+        "confidence": 0.75,
+        "quote": "test: \"the Document tab's markdown is readable: ... contrast of at least 4.5\""
+      },
+      {
+        "sentence": "Doc says the manifest has shell.mount true and node.mount true; tests check icon/label/intrinsic and existing files, not mount flags.",
+        "severity": 0.5,
+        "confidence": 0.7,
+        "quote": "doc: 'a face, `shell.mount` true; a server, `node.mount` true.' vs tests: 'it names an icon and a label' and 'it is intrinsic'"
+      },
+      {
+        "sentence": "Doc says the tiles/row go only after the monitor says idle for three seconds; the test checks only not-gone within 1.5 s and gone after ttl 0.",
+        "severity": 0.4,
+        "confidence": 0.65,
+        "quote": "doc: 'go only once the monitor row has said idle for three seconds' vs test: 'if (await until(... !t0 ..., 1500)) return false;' then ttl 0 gone"
+      },
+      {
+        "sentence": "Doc says the file list is drawn with flat: true; the production pane create call has no flat: true (only the documentation pane does).",
+        "severity": 0.4,
+        "confidence": 0.6,
+        "quote": "doc: 'it draws the file list with `flat: true`' vs script: production pane uses search/script/script.js create without flat; docs pane uses 'flat: true'"
       }
     ]
   }

@@ -850,107 +850,113 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "76ea71864d6e4dbe83551a6d262e4038282fa135d2373123dde9a1656a625b56",
+    "hash": "1a040591f5d2185a6682cba452eee0871019ae7f0dbf4c9c458861c926e34de0",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
       "provider": "Anthropic",
       "mode": "answered",
-      "startTime": 1797720187089,
-      "executionTime": 32224,
-      "tokensIn": 25479,
-      "tokensOut": 1778
+      "startTime": 1797778491886,
+      "executionTime": 31835,
+      "tokensIn": 26262,
+      "tokensOut": 1685
     },
     "gaps": [
       {
-        "sentence": "Spec says classify job icon is 🔎, but the script and test use 🧮 for classify (and 🔎 for gaps)",
+        "sentence": "Doc says classify's icon is 🔎, but the script and test use 🧮 for classify (🔎 is for gaps)",
         "severity": 0.5,
         "confidence": 0.8,
         "quote": "Run ▶️, classify 🔎, gaps 🔎, publishdata 📝"
       },
       {
-        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that do not appear in the test file; mismatch between facts and test",
+        "sentence": "Doc says the box requires spirit/client/script.js, testicle's api.js and data.js; the script requires icon, testicle, job and fs scripts",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "it leaves nothing new in the run folder"
+        "confidence": 0.7,
+        "quote": "the icon element, `spirit/client/script.js`, testicle's `api.js` and testicle's cache manager (`data.js`"
       },
       {
-        "sentence": "The spec says the box requires spirit/client, testicle's api.js and data.js; the script actually requires icon, app/testicle, job and fs scripts, and uses S.appParts and job client (job.aliveFor, watch) that the spec never mentions",
+        "sentence": "The re-ask of the mode (at most every five seconds when no mode is shown) is documented but no test exercises it, nor the failed-ask path",
         "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "window.spirit.requireScript('spirit/job/script.js'), window.spirit.requireScript('spirit/fs/script.js')"
+        "confidence": 0.7,
+        "quote": "Date.now() - askedAt < 5000"
       },
       {
-        "sentence": "No test passes garbage (null/non-element container, malformed monitor data, non-numeric counts, bad manifest JSON) to create; number() coercion and manifest parse fallbacks are untested and undocumented",
-        "severity": 0.5,
-        "confidence": 0.6,
-        "quote": "function number(m, pick) { var n = pick(m); return typeof n === 'number' ? n : 0; }"
+        "sentence": "No test passes garbage arguments to create (null, a non-element container, repeated calls); the error paths are undocumented",
+        "severity": 0.6,
+        "confidence": 0.7,
+        "quote": "function create(container) {"
       },
       {
-        "sentence": "Unused variable j in drawJobs is dead code, not marked for removal",
-        "severity": 0.2,
+        "sentence": "Facts list tests ('it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'no test sleeps on a fixed timer') that are not in the test file; the test file has tests not documented in the facts",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "test.after(function () {"
+      },
+      {
+        "sentence": "readFaces uses F.loadFile when F may be null (error or promise), which would throw; the failure is unhandled, untested and undocumented",
+        "severity": 0.5,
+        "confidence": 0.6,
+        "quote": "if (F instanceof Error || typeof (F && F.then) === 'function') F = null;\n      JOBS.forEach(function (id) {\n        Promise.resolve(F.loadFile("
+      },
+      {
+        "sentence": "The unused variable j in drawJobs (J.job(id)) is dead code, not marked for removal",
+        "severity": 0.3,
         "confidence": 0.6,
         "quote": "var j = J && typeof J.job === 'function' ? J.job(id) : null;"
       },
       {
-        "sentence": "Script calls F.loadFile when F may be null (set to null on Error/promise), which would throw; unguarded and untested, undocumented",
-        "severity": 0.5,
-        "confidence": 0.5,
-        "quote": "if (F instanceof Error || typeof (F && F.then) === 'function') F = null;\n      JOBS.forEach(function (id) {\n        Promise.resolve(F.loadFile("
-      },
-      {
-        "sentence": "Spec does not document that the box asks testicle's preferences once and keeps them (D.preferences.keep) nor the mode title ('interactive'/'auto'); the mode title is untested",
+        "sentence": "Doc claims the box's stream sends owed and classifying messages; this is not behaviour of the script (it only consumes the stream) and the claim is not tested here",
         "severity": 0.3,
         "confidence": 0.5,
-        "quote": "mode.title = p.interactive ? 'interactive' : 'auto';"
+        "quote": "**The stream:** suites owed and classifications owed, sent when either changes and once to a page as it connects"
       },
       {
-        "sentence": "Busy icon title ('working'/'idle') is documented but not verified by any test; only the alarm title test exists",
+        "sentence": "Facts expose spirit.element.statusBox.code, which the doc does not mention, and which no test touches",
         "severity": 0.4,
         "confidence": 0.5,
-        "quote": "icon.title = (busy ? 'working' : 'idle') + (m && m.alarm ? ': ' + m.alarm : '');"
+        "quote": "spirit.element.statusBox.code"
       },
       {
-        "sentence": "Error paths (job manifest load failure, preferences rejection, parts rejection) swallowed silently and never provoked by tests; not documented",
-        "severity": 0.5,
+        "sentence": "Alarm outline tests and the title text 'working'/'idle' are only partially verified: idle/working titles are not tested",
+        "severity": 0.3,
+        "confidence": 0.5,
+        "quote": "icon.title = (busy ? 'working' : 'idle')"
+      },
+      {
+        "sentence": "Doc says the mode title and job manifest label are read; the failing manifest read, malformed JSON, or missing faces are silently swallowed, undocumented and untested",
+        "severity": 0.4,
         "confidence": 0.5,
         "quote": "}, function () {  });"
       },
       {
-        "sentence": "Job icon timer logic (aliveTimer redraw at left+50 ms, aliveFor expiry) is undocumented and untested; destroy does not clear aliveTimer so a redraw after destroy is possible (guarded only by gone)",
+        "sentence": "The doc says counts are hidden at zero with room kept, but the unclassified and need-run boxes are not tested for hiding at zero; the test only checks that text is '0'",
         "severity": 0.4,
         "confidence": 0.5,
+        "quote": "box.style.visibility = n ? '' : 'hidden';"
+      },
+      {
+        "sentence": "Font shrinking for wide numbers is documented but is tested only for the red box at five digits; the digit-fit loop is not verified for the other boxes",
+        "severity": 0.3,
+        "confidence": 0.4,
+        "quote": "for (var size = 0.9; size > 0.35 && box.clientWidth > 0"
+      },
+      {
+        "sentence": "The doc says a job icon is shown only for running jobs, but the aliveTimer re-draw and clean-up on destroy are neither documented nor tested",
+        "severity": 0.3,
+        "confidence": 0.4,
         "quote": "aliveTimer = setTimeout(function () { aliveTimer = null; drawJobs(); }, left + 50);"
       },
       {
-        "sentence": "Count titles (e.g. 'red', 'with cognitive gaps') for the red and blue boxes are untested; test only checks unclassified/needrun titles. Hiding at zero with room kept is only partly tested",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "box.title = n + ' ' + words;"
-      },
-      {
-        "sentence": "Spec's stated test of 'mounted alone' and 'No test titles and no results in the bar' claim is not verified by any test; stream section claims (owed sent once on connect) are testicle's, not tested here",
-        "severity": 0.3,
-        "confidence": 0.4,
-        "quote": "No test titles and no results** of suites or tests in the bar."
-      },
-      {
-        "sentence": "The test file's own tests are not fully described in the spec: the blues box and the reds are said to be 'just left of red'; the spec section 'The box' says counts order unclassified, need running, blue, red but the doc claims 'red box at the bar's right edge' in one place and the blue box 'just right of' in a quote, contradictory",
-        "severity": 0.3,
+        "sentence": "Doc says the blue box is just left of the red one; the test checks this, but the doc also says 'the red box at the bar's right edge' while ordering counts inconsistently. The doc's 'blue then red' order is unchecked for the blue box's hidden-at-zero room",
+        "severity": 0.2,
         "confidence": 0.3,
         "quote": "shown in a blue box just left of the red one"
       },
       {
-        "sentence": "Spec says the icons block is checked only loosely; the 'left' test allows <40px and centering tolerance 4px/1.5px sloppy, undocumented",
+        "sentence": "The doc spec says the test includes the alarm only under the busy icon; it does not document the alarm in the script's monitor claims, or the 'alarm' being the monitor's field",
         "severity": 0.2,
         "confidence": 0.3,
-        "quote": "ic.getBoundingClientRect().left - s.getBoundingClientRect().left < 40"
-      },
-      {
-        "sentence": "Spec says the test judges the classifier running 🚶 only via a regex on icon, and unclassified/needrun hidden-at-zero is not asserted",
-        "severity": 0.2,
-        "confidence": 0.3,
-        "quote": "hidden at zero with its room kept"
+        "quote": "icon.style.outline = m && m.alarm ? '2px solid #d00' : '';"
       }
     ]
   }
