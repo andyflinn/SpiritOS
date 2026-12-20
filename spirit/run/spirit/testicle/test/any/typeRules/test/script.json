@@ -494,13 +494,13 @@
         "quote": "for every type file that names a face, the face is an element script that exists"
       },
       {
-        "sentence": "The whole Select family of checks (sibling required, accepts '', own ruleDescription, same throws as the base type) is undocumented and untested.",
+        "sentence": "The whole Select group of checks (sibling required, accepts '', own ruleDescription, same throws as the base type) is undocumented and untested.",
         "severity": 0.6,
         "confidence": 0.85,
         "quote": "every <type>Select.js takes \"\", and its defaultValue() is \"\""
       },
       {
-        "sentence": "The whole New family of checks, including the IDNew presence check, is undocumented and untested.",
+        "sentence": "The whole New group of checks, including the IDNew presence check, is undocumented and untested.",
         "severity": 0.6,
         "confidence": 0.85,
         "quote": "every <type>New.js takes what its <type>.js takes, and throws for a number, an object and true"

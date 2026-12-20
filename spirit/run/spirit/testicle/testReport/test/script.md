@@ -52,8 +52,7 @@ process, its exit code 1 when a test failed.
 - A title said a second time in one suite fails the second time; a severity outside 0.0 to 1.0 fails its test.
 - A title keeps the description rule of `spirit/type/string/description/script.js` (goal/G47.4: *"test titles are constrained BY
   DESCRIPTION_MAX_BYTES"*): at 128 bytes it passes, at 129 bytes its test fails, counted in bytes, printed whole.
-- Told SPIRIT_NO_TESTICLE=1, as testAll tells its suites (goal/G49.70), a suite reports nowhere and its exit says its own checks only:
-  a world's node runs no testicle, and each report refused there had failed a green suite.
+- A suite runs only when testicle started it (goal/G49.75; Andy: *"of course it's ALL BULLSHIT, if you keep the code that allows a suite run by-hand"*): started with no testicle run mark (SPIRIT_TESTICLE_RUN, which testicle's runner sets for every suite it starts and a suite's own children inherit), the reporter says so, runs no test, reports nothing and exits 1.
 - With no node, a suite reports nowhere and still prints its lines. Once the node is found not there at all (its door
   refuses the connection, or no port is named), the reports after are not sent, so a suite in a checkout with no node
   ends when its tests do; a refusal for any other cause is lost, as above.

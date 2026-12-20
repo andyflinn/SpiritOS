@@ -72,7 +72,7 @@ test.run('--no-debug is a known option: the launcher accepts it, and --help name
   const out = require('child_process').spawnSync(process.execPath, ['spirit/server/script.js', '--help'], { cwd: RUN, encoding: 'utf8', timeout: 30000 });
   return (out.status === 0 && /--no-debug/.test(String(out.stdout) + String(out.stderr))) || false;
 }, test.limit.slow, { why: 'it starts the launcher for its help text' });
-const runWith = function (args) { return require('child_process').spawnSync(process.execPath, ['spirit/server/script.js'].concat(args), { cwd: RUN, encoding: 'utf8', timeout: 60000, env: Object.assign({}, process.env, { SPIRIT_NO_TESTICLE: '1' }) }); };
+const runWith = function (args) { return require('child_process').spawnSync(process.execPath, ['spirit/server/script.js'].concat(args), { cwd: RUN, encoding: 'utf8', timeout: 60000 }); };
 test.run('--run starts the script after it with the spirit object loaded, as the script --run started, its arguments after it', 0.6, function () {
   const out = runWith(['--run', 'spirit/testicle/testModule/script.js', 'spirit/path/script.js']);
   return (out.status === 0 && String(out.stdout).split('\n').indexOf('spirit/path/test/script.js') !== -1) || false;
@@ -109,7 +109,7 @@ const runTree = function () {
   fs.writeFileSync(path.join(run, 'spirit', 'zzAsks', 'script.js'), "const m = spirit.requireScript('spirit/server/script.js');\nconsole.log('zzAsks ' + Object.keys(m).length + ' ' + typeof m.readBody);\n");
   return run;
 };
-const runIn = function (run, args) { return require('child_process').spawnSync(process.execPath, ['spirit/server/script.js', '--run'].concat(args), { cwd: run, encoding: 'utf8', timeout: 60000, env: Object.assign({}, process.env, { SPIRIT_NO_TESTICLE: '1' }) }); };
+const runIn = function (run, args) { return require('child_process').spawnSync(process.execPath, ['spirit/server/script.js', '--run'].concat(args), { cwd: run, encoding: 'utf8', timeout: 60000 }); };
 test.run('--run writes nothing of a node into the run folder: no spirit/state, no identity, and the script still runs', 0.6, function () {
   const run = runTree();
   const out = runIn(run, ['spirit/zzRan/script.js', 'a']);

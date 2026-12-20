@@ -3,6 +3,10 @@
 
 const SPIRIT = spirit;
 const path = require('path');
+if (!process.env.SPIRIT_TESTICLE_RUN) {
+  process.stderr.write('a suite runs only when testicle starts it: press it through spirit.app.testicle.run\n');
+  process.exit(1);
+}
 function paths() { return SPIRIT.requireScript('spirit/path/script.js'); }
 function titleType() { return SPIRIT.requireScript('spirit/type/string/description/script.js'); }
 function titleProblem(v) { try { titleType().isValid(v); return ''; } catch (e) { return (e && e.message) || 'not a valid title'; } }
@@ -81,7 +85,7 @@ let reportGate = Promise.resolve();
 const reportsLanded = [];
 let reportChain = Promise.resolve();
 const pendingOf = Object.create(null);
-let nowhere = process.env.SPIRIT_NO_TESTICLE === '1';
+let nowhere = false;
 const lostReports = [];
 function unreachable(e) { return !!e && (e.code === 'no-node' || (!!e.cause && e.cause.code === 'ECONNREFUSED')); }
 function reportToTesticle(rec, verb, after) {

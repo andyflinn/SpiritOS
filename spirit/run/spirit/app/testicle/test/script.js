@@ -183,12 +183,10 @@ const MOVED = [
   ['data.js', 'client/script.js'],
   ['server/server.js', 'server/script.js'],
   ['element.js', 'element/script.js'],
-  ['testAll.js', 'testAll/script.js'],
   ['test/api.js', 'test/script.js'], ['test/api.md', 'test/script.md'],
   ['test/data.js', 'client/test/script.js'], ['test/data.md', 'client/test/script.md'],
   ['server/test/server.js', 'server/test/script.js'], ['server/test/server.md', 'server/test/script.md'],
   ['test/element.js', 'element/test/script.js'], ['test/element.md', 'element/test/script.md'],
-  ['test/testAll.js', 'testAll/test/script.js'], ['test/testAll.md', 'testAll/test/script.md'],
 ];
 const GONE = ['testicle.js', 'test/testicle.js', 'test/testicle.md'];
 const NEW = ['engine/script.js', 'engine/test/script.js', 'engine/test/script.md'];

@@ -85,7 +85,7 @@ const processTreeOf = function (rows, root) {
 const { spawn } = require('child_process');
 function plainEnv() {
   const env = Object.assign({}, process.env);
-  Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
+  Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && k !== 'SPIRIT_TESTICLE_RUN') delete env[k]; });
   return env;
 }
 function worldUp(ms) {
