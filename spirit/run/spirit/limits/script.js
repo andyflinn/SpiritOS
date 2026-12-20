@@ -75,7 +75,7 @@ function platformName() {
   if (typeof process === 'undefined' || !process.versions || !process.versions.node) return '';
   return platformFrom({ platform: process.platform, arch: process.arch, version: readOrNull('/proc/version') || '', release: nodeOs.release(), osRelease: readOrNull('/etc/os-release') });
 }
-var MEMBER_IDLE_BYTES = { ubuntu: 29322, windows: 66639, wsl: 60702 };
+var MEMBER_IDLE_BYTES = { ubuntu: 29322, windows: 66639, wsl: 54657 };
 function memberCostText(src, platform, bytes) {
   var at = /^var MEMBER_IDLE_BYTES = \{([^}\n]*)\};\r?$/m.exec(String(src || ''));
   if (!at) return null;
