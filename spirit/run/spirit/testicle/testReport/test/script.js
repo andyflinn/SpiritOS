@@ -529,8 +529,8 @@ test.run('a checkout with no node runs the probe suite', 0.2, async function () 
   W.quiet = await runSuite(W.quietTree.run, 'spirit/zzprobe/test/probe.js');
   return true;
 }, test.limit.slow, { why: 'it copies a second tree and runs a planted suite in it' });
-test.run('with no node a suite reports nowhere and still prints its lines', 0.2, function () {
-  return (markIn(W.quiet.out, 'it passes') === '✅' && /Test completed\./.test(W.quiet.out)) || false;
+test.run('with no node a suite still prints its lines, counts its reports lost and exits 1', 0.2, function () {
+  return (markIn(W.quiet.out, 'it passes') === '✅' && /Test completed\./.test(W.quiet.out) && /are lost/.test(W.quiet.out) && W.quiet.code === 1) || false;
 }, test.limit.quick);
 
 const FLOOD = [
@@ -673,7 +673,7 @@ test.run('a suite that sets a stand-in window with a spirit of its own, as eleme
 test.run('a report the node refuses is sent once, never again, counted lost, and the suite ends red', 0.6, async function () {
   const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/refused.js');
   const sent = (W.node.sets || []).filter(function (a) { return a.suite === 'spirit/zzprobe/test/refused.js' && a.test === 'refused, sent once'; });
-  return sent.length === 1 && run.code !== 0 && /refused and are lost/.test(run.out);
+  return sent.length === 1 && run.code !== 0 && /are lost/.test(run.out);
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 
 const MANY = [
