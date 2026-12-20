@@ -301,7 +301,7 @@ test.run('the Agent\'s tile is gone, so it cannot be reopened', 0.2, async funct
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
-  return ((await T('tiles()')).indexOf('spirit.app.agent') === -1) ? true : false;
+  return (await waitFor('tiles().indexOf("spirit.app.agent") === -1', 10000)) ? true : false;
 }, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('after the shell boots again none of the Agent is loaded', 0.2, async function () {
   if (!N || !N.up) return false;
