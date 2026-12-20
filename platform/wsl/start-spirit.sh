@@ -31,6 +31,14 @@
 
 set -u
 
+# WSL only (goal/G49.75): the editor's folder-open task runs this on any Linux,
+# and on Andy's Ubuntu box it started a second node from his checkout on his
+# own node's state. A plain Linux starts its node through its labMaster.
+if ! grep -qi microsoft /proc/version 2>/dev/null; then
+  echo "start-spirit.sh: not WSL, nothing started"
+  exit 0
+fi
+
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 NODE_BIN="$(command -v node || echo /usr/bin/node)"
