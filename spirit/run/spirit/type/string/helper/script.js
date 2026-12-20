@@ -8,7 +8,7 @@
   var T = {
     MAX_BYTES: MAX_BYTES,
     defaultValue: function () { return 'spirit.fs.loadFile'; },
-    ruleDescription: function () { return 'a helper: dotted names of letters, camel case and underscores allowed, digits only after the first letter of the last, at most 260 bytes'; },
+    ruleDescription: function () { return 'a helper: dotted names of letters, camel case or underscores, digits only after the last name\'s first letter, at most 260 bytes'; },
     isValid: function (v) {
       if (typeof v !== 'string') no('a helper is a string');
       if (bytes(v) > MAX_BYTES) no('a helper is at most ' + MAX_BYTES + ' bytes');
