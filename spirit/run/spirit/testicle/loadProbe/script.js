@@ -40,6 +40,7 @@ async function measure(o, write, before) {
   try {
     if (errText) throw new Error(errText);
     at = s.requireScript(rel);
+    if (at instanceof Error) throw at;
     promise = !!(at && typeof at.then === 'function');
   } catch (e) { errText = String(e && e.message || e); }
   process.removeListener('exit', atExit);
