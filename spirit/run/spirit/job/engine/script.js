@@ -287,7 +287,7 @@ function installJobs(port) {
     const args = appServerArgs(rootDir, script).concat([JSON.stringify(values), '--pipe', pipe, '--state', state], nodeArgOf(rootDir));
     args.push('--debug', String(appDebug(rootDir, dir)));
     appArgs.set(dir, args);
-    const job = startServerJob('node', args, { operated: 'node' });
+    const job = startServerJob(process.execPath, args, { operated: 'node' });
     nodeServers.set(dir, job);
     if (client && typeof client.register === 'function') client.register(idOf(dir), pipe);
     return job;

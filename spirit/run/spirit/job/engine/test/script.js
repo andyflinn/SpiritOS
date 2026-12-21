@@ -1129,6 +1129,10 @@ function mountPart() {
   test.run('the node operates the probe server', 0.2, function () {
     return (!!job && job.data && job.data.operated === 'node') || false;
   }, test.limit.quick);
+  test.run('the probe server runs on the node\'s own node binary, never on whichever node comes first on the PATH', 0.2, function () {
+    if (!job || !job.data || !path.isAbsolute(String(job.data.command || ''))) return false;
+    try { return fs.realpathSync(job.data.command) === fs.realpathSync(process.execPath); } catch (e) { return false; }
+  }, test.limit.quick);
 
   if (POSIX) {
     test.run('its door is the socket pipePathFor names in the temp folder, outside its state folder', 0.2, function () {

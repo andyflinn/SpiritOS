@@ -151,6 +151,7 @@ Andy: *"JUST loading functional server and associating the <name> as "branch" na
 - `<name>` is its branch in the flat table, and its verb answers through the node.
 - its branch is at its top, `api.js` beside `<name>.js`, as `spirit/<branch>/` has it (goal/G43.27). The interface reads the app folder, and so does `fs.load` of a path in it; the branch carries no FS set (goal/G43.20). A `branch/` folder beside it is ignored.
 - `<name>.json` has no `kind` or `operated`. The node operates the server.
+- The node starts an app server on its own node binary (`process.execPath`), never on a bare `node` looked up on the PATH: a node upgraded to a newer node otherwise runs its apps, testicle among them, on the older one still first on the PATH (Ubuntu, 2026-12-21: the node on 24, its apps on 22).
 - Its module id is `spirit.app.<name>`.
 - Its door is a socket in `spirit/state/<name>/`, on POSIX. None is in its `data/`.
 - The node hands it `spirit/state/<name>/data` as `--state`.
