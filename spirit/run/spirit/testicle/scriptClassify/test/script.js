@@ -85,7 +85,7 @@ function standInNode() {
 function classify(run, scripts) {
   return new Promise(function (resolve) {
     const env = Object.assign({}, process.env);
-    Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && k !== 'SPIRIT_TESTICLE_RUN') delete env[k]; });
+    Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && test.runVariables.indexOf(k) === -1) delete env[k]; });
     const kid = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs(SUBJECT, scripts), cwd: run, env: env });
     let out = '';
     kid.onStdout(function (c) { out += c; });
@@ -285,7 +285,7 @@ const processTreeOf = function (rows, root) {
 function classifyWatched(run, scripts, ms) {
   return new Promise(function (resolve) {
     const env = Object.assign({}, process.env);
-    Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && k !== 'SPIRIT_TESTICLE_RUN') delete env[k]; });
+    Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && test.runVariables.indexOf(k) === -1) delete env[k]; });
     const kid = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs(SUBJECT, scripts), cwd: run, env: env });
     const seen = Object.create(null);
     let out = '';

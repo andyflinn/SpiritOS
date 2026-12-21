@@ -3,7 +3,18 @@
 
 const SPIRIT = spirit;
 const path = require('path');
-if (!process.env.SPIRIT_TESTICLE_RUN) {
+const RUN_VARIABLES = Object.freeze(['SPIRIT_TESTICLE_RUN', 'SPIRIT_RUN_PIDS']);
+function startedByTesticle() {
+  const fs = require('fs');
+  const mark = String(process.env[RUN_VARIABLES[0]] || '');
+  const pids = String(process.env[RUN_VARIABLES[1]] || '');
+  if (!mark || !pids || path.basename(pids) !== mark || path.basename(path.dirname(pids)) !== 'pids') return false;
+  const owner = Number(mark.split('-')[0]);
+  if (!(owner > 0)) return false;
+  try { process.kill(owner, 0); } catch (e) { if (e.code !== 'EPERM') return false; }
+  return fs.existsSync(path.join(pids, String(process.pid)));
+}
+if (!startedByTesticle()) {
   process.stderr.write('a suite runs only when testicle starts it: press it through spirit.app.testicle.run\n');
   process.exit(1);
 }
@@ -142,6 +153,7 @@ const queue = [];
 const afters = [];
 let started = false;
 function start() { if (!started) { started = true; ownImmediate(runAll); } }
+test.runVariables = RUN_VARIABLES;
 test.limit = Object.freeze({ quick: 1000, slow: 15000, long: 30000 });
 let forScript = '';
 test.forScript = function (script, fn) {

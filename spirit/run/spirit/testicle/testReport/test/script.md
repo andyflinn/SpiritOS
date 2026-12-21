@@ -53,6 +53,7 @@ process, its exit code 1 when a test failed.
 - A title keeps the description rule of `spirit/type/string/description/script.js` (goal/G47.4: *"test titles are constrained BY
   DESCRIPTION_MAX_BYTES"*): at 128 bytes it passes, at 129 bytes its test fails, counted in bytes, printed whole.
 - A suite runs only when testicle started it (goal/G49.75; Andy: *"of course it's ALL BULLSHIT, if you keep the code that allows a suite run by-hand"*): started with no testicle run mark (SPIRIT_TESTICLE_RUN, which testicle's runner sets for every suite it starts and a suite's own children inherit), the reporter says so, runs no test, reports nothing and exits 1.
+  A mark alone is not enough (Andy, 2026-12-21: *"CW STILL MOTHERFUCKING RUNNING suites BY MOTHERFUCKING HAND"*; wsl had set a copied mark by hand): the run's pid folder (SPIRIT_RUN_PIDS, named by the mark, in testicle's `pids/`) must note the suite's own process, as spirit/job's run does for every program it starts, and the testicle process the mark names must be alive. `test.runVariables` names both, for the tests that start a child suite.
 - With no node, a suite still prints its lines, and every report it could not send is lost, as above: it says so and exits 1
   (cw's review of 06096bf3d). A suite runs only under testicle, so a node that does not answer is testicle gone mid-run,
   never a checkout run by hand.

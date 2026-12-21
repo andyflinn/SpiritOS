@@ -96,7 +96,7 @@ const processTreeOf = function (rows, root) {
 };
 function plainEnv() {
   const env = Object.assign({}, process.env);
-  Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && k !== 'SPIRIT_TESTICLE_RUN') delete env[k]; });
+  Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && test.runVariables.indexOf(k) === -1) delete env[k]; });
   return env;
 }
 function worldUp(ms) {

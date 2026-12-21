@@ -247,7 +247,7 @@ function fakeNode() {
 function runSuite(run, rel, args, extraEnv) {
   return new Promise(function (resolve) {
     const env = Object.assign({}, process.env);
-    Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && k !== 'SPIRIT_TESTICLE_RUN') delete env[k]; });
+    Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && test.runVariables.indexOf(k) === -1) delete env[k]; });
     Object.assign(env, extraEnv || {});
     const kid = jobRun.run({ command: process.execPath, args: spirit.requireScript('spirit/path/script.js').startArgs(rel, args || []), cwd: run, env: env, limitMs: 30000 });
     let out = '';
@@ -292,6 +292,20 @@ test.run('a suite not started by testicle refuses to run: started with no testic
     kid.done.then(function (d) { resolve({ code: d.exitCode, out: out }); });
   });
   return (r.code === 1 && /a suite runs only when testicle starts it/.test(r.out) && markIn(r.out, 'it passes') === '' && W.node.sets.length === before) || false;
+}, test.limit.slow, { why: 'it starts the planted suite as a process' });
+test.run('a suite handed a copied testicle run mark, but started by no run of testicle, refuses to run: its process noted in no pid folder of that run, it says so, runs no test, reports nothing and exits 1', 0.9, async function () {
+  if (!W.tree) return false;
+  const before = W.node.sets.length;
+  const r = await new Promise(function (resolve) {
+    const env = Object.assign({}, process.env);
+    Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && k !== test.runVariables[0]) delete env[k]; });
+    const kid = jobRun.run({ command: process.execPath, args: spirit.requireScript('spirit/path/script.js').startArgs('spirit/zzprobe/test/probe.js', []), cwd: W.tree.run, env: env });
+    let out = '';
+    kid.onStdout(function (c) { out += c; });
+    kid.onStderr(function (c) { out += c; });
+    kid.done.then(function (d) { resolve({ code: d.exitCode, out: out, mark: env[test.runVariables[0]] }); });
+  });
+  return (!!r.mark && r.code === 1 && /a suite runs only when testicle starts it/.test(r.out) && markIn(r.out, 'it passes') === '' && W.node.sets.length === before) || false;
 }, test.limit.slow, { why: 'it starts the planted suite as a process' });
 test.run('a body returning true passes, its title printed with ✅', 0.2, function () {
   return passed('it passes');
@@ -357,7 +371,7 @@ const stopProbe = async function (stop, file) {
   const dir = path.join(W.tree.run, 'spirit', 'zzprobe', 'test');
   ['stopped-started.txt', 'stopped-after.txt'].forEach(function (f) { try { fs.rmSync(path.join(dir, f), { force: true }); } catch (e) {  } });
   const env = Object.assign({}, process.env);
-  Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && k !== 'SPIRIT_TESTICLE_RUN') delete env[k]; });
+  Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && test.runVariables.indexOf(k) === -1) delete env[k]; });
   const kid = jobRun.run({ command: process.execPath, args: spirit.requireScript('spirit/path/script.js').startArgs('spirit/zzprobe/test/' + file, []), cwd: W.tree.run, env: env });
   let ended = false;
   kid.done.then(function () { ended = true; });
