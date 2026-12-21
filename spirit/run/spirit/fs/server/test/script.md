@@ -23,7 +23,7 @@ goal/G43.25, moved with the watcher by goal/G49.15. The two libraries sit in `sp
 
 Andy: *"can we hide those suckers in spirit/jobs/ for now? without the damn node_modules container?"*
 
-The tree is read as it is. The watcher runs in a child process on a scratch folder inside spirit/run, removed afterwards. No node and no port are used. The tree before the move is commit 2fb29140, which holds spirit/run/node_modules/.
+The tree is read as it is. The watcher runs in a child process on a scratch folder inside spirit/run, removed afterwards. No node and no port are used. The tree before the move is commit 2fb29140, which holds spirit/run/node_modules/. A suite tree holds no history (lab's snapshot repo), so the test carries what it needs of that commit: the sha256 of each of its 12 files, line ends made plain, and the old line 6 of chokidar's index.js. Today's index.js with that line put back must hash as it did then, which proves both what line 6 was and that no other line changed. The old check that the commit lists exactly those 12 files is gone with git: the table names them (goal/G49.75).
 
 ### Requirements
 

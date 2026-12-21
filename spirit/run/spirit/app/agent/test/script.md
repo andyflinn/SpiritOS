@@ -1,7 +1,7 @@
 # spirit/app/agent/script.js
 
 The agent's branch at the app's top (goal/G43.27, requirements 1, 3 and 4). Its test is `./api.js`: the tree read as it
-is, comments stripped; the tree before the move is commit 8baa09c3.
+is, comments stripped. The tree before the move is commit 8baa09c3; the check that read its api.js judged history alone, which a suite tree does not hold, and is gone (goal/G49.75).
 
 Andy: *"spirit/app/<name>/ folders are now ALMOST the same shape as spirit/jobs/ and other system api-branches, EXCEPT, api.js sits in a folder ./api.js"*, *"i think the shape needs alignment."*
 

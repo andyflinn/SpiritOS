@@ -34,7 +34,10 @@ test.run('nothing is left in spirit/job/chokidar/ or spirit/job/readdirp/', 0.2,
 }, test.limit.quick);
 
 
-const BASE = '2fb29140';
+const BASE_HASHES = {"chokidar/LICENSE":"bdfd5e0edb6089e6586c8f15e6a86fab83ffbeeda3b3b7b33734ccb8c5906965","chokidar/README.md":"1b82b52f67c8b964ad6f1c9e1ea052d305d9a16421a48f732c5d2d5a3d821b86","chokidar/handler.d.ts":"97a50b01aa5289ea4e360a4d86f2dd8fed81a03ad657439b369dcace978feca2","chokidar/handler.js":"dbc95cbb1f149acf9155fc605a5a6aeeecf354aeff7606192378d71778126450","chokidar/index.d.ts":"7c06703b5cba08462692c2df83b4ec2faedac46ecd3a6a83240db8729f0efa71","chokidar/index.js":"4d1669ff207e874eb6185b8a4f04c1e694120b9eaf6723ddea1be7ce5583b164","chokidar/package.json":"cb75ae8c3a8ac02e09efc5886a75a87256474ac8349ceea731ec389c03a70d96","readdirp/LICENSE":"dffec71d93f273d2af7b54c6c7e7e70b3289c632ec0d7253210ec21ac336d5ac","readdirp/README.md":"3a5dbfbb94a1b9dcb1321c119ed079a146f9ce0a02f177a698135456eceaaec6","readdirp/index.d.ts":"29b4fbc889e18ffcf18274ecd17a941320164a6fab2df97c416cbd9aeb5f74a1","readdirp/index.js":"a42d9f1a7de9f9db1f2e3d7afe6ca82d337a7e65a49edbbce1f62de6b1ea18f1","readdirp/package.json":"e4243493fb09c5a7b68b2128892b6e2fa3bbc1422030a2a777975fba3a1784f6"};
+const BASE_LINE_6 = "import { readdirp, ReaddirpStream } from 'readdirp';";
+const hashOf = function (text) { return require('crypto').createHash('sha256').update(text, 'latin1').digest('hex'); };
+const plainOf = function (file) { return fs.readFileSync(file, 'latin1').replace(/\r\n/g, '\n'); };
 const OLD = 'spirit/run/node_modules/';
 const NEW = 'spirit/run/spirit/fs/';
 const SELF = /spirit\/run\/spirit\/fs\/server\/test\/script\.(js|md)$|spirit\/run\/spirit\/test\/(job|job-vendoredLibraries|fileSystem|fileSystem-vendoredFolders)\.(js|md)$|spirit\/run\/spirit\/app\/deskClient\/test\/(deskClient|deskClient-chokidar)\.(js|md)$/;
@@ -42,10 +45,6 @@ function git(args) { return jobRun.output({ command: 'git', args: args, cwd: REP
 function code(text) { return String(text).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1'); }
 const VL = { tracked: [] };
 
-test.run('the base commit holds the 12 files of spirit/run/node_modules/, chokidar and readdirp', 0.2, function () {
-  const before = git(['ls-tree', '-r', '--name-only', BASE, '--', OLD]).split('\n').filter(Boolean);
-  return before.length === 12 && before.indexOf(OLD + 'chokidar/index.js') !== -1 && before.indexOf(OLD + 'readdirp/index.js') !== -1 ? true : false;
-}, test.limit.quick);
 test.run('more than a hundred tracked files on disk are read', 0.2, function () {
   VL.tracked = git(['ls-files']).split('\n').filter(Boolean).filter(function (f) { return fs.existsSync(path.join(REPO, f)); });
   return VL.tracked.length > 100 ? true : false;
@@ -57,7 +56,7 @@ const movedWhole = function (rel) {
   const there = fs.existsSync(path.join(REPO, to)) && VL.tracked.indexOf(to) !== -1;
   if (!there) return false;
   if (rel === 'chokidar/index.js') return true;
-  const same = fs.readFileSync(path.join(REPO, to), 'latin1').replace(/\r\n/g, '\n') === jobRun.output({ command: 'git', args: ['show', BASE + ':' + f], cwd: REPO, encoding: 'buffer' }).toString('latin1').replace(/\r\n/g, '\n');
+  const same = hashOf(plainOf(path.join(REPO, to))) === BASE_HASHES[rel];
   return same ? true : false;
 };
 test.run('spirit/run/spirit/fs/chokidar/LICENSE is there, in git, as it was', 0.2, function () { return movedWhole('chokidar/LICENSE'); }, test.limit.quick);
@@ -81,10 +80,12 @@ test.run('spirit/fs/chokidar/ keeps its package.json and licence', 0.2, function
 test.run('spirit/fs/readdirp/ keeps its package.json and licence', 0.2, function () { return keeps('readdirp'); }, test.limit.quick);
 
 const idxNew = path.join(REPO, NEW, 'chokidar', 'index.js');
-test.run('line 6 of chokidar\'s index.js at the base commit imports readdirp by name', 0.2, function () {
-  VL.now = fs.existsSync(idxNew) ? fs.readFileSync(idxNew, 'utf8').split(/\r?\n/) : [];
-  VL.was = jobRun.output({ command: 'git', args: ['show', BASE + ':' + OLD + 'chokidar/index.js'], cwd: REPO }).split(/\r?\n/);
-  return !!/from\s+['"]readdirp['"]/.test(VL.was[5] || '') ? true : false;
+test.run('line 6 of chokidar\'s index.js at the base commit imports readdirp by name: put back in place of today\'s line 6, the file hashes as it did at the base commit', 0.2, function () {
+  VL.now = fs.existsSync(idxNew) ? plainOf(idxNew).split('\n') : [];
+  VL.was = VL.now.slice();
+  if (VL.was.length > 5) VL.was[5] = BASE_LINE_6;
+  VL.wasHolds = VL.now.length > 5 && hashOf(VL.was.join('\n')) === BASE_HASHES['chokidar/index.js'];
+  return (VL.wasHolds && /from\s+['"]readdirp['"]/.test(BASE_LINE_6)) ? true : false;
 }, test.limit.quick);
 test.run('line 6 of spirit/fs/chokidar/index.js imports from "../readdirp/index.js"', 0.2, function () {
   const now = VL.now || [];
@@ -94,7 +95,7 @@ test.run('no other line of index.js changed', 0.2, function () {
   const now = VL.now || [];
   const was = VL.was || [];
   const differ = now.length ? was.map(function (l, i) { return l === now[i] ? -1 : i + 1; }).filter(function (i) { return i !== -1; }) : [];
-  return now.length === was.length && differ.length === 1 && differ[0] === 6 ? true : false;
+  return VL.wasHolds && now.length === was.length && differ.length === 1 && differ[0] === 6 ? true : false;
 }, test.limit.quick);
 test.run('index.js names readdirp by name nowhere', 0.2, function () {
   const now = VL.now || [];

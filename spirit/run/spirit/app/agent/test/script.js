@@ -8,18 +8,12 @@ const RUN = spirit.runRoot;
 const S = spirit;
 const REPO = path.resolve(RUN, '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const BASE = '8baa09c3';
 const SELF = /spirit\/app\/agent\/test\/script\.(js|md|json)$/;
 
 function read(rel) { const f = path.join(RUN, rel); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n') : ''; }
 
-const VERBS = ['provider', 'model', 'persona', 'job'];
 const X = { tracked: null, verbs: [] };
 
-test.run('before the move, the agent\'s api.js one folder down declared provider, model, persona and job', 0.2, function () {
-  const was = jobRun.output({ command: 'git', args: ['show', BASE + ':spirit/run/spirit/app/agent/api/api.js'], cwd: REPO });
-  return VERBS.every(function (v) { return new RegExp('\\n\\s+' + v + ':').test(was); }) ? true : false;
-}, test.limit.quick);
 test.run('the tracked files on disk are read', 0.2, function () {
   X.tracked = jobRun.output({ command: 'git', args: ['ls-files'], cwd: REPO }).split('\n').filter(Boolean).filter(function (f) { return fs.existsSync(path.join(REPO, f)); });
   return X.tracked.length > 100 ? true : false;
