@@ -14,8 +14,9 @@ test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: tr
 const RUN = spirit.runRoot;
 const SUBJECT = 'spirit/testicle/labNodes/script.js';
 const JOB_RUN = 'spirit/job/run/script.js';
+const PROCESSES = 'spirit/app/testicle/engine/processes/script.js';
 const plant = function (run) {
-  [SUBJECT, JOB_RUN].forEach(function (f) { const to = path.join(run, ...f.split('/')); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(RUN, ...f.split('/')), to); });
+  [SUBJECT, JOB_RUN, PROCESSES].forEach(function (f) { const to = path.join(run, ...f.split('/')); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(RUN, ...f.split('/')), to); });
   fs.writeFileSync(path.join(run, 'spirit', 'script.js'), STAND_IN_CORE);
 };
 const nodeSays = function (code, run) {
@@ -26,8 +27,8 @@ const nodeSays = function (code, run) {
 const STAND_IN_CORE = "'use strict';\nconst S = { runRoot: require('path').join(__dirname, '..'), requireScript: function (p) { return require(require('path').join(__dirname, '..', p)); } };\nglobalThis.spirit = S;\nmodule.exports = S;\n";
 function askCopy(run) {
   const code = 'const S = require(' + JSON.stringify(path.join(run, 'spirit', 'script.js')) + '); const L = S.requireScript(' + JSON.stringify(SUBJECT) + ');' +
-    ' let refused = ""; try { L.handOutSync("node"); } catch (e) { refused = String(e && e.message || e); }' +
-    ' process.stdout.write(JSON.stringify({ lab: L.LAB, nested: L.NESTED, found: L.FOUND, refused: L.FOUND ? "" : refused }));';
+    ' (L.FOUND ? Promise.resolve("") : L.handOut("node").then(function () { return ""; }, function (e) { return String(e && e.message || e); })).then(function (refused) {' +
+    ' process.stdout.write(JSON.stringify({ lab: L.LAB, nested: L.NESTED, found: L.FOUND, refused: refused })); process.exit(0); });';
   return nodeSays(code, run);
 }
 
@@ -46,12 +47,17 @@ test.run('run from the checkout, its lab is repo://lab/ beside it, lab\'s repo a
 }, test.limit.slow, { why: 'a process of its own loads a planted copy' });
 
 const H = { lab: null, lock: '', held: '' };
-test.run('handOutSync hands out a node of its pool under lab\'s nodes, locked by this process', 0.4, function () {
-  H.lab = LAB.handOutSync('node');
+test.run('handOut hands out a node of its pool under lab\'s nodes, locked by this process, and the event loop stays free all the while: a 100 ms timer keeps ticking', 0.8, async function () {
+  let ticks = 0, gap = 0, last = Date.now();
+  const timer = setInterval(function () { const now = Date.now(); gap = Math.max(gap, now - last); last = now; ticks += 1; }, 100);
+  const began = Date.now();
+  try { H.lab = await LAB.handOut('node'); } finally { clearInterval(timer); }
+  gap = Math.max(gap, Date.now() - last);
+  H.free = Date.now() - began < 300 || gap < 1000;
   H.lock = path.join(LAB.NODES, H.lab.name + '.lock');
   try { H.held = fs.readFileSync(H.lock, 'utf8').trim(); } catch (e) { H.held = ''; }
   return (LAB.POOLS.node.indexOf(H.lab.name) !== -1 && H.lab.root === path.join(LAB.NODES, H.lab.name) &&
-    H.lab.run === path.join(H.lab.root, 'spirit', 'run') && H.held === String(process.pid)) || false;
+    H.lab.run === path.join(H.lab.root, 'spirit', 'run') && H.held === String(process.pid) && H.free) || false;
 }, test.limit.slow, { why: 'lab takes a snapshot of the checkout and resets a node' });
 test.run('its copy in a lab node finds the lab that node belongs to', 0.4, function () {
   if (!H.lab) return false;
@@ -110,9 +116,9 @@ test.run('a lab node holds the checkout\'s files as they stand: its commit, an e
   fs.writeFileSync(path.join(run, 'spirit', 'zzEdited.js'), 'edited\n');
   fs.writeFileSync(path.join(run, 'spirit', 'zzNew.js'), 'new\n');
   fs.writeFileSync(path.join(run, 'spirit', 'script.js'), STAND_IN_CORE);
-  const code = 'require(' + JSON.stringify(path.join(run, 'spirit', 'script.js')) + '); const L = spirit.requireScript(' + JSON.stringify(SUBJECT) + '); const h = L.handOutSync("node"); const fs = require("fs"), path = require("path");' +
+  const code = 'require(' + JSON.stringify(path.join(run, 'spirit', 'script.js')) + '); const L = spirit.requireScript(' + JSON.stringify(SUBJECT) + '); const fs = require("fs"), path = require("path"); L.handOut("node").then(function (h) {' +
     ' const read = function (n) { try { return fs.readFileSync(path.join(h.run, "spirit", n), "utf8"); } catch (e) { return ""; } };' +
-    ' process.stdout.write(JSON.stringify({ run: h.run, committed: read("zzCommitted.js"), edited: read("zzEdited.js"), fresh: read("zzNew.js") })); h.release();';
+    ' process.stdout.write(JSON.stringify({ run: h.run, committed: read("zzCommitted.js"), edited: read("zzEdited.js"), fresh: read("zzNew.js") })); h.release(); process.exit(0); });';
   const r = nodeSays(code, run);
   if (!r) return false;
   return (!!r && r.run.indexOf(path.join(repo, 'lab', 'node') + path.sep) === 0 && r.committed === 'committed\n' && r.edited === 'edited\n' && r.fresh === 'new\n') || false;

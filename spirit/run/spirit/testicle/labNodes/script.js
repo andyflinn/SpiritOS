@@ -3,7 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { runSync } = spirit.requireScript('spirit/job/run/script.js');
+const { runAsync } = spirit.requireScript('spirit/job/run/script.js');
 
 const HOME = path.resolve(spirit.runRoot, '..', '..');
 const AROUND = path.resolve(HOME, '..', '..');
@@ -17,12 +17,11 @@ const NODES = path.join(LAB, 'node');
 const BRANCH = 'lab/snapshot';
 const POOLS = { node: ['personal1', 'personal2', 'personal3', 'personal4', 'personal5', 'personal6'], relay: ['relay1', 'relay2'], suite: ['suite1', 'suite2'] };
 
-const sleepSync = function (ms) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); };
 const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
-function git(args, opts) {
-  const r = runSync({ command: 'git', args: args, cwd: (opts || {}).cwd });
+async function git(args, opts) {
+  const r = await runAsync({ command: 'git', args: args, cwd: (opts || {}).cwd });
   if (r.exitCode !== 0) throw new Error('git ' + args.join(' ') + ': ' + r.stderr);
-  return r.stdout.trim();
+  return String(r.stdout).trim();
 }
 function labGit(args) { return git(['--git-dir=' + path.join(LAB_REPO, '.git'), '--work-tree=' + REPO].concat(args), { cwd: REPO }); }
 function alive(pid) { if (!pid) return false; try { process.kill(Number(pid), 0); return true; } catch (e) { return e.code === 'EPERM'; } }
@@ -45,16 +44,11 @@ async function withLabLock(fn) {
   try { return await fn(); } finally { try { fs.unlinkSync(at); } catch (e) {  } }
 }
 
-function ensureRepo() {
-  if (fs.existsSync(path.join(LAB_REPO, '.git'))) { git(['-C', LAB_REPO, 'config', 'core.ignorecase', 'false']); return; }
+async function ensureRepo() {
+  if (fs.existsSync(path.join(LAB_REPO, '.git'))) { await git(['-C', LAB_REPO, 'config', 'core.ignorecase', 'false']); return; }
   fs.mkdirSync(LAB_REPO, { recursive: true });
-  git(['init', '-q', '-b', 'lab/base', LAB_REPO]);
-  git(['-C', LAB_REPO, 'config', 'core.ignorecase', 'false']);
-  git(['-C', LAB_REPO, 'config', 'core.autocrlf', 'false']);
-  git(['-C', LAB_REPO, 'config', 'core.safecrlf', 'false']);
-  git(['-C', LAB_REPO, 'config', 'user.name', 'lab']);
-  git(['-C', LAB_REPO, 'config', 'user.email', 'lab@lab.invalid']);
-  git(['-C', LAB_REPO, 'config', 'commit.gpgsign', 'false']);
+  await git(['init', '-q', '-b', 'lab/base', LAB_REPO]);
+  for (const c of [['core.ignorecase', 'false'], ['core.autocrlf', 'false'], ['core.safecrlf', 'false'], ['user.name', 'lab'], ['user.email', 'lab@lab.invalid'], ['commit.gpgsign', 'false']]) await git(['-C', LAB_REPO, 'config'].concat(c));
 }
 
 function clearGitLocks(gitDir, names) {
@@ -73,21 +67,21 @@ function recasedTwice(names) {
   }
   return false;
 }
-function snapshotUnlocked() {
-  ensureRepo();
+async function snapshotUnlocked() {
+  await ensureRepo();
   clearGitLocks(path.join(LAB_REPO, '.git'), ['index.lock', 'HEAD.lock', path.join('refs', 'heads', BRANCH + '.lock')]);
-  labGit(['add', '-A', '--', 'spirit/run']);
-  if (recasedTwice(labGit(['ls-files', '-z', '--', 'spirit/run']).split('\0').filter(Boolean))) {
+  await labGit(['add', '-A', '--', '.', ':(exclude)lab']);
+  if (recasedTwice((await labGit(['ls-files', '-z', '--', '.', ':(exclude)lab'])).split('\0').filter(Boolean))) {
     try { fs.rmSync(path.join(LAB_REPO, '.git', 'index'), { force: true }); } catch (e) {  }
-    labGit(['add', '-A', '--', 'spirit/run']);
+    await labGit(['add', '-A', '--', '.', ':(exclude)lab']);
   }
-  const tree = labGit(['write-tree']);
+  const tree = await labGit(['write-tree']);
   let parent = '';
-  try { parent = labGit(['rev-parse', '-q', '--verify', 'refs/heads/' + BRANCH]); } catch (e) { parent = ''; }
-  if (parent && labGit(['rev-parse', parent + '^{tree}']) === tree) return parent;
-  let head = ''; try { head = git(['-C', REPO, 'rev-parse', 'HEAD']); } catch (e) { head = 'unknown'; }
-  const sha = labGit(['commit-tree', tree, '-m', 'lab snapshot of the checkout at ' + head].concat(parent ? ['-p', parent] : []));
-  labGit(['update-ref', 'refs/heads/' + BRANCH, sha]);
+  try { parent = await labGit(['rev-parse', '-q', '--verify', 'refs/heads/' + BRANCH]); } catch (e) { parent = ''; }
+  if (parent && (await labGit(['rev-parse', parent + '^{tree}'])) === tree) return parent;
+  let head = ''; try { head = await git(['-C', REPO, 'rev-parse', 'HEAD']); } catch (e) { head = 'unknown'; }
+  const sha = await labGit(['commit-tree', tree, '-m', 'lab snapshot of the checkout at ' + head].concat(parent ? ['-p', parent] : []));
+  await labGit(['update-ref', 'refs/heads/' + BRANCH, sha]);
   return sha;
 }
 const SNAPSHOT_KEEP_MS = 60000;
@@ -167,29 +161,29 @@ function stopNode(name) {
   try { fs.unlinkSync(pidPath(name)); } catch (e) {  }
 }
 
-function addWorktree(dir, sha) {
-  const registered = function () { try { return git(['-C', LAB_REPO, 'worktree', 'list', '--porcelain']).split('\n').some(function (l) { return /^worktree /.test(l) && path.resolve(l.replace(/^worktree /, '')) === path.resolve(dir); }); } catch (e) { return false; } };
-  try { git(['-C', LAB_REPO, 'worktree', 'prune']); } catch (e) {  }
-  if (registered()) {
-    try { git(['-C', LAB_REPO, 'worktree', 'unlock', dir]); } catch (e) {  }
-    git(['-C', LAB_REPO, 'worktree', 'remove', '--force', '--force', dir]);
+async function addWorktree(dir, sha) {
+  const registered = async function () { try { return (await git(['-C', LAB_REPO, 'worktree', 'list', '--porcelain'])).split('\n').some(function (l) { return /^worktree /.test(l) && path.resolve(l.replace(/^worktree /, '')) === path.resolve(dir); }); } catch (e) { return false; } };
+  try { await git(['-C', LAB_REPO, 'worktree', 'prune']); } catch (e) {  }
+  if (await registered()) {
+    try { await git(['-C', LAB_REPO, 'worktree', 'unlock', dir]); } catch (e) {  }
+    await git(['-C', LAB_REPO, 'worktree', 'remove', '--force', '--force', dir]);
   }
-  try { git(['-C', LAB_REPO, 'worktree', 'prune']); } catch (e) {  }
+  try { await git(['-C', LAB_REPO, 'worktree', 'prune']); } catch (e) {  }
   if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true, force: true });
-  git(['-C', LAB_REPO, 'worktree', 'add', '-q', '--detach', dir, sha]);
+  await git(['-C', LAB_REPO, 'worktree', 'add', '-q', '--detach', dir, sha]);
 }
-function cleanTree(dir) {
-  try { git(['-C', dir, '-c', 'core.longpaths=true', 'clean', '-q', '-ffdx']); return; } catch (e) {
+async function cleanTree(dir) {
+  try { await git(['-C', dir, '-c', 'core.longpaths=true', 'clean', '-q', '-ffdx']); return; } catch (e) {
     let left = [];
-    try { left = git(['-C', dir, '-c', 'core.longpaths=true', 'clean', '-n', '-ffdx']).split('\n').map(function (l) { return l.replace(/^Would remove /, '').trim(); }).filter(Boolean); } catch (r) { throw e; }
+    try { left = (await git(['-C', dir, '-c', 'core.longpaths=true', 'clean', '-n', '-ffdx'])).split('\n').map(function (l) { return l.replace(/^Would remove /, '').trim(); }).filter(Boolean); } catch (r) { throw e; }
     left.forEach(function (rel) { fs.rmSync(path.join(dir, rel), { recursive: true, force: true }); });
-    const still = git(['-C', dir, '-c', 'core.longpaths=true', 'clean', '-n', '-ffdx']);
+    const still = await git(['-C', dir, '-c', 'core.longpaths=true', 'clean', '-n', '-ffdx']);
     if (still) throw new Error('still there after the clean: ' + still.slice(0, 200));
   }
 }
-function dropRecasedFolders(dir, sha) {
+async function dropRecasedFolders(dir, sha) {
   let list = [];
-  try { list = git(['-C', dir, '-c', 'core.quotepath=false', 'ls-tree', '-r', '--name-only', sha]).split('\n').filter(Boolean); } catch (e) { return; }
+  try { list = (await git(['-C', dir, '-c', 'core.quotepath=false', 'ls-tree', '-r', '--name-only', sha])).split('\n').filter(Boolean); } catch (e) { return; }
   const kids = new Map();
   list.forEach(function (p) {
     const parts = p.split('/');
@@ -208,17 +202,17 @@ function dropRecasedFolders(dir, sha) {
     });
   });
 }
-function resetTree(name, dir, sha) {
+async function resetTree(name, dir, sha) {
   const own = nodeGitDir(dir);
   if (own) clearGitLocks(own, ['index.lock', 'HEAD.lock']);
   let last = null;
   for (let i = 0; i < 20; i++) {
     try {
-      dropRecasedFolders(dir, sha);
-      git(['-C', dir, '-c', 'core.longpaths=true', 'checkout', '-q', '-f', '--detach', sha]);
-      cleanTree(dir);
+      await dropRecasedFolders(dir, sha);
+      await git(['-C', dir, '-c', 'core.longpaths=true', 'checkout', '-q', '-f', '--detach', sha]);
+      await cleanTree(dir);
       return dir;
-    } catch (e) { last = e; sleepSync(250); }
+    } catch (e) { last = e; await sleep(250); }
   }
   throw new Error('lab node ' + name + ' could not be reset: ' + String(last && (last.stderr || last.message)).slice(0, 300));
 }
@@ -247,7 +241,7 @@ async function reset(name, sha) {
   stopNode(name);
   const dir = path.join(NODES, name);
   await endInFolder(dir);
-  if (!fs.existsSync(path.join(dir, '.git'))) { await withLabLock(function () { addWorktree(dir, sha); }); return dir; }
+  if (!fs.existsSync(path.join(dir, '.git'))) { await withLabLock(function () { return addWorktree(dir, sha); }); return dir; }
   return resetTree(name, dir, sha);
 }
 
@@ -268,40 +262,10 @@ async function handOut(kind) {
   }
 }
 
-function withLabLockSync(fn) {
-  fs.mkdirSync(NODES, { recursive: true });
-  const at = path.join(NODES, '.lab.lock');
-  while (!tryLabLock(at)) sleepSync(50);
-  try { return fn(); } finally { try { fs.unlinkSync(at); } catch (e) {  } }
-}
-function handOutSync(kind) {
-  needLab();
-  const sha = handedSha() || withLabLockSync(snapshotUnlocked);
-  if (!POOLS[kind]) throw new Error('no lab pool ' + kind);
-  fs.mkdirSync(NODES, { recursive: true });
-  const skip = [];
-  let last = null;
-  for (;;) {
-    const pool = POOLS[kind].filter(function (n) { return skip.indexOf(n) === -1; });
-    if (!pool.length) throw last || new Error('no lab node of ' + kind + ' could be reset');
-    let name = '';
-    while (!name) { name = withLabLockSync(function () { return firstFree(pool); }); if (!name) { selfStarved(kind, pool); sleepSync(250); } }
-    held.add(name);
-    try {
-      stopNode(name);
-      const dir = path.join(NODES, name);
-      if (!fs.existsSync(path.join(dir, '.git'))) withLabLockSync(function () { addWorktree(dir, sha); });
-      else resetTree(name, dir, sha);
-      return { name: name, root: dir, run: path.join(dir, 'spirit', 'run'), sha: sha,
-        started: function (pid) { noteNode(name, pid); }, release: function () { release(name); } };
-    } catch (e) { release(name); last = e; skip.push(name); console.error('lab: ' + name + ' could not be reset, the next node taken: ' + String(e && e.message || e).slice(0, 300)); }
-  }
-}
-
 function seatMembers(run, rows) {
   const store = spirit.requireScript('spirit/nodeStore/script.js').open(run);
   const at = Date.now();
   (rows || []).forEach(function (r) { store.members.put({ publicKey: r.publicKey, publicLabel: r.publicLabel || '', claimedAt: at }); });
   return (rows || []).length;
 }
-module.exports = { endInFolder: endInFolder, reset: reset, handOut: handOut, handOutSync: handOutSync, noteNode: noteNode, stopNode: stopNode, snapshot: snapshot, snapshotNow: snapshotNow, headNow: headNow, seatMembers: seatMembers, POOLS: POOLS, LAB: LAB, NODES: NODES, LAB_REPO: LAB_REPO, BRANCH: BRANCH, REPO: REPO, NESTED: NESTED, FOUND: FOUND };
+module.exports = { endInFolder: endInFolder, reset: reset, handOut: handOut, noteNode: noteNode, stopNode: stopNode, snapshot: snapshot, snapshotNow: snapshotNow, headNow: headNow, seatMembers: seatMembers, POOLS: POOLS, LAB: LAB, NODES: NODES, LAB_REPO: LAB_REPO, BRANCH: BRANCH, REPO: REPO, NESTED: NESTED, FOUND: FOUND };

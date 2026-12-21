@@ -121,7 +121,7 @@ const reportedOnce = function (rel, want) {
 
 test.run('a stand-in node and a lab tree holding the classifier and the planted scripts stand up', 0.2, async function () {
   W.node = await standInNode();
-  W.tree = LABH.scratchTree();
+  W.tree = await LABH.scratchTree();
   const run = W.tree.run;
   W.before = OWN.concat(['spirit/state/environment.json']).map(function (rel) { const at = path.join(run, rel); return { rel: rel, had: fs.existsSync(at) ? fs.readFileSync(at) : null }; });
   W.plants = planter(run);

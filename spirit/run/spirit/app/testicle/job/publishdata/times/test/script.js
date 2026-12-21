@@ -29,9 +29,9 @@ test.run('spirit/app/testicle/job/publishdata/times/script.js is there and loads
   try { m = require(path.join(RUN, REL)); } catch (e) { m = null; }
   return (!!m && typeof m.write === 'function' && typeof m.read === 'function') || false;
 }, test.limit.quick);
-test.run('a scratch tree holds a copy of it', 0.2, function () {
+test.run('a scratch tree holds a copy of it', 0.2, async function () {
   if (!there()) return false;
-  W.tree = H.scratchTree();
+  W.tree = await H.scratchTree();
   const to = path.join(W.tree.run, REL);
   fs.mkdirSync(path.dirname(to), { recursive: true });
   fs.copyFileSync(path.join(RUN, REL), to);

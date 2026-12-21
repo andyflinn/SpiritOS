@@ -69,7 +69,7 @@ function serverApps(run) {
 }
 
 async function ownScratch() {
-  const root = LABH.scratchTree().root;
+  const root = (await LABH.scratchTree()).root;
   const run = path.join(root, 'spirit', 'run');
   SCRIPTS.forEach(function (rel) {
     const from = path.join(RUN, rel);

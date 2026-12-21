@@ -7,11 +7,11 @@ to product rules) or are they tests?!"*), loaded by `spirit.requireScript`, its 
 
 - **Where the lab is:** run from a checkout, `repo://lab/` beside its `spirit/run` (`LAB`, `REPO`, `NODES`, `LAB_REPO`;
   `NESTED` false, `FOUND` true).
-- **From inside a lab node** (a tree holding `spirit/run` alone, under `repo://lab/node/<name>/`): its own copy finds the lab
+- **From inside a lab node** (a tree holding the checkout but its `lab/`, under `repo://lab/node/<name>/`): its own copy finds the lab
   that node belongs to (`NESTED` true), as headLessChrome found the outer `labNodes.js` before.
 - **No lab around:** a copy in a tree with neither finds none (`FOUND` false), hands out nothing (`no lab: ...`) and makes no
   lab there.
-- **A hand-out:** `handOutSync('node')` answers a node of `POOLS.node` under `NODES`, its tree `<root>/spirit/run`, its lock
+- **A hand-out:** `handOut('node')` answers, and every git step it takes runs async, so the event loop of the process asking stays free all the while (a 100 ms timer keeps ticking; a hand-out that froze it ran past a check's limit on Andy's node, goal/G49.75); a node of `POOLS.node` under `NODES`, its tree `<root>/spirit/run`, its lock
   holding this process's pid; `release()` removes the lock.
 - **Stopping a node:** `stopNode(name)` ends the whole process tree of the pid `noteNode(name, pid)` wrote, a process the
   node started included, as its app servers are (goal/G49.70: app servers outlived their node in wsl's labs). It ends them
@@ -26,5 +26,7 @@ to product rules) or are they tests?!"*), loaded by `spirit.requireScript`, its 
 Andy, 2026-12-16: the lab nodes are updated once per run, not once per suite. Every suite process used to scan the whole checkout for its first hand-out (about 0.37 s each on Windows).
 
 - **headNow()** answers the checkout's commit, read from its git files (HEAD, the ref, packed-refs), no process started.
-- **A handed sha:** with `SPIRIT_LAB_SHA` and `SPIRIT_LAB_HEAD` in its environment, `snapshot()` and `handOutSync` take that sha and scan nothing, as long as `SPIRIT_LAB_HEAD` is the checkout's commit now; once the commit moved on, they take their own.
+- **A handed sha:** with `SPIRIT_LAB_SHA` and `SPIRIT_LAB_HEAD` in its environment, `snapshot()` and `handOut` take that sha and scan nothing, as long as `SPIRIT_LAB_HEAD` is the checkout's commit now; once the commit moved on, they take their own.
 - **snapshotNow()** takes a snapshot whatever is kept, and answers `{ sha, head }`, head read before the scan.
+
+- **What a snapshot holds:** the whole checkout, its root files too (DESK.md, package.json, .gitattributes, bash/), but its `lab/`: a lab node holding a `lab/` of its own would take it for its lab (wsl, goal/G49.75: suites of spirit and mergeRules read those root files).

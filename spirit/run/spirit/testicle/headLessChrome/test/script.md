@@ -33,7 +33,7 @@ moves at once"*. Each hand-out is asked from a child process of its own, as a te
 Tests that made their world in plain functions, copying the tree and starting `spirit/server/script.js` themselves, moved onto lab
 with three helpers, so every node a test uses is one of lab's:
 
-- **`scratchTree()`**: a lab node reset to the files under test, no node on it yet, handed out without a promise (it waits
+- **`scratchTree()`**: answers a promise of a lab node (the lab hands nodes out async only, so the asking process keeps its event loop free) reset to the files under test, no node on it yet, handed out without a promise (it waits
   by blocking while every node is taken). Answers `{ root, run, name, release() }`. One call takes one lab node, never more.
 - **`startNodeOn(run, port, o)`**: `spirit/server/script.js` started on such a tree's `spirit/run` on the test's port, the child
   answered at once (`o.stdio`, `o.windowsHide` as spawn's). A `run` lab did not hand out to this process is refused.

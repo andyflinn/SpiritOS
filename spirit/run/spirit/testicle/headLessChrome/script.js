@@ -103,7 +103,6 @@ const LAB = {
   },
   nested: false,
   handOut: function (kind) { return LAB.get().handOut(kind).then(LAB.own); },
-  handOutSync: function (kind) { return LAB.own(LAB.get().handOutSync(kind)); },
   own: function (lab) {
     if (LAB.nested) syncTree(RUN, lab.run);
     return lab;
@@ -236,8 +235,8 @@ async function scratchNode(o) {
 }
 
 const trees = new Map();
-function scratchTree() {
-  const lab = LAB.handOutSync('node');
+async function scratchTree() {
+  const lab = await LAB.handOut('node');
   trees.set(path.resolve(lab.run), lab);
   return { root: lab.root, run: lab.run, name: lab.name, release: function () { trees.delete(path.resolve(lab.run)); lab.release(); } };
 }
