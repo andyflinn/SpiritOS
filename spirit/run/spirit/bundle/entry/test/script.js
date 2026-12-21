@@ -14,7 +14,6 @@ const ROUTE = 'spirit/type/string/route/script.js';
 const LABEL = 'spirit/type/string/label/script.js';
 const PATH = 'spirit/type/string/path/script.js';
 
-function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
 async function ask(base, call, args) {
   return labCall(new URL(base).port, call, args);

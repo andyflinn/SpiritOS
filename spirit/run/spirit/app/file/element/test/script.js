@@ -10,7 +10,6 @@ const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 const { providedNode, until, providedPage, findChrome, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
-function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); } catch (e) { return ''; } }
 function barIs(b, want) { return Array.isArray(b) && b.length === 1 && (want instanceof RegExp ? want.test(b[0]) : b[0] === want); }

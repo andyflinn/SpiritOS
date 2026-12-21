@@ -165,10 +165,8 @@ test.after(async function () {
 });
 async function call(name, args) {
   if (!N.node || !N.node.up) return null;
-  try {
-    const r = await fetch(N.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) });
-    return r.status === 200 ? await r.json() : null;
-  } catch (e) { return null; }
+  const r = await H.labCall(N.node.port, name, args);
+  return r.status === 200 ? r.body : null;
 }
 const page = function (x) { return N.chrome && N.chrome.evaluate ? N.chrome.evaluate(x) : Promise.resolve(undefined); };
 const text = async function () { return String(await page("(document.getElementById('chat') || {}).innerText || ''")); };

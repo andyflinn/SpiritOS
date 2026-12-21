@@ -586,7 +586,6 @@ function rotatePart() {
   const { until, providedNode, providedPage, findChrome, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
   function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
-  function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
   function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); } catch (e) { return ''; } }
 
   const EXPLAINED = [

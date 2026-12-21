@@ -11,8 +11,7 @@ const REL = 'spirit/element/testicleSetting/script.js';
 const W = {};
 const ev = function (expr) { return W.page.evaluate(expr).catch(function () { return {}; }); };
 const ask = function (verb, args) {
-  return fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) })
-    .then(function (r) { return r.json(); }, function () { return null; });
+  return H.labCall(W.node && W.node.port, verb, args).then(function (r) { return r.body; });
 };
 const HANDS = '(function () { window.zz = {' +
   ' mount: function () { var b = document.createElement("div"); b.id = "zzP"; b.style.cssText = "width:400px;height:300px"; document.body.appendChild(b); window.m_zzP = window.spirit.element.testicleSetting.create(b); return true; },' +

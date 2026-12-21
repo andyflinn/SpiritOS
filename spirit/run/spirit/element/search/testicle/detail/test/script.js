@@ -12,7 +12,6 @@ const test = S.requireScript('spirit/testicle/testReport/script.js');
 const { until, providedPage, providedNode, findChrome } = LABH;
 const { planter } = S.requireScript('spirit/testicle/planter/script.js');
 
-function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 
 const MODULE = path.join(RUN, 'spirit', 'element', 'search', 'testicle', 'detail', 'script.js');
 const Z = 'spirit/zzTdetail/';

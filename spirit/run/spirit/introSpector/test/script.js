@@ -6,7 +6,7 @@ const path = require('path');
 const RUN = spirit.runRoot;
 const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, sleep, labCall } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const CORE = [
   { branch: 'contact', path: 'api.js', run: 'spirit/contact/script.js' },
@@ -16,9 +16,7 @@ const CORE = [
 
 const W = {};
 const post = function (call, args) {
-  return fetch(W.N.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args }) })
-    .then(function (r) { return r.text().then(function (t) { let body = null; try { body = JSON.parse(t); } catch (e) {  } return { status: r.status, body: body, text: t }; }); },
-      function () { return { status: 0, body: null, text: '' }; });
+  return labCall(W.N && W.N.port, call, args);
 };
 function noNode() { return !(W.N && W.N.up && W.N.root); }
 

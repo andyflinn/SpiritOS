@@ -9,7 +9,6 @@ const test = S.requireScript('spirit/testicle/testReport/script.js');
 const { providedNode, until, sleep, providedPage, findChrome, labCall } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const { planter } = S.requireScript('spirit/testicle/planter/script.js');
 
-function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
 
 const MODULE = 'spirit.app.agent';

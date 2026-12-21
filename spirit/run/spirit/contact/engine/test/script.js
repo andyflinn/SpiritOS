@@ -15,7 +15,7 @@ try { contacts = LOADER.requireScript('spirit/contact/engine/script.js'); } catc
 const nodeStore = LOADER.requireScript('spirit/nodeStore/script.js');
 const nodeCard = LOADER.requireScript('spirit/nodeCard/script.js');
 const auth = LOADER.requireScript('spirit/relayAuth/script.js');
-const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 
 function cardOf(id, owner, at) {
@@ -56,9 +56,7 @@ test.run('a newer card naming nobody leaves no star', 0.8, function () {
 }, test.limit.quick);
 
 const call = async function (name, args) {
-  const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args }) });
-  const text = await r.text(); let body = null; try { body = JSON.parse(text); } catch (e) { body = null; }
-  return { status: r.status, body: body, text: text };
+  return labCall(W.node.port, name, args);
 };
 const starred = async function (key) { const g = await call('spirit.contact.search', { q: '', mine: true }); return ((g.body && g.body.items) || []).some(function (i) { return i.key === key; }); };
 const refused = function (r) { return r.status >= 400 && r.status < 500 && !!(r.body && r.body.code) && r.body.code !== 'no-such-verb' && r.body.code !== 'no-such-branch'; };

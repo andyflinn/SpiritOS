@@ -14,7 +14,6 @@ const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const { providedNode, until, sleep, providedPage, findChrome, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const { planter } = SPIRIT.requireScript('spirit/testicle/planter/script.js');
 
-function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1'); } catch (e) { return ''; } }
 

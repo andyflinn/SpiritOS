@@ -11,7 +11,6 @@ const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const { until, providedPage, providedNode, findChrome } = LABH;
 const { planter } = SPIRIT.requireScript('spirit/testicle/planter/script.js');
 
-function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 
 const MODULE = path.join(RUN, 'spirit', 'element', 'search', 'testicle', 'list', 'script.js');
 const Z = 'spirit/zzTlist/';

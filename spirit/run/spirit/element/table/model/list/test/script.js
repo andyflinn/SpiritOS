@@ -194,7 +194,8 @@ test.after(async function () {
   try { if (R.node) await R.node.release(); } catch (e) {  }
 });
 const rCall = async function (name, args) {
-  try { const r = await fetch(R.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
+  const r = await PAGE_LOAD.labCall(R.node && R.node.port, name, args);
+  return r.status === 200 ? r.body : null;
 };
 const rPage = function (code) { return R.chrome.evaluate(code); };
 const rShown = async function () { return String(await rPage("(document.getElementById('ml').innerText.match(/gemma-[ab]|other-a/g) || []).sort().join(',')")); };

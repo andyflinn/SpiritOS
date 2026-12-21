@@ -8,7 +8,6 @@ const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
 const { until, providedNode, providedPage, findChrome, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
-function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
 
 const NAME = 'zzdebug';

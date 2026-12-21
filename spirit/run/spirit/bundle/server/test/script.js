@@ -3,7 +3,7 @@
 
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = 'spirit/bundle/server/script.js';
 const BRANCH = 'spirit/bundle/script.js';
 const NAME = 'spirit.bundle';
@@ -20,12 +20,9 @@ function handed(relay) {
 }
 async function ask(call, args) {
   if (!W.node || !W.node.up) return { status: 0, body: null };
-  try {
-    const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) });
-    const out = { status: r.status, body: parsed(await r.text()) };
-    if (call === NAME + '.add' && out.status === 200) W.made.push(String((args || {}).label || ''));
-    return out;
-  } catch (e) { return { status: 0, body: null }; }
+  const out = await labCall(W.node.port, call, args);
+  if (call === NAME + '.add' && out.status === 200) W.made.push(String((args || {}).label || ''));
+  return out;
 }
 const refused = function (r) { return !!r && r.status >= 400 && r.status < 500 && !!r.body && r.body.ok === false; };
 const keysOf = function (r) { return ((r && r.body && r.body.items) || []).map(function (i) { return i.key; }); };

@@ -118,7 +118,7 @@ test.run('fileServable keeps index.html open', 0.2, function () { return (ask('f
 test.run('fileServable keeps spirit/element/icon/script.js open', 0.2, function () { return (ask('fileServable', 'spirit/element/icon/script.js') === true) ? true : false; }, test.limit.quick);
 
 const fs = require('fs');
-const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
 const P = {};
 test.run('the provided node answers', 0.2, async function () {
@@ -131,8 +131,7 @@ test.run('the node writes no preferences.json', 0.2, function () {
 }, test.limit.quick);
 test.run('asked to delete a folder, spirit/element, the node refuses it 400, and the folder stays', 0.4, async function () {
   if (!P.N || !P.N.up) return false;
-  const r = await fetch(P.N.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.fs.delete', args: { path: 'spirit/element' } }) })
-    .then(function (x) { return { status: x.status }; }, function () { return { status: 0 }; });
+  const r = await labCall(P.N.port, 'spirit.fs.delete', { path: 'spirit/element' });
   return (r.status === 400 && fs.existsSync(path.join(P.N.run, 'spirit', 'element'))) || false;
 }, test.limit.quick);
 

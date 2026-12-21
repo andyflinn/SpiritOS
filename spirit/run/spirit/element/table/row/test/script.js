@@ -439,10 +439,8 @@ test.after(async function () {
 });
 async function nodeAsk(table, args) {
   if (!B.node || !B.node.up) return null;
-  try {
-    const r = await fetch(B.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.agent.' + table, args: args }) });
-    return r.status === 200 ? await r.json() : null;
-  } catch (e) { return null; }
+  const r = await PAGE_LOAD.labCall(B.node.port, 'spirit.app.agent.' + table, args);
+  return r.status === 200 ? r.body : null;
 }
 const inPage = function (expr) { return B.chrome && B.chrome.evaluate ? B.chrome.evaluate(expr) : Promise.resolve(undefined); };
 const saysIn = "((document.querySelector('#zzcode [id$=\"-note\"]') || {}).textContent || '')";

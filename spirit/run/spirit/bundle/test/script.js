@@ -10,7 +10,6 @@ const { providedNode, labCall } = SPIRIT.requireScript('spirit/testicle/headLess
 const SUBJECT = path.join(RUN, 'spirit', 'bundle', 'script.js');
 const TABLE = 'spirit.bundle';
 
-function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 async function ask(base, call, args) {
   return labCall(new URL(base).port, call, args);
 }

@@ -48,7 +48,7 @@ test.run('a scratch node with two planted jobs comes up and its face page opens 
   const put = function (rel, text) { fs.mkdirSync(path.dirname(path.join(run, rel)), { recursive: true }); fs.writeFileSync(path.join(run, rel), text); };
   put(ALPHA, JSON.stringify(ALPHA_JOB, null, 2)); put(BETA, JSON.stringify(BETA_JOB, null, 2));
   put(LEFT_OUT[0], '{}'); put(LEFT_OUT[1], '# not a job\n'); put(LEFT_OUT[2], JSON.stringify({ prompt: 'x' }));
-  const found = async function () { try { const r = await fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.fs.search', args: { q: 'zzJobs' } }) }); const t = await r.text(); return t.indexOf(ALPHA) !== -1 && t.indexOf(BETA) !== -1; } catch (e) { return false; } };
+  const found = async function () { const t = (await H.labCall(node.port, 'spirit.fs.search', { q: 'zzJobs' })).text; return t.indexOf(ALPHA) !== -1 && t.indexOf(BETA) !== -1; };
   await H.until(found, 8000);
   const page = await H.providedPage(chrome);
   if (!page || page.error) { if (page && page.kid) X.page = page; return false; }

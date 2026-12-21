@@ -8,11 +8,10 @@ const path = require('path');
 const RUN = spirit.runRoot;
 const REPO = path.resolve(RUN, '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, until, providedPage, findChrome } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until, providedPage, findChrome, labCall } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const { planter } = S.requireScript('spirit/testicle/planter/script.js');
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
-function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 
 const MODULE = path.join(RUN, 'spirit', 'element', 'search', 'suite', 'script.js');
 const Z = 'spirit/zzSuiteSel/';
@@ -40,12 +39,7 @@ async function scratch() {
 }
 async function call(base, verb, args) {
   for (let left = 200; ; left -= 1) {
-    let out = null;
-    try {
-      const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-      const text = await r.text();
-      out = { status: r.status, text: text, body: parsed(text) };
-    } catch (e) { out = { status: 0, text: '', body: null }; }
+    const out = await labCall(new URL(base).port, verb, args);
     if (!(out.status === 503 && out.body && out.body.code === 'app-not-running') || left <= 0) return out;
     await new Promise(function (res) { setTimeout(res, 50); });
   }
