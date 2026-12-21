@@ -159,6 +159,12 @@ const OVER = [
   "test.over('over, a walk past its limit', 0.4, ['spirit/zzprobe/probe.js', 'spirit/zzprobe/twice.js'], function () { const end = Date.now() + 1300; while (Date.now() < end) { /* busy */ } return true; }, test.limit.quick);",
 ].join('\n');
 
+const OWN_OVER = [
+  "'use strict';",
+  "const test = " + REPORTER + ";",
+  "test.over('over, failing on its own script', 0.4, ['spirit/zzprobe/own.js'], function () { return false; }, test.limit.quick);",
+].join('\n');
+
 function probeTree(port) {
   const root = ownTemp('g472-report-');
   const run = path.join(root, 'run');
@@ -188,6 +194,8 @@ function probeTree(port) {
   put('spirit/zzprobe/notes.md', '# notes\n');
   put('spirit/zzprobe/third.js', "'use strict';\n");
   put('spirit/zzprobe/test/over.js', OVER);
+  put('spirit/zzprobe/own.js', "'use strict';\n");
+  put('spirit/zzprobe/test/own.js', OWN_OVER);
   put('spirit/zzprobe/test/timed.js', TIMED);
   put('spirit/zzprobe/times.json', JSON.stringify(TIMES));
   put('spirit/zzprobe/test/stepped.js', STEPPED);
@@ -513,6 +521,12 @@ test.run('a title said twice in a suite runs both times, and the suite reports s
   const said = ((W.node && W.node.successes) || []).filter(function (s) { return s && s.suite === 'spirit/zzprobe/test/twice.js'; });
   return (lines.length === 2 && lines[0] === 'one title ✅' && lines[1] === 'one title ✅' && said.some(function (s) { return s.success === false && s.reason === 'duplicate' && SPIRIT.checkArgs('spirit.app.testicle.suite.set', JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'suite.set.json'), 'utf8')).request, { script: 'spirit/zzprobe/twice.js', suite: s.suite, success: false, reason: s.reason }) === null; })) || false;
 }, test.limit.quick);
+test.run('an over failing on the suite\'s own script is red once: the suite reports success false, and not the reason duplicate', 0.4, async function () {
+  const before = ((W.node && W.node.successes) || []).length;
+  const ran = await runSuite(W.tree.run, 'spirit/zzprobe/test/own.js');
+  const said = ((W.node && W.node.successes) || []).slice(before).filter(function (s) { return s && s.suite === 'spirit/zzprobe/test/own.js' && s.script === 'spirit/zzprobe/own.js'; });
+  return (/Test completed\./.test(ran.out) && said.length === 1 && said[0].success === false && said[0].reason !== 'duplicate') || false;
+}, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('a severity outside 0.0 to 1.0 fails its test', 0.2, function () {
   return markIn(W.twice.out, 'a severity out of range') === '❌';
 }, test.limit.quick);

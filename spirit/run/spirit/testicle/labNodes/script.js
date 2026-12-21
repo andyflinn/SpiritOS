@@ -15,7 +15,7 @@ function needLab() { if (!FOUND) throw new Error('no lab: neither ' + path.join(
 const LAB_REPO = path.join(LAB, 'repo');
 const NODES = path.join(LAB, 'node');
 const BRANCH = 'lab/snapshot';
-const POOLS = { node: ['personal1', 'personal2', 'personal3', 'personal4', 'personal5', 'personal6'], relay: ['relay1', 'relay2'] };
+const POOLS = { node: ['personal1', 'personal2', 'personal3', 'personal4', 'personal5', 'personal6'], relay: ['relay1', 'relay2'], suite: ['suite1', 'suite2'] };
 
 const sleepSync = function (ms) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); };
 const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };

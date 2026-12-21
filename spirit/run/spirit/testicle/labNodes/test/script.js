@@ -12,7 +12,6 @@ const ROUTE = 'spirit/testicle/labNodes/test/script';
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 
 const RUN = spirit.runRoot;
-const CHECKOUT = path.resolve(RUN, '..', '..');
 const SUBJECT = 'spirit/testicle/labNodes/script.js';
 const STAND_IN_CORE = "'use strict';\nconst S = { runRoot: require('path').join(__dirname, '..'), requireScript: function (p) { return require(require('path').join(__dirname, '..', p)); } };\nglobalThis.spirit = S;\nmodule.exports = S;\n";
 function askCopy(run) {
@@ -23,9 +22,21 @@ function askCopy(run) {
 }
 
 test.run('run from the checkout, its lab is repo://lab/ beside it, lab\'s repo and nodes in it', 0.4, function () {
-  return (LAB.FOUND === true && LAB.NESTED === false && LAB.LAB === path.join(CHECKOUT, 'lab') && LAB.REPO === CHECKOUT &&
-    LAB.NODES === path.join(CHECKOUT, 'lab', 'node') && LAB.LAB_REPO === path.join(CHECKOUT, 'lab', 'repo')) || false;
-}, test.limit.quick);
+  const repo = path.join(tempFolder(ROUTE), 'beside');
+  const run = path.join(repo, 'spirit', 'run');
+  const copy = path.join(run, ...SUBJECT.split('/'));
+  fs.mkdirSync(path.dirname(copy), { recursive: true });
+  fs.mkdirSync(path.join(repo, 'lab'), { recursive: true });
+  fs.copyFileSync(path.join(RUN, ...SUBJECT.split('/')), copy);
+  fs.writeFileSync(path.join(run, 'spirit', 'script.js'), STAND_IN_CORE);
+  const code = 'const S = require(' + JSON.stringify(path.join(run, 'spirit', 'script.js')) + '); const L = S.requireScript(' + JSON.stringify(SUBJECT) + ');' +
+    ' process.stdout.write(JSON.stringify({ found: L.FOUND, nested: L.NESTED, lab: L.LAB, repo: L.REPO, nodes: L.NODES, labRepo: L.LAB_REPO }));';
+  let r = null;
+  try { r = JSON.parse(execFileSync(process.execPath, ['-e', code], { cwd: run, encoding: 'utf8', timeout: 60000 })); } catch (e) { return false; }
+  const real = fs.realpathSync(repo);
+  return (r.found === true && r.nested === false && r.lab === path.join(real, 'lab') && r.repo === real &&
+    r.nodes === path.join(real, 'lab', 'node') && r.labRepo === path.join(real, 'lab', 'repo')) || false;
+}, test.limit.slow, { why: 'a process of its own loads a planted copy' });
 
 const H = { lab: null, lock: '', held: '' };
 test.run('handOutSync hands out a node of its pool under lab\'s nodes, locked by this process', 0.4, function () {
@@ -108,7 +119,7 @@ test.run('a lab node holds the checkout\'s files as they stand: its commit, an e
 }, test.limit.slow, { why: 'a process of its own takes a snapshot of a planted checkout and hands out its node' });
 test.run('headNow answers the checkout\'s commit, read from its git files', 0.4, function () {
   let head = '';
-  try { head = execFileSync('git', ['-C', CHECKOUT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch (e) { return false; }
+  try { head = execFileSync('git', ['-C', LAB.REPO, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch (e) { return false; }
   return (/^[0-9a-f]{40,64}$/.test(head) && LAB.headNow() === head) || false;
 }, test.limit.quick);
 const HANDED = 'f'.repeat(40);

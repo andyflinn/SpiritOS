@@ -298,7 +298,7 @@ function sweep(when) {
 function sweepNow(when) {
   const records = [];
   try {
-    fs.readdirSync(LAB_NODES).filter(function (f) { return /\.(lock|pid)$/.test(f) && f !== '.lab.lock'; }).forEach(function (f) {
+    fs.readdirSync(LAB_NODES).filter(function (f) { return /\.(lock|pid)$/.test(f) && f !== '.lab.lock' && LAB.POOLS.suite.indexOf(f.replace(/\.(lock|pid)$/, '')) === -1; }).forEach(function (f) {
       const at = path.join(LAB_NODES, f);
       let pid = 0; try { pid = Number(fs.readFileSync(at, 'utf8').trim()) || 0; } catch (e) { pid = 0; }
       records.push({ f: f, at: at, pid: pid });
@@ -439,23 +439,84 @@ function nextJob() {
     try { nextJob(); } catch (e) { logError('nextJob', e); }
     told();
   };
-  const launch = function (extra) {
+  const launch = function (extra, cwd) {
     if (done) return;
     if (j.killed || j.stopped) { end(); return; }
-    if (!j.classify) j.runNames = runNames();
+    j.cwd = cwd;
+    if (!j.classify) j.runNames = runNames(cwd);
     j.mark = String(process.pid) + '-' + Date.now() + '-' + Math.random().toString(36).slice(2);
     ranAs.push({ mark: j.mark, suite: j.suite });
     while (ranAs.length > 200) ranAs.shift();
     j.launchedAt = Date.now();
-    const env = suiteEnv(Object.assign({}, process.env, extra || {}, { [RUN_MARK]: j.mark }, pidFolder(j), timesEnv(j), listEnv()));
-    j.kid = kidOf(j.classify ? classifyJob.start({ classifier: n.suite, scripts: j.scripts, cwd: RUN, env: env }) : suiteJob.start({ suite: n.suite, args: args.slice(1), cwd: RUN, env: env }));
+    const env = suiteEnv(Object.assign({}, process.env, extra || {}, { [RUN_MARK]: j.mark }, pidFolder(j), timesEnv(j), listEnv()), cwd);
+    j.kid = kidOf(j.classify ? classifyJob.start({ classifier: n.suite, scripts: j.scripts, cwd: cwd, env: env }) : suiteJob.start({ suite: n.suite, args: args.slice(1), cwd: cwd, env: env }));
     j.kid.on('exit', function (code) { j.exitCode = code; end(); });
   };
   held.then(function () { return sweep('before the run'); }).then(labEnv).then(function (lab) {
-    if (DEBUG) launch(lab);
-    else handWorld().then(function (w) { launch(Object.assign({}, lab, w.env)); }, function () { launch(lab); });
+    return suiteRun(lab.SPIRIT_LAB_SHA).then(function (cwd) {
+      if (DEBUG) launch(lab, cwd);
+      else handWorld().then(function (w) { launch(Object.assign({}, lab, w.env), cwd); }, function () { launch(lab, cwd); });
+    }, function (e) { logError('runner: no suite tree, ' + j.suite + ' not started', e); end(); });
   });
   armLimit(j, jobLimitMs());
+}
+const SUITES = { lab: null, door: null, clean: null };
+function nodePort() {
+  try { return Number(JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'state', 'environment.json'), 'utf8')).PORT) || 0; } catch (e) { return 0; }
+}
+function testicleDoor() {
+  if (SUITES.door) return SUITES.door;
+  const http = require('http');
+  SUITES.door = new Promise(function (resolve, reject) {
+    const door = http.createServer(function (q, r) {
+      const parts = [];
+      q.on('data', function (d) { parts.push(d); });
+      q.on('end', function () {
+        const body = Buffer.concat(parts);
+        let call = '';
+        try { call = String(JSON.parse(String(body)).call || ''); } catch (e) { call = ''; }
+        if (q.method !== 'POST' || q.url !== '/spirit' || call.indexOf(TESTICLE_CALLS) !== 0) {
+          r.writeHead(403, { 'content-type': 'application/json' });
+          r.end(JSON.stringify({ ok: false, code: 'not-the-launching-node', error: 'a suite reaches the node that launched it only for testicle' }));
+          return;
+        }
+        const port = nodePort();
+        const on = http.request({ host: '127.0.0.1', port: port, path: '/spirit', method: 'POST', headers: Object.assign({}, q.headers, { host: '127.0.0.1:' + port }) }, function (a) { r.writeHead(a.statusCode, a.headers); a.pipe(r); });
+        on.on('error', function () { if (!r.headersSent) r.writeHead(502); r.end(); });
+        on.end(body);
+      });
+    });
+    door.on('error', reject);
+    door.listen(0, '127.0.0.1', function () { resolve(door.address().port); });
+  });
+  return SUITES.door;
+}
+const TESTICLE_CALLS = 'spirit.app.testicle.';
+function treeState(root) {
+  try { return execFileSync('git', ['status', '--porcelain', '--ignored', '--untracked-files=all'], { cwd: root, encoding: 'utf8', windowsHide: true, timeout: 30000, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return null; }
+}
+async function suiteRun(sha) {
+  if (!SUITES.lab) SUITES.lab = await LAB.handOut('suite');
+  const lab = SUITES.lab;
+  const ready = async function () {
+    const states = path.join(lab.run, 'spirit', 'state');
+    fs.rmSync(states, { recursive: true, force: true });
+    fs.rmSync(path.dirname(spirit.requireScript('spirit/tempFolder/script.js').path('x', { run: lab.run })), { recursive: true, force: true });
+    fs.mkdirSync(states, { recursive: true });
+    fs.writeFileSync(path.join(states, 'environment.json'), JSON.stringify({ PORT: await testicleDoor() }));
+    if (DEBUG) {
+      fs.rmSync(path.join(lab.run, DEBUG_SCOPE, 'temp'), { recursive: true, force: true });
+      fs.cpSync(path.join(RUN, DEBUG_SCOPE, 'temp'), path.join(lab.run, DEBUG_SCOPE, 'temp'), { recursive: true, force: true });
+    }
+    return treeState(lab.root);
+  };
+  const now = await ready();
+  if ((sha && lab.sha !== sha) || now === null || now !== SUITES.clean) {
+    await LAB.reset(lab.name, sha || lab.sha);
+    if (sha) lab.sha = sha;
+    SUITES.clean = await ready();
+  }
+  return lab.run;
 }
 let world = null;
 let worldBoot = null;
@@ -478,7 +539,7 @@ function handWorld() {
   if (!worldBoot) {
     const since = Date.now();
     worldBoot = new Promise(function (resolve) {
-      const kid = kidOf(jobRun.run({ job: 'spirit.app.testicle.engine', command: process.execPath, args: PATH.startArgs(WORLD_TOOL, ['--world']), cwd: RUN, env: suiteEnv(Object.assign({}, process.env)) }));
+      const kid = kidOf(jobRun.run({ job: 'spirit.app.testicle.engine', command: process.execPath, args: PATH.startArgs(WORLD_TOOL, ['--world']), cwd: RUN, env: suiteEnv(Object.assign({}, process.env), RUN) }));
       let said = false;
       const say = function (env) { if (said) return; said = true; world = { kid: kid, env: env, since: since }; resolve(world); if (worldDrop) { worldDrop = false; dropWorld(); } };
       kid.handle.onLine(function (line) {
@@ -653,16 +714,16 @@ function classifyEnded(j) {
 }
 const LITTER = 'it leaves nothing new in the run folder';
 const LITTER_SEVERITY = 0.7;
-function runNames() {
+function runNames(dir) {
   let top = [];
-  try { top = fs.readdirSync(RUN); } catch (e) { top = []; }
+  try { top = fs.readdirSync(dir); } catch (e) { top = []; }
   let changed = [];
-  try { changed = execFileSync('git', ['status', '--porcelain', '--untracked-files=all', '--', '.'], { cwd: RUN, encoding: 'utf8', windowsHide: true, timeout: 30000, maxBuffer: 1 << 24, stdio: ['ignore', 'pipe', 'ignore'] }).split(/\r?\n/).filter(Boolean); } catch (e) { changed = []; }
+  try { changed = execFileSync('git', ['status', '--porcelain', '--untracked-files=all', '--', '.'], { cwd: dir, encoding: 'utf8', windowsHide: true, timeout: 30000, maxBuffer: 1 << 24, stdio: ['ignore', 'pipe', 'ignore'] }).split(/\r?\n/).filter(Boolean); } catch (e) { changed = []; }
   return top.concat(changed).sort();
 }
 function judgeLitter(j, script, scriptHash) {
   if (!j || j.classify || !j.runNames) return;
-  const now = runNames();
+  const now = runNames(j.cwd);
   const fresh = now.filter(function (n) { return j.runNames.indexOf(n) === -1; });
   j.runNames = now;
   try { setResult(script, j.suite, LITTER, !fresh.length, LITTER_SEVERITY, scriptHash, j.suiteHash); }
@@ -673,16 +734,16 @@ const STRAY_SEVERITY = 0.7;
 function judgeStray(j) {
   if (!j || j.classify || j.batch || j.stopped || !j.script || !/\.js$/.test(j.suite)) return;
   let left = false;
-  try { left = fs.existsSync(spirit.requireScript('spirit/tempFolder/script.js').path(j.suite.replace(/\.js$/, ''))); }
+  try { left = fs.existsSync(spirit.requireScript('spirit/tempFolder/script.js').path(j.suite.replace(/\.js$/, ''), { run: j.cwd })); }
   catch (e) { logError('judgeStray ' + j.script + ' ' + j.suite, e); return; }
   try { setResult(j.script, j.suite, STRAY, !left, STRAY_SEVERITY, j.scriptHash, j.suiteHash); }
   catch (e) { logError('judgeStray ' + j.script + ' ' + j.suite, e); }
 }
 const RUN_MARK = 'SPIRIT_TESTICLE_RUN';
-const HIDDEN = path.join(RUN, 'spirit/testicle/hidden/script.js');
-function suiteEnv(env) {
+const HIDDEN = 'spirit/testicle/hidden/script.js';
+function suiteEnv(env, root) {
   delete env.SPIRIT_JOB_ID;
-  const want = '--require=' + HIDDEN;
+  const want = '--require=' + path.join(root, HIDDEN);
   if (String(env.NODE_OPTIONS || '').indexOf(want) === -1) env.NODE_OPTIONS = (String(env.NODE_OPTIONS || '') + ' ' + want).trim();
   return env;
 }

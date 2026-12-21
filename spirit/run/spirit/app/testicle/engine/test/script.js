@@ -27,12 +27,12 @@ const CLASSIFYABLE = 'it loads, so it can be classified';
 
 const head = function (paths) {
   return "'use strict';\nconst fs = require('fs');\n" +
-    'const test = require(' + JSON.stringify(paths.reporter) + ');\n' +
+    'const test = require(require(\'path\').resolve(' + JSON.stringify(paths.reporter) + '));\n' +
     'const CTRL = ' + JSON.stringify(paths.ctrl) + ', LOG = ' + JSON.stringify(paths.log) + ';\n' +
     'const ME = ' + JSON.stringify(paths.me) + ';\n' +
     "const C = (function () { try { return JSON.parse(fs.readFileSync(CTRL, 'utf8'))[ME] || {}; } catch (e) { return {}; } }());\n" +
     "const given = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; });\n" +
-    "function log(ev, more) { fs.appendFileSync(LOG, JSON.stringify(Object.assign({ suite: ME, ev: ev, at: Date.now(), pid: process.pid, cwd: process.cwd(), given: given, job: !!process.env.SPIRIT_JOB_ID, lab: process.env.SPIRIT_LAB_SHA || '', labHead: process.env.SPIRIT_LAB_HEAD || '', timed: !!process.env.SPIRIT_TEST_TIMES, listed: (function () { try { return JSON.parse(fs.readFileSync(process.env.SPIRIT_SCRIPT_LIST, 'utf8')).length; } catch (e) { return -1; } }()) }, more || {})) + '\\n'); }\n" +
+    "function log(ev, more) { fs.appendFileSync(LOG, JSON.stringify(Object.assign({ suite: ME, ev: ev, at: Date.now(), pid: process.pid, cwd: process.cwd(), preload: process.env.NODE_OPTIONS || '', given: given, job: !!process.env.SPIRIT_JOB_ID, lab: process.env.SPIRIT_LAB_SHA || '', labHead: process.env.SPIRIT_LAB_HEAD || '', timed: !!process.env.SPIRIT_TEST_TIMES, listed: (function () { try { return JSON.parse(fs.readFileSync(process.env.SPIRIT_SCRIPT_LIST, 'utf8')).length; } catch (e) { return -1; } }()) }, more || {})) + '\\n'); }\n" +
     "function alive() { let ls = []; try { ls = fs.readFileSync(LOG, 'utf8').split('\\n').filter(Boolean).map(function (l) { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean); } catch (e) { return []; }\n" +
     "  const ended = {}; ls.forEach(function (l) { if (l.ev === 'end') ended[l.pid] = true; });\n" +
     "  return ls.filter(function (l) { if (l.ev !== 'start' || l.pid === process.pid || ended[l.pid]) return false; try { process.kill(l.pid, 0); return true; } catch (e) { return false; } }).map(function (l) { return l.suite; }); }\n" +
@@ -50,7 +50,7 @@ const OWN_FAKE = function (paths, name) {
     "if (C.litter) fs.mkdirSync(require('path').join(process.cwd(), 'zzLitter'), { recursive: true });\n" +
     "if (C.deep) fs.writeFileSync(require('path').join(process.cwd(), 'spirit', 'zzDeep.js'), 'left by a test\\n');\n" +
     "if (C.wholeLab) test.wholeLab();\n" +
-    "if (C.stray) require(" + JSON.stringify(paths.temp) + ").tempFolder(ME.replace(/\\.js$/, '') + '/kept');\n" +
+    "if (C.stray) require(require('path').resolve(" + JSON.stringify(paths.temp) + ")).tempFolder(ME.replace(/\\.js$/, '') + '/kept');\n" +
     "(C.tests || [{ title: " + JSON.stringify(name + ' answers') + ", outcome: 'green' }]).forEach(function (t) { if (t.ms > 900) test.run(t.title, t.severity || 0.5, body(t), test.limit.slow, { why: 'it waits on purpose' }); else test.run(t.title, t.severity || 0.5, body(t), test.limit.quick); });\n" +
     "if (C.throwTop) throw new Error('zz thrown at the top level');\n";
 };
@@ -62,7 +62,7 @@ const GENERAL_FAKE = function (paths, kind) {
 const CLS_PART = 'spirit/app/testicle/temp/zzClassifyPart/script.js';
 const CLASSIFIER_FAKE = function (paths) {
   return head(paths) +
-    'const spirit = require(' + JSON.stringify(paths.spirit) + ');\n' +
+    'const spirit = require(require(\'path\').resolve(' + JSON.stringify(paths.spirit) + '));\n' +
     'const PART = ' + JSON.stringify(CLS_PART) + ';\n' +
     "function classOf(rel) { return /\\/browser\\/script\\.js$/.test(rel) ? { browserOnly: true, nodeOnly: false } : /\\/node\\/script\\.js$/.test(rel) ? { browserOnly: false, nodeOnly: true } : { browserOnly: false, nodeOnly: false }; }\n" +
     "given.forEach(function (rel) { test.run(" + JSON.stringify(CLASSIFYABLE) + ", 0.8, async function () {\n" +
@@ -79,7 +79,7 @@ const RUNNERS = ['none', 'node', 'browser'].map(function (r) { return 'spirit/ap
 const WHOLE_TITLE = 'the fakes hold the whole rule';
 const RUNNER_FAKE = function (paths, name, over) {
   return "'use strict';\nif (require('path').resolve(process.argv[1] || '') === __filename) {\n" + head(paths) +
-    'const path = require(\'path\');\nconst RUN = ' + JSON.stringify(path.dirname(path.dirname(paths.spirit))) + ';\n' +
+    'const path = require(\'path\');\nconst RUN = process.cwd();\n' +
     "test.run(" + JSON.stringify('the stand-in ' + name + ' runs') + ", 0.2, function () { return true; }, test.limit.quick);\n" +
     (over ? "const judge = function (f) { return !fs.existsSync(path.join(RUN, f) + '.bad'); };\n" +
       "if (given.length) given.forEach(function (f) { test.forScript(f, function () { test.over(" + JSON.stringify(WHOLE_TITLE) + ", 0.4, [f], judge, test.limit.quick); }); });\n" +
@@ -98,7 +98,7 @@ const unput = function (rel) { P.remove(rel); };
 function scratch() {
   const root = s.root, run = s.run;
   CTRL = path.join(root, 'ctrl.json'); LOG = path.join(root, 'runlog.txt');
-  PATHS = function (me) { return { reporter: path.join(run, 'spirit', 'testicle', 'testReport', 'script.js'), spirit: path.join(run, 'spirit', 'script.js'), temp: path.join(run, 'spirit', 'tempFolder', 'script.js'), ctrl: CTRL, log: LOG, me: me }; };
+  PATHS = function (me) { return { reporter: 'spirit/testicle/testReport/script.js', spirit: 'spirit/script.js', temp: 'spirit/tempFolder/script.js', ctrl: CTRL, log: LOG, me: me }; };
   const paths = PATHS;
   THREE.forEach(function (f) { put(f, "'use strict';\n// " + f + '\n'); put(OWN[f], OWN_FAKE(paths(OWN[f]), path.posix.basename(path.posix.dirname(f)))); });
   put(CLS, CLASSIFIER_FAKE(paths(CLS)));
@@ -417,7 +417,7 @@ test.run('a press stops the general run waiting on node: it ends early, and the 
   const batch = await until(function () { return Promise.resolve(genStarts(reFrom).some(function (l) { return l.given.length === 3; })); }, 15000);
   if (!batch) return false;
   const g0 = genStarts(reFrom).filter(function (l) { return l.given.length === 3; })[0];
-  await until(function () { const c = current(tables(), BR, GEN, 'general judges it'); return Promise.resolve(!!c && Number(c.tested) >= g0.at); }, 1000);
+  await until(function () { const t = tables(); const c = current(t, BR, GEN, 'general judges it'); const r = suiteRow(t, BR, GEN); return Promise.resolve(!!c && Number(c.tested) >= g0.at && !!r && !yes(r.test)); }, 1000);
   pressAt = runlog().length;
   const r = await press(NONE, NONES);
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
@@ -686,10 +686,10 @@ test.run('every run testicle starts is handed the lab snapshot it took and the c
   const LABN = SPIRIT.requireScript('spirit/testicle/labNodes/script.js');
   return (runs.length > 0 && runs.every(function (l) { return /^[0-9a-f]{40,64}$/.test(String(l.lab)) && l.labHead === LABN.headNow(); })) || false;
 }, test.limit.quick);
-test.run('no run testicle starts works in the tree of the node that launched it: its folder lies outside that node\'s run folder', 0.9, function () {
+test.run('no run testicle starts works in the tree of the node that launched it: its folder lies outside that node\'s run folder, and it preloads nothing from there', 0.9, function () {
   const runs = starts(SHAPE.from || 0);
   const mine = path.resolve(s.run) + path.sep;
-  return (runs.length > 0 && runs.every(function (l) { return typeof l.cwd === 'string' && (path.resolve(l.cwd) + path.sep).indexOf(mine) !== 0; })) || false;
+  return (runs.length > 0 && runs.every(function (l) { return typeof l.cwd === 'string' && (path.resolve(l.cwd) + path.sep).indexOf(mine) !== 0 && typeof l.preload === 'string' && l.preload.indexOf(mine) === -1; })) || false;
 }, test.limit.quick);
 
 test.run('a run that crashes before reporting erases nothing: the hang stays current, the same row', 0.8, async function () {

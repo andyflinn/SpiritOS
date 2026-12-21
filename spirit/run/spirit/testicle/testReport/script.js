@@ -407,7 +407,7 @@ async function runAll() {
       for (const f of ownRows) {
         if (doing !== f) { succeeded(doing); doing = f; if (!(f in held)) { held[f] = true; byOver[f] = true; } line(f); }
         since[f] = (since[f] || 0) + 1;
-        if (seen[f + '|' + title]) { dupTitles[f] = true; held[f] = false; }
+        if (f !== script && seen[f + '|' + title]) { dupTitles[f] = true; held[f] = false; }
         seen[f + '|' + title] = true;
         row(f, false, severity);
       }
