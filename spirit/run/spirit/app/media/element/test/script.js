@@ -6,7 +6,7 @@ const path = require('path');
 const RUN = spirit.runRoot;
 const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, until, providedPage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until, providedPage, findChrome, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const NAME = 'media';
 const APP = path.join(RUN, 'spirit', 'app', NAME);
@@ -20,7 +20,7 @@ function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?
 const W = {};
 test.after(async function () {
   if (!W.N || !W.N.up || W.kept === undefined) return;
-  await fetch(W.N.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.active', args: { key: KEY, active: !!W.keptActive } }) }).catch(function () {  });
+  await labCall(W.N.port, 'spirit.app.active', { key: KEY, active: !!W.keptActive });
   if (W.kept === null) { try { fs.unlinkSync(W.STATE); } catch (e) {  } return; }
   fs.writeFileSync(W.STATE, W.kept);
 });
@@ -89,7 +89,7 @@ test.run('destroy leaves its container empty', 0.2, async function () {
 
 test.run('app.active switches the media app on', 0.2, async function () {
   if (!W.N || !W.N.up) return false;
-  const on = await fetch(W.N.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.active', args: { key: KEY, active: true } }) }).then(function (r) { return r.status; }, function () { return 0; });
+  const on = (await labCall(W.N.port, 'spirit.app.active', { key: KEY, active: true })).status;
   return on === 200 || false;
 }, test.limit.quick);
 test.run('its tile is there and pressed', 0.2, async function () {

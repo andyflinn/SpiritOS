@@ -126,7 +126,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
 }, test.limit.quick);
 
 (function () {
-  const { providedNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { providedNode, providedPage, findChrome, until, labCall } = S.requireScript('spirit/testicle/headLessChrome/script.js');
   const B = { node: null, chrome: null, server: null };
   test.after(async function () {
     try { if (B.chrome && B.chrome.kid) B.chrome.kid.kill(); } catch (e) {  }
@@ -134,7 +134,8 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     try { if (B.node) await B.node.release(); } catch (e) {  }
   });
   const call = async function (name, args) {
-    try { const r = await fetch(B.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
+    const r = await labCall(B.node && B.node.port, name, args);
+    return r.status === 200 ? r.body : null;
   };
   const page = function (x) { return B.chrome && B.chrome.evaluate ? B.chrome.evaluate(x) : Promise.resolve(undefined); };
   test.run('in a real browser, a persona row is drawn on a node holding a model with a task and one without', 0.2, async function () {
@@ -216,7 +217,8 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     try { if (R.node) await R.node.release(); } catch (e) {  }
   });
   const rCall = async function (name, args) {
-    try { const r = await fetch(R.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
+    const r = await PAGE_LOAD.labCall(R.node && R.node.port, name, args);
+    return r.status === 200 ? r.body : null;
   };
   const rPage = function (code) { return R.chrome.evaluate(code); };
   const until = function (fn, ms) { return PAGE_LOAD.until(fn, ms); };

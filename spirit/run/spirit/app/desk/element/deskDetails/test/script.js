@@ -726,7 +726,7 @@ const stop = async function () {
 test.after(stop);
 const door = async function (name, args) {
   if (!W.node || !W.node.up) return {};
-  try { const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return (await r.json()) || {}; } catch (e) { return {}; }
+  return (await H.labCall(W.node.port, name, args)).body || {};
 };
 const page = function (x) { return W.chrome && W.chrome.evaluate ? W.chrome.evaluate(x) : Promise.resolve(undefined); };
 const SHOWN = "Array.prototype.filter.call(document.querySelectorAll('#zzDesk .app-container button'), function (b) { return b.getClientRects().length; })";

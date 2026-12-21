@@ -147,7 +147,7 @@ test.run('when one of two streams closes, the other keeps its heartbeat and goes
   return held.timers === 1 && bHeard ? true : false;
 }, test.limit.quick);
 
-const { providedNode, until: answered } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until: answered, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
 const fs = require('fs');
 const SELFSUB = 'zzselfsub';
@@ -177,8 +177,7 @@ function selfSubTree(run) {
   fs.writeFileSync(path.join(state, 'node.json'), JSON.stringify({ active: true }));
 }
 const nodePost = function (call, args) {
-  return fetch(N.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args }) })
-    .then(function (r) { return r.status; }, function () { return 0; });
+  return labCall(new URL(N.base).port, call, args).then(function (r) { return r.status; });
 };
 const selfSubs = function () { try { return fs.readFileSync(N.seen, 'utf8').split('\n').filter(Boolean).length; } catch (e) { return 0; } };
 test.run('a page\'s connect to the node\'s event stream reaches each app server as a subscribe under the node\'s own key', 0.2, async function () {

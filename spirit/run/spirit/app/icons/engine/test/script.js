@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = spirit.runRoot;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until, labCall } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const limits = S.requireScript('spirit/limits/script.js');
 
 function read(f) { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return null; } }
@@ -20,9 +20,7 @@ test.after(function () {
   fs.writeFileSync(W.SET, W.kept);
 });
 const icon = async function (act, args) {
-  const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.icons.icon.' + act, args: args }) });
-  const t = await r.text(); let b = null; try { b = JSON.parse(t); } catch (e) { b = null; }
-  return { status: r.status, body: b, text: t };
+  return labCall(W.node.port, 'spirit.app.icons.icon.' + act, args);
 };
 const items = function (r) { return ((r.body && r.body.items) || []).map(function (i) { try { return JSON.parse(i.label); } catch (e) { return null; } }); };
 
@@ -201,7 +199,7 @@ const refusedCall = async function (act, a) {
 const F = function (i) { return (W.fresh || [])[i]; };
 test.run('the old verb icon, asked with an op, is refused', 0.2, async function () {
   if (!W.ready) return false;
-  const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.icons.icon', args: { op: 'search', text: '' } }) });
+  const r = await labCall(W.node.port, 'spirit.app.icons.icon', { op: 'search', text: '' });
   return r.status >= 400 && r.status < 500 ? true : false;
 }, test.limit.quick);
 test.run('an add with an op among its arguments is refused', 0.2, function () { return refusedCall('add', { op: 'add', glyph: F(12) || 'x' }); }, test.limit.quick);
