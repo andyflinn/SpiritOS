@@ -5,7 +5,7 @@ const LOADER = spirit;
 const path = require('path');
 const { DatabaseSync } = require('node:sqlite');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const SECRET = 'sk-provider-red-0123456789abcdef';
 const SECOND = 'second-secret-9876543210';
@@ -15,11 +15,7 @@ const W = { node: null, id: '', twin: '' };
 const parsed = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
 async function ask(verb, args) {
   if (!W.node || !W.node.up) return { status: 0, body: null, text: '' };
-  try {
-    const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.provider.' + verb, args: args || {} }) });
-    const text = await r.text();
-    return { status: r.status, body: parsed(text), text: text };
-  } catch (e) { return { status: 0, body: null, text: '' }; }
+  return labCall(W.node.port, 'spirit.provider.' + verb, args);
 }
 const ok = function (r) { return r.status === 200 && !!r.body && r.body.ok !== false; };
 const refused = function (r) { return !!r.body && r.status >= 400 && r.status < 500 && !/^no-such-(verb|branch)$/.test(String(r.body.code || '')); };
