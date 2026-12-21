@@ -6,7 +6,6 @@ function appliesTo(scriptPath) {
 }
 
 const SPINS = /\brequire\s*\(\s*(['"])(node:)?child_process\1\s*\)/;
-const TITLE = 'only the job system spins processes: no script outside spirit/job requires child_process, test files included, with no list and no exception';
 
 function checks(scriptPath, tools) {
   const fs = require('fs');
@@ -23,7 +22,7 @@ function checks(scriptPath, tools) {
     if (!all.length) return null;
     return all.filter(function (rel) { return /\.js$/.test(rel) && !PATH.isVendored(rel) && rel.indexOf('spirit/job/') !== 0 && fs.existsSync(path.join(RUN, rel)); });
   };
-  test.over(TITLE, 0.9, judged, function (rel) {
+  test.over('only the job system spins processes: no script outside spirit/job requires child_process, test files included, with no list and no exception', 0.9, judged, function (rel) {
     let code = '';
     try { code = fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return false; }
     return !SPINS.test(code);
