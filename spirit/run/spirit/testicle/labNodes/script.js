@@ -7,7 +7,7 @@ const { runAsync } = spirit.requireScript('spirit/job/run/script.js');
 
 const HOME = path.resolve(spirit.runRoot, '..', '..');
 const AROUND = path.resolve(HOME, '..', '..');
-const NESTED = !fs.existsSync(path.join(HOME, 'lab')) && path.basename(path.dirname(HOME)) === 'node' && fs.existsSync(path.join(AROUND, 'repo'));
+const NESTED = path.basename(path.dirname(HOME)) === 'node' && fs.existsSync(path.join(AROUND, 'repo'));
 const FOUND = NESTED || fs.existsSync(path.join(HOME, 'lab'));
 const LAB = NESTED ? AROUND : path.join(HOME, 'lab');
 const REPO = path.resolve(LAB, '..');
@@ -70,10 +70,10 @@ function recasedTwice(names) {
 async function snapshotUnlocked() {
   await ensureRepo();
   clearGitLocks(path.join(LAB_REPO, '.git'), ['index.lock', 'HEAD.lock', path.join('refs', 'heads', BRANCH + '.lock')]);
-  await labGit(['add', '-A', '--', '.', ':(exclude)lab']);
-  if (recasedTwice((await labGit(['ls-files', '-z', '--', '.', ':(exclude)lab'])).split('\0').filter(Boolean))) {
+  await labGit(['add', '-A', '--', '.']);
+  if (recasedTwice((await labGit(['ls-files', '-z', '--', '.'])).split('\0').filter(Boolean))) {
     try { fs.rmSync(path.join(LAB_REPO, '.git', 'index'), { force: true }); } catch (e) {  }
-    await labGit(['add', '-A', '--', '.', ':(exclude)lab']);
+    await labGit(['add', '-A', '--', '.']);
   }
   const tree = await labGit(['write-tree']);
   let parent = '';

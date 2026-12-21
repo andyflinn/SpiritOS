@@ -7,8 +7,8 @@ to product rules) or are they tests?!"*), loaded by `spirit.requireScript`, its 
 
 - **Where the lab is:** run from a checkout, `repo://lab/` beside its `spirit/run` (`LAB`, `REPO`, `NODES`, `LAB_REPO`;
   `NESTED` false, `FOUND` true).
-- **From inside a lab node** (a tree holding the checkout but its `lab/`, under `repo://lab/node/<name>/`): its own copy finds the lab
-  that node belongs to (`NESTED` true), as headLessChrome found the outer `labNodes.js` before.
+- **From inside a lab node** (a tree holding the checkout, its `lab/` files too, under `repo://lab/node/<name>/`, lab's `repo/` beside):
+  its own copy finds the lab that node belongs to (`NESTED` true), by where it stands, though it holds a `lab/` of its own.
 - **No lab around:** a copy in a tree with neither finds none (`FOUND` false), hands out nothing (`no lab: ...`) and makes no
   lab there.
 - **A hand-out:** `handOut('node')` answers, and every git step it takes runs async, so the event loop of the process asking stays free all the while (a 100 ms timer keeps ticking; a hand-out that froze it ran past a check's limit on Andy's node, goal/G49.75); a node of `POOLS.node` under `NODES`, its tree `<root>/spirit/run`, its lock
@@ -29,4 +29,4 @@ Andy, 2026-12-16: the lab nodes are updated once per run, not once per suite. Ev
 - **A handed sha:** with `SPIRIT_LAB_SHA` and `SPIRIT_LAB_HEAD` in its environment, `snapshot()` and `handOut` take that sha and scan nothing, as long as `SPIRIT_LAB_HEAD` is the checkout's commit now; once the commit moved on, they take their own.
 - **snapshotNow()** takes a snapshot whatever is kept, and answers `{ sha, head }`, head read before the scan.
 
-- **What a snapshot holds:** the whole checkout, its root files too (DESK.md, package.json, .gitattributes, bash/), but its `lab/`: a lab node holding a `lab/` of its own would take it for its lab (wsl, goal/G49.75: suites of spirit and mergeRules read those root files).
+- **What a snapshot holds:** the whole checkout, its root files and its `lab/` files too (DESK.md, package.json, .gitattributes, bash/, lab/labMaster.js), but what the checkout's `.gitignore` leaves out, lab's own repo and nodes among it (wsl, goal/G49.75: suites of spirit and mergeRules read those root files, labRules and deadPathRules the `lab/` files).

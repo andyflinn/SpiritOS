@@ -33,7 +33,7 @@ if (!String(ARGS[0] || '')) {
   }, test.limit.quick);
   test.run('.gitignore keeps the lab nodes folder out of git, and git holds nothing under it', 0.4, function () {
     let ignored = false;
-    try { jobRun.output({ command: 'git', args: ['check-ignore', '-q', path.relative(top(), path.join(SPIRIT.requireScript('spirit/testicle/labNodes/script.js').NODES, 'zzProbe', 'x.js')).split(path.sep).join('/')], cwd: top() }); ignored = true; } catch (e) { ignored = false; }
+    try { jobRun.output({ command: 'git', args: ['check-ignore', '-q', (function (L) { return path.relative(L.REPO, path.join(L.NODES, 'zzProbe', 'x.js')); }(SPIRIT.requireScript('spirit/testicle/labNodes/script.js'))).split(path.sep).join('/')], cwd: top() }); ignored = true; } catch (e) { ignored = false; }
     const held = trackedAll().filter(function (f) { return /^lab\/node\//.test(f); });
     return (ignored && !held.length) || false;
   }, test.limit.quick);

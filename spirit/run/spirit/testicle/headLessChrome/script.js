@@ -5,6 +5,7 @@ const SPIRIT = spirit;
 const fs = require('fs');
 const net = require('net');
 const path = require('path');
+const JOB_RUN = 'spirit/job/run/script.js';
 const jobRun = SPIRIT.requireScript('spirit/job/run/script.js');
 
 const RUN = spirit.runRoot;
@@ -192,7 +193,7 @@ async function handed(opts) {
   n.start = async function () {
     const env = Object.assign({}, process.env);
     Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
-    const launch = 'const k = require(' + JSON.stringify(path.join(run, 'spirit', 'job', 'run', 'script.js')) + ').run({ command: process.execPath, args: ["spirit/server/script.js", "--port", ' + JSON.stringify(String(port)) + '], cwd: process.cwd(), detached: true }); process.stdout.write(String(k.pid), function () { process.exit(0); });';
+    const launch = 'const k = require(' + JSON.stringify(path.join(run, JOB_RUN)) + ').run({ command: process.execPath, args: ["spirit/server/script.js", "--port", ' + JSON.stringify(String(port)) + '], cwd: process.cwd(), detached: true }); process.stdout.write(String(k.pid), function () { process.exit(0); });';
     const pid = Number((await jobRun.runAsync({ command: process.execPath, args: ['-e', launch], cwd: run, env: env, limitMs: 30000 })).stdout.trim()) || 0;
     if (pid) LAB.get().noteNode(name, pid);
     n.up = !!(await until(answers, 60000));

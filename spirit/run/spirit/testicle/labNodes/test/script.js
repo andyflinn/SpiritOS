@@ -104,24 +104,27 @@ test.run('a copy in a tree with no lab around it finds none, and hands out nothi
   const r = askCopy(run);
   return (!!r && r.found === false && /^no lab/.test(r.refused) && !fs.existsSync(path.join(run, '..', '..', 'lab'))) || false;
 }, test.limit.slow, { why: 'a process of its own loads a planted copy' });
-test.run('a lab node holds the checkout\'s files as they stand: its commit, an edit not committed, a file never committed', 0.4, function () {
+test.run('a lab node holds the checkout\'s files as they stand: its commit, an edit not committed, a file never committed, the files of its lab/, but neither lab\'s repo nor its nodes', 0.4, function () {
   const repo = path.join(tempFolder(ROUTE), 'checkout');
   const run = path.join(repo, 'spirit', 'run');
   fs.mkdirSync(path.join(repo, 'lab'), { recursive: true });
   plant(run);
   fs.writeFileSync(path.join(run, 'spirit', 'zzCommitted.js'), 'committed\n');
   fs.writeFileSync(path.join(run, 'spirit', 'zzEdited.js'), 'committed\n');
+  fs.writeFileSync(path.join(repo, 'lab', 'zzTool.js'), 'tool\n');
+  fs.writeFileSync(path.join(repo, '.gitignore'), '/lab/node/\n/lab/repo/\n');
   const g = function (args) { if (JOB.runSync({ command: 'git', args: ['-c', 'user.name=t', '-c', 'user.email=t@t.invalid'].concat(args), cwd: repo }).exitCode !== 0) throw new Error('git ' + args[0]); };
-  try { g(['init', '-q', '-b', 'main']); g(['add', 'spirit']); g(['commit', '-q', '-m', 'base']); } catch (e) { return false; }
+  try { g(['init', '-q', '-b', 'main']); g(['add', 'spirit', 'lab', '.gitignore']); g(['commit', '-q', '-m', 'base']); } catch (e) { return false; }
   fs.writeFileSync(path.join(run, 'spirit', 'zzEdited.js'), 'edited\n');
   fs.writeFileSync(path.join(run, 'spirit', 'zzNew.js'), 'new\n');
   fs.writeFileSync(path.join(run, 'spirit', 'script.js'), STAND_IN_CORE);
   const code = 'require(' + JSON.stringify(path.join(run, 'spirit', 'script.js')) + '); const L = spirit.requireScript(' + JSON.stringify(SUBJECT) + '); const fs = require("fs"), path = require("path"); L.handOut("node").then(function (h) {' +
     ' const read = function (n) { try { return fs.readFileSync(path.join(h.run, "spirit", n), "utf8"); } catch (e) { return ""; } };' +
-    ' process.stdout.write(JSON.stringify({ run: h.run, committed: read("zzCommitted.js"), edited: read("zzEdited.js"), fresh: read("zzNew.js") })); h.release(); process.exit(0); });';
+    ' const lab = function (n) { return fs.existsSync(path.join(h.root, "lab", n)); };' +
+    ' process.stdout.write(JSON.stringify({ run: h.run, committed: read("zzCommitted.js"), edited: read("zzEdited.js"), fresh: read("zzNew.js"), tool: lab("zzTool.js"), labRepo: lab("repo"), labNodes: lab("node") })); h.release(); process.exit(0); });';
   const r = nodeSays(code, run);
   if (!r) return false;
-  return (!!r && r.run.indexOf(path.join(repo, 'lab', 'node') + path.sep) === 0 && r.committed === 'committed\n' && r.edited === 'edited\n' && r.fresh === 'new\n') || false;
+  return (!!r && r.run.indexOf(path.join(repo, 'lab', 'node') + path.sep) === 0 && r.committed === 'committed\n' && r.edited === 'edited\n' && r.fresh === 'new\n' && r.tool === true && r.labRepo === false && r.labNodes === false) || false;
 }, test.limit.slow, { why: 'a process of its own takes a snapshot of a planted checkout and hands out its node' });
 test.run('headNow answers the checkout\'s commit, read from its git files', 0.4, function () {
   let head = '';
