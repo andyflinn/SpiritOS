@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 const fs = require('fs');
 const os = require('os');
@@ -11,7 +12,7 @@ test.run('spirit/tempFolder/script.js exposes an object holding tempFolder and p
   const P = require('path');
   let run = __dirname;
   while (run !== P.dirname(run) && !require('fs').existsSync(P.join(run, 'spirit', 'script.js'))) run = P.dirname(run);
-  const r = require('child_process').spawnSync(process.execPath, ['-e', "require('./spirit/script.js'); let m = null; try { m = spirit.requireScript('spirit/tempFolder/script.js'); } catch (e) { m = null; } process.stdout.write(JSON.stringify({ t: typeof m, k: ['tempFolder', 'path'].map(function (k) { return m ? typeof m[k] : ''; }) }));"], { cwd: run, encoding: 'utf8', timeout: 20000 });
+  const r = jobRun.runSync({ command: process.execPath, args: ['-e', "require('./spirit/script.js'); let m = null; try { m = spirit.requireScript('spirit/tempFolder/script.js'); } catch (e) { m = null; } process.stdout.write(JSON.stringify({ t: typeof m, k: ['tempFolder', 'path'].map(function (k) { return m ? typeof m[k] : ''; }) }));"], cwd: run, limitMs: 20000 });
   let o = null; try { o = JSON.parse(r.stdout); } catch (e) { o = null; }
   return (!!o && o.t === 'object' && o.k.length === 2 && o.k.every(function (k) { return k === 'function'; })) || false;
 }, test.limit.quick);
@@ -132,15 +133,15 @@ function plantRoot(name, ownerPid, ageMs) {
   fs.utimesSync(root, then, then);
   return { root: root, spot: spot };
 }
-const DEAD = (function () { const r = CP.spawnSync(process.execPath, ['-e', 'process.stdout.write(String(process.pid))'], { encoding: 'utf8' }); return Number(r.stdout); }());
+const DEAD = (function () { const r = jobRun.runSync({ command: process.execPath, args: ['-e', 'process.stdout.write(String(process.pid))'] }); return Number(r.stdout); }());
 const PLANT = {};
 test.run('a hand-out in a fresh process sweeps three planted roots of other nodes', 0.2, function () {
   PLANT.dead = plantRoot('zzRootDead' + process.pid, DEAD, 2 * 3600000);
   PLANT.none = plantRoot('zzRootNone' + process.pid, null, 2 * 3600000);
   PLANT.live = plantRoot('zzRootLive' + process.pid, process.pid, 2 * 3600000);
-  const r = CP.spawnSync(process.execPath, ['-e', "require('./spirit/script.js'); const d = spirit.requireScript('spirit/tempFolder/script.js').tempFolder('zzSweepAll/one'); process.stdout.write(d);"], { cwd: RUN, encoding: 'utf8', timeout: 20000 });
+  const r = jobRun.runSync({ command: process.execPath, args: ['-e', "require('./spirit/script.js'); const d = spirit.requireScript('spirit/tempFolder/script.js').tempFolder('zzSweepAll/one'); process.stdout.write(d);"], cwd: RUN, limitMs: 20000 });
   if (r.stdout) made.push(r.stdout);
-  return (r.status === 0 && !!r.stdout) || false;
+  return (r.exitCode === 0 && !!r.stdout) || false;
 }, test.limit.slow, { why: 'it runs a hand-out in a child process' });
 test.run('a spot of a dead process in another node\'s root is removed, and that root with it once no live owner is left', 0.2, function () {
   return (!!PLANT.dead && !fs.existsSync(PLANT.dead.spot) && !fs.existsSync(PLANT.dead.root)) || false;

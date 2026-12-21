@@ -1,9 +1,9 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
 const RUN = spirit.runRoot;
 const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
@@ -12,7 +12,7 @@ let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/pushorigin/test/pushorigin/' + name + tempAsked); }
 test.after(function () { try { require('fs').rmSync(tempFolder.path('spirit/app/pushorigin/test/pushorigin'), { recursive: true, force: true }); } catch (e) {  } });
 
-function git(args, cwd) { return spawnSync('git', args, { cwd: cwd, encoding: 'utf8' }); }
+function git(args, cwd) { return jobRun.runSync({ command: 'git', args: args, cwd: cwd }); }
 const FILE = path.join(RUN, 'spirit', 'app', 'pushorigin', 'engine', 'script.js');
 const OWNER = S.requireScript('spirit/git/owner/script.js');
 
@@ -36,7 +36,7 @@ test.run('a clone is made with one commit its bare origin does not hold', 0.2, f
   const copy = W.copy = path.join(clone, 'spirit', 'run', 'spirit', 'app', 'pushorigin', 'engine', 'script.js');
   W.run = path.join(clone, 'spirit', 'run');
   const repo = path.resolve(path.dirname(FILE), '..', '..', '..', '..', '..', '..');
-  (spawnSync('git', ['ls-files', '--', 'spirit/run/spirit'], { cwd: repo, encoding: 'utf8', maxBuffer: 1 << 26 }).stdout || '').split('\n').filter(Boolean)
+  (jobRun.runSync({ command: 'git', args: ['ls-files', '--', 'spirit/run/spirit'], cwd: repo }).stdout || '').split('\n').filter(Boolean)
     .filter(function (f) { return fs.existsSync(path.join(repo, f)) && !OWNER.isRecord(f); })
     .forEach(function (f) { const d = path.join(clone, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(repo, f), d); });
   fs.mkdirSync(path.dirname(copy), { recursive: true });
@@ -45,13 +45,13 @@ test.run('a clone is made with one commit its bare origin does not hold', 0.2, f
   git(['add', '-A'], clone);
   const made = git(['commit', '-q', '-m', 'the commit to push'], clone);
   W.head = (git(['rev-parse', 'HEAD'], clone).stdout || '').trim();
-  return made.status === 0 && !!W.head ? true : false;
+  return made.exitCode === 0 && !!W.head ? true : false;
 }, test.limit.long, { why: 'it makes a git origin and clone, and copies the tree\'s 2700 files into the clone and commits them' });
 
 test.run('run with no argument it ends well', 0.2, function () {
   if (!W.head) return false;
-  const r = spawnSync(process.execPath, S.requireScript('spirit/path/script.js').startArgs('spirit/app/pushorigin/engine/script.js'), { cwd: W.run, encoding: 'utf8', timeout: 60000 });
-  return r.status === 0 ? true : false;
+  const r = jobRun.runSync({ command: process.execPath, args: S.requireScript('spirit/path/script.js').startArgs('spirit/app/pushorigin/engine/script.js'), cwd: W.run, limitMs: 60000 });
+  return r.exitCode === 0 ? true : false;
 }, test.limit.slow, { why: 'it runs pushorigin as a process' });
 test.run('origin now holds the commit of the repo it lives in', 0.2, function () {
   if (!W.head) return false;
@@ -96,7 +96,7 @@ function world(branch) {
   fs.writeFileSync(path.join(clone, 'noise.log'), 'ignored\n');
   return { tmp: tmp, origin: origin, clone: clone };
 }
-function onMaster(w, rel) { const r = git(['show', 'master:' + rel], w.origin); return r.status === 0 ? r.stdout : null; }
+function onMaster(w, rel) { const r = git(['show', 'master:' + rel], w.origin); return r.exitCode === 0 ? r.stdout : null; }
 const P = {};
 test.run('pushorigin on a clone with an edited file and a new one ends ok', 0.4, async function () {
   const m = lib(); if (!m) return false;
@@ -114,7 +114,7 @@ test.run("origin master then holds the clone's new file", 0.4, function () {
 test.run('the clone then has no change left uncommitted', 0.4, function () {
   if (!P.w) return false;
   const s = git(['status', '--porcelain'], P.w.clone);
-  return (s.status === 0 && s.stdout.trim() === '') || false;
+  return (s.exitCode === 0 && s.stdout.trim() === '') || false;
 }, test.limit.quick);
 test.run('an ignored file is not committed, on a run that committed the others', 0.4, function () {
   return (!!P.w && onMaster(P.w, 'new.txt') === 'new\n' && onMaster(P.w, 'noise.log') === null) || false;
@@ -142,7 +142,7 @@ function behind(file, text) {
   git(['config', 'user.email', 'test@example.invalid'], w.other); git(['config', 'user.name', 'other'], w.other); git(['config', 'commit.gpgsign', 'false'], w.other);
   fs.writeFileSync(path.join(w.other, file), text);
   git(['add', file], w.other); git(['commit', '-q', '-m', 'theirs'], w.other);
-  if (git(['push', '-q', 'origin', 'master'], w.other).status !== 0) return null;
+  if (git(['push', '-q', 'origin', 'master'], w.other).exitCode !== 0) return null;
   return w;
 }
 const K = {};
@@ -196,7 +196,7 @@ test.run('pushorigin where a file needs merging leaves staged exactly what its o
 
 const RECORD = 'spirit/run/spirit/zz/test/script.json';
 function withRecord(w) { fs.mkdirSync(path.dirname(path.join(w.clone, RECORD)), { recursive: true }); fs.writeFileSync(path.join(w.clone, RECORD), '{}\n'); return w; }
-function ownedBy(w, key) { const at = path.join(w.clone, OWNER.OWNER_AT); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, JSON.stringify({ key: key })); git(['add', OWNER.OWNER_AT], w.clone); git(['commit', '-q', '-m', 'owner'], w.clone); return git(['push', '-q', 'origin', 'HEAD:master'], w.clone).status === 0 ? w : null; }
+function ownedBy(w, key) { const at = path.join(w.clone, OWNER.OWNER_AT); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, JSON.stringify({ key: key })); git(['add', OWNER.OWNER_AT], w.clone); git(['commit', '-q', '-m', 'owner'], w.clone); return git(['push', '-q', 'origin', 'HEAD:master'], w.clone).exitCode === 0 ? w : null; }
 const N = {};
 test.run('pushorigin on a node that is not the repo owner ends ok with a test/script.json changed', 0.6, async function () {
   const m = lib(); if (!m) return false;

@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const path = require('path');
@@ -9,7 +10,7 @@ test.run('spirit/app/desk/client/cacheRules/script.js exposes an object holding 
   const P = require('path');
   let run = __dirname;
   while (run !== P.dirname(run) && !require('fs').existsSync(P.join(run, 'spirit', 'script.js'))) run = P.dirname(run);
-  const r = require('child_process').spawnSync(process.execPath, ['-e', "require('./spirit/script.js'); let m = null; try { m = spirit.requireScript('spirit/app/desk/client/cacheRules/script.js'); } catch (e) { m = null; } process.stdout.write(JSON.stringify({ t: typeof m, k: ['rules'].map(function (k) { return m ? typeof m[k] : ''; }) }));"], { cwd: run, encoding: 'utf8', timeout: 20000 });
+  const r = jobRun.runSync({ command: process.execPath, args: ['-e', "require('./spirit/script.js'); let m = null; try { m = spirit.requireScript('spirit/app/desk/client/cacheRules/script.js'); } catch (e) { m = null; } process.stdout.write(JSON.stringify({ t: typeof m, k: ['rules'].map(function (k) { return m ? typeof m[k] : ''; }) }));"], cwd: run, limitMs: 20000 });
   let o = null; try { o = JSON.parse(r.stdout); } catch (e) { o = null; }
   return (!!o && o.t === 'object' && o.k.length === 1 && o.k.every(function (k) { return k === 'function'; })) || false;
 }, test.limit.quick);

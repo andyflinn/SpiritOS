@@ -1,10 +1,10 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const S = spirit;
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
 const RUN = spirit.runRoot;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 test.wholeLab();
@@ -34,7 +34,7 @@ test.run('rssOf answers this running process\'s memory, near what node.js says o
 }, test.limit.quick);
 test.run('rssOf answers 0 for a process that has ended', 0.2, function () {
   if (!M.mod) return false;
-  const ended = spawnSync(process.execPath, ['-e', 'console.log(process.pid)'], { encoding: 'utf8' });
+  const ended = jobRun.runSync({ command: process.execPath, args: ['-e', 'console.log(process.pid)'] });
   const pid = Number(String(ended.stdout).trim());
   return (pid > 0 && M.mod.rssOf(pid) === 0) || false;
 }, test.limit.quick);

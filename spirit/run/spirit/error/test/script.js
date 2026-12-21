@@ -1,9 +1,9 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const LOADER = spirit;
 const path = require('path');
-const { spawnSync } = require('child_process');
 const RUN = spirit.runRoot;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/error/script.js';
@@ -81,7 +81,7 @@ test.run('in a process of its own, a refusal is defined, then defined again', 0.
     "let again = ''; try { E.define('zz-planted', { status: 400 }); } catch (x) { again = String(x.message); }",
     "console.log(JSON.stringify({ e: e, top: top, after: E.all().length, before: before, again: again, found: (E.byCode('zz-planted') || {}).status, bySentence: (E.classify(409, 'zz planted sentence') || {}).code }));",
   ].join('\n');
-  const r = spawnSync(process.execPath, ['-e', src], { cwd: RUN, encoding: 'utf8', timeout: 30000 });
+  const r = jobRun.runSync({ command: process.execPath, args: ['-e', src], cwd: RUN, limitMs: 30000 });
   try { defined = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (e) { defined = null; }
   return !!defined || false;
 }, test.limit.slow, { why: 'it runs a node child process' });

@@ -1,9 +1,9 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
 const RUN = spirit.runRoot;
 const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
@@ -11,7 +11,7 @@ const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/app/pullorigin/cgi/test/script';
 const APP = 'spirit.app.pullorigin';
-function git(args, cwd) { return spawnSync('git', args, { cwd: cwd, encoding: 'utf8', timeout: 60000, env: Object.assign({}, process.env, { LC_ALL: 'C' }) }); }
+function git(args, cwd) { return jobRun.runSync({ command: 'git', args: args, cwd: cwd, limitMs: 60000, env: Object.assign({}, process.env, { LC_ALL: 'C' }) }); }
 function head(dir) { return (git(['rev-parse', 'HEAD'], dir).stdout || '').trim(); }
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 const real = function (p) { try { return fs.realpathSync(p); } catch (e) { return path.resolve(p); } };

@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const path = require('path');
@@ -56,7 +57,6 @@ test.run('a file verb asked for a plain path inside the run folder passes the pa
 }, test.limit.quick);
 
 const fsNode = require('fs');
-const { spawnSync } = require('child_process');
 const tempFolder = LOADER.requireScript('spirit/tempFolder/script.js').tempFolder;
 test.after(function () { try { fsNode.rmSync(tempFolder.path('spirit/fs/test/api'), { recursive: true, force: true }); } catch (e) {  } });
 const LOCAL = {};
@@ -85,7 +85,7 @@ test.run('the world: a run root with no node, and a process asking its spirit.fs
       process.exit(0);
     })().catch(function (e) { process.stdout.write(JSON.stringify({ threw: String(e && e.message) })); process.exit(0); });
   `;
-  const r = spawnSync(process.execPath, ['-e', script], { cwd: root, encoding: 'utf8', timeout: 20000 });
+  const r = jobRun.runSync({ command: process.execPath, args: ['-e', script], cwd: root, limitMs: 20000 });
   try { LOCAL.o = JSON.parse(r.stdout); } catch (e) { LOCAL.o = null; }
   return !!LOCAL.o && !LOCAL.o.threw;
 }, test.limit.slow, { why: 'it copies the tree and runs a child process' });

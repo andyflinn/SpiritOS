@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 function underTest(p) { return spirit.requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 
 const SPIRIT = spirit;
@@ -385,7 +386,7 @@ function oneFile(P) {
   else if (mounted && OWN_PROOF[ownRel] && !seenProbe.some(function (x) { return x.redrew; })) {
     test.run('what it watches redraws it, proved in its own test', 0.4, function () {
       const p = OWN_PROOF[ownRel];
-      const said = require('child_process').spawnSync(process.execPath, [path.join(RUN, p.test)], { cwd: RUN, encoding: 'utf8', timeout: 120000 }).stdout || '';
+      const said = jobRun.runSync({ command: process.execPath, args: [path.join(RUN, p.test)], cwd: RUN, limitMs: 120000 }).stdout || '';
       return said.split('\n').some(function (l) { return l.indexOf(p.check + ' \u2705') !== -1; }) || false;
     }, test.limit.long, { why: 'it runs its own test in a child process' });
   }

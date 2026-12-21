@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
@@ -112,7 +113,7 @@ test.run('"path <<" at the root is refused with an error, and the path stays the
   return refused(p, '') || false;
 }, test.limit.slow, { why: 'it runs console.js as a child process' });
 const verbsOf = function (rel) {
-  const r = require('child_process').spawnSync(process.execPath, ['-e', 'process.stdout.write(JSON.stringify(Object.keys(require(process.argv[1]).verbs || {}).sort()))', rel ? path.join(W.node.run, 'spirit', rel, 'api.js') : path.join(W.node.run, 'spirit', 'script.js')], { encoding: 'utf8', timeout: 30000 });
+  const r = jobRun.runSync({ command: process.execPath, args: ['-e', 'process.stdout.write(JSON.stringify(Object.keys(require(process.argv[1]).verbs || {}).sort()))', rel ? path.join(W.node.run, 'spirit', rel, 'api.js') : path.join(W.node.run, 'spirit', 'script.js')], limitMs: 30000 });
   try { return JSON.parse(r.stdout); } catch (e) { return null; }
 };
 const fileOf = function (rel, verb) { try { return JSON.parse(fs.readFileSync(path.join(W.node.run, 'spirit', rel, verb + '.json'), 'utf8')); } catch (e) { return null; } };

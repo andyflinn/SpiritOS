@@ -1,8 +1,8 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
 const RUN = spirit.runRoot;
 const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
@@ -15,7 +15,7 @@ const there = function () { try { return fs.statSync(path.join(RUN, REL)).isFile
 const stateFile = function () { return path.join(W.tree.run, STATE); };
 const clear = function () { try { fs.rmSync(stateFile(), { force: true }); } catch (e) {  } };
 const call = function (code) {
-  const r = spawnSync(process.execPath, ['-e', 'require(' + JSON.stringify(path.join(W.tree.run, 'spirit', 'script.js')) + '); const T = spirit.requireScript(' + JSON.stringify(REL) + '); Promise.resolve((function () { ' + code + ' }())).then(function (v) { process.stdout.write(JSON.stringify({ v: v === undefined ? null : v })); });'], { cwd: W.tree.run, encoding: 'utf8', timeout: 20000, windowsHide: true });
+  const r = jobRun.runSync({ command: process.execPath, args: ['-e', 'require(' + JSON.stringify(path.join(W.tree.run, 'spirit', 'script.js')) + '); const T = spirit.requireScript(' + JSON.stringify(REL) + '); Promise.resolve((function () { ' + code + ' }())).then(function (v) { process.stdout.write(JSON.stringify({ v: v === undefined ? null : v })); });'], cwd: W.tree.run, limitMs: 20000 });
   try { return JSON.parse(r.stdout); } catch (e) { return null; }
 };
 const saved = function (o) { clear(); return call('return T.write(' + JSON.stringify(o) + ');'); };

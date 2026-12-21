@@ -1,9 +1,9 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
 const RUN = spirit.runRoot;
 const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
@@ -12,7 +12,7 @@ const ROUTE = 'spirit/git/push/test/script';
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder(ROUTE + '/' + name + tempAsked); }
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
-function git(args, cwd) { return spawnSync('git', args, { cwd: cwd, encoding: 'utf8' }); }
+function git(args, cwd) { return jobRun.runSync({ command: 'git', args: args, cwd: cwd }); }
 const FILE = path.join(RUN, 'spirit', 'git', 'push', 'script.js');
 const W = {};
 
@@ -34,7 +34,7 @@ function world() {
   git(['config', 'user.email', 'test@example.invalid'], other); git(['config', 'user.name', 'other'], other);
   const head = function (dir) { return (git(['rev-parse', 'HEAD'], dir).stdout || '').trim(); };
   const originHead = function () { return (git(['rev-parse', 'master'], origin).stdout || '').trim(); };
-  const commit = function (dir, file, text, msg) { fs.writeFileSync(path.join(dir, file), text); git(['add', '-A'], dir); return git(['commit', '-q', '-m', msg], dir).status === 0; };
+  const commit = function (dir, file, text, msg) { fs.writeFileSync(path.join(dir, file), text); git(['add', '-A'], dir); return git(['commit', '-q', '-m', msg], dir).exitCode === 0; };
   return { tmp: tmp, origin: origin, clone: clone, other: other, head: head, originHead: originHead, commit: commit };
 }
 test.after(function () { (W.more || []).forEach(function (t) { try { fs.rmSync(t, { recursive: true, force: true }); } catch (e) {  } }); });
@@ -70,7 +70,7 @@ test.run('a rebase already in progress is refused, saying so, and is still in pr
   const pf = path.join(w.tmp, 'theirs.patch'); fs.writeFileSync(pf, patch);
   const owner = git(['am', pf], w.clone);
   const apply = path.join(w.clone, '.git', 'rebase-apply');
-  if (owner.status === 0 || !fs.existsSync(apply)) return false;
+  if (owner.exitCode === 0 || !fs.existsSync(apply)) return false;
   const was = w.originHead();
   const r = await p({ repo: w.clone });
   const still = fs.existsSync(apply);
@@ -104,7 +104,7 @@ test.run('behind origin with no clash it pushes: origin holds both commits, and 
   fs.writeFileSync(path.join(w.clone, 'shared.txt'), 'line one, edited unsaved\n');
   const r = await p({ repo: w.clone });
   const on = w.originHead();
-  const holds = git(['merge-base', '--is-ancestor', theirs, on], w.origin).status === 0 && /mine/.test(git(['log', '--format=%s', '-1', on], w.origin).stdout || '');
+  const holds = git(['merge-base', '--is-ancestor', theirs, on], w.origin).exitCode === 0 && /mine/.test(git(['log', '--format=%s', '-1', on], w.origin).stdout || '');
   const back = fs.readFileSync(path.join(w.clone, 'shared.txt'), 'utf8') === 'line one, edited unsaved\n';
   return (!!r && r.ok === true && holds && back) || false;
 }, test.limit.slow, { why: 'it makes a git clone and pushes' });

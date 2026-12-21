@@ -90,7 +90,7 @@ function runSync(options) {
   }
   const empty = encoding === 'buffer' ? Buffer.alloc(0) : '';
   const limited = !!(r.error && r.error.code === 'ETIMEDOUT');
-  return { exitCode: typeof r.status === 'number' ? r.status : -1, stdout: r.stdout == null ? empty : r.stdout, stderr: r.stderr == null ? empty : r.stderr, ended: limited ? 'limit' : 'exit', ms: Date.now() - began };
+  return { exitCode: typeof r.status === 'number' ? r.status : -1, pid: r.pid || 0, stdout: r.stdout == null ? empty : r.stdout, stderr: r.stderr == null ? empty : r.stderr, ended: limited ? 'limit' : 'exit', ms: Date.now() - began };
 }
 
 function runAsync(options) {

@@ -1,7 +1,7 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
 const { DatabaseSync } = require('node:sqlite');
 const RUN = spirit.runRoot;
 const S = spirit;
@@ -86,10 +86,10 @@ function run(root, args) {
   if (!fs.existsSync(copy) && fs.existsSync(SUBJECT)) { fs.mkdirSync(path.dirname(copy), { recursive: true }); fs.copyFileSync(SUBJECT, copy); }
   const spiritHere = path.join(root, 'spirit', 'script.js');
   if (!fs.existsSync(spiritHere)) fs.writeFileSync(spiritHere, "'use strict';\nmodule.exports = require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ");\nmodule.exports.runRoot = " + JSON.stringify(root) + ';\n');
-  const r = spawnSync(process.execPath, startedAt(root).concat(args || []), { cwd: root, encoding: 'utf8', timeout: 60000 });
+  const r = jobRun.runSync({ command: process.execPath, args: startedAt(root).concat(args || []), cwd: root, limitMs: 60000 });
   let json = null;
   try { json = JSON.parse(r.stdout); } catch (e) { json = null; }
-  return { code: r.status, out: r.stdout || '', err: r.stderr || '', json: json };
+  return { code: r.exitCode, out: r.stdout || '', err: r.stderr || '', json: json };
 }
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/app/testicle/job'), { recursive: true, force: true }); } catch (e) {  } });
 

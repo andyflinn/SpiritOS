@@ -1,8 +1,8 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const H = SPIRIT.requireScript('spirit/testicle/hidden/script.js');
-const { spawnSync } = require('child_process');
 const path = require('path');
 
 const seen = function (withArgs) { const got = []; const f = H.hidden(function () { got.push(Array.prototype.slice.call(arguments)); }, withArgs); return { f: f, got: got }; };
@@ -32,7 +32,7 @@ test.run('a windowsHide set to false by its caller is left as it is', 0.4, funct
 }, test.limit.quick);
 test.run('preloaded with --require, it hides what a script takes out of child_process before anything else loads', 0.6, function () {
   const code = "const { spawn } = require('child_process'); process.stdout.write(String(spawn.__hidden === true));";
-  const r = spawnSync(process.execPath, ['--require=' + path.join(spirit.runRoot, 'spirit/testicle/hidden/script.js'), '-e', code], { encoding: 'utf8' });
+  const r = jobRun.runSync({ command: process.execPath, args: ['--require=' + path.join(spirit.runRoot, 'spirit/testicle/hidden/script.js'), '-e', code] });
   return String(r.stdout).trim() === 'true' || false;
 }, test.limit.slow, { why: 'it runs a child process with the module preloaded' });
 
@@ -41,7 +41,7 @@ test.run('handed a folder for process numbers, a process leaves its own there, a
   const dir = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder('spirit/testicle/hidden/test/script/pids');
   const grand = "require('child_process').spawn(process.execPath, ['-e', ''], { detached: true, stdio: 'ignore' }).unref();";
   const env = Object.assign({}, process.env, { SPIRIT_RUN_PIDS: dir, NODE_OPTIONS: '--require=' + path.join(spirit.runRoot, 'spirit/testicle/hidden/script.js') });
-  const r = spawnSync(process.execPath, ['-e', grand], { encoding: 'utf8', env: env });
+  const r = jobRun.runSync({ command: process.execPath, args: ['-e', grand], env: env });
   const until = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').until;
   const two = await until(function () { return Promise.resolve(fs.readdirSync(dir).length === 2); }, 8000);
   const left = fs.readdirSync(dir);

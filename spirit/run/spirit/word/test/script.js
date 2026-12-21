@@ -1,10 +1,10 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const LOADER = spirit;
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
 const RUN = path.resolve(__dirname, '../../..');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = LOADER.requireScript('spirit/tempFolder/script.js').tempFolder;
@@ -32,7 +32,7 @@ function asks(run, list) {
   return answerOf(run, code);
 }
 function answerOf(run, code) {
-  const r = spawnSync(process.execPath, ['-e', code], { cwd: run, encoding: 'utf8', timeout: 30000 });
+  const r = jobRun.runSync({ command: process.execPath, args: ['-e', code], cwd: run, limitMs: 30000 });
   const line = String(r.stdout || '').split('\n').filter(function (l) { return l.indexOf('ANSWER') === 0; })[0];
   try { return JSON.parse(line.slice('ANSWER'.length)); } catch (e) { return { threw: true }; }
 }

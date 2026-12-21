@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 function underTest(p) { return spirit.requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = spirit;
 
@@ -13,7 +14,6 @@ const test = tools.test;
 
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
 const RUN = tools.run;
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const { branchesOf } = SPIRIT.requireScript('spirit/testicle/testModule/script.js');
@@ -332,7 +332,7 @@ if (onNode.length || relayHere.length) {
     if (!up()) return false;
     await treeOf();
     const sRun = path.join(N.node.root, 'spirit', 'run');
-    const ran = spawnSync(process.execPath, ['-e', PLACED_NEW, sRun, JSON.stringify(servedNew.map(function (b) { return b.dir; }))], { cwd: sRun, encoding: 'utf8', timeout: 120000 });
+    const ran = jobRun.runSync({ command: process.execPath, args: ['-e', PLACED_NEW, sRun, JSON.stringify(servedNew.map(function (b) { return b.dir; }))], cwd: sRun, limitMs: 120000 });
     let placed = {};
     try { placed = JSON.parse(String(ran.stdout || '').trim().split('\n').pop()); } catch (e) { placed = { threw: true }; }
     return overAll(servedNew, function (b) {
@@ -456,7 +456,7 @@ process.exit(0);
       fs.writeFileSync(listAt, JSON.stringify(comparedAt.map(function (b) { return { branch: b.branch, verbs: verbsOf(b) }; })));
       const outAt = path.join(temp, 'asks.json');
       try { fs.rmSync(outAt, { force: true }); } catch (e) {  }
-      spawnSync(process.execPath, ['-e', SENDER_SIDE, sRun, listAt, outAt], { cwd: sRun, encoding: 'utf8', timeout: 300000 });
+      jobRun.runSync({ command: process.execPath, args: ['-e', SENDER_SIDE, sRun, listAt, outAt], cwd: sRun, limitMs: 300000 });
       let asks = null;
       try { asks = JSON.parse(fs.readFileSync(outAt, 'utf8')); } catch (e) { asks = null; }
       if (!Array.isArray(asks) || !asks.length) return false;

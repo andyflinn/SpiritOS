@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const SP = spirit;
@@ -6,7 +7,7 @@ const fs = require('fs');
 const os = require('os');
 const net = require('net');
 const path = require('path');
-const { spawnSync, spawn } = require('child_process');
+const { spawn } = require('child_process');
 const RUN = spirit.runRoot;
 const test = SP.requireScript('spirit/testicle/testReport/script.js');
 const STARTS = SP.requireScript('spirit/path/script.js');
@@ -30,10 +31,10 @@ test.run('run with no argument, publishdata does not stop at its usage', 0.2, as
   try {
     const env = Object.assign({}, process.env, { SPIRIT_CALLBACK_URL: 'http://localhost:' + port + '/spirit' });
     delete env.SPIRIT_JOB_ID;
-    const r = spawnSync(process.execPath, [path.join(RUN, PD_STARTED[0])].concat(PD_STARTED.slice(1)), { cwd: tmp, env: env, encoding: 'utf8', timeout: 30000 });
+    const r = jobRun.runSync({ command: process.execPath, args: [path.join(RUN, PD_STARTED[0])].concat(PD_STARTED.slice(1)), cwd: tmp, env: env, limitMs: 30000 });
     W.said = String(r.stdout || '') + String(r.stderr || '');
-    W.status = r.status;
-    return (r.status !== 2 && !/usage:/.test(W.said)) ? true : false;
+    W.status = r.exitCode;
+    return (r.exitCode !== 2 && !/usage:/.test(W.said)) ? true : false;
   } finally { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {  } }
 }, test.limit.quick);
 test.run('run with no argument, publishdata goes on past its arguments to its first step', 0.2, function () {
@@ -133,7 +134,7 @@ function plantTree() {
 const PLATFORM = SP.requireScript('spirit/limits/script.js').platformName();
 const SPIRIT = path.join(RUN, 'spirit', 'script.js');
 const gitEnv = function () { const e = Object.assign({}, process.env); Object.keys(e).forEach(function (k) { if (/^GIT_/.test(k)) delete e[k]; }); return e; };
-function git(cwd, args) { const r = spawnSync('git', args, { cwd: cwd, encoding: 'utf8', windowsHide: true, env: gitEnv() }); return { status: r.status, out: String(r.stdout || '').trim() }; }
+function git(cwd, args) { const r = jobRun.runSync({ command: 'git', args: args, cwd: cwd, env: gitEnv() }); return { status: r.exitCode, out: String(r.stdout || '').trim() }; }
 
 const STUB = [
   "'use strict';",

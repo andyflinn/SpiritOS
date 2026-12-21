@@ -5,7 +5,7 @@ const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
-const { execSync, spawnSync } = require('child_process');
+const { execSync } = require('child_process');
 const RUN = spirit.runRoot;
 const { providedNode } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const PLANTER = SPIRIT.requireScript('spirit/testicle/planter/script.js');
@@ -119,7 +119,7 @@ test.run('no file requires chokidar by its bare name', 0.2, function () {
 function child(src, dir) {
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
-  const r = spawnSync(process.execPath, ['-e', src, dir], { cwd: RUN, encoding: 'utf8', timeout: 30000 });
+  const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, dir], cwd: RUN, limitMs: 30000 });
   fs.rmSync(dir, { recursive: true, force: true });
   return String(r.stdout || '').trim();
 }
@@ -182,7 +182,7 @@ const NOT_INTRINSIC = (function () {
   return name ? { file: 'spirit/app/' + name + '/element/script.js', json: 'spirit/app/' + name + '/manifest.json' } : {};
 }());
 test.run('the fs-watcher job watches the run folder, the tree is asked twice, and reads of the app jsons are counted', 0.2, function () {
-  const run = function (src) { const r = spawnSync(process.execPath, ['-e', src, RUN], { cwd: RUN, encoding: 'utf8', timeout: 60000 }); return r.stderr ? '' : String(r.stdout || '').trim(); };
+  const run = function (src) { const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, RUN], cwd: RUN, limitMs: 60000 }); return r.stderr ? '' : String(r.stdout || '').trim(); };
   const out = run([
     "const fs = require('fs'), dir = process.argv[1];",
     "const jobs = (require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + "), spirit.requireScript('spirit/job/engine/script.js')).installJobs(1);",
@@ -254,7 +254,7 @@ test.run("the provided node's tree holds an app zzKept whose manifest turns intr
       "  process.exit(0);",
       "})(); })();",
     ].join('\n');
-    const r = spawnSync(process.execPath, ['-e', src, run], { cwd: run, encoding: 'utf8', timeout: 60000 });
+    const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, run], cwd: run, limitMs: 60000 });
     try { flagged = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (e) { flagged = null; }
     return !!flagged || false;
   }
@@ -310,7 +310,7 @@ test.run('the watcher runs on a scratch folder holding an old branch, a new bran
       "  }, 1500);",
       "})();",
     ].join('\n');
-    const r = spawnSync(process.execPath, ['-e', src, dir], { cwd: RUN, encoding: 'utf8', timeout: 90000 });
+    const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, dir], cwd: RUN, limitMs: 90000 });
     try { rows = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (e) { rows = null; }
     return !!rows || false;
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
@@ -363,7 +363,7 @@ test.run('the watcher runs on a scratch folder holding new-style apps, each with
       "  }, 1500);",
       "})();",
     ].join('\n');
-    const r = spawnSync(process.execPath, ['-e', src, dir], { cwd: RUN, encoding: 'utf8', timeout: 90000 });
+    const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, dir], cwd: RUN, limitMs: 90000 });
     try { newApps = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (e) { newApps = null; }
     return (!!newApps && Object.keys(NEW_APPS).every(function (n) { return !!newApps[n]; })) || false;
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
@@ -395,7 +395,7 @@ function treeAs(run, relay) {
     "  job._stop(); process.stdout.write('\\nTREE ' + JSON.stringify(out) + '\\n', function () { process.exit(0); });",
     "})();",
   ].join('\n');
-  const r = spawnSync(process.execPath, ['-e', src, run], { cwd: run, encoding: 'utf8', timeout: 60000, maxBuffer: 1 << 28 });
+  const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, run], cwd: run, limitMs: 60000 });
   const line = String(r.stdout || '').split('\n').filter(function (l) { return l.indexOf('TREE ') === 0; })[0];
   try { return line ? JSON.parse(line.slice(5)) : null; } catch (e) { return null; }
 }

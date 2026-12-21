@@ -56,11 +56,11 @@ test.run('a queue row written by a process killed at once is there when the stor
   fs.writeFileSync(child, "'use strict';\nconst S = require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ");\n" +
     "const s = S.requireScript('spirit/nodeStore/script.js').open(" + JSON.stringify(h) + ");\n" +
     "s.queue.put({ hash: 'crashrow', body: 'b' });\nprocess.kill(process.pid, 'SIGKILL');\n");
-  const r = require('child_process').spawnSync(process.execPath, [child], { cwd: RUN, timeout: 30000 });
+  const r = jobRun.runSync({ command: process.execPath, args: [child], cwd: RUN, limitMs: 30000 });
   const s = nodeStore.open(h);
   const there = s.queue.all().some(function (q) { return q.hash === 'crashrow'; });
   s.close();
-  return ((r.signal === 'SIGKILL' || (process.platform === 'win32' && r.status === 1)) && there) || false;
+  return (((r.exitCode === -1 && r.ended === 'exit') || (process.platform === 'win32' && r.exitCode === 1)) && there) || false;
 }, test.limit.slow, { why: 'it starts a process that writes a row and kills itself' });
 const onDisc = function (dbFile, text) {
   return ['', '-wal', '-shm'].some(function (x) { try { return fs.readFileSync(dbFile + x).includes(text); } catch (e) { return false; } });

@@ -7,7 +7,6 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const Module = require('module');
-const { spawnSync } = require('child_process');
 const RUN = spirit.runRoot;
 const SUBJECT = 'spirit/server/app/script.js';
 const FILE = path.join(RUN, SUBJECT);
@@ -349,7 +348,7 @@ async function child(mode) {
   process.exit(0);
 }
 function runChild(mode, name, fam) {
-  const r = spawnSync(process.execPath, ['spirit/server/script.js', '--run', path.relative(RUN, SELF_FILE).split(path.sep).join('/'), '--child', mode, TMP, name, fam || BRANCH, TREE], { cwd: RUN, encoding: 'utf8', timeout: 30000 });
+  const r = jobRun.runSync({ command: process.execPath, args: ['spirit/server/script.js', '--run', path.relative(RUN, SELF_FILE).split(path.sep).join('/'), '--child', mode, TMP, name, fam || BRANCH, TREE], cwd: RUN, limitMs: 30000 });
   const line = String(r.stdout || '').split('\n').filter(function (l) { return l.indexOf('RESULT ') === 0; })[0];
   try { return JSON.parse(line.slice(7)); } catch (e) { return {}; }
 }
@@ -409,7 +408,7 @@ function gateSection() {
       "s.listen(pipe, async function () { const zero = await ask('zero'); await new Promise(function (r) { setTimeout(r, 300); }); const ping = await ask('ping'); console.log(JSON.stringify({ zero: zero, ping: ping })); process.exit(0); });",
     ].join('\n');
     const dir = ownTemp('statusZero');
-    const r = require('child_process').spawnSync(process.execPath, ['-e', src, dir], { cwd: RUN, encoding: 'utf8', timeout: 20000 });
+    const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, dir], cwd: RUN, limitMs: 20000 });
     try { Z.out = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (e) { Z.out = null; }
     return (!!Z.out && Z.out.zero === 502) || false;
   }, test.limit.slow, { why: 'it spawns an app server process and calls it twice' });
@@ -1203,7 +1202,7 @@ function sharedVerbsPart() {
       "Promise.resolve(spirit.requireScript('spirit/app/zzface/script.js')).then(function (f) {" +
       "return Promise.all(Object.keys(wrong).map(function (v) { return Promise.resolve(f[v](wrong[v])).then(function () { return [v, '']; }, function (e) { return [v, String(e.message)]; }); }));" +
       "}).then(function (all) { process.stdout.write('SAID ' + JSON.stringify(all)); process.exit(0); }, function () { process.exit(1); });";
-    const r = require('child_process').spawnSync(process.execPath, ['-e', src, TREE, JSON.stringify(wrong)], { cwd: TREE, encoding: 'utf8', timeout: 20000 });
+    const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, TREE, JSON.stringify(wrong)], cwd: TREE, limitMs: 20000 });
     let said = null;
     try { said = JSON.parse(String(r.stdout).split('SAID ')[1]); } catch (e) { return false; }
     return said.length === 3 && said.every(function (pair) {

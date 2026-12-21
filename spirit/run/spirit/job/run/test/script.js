@@ -147,6 +147,11 @@ test.run('runSync with limitMs ends a program that runs longer: ended limit, wit
   const d = once('console.log(process.pid); setInterval(function () {}, 1000)', { limitMs: 300 });
   return (d.ended === 'limit' && d.exitCode === -1 && Date.now() - began < 1300 && !alive(Number(String(d.stdout).trim()))) || false;
 }, test.limit.quick);
+test.run('runSync answers the number the program ran under as pid', 0.4, function () {
+  if (!M || typeof M.runSync !== 'function') return false;
+  const r = once('process.stdout.write(String(process.pid))');
+  return (r.exitCode === 0 && r.pid > 0 && String(r.pid) === r.stdout) || false;
+}, test.limit.quick);
 test.run('runSync of a command that does not exist does not throw: exit code -1, empty output', 0.6, function () {
   if (!M || typeof M.runSync !== 'function') return false;
   let d = null;

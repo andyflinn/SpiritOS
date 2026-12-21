@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const LOADER = spirit;
 const fs = require('fs');
 const net = require('net');
@@ -20,7 +21,7 @@ const listening = function (port) {
 };
 const closed = function (port) { return until(function () { return listening(port).then(function (on) { return !on; }); }, 5000); };
 const deadPid = function () {
-  const c = require('child_process').spawnSync(process.execPath, ['-e', 'process.stdout.write(String(process.pid))'], { encoding: 'utf8' });
+  const c = jobRun.runSync({ command: process.execPath, args: ['-e', 'process.stdout.write(String(process.pid))'] });
   return Number(c.stdout);
 };
 const drain = async function () {

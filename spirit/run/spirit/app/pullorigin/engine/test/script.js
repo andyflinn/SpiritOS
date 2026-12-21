@@ -1,9 +1,9 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
 const RUN = spirit.runRoot;
 const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
@@ -12,7 +12,7 @@ let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/pullorigin/test/pullorigin/' + name + tempAsked); }
 test.after(function () { try { require('fs').rmSync(tempFolder.path('spirit/app/pullorigin/test/pullorigin'), { recursive: true, force: true }); } catch (e) {  } });
 
-function git(args, cwd) { return spawnSync('git', args, { cwd: cwd, encoding: 'utf8' }); }
+function git(args, cwd) { return jobRun.runSync({ command: 'git', args: args, cwd: cwd }); }
 const FILE = path.join(RUN, 'spirit', 'app', 'pullorigin', 'engine', 'script.js');
 const lib = function () { try { return require(FILE).pullorigin; } catch (e) { return null; } };
 
@@ -36,7 +36,7 @@ function world() {
   w.read = function (dir, f) { try { return fs.readFileSync(path.join(dir, f), 'utf8'); } catch (e) { return null; } };
   w.head = function (dir) { return (git(['rev-parse', 'HEAD'], dir).stdout || '').trim(); };
   w.originHead = function () { return (git(['rev-parse', 'master'], origin).stdout || '').trim(); };
-  w.commit = function (dir, file, text, msg) { if (text === null) fs.rmSync(path.join(dir, file)); else fs.writeFileSync(path.join(dir, file), text); git(['add', '-A'], dir); return git(['commit', '-q', '-m', msg], dir).status === 0; };
+  w.commit = function (dir, file, text, msg) { if (text === null) fs.rmSync(path.join(dir, file)); else fs.writeFileSync(path.join(dir, file), text); git(['add', '-A'], dir); return git(['commit', '-q', '-m', msg], dir).exitCode === 0; };
   w.theirs = function (file, text) { w.commit(other, file, text, 'theirs'); git(['push', '-q', 'origin', 'master'], other); };
   w.atFront = function () {
     const on = (git(['rev-parse', '--abbrev-ref', 'HEAD'], clone).stdout || '').trim();
@@ -101,7 +101,7 @@ test.run('a rebase left in progress is ended, and the clone ends at the front of
   w.commit(w.clone, 'shared.txt', 'line one, mine\n', 'mine');
   git(['fetch', '-q', 'origin'], w.clone);
   const stuck = git(['rebase', 'origin/master'], w.clone);
-  if (stuck.status === 0 || !fs.existsSync(path.join(w.clone, '.git', 'rebase-merge')) && !fs.existsSync(path.join(w.clone, '.git', 'rebase-apply'))) return false;
+  if (stuck.exitCode === 0 || !fs.existsSync(path.join(w.clone, '.git', 'rebase-merge')) && !fs.existsSync(path.join(w.clone, '.git', 'rebase-apply'))) return false;
   const r = await p({ repo: w.clone });
   return (!!r && r.ok === true && w.atFront()) || false;
 }, test.limit.slow, { why: 'it makes a git clone mid-rebase and syncs' });
@@ -113,7 +113,7 @@ test.run('a merge left in progress is ended, and the clone ends at the front of 
   w.commit(w.clone, 'shared.txt', 'line one, mine\n', 'mine');
   git(['fetch', '-q', 'origin'], w.clone);
   const stuck = git(['merge', 'origin/master'], w.clone);
-  if (stuck.status === 0 || !fs.existsSync(path.join(w.clone, '.git', 'MERGE_HEAD'))) return false;
+  if (stuck.exitCode === 0 || !fs.existsSync(path.join(w.clone, '.git', 'MERGE_HEAD'))) return false;
   const r = await p({ repo: w.clone });
   return (!!r && r.ok === true && w.atFront()) || false;
 }, test.limit.slow, { why: 'it makes a git clone mid-merge and syncs' });
@@ -144,14 +144,14 @@ test.run('run with no argument it syncs the clone it lives in, and its line says
   if (!fs.existsSync(FILE)) return false;
   const w = world();
   const repo = path.resolve(RUN, '..', '..');
-  (spawnSync('git', ['ls-files', '--', 'spirit/run/spirit'], { cwd: repo, encoding: 'utf8', maxBuffer: 1 << 26 }).stdout || '').split('\n').filter(Boolean)
+  (jobRun.runSync({ command: 'git', args: ['ls-files', '--', 'spirit/run/spirit'], cwd: repo }).stdout || '').split('\n').filter(Boolean)
     .filter(function (f) { return fs.existsSync(path.join(repo, f)); })
     .forEach(function (f) { const d = path.join(w.clone, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(repo, f), d); });
   const copy = path.join(w.clone, 'spirit', 'run', 'spirit', 'app', 'pullorigin', 'engine', 'script.js');
   fs.mkdirSync(path.dirname(copy), { recursive: true });
   fs.copyFileSync(FILE, copy);
-  const r = spawnSync(process.execPath, S.requireScript('spirit/path/script.js').startArgs('spirit/app/pullorigin/engine/script.js'), { cwd: path.join(w.clone, 'spirit', 'run'), encoding: 'utf8', timeout: 120000 });
-  return (r.status === 0 && /^pullorigin: ok/.test(r.stdout || '') && w.atFront() && (git(['ls-tree', '-r', '--name-only', 'master'], w.origin).stdout || '').indexOf('spirit/run/spirit/app/pullorigin/engine/script.js') !== -1) || false;
+  const r = jobRun.runSync({ command: process.execPath, args: S.requireScript('spirit/path/script.js').startArgs('spirit/app/pullorigin/engine/script.js'), cwd: path.join(w.clone, 'spirit', 'run'), limitMs: 120000 });
+  return (r.exitCode === 0 && /^pullorigin: ok/.test(r.stdout || '') && w.atFront() && (git(['ls-tree', '-r', '--name-only', 'master'], w.origin).stdout || '').indexOf('spirit/run/spirit/app/pullorigin/engine/script.js') !== -1) || false;
 }, test.limit.long, { why: 'it copies the tree and runs pullorigin in it' });
 
 const OWNER = S.requireScript('spirit/git/owner/script.js');
