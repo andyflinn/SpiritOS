@@ -1349,3 +1349,16 @@ test.run('spirit/eventEngine/script.js reads the tree through spirit/fs/dataset/
 test.run('spirit/contact/faceHome/script.js reads the tree through spirit/fs/dataset/script.js, not through job.js', 0.2, function () { return readsDataset('spirit/contact/faceHome/script.js'); }, test.limit.quick);
 test.run('spirit/nodeSearches/script.js reads the tree through spirit/fs/dataset/script.js, not through job.js', 0.2, function () { return readsDataset('spirit/nodeSearches/script.js'); }, test.limit.quick);
 test.after(async function () { await reapMarked(); });
+test.run('every program the job engine starts is hidden: a server job is spawned with windowsHide true', 0.9, async function () {
+  const cp = require('child_process');
+  const real = cp.spawn;
+  const seen = [];
+  cp.spawn = function (command, args, opts) { seen.push(opts || {}); return real.apply(cp, arguments); };
+  let job = null;
+  try {
+    const J = spirit.requireScript('spirit/job/engine/script.js').installJobs(0);
+    job = J.startServerJob(process.execPath, ['-e', 'setTimeout(function () {}, 200)'], { operated: 'user' });
+  } finally { cp.spawn = real; }
+  try { if (job && job._stop) job._stop(); } catch (e) { }
+  return (seen.length === 1 && seen[0].windowsHide === true) || false;
+}, test.limit.quick);

@@ -154,6 +154,7 @@ function installJobs(port) {
         SPIRIT_CALLBACK_URL: 'http://localhost:' + port + '/spirit',
       }),
       stdio: spirit.debugLog() ? ['ignore', 'pipe', 'pipe', 'ipc'] : ['ignore', 'ignore', 'ignore', 'ipc'],
+      windowsHide: true,
     });
     [child.stdout, child.stderr].forEach(function (stream) {
       if (!stream) return;
