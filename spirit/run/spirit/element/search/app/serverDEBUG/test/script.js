@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
-const { until, providedNode, providedPage, findChrome } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { until, providedNode, providedPage, findChrome, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
@@ -26,11 +26,7 @@ function plant(run) {
   plantNew(run);
 }
 async function call(base, verb, args) {
-  try {
-    const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-    const text = await r.text();
-    return { status: r.status, text: text, body: parsed(text) };
-  } catch (e) { return { status: 0, text: '', body: null }; }
+  return labCall(new URL(base).port, verb, args);
 }
 function alive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return false; } }
 const JOBSTREAM = LOADER.requireScript('spirit/testicle/jobStream/script.js');

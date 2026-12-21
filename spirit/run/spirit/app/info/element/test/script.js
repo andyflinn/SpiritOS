@@ -150,11 +150,7 @@ const APP_DIR = path.join(RUN, 'spirit', 'app', NAME);
 const KEY = 'spirit.app.' + NAME;
 const FILE_KEY = 'spirit.app.file';
 async function call(base, verb, args) {
-  try {
-    const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-    const text = await r.text();
-    return { status: r.status, text: text, body: parsed(text) };
-  } catch (e) { return { status: 0, text: '', body: null }; }
+  return PAGE_LOAD.labCall(new URL(base).port, verb, args);
 }
 const HANDS = '(function () {' +
   'function box() { return document.getElementById("zzBox"); }' +

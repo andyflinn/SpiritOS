@@ -3,7 +3,7 @@
 
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
 const API = 'spirit/api/openaichat';
@@ -14,11 +14,7 @@ test.after(async function () { try { if (W.node) await W.node.release(); } catch
 const parsed = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
 async function call(name, args) {
   if (!W.node || !W.node.up) return { status: 0, body: null, text: '' };
-  try {
-    const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) });
-    const text = await r.text();
-    return { status: r.status, body: parsed(text), text: text };
-  } catch (e) { return { status: 0, body: null, text: '' }; }
+  return labCall(W.node.port, name, args);
 }
 const ok = function (r) { return r.status === 200 && !!r.body && r.body.ok !== false; };
 const idOf = function (r) { return ok(r) && typeof r.body.id === 'string' ? r.body.id : ''; };

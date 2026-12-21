@@ -188,10 +188,7 @@ test.run('"verb" at spirit.app.agent.test, a folder with no api.js, answers a JS
   return r || false;
 }, test.limit.slow, { why: 'it runs console.js four times' });
 async function call(verb, args) {
-  try {
-    const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-    return { status: r.status, body: await r.json() };
-  } catch (e) { return { status: 0, body: null }; }
+  return H.labCall(W.node.port, verb, args);
 }
 const answered = function (p) { const o = json(p.out); return p.ended && !!o && typeof o === 'object' && o.ok !== false && String(p.out).trim() === JSON.stringify(o, null, 2) ? o : null; };
 test.run('at the root, "card" executes spirit.card and shows its answer as JSON.stringify(answer, null, 2)', 0.4, async function () {

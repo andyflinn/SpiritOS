@@ -7,7 +7,7 @@ const RUN = spirit.runRoot;
 const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
-const { providedNode, until, providedPage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until, providedPage, findChrome, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
@@ -53,11 +53,7 @@ function plant(run) {
   Object.keys(PLANT).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(run, f)), { recursive: true }); fs.writeFileSync(path.join(run, f), PLANT[f]); });
 }
 async function call(base, verb, args) {
-  try {
-    const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-    const text = await r.text();
-    return { status: r.status, text: text, body: parsed(text) };
-  } catch (e) { return { status: 0, text: '', body: null }; }
+  return labCall(new URL(base).port, verb, args);
 }
 
 const HANDS = '(function () {' +

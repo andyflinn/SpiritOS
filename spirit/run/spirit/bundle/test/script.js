@@ -6,17 +6,13 @@ const path = require('path');
 const RUN = spirit.runRoot;
 const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = path.join(RUN, 'spirit', 'bundle', 'script.js');
 const TABLE = 'spirit.bundle';
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 async function ask(base, call, args) {
-  try {
-    const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) });
-    const text = await r.text();
-    return { status: r.status, body: parsed(text) };
-  } catch (e) { return { status: 0, body: null }; }
+  return labCall(new URL(base).port, call, args);
 }
 
 let iface = null;

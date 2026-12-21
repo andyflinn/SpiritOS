@@ -235,11 +235,7 @@ async function closeBundleWorld() {
 }
 test.after(closeBundleWorld);
 const home = async function (verb, args) {
-  try {
-    const r = await fetch(B.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-    const text = await r.text();
-    return { status: r.status, text: text, body: parsed(text) };
-  } catch (e) { return { status: 0, text: '', body: null }; }
+  return PAGE_LOAD.labCall(B.node.port, verb, args);
 };
 const LEAF = 'function leaf(words, within) { var root = document.querySelector(within || "#zzBox"); if (!root) return null; var all = Array.prototype.slice.call(root.querySelectorAll("*")); return all.filter(function (e) { return e.offsetParent !== null && e.textContent.trim() === words && !Array.prototype.some.call(e.children, function (c) { return c.textContent.trim() === words; }); })[0] || null; }';
 const click = function (words, within) { return B.chrome.evaluate('(function () { ' + LEAF + ' var e = leaf(' + JSON.stringify(words) + ', ' + JSON.stringify(within || '') + '); if (!e) return false; e.click(); return true; }())'); };
@@ -502,11 +498,7 @@ const APP_DIR = path.join(RUN, 'spirit', 'app', NAME);
 const KEY = 'spirit.app.' + NAME;
 const FILE_KEY = 'spirit.app.file';
 async function wcall(base, verb, args) {
-  try {
-    const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-    const text = await r.text();
-    return { status: r.status, text: text, body: parsed(text) };
-  } catch (e) { return { status: 0, text: '', body: null }; }
+  return PAGE_LOAD.labCall(new URL(base).port, verb, args);
 }
 const HANDS = '(function () {' +
   'function box() { return document.getElementById("zzBox"); }' +

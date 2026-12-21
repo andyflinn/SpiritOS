@@ -8,7 +8,7 @@ const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
 const isVendored = LOADER.requireScript('spirit/path/script.js').isVendored;
-const { until, providedNode, providedPage, findChrome } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { until, providedNode, providedPage, findChrome, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function short(x) { return String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300); }
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
@@ -26,11 +26,7 @@ const PLANT = { 'zzFiles/notes.txt': 'alpha\nbeta\n' };
 
 
 async function call(base, verb, args) {
-  try {
-    const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-    const text = await r.text();
-    return { status: r.status, text: text, body: parsed(text) };
-  } catch (e) { return { status: 0, text: '', body: null }; }
+  return labCall(new URL(base).port, verb, args);
 }
 
 const HANDS = '(function () {' +

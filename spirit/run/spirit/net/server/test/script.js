@@ -5,13 +5,12 @@ const LOADER = spirit;
 const http = require('http');
 const os = require('os');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = 'spirit/net/server/script.js';
 const BRANCH = 'spirit/net/script.js';
 const NAME = 'spirit.net';
 
 const same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
-const parsed = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
 const HAND = new Proxy({}, { get: function (t, k) { return k === 'LIST' || k === 'JOB' ? { shape: true } : function () { return function () {}; }; } });
 let M = null;
 try { M = LOADER.requireScript(SUBJECT); } catch (e) { M = null; }
@@ -22,10 +21,7 @@ function handed(relay) {
 }
 async function ask(call, args) {
   if (!W.node || !W.node.up) return { status: 0, body: null };
-  try {
-    const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) });
-    return { status: r.status, body: parsed(await r.text()) };
-  } catch (e) { return { status: 0, body: null }; }
+  return labCall(W.node.port, call, args);
 }
 const thisMachine = function (r) { return !!r && r.status === 403 && !!r.body && r.body.code === 'this-machine'; };
 

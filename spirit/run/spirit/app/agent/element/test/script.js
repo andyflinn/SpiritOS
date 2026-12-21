@@ -368,11 +368,7 @@ test.run('with no workBench on the page it loads spirit/element/workBench/script
   const { until, providedPage, findChrome } = LABH;
   function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
   async function call(base, verb, args) {
-    try {
-      const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-      const text = await r.text();
-      return { status: r.status, text: text, body: parsed(text) };
-    } catch (e) { return { status: 0, text: '', body: null }; }
+    return labCall(new URL(base).port, verb, args);
   }
   function answers(r) { return r.status === 200 && !!r.body && typeof r.body.debug === 'boolean'; }
 
@@ -382,7 +378,7 @@ test.run('with no workBench on the page it loads spirit/element/workBench/script
   const path = require('path');
   const RUN = SPIRIT.runRoot;
   const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-  const { providedNode, providedPage, findChrome, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+  const { providedNode, providedPage, findChrome, until, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
   function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
   const ICON = { model: '🧬', persona: '🧙' };

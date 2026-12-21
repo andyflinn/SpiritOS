@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = spirit.runRoot;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, until, sleep, providedPage, findChrome } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until, sleep, providedPage, findChrome, labCall } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const { planter } = S.requireScript('spirit/testicle/planter/script.js');
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
@@ -16,11 +16,7 @@ const MODULE = 'spirit.app.agent';
 const ROWS = { model: 'zzModel', persona: 'zzPersona' };
 
 async function call(base, verb, args) {
-  try {
-    const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-    const text = await r.text();
-    return { status: r.status, text: text, body: parsed(text) };
-  } catch (e) { return { status: 0, text: '', body: null }; }
+  return labCall(new URL(base).port, verb, args);
 }
 async function settled(read) {
   let last = null, still = 0;

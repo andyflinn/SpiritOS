@@ -6,7 +6,7 @@ const path = require('path');
 const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const { planter } = LOADER.requireScript('spirit/testicle/planter/script.js');
 
 const FILE = path.join(RUN, 'spirit', 'element', 'script.js');
@@ -570,11 +570,7 @@ test.after(async function () {
   function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
   function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
   async function call(base, verb, args) {
-    try {
-      const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-      const text = await r.text();
-      return { status: r.status, text: text, body: parsed(text) };
-    } catch (e) { return { status: 0, text: '', body: null }; }
+    return labCall(new URL(base).port, verb, args);
   }
 
   const W3 = {};

@@ -71,11 +71,7 @@ async function provided() {
   return n;
 }
 async function call(base, verb, args) {
-  try {
-    const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-    const text = await r.text();
-    return { status: r.status, text: text, body: parsed(text) };
-  } catch (e) { return { status: 0, text: '', body: null }; }
+  return LABH.labCall(new URL(base).port, verb, args);
 }
 function generalFor(run, name) {
   const rel = 'spirit/testicle/run/none/script.js';

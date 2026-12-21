@@ -7,7 +7,7 @@ const RUN = spirit.runRoot;
 const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
-const { providedNode, until, providedPage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until, providedPage, findChrome, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
@@ -26,11 +26,7 @@ const APP = path.join(RUN, 'spirit', 'app', 'contact');
 const COUNTERS = ['unansweredInbound', 'inboundPerDay', 'outboundPerDay'];
 
 async function call(base, verb, args) {
-  try {
-    const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-    const text = await r.text();
-    return { status: r.status, text: text, body: parsed(text) };
-  } catch (e) { return { status: 0, text: '', body: null }; }
+  return labCall(new URL(base).port, verb, args);
 }
 const changed = function (before) { return until(function () { return shown().then(function (t) { return t !== before; }); }, 5000); };
 

@@ -3,7 +3,7 @@
 
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = 'spirit/grant/server/script.js';
 const BRANCH = 'spirit/grant/script.js';
 const NAME = 'spirit.grant';
@@ -20,10 +20,7 @@ function handed(relay) {
 }
 async function ask(call, args) {
   if (!W.node || !W.node.up) return { status: 0, body: null };
-  try {
-    const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) });
-    return { status: r.status, body: parsed(await r.text()) };
-  } catch (e) { return { status: 0, body: null }; }
+  return labCall(W.node.port, call, args);
 }
 const refusedAs = function (r, status, code) { return !!r && r.status === status && !!r.body && r.body.ok === false && r.body.code === code; };
 async function verbsOf(script) { try { const b = await Promise.resolve(LOADER.requireScript(script)); return Object.keys((b && b.verbs) || {}); } catch (e) { return []; } }

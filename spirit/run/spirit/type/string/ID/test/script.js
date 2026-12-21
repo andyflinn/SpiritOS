@@ -35,10 +35,7 @@ test.run('its default is the node\'s own public key, once the node is known', 0.
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const N = {};
 async function call(verb, args) {
-  try {
-    const r = await fetch(N.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-    return { status: r.status, body: await r.json() };
-  } catch (e) { return { status: 0, body: null }; }
+  return H.labCall(N.node.port, verb, args);
 }
 const typeRefused = function (r, arg) { arg = arg || 'key'; return !!r && r.status === 400 && !!r.body && r.body.code === 'bad-request' && (r.body.argument === arg || (r.body.extra && r.body.extra.argument === arg) || String(r.body.error || '').indexOf(arg) !== -1); };
 test.run('a scratch node comes up and answers its card', 0.2, async function () {

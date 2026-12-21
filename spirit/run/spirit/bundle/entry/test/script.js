@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = spirit.runRoot;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const FOLDER = path.join(RUN, 'spirit', 'bundle', 'entry');
 const SUBJECT = path.join(FOLDER, 'script.js');
 const BRANCH = 'spirit.bundle.entry';
@@ -17,11 +17,7 @@ const PATH = 'spirit/type/string/path/script.js';
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
 async function ask(base, call, args) {
-  try {
-    const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) });
-    const text = await r.text();
-    return { status: r.status, body: parsed(text) };
-  } catch (e) { return { status: 0, body: null }; }
+  return labCall(new URL(base).port, call, args);
 }
 const same = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
 
