@@ -1022,7 +1022,7 @@ test.run('the provided node for the garbage comes up, with every app server it t
   const base = G.base = node.base;
   HOST = new URL(base).host;
   G.plain = async function () { const r = await raw(base, postHead('/spirit', 34), '{"call":"spirit.branch","args":{}}', { ms: PLAIN_MS }); return r && r.status === 200; };
-  const ask = function (call, args) { return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args }) }).then(function (r) { return r.json(); }).catch(function () { return null; }); };
+  const ask = function (call, args) { return H.labCall(new URL(base).port, call, args).then(function (r) { return r.body; }); };
   let names = null;
   await H.until(async function () {
     names = branchList(await ask('spirit.branch', {}));
@@ -1375,8 +1375,8 @@ test.run('a verb behind authVerb whose store throws is answered with the thrown 
     const db = new DatabaseSync(dbAt);
     db.exec("CREATE TRIGGER zzfail BEFORE INSERT ON provider BEGIN SELECT RAISE(ABORT, 'zzboom'); END");
     db.close();
-    const r = await fetch(n.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.provider.add', args: { icon: '✴', label: 'zz', url: 'http://127.0.0.1:1/v1' } }) });
-    const body = await r.json();
+    const r = await H.labCall(n.port, 'spirit.provider.add', { icon: '✴', label: 'zz', url: 'http://127.0.0.1:1/v1' });
+    const body = r.body || {};
     return (r.status === 503 && body.code === 'store-unavailable' && /zzboom/.test(JSON.stringify(body.extra || {}))) || false;
   } finally { try { const db = new DatabaseSync(dbAt); db.exec('DROP TRIGGER IF EXISTS zzfail'); db.close(); } catch (e) {  } }
 }, test.limit.slow, { why: 'it makes the provided node\'s provider table refuse an insert and adds a provider' });

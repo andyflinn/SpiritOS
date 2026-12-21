@@ -278,8 +278,7 @@ test.run('scratchRelay hands out one of lab\'s two relays, under the node folder
 const PUB = { H: null, node: null };
 const jobOf = function (id) { return SPIRIT.requireScript('spirit/testicle/jobStream/script.js').jobOf(PUB.node.base, id, { ms: 600 }); };
 const callApp = function (verb, args) {
-  return fetch(PUB.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) })
-    .then(function (r) { return r.json(); }, function () { return null; });
+  return PUB.H.labCall(PUB.node.port, verb, args).then(function (r) { return r.body; });
 };
 test.after(function () { try { if (PUB.node) return PUB.node.release(); } catch (e) {  } });
 test.run('standIn stands an app\'s server in on a scratch node: its verb answers the fixed answer given', 0.4, async function () {
@@ -342,7 +341,7 @@ test.run('providedNode starts no node: with no node provided (SPIRIT_MOUNT_BASE 
 
 const RS = {};
 const pidOf = function (n) { const L = spirit.requireScript('spirit/testicle/labNodes/script.js'); try { return require('fs').readFileSync(require('path').join(L.NODES, require('path').basename(n.root) + '.pid'), 'utf8').trim(); } catch (e) { return ''; } };
-const answersAt = function (base) { return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.branch', args: {} }) }).then(function (r) { return r.status === 200; }, function () { return false; }); };
+const answersAt = function (base) { return spirit.requireScript('spirit/testicle/headLessChrome/script.js').labCall(new URL(base).port, 'spirit.branch').then(function (r) { return r.status === 200; }); };
 test.run('the provided node\'s stop leaves its address answering nothing', 0.4, async function () {
   const H = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
   RS.n = await H.providedNode({});
@@ -503,7 +502,7 @@ test.run('standInOn stands an app\'s server in on the provided node and puts the
   const path = require('path');
   const file = path.join(node.run, 'spirit', 'app', 'desk', 'server', 'script.js');
   const was = fs.readFileSync(file, 'utf8');
-  const ask = function (call) { return fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: {} }) }).then(function (r) { return r.text(); }, function () { return ''; }); };
+  const ask = function (call) { return H.labCall(node.port, call).then(function (r) { return r.text; }); };
   const s = await H.standInOn(node, 'spirit.app.desk', { zzping: { ok: 'zzstood' } });
   const said = await ask('spirit.app.desk.zzping');
   await s.undo();
