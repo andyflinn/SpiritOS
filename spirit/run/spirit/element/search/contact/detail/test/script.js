@@ -11,7 +11,7 @@ const SUBJECT = 'spirit/element/search/contact/detail/script.js';
 const FILE = path.join(RUN, SUBJECT);
 const SRC = fs.readFileSync(FILE, 'utf8');
 
-const { providedNode, scratchFaceRelay, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, scratchFaceRelay, providedPage, findChrome, until, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const settle = async function () {
   for (let i = 0; i < 30; i++) await new Promise(function (r) { setImmediate(r); });
@@ -296,9 +296,7 @@ const MAIL = 'bert@example.org';
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 
 async function home(base, verb, args) {
-  const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-  const text = await r.text();
-  return { status: r.status, text: text, body: parsed(text) };
+  return labCall(new URL(base).port, verb, args);
 }
 function stream(base) {
   const kept = [];

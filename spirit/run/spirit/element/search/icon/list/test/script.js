@@ -9,7 +9,7 @@ const RUN = spirit.runRoot;
 const LOADER = spirit;
 const REPO = path.resolve(RUN, '..', '..');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, scratchFaceRelay, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, scratchFaceRelay, providedPage, findChrome, until, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const SET = 'spirit/iconSet.json';
 const OWN = 'spirit/state/app/icons/data/iconSet.json';
@@ -20,9 +20,7 @@ function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 function source(rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return ''; } }
 
 async function home(base, verb, args) {
-  const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-  const text = await r.text();
-  return { status: r.status, text: text, body: parsed(text) };
+  return labCall(new URL(base).port, verb, args);
 }
 function facePost(relay, p, body) {
   return new Promise(function (resolve) {

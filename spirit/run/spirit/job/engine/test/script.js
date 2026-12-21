@@ -28,8 +28,7 @@ const appId = function (name) { return SPIRIT.dottedPath('spirit/app/' + name); 
 function untilApp(base, name) {
   const id = appId(name);
   return until(function () {
-    return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.search', args: { q: '' } }) })
-      .then(function (r) { return r.json(); }).then(function (b) { return !!(b && Array.isArray(b.items) && b.items.some(function (i) { return i.key === id; })); }, function () { return false; });
+    return H.labCall(new URL(base).port, 'spirit.app.search', { q: '' }).then(function (r) { const b = r.body; return !!(b && Array.isArray(b.items) && b.items.some(function (i) { return i.key === id; })); });
   }, 15000);
 }
 
@@ -65,10 +64,8 @@ function asSent(verb, args) { const a = Object.assign({}, args || {}); if (verb 
 const call = async function (args) {
   const a = Object.assign({}, args);
   if (Array.isArray(a.args)) a.args = JSON.stringify(a.args);
-  const r = await fetch(J.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.job.create', args: a }) });
-  const text = await r.text();
-  let body = null; try { body = JSON.parse(text); } catch (e) { body = null; }
-  return { status: r.status, code: body && body.code, text: text };
+  const r = await H.labCall(J.node.port, 'spirit.job.create', a);
+  return { status: r.status, code: r.body && r.body.code, text: r.text };
 };
 const script = function (m) { return 'require("fs").writeFileSync(' + JSON.stringify(m) + ',"ran");'; };
 const plant = function (rel, m) { const f = path.join(J.run, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, script(m)); return f; };
@@ -81,8 +78,7 @@ const RC = {};
 const refused = function (k) { return RC[k] ? (RC[k].refused ? true : false) : false; };
 const CONTROL = { at: 0, done: null };
 const controlRun = function (base) {
-  return fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.zzshot.ping.get', args: {} }) })
-    .then(function (r) { return r.json(); }).then(function (b) { return !!(b && b.shot === true); }, function () { return false; });
+  return H.labCall(new URL(base).port, 'spirit.app.zzshot.ping.get', {}).then(function (r) { return !!(r.body && r.body.shot === true); });
 };
 const controlSince = function (at, base) {
   if (!CONTROL.done || CONTROL.at <= at) { CONTROL.at = Date.now(); CONTROL.done = until(function () { return controlRun(base || J.node.base); }, 15000); }
@@ -162,7 +158,7 @@ const controlTicks = function (got, n) { return until(function () { return Promi
 test.run('a one-shot app that is running ticks while its process lives, and the node stops its ticks within three seconds of its process ending, though its row stays', 0.9, async function () {
   if (!J.node || !J.node.up) return false;
   const first = listenTicks();
-  const r = await fetch(J.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.zzlong.run', args: {} }) });
+  const r = await H.labCall(J.node.port, 'spirit.app.zzlong.run', {});
   if (r.status !== 200) { first.stop(); return false; }
   await until(function () { return Promise.resolve(ticksOf(first.text, 'spirit.app.zzlong') >= 2); }, 6000);
   const while_ = ticksOf(first.text, 'spirit.app.zzlong');
@@ -175,7 +171,7 @@ test.run('a one-shot app that is running ticks while its process lives, and the 
 }, test.limit.slow, { why: 'it starts a one-shot app that lives six seconds, reads its ticks while it lives, and after its exit while the planted server ticks three times' });
 test.run('a one-shot app that runs again within two seconds of its process ending never has its row say end between the two runs', 0.9, async function () {
   if (!J.node || !J.node.up) return false;
-  const start = function () { return fetch(J.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.zzlong.run', args: {} }) }); };
+  const start = function () { return H.labCall(J.node.port, 'spirit.app.zzlong.run', {}); };
   await until(function () { return streamedJobs(J.node.base).then(function (all) { const j = all.filter(function (x) { return x.id === 'spirit.app.zzlong'; })[0]; return !j || !!(j.app && j.app.job && j.app.job.state === 'end'); }); }, 15000);
   const heard = listenTicks();
   const a = await start();

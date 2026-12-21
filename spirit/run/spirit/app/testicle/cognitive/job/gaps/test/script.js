@@ -187,10 +187,8 @@ const plant = function (run) {
 const N = { node: null };
 const door = async function (name, args) {
   if (!N.node || !N.node.up) return { ok: false, body: {} };
-  try {
-    const r = await fetch(N.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) });
-    return { ok: r.status === 200, status: r.status, body: await r.json().catch(function () { return {}; }) || {} };
-  } catch (e) { return { ok: false, status: 0, body: {} }; }
+  const r = await NODE.labCall(N.node.port, name, args);
+  return { ok: r.status === 200, status: r.status, body: r.body || {} };
 };
 const runApp = async function (script) {
   const stop = Date.now() + 30000;
@@ -584,10 +582,8 @@ test.run('on a node where testicle runs and nobody switched the gaps job on, pre
   P.remove(rel);
   if (!(await N.node.restart())) return false;
   let r = null;
-  try {
-    const x = await fetch(N.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: APP + '.run', args: {} }) });
-    r = { status: x.status, body: await x.json().catch(function () { return {}; }) };
-  } catch (e) { r = null; }
+  const x = await NODE.labCall(N.node.port, APP + '.run', {});
+  r = x.status ? { status: x.status, body: x.body || {} } : null;
   if (was !== null) P.plant(rel, was);
   await N.node.restart();
   await providedNode({ servers: ['spirit.app.agent', 'spirit.app.testicle', APP] });

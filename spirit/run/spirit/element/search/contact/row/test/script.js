@@ -9,7 +9,7 @@ const http = require('http');
 const RUN = spirit.runRoot;
 const PAGE_LOAD = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, scratchFaceRelay, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, scratchFaceRelay, providedPage, findChrome, until, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const JS = path.join(spirit.runRoot, 'spirit/element');
 function load(file) { PAGE_LOAD.runAsPage(file); }
@@ -329,11 +329,8 @@ const DOMAIN = 'localhost';
 const NAME = 'apps';
 const MAIL = 'bert@example.org';
 const DRAWN_MS = 6000;
-function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 async function home(base, v, args) {
-  const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: v, args: args || {} }) });
-  const text = await r.text();
-  return { status: r.status, text: text, body: parsed(text) };
+  return labCall(new URL(base).port, v, args);
 }
 function page(relayServer, p, body) {
   return new Promise(function (resolve) {
