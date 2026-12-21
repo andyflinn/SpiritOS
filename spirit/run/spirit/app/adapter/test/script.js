@@ -85,9 +85,7 @@ test.run('the script.md of spirit/app/adapter documents the door name, pipePathF
 
 const W = {};
 const post = function (call, args) {
-  return fetch(W.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args }) })
-    .then(function (r) { return r.text().then(function (t) { let body = null; try { body = JSON.parse(t); } catch (e) {  } return { status: r.status, body: body, text: t }; }); },
-      function () { return { status: 0, body: null, text: '' }; });
+  return H.labCall(W.n && W.n.port, call, args);
 };
 function noNode() { return !W.up; }
 

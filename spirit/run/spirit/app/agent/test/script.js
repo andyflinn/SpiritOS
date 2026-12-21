@@ -183,7 +183,7 @@ test.run('no tracked file names spirit/type/string/providerOp or spirit/type/str
     .some(function (f) { return old.test(fs.readFileSync(path.join(REPO, f), 'utf8')); })) || false;
 }, test.limit.slow, { why: 'it reads every tracked file of the run folder' });
 
-const { providedNode, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until, labCall } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const { planter } = S.requireScript('spirit/testicle/planter/script.js');
 const N = { node: null, one: '', other: '', p: '', q: '', persona: '' };
 
@@ -227,10 +227,7 @@ test.after(async function () {
 });
 async function call(name, args) {
   if (!N.node || !N.node.up) return { status: 0, body: null };
-  try {
-    const r = await fetch(N.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) });
-    return { status: r.status, body: parsedBody(await r.text()) };
-  } catch (e) { return { status: 0, body: null }; }
+  return labCall(N.node.port, name, args);
 }
 const ok = function (r) { return r.status === 200 && !!r.body && r.body.ok !== false; };
 const idOf = function (r) { return ok(r) && typeof r.body.id === 'string' ? r.body.id : ''; };

@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = spirit.runRoot;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, providedPage, findChrome, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const APPS = path.join(RUN, 'spirit', 'app');
 const AUTO_VERBS = Object.keys(SPIRIT.requireScript('spirit/server/app/verbs/script.js').verbs).concat(['verb']);
@@ -20,7 +20,7 @@ test.after(async function () {
   if (chrome.kid) await until(function () { return chrome.kid.exitCode !== null || chrome.kid.signalCode !== null; }, 2000);
   try { if (chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) {  }
 });
-const ask = async function (verb, args) { const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) }); try { return { status: r.status, body: JSON.parse(await r.text()) }; } catch (e) { return { status: r.status, body: null }; } };
+const ask = async function (verb, args) { const r = await labCall(W.node.port, verb, args); return { status: r.status, body: r.body }; };
 const held = function () { return W.chrome.evaluate('JSON.stringify(spirit.app.client.rows())').then(function (t) { try { return JSON.parse(t) || {}; } catch (e) { return {}; } }); };
 const activateUnder = function (expr) { return W.chrome.evaluate('(function () { var root = ' + expr + '; if (!root) return null; return Array.prototype.filter.call(root.querySelectorAll("*"), function (e) { return !e.children.length && /^\\s*(de)?activate\\b/i.test(String(e.textContent || "")) && e.offsetParent !== null; }).length; }())'); };
 const detailOf = function (key, label) { return W.chrome.evaluate('(function () { var old = document.getElementById("detail"); if (window.det) { window.det.destroy(); } if (old) old.remove(); var c = document.createElement("div"); c.id = "detail"; document.body.appendChild(c); window.det = spirit.element.search.app.detail.create(c, { row: ' + JSON.stringify({ key: key, label: label }) + ', panel: true }); return true; }())'); };

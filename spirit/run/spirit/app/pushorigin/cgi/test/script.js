@@ -36,9 +36,7 @@ function cloneOf(root) {
   W.toPush = head(root);
 }
 function post(call, args) {
-  return fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args }) })
-    .then(function (r) { return r.text().then(function (t) { let b = null; try { b = JSON.parse(t); } catch (e) { b = null; } return { status: r.status, body: b }; }); },
-      function () { return { status: 0, body: null }; });
+  return H.labCall(W.node.port, call, args);
 }
 function theJob() { return SPIRIT.requireScript('spirit/testicle/jobStream/script.js').jobOf(W.node.base, APP, { ms: 800 }); }
 

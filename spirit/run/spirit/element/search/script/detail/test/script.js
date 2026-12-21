@@ -74,7 +74,7 @@ test.run('for a name that is no production script, the error script.get gives sh
   return (!!ok && n === 0) || false;
 }, test.limit.slow, { why: 'it mounts the detail and waits for the error' });
 const LONE = 'spirit/zzDetail/zzLone.js', LONE_OWN = 'spirit/zzDetail/test/zzLone.js';
-const asked = function (call, args) { return fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args }) }).then(function (r) { return { status: r.status }; }, function () { return { status: 0 }; }); };
+const asked = function (call, args) { return H.labCall(W.node.port, call, args).then(function (r) { return { status: r.status }; }); };
 const own = function (id) { return ev('(function () { var t = document.querySelector("#' + id + ' .testicle-own-missing"); return t ? { text: t.textContent, color: getComputedStyle(t).color } : null; }())'); };
 test.run('for a script with no own test on disc, the own test\'s name shows in red right under its title', 0.4, async function () {
   if (!W.ok) return false;

@@ -8,14 +8,12 @@ const path = require('path');
 const RUN = spirit.runRoot;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const VR = SPIRIT.requireScript('spirit/testicle/verbRequest/script.js');
-const { providedNode, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const { faceRefuses } = SPIRIT.requireScript('spirit/contact/faceHome/script.js');
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 async function ask(base, call, args) {
-  const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) });
-  const text = await r.text();
-  return { status: r.status, text: text, body: parsed(text) };
+  return labCall(new URL(base).port, call, args);
 }
 function rows(r) { return r && r.status === 200 && r.body && Array.isArray(r.body.items) ? r.body.items : null; }
 function holds(items, words) { return !!items && items.some(function (i) { return JSON.stringify(i).indexOf(words) !== -1; }); }

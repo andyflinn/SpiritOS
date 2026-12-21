@@ -112,11 +112,8 @@ const completions = function (mark) { return STAND.asked.filter(function (x) { r
 const wentTo = function (mark) { return completions(mark).map(function (x) { return x.url.replace(/\/v1\/chat\/completions$/, ''); }); };
 async function door(name, args) {
   if (!N.node || !N.node.up) return { ok: false, body: {} };
-  try {
-    const r = await fetch(N.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) });
-    const body = await r.json().catch(function () { return {}; });
-    return { ok: r.status === 200, body: body || {} };
-  } catch (e) { return { ok: false, body: {} }; }
+  const r = await NODE.labCall(N.node.port, name, args);
+  return { ok: r.status === 200, body: r.body || {} };
 }
 const found = async function (name) {
   const r = await door('spirit.app.agent.model.search', { text: name });

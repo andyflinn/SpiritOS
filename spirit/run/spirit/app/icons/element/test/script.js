@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = spirit.runRoot;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, providedPage, findChrome, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function read(f) { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return null; } }
 function json(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
@@ -217,5 +217,5 @@ test.run('destroy empties its container', 0.2, async function () {
 }, test.limit.quick);
 
 function icondelete(node, glyph) {
-  return fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.icons.icon.delete', args: { glyph: glyph } }) }).then(function (r) { return r.text(); }, function () { return ''; });
+  return labCall(node.port, 'spirit.app.icons.icon.delete', { glyph: glyph }).then(function (r) { return r.text; });
 }

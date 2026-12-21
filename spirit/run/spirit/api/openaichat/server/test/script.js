@@ -4,11 +4,12 @@
 const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const http = require('http');
-const { providedNode } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, labCall } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const W = { node: null, server: null, asked: [] };
 test.after(async function () { try { if (W.server) W.server.close(); } catch (e) {  } try { if (W.node) await W.node.release(); } catch (e) {  } });
 async function call(name, args) {
-  try { const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return { status: r.status, body: await r.json() }; } catch (e) { return { status: 0, body: null }; }
+  const r = await labCall(W.node && W.node.port, name, args);
+  return { status: r.status, body: r.body };
 }
 test.run('loading it hands out verbs', 0.2, function () {
   return typeof S.requireScript('spirit/api/openaichat/server/script.js').verbs === 'function' || false;
