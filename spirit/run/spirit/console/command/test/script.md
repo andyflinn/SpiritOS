@@ -32,7 +32,7 @@ request with `usage` last, printed indented by two; `verb nope` a JSON error; at
 naming its id and `verb` its verbs; at spirit.app.agent.test, no api.js, a JSON error; at spirit.nodeFacts `card` shows the node's own card answer,
 `setDescription description="said in four words"` stores those four words, `debug debug={"on":...}` turns the debug flag; at
 spirit.auth `bundle op=get id=<n>` finds the bundle `bundle op=add` made, and an unknown id is the node's refusal as a JSON
-error; at spirit.contact `search keep=true` answers its items; after 300 more lines the history holds 256, the newest last.
+error; at spirit.contact `search keep=true` answers its items; after 300 more lines the history holds 256, the newest last. What the console prints is judged on its stdout alone; its stderr is kept apart, since node 22 prints a warning there for node:sqlite on every run, and judged with it every answer failed to parse on Ubuntu.
 
 ## The wait (goal/G48.6)
 

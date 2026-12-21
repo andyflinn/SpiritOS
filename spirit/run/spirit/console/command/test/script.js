@@ -21,9 +21,9 @@ const history = function () {
 const last = function () { const h = history(); return h && h.length ? h[h.length - 1] : null; };
 function run(words, input) {
   const kid = spawn(process.execPath, [path.join(W.node.run, 'spirit', 'console', 'script.js')].concat(words || []), { cwd: W.node.root, stdio: ['pipe', 'pipe', 'pipe'] });
-  const p = { kid: kid, out: '', ended: false, code: null };
+  const p = { kid: kid, out: '', err: '', ended: false, code: null };
   kid.stdout.on('data', function (d) { p.out += String(d); });
-  kid.stderr.on('data', function (d) { p.out += String(d); });
+  kid.stderr.on('data', function (d) { p.err += String(d); });
   kid.on('exit', function (code) { p.ended = true; p.code = code; });
   if (input !== undefined) kid.stdin.end(input); else kid.stdin.end();
   return H.until(function () { return Promise.resolve(p.ended); }, 120000).then(function () { if (!p.ended) { try { kid.kill(); } catch (e) {  } } return p; });
