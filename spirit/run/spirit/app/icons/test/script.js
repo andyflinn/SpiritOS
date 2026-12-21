@@ -8,7 +8,7 @@ const RUN = spirit.runRoot;
 const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const verbRequest = S.requireScript('spirit/testicle/verbRequest/script.js');
-const { providedNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until, labCall } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const FRESH = fs.existsSync(path.join(spirit.runRoot, 'spirit/app/icons/script.js'));
 const FILE = path.join(spirit.runRoot, 'spirit/app/icons', FRESH ? 'script.js' : 'api.js');
 const IFACE = FRESH ? 'spirit/app/icons/script.js' : 'spirit/app/icons/api.js';
@@ -22,9 +22,7 @@ test.after(function () {
   try { if (chrome.kid) chrome.kid.kill(); } catch (e) {  }
 });
 const call = async function (name, args) {
-  const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args }) });
-  const t = await r.text(); let b = null; try { b = JSON.parse(t); } catch (e) { b = null; }
-  return { status: r.status, body: b, text: t };
+  return labCall(W.node.port, name, args);
 };
 const lastRun = async function () { const job = await S.requireScript('spirit/testicle/jobStream/script.js').jobOf(W.node.base, 'spirit.app.icons', { ms: 800 }); return job && job.data ? String(job.data.pid || '') : ''; };
 

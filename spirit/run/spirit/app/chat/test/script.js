@@ -47,9 +47,7 @@ test.run('on a scratch node with the chat app switched on, the chat server answe
   const node = X.node = await H.providedNode({ servers: ['spirit.app.chat'] });
   if (!node.up) return false;
   X.call = async function (name, args) {
-    const r = await fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) });
-    const t = await r.text(); let b = null; try { b = JSON.parse(t); } catch (e) { b = null; }
-    return { status: r.status, body: b, text: t };
+    return H.labCall(node.port, name, args);
   };
   await X.call('spirit.app.active', { key: 'spirit.app.chat', active: true });
   const up = await H.until(function () { return X.call('spirit.app.chat.chats.search', {}).then(function (r) { return r.status === 200; }); }, 40000);

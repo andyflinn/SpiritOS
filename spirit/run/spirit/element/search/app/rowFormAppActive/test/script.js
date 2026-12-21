@@ -6,7 +6,7 @@ const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
-const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 
@@ -43,7 +43,7 @@ test.run('it loads through spirit.requireScript and is placed on the spirit obje
   loaded = await chrome.evaluate('spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/search/app/rowFormAppActive/script.js"); }).then(function () { return !!(spirit.element.search.app.rowFormAppActive && spirit.element.search.app.rowFormAppActive.create); }, function () { return false; })');
   return loaded === true ? true : false;
 }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
-const ask = async function (verb, args) { const r = await fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) }); return parsed(await r.text()); };
+const ask = async function (verb, args) { return (await labCall(node.port, verb, args)).body; };
 const activeOf = async function (k) { const got = await ask('spirit.app.search', { q: k.slice(k.lastIndexOf('.') + 1) }); const r = ((got && got.items) || []).filter(function (i) { return i.key === k; })[0]; return r ? (parsed(r.label) || {}).active : undefined; };
 const tag = function (key) { return key.slice(key.lastIndexOf('.') + 1); };
 const make = function (key) { return chrome.evaluate('(function () { var b = document.createElement("div"); b.id = "a-' + tag(key) + '"; document.body.appendChild(b); window["a_' + tag(key) + '"] = spirit.element.search.app.rowFormAppActive.create(b, { key: ' + JSON.stringify(key) + ' }); return !!window["a_' + tag(key) + '"] && typeof window["a_' + tag(key) + '"].destroy === "function"; }())'); };

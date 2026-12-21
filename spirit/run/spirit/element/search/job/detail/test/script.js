@@ -5,7 +5,7 @@ const LOADER = spirit;
 const fs = require('fs');
 const path = require('path');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
@@ -52,9 +52,7 @@ test.run('a scratch node of its own comes up with two planted apps, and Chrome o
   plantCgi(run, 'zzsleep', 'setTimeout(function () {}, 60000);');
   plantCgi(run, 'zzfail', "Promise.resolve(JOB.fail('zzfail failed on purpose')).then(function () { process.exit(3); }, function () { process.exit(3); });");
   call = async function (name, args) {
-    const r = await fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) });
-    const t = await r.text(); let b = null; try { b = JSON.parse(t); } catch (e) { b = null; }
-    return { status: r.status, body: b, text: t };
+    return labCall(node.port, name, args);
   };
   jobOf = function (id) { return call('spirit.job.get', { key: id }).then(function (j) { return (j.body && j.body.job) || null; }); };
   await chrome.send('Page.navigate', { url: node.base + '/' });

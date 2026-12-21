@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const RUN = spirit.runRoot;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, providedPage, findChrome, until, appRuns, watchRuns } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until, appRuns, watchRuns, labCall } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const APP = path.join(RUN, 'spirit', 'app', 'icons');
 const ID = 'spirit.app.icons';
@@ -104,9 +104,7 @@ test.run('seven glyphs the system set does not hold are found', 0.2, function ()
   return true;
 }, test.limit.quick);
 const ask = async function (call, args) {
-  const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) });
-  const t = await r.text(); let b = null; try { b = JSON.parse(t); } catch (e) { b = null; }
-  return { status: r.status, body: b, text: t };
+  return labCall(W.node.port, call, args);
 };
 const none = function () { return iconsProcesses(W.node.root).length === 0; };
 
