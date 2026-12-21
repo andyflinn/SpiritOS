@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 function appliesTo(scriptPath) {
@@ -125,7 +126,7 @@ function checks(scriptPath, tools) {
     test.run('the verb name type is gone, its folder and every tracked file naming its path', 0.5, function () {
       if (fs.existsSync(path.join(RUN, ...retired.split('/')))) return false;
       let hits = '';
-      try { hits = require('child_process').execFileSync('git', ['grep', '-l', '-I', '-F', retired], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { hits = String((e && e.stdout) || ''); }
+      try { hits = jobRun.output({ command: 'git', args: ['grep', '-l', '-I', '-F', retired], cwd: RUN }); } catch (e) { hits = String((e && e.stdout) || ''); }
       return hits.split('\n').filter(Boolean).length === 0;
     }, test.limit.quick);
   }

@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const LOADER = spirit;
@@ -177,7 +178,7 @@ test.run('leave names the relay by its key alone', 0.4, function () {
   return (passes('leave', { key: KEY }) && refusedAs('leave', { key: NOT_KEY }) === 'bad-request' && refusedAs('leave', {}) === 'bad-request') || false;
 }, test.limit.quick);
 test.run('the node\'s relay branch is gone: no spirit/relay/api.js or data.js, and no product script names them', 0.4, function () {
-  const files = require('child_process').execFileSync('git', ['ls-files', '--', '.'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(Boolean);
+  const files = jobRun.output({ command: 'git', args: ['ls-files', '--', '.'], cwd: RUN }).split('\n').filter(Boolean);
   if (files.length < 100) return false;
   const inRelay = files.filter(function (f) { return f === 'spirit/relay/api.js' || f === 'spirit/relay/data.js'; });
   const naming = files.filter(function (f) { return /\.(js|html)$/.test(f) && !/(^|\/)test\//.test(f) && fs.existsSync(path.join(RUN, f)); })

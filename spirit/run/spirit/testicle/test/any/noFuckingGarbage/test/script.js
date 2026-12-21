@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 
@@ -57,7 +58,7 @@ test.run('a laid page named after no module nor folder is red', 0.4, async funct
   return (await verdict(STRAY, RULE_TITLE)) === false;
 }, test.limit.quick);
 
-const { execSync, execFileSync } = require('child_process');
+const { execSync } = require('child_process');
 const REPO = path.resolve(RUN, '..', '..');
 const TREE_ROUTE = 'spirit/testicle/test/noFuckingGarbage/test/tree';
 test.after(function () { try { fs.rmSync(tempFolder.path(TREE_ROUTE), { recursive: true, force: true }); } catch (e) {  } });
@@ -76,7 +77,7 @@ TREE_PLANT[VENDORED] = '\'use strict\';\n// a vendored script, no test of its ow
 let root = null, run = null;
 function lineOf(arg, check, env) {
   let out = '';
-  try { out = execFileSync(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/none/script.js', arg ? [arg] : []), { cwd: run, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, env || {}) }); } catch (e) { out = String((e && e.stdout) || ''); }
+  try { out = jobRun.output({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/none/script.js', arg ? [arg] : []), cwd: run, env: Object.assign({}, process.env, env || {}) }); } catch (e) { out = String((e && e.stdout) || ''); }
   let script = '';
   let found = null;
   out.split('\n').forEach(function (l) {

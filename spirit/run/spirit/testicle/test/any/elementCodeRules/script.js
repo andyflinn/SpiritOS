@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 function underTest(p) { return spirit.requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = spirit;
 
@@ -41,7 +42,7 @@ const TEXT_ONLY = {
   'spirit/element/search/contact/list/script.js': true,
 };
 function painters() {
-  const tracked = require('child_process').execFileSync('git', ['ls-files', 'shell'], { cwd: RUN, encoding: 'utf8' }).split('\n');
+  const tracked = jobRun.output({ command: 'git', args: ['ls-files', 'shell'], cwd: RUN }).split('\n');
   return tracked.filter(function (f) {
     if (!/\.js$/.test(f) || /\/test\//.test(f) || isVendored(f) || f ==='spirit/element/icon/script.js' || !fs.existsSync(path.join(RUN, f))) return false;
     if (FROM_DATA.indexOf(f) !== -1) return true;

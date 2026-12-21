@@ -1,10 +1,10 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const ROUTE = 'spirit/testicle/test/any/codeReadRules/test/script';
@@ -30,7 +30,7 @@ const A_TEST = plant('spirit/zz/literal/test/script.js', HEAD + "module.exports 
 plant('spirit/zz/data/rows.json', '[]');
 plant('spirit/zz/data/script.md', '# it\n');
 const GIT = { made: false };
-try { execFileSync('git', ['init', '-q'], { cwd: PLANT, stdio: 'ignore' }); execFileSync('git', ['add', '-A'], { cwd: PLANT, stdio: 'ignore' }); GIT.made = true; } catch (e) { GIT.made = false; }
+try { jobRun.output({ command: 'git', args: ['init', '-q'], cwd: PLANT }); jobRun.output({ command: 'git', args: ['add', '-A'], cwd: PLANT }); GIT.made = true; } catch (e) { GIT.made = false; }
 
 const TITLE = 'no production code reads production code';
 async function verdict(scriptPath) {

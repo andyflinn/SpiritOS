@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const LOADER = spirit;
 const fs = require('fs');
 const http = require('http');
@@ -144,7 +145,7 @@ test.run('with a Chrome handed in SPIRIT_CHROME_PORT, ensure answers that port a
   const holder = spawn(process.execPath, ['-e', 'const B = require(' + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ').requireScript(' + JSON.stringify(SUBJECT) + '); B.ensure().then(function (b) { console.log("port " + b.port); }); process.stdin.on("data", function () { B.stop().then(function () { process.exit(0); }); });'], { cwd: RUN, stdio: ['pipe', 'pipe', 'ignore'] });
   let out = '';
   holder.stdout.on('data', function (d) { out += String(d); });
-  const chromesOf = function (pid) { try { return execFileSync('pgrep', ['-P', String(pid), '-f', '--headless'], { encoding: 'utf8' }).trim().split('\n').filter(Boolean); } catch (e) { return []; } };
+  const chromesOf = function (pid) { try { return jobRun.output({ command: 'pgrep', args: ['-P', String(pid), '-f', '--headless'] }).trim().split('\n').filter(Boolean); } catch (e) { return []; } };
   try {
     for (let i = 0; i < 600 && !/port \d+/.test(out); i++) await sleep(50);
     const handed = (/port (\d+)/.exec(out) || [])[1];

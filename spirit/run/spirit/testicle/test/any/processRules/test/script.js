@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 const fs = require('fs');
@@ -23,7 +24,7 @@ async function verdict(side, scriptPath, title) {
   try { return (await one.body()) === true; } catch (e) { return null; }
 }
 function gitTree(side) {
-  try { require('child_process').execFileSync('git', ['init', '-q'], { cwd: path.join(ROOT, side), stdio: 'ignore' }); require('child_process').execFileSync('git', ['add', '-A'], { cwd: path.join(ROOT, side), stdio: 'ignore' }); return true; } catch (e) { return false; }
+  try { jobRun.output({ command: 'git', args: ['init', '-q'], cwd: path.join(ROOT, side) }); jobRun.output({ command: 'git', args: ['add', '-A'], cwd: path.join(ROOT, side) }); return true; } catch (e) { return false; }
 }
 
 const CP = "'use strict';\nconst cp = require('child_process');\nmodule.exports = { go: function () { return cp.spawn('node', []); } };\n";

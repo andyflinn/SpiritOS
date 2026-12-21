@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 
@@ -61,8 +62,8 @@ const gitRepo = function (side, rel) {
   plant(side, rel, '\'use strict\';\nmodule.exports = {};\n');
   const cp = require('child_process');
   const at = path.join(ROOT, side);
-  cp.execFileSync('git', ['init', '-q'], { cwd: at });
-  cp.execFileSync('git', ['add', '--', 'spirit/run/' + rel], { cwd: at });
+  jobRun.output({ command: 'git', args: ['init', '-q'], cwd: at });
+  jobRun.output({ command: 'git', args: ['add', '--', 'spirit/run/' + rel], cwd: at });
 };
 gitRepo('treeKeeps', 'spirit/zzSearch/row/script.js');
 gitRepo('treeBreaks', 'spirit/zzSearch/' + OLD('row', 'Element') + '/script.js');

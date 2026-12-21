@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 function underTest(p) { return spirit.requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = spirit;
 
@@ -32,7 +33,7 @@ for (const p of [path.resolve(arg), path.join(RUN, arg), path.join(REPO, arg)]) 
   if (arg && fs.existsSync(p) && fs.statSync(p).isFile()) { full = p; break; }
 }
 const rel = full ? path.relative(RUN, full).split(path.sep).join('/') : arg;
-function gitIn(cwd, args) { return require('child_process').execFileSync('git', args, { cwd: cwd, encoding: 'utf8' }).split('\n').filter(Boolean); }
+function gitIn(cwd, args) { return jobRun.output({ command: 'git', args: args, cwd: cwd }).split('\n').filter(Boolean); }
 function codeLinesMatching(rel, re, bare) {
   if (!/\.(js|html)$/.test(rel)) return [];
   let src = '';

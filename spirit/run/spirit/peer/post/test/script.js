@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
@@ -160,7 +161,7 @@ function keepingPost(auth, relay, text) {
 function sealKeyOnDisc(home, key) {
   const code = 'const S = require(process.argv[1]); const E = S.requireScript("spirit/contact/engine/script.js"); let k = ""; try { k = E.sealKeyOf(E.byPublicKey(process.argv[2], process.argv[3])) || ""; } catch (e) { k = ""; } process.stdout.write("@@" + k + "@@"); process.exit(0);';
   let out = '';
-  try { out = require('child_process').execFileSync(process.execPath, ['-e', code, path.join(RUN, 'spirit', 'script.js'), home, key], { cwd: RUN, encoding: 'utf8', timeout: 20000 }); } catch (e) { out = String((e && e.stdout) || ''); }
+  try { out = jobRun.output({ command: process.execPath, args: ['-e', code, path.join(RUN, 'spirit', 'script.js'), home, key], cwd: RUN, limitMs: 20000 }); } catch (e) { out = String((e && e.stdout) || ''); }
   const m = /@@([^@]*)@@/.exec(out);
   return m ? m[1] : '';
 }

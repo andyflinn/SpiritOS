@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 
@@ -15,7 +16,7 @@ function plantAt(root, rel, text) { const at = path.join(root, rel); fs.mkdirSyn
 function plant(rel, text) { plantAt(PLANT, rel, text); }
 const GIT = { made: false };
 fs.mkdirSync(PLANT, { recursive: true });
-try { require('child_process').execFileSync('git', ['init', '-q'], { cwd: REPO, stdio: 'ignore' }); GIT.made = true; } catch (e) { GIT.made = false; }
+try { jobRun.output({ command: 'git', args: ['init', '-q'], cwd: REPO }); GIT.made = true; } catch (e) { GIT.made = false; }
 
 const W = 'fam' + 'ily';
 const W_CAP = W.charAt(0).toUpperCase() + W.slice(1);

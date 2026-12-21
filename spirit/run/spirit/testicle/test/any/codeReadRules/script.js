@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 function underTest(p) { return spirit.requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = spirit;
 
@@ -62,7 +63,7 @@ function checks(scriptPath, tools) {
   const scripts = function () {
     if (asked) return [asked];
     let out = '';
-    try { out = require('child_process').execFileSync('git', ['ls-files', '--', '*.js'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 28 }); } catch (e) { return null; }
+    try { out = jobRun.output({ command: 'git', args: ['ls-files', '--', '*.js'], cwd: RUN }); } catch (e) { return null; }
     const list = out.split(String.fromCharCode(10)).filter(Boolean).filter(production);
     return list.length ? list : null;
   };

@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const SPIRIT = spirit;
@@ -529,7 +530,7 @@ test.run("each shell-only app's test moved with its script: element/test/script.
 test.run("no production file of the tree names a shell-only app's old element.js or <app>.json", 0.4, function () {
   const own = path.relative(RUN, __filename).split(path.sep).join('/');
   let files = [];
-  try { files = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
+  try { files = jobRun.output({ command: 'git', args: ['ls-files', '--cached', '--others', '--exclude-standard'], cwd: RUN }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
   const olds = [];
   SO.forEach(function (n) { olds.push('spirit/app/' + n + '/element.js', 'spirit/app/' + n + '/' + n + '.json'); });
   return files.filter(function (f) { return /\.(js|json|html|md)$/.test(f) && f !== own && !/(^|\/)test\//.test(f) && isThere(path.join(RUN, f)); }).every(function (f) {
@@ -600,7 +601,7 @@ test.run("the push stands in spirit/git/push/script.js, and pushorigin's engine 
 }, test.limit.quick);
 test.run('no app requires another: no production file outside pushorigin names spirit/app/pushorigin/', 0.4, function () {
   let files = [];
-  try { files = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
+  try { files = jobRun.output({ command: 'git', args: ['ls-files', '--cached', '--others', '--exclude-standard'], cwd: RUN }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
   return files.filter(function (f) { return /\.js$/.test(f) && f.indexOf('spirit/app/pushorigin/') !== 0 && !/(^|\/)test\//.test(f) && isThere(path.join(RUN, f)); }).every(function (f) {
     const c = codeOf(f) || '';
     return c.indexOf('spirit/app/pushorigin/') === -1;

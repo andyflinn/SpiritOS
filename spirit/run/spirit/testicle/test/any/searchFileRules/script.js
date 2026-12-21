@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 function appliesTo(scriptPath) {
@@ -29,7 +30,7 @@ const namesOf = function (p) { return String(p).split('/').map(function (n) { re
 function every() {
   test.run('no folder or file under spirit/ is named by an old part name', 0.6, function () {
     let files = [];
-    try { files = require('child_process').execFileSync('git', ['ls-files', '-z', '--', 'spirit/run/spirit'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0').filter(Boolean); } catch (e) { return false; }
+    try { files = jobRun.output({ command: 'git', args: ['ls-files', '-z', '--', 'spirit/run/spirit'], cwd: REPO }).split('\0').filter(Boolean); } catch (e) { return false; }
     if (!files.length) return false;
     return !files.some(function (f) { const r = f.replace(/^spirit\/run\//, ''); return !isVendored(r) && namesOf(r).some(function (n) { return OLD_NAME.test(n); }); }) || false;
   }, test.limit.quick);

@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 const fs = require('fs');
@@ -11,7 +12,7 @@ const ROOT = tempFolder(ROUTE);
 const REPO = path.resolve(spirit.runRoot, '..', '..');
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 
-const git = function (side, args) { return require('child_process').execFileSync('git', args, { cwd: path.join(ROOT, side), encoding: 'utf8', timeout: 20000, stdio: ['ignore', 'pipe', 'ignore'] }); };
+const git = function (side, args) { return jobRun.output({ command: 'git', args: args, cwd: path.join(ROOT, side), limitMs: 20000 }); };
 const gitOk = function (side, args) { try { git(side, args); return true; } catch (e) { return false; } };
 function write(at, text) { fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); return at; }
 function plant(side, rel, text) { return write(path.join(ROOT, side, rel), text); }

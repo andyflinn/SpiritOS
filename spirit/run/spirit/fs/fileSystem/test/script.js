@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const LOADER = spirit;
@@ -169,7 +170,6 @@ test.run('spirit/fs/chokidar/index.js is servable but not writable', 0.8, functi
 test.run('spirit/fs/readdirp/index.js is servable but not writable', 0.8, function () { return servedOnly('spirit/fs/readdirp/index.js'); }, test.limit.quick);
 test.run('spirit/element/codeMirror/lib/codemirror.js is servable but not writable', 0.8, function () { return servedOnly('spirit/element/codeMirror/lib/codemirror.js'); }, test.limit.quick);
 
-const { execFileSync } = require('child_process');
 const LINKED = { r: null };
 test.run('in the provided node\'s tree a link to its spirit/state/ is planted, and the module asked there to save through it', 0.4, function () {
   if (!P.N || !P.N.run) return false;
@@ -183,7 +183,7 @@ test.run('in the provided node\'s tree a link to its spirit/state/ is planted, a
       'const r = {' +
       ' save: F.saveFile("zzStateLink/zzWritten.json", "{}") };' +
       'process.stdout.write("\\n@@" + JSON.stringify(r) + "\\n"); process.exit(0);';
-    const out = execFileSync(process.execPath, ['-e', probe], { cwd: run, encoding: 'utf8', timeout: 30000 });
+    const out = jobRun.output({ command: process.execPath, args: ['-e', probe], cwd: run, limitMs: 30000 });
     const line = out.split('\n').filter(function (l) { return l.indexOf('@@') === 0; })[0];
     LINKED.r = line ? JSON.parse(line.slice(2)) : null;
     LINKED.written = fs.existsSync(path.join(run, 'spirit', 'state', 'zzWritten.json'));

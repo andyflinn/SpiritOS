@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const SPIRIT = spirit;
@@ -128,7 +129,7 @@ function loads(rel) {
 }
 
 test.run('it reads more than fifty core files', 0.2, function () {
-  D.tracked = require('child_process').execFileSync('git', ['ls-files', 'spirit/run'], { cwd: REPO, encoding: 'utf8' }).split('\n').filter(Boolean);
+  D.tracked = jobRun.output({ command: 'git', args: ['ls-files', 'spirit/run'], cwd: REPO }).split('\n').filter(Boolean);
   D.coreFiles = D.tracked.map(function (f) { return f.replace(/^spirit\/run\//, ''); })
     .filter(function (f) { return !/(^|\/)test\//.test(f) && !isVendored(f) && /\.(js|html)$/.test(f) && exists(f) && depIsCore(f); });
   return D.coreFiles.length > 50 ? true : false;

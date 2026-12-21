@@ -1,16 +1,16 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 const RUN = spirit.runRoot;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const REL = 'spirit/element/testicleWords/script.js';
 
 function codeOf(text) { return String(text).replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map(function (l) { return l.replace(/(^|[^:'"])\/\/.*$/, '$1'); }).join('\n'); }
-const OTHERS = execFileSync('git', ['ls-files', '--', 'spirit/app/testicle', 'spirit/element/search/script', 'spirit/element/testicleSetting', 'spirit/element/statusBox',
-  'spirit/element/search/testicle', 'spirit/element/search/suite'], { cwd: RUN, encoding: 'utf8' }).split('\n')
+const OTHERS = jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/app/testicle', 'spirit/element/search/script', 'spirit/element/testicleSetting', 'spirit/element/statusBox',
+  'spirit/element/search/testicle', 'spirit/element/search/suite'], cwd: RUN }).split('\n')
   .filter(function (f) { return /\.js$/.test(f) && !/(^|\/)test\//.test(f) && !/\/temp\//.test(f) && f !== REL; });
 const BUILT = [
   { re: /['"`](✅|❌)['"`]/ },

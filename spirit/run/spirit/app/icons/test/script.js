@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
@@ -185,7 +186,7 @@ test.run('icons\' engine and the selector\'s list each name the type iconRow', 0
 }, test.limit.quick);
 test.run('no production file of the tree names icons\' old paths', 0.4, function () {
   let files = [];
-  try { files = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
+  try { files = jobRun.output({ command: 'git', args: ['ls-files', '--cached', '--others', '--exclude-standard'], cwd: RUN }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
   const olds = ['spirit/app/icons/icons.json', 'spirit/app/icons/icons.js', 'spirit/app/icons/data.js', 'spirit/app/icons/api.js', 'spirit/app/icons/element.js', 'spirit/app/icons/server/'];
   return files.filter(function (f) { return /\.(js|json|html|md)$/.test(f) && !/(^|\/)test\//.test(f) && fs.existsSync(path.join(RUN, f)); }).every(function (f) {
     let t = ''; try { t = fs.readFileSync(path.join(RUN, f), 'utf8'); } catch (e) { return true; }

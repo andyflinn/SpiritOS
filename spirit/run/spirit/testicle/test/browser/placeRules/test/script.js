@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 
@@ -21,7 +22,7 @@ FILES[BREAKS] = "'use strict';\nmodule.exports = { kept: false };\nwindow.spirit
 function runOf(rel) {
   const run = path.join(PLANTS, rel.split('/')[1] + '-' + rel.split('/')[2], 'spirit', 'run');
   plantIn(run, rel, FILES[rel]);
-  const git = function (args) { require('child_process').execFileSync('git', args, { cwd: run, stdio: 'ignore' }); };
+  const git = function (args) { jobRun.output({ command: 'git', args: args, cwd: run }); };
   git(['init', '-q']); git(['add', '--', rel]);
   return run;
 }

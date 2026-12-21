@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 
@@ -51,8 +52,8 @@ const SCRIPTS = {
 Object.keys(SCRIPTS).forEach(function (s) { write(path.join(RUN, s), SCRIPTS[s]); });
 let made = false;
 try {
-  require('child_process').execFileSync('git', ['init', '-q'], { cwd: ROOT, stdio: 'ignore' });
-  require('child_process').execFileSync('git', ['add', '-A'], { cwd: ROOT, stdio: 'ignore' });
+  jobRun.output({ command: 'git', args: ['init', '-q'], cwd: ROOT });
+  jobRun.output({ command: 'git', args: ['add', '-A'], cwd: ROOT });
   made = true;
 } catch (e) { made = false; }
 

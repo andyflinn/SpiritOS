@@ -1,10 +1,10 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 const RUN = spirit.runRoot;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const RULE = SPIRIT.requireScript('spirit/testicle/test/any/branchRules/script.js');
@@ -137,14 +137,14 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
   test.run('a copy of the tracked tree is made, with a branch planted in it, in a git index of its own', 0.2, function () {
     const root = tempFolder(COPY_ROUTE);
     const REPO = path.resolve(RUN, '..', '..');
-    execFileSync('git', ['ls-files', '--', 'spirit/run'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
+    jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run'], cwd: REPO }).split('\n').filter(Boolean)
       .filter(function (f) { return fs.existsSync(path.join(REPO, f)); })
       .forEach(function (f) { const d = path.join(root, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(REPO, f), d); });
     COPY.run = path.join(root, 'spirit', 'run');
     const at = path.join(COPY.run, 'spirit', 'zznewshape');
     plantNew(COPY.run, false);
-    execFileSync('git', ['init', '-q'], { cwd: root, stdio: 'ignore' });
-    execFileSync('git', ['add', '-A'], { cwd: root, stdio: 'ignore' });
+    jobRun.output({ command: 'git', args: ['init', '-q'], cwd: root });
+    jobRun.output({ command: 'git', args: ['add', '-A'], cwd: root });
     return (fs.existsSync(RUNNER()) && fs.existsSync(path.join(at, 'script.js'))) || false;
   }, test.limit.long, { why: 'it copies every tracked file into a scratch tree' });
   const H = { node: null, proxy: null, base: '', reached: 0, out: '', bodies: '' };
@@ -213,7 +213,7 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
     fs.cpSync(path.dirname(path.dirname(COPY.run)), root2, { recursive: true });
     COPY2.run = path.join(root2, 'spirit', 'run');
     plantNew(COPY2.run, true);
-    execFileSync('git', ['add', '-A'], { cwd: root2, stdio: 'ignore' });
+    jobRun.output({ command: 'git', args: ['add', '-A'], cwd: root2 });
     return fs.readFileSync(path.join(COPY2.run, 'spirit', 'zznewshape', 'script.js'), 'utf8') === ZZ_WIDER || false;
   }, test.limit.long, { why: 'it copies the planted tree' });
   test.after(function () { try { fs.rmSync(tempFolder.path(COPY_ROUTE + '2'), { recursive: true, force: true }); } catch (e) {  } });
@@ -258,7 +258,7 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
     fs.cpSync(path.dirname(path.dirname(COPY.run)), root3, { recursive: true });
     COPY3.run = path.join(root3, 'spirit', 'run');
     fs.writeFileSync(path.join(COPY3.run, 'spirit', 'zznewshape', 'script.js'), ZZ_DRIFT);
-    execFileSync('git', ['add', '-A'], { cwd: root3, stdio: 'ignore' });
+    jobRun.output({ command: 'git', args: ['add', '-A'], cwd: root3 });
     return (ZZ_DRIFT !== ZZ_NEW['script.js'] && fs.readFileSync(path.join(COPY3.run, 'spirit', 'zznewshape', 'script.js'), 'utf8') === ZZ_DRIFT) || false;
   }, test.limit.long, { why: 'it copies the planted tree' });
   test.run('judged against that node, the drifted copy breaks the rule that both sides refuse alike', 0.6, async function () {
@@ -286,7 +286,7 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
     fs.cpSync(path.dirname(path.dirname(COPY.run)), root4, { recursive: true });
     COPY4.run = path.join(root4, 'spirit', 'run');
     Object.keys(ZZ_ONE).forEach(function (rel) { fs.writeFileSync(path.join(COPY4.run, 'spirit', 'zznewshape', ...rel.split('/')), ZZ_ONE[rel]); });
-    execFileSync('git', ['add', '-A'], { cwd: root4, stdio: 'ignore' });
+    jobRun.output({ command: 'git', args: ['add', '-A'], cwd: root4 });
     return fs.readFileSync(path.join(COPY4.run, 'spirit', 'zznewshape', 'ping.json'), 'utf8') === ZZ_ONE['ping.json'] || false;
   }, test.limit.long, { why: 'it copies the planted tree' });
   test.run('judged against that node, that copy keeps the two one-place rules', 0.6, async function () {

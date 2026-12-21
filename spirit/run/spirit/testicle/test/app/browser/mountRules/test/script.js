@@ -1,8 +1,9 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 const fs = require('fs');
 const path = require('path');
-const { spawn, execFileSync } = require('child_process');
+const { spawn } = require('child_process');
 const RUN = spirit.runRoot;
 const S = spirit;
 const SUITE = 'spirit/testicle/run/browser/script.js';
@@ -59,7 +60,7 @@ function ownEnv(extra) { const e = Object.assign({}, process.env, extra || {}); 
 function descendants(pid) {
   if (process.platform !== 'linux') return null;
   let rows = [];
-  try { rows = execFileSync('ps', ['-eo', 'pid=,ppid=,args='], { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n'); } catch (e) { return []; }
+  try { rows = jobRun.output({ command: 'ps', args: ['-eo', 'pid=,ppid=,args='] }).split('\n'); } catch (e) { return []; }
   const kids = {};
   const args = {};
   rows.forEach(function (l) { const m = /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(l); if (!m) return; (kids[m[2]] = kids[m[2]] || []).push(m[1]); args[m[1]] = m[3]; });
@@ -73,7 +74,7 @@ const W = { nodes: new Set(), chromes: new Set(), out: '', firstAt: 0, endAt: 0,
 const LABH = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const http = require('http');
 const SCR = { node: null, plants: null, run: '', subject: '', env: '', kept: null, server: null, sets: [] };
-function gitStatus() { try { return execFileSync('git', ['status', '--porcelain', '--untracked-files=all', '--ignored'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(function (l) { return l && !/spirit\/run\/spirit\/state\/|\/temp\/|node_modules\/|^.. lab\//.test(l); }).sort().join('\n'); } catch (e) { return null; } }
+function gitStatus() { try { return jobRun.output({ command: 'git', args: ['status', '--porcelain', '--untracked-files=all', '--ignored'], cwd: RUN }).split('\n').filter(function (l) { return l && !/spirit\/run\/spirit\/state\/|\/temp\/|node_modules\/|^.. lab\//.test(l); }).sort().join('\n'); } catch (e) { return null; } }
 const STATUS_BEFORE = gitStatus();
 async function provided() {
   if (SCR.node) return SCR.node.up;

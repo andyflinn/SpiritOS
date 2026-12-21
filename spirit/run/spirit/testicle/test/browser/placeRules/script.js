@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 function underTest(p) { return spirit.requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = spirit;
 const fs = require('fs');
@@ -24,7 +25,7 @@ const SERVERS = { servers: ['spirit.app.agent'] };
 const { until, findChrome, providedPage, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const PAGES = 4;
 function productScripts(run) {
-  return require('child_process').execFileSync('git', ['ls-files'], { cwd: run, encoding: 'utf8' }).split('\n')
+  return jobRun.output({ command: 'git', args: ['ls-files'], cwd: run }).split('\n')
     .filter(function (f) { return /^spirit\/.+\.js$/.test(f) && !underTest(f) && !isVendored(f) && fs.existsSync(path.join(run, f)); });
 }
 function placeKeys(rel) { const k = rel.replace(/\.js$/, '').split('/'); if (k.length > 1 && k[k.length - 1] === 'script') k.pop(); return k.slice(1); }

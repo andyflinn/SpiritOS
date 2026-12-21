@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 function underTest(p) { return spirit.requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = spirit;
 
@@ -13,7 +14,6 @@ const test = tools.test;
 
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 
 const RUN = tools.run;
 function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\r\n?/g, '\n'); }
@@ -37,7 +37,7 @@ function read() {
     const rel = path.relative(RUN, path.resolve(fs.existsSync(path.resolve(arg)) ? arg : path.join(RUN, arg))).split(path.sep).join('/');
     files = [rel];
   } else {
-    files = execFileSync('git', ['ls-files', '--', '.'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(Boolean)
+    files = jobRun.output({ command: 'git', args: ['ls-files', '--', '.'], cwd: RUN }).split('\n').filter(Boolean)
       .filter(function (f) { return production(f) && fs.existsSync(path.join(RUN, f)); });
   }
   judged = files;

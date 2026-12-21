@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
@@ -1739,7 +1740,7 @@ test.run('verbTable.js is deleted, moved nowhere', 0.4, function () {
   const files = execList();
   return (files.length > 100 && !files.some(function (f) { return /(^|\/)verbTable(\/script)?\.js$/.test(f); })) || false;
 }, test.limit.quick);
-function execList() { try { return require('child_process').execFileSync('git', ['ls-files', '--', '.'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(Boolean); } catch (e) { return []; } }
+function execList() { try { return jobRun.output({ command: 'git', args: ['ls-files', '--', '.'], cwd: RUN }).split('\n').filter(Boolean); } catch (e) { return []; } }
 test.run('no script stands at spirit/<name>.js any more: every one is spirit/<name>/script.js', 0.4, function () {
   let names = [];
   try { names = fs.readdirSync(path.join(RUN, 'spirit')).filter(function (n) { return /\.js$/.test(n) && fs.statSync(path.join(RUN, 'spirit', n)).isFile(); }); } catch (e) { return false; }
@@ -1767,7 +1768,7 @@ const TOOLS = ['headLessChrome', 'testModule', 'testReport', 'scriptClassify'];
 function trackedNaming(text) {
   const REPO_ = path.resolve(RUN, '..', '..');
   let out = '';
-  try { out = require('child_process').execFileSync('git', ['grep', '-l', '-F', text, '--', 'spirit/run'], { cwd: REPO_, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { out = ''; }
+  try { out = jobRun.output({ command: 'git', args: ['grep', '-l', '-F', text, '--', 'spirit/run'], cwd: REPO_ }); } catch (e) { out = ''; }
   return out.split('\n').filter(Boolean);
 }
 function toolMoved(n) {

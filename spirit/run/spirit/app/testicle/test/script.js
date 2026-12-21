@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const S = spirit;
 
 
@@ -222,7 +223,7 @@ test.run("the engine's work is not left in the server: server/script.js requires
 }, test.limit.quick);
 test.run("no production file of the tree names testicle's old paths", 0.4, function () {
   let files = [];
-  try { files = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).map(function (x) { return x.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
+  try { files = jobRun.output({ command: 'git', args: ['ls-files', '--cached', '--others', '--exclude-standard'], cwd: RUN }).split('\n').filter(Boolean).map(function (x) { return x.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
   const olds = ['spirit/app/testicle/testicle.json', 'spirit/app/testicle/testicle.js', 'spirit/app/testicle/api.js', 'spirit/app/testicle/data.js', 'spirit/app/testicle/element.js', 'spirit/app/testicle/server/server.js', 'spirit/app/testicle/testAll.js'];
   return files.filter(function (x) { return /\.(js|json|html|md)$/.test(x) && !/(^|\/)test\//.test(x) && fs.existsSync(path.join(RUN, x)); }).every(function (x) {
     let t = ''; try { t = fs.readFileSync(path.join(RUN, x), 'utf8'); } catch (e) { return true; }

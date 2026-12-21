@@ -1,16 +1,16 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 function underTest(p) { return spirit.requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 
 function appliesTo(scriptPath) {
   return true;
 }
 
 function productScripts(RUN) {
-  return execFileSync('git', ['ls-files'], { cwd: RUN, encoding: 'utf8' }).split('\n')
+  return jobRun.output({ command: 'git', args: ['ls-files'], cwd: RUN }).split('\n')
     .filter(function (f) { return /^spirit\/.+\.js$/.test(f) && !underTest(f) && f !== 'spirit/script.js' && fs.existsSync(path.join(RUN, f)); });
 }
 const LOAD = SPIRIT.requireScript('spirit/testicle/loadProbe/script.js');

@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const SPIRIT = spirit;
@@ -80,7 +81,7 @@ async function call(base, verb, args) {
   } catch (e) { return { status: 0, text: '', body: null }; }
 }
 function concerning(run, name) {
-  const lines = require('child_process').execFileSync(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/testModule/script.js'), { cwd: run, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean);
+  const lines = jobRun.output({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/testModule/script.js'), cwd: run }).split('\n').filter(Boolean);
   const own = path.posix.join(path.posix.dirname(name), 'test', path.posix.basename(name));
   const out = [];
   if (fs.existsSync(path.join(run, own))) out.push(own);

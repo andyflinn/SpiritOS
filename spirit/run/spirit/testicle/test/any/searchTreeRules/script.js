@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const path = require('path');
 
 function appliesTo(scriptPath) {
@@ -10,13 +11,12 @@ function folderRules(ARGS, test, RUN) {
 
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 
 function code(rel) { let t = ''; try { t = fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return ''; } return t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1'); }
 function isFile(rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } }
 
 const SEARCH = 'spirit/element/search';
-const TREE = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8' })
+const TREE = jobRun.output({ command: 'git', args: ['ls-files', '--cached', '--others', '--exclude-standard'], cwd: RUN })
   .split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }).filter(isFile);
 const NAMES = Array.from(new Set(TREE.map(function (f) {
   const m = new RegExp('^' + SEARCH + '/([^/]+?)(\\.js$|/(?!test/)[^/]+\\.js$)').exec(f);
@@ -107,7 +107,6 @@ function listRowsOwnTheirPanel(ARGS, test, RUN) {
 
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 
 const arg = String(ARGS[0] || '');
 const MODULE = 'spirit/element/search/script.js';
@@ -145,7 +144,7 @@ let files = [];
 if (arg) {
   files = [path.relative(RUN, (fs.existsSync(path.join(RUN, arg)) ? path.join(RUN, arg) : path.resolve(arg))).split(path.sep).join('/')];
 } else {
-  files = execFileSync('git', ['ls-files', '--', MODULE, BELOW], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(Boolean)
+  files = jobRun.output({ command: 'git', args: ['ls-files', '--', MODULE, BELOW], cwd: RUN }).split('\n').filter(Boolean)
     .map(function (f) { return f.replace(/^spirit\/run\//, ''); }).filter(function (f) { return inReach(f) && fs.existsSync(path.join(RUN, f)); });
 }
 const judged = files.filter(function (f) { return inReach(f) && fs.existsSync(path.join(RUN, f)); });

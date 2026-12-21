@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
@@ -24,7 +25,7 @@ function scratchRelay(noMail) {
   const home = ownTemp('spirit-relay-');
   const js = path.join(home, 'spirit');
   fs.mkdirSync(js, { recursive: true });
-  require('child_process').execFileSync('git', ['ls-files', '--', 'spirit'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
+  jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit'], cwd: RUN }).split('\n').filter(Boolean)
     .filter(function (f) { return fs.existsSync(path.join(RUN, f)); })
     .forEach(function (f) { const d = path.join(home, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(RUN, f), d); });
   const planted = S.requireScript('spirit/relayAuth/script.js');

@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 
@@ -105,7 +106,7 @@ test.run('a planted app type whose isValid answers false for null is red', 0.4, 
 const NAME_TITLE = 'no script of the tree names spirit.type.string.line or spirit.type.string.lineSelect';
 const OWN = { dir: 'spirit/testicle/test/zzRule' };
 const GIT = { made: false };
-try { require('child_process').execFileSync('git', ['init', '-q'], { cwd: PLANT, stdio: 'ignore' }); GIT.made = true; } catch (e) { GIT.made = false; }
+try { jobRun.output({ command: 'git', args: ['init', '-q'], cwd: PLANT }); GIT.made = true; } catch (e) { GIT.made = false; }
 test.run('the planted run is a git tree', 0.2, function () {
   return GIT.made || false;
 }, test.limit.quick);

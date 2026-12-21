@@ -1,10 +1,11 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const S = spirit;
 const fs = require('fs');
 const path = require('path');
-const { execSync, execFileSync } = require('child_process');
+const { execSync } = require('child_process');
 const RUN = spirit.runRoot;
 const REPO = path.resolve(RUN, '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
@@ -50,7 +51,7 @@ async function call(base, verb, args) {
   }
 }
 function generalFor(run, name) {
-  return execFileSync(process.execPath, S.requireScript('spirit/path/script.js').startArgs('spirit/testicle/testModule/script.js'), { cwd: run, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
+  return jobRun.output({ command: process.execPath, args: S.requireScript('spirit/path/script.js').startArgs('spirit/testicle/testModule/script.js'), cwd: run }).split('\n').filter(Boolean)
     .map(function (l) { return l.split(' '); }).filter(function (p) { return p[1] === name && /^spirit\/testicle\/run\//.test(p[0]); }).map(function (p) { return p[0]; })[0] || '';
 }
 function base(p) { return p.slice(p.lastIndexOf('/') + 1); }

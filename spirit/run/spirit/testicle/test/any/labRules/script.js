@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 function appliesTo(scriptPath) {
@@ -12,8 +13,8 @@ const RUN = tools.run;
 if (!String(ARGS[0] || '')) {
   const fs = require('fs');
   const path = require('path');
-  const top = function () { return require('child_process').execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: RUN, encoding: 'utf8' }).trim(); };
-  const trackedAll = function () { return require('child_process').execFileSync('git', ['ls-files'], { cwd: top(), encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean); };
+  const top = function () { return jobRun.output({ command: 'git', args: ['rev-parse', '--show-toplevel'], cwd: RUN }).trim(); };
+  const trackedAll = function () { return jobRun.output({ command: 'git', args: ['ls-files'], cwd: top() }).split('\n').filter(Boolean); };
   test.run('labMaster lives in repo://lab/, its parts with it, and nothing is left of spirit/test/labMaster/', 0.4, function () {
     const all = trackedAll();
     const want = ['labMaster.js', 'ensureMaster.js', 'labPaths.js', 'labMastPanel.html', 'BONES.md', 'STATE.md'];
@@ -32,7 +33,7 @@ if (!String(ARGS[0] || '')) {
   }, test.limit.quick);
   test.run('.gitignore keeps the lab nodes folder out of git, and git holds nothing under it', 0.4, function () {
     let ignored = false;
-    try { require('child_process').execFileSync('git', ['check-ignore', '-q', path.relative(top(), path.join(SPIRIT.requireScript('spirit/testicle/labNodes/script.js').NODES, 'zzProbe', 'x.js')).split(path.sep).join('/')], { cwd: top() }); ignored = true; } catch (e) { ignored = false; }
+    try { jobRun.output({ command: 'git', args: ['check-ignore', '-q', path.relative(top(), path.join(SPIRIT.requireScript('spirit/testicle/labNodes/script.js').NODES, 'zzProbe', 'x.js')).split(path.sep).join('/')], cwd: top() }); ignored = true; } catch (e) { ignored = false; }
     const held = trackedAll().filter(function (f) { return /^lab\/node\//.test(f); });
     return (ignored && !held.length) || false;
   }, test.limit.quick);

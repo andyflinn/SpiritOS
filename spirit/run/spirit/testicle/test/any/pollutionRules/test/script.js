@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 
@@ -13,7 +14,6 @@ test.run('it hands out appliesTo, its resource node, own false, its forbids and 
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'node' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 }, test.limit.quick);
 
-const { execFileSync } = require('child_process');
 const TREE_PLANT = {};
 const LEAKY = 'spirit/zzglobal/leaky.js';
 const CLEAN = 'spirit/zzglobal/clean.js';
@@ -32,7 +32,7 @@ function heldEnv() {
 }
 function lineOf(arg, check) {
   let out = '';
-  try { out = execFileSync(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', arg ? [arg] : []), { cwd: run, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'pipe'], env: heldEnv() }); } catch (e) { out = String((e && e.stdout) || ''); }
+  try { out = jobRun.output({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', arg ? [arg] : []), cwd: run, env: heldEnv() }); } catch (e) { out = String((e && e.stdout) || ''); }
   let script = '';
   let found = null;
   out.split('\n').forEach(function (l) {

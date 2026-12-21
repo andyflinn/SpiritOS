@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
@@ -131,12 +132,12 @@ test.run('spirit.isAppPath takes join for a new-format app, and it holds no scri
   const has = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };
   const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
   let scripts = [];
-  try { scripts = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '--', 'spirit/app/join'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }).filter(function (f) { return /\.js$/.test(f) && !/(^|\/)test\//.test(f) && has(f); }); } catch (e) { return false; }
+  try { scripts = jobRun.output({ command: 'git', args: ['ls-files', '--cached', '--others', '--exclude-standard', '--', 'spirit/app/join'], cwd: RUN }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }).filter(function (f) { return /\.js$/.test(f) && !/(^|\/)test\//.test(f) && has(f); }); } catch (e) { return false; }
   return (S.isAppPath('spirit/app/join', has, read) === true && !has('spirit/app/join/join.json') && scripts.length === 1 && scripts[0] === 'spirit/app/join/element/script.js') || false;
 }, test.limit.quick);
 test.run('no production file of the tree names join\'s old paths', 0.4, function () {
   let files = [];
-  try { files = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
+  try { files = jobRun.output({ command: 'git', args: ['ls-files', '--cached', '--others', '--exclude-standard'], cwd: RUN }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
   const olds = ['spirit/app/join/join.json', 'spirit/app/join/element.js'];
   return files.filter(function (f) { return /\.(js|json|html|md)$/.test(f) && !/(^|\/)test\//.test(f) && fs.existsSync(path.join(RUN, f)); }).every(function (f) {
     let t = ''; try { t = fs.readFileSync(path.join(RUN, f), 'utf8'); } catch (e) { return true; }

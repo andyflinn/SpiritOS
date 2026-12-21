@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 
@@ -798,7 +799,7 @@ test.run('a best time holds for the script it was measured on: run again unchang
 const LITTER = 'it leaves nothing new in the run folder', STRAY = 'it leaves no temp folder behind';
 const dropTemp = function (suite) {
   try {
-    const at = require('child_process').execFileSync(process.execPath, ['-e', 'process.stdout.write(require("./spirit/tempFolder/script.js").path(' + JSON.stringify(suite.replace(/\.js$/, '')) + '))'], { cwd: s.run, encoding: 'utf8' });
+    const at = jobRun.output({ command: process.execPath, args: ['-e', 'process.stdout.write(require("./spirit/tempFolder/script.js").path(' + JSON.stringify(suite.replace(/\.js$/, '')) + '))'], cwd: s.run });
     if (at) fs.rmSync(at, { recursive: true, force: true });
   } catch (e) {  }
 };

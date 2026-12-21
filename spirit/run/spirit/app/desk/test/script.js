@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
@@ -295,7 +296,7 @@ test.run('desk\'s eight own types stand in its type tree, each with its test, an
 }, test.limit.quick);
 test.run('no production file of the tree names desk\'s old paths, the app header\'s or its types\' old places', 0.4, function () {
   let files = [];
-  try { files = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
+  try { files = jobRun.output({ command: 'git', args: ['ls-files', '--cached', '--others', '--exclude-standard'], cwd: RUN }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
   const olds = ['spirit/app/desk/desk.json', 'spirit/app/desk/desk.js', 'spirit/app/desk/data.js', 'spirit/app/desk/cacheRules.js', 'spirit/app/desk/api.js',
     'spirit/app/desk/element.js', 'spirit/app/desk/server/server.js', 'spirit/app/desk/element/desk/desk.js', 'spirit/app/desk/element/deskDetails/deskDetails.js',
     'spirit/element/appHeader/'].concat(OWN_TYPES.map(function (t) { return 'spirit/type/string/' + t + '/'; }));

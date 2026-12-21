@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 function underTest(p) { return spirit.requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = spirit;
 
@@ -25,7 +26,7 @@ if (!String(ARGS[0] || '')) {
   const productCode = function () {
     const vendored = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
     const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
-    return require('child_process').execFileSync('git', ['ls-files', '--', '.'], { cwd: SH.run, encoding: 'utf8' }).split('\n').filter(Boolean)
+    return jobRun.output({ command: 'git', args: ['ls-files', '--', '.'], cwd: SH.run }).split('\n').filter(Boolean)
       .filter(function (f) { return /\.js$/.test(f) && !underTest(f) && !(vendored && isVendored(f)) && shFs.existsSync(shPath.join(SH.run, f)); });
   };
   const codeText = function (f) {
@@ -36,7 +37,7 @@ if (!String(ARGS[0] || '')) {
   const productJson = function () {
     const vendored = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
     const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
-    return require('child_process').execFileSync('git', ['ls-files', '--', '.'], { cwd: SH.run, encoding: 'utf8' }).split('\n').filter(Boolean)
+    return jobRun.output({ command: 'git', args: ['ls-files', '--', '.'], cwd: SH.run }).split('\n').filter(Boolean)
       .filter(function (f) { return /\.json$/.test(f) && !underTest(f) && !(vendored && isVendored(f)) && shFs.existsSync(shPath.join(SH.run, f)); });
   };
   const rawText = function (f) { try { return shFs.readFileSync(shPath.join(SH.run, f), 'utf8'); } catch (e) { return ''; } };

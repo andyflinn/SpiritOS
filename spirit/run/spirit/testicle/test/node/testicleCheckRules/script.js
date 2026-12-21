@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 const SCOPE = /^spirit\/app\/testicle\/(?!test\/|temp\/).+\.js$/;
 
@@ -13,7 +14,7 @@ function checks(scriptPath, tools) {
   const rel = String(scriptPath || '');
   if (!rel) return;
   test.run('node reads it as a script: node --check passes', 0.2, function () {
-    try { execFileSync(process.execPath, ['--check', path.join(tools.run, rel)], { stdio: 'ignore' }); return true; } catch (e) { return false; }
+    try { jobRun.output({ command: process.execPath, args: ['--check', path.join(tools.run, rel)] }); return true; } catch (e) { return false; }
   }, test.limit.quick);
 }
 

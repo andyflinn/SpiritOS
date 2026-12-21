@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 function underTest(p) { return spirit.requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = spirit;
 const TITLES = { quotes: SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js').quotesTitles, out: SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js').titlesOut };
@@ -34,22 +35,22 @@ const rel = full ? path.relative(RUN, full).split(path.sep).join('/') : arg;
 const PROCESS_NAMED = /spirit\/run\/process\b|run:\/\/?process\b/;
 function namesProcess(f) { try { return PROCESS_NAMED.test(unforbidden(f, fs.readFileSync(path.join(RUN, f), 'utf8'))); } catch (e) { return false; } }
 function processFiles() {
-  const tracked = require('child_process').execFileSync('git', ['ls-files'], { cwd: RUN, encoding: 'utf8' }).split('\n');
+  const tracked = jobRun.output({ command: 'git', args: ['ls-files'], cwd: RUN }).split('\n');
   return tracked.filter(function (f) {
     return /\.(js|html|json)$/.test(f) && !underTest(f) && !isVendored(f) && fs.existsSync(path.join(RUN, f));
   });
 }
 const OLD_TEST = 'spirit/run/' + 'test/';
 const OLD_NAMED = new RegExp(OLD_TEST.replace(/\//g, '\\/') + '|run:\\/\\/?' + 'test\\/');
-function gitIn(cwd, args) { return require('child_process').execFileSync('git', args, { cwd: cwd, encoding: 'utf8' }).split('\n').filter(Boolean); }
+function gitIn(cwd, args) { return jobRun.output({ command: 'git', args: args, cwd: cwd }).split('\n').filter(Boolean); }
 function ignoredByGit(rel) {
-  try { require('child_process').execFileSync('git', ['check-ignore', '-q', '--no-index', rel], { cwd: REPO, stdio: 'ignore' }); return true; }
+  try { jobRun.output({ command: 'git', args: ['check-ignore', '-q', '--no-index', rel], cwd: REPO }); return true; }
   catch (e) { return false; }
 }
 function every() {
   const E = {};
   test.run('the modules are read', 0.2, function () {
-    E.tracked = require('child_process').execFileSync('git', ['ls-files'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(function (f) { return /\.(js|html|json)$/.test(f) && !underTest(f); });
+    E.tracked = jobRun.output({ command: 'git', args: ['ls-files'], cwd: RUN }).split('\n').filter(function (f) { return /\.(js|html|json)$/.test(f) && !underTest(f); });
     return E.tracked.length > 0 || false;
   }, test.limit.quick);
   test.over('none of them names spirit/run/process or run://process, in code or comment', 0.4, function () {

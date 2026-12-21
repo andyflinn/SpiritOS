@@ -1,8 +1,8 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const SEARCH = 'spirit/element/search';
@@ -12,7 +12,7 @@ const selectorOf = function (n) { return SEARCH + '/' + n + '/script.js'; };
 const nameOf = function (f) { const n = (new RegExp('^' + SEARCH + '/([^/.]+)/').exec(f) || [])[1] || ''; return n === 'test' ? '' : n; };
 function namesOf(run) {
   const isFile = function (rel) { try { return fs.statSync(path.join(run, rel)).isFile(); } catch (e) { return false; } };
-  return execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: run, encoding: 'utf8' })
+  return jobRun.output({ command: 'git', args: ['ls-files', '--cached', '--others', '--exclude-standard'], cwd: run })
     .split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }).filter(isFile)
     .map(function (f) { const m = new RegExp('^' + SEARCH + '/([^/]+)/script\\.js$').exec(f); return m ? m[1] : ''; })
     .filter(function (n) { return n && n !== 'test'; }).sort();

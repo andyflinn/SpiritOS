@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 function underTest(p) { return spirit.requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = spirit;
 
@@ -128,7 +129,7 @@ function unforbidden(rel, text) {
       return !(at('spirit/type/string/line.js') || at('spirit/type/string/line/script.js') || at('spirit/type/string/lineSelect.js') || at('spirit/type/string/lineSelect/script.js')) || false;
     }, test.limit.quick);
     test.over('no script of the tree names spirit.type.string.line or spirit.type.string.lineSelect', 0.4, function () {
-      const files = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(function (f) { return /^spirit\/.+\.(js|json)$/.test(f) && !underTest(f); });
+      const files = jobRun.output({ command: 'git', args: ['ls-files', '--cached', '--others', '--exclude-standard'], cwd: RUN }).split('\n').filter(function (f) { return /^spirit\/.+\.(js|json)$/.test(f) && !underTest(f); });
       return files.length ? files : null;
     }, function (f) { let c = ''; try { c = unforbidden(f, fs.readFileSync(path.join(RUN, f), 'utf8')); } catch (e) { return true; } return !/spirit\.type\.string\.line(Select)?\b/.test(c); }, test.limit.quick);
     test.over('every <type>Select.js has its <type>.js beside it and requires it', 0.4, selects, eachSelect(function (T, B, rel) { return requiresSibling(rel, 'Select'); }), test.limit.quick);

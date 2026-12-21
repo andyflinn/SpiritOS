@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 function underTest(p) { return spirit.requireScript('spirit/type/string/file/script/testicle/script.js').underTest(p); }
 const SPIRIT = spirit;
 const TITLES = { quotes: SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js').quotesTitles, out: SPIRIT.requireScript('spirit/testicle/test/any/moduleRules/script.js').titlesOut };
@@ -26,7 +27,7 @@ if (!String(ARGS[0] || '')) {
   const productCode = function () {
     const vendored = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;
     const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
-    return require('child_process').execFileSync('git', ['ls-files', '--', '.'], { cwd: SH.run, encoding: 'utf8' }).split('\n').filter(Boolean)
+    return jobRun.output({ command: 'git', args: ['ls-files', '--', '.'], cwd: SH.run }).split('\n').filter(Boolean)
       .filter(function (f) { return /\.js$/.test(f) && !underTest(f) && !(vendored && isVendored(f)) && shFs.existsSync(shPath.join(SH.run, f)); });
   };
   const codeText = function (f) {
@@ -52,9 +53,9 @@ if (!String(ARGS[0] || '')) {
   const path = require('path');
   const RUN = tools.run;
   const REPO = path.join(RUN, '..', '..');
-function gitIn(cwd, args) { return require('child_process').execFileSync('git', args, { cwd: cwd, encoding: 'utf8' }).split('\n').filter(Boolean); }
+function gitIn(cwd, args) { return jobRun.output({ command: 'git', args: args, cwd: cwd }).split('\n').filter(Boolean); }
   test.over('no <verb>.warning.txt is left', 0.4, function () { return gitIn(REPO, ['ls-files']); }, function (f) { return !/\.warning\.txt$/.test(f); }, test.limit.quick);
-  const top = function () { return require('child_process').execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: RUN, encoding: 'utf8' }).trim(); };
+  const top = function () { return jobRun.output({ command: 'git', args: ['rev-parse', '--show-toplevel'], cwd: RUN }).trim(); };
   const quotedOnly = function (f, holds) {
     if (!TITLES.quotes(f)) return false;
     const inRun = path.join(top(), 'spirit', 'run', f);
@@ -63,10 +64,10 @@ function gitIn(cwd, args) { return require('child_process').execFileSync('git', 
     return !holds(TITLES.out(text));
   };
   const asRun = function (f) { return f.indexOf('spirit/run/') === 0 ? f.slice('spirit/run/'.length) : f; };
-  const repoFiles = function () { return require('child_process').execFileSync('git', ['ls-files'], { cwd: top(), encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean); };
+  const repoFiles = function () { return jobRun.output({ command: 'git', args: ['ls-files'], cwd: top() }).split('\n').filter(Boolean); };
   const grepped = function (args) {
     let hits = '';
-    try { hits = require('child_process').execFileSync('git', ['grep', '-l'].concat(args), { cwd: top(), encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { hits = String((e && e.stdout) || ''); }
+    try { hits = jobRun.output({ command: 'git', args: ['grep', '-l'].concat(args), cwd: top() }); } catch (e) { hits = String((e && e.stdout) || ''); }
     return new Set(hits.split('\n').filter(Boolean).map(asRun));
   };
   let apiHits = new Set();

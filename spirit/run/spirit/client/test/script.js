@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const S = spirit;
@@ -468,7 +469,7 @@ function cachesRead() {
   if (C.tracked) return;
   C.spiritJs = cacheCode(path.join(RUN, 'spirit', 'script.js'));
   C.appServer = cacheCode(path.join(RUN, 'spirit', 'server', 'app', 'script.js'));
-  C.tracked = require('child_process').execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(Boolean);
+  C.tracked = jobRun.output({ command: 'git', args: ['ls-files', '--cached', '--others', '--exclude-standard'], cwd: RUN }).split('\n').filter(Boolean);
 }
 
 test.run('the data set is one file: spirit.js brings spirit/client/script.js to a page, and appServer requires the same file', 0.2, function () {
@@ -548,7 +549,7 @@ const REPLACED_TITLE = 'no file in the repo names a replaced way, neither runnin
 test.run('no file in the repo names a replaced way, neither running uncached nor the two-level desk branches', 0.2, function () {
   const REPO = path.join(RUN, '..', '..');
   const OLD = [/\buncached\b/i, /['"]deskItems?\//, /['"]deskState\//, /\bD\.data\.(files|contacts|desk)\b/];
-  const every = require('child_process').execFileSync('git', ['ls-files'], { cwd: REPO, encoding: 'utf8' }).split('\n').filter(function (f) {
+  const every = jobRun.output({ command: 'git', args: ['ls-files'], cwd: REPO }).split('\n').filter(function (f) {
     return f && /\.(js|md|html|json)$/.test(f) && f.indexOf('spirit/run/spirit/client/test/script.') !== 0;
   });
   const naming = every.filter(function (f) { let t = ''; try { t = fs.readFileSync(path.join(REPO, f), 'utf8').split(REPLACED_TITLE).join(''); } catch (e) { return false; } return OLD.some(function (re) { return re.test(t); }); });

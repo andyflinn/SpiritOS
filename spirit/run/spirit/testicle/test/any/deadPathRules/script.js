@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 function appliesTo(scriptPath) {
@@ -73,7 +74,7 @@ function checks(scriptPath, tools) {
   const inRepo = function (f) { return fs.existsSync(path.join(RUN, f)) ? path.join(RUN, f) : path.join(REPO, f); };
   const documents = function () {
     let out = '';
-    try { out = require('child_process').execFileSync('git', ['ls-files', '--', '*.md'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { return null; }
+    try { out = jobRun.output({ command: 'git', args: ['ls-files', '--', '*.md'], cwd: REPO }); } catch (e) { return null; }
     const docs = out.split('\n').filter(Boolean).filter(function (f) { return !NOT_JUDGED_DOC.test(f); }).map(asRun).filter(function (f) { return !(vendored && isVendored(f)) && fs.existsSync(inRepo(f)); });
     return docs.length ? docs : null;
   };
@@ -96,7 +97,7 @@ function checks(scriptPath, tools) {
   }, test.limit.slow, { why: 'it reads every tracked document of the repository' });
   const scripts = function () {
     let out = '';
-    try { out = require('child_process').execFileSync('git', ['ls-files', '--', '*.js'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { return null; }
+    try { out = jobRun.output({ command: 'git', args: ['ls-files', '--', '*.js'], cwd: REPO }); } catch (e) { return null; }
     const all = out.split('\n').filter(Boolean).map(asRun).filter(function (f) { return !(vendored && isVendored(f)) && fs.existsSync(inRepo(f)); });
     return all.length ? all : null;
   };

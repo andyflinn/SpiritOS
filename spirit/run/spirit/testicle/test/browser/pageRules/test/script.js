@@ -1,9 +1,10 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 const fs = require('fs');
 const path = require('path');
-const { spawn, execFileSync } = require('child_process');
+const { spawn } = require('child_process');
 const RUN = spirit.runRoot;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 
@@ -19,9 +20,9 @@ const ELEMENTS = ['spirit/element/busyButton/script.js', 'spirit/element/progres
 const HANG = 'spirit/element/zzBrowserHang.js';
 
 function processRows() {
-  if (process.platform === 'linux') return execFileSync('ps', ['-eo', 'pid=,ppid=,args='], { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n');
+  if (process.platform === 'linux') return jobRun.output({ command: 'ps', args: ['-eo', 'pid=,ppid=,args='] }).split('\n');
   if (process.platform === 'win32') {
-    const out = execFileSync('powershell', ['-NoProfile', '-Command', 'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId) $($_.ParentProcessId) $($_.CommandLine)" }'], { encoding: 'utf8', maxBuffer: 1 << 26, windowsHide: true });
+    const out = jobRun.output({ command: 'powershell', args: ['-NoProfile', '-Command', 'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId) $($_.ParentProcessId) $($_.CommandLine)" }'] });
     return out.split(/\r?\n/).map(function (l) { return l.split('\\').join('/'); });
   }
   return [];
@@ -43,7 +44,7 @@ const W = { nodes: new Set(), chromes: new Set(), out: '', firstAt: 0, endAt: 0,
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const http = require('http');
 const SCR = { node: null, plants: null, planted: false, run: '', subject: '', env: '', kept: null, base: '', server: null, sets: [] };
-function gitStatus() { try { return execFileSync('git', ['status', '--porcelain', '--untracked-files=all', '--ignored'], { cwd: RUN, encoding: 'utf8' }).split('\n').filter(function (l) { return l && !/spirit\/run\/spirit\/state\/|\/temp\/|node_modules\/|^.. lab\//.test(l); }).sort().join('\n'); } catch (e) { return null; } }
+function gitStatus() { try { return jobRun.output({ command: 'git', args: ['status', '--porcelain', '--untracked-files=all', '--ignored'], cwd: RUN }).split('\n').filter(function (l) { return l && !/spirit\/run\/spirit\/state\/|\/temp\/|node_modules\/|^.. lab\//.test(l); }).sort().join('\n'); } catch (e) { return null; } }
 const STATUS_BEFORE = gitStatus();
 async function provided() {
   if (SCR.node) return SCR.node.up;
