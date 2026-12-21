@@ -226,6 +226,8 @@ The box, in Andy's words where he gave them:
   row of a suite row deleted is current no more, so no search shows it. *"all these adjustments streamed"*: each row
   written is published, as a change's are.
 
+- Every check of its own test holds the quick limit (goal/G49.75, Andy: *"i LIKE quick limits on tests, lack of performance should be viewed as a \"bug\""*, and on the 77 slower checks *"we make them go red, then address the causes"*). No check carries a longer limit, so a slow check is red until its cause is gone: a stand-in that waits milliseconds, a hang check whose stand-in has a low limit, a wait that ends on what testicle streams.
+
 ## What its test must try to break
 
 - A row made at start, or for a file never changed; a row for a file that is no product script.

@@ -205,7 +205,7 @@ test.run('the provided node comes up again on the planted tree, testicle on in d
   filesUnder(STATE).concat(NODE_MADE).forEach(unput);
   scratch();
   return (await boot()) || false;
-}, test.limit.slow, { why: 'it stops the provided node, plants its tree and starts it again' });
+}, test.limit.quick);
 
 test.run('preferences answers one object, preferences: interactive true and scriptJson false by default', 0.4, async function () {
   if (!up()) return false;
@@ -220,7 +220,7 @@ test.run('preferences given scriptJson true sets it and answers it, interactive 
   const off = await call('spirit.app.testicle.preferences', { preferences: { scriptJson: false } });
   const p = function (r) { return r.body && r.body.preferences; };
   return (!!p(on) && p(on).scriptJson === true && p(on).interactive === true && !!p(again) && p(again).scriptJson === true && !!p(off) && p(off).scriptJson === false) || false;
-}, test.limit.slow, { why: 'testicle may still be reading the whole tree after its start' });
+}, test.limit.quick);
 test.run('preferences refuses a name the object does not hold and a value of the wrong type, and changes nothing', 0.4, async function () {
   if (!up()) return false;
   const a = await call('spirit.app.testicle.preferences', { preferences: { auto: true } });
@@ -235,7 +235,7 @@ test.run('manual at the start, nothing pressed: no run of any kind starts, the c
   if (!up()) return false;
   quietAtStart = !(await until(function () { return Promise.resolve(starts().length > 0); }, 5000));
   return quietAtStart || false;
-}, test.limit.slow, { why: 'it waits to see whether anything starts by itself' });
+}, test.limit.quick);
 let firstPress = null;
 test.run('a job started by hand in manual starts the classifier first, which classifies everything outstanding, and the job runs after it', 0.8, async function () {
   if (!up()) return false;
@@ -246,7 +246,7 @@ test.run('a job started by hand in manual starts the classifier first, which cla
   firstPress = { r: r, cls: cls, own: own };
   const all = await until(function () { const t = tables(); return Promise.resolve(THREE.every(function (f) { const row = scriptRow(t, f); return !!row && !yes(row.reClassify); })); }, 30000);
   return (r.status === 200 && !!began && !!cls && !!own && cls.at <= own.at && !!all) || false;
-}, test.limit.slow, { why: 'it presses one suite and waits for the classifier and the run' });
+}, test.limit.quick);
 test.run('at the start the three are classified: browser browser only, node node only, none neither', 0.8, async function () {
   if (!up()) return false;
   classified = !!(await until(function () {
@@ -256,7 +256,7 @@ test.run('at the start the three are classified: browser browser only, node node
   const t = tables();
   const k = function (f) { const r = scriptRow(t, f) || {}; return [yes(r.browserOnly), yes(r.nodeOnly)].join(); };
   return (classified && k(BR) === 'true,false' && k(ND) === 'false,true' && k(NONE) === 'false,false') || false;
-}, test.limit.slow, { why: 'it waits for the start to classify' });
+}, test.limit.quick);
 test.run('each fake has its own test, the classifier and the general test; -node only where it runs on the node, -browser only in a page', 0.8, function () {
   if (!classified) return false;
   const t = tables();
@@ -268,7 +268,7 @@ test.run('manual, only one job pressed: no fake test runs but the one pressed, a
   if (!classified || !firstPress) return false;
   await idle(15000);
   return (starts().every(function (l) { return l.suite === CLS || l.suite === NONES; }) && startOf(CLS).length >= 1 && startOf(NONES).length >= 1 && quietAtStart) || false;
-}, test.limit.slow, { why: 'it waits for testicle to come to rest' });
+}, test.limit.quick);
 test.run('the node answers while testicle starts and ends a run: pressed, no answer to preferences takes as long as 600 ms until the run is over', 0.8, async function () {
   if (!classified) return false;
   const from = runlog().length;
@@ -281,7 +281,7 @@ test.run('the node answers while testicle starts and ends a run: pressed, no ans
     return runlog().slice(from).some(function (l) { return l.ev === 'end' && l.suite === NONES; }) && (await notBusy());
   }, 12000);
   return (!!over && asked > 3 && worst < 600) || false;
-}, test.limit.slow, { why: 'it presses one suite and asks until its run is over' });
+}, test.limit.quick);
 const LOITERERS = [];
 const pressedWhole = async function () {
   const from = runlog().length;
@@ -305,7 +305,7 @@ test.run('after a run that found nothing to end, a stray node with a record in t
   const ran = await pressedWhole();
   const both = await until(function () { return Promise.resolve(gone(node) && gone(chrome)); }, 3000);
   return (stood && ran && !!both && !fs.existsSync(record)) || false;
-}, test.limit.long, { why: 'it presses a suite twice and waits for two processes to end' });
+}, test.limit.quick);
 test.run('a suite that goes on reporting is never ended for its length: three checks of four seconds, over the limit of ten together, all green', 0.8, async function () {
   if (!classified) return false;
   const titles = ['the first of three', 'the second of three', 'the third of three'];
@@ -321,7 +321,7 @@ test.run('a suite that goes on reporting is never ended for its length: three ch
   await until(function () { return Promise.resolve(startOf(NONES, from).length > 1); }, 5000);
   await idle(5000);
   return (!!n && green && !!row && row.outcome === 'green') || false;
-}, test.limit.long, { why: 'the suite it presses takes twelve seconds' });
+}, test.limit.quick);
 test.run('a change shows one second later: the script row has the new bytes, its suites flagged needs running', 0.8, async function () {
   if (!classified) return false;
   const was = scriptRow(tables(), NONE);
@@ -330,7 +330,7 @@ test.run('a change shows one second later: the script row has the new bytes, its
   const t = tables();
   const now = scriptRow(t, NONE);
   return (!!was && !!now && now.hash !== was.hash && [NONES, GEN].every(function (x) { const r = suiteRow(t, NONE, x); return !!r && yes(r.test); })) || false;
-}, test.limit.slow, { why: 'it waits the one second the box gives' });
+}, test.limit.quick);
 
 const W2 = {};
 let autoFrom = 0, rested = false;
@@ -343,7 +343,7 @@ test.run('set to auto, preferences answers interactive false, and every owed fak
   await until(function () { return Promise.resolve(ownStarts(autoFrom).length >= 3); }, 20000);
   rested = !!(await idle(30000));
   return (r.status === 200 && !!r.body && !!r.body.preferences && r.body.preferences.interactive === false && rested) || false;
-}, test.limit.long, { why: 'it waits for every owed fake to run' });
+}, test.limit.quick);
 test.run('the -general fake runs once, handed all three', 0.6, function () {
   if (!rested) return false;
   const g = starts(autoFrom).filter(function (l) { return l.suite === GEN && l.given.length; });
@@ -403,7 +403,7 @@ test.run('pressed, the browser test now green: its red row is no longer current,
   const old = rowsOf(t, BR, BRS, 'browser answers').filter(function (x) { return !!was && x.id === was.id; })[0];
   flipped = (r.status === 200 && !!was && !!now && now.id !== was.id && yes(now.verified) && !!old && !yes(old.current));
   return flipped || false;
-}, test.limit.slow, { why: 'it waits for a pressed run' });
+}, test.limit.quick);
 
 let reFrom = 0, pressAt = 0, stopped = false;
 const genStarts = function (from) { return starts(from).filter(function (l) { return l.suite === GEN; }); };
@@ -427,7 +427,7 @@ test.run('a press stops the general run waiting on node: it ends early, and the 
   const n = starts(pressAt).filter(function (l) { return l.suite === NONES; })[0];
   stopped = (r.status === 200 && !!end && end.at - g.at < 1800 && !!n && Array.isArray(n.alive) && n.alive.indexOf(GEN) === -1);
   return stopped || false;
-}, test.limit.slow, { why: 'it waits for a batch to start, then presses' });
+}, test.limit.quick);
 test.run('the stopped run is re-assembled from the flags, interactive too: the next general run is handed node, never browser, which reported', 0.8, async function () {
   if (!stopped) return false;
   const next = await until(function () { return Promise.resolve(genStarts(reFrom).length >= 2); }, 15000);
@@ -437,7 +437,7 @@ test.run('the stopped run is re-assembled from the flags, interactive too: the n
   await idle(20000);
   const g = genStarts(reFrom)[1];
   return (!!next && !!g && g.given.indexOf(ND) !== -1 && g.given.indexOf(BR) === -1) || false;
-}, test.limit.slow, { why: 'it waits for the general run again' });
+}, test.limit.quick);
 test.run('browser, which reported before the stop, is done: its general suite row green, its flag cleared', 0.6, function () {
   if (!stopped) return false;
   const row = suiteRow(tables(), BR, GEN);
@@ -463,7 +463,7 @@ test.run('during none\'s slow run a change to browser, holding no red, waits its
   const after = starts(from).filter(function (l) { return l.pid !== n.pid; });
   slowRan = !!e && e.at - n.at >= 1900 && after.length > 0 && after.every(function (l) { return l.at >= e.at; });
   return slowRan || false;
-}, test.limit.slow, { why: 'it waits out a slow run' });
+}, test.limit.quick);
 test.run('a press during none\'s slow run jumps it: none stopped, the pressed run first, none run again after, its results untouched', 0.8, async function () {
   if (!slowRan) return false;
   const was = current(tables(), NONE, NONES, 'script answers');
@@ -480,7 +480,7 @@ test.run('a press during none\'s slow run jumps it: none stopped, the pressed ru
   say(NONES, { tests: [{ title: 'script answers', outcome: 'slow', ms: 400 }] });
   const nd = startOf(NDS, from)[0];
   return (!!jumped && !!was && !!mid && mid.id === was.id && !!e0 && e0.at - n0.at < 1700 && !!nd && nd.at >= e0.at && !!again) || false;
-}, test.limit.slow, { why: 'it waits out a stopped run and its re-run' });
+}, test.limit.quick);
 test.run('switched to interactive during a run it started itself, testicle stops that run, starts it no more while interactive, and runs it again once back in auto', 0.8, async function () {
   if (!slowRan) return false;
   await idle(20000);
@@ -498,7 +498,7 @@ test.run('switched to interactive during a run it started itself, testicle stops
   await idle(20000);
   say(NONES, { tests: [{ title: 'script answers', outcome: 'slow', ms: 400 }] });
   return (!!e && e.at - n.at < 1700 && whileInteractive === 1 && !!again) || false;
-}, test.limit.long, { why: 'it waits out a stopped run, a quiet spell and its re-run' });
+}, test.limit.quick);
 
 test.run('switched to interactive during a classification run, testicle ends that run at once as well: its process is gone within four seconds, and the classifier is not started again while interactive', 0.8, async function () {
   if (!slowRan) return false;
@@ -522,7 +522,7 @@ test.run('switched to interactive during a classification run, testicle ends tha
   await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
   await idle(20000);
   return (!alive && !!e && e.at - k.at < 4500 && again === 1) || false;
-}, test.limit.long, { why: 'it waits out a classification run, its stop and a quiet spell' });
+}, test.limit.quick);
 
 const severityNow = function (title) { const c = current(tables(), ND, NDS, title); return c ? Number(c.severity) : null; };
 const reported = async function (what, title, sev) {
@@ -540,7 +540,7 @@ test.run('a red reported again at a lower severity holds the lower one: node ans
   await reported('red', 'node answers', 0.3);
   lowered = high === 0.9 && severityNow('node answers') === 0.3;
   return lowered || false;
-}, test.limit.slow, { why: 'it waits for two runs' });
+}, test.limit.quick);
 test.run('a red flipping to green holds the green\'s severity, lower than the red\'s: node answers green at 0.2', 0.8, async function () {
   if (!slowRan) return false;
   await reported('red', 'node answers', 0.9);
@@ -548,7 +548,7 @@ test.run('a red flipping to green holds the green\'s severity, lower than the re
   const c = current(tables(), ND, NDS, 'node answers');
   say(NDS, {});
   return (!!c && yes(c.verified) && Number(c.severity) === 0.2) || false;
-}, test.limit.slow, { why: 'it waits for two runs' });
+}, test.limit.quick);
 
 let generalRed = false;
 test.run('the general fake red on all three, none at 0.9, browser and node at 0.6', 0.6, async function () {
@@ -564,7 +564,7 @@ test.run('the general fake red on all three, none at 0.9, browser and node at 0.
   const sev = function (f) { const c = current(t, f, GEN, 'general judges it'); return c ? Number(c.severity) : null; };
   generalRed = generalRed && sev(NONE) === 0.9 && sev(BR) === 0.6 && sev(ND) === 0.6;
   return generalRed || false;
-}, test.limit.slow, { why: 'it waits for the general run over all three' });
+}, test.limit.quick);
 const changeDuring = async function (runScript, runSuite, title, changed) {
   say(runSuite, { tests: [{ title: title + ', slowly', outcome: 'slow', ms: 2000 }] });
   const from = runlog().length;
@@ -581,7 +581,7 @@ test.run('a change to none, holding the general suite\'s slot, during browser\'s
   if (!generalRed) return false;
   const r = await changeDuring(BR, BRS, 'browser answers', NONE);
   return (!!r && r.stopped) || false;
-}, test.limit.slow, { why: 'it waits out a stopped run and what follows' });
+}, test.limit.quick);
 test.run('a change to browser, red only in the general suite whose slot is none\'s, during none\'s slow run waits its turn', 0.8, async function () {
   if (!generalRed) return false;
   const r = await changeDuring(NONE, NONES, 'script answers', BR);
@@ -590,7 +590,7 @@ test.run('a change to browser, red only in the general suite whose slot is none\
   await until(function () { const t = tables(); return Promise.resolve(THREE.every(function (f) { const c = current(t, f, GEN, 'general judges it'); return !!c && yes(c.verified); })); }, 20000);
   await idle(30000);
   return (!!r && !r.stopped) || false;
-}, test.limit.long, { why: 'it waits out a slow run and what follows' });
+}, test.limit.quick);
 
 let orderFrom = 0, ordered = false;
 test.run('node made red; then all three change in one quiet second, and testicle rests again', 0.6, async function () {
@@ -604,7 +604,7 @@ test.run('node made red; then all three change in one quiet second, and testicle
   await until(function () { return Promise.resolve(ownStarts(orderFrom).length >= 3); }, 20000);
   ordered = !!(await idle(30000));
   return ordered || false;
-}, test.limit.long, { why: 'it waits for two rounds of runs' });
+}, test.limit.quick);
 test.run('the red one\'s own test runs first, before the general tests', 0.8, function () {
   if (!ordered) return false;
   const all = starts(orderFrom).filter(function (l) { return l.suite !== CLS; });
@@ -632,7 +632,7 @@ test.run('a test that never answers is red within seconds, and testicle rests ag
   const rest = await idle(15000);
   hung = !!current(tables(), ND, NDS, 'node hangs') && !!rest;
   return (hung && !!busy && Date.now() - t0 < 15000) || false;
-}, test.limit.slow, { why: 'it waits for a hang to be cut' });
+}, test.limit.quick);
 test.run('a suite whose test never answered within its limit is red with the reason hung', 0.8, function () {
   if (!hung) return false;
   const r = suiteRow(tables(), ND, NDS);
@@ -646,7 +646,7 @@ test.run('a general batch that hangs is killed past its limit, its script red wi
   SHAPE.killed = await until(function () { const r = suiteRow(tables(), NONE, GEN); return Promise.resolve(!!r && r.outcome === 'red' && r.reason === 'hung' && !yes(r.test)); }, 25000);
   if (!SHAPE.killed) say(GEN, {});
   return SHAPE.killed || false;
-}, test.limit.long, { why: 'it waits for a stalled batch to be killed past its limit' });
+}, test.limit.quick);
 test.run('after that hung batch testicle rests again, the row still red with the reason hung', 0.8, async function () {
   if (!SHAPE.killed) return false;
   const rest = await idle(28000);
@@ -654,7 +654,7 @@ test.run('after that hung batch testicle rests again, the row still red with the
   SHAPE.red = !!rest && !!r && r.outcome === 'red' && r.reason === 'hung' && !yes(r.test);
   if (!SHAPE.red) say(GEN, {});
   return SHAPE.red || false;
-}, test.limit.long, { why: 'it waits for the stalled whole-tree run after the batch to be killed past its limit' });
+}, test.limit.quick);
 test.run('a json written beside that hung script flags its general row for no second run', 0.8, async function () {
   if (!SHAPE.red) return false;
   const from = runlog().length;
@@ -670,7 +670,7 @@ test.run('a json written beside that hung script flags its general row for no se
   say(GEN, {});
   SHAPE.held = !flagged && !starts(from).some(function (l) { return l.suite === GEN && l.given.indexOf(NONE) !== -1; });
   return SHAPE.held || false;
-}, test.limit.long, { why: 'it watches the row while the json is seen and the stalled whole-tree run is killed' });
+}, test.limit.quick);
 test.run('that hung general red runs again when its own script changes', 0.8, async function () {
   if (!SHAPE.held) return false;
   const from = runlog().length;
@@ -680,7 +680,7 @@ test.run('that hung general red runs again when its own script changes', 0.8, as
   const green = await until(function () { const r = suiteRow(tables(), NONE, GEN); return Promise.resolve(!!r && r.outcome === 'green' && !yes(r.test)); }, 15000);
   await idle(15000);
   return (!!again && !!green) || false;
-}, test.limit.long, { why: 'it waits for the general batch to run again on the changed script, and testicle to rest' });
+}, test.limit.quick);
 test.run('every run testicle starts is handed the lab snapshot it took and the commit it took it at, so no run takes one of its own', 0.6, function () {
   const runs = starts(SHAPE.from || 0);
   const LABN = SPIRIT.requireScript('spirit/testicle/labNodes/script.js');
@@ -702,7 +702,7 @@ test.run('a run that crashes before reporting erases nothing: the hang stays cur
   await idle(15000);
   const now = current(tables(), ND, NDS, 'node hangs');
   return (!!was && !!now && now.id === was.id) || false;
-}, test.limit.slow, { why: 'it waits for a pressed run' });
+}, test.limit.quick);
 test.run('a suite whose run ended before it said anything is red with the reason crashed', 0.8, function () {
   if (!hung) return false;
   const r = suiteRow(tables(), ND, NDS);
@@ -716,7 +716,7 @@ test.run('a run that completes without the hang\'s title erases it: no longer cu
   await idle(15000);
   const t = tables();
   return (!current(t, ND, NDS, 'node hangs') && !!current(t, ND, NDS, 'node answers')) || false;
-}, test.limit.slow, { why: 'it waits for a pressed run' });
+}, test.limit.quick);
 
 test.run('a test that throws is red under its own title, and its suite red with the reason crashed', 0.8, async function () {
   if (!hung) return false;
@@ -726,7 +726,7 @@ test.run('a test that throws is red under its own title, and its suite red with 
   await idle(15000);
   const r = suiteRow(tables(), ND, NDS);
   return (!!red && !!r && r.outcome === 'red' && r.reason === 'crashed') || false;
-}, test.limit.slow, { why: 'it waits for a pressed run' });
+}, test.limit.quick);
 test.run('a suite that throws at its top level is red with the reason crashed, and the process it started is ended', 0.8, async function () {
   if (!hung) return false;
   const from = runlog().length;
@@ -739,7 +739,7 @@ test.run('a suite that throws at its top level is red with the reason crashed, a
   await press(ND, NDS);
   await idle(15000);
   return (!!red && gone) || false;
-}, test.limit.slow, { why: 'it waits for a crashed run and its leftover check' });
+}, test.limit.quick);
 
 const LEFTOVER = 'it leaves no process behind';
 test.run('a run leaving a process behind is red on "it leaves no process behind", and that process is ended', 0.8, async function () {
@@ -753,7 +753,7 @@ test.run('a run leaving a process behind is red on "it leaves no process behind"
   say(NDS, {});
   await idle(15000);
   return (!!red && gone) || false;
-}, test.limit.slow, { why: 'it waits for the leftover check after the run' });
+}, test.limit.quick);
 
 test.run('every suite the engine starts is handed SPIRIT_SCRIPT_LIST, a file listing the scripts of testicle\'s table', 0.6, function () {
   const starts = runlog().filter(function (l) { return l.ev === 'start'; });
@@ -793,7 +793,7 @@ test.run('a best time holds for the script it was measured on: run again unchang
   await ask('testicle.result', { script: ND, suite: NDS, test: 'node answers', verified: false, severity: 0.5, ms: 5 });
   const afterRed = await timedNow(function () { return press(ND, NDS); });
   return again === true && changed === false && afterRed === false;
-}, test.limit.long, { why: 'it waits for five runs' });
+}, test.limit.quick);
 
 const LITTER = 'it leaves nothing new in the run folder', STRAY = 'it leaves no temp folder behind';
 const dropTemp = function (suite) {
@@ -813,7 +813,7 @@ test.run('a run leaving a folder in the run folder is red on "it leaves nothing 
   const t = tables();
   const c = current(t, ND, NDS, LITTER), g = current(t, NONE, NONES, LITTER);
   return (!!red && !!c && Number(c.severity) === 0.7 && !!g && yes(g.verified)) || false;
-}, test.limit.slow, { why: 'it waits for a pressed run' });
+}, test.limit.quick);
 test.run('a run leaving a new file one folder down in the run folder is red on "it leaves nothing new in the run folder"', 0.8, async function () {
   if (!hung) return false;
   say(NDS, {});
@@ -830,7 +830,7 @@ test.run('a run leaving a new file one folder down in the run folder is red on "
   await press(ND, NDS);
   await idle(15000);
   return !!red || false;
-}, test.limit.slow, { why: 'it waits for a pressed run' });
+}, test.limit.quick);
 test.run('a run leaving its temp folder behind is red on "it leaves no temp folder behind", at 0.7; none, leaving none, green on it', 0.8, async function () {
   if (!hung) return false;
   say(NDS, { stray: true });
@@ -842,7 +842,7 @@ test.run('a run leaving its temp folder behind is red on "it leaves no temp fold
   const t = tables();
   const c = current(t, ND, NDS, STRAY), g = current(t, NONE, NONES, STRAY);
   return (!!red && !!c && Number(c.severity) === 0.7 && !!g && yes(g.verified)) || false;
-}, test.limit.slow, { why: 'it waits for a pressed run' });
+}, test.limit.quick);
 
 test.run('the browser fake leaving a process and its temp folder behind is red on both, and the process is ended', 0.8, async function () {
   if (!hung) return false;
@@ -856,7 +856,7 @@ test.run('the browser fake leaving a process and its temp folder behind is red o
   dropTemp(BRS);
   await idle(15000);
   return (!!red && gone) || false;
-}, test.limit.slow, { why: 'it waits for the leftover check after the run' });
+}, test.limit.quick);
 
 const PAST_LIMIT = { title: 'node waits past the run limit', outcome: 'slow', ms: 15000 };
 const killedHung = function () { const r = suiteRow(tables(), ND, NDS); return Promise.resolve(!!r && r.outcome === 'red' && r.reason === 'hung'); };
@@ -870,7 +870,7 @@ test.run('a run killed past its limit, leaving nothing in the run folder, is gre
   const c = current(tables(), ND, NDS, LITTER);
   say(NDS, {});
   return (!!before && yes(before.verified) && !!killed && !!c && yes(c.verified)) || false;
-}, test.limit.slow, { why: 'it waits for a run killed at its limit' });
+}, test.limit.quick);
 test.run('a run killed past its limit, leaving a folder in the run folder, is red on "it leaves nothing new in the run folder"', 0.8, async function () {
   if (!hung) return false;
   say(NDS, { litter: true, tests: [PAST_LIMIT] });
@@ -883,7 +883,7 @@ test.run('a run killed past its limit, leaving a folder in the run folder, is re
   await press(ND, NDS);
   await idle(15000);
   return (!!killed && !!c && !yes(c.verified)) || false;
-}, test.limit.slow, { why: 'it waits for a run killed at its limit' });
+}, test.limit.quick);
 
 const classifyPartsIn = function (text) {
   const out = [];
@@ -915,7 +915,7 @@ test.run('a script the classifier cannot classify is red on "it loads, so it can
   say(CLS, {});
   unclassified = !!red && !ran;
   return unclassified || false;
-}, test.limit.long, { why: 'it waits for a classifying run' });
+}, test.limit.quick);
 test.run('a suite that cannot run, its script unclassifiable, is no work: testicle is idle within three seconds of its last run ending', 0.8, function () {
   return (unclassified && BLOCKED.endsAll && BLOCKED.idleAfterMs >= 0 && BLOCKED.idleAfterMs <= 3000) || false;
 }, test.limit.quick);
@@ -936,7 +936,7 @@ test.run('a vendored script whose rows another testicle wrote into the database 
   await idle(15000);
   const handed = runlog().slice(from).some(function (l) { return l.suite === CLS && (l.given || []).indexOf(VENDORED_ROW) !== -1; });
   return (gone && !handed) || false;
-}, test.limit.long, { why: 'it waits for testicle to pick its next job and for that job to end' });
+}, test.limit.quick);
 test.run('a database already holding a vendored script\'s rows, testicle restarted on it: no row of it is left once testicle is idle after its start, and none comes back', 0.8, async function () {
   if (!up()) return false;
   await idle(15000);
@@ -954,7 +954,7 @@ test.run('a database already holding a vendored script\'s rows, testicle restart
   touch(NONE);
   await idle(20000);
   return (clearAfterStart && nothingLeft(VENDORED_ROW)) || false;
-}, test.limit.long, { why: 'it restarts the scratch node and waits for testicle to be idle twice' });
+}, test.limit.quick);
 
 test.run('when the classifier changes, every fake is classified again, browser too, which failed and did not change: now green', 0.8, async function () {
   if (!unclassified) return false;
@@ -967,7 +967,7 @@ test.run('when the classifier changes, every fake is classified again, browser t
   }, 15000);
   await idle(15000);
   return !!ok || false;
-}, test.limit.long, { why: 'it waits for a classifying run' });
+}, test.limit.quick);
 
 test.run('a change to a script the classifier names, one of its parts, classifies every fake again too, as a change to the classifier itself does', 0.8, async function () {
   if (!unclassified) return false;
@@ -980,7 +980,7 @@ test.run('a change to a script the classifier names, one of its parts, classifie
   }, 15000);
   await idle(15000);
   return !!ok || false;
-}, test.limit.long, { why: 'it waits for a classifying run' });
+}, test.limit.quick);
 
 test.run('while the classifier runs testicle\'s own stream carries in ttlParts.classify the milliseconds left of the classify run, from above zero down to 0, once classifications of about a second are known', 0.9, async function () {
   if (!unclassified) return false;
@@ -1002,7 +1002,7 @@ test.run('while the classifier runs testicle\'s own stream carries in ttlParts.c
   const totals = (heard.text.match(/classifier[^}]*?total\\*"?:\s*(\d+)/g) || []).map(function (m) { return Number(/(\d+)$/.exec(m)[1]); });
   const most = totals.length ? Math.max.apply(null, totals) : 0;
   return (most > 0 && seen.length >= 2 && seen.every(function (x) { return x >= 0 && x <= most * 1500 + 300000; }) && seen[0] >= (most - 1) * 800 && seen[seen.length - 1] === 0) || false;
-}, test.limit.long, { why: 'it classifies the fakes once at a second each, then again while it listens to the stream' });
+}, test.limit.quick);
 
 const depRows = function () { let d = null; try { d = db(); return d.prepare('SELECT * FROM dependency').all(); } catch (e) { return []; } finally { try { if (d) d.close(); } catch (e) {  } } };
 const links = function (script, file) { return depRows().some(function (r) { const v = Object.keys(r).map(function (k) { return String(r[k]); }); return v.indexOf(script) !== -1 && v.indexOf(file) !== -1; }); };
@@ -1016,7 +1016,7 @@ test.run('the classifier saying none pulls in browser, testicle keeps that row i
   await idle(15000);
   say(CLS, {});
   return linked || false;
-}, test.limit.slow, { why: 'it waits for a classifying run' });
+}, test.limit.quick);
 test.run('a script\'s own test run adds nothing to its requires: none\'s own test loads spirit/tempFolder, and none still lists no tempFolder after it ran', 0.8, async function () {
   if (!up()) return false;
   await idle(15000);
@@ -1028,7 +1028,7 @@ test.run('a script\'s own test run adds nothing to its requires: none\'s own tes
   say(NONES, {});
   const added = depRows().filter(function (r) { return r.script === NONE && /tempFolder\/script\.js$/.test(String(r.requires)); });
   return (!!ran && added.length === 0) || false;
-}, test.limit.long, { why: 'it runs none\'s own test and waits for testicle to be idle again' });
+}, test.limit.quick);
 test.run('suite.whole.lab grants the whole lab to the running suite before its first result alone: refused suite-not-running when it is not running, started while its first test runs, refused suite-past-first-test after; the suite asking for it with test.wholeLab() runs green', 0.8, async function () {
   if (!up()) return false;
   await idle(15000);
@@ -1044,7 +1044,7 @@ test.run('suite.whole.lab grants the whole lab to the running suite before its f
   say(NONES, {});
   const green = current(tables(), NONE, NONES, 'zz second, slow');
   return (idleAsk.status === 409 && /suite-not-running/.test(idleAsk.text) && during.status === 200 && !!during.body && during.body.started === true && after.status === 409 && /suite-past-first-test/.test(after.text) && !!green && yes(green.verified)) || false;
-}, test.limit.long, { why: 'it runs a planted suite of two slow tests and asks during it' });
+}, test.limit.quick);
 test.run('a change to browser re-runs the own test of none, which depends on it', 0.8, async function () {
   if (!linked) return false;
   const from = runlog().length;
@@ -1052,7 +1052,7 @@ test.run('a change to browser re-runs the own test of none, which depends on it'
   const again = await until(function () { return Promise.resolve(starts(from).some(function (l) { return l.suite === NONES; })); }, 15000);
   await idle(15000);
   return !!again || false;
-}, test.limit.slow, { why: 'it waits for the dependent run' });
+}, test.limit.quick);
 
 const BAD = BR + '.bad';
 const wholeStarts = function (from) { return starts(from).filter(function (l) { return RUNNERS.indexOf(l.suite) !== -1; }); };
@@ -1068,7 +1068,7 @@ test.run('runners planted, an idle queue and a changed tree start each once with
   const runs = wholeStarts(wholeFrom).filter(function (l) { return !l.given.length; }).map(function (l) { return l.suite; });
   whole = !!ok && runs.slice(0, 3).join() === RUNNERS.join();
   return whole || false;
-}, test.limit.slow, { why: 'it waits for the runners to run' });
+}, test.limit.quick);
 test.run('the none runner\'s whole-tree run set a current red under browser, the runner as its suite', 0.8, function () {
   if (!whole) return false;
   const c = current(tables(), BR, RUNNERS[0], WHOLE_TITLE);
@@ -1084,7 +1084,7 @@ test.run('the marker taken away, the runners run over the whole tree again, and 
   RUNNERS.forEach(unput);
   await idle(20000);
   return (!!ok && erased) || false;
-}, test.limit.slow, { why: 'it waits for the runners to run again' });
+}, test.limit.quick);
 
 test.run('testicle.search, result red, answers current reds only, the red set through the verb among them', 0.6, async function () {
   if (!up()) return false;
@@ -1129,7 +1129,7 @@ test.run('every variation of the test search, by script, suite, result and words
     if (!want.length) return false;
   }
   return true;
-}, test.limit.slow, { why: 'it waits for testicle to rest, then asks ten searches' });
+}, test.limit.quick);
 
 test.run('suite.set with success false sets that suite row at once, red, its flag cleared; with success true, green', 0.6, async function () {
   if (!up()) return false;
@@ -1222,7 +1222,7 @@ test.run('testicle turned off, the node staying up; while it is off, browser\'s 
   unput(BRS);
   touch(NONE);
   return true;
-}, test.limit.slow, { why: 'it turns testicle off and waits for it to go' });
+}, test.limit.quick);
 test.run('turned on again, the tables follow the tree: nothing of browser\'s own suite is left in any of the four tables; none holds its new hash', 0.8, async function () {
   if (!off) return false;
   await call('spirit.app.active', { key: 'spirit.app.testicle', active: true });
@@ -1234,7 +1234,7 @@ test.run('turned on again, the tables follow the tree: nothing of browser\'s own
   }, 15000);
   await idle(20000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it turns testicle on and waits for its tables' });
+}, test.limit.quick);
 
 test.run('the node fake deleted: one second later no row of it is left in the script, suite, testicle or dependency table', 0.8, async function () {
   if (!up()) return false;
@@ -1250,7 +1250,7 @@ test.run('the node fake deleted: one second later no row of it is left in the sc
   if (!held) return false;
   unput(ND);
   return !!(await until(function () { return Promise.resolve(nothingLeft(ND)); }, 1000)) || false;
-}, test.limit.slow, { why: 'it plants the rows, then waits the one second the box gives' });
+}, test.limit.quick);
 test.run('a result reported for the removed node fake is refused "no such file", and no row of it comes back in any table', 0.6, async function () {
   if (!up()) return false;
   const r = await ask('testicle.result', { script: ND, suite: NDS, test: 'node answers late', verified: false, severity: 0.8 });
@@ -1338,7 +1338,7 @@ test.run('testicle.timeLimit has the suite run again for that script', 0.6, asyn
   const r = await ask('testicle.time.limit', { script: NONE, suite: NONES, test: 'none is limited then run', ms: 3000 });
   if (r.status !== 200) return false;
   return !!(await until(function () { const row = suiteRow(tables(), NONE, NONES); return Promise.resolve(starts() > before || (!!row && yes(row.test))); }, 8000));
-}, test.limit.slow, { why: 'it waits for a run to start after the press' });
+}, test.limit.quick);
 
 test.run('a failed row whose suite is flagged to run again is still in the red answer of testicle.search, which holds no pending word', 0.8, async function () {
   if (!up()) return false;
@@ -1351,7 +1351,7 @@ test.run('a failed row whose suite is flagged to run again is still in the red a
   const red = await ask('testicle.search', { result: 'red', script: NONE, suite: NONES, text: '' });
   const inRed = items(red).some(function (r) { return r.test === title; });
   return (redBefore && inRed && red.status === 200 && (parsed(red.text) || {}).pending === undefined) || false;
-}, test.limit.slow, { why: 'it waits the second a change takes to flag its suites' });
+}, test.limit.quick);
 test.run('a search for green leaves a failed row out, and a red answer of a suite not flagged has no pending word either', 0.6, async function () {
   if (!up()) return false;
   const green = await ask('testicle.search', { result: 'green', script: NONE, suite: NONES, text: '' });
@@ -1372,7 +1372,7 @@ test.run('red answers at most 10 failed rows, the most severe first, and leaves 
   const sev = got.map(function (x) { return Number(x.severity); });
   const ordered = sev.every(function (v, i) { return i === 0 || sev[i - 1] >= v; });
   return (r.status === 200 && got.length === 10 && ordered && names[0] === 'node is red for the verb 11' && names.indexOf('node is red for the verb 0') === -1 && names.indexOf('node is red for the verb 1') === -1) || false;
-}, test.limit.slow, { why: 'it plants twelve rows through the node' });
+}, test.limit.quick);
 test.run('red leaves out a failed row whose suite is flagged to run again, though testicle.search still answers it', 0.8, async function () {
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
@@ -1386,7 +1386,7 @@ test.run('red leaves out a failed row whose suite is flagged to run again, thoug
   const after = items(await ask('red', {})).some(function (x) { return x.test === title; });
   const searched = items(await ask('testicle.search', { result: 'red', script: NONE, suite: NONES, text: '' })).some(function (x) { return x.test === title; });
   return (before && !after && searched) || false;
-}, test.limit.slow, { why: 'it waits the second a change takes to flag its suites' });
+}, test.limit.quick);
 
 const drawnOnly = function (r, allowed) {
   const rows = rawItems(r);
@@ -1397,7 +1397,7 @@ test.run('a row of testicle.search holds its key and the fields the testicle lis
   if (!up()) return false;
   await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is drawn lean', verified: false, severity: 0.4 });
   return drawnOnly(await ask('testicle.search', { result: 'red', script: NONE, suite: NONES, text: 'drawn lean' }), TESTICLE_DRAWN) || false;
-}, test.limit.slow, { why: 'it plants a row and asks for it' });
+}, test.limit.quick);
 test.run('a row of the red verb holds its key and the fields the testicle list draws, no hashes, no ids', 0.8, async function () {
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
@@ -1405,7 +1405,7 @@ test.run('a row of the red verb holds its key and the fields the testicle list d
   await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is drawn lean for red', verified: false, severity: 0.9995 });
   await ask('suite.set', { script: NONE, suite: NONES, success: false });
   return drawnOnly(await ask('red', {}), TESTICLE_DRAWN) || false;
-}, test.limit.slow, { why: 'it waits for idle, plants a row and asks for it' });
+}, test.limit.quick);
 const SUITE_DRAWN = ['key', 'script', 'suite', 'status', 'deleted', 'test'];
 test.run('a row of suite.search holds its key and the fields the suite list draws, no hashes', 0.8, async function () {
   if (!up()) return false;
@@ -1467,7 +1467,7 @@ test.run('flagging the suite of a failed row to run again leaves the error count
   const stands = !!current(tables(), NONE, NONES, 'none is red for the count');
   heard.stop();
   return (stands && before.length > 0 && before[before.length - 1] >= 1 && all[all.length - 1] === before[before.length - 1]) || false;
-}, test.limit.long, { why: 'it waits for the stream to tell the count, flags the suite, and waits for the flag' });
+}, test.limit.quick);
 const COGNITIVE = 'spirit/app/testicle/zzjob/cognitive/job/zzjob.json';
 test.run('a failed row of the cognitive suite, at any severity, leaves the error count the stream tells and the red search as they were, and a failed row of a code suite raises the count by one', 0.8, async function () {
   if (!up()) return false;
@@ -1495,7 +1495,7 @@ test.run('a failed row of the cognitive suite, at any severity, leaves the error
   const afterCode = redsIn(heard.text);
   heard.stop();
   return (base.length > 0 && at >= 1 && same && afterCode[afterCode.length - 1] === at + 1 && searched.indexOf(NONES) !== -1) || false;
-}, test.limit.long, { why: 'it waits for the stream to tell the count three times' });
+}, test.limit.quick);
 test.run('the red verb leaves out the rows of the cognitive suite, however severe, and keeps those of a test folder under cognitive/job', 0.8, async function () {
   if (!up()) return false;
   const OWNJOB = 'spirit/app/testicle/zz/cognitive/job/zz/test/script.js';
@@ -1504,7 +1504,7 @@ test.run('the red verb leaves out the rows of the cognitive suite, however sever
   const r = await ask('red', {});
   const rows = items(r);
   return (r.status === 200 && rows.some(function (x) { return x.suite === OWNJOB; }) && rows.every(function (x) { return x.suite !== COGNITIVE; })) || false;
-}, test.limit.slow, { why: 'a node is asked' });
+}, test.limit.quick);
 const bluesIn = function (text) { const out = []; const re = /"blues":(\d+)/g; let m; while ((m = re.exec(text))) out.push(Number(m[1])); return out; };
 test.run('the stream tells as blues how many scripts hold a failed row of the cognitive suite: two on one script count once, passed ones leave it, and the red count never moves', 0.8, async function () {
   if (!up()) return false;
@@ -1521,7 +1521,7 @@ test.run('the stream tells as blues how many scripts hold a failed row of the co
   const none = await tell('cognitive: blue two', true);
   heard.stop();
   return (typeof start.blues === 'number' && one.blues === start.blues + 1 && two.blues === one.blues && none.blues === start.blues && [one, two, none].every(function (x) { return x.reds === start.reds; })) || false;
-}, test.limit.long, { why: 'it waits for the stream to tell the counts five times' });
+}, test.limit.quick);
 function listen() {
   const ctl = new AbortController();
   const got = { text: '', stop: function () { try { ctl.abort(); } catch (e) {  } } };
@@ -1545,7 +1545,7 @@ test.run('a run that ends past the whole run\'s limit has the engine tell "runni
   W2.heard = heard.text;
   heard.stop();
   return !!told;
-}, test.limit.slow, { why: 'it runs a fake that takes longer than the limit and waits for its end' });
+}, test.limit.quick);
 test.run('while a run goes on past the limit the stream says "and runs on", and the next run starts with the alarm told empty', 0.8, async function () {
   if (!up()) return false;
   const heard = listen();
@@ -1558,7 +1558,7 @@ test.run('while a run goes on past the limit the stream says "and runs on", and 
   await ask('run.limit.set', { runLimit: 0 });
   heard.stop();
   return (a.length > 0 && first >= 0 && alarmsIn(W2.heard || '').some(function (x) { return /^running everything took \d+ ms and runs on, past its limit 300$/.test(x); })) || false;
-}, test.limit.slow, { why: 'it runs a fake twice and waits for each end' });
+}, test.limit.quick);
 
 test.run('testicle.db holds an index of the testicle table on script, suite, test and id, in that order, and a testHash column', 0.4, function () {
   if (!up()) return false;
@@ -1614,7 +1614,7 @@ test.run('a node restarts with a stand-in cognitive job app planted, and the sta
   const heard = await until(function () { return Promise.resolve(jobCalls().length >= 1); }, 20000);
   await idle(30000);
   return (r.status === 200 && !!heard) || false;
-}, test.limit.slow, { why: 'it restarts the provided node' });
+}, test.limit.quick);
 test.run('testicle.search.json takes due, a boolean that may be left out', 0.4, function () {
   let j = null;
   try { j = VR.shaped(JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'testicle.search.json'), 'utf8'))); } catch (e) { return false; }
@@ -1624,7 +1624,7 @@ test.run('testicle.search with due, a blank script, a suite and a test title ans
   if (!up()) return false;
   const keys = await dueFor('zz a title nothing was judged under');
   return (!!keys && [NONE, BR].every(function (f) { return keys.indexOf(f) !== -1; })) || false;
-}, test.limit.long, { why: 'a node is asked' });
+}, test.limit.quick);
 test.run('a script with a current row of that suite and title, red or green, is not due; one without is', 0.8, async function () {
   if (!up()) return false;
   const title = 'zz judged red and green';
@@ -1632,7 +1632,7 @@ test.run('a script with a current row of that suite and title, red or green, is 
   await ask('testicle.result', { script: BR, suite: JOB, test: title, verified: true, severity: 0 });
   const keys = await dueFor(title);
   return (!!keys && keys.indexOf(NONE) === -1 && keys.indexOf(BR) === -1 && keys.indexOf('spirit/app/testicle/client/script.js') !== -1) || false;
-}, test.limit.long, { why: 'a node is asked' });
+}, test.limit.quick);
 test.run('a judged script is due again once its script changes, and one that did not change is not', 0.8, async function () {
   if (!up()) return false;
   const title = 'zz judged then changed';
@@ -1643,7 +1643,7 @@ test.run('a judged script is due again once its script changes, and one that did
   const back = await until(async function () { const k = await dueFor(title); return !!k && k.indexOf(NONE) !== -1; }, 10000);
   const after = await dueFor(title);
   return (!!before && before.indexOf(NONE) === -1 && !!back && !!after && after.indexOf(BR) === -1) || false;
-}, test.limit.slow, { why: 'it waits for testicle to see the change' });
+}, test.limit.quick);
 test.run('a change of a judged script never starts the job\'s run, interactive or auto: a cognitive job runs only when it is asked (Andy: "identifyGaps must never run automatically since it may affect the users wallet")', 0.9, async function () {
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
@@ -1656,7 +1656,7 @@ test.run('a change of a judged script never starts the job\'s run, interactive o
   const none = jobCalls().length === 0;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   return (!!settled && none) || false;
-}, test.limit.slow, { why: 'it waits for testicle to see the change and to go idle in auto' });
+}, test.limit.quick);
 test.run('due answers a script deeper under a test folder, a rule module, and never a file directly in one', 0.8, async function () {
   if (!up()) return false;
   const deep = 'spirit/app/testicle/zz/test/any/zzRule/script.js';
@@ -1667,7 +1667,7 @@ test.run('due answers a script deeper under a test folder, a rule module, and ne
   await until(function () { return dueFor('zz a title for the rule module', deep).then(function (k) { keys = k; return !!k && k.indexOf(deep) !== -1; }); }, 5000);
   const others = (await dueFor('zz a title for the rule module', own) || []).concat(await dueFor('zz a title for the rule module', NONES) || []);
   return (!!keys && keys.indexOf(deep) !== -1 && !others.length) || false;
-}, test.limit.long, { why: 'the tree is scanned and a node is asked' });
+}, test.limit.quick);
 const RALL = path.join('spirit', 'state', 'app', 'testicle', 'data', 'runAllResults.json');
 const resultsOf = function () { try { return JSON.parse(fs.readFileSync(path.join(s.run, RALL), 'utf8')); } catch (e) { return null; } };
 const isPidAlive = function (pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
@@ -1687,7 +1687,7 @@ test.run('the three fakes and their own tests are planted again, as earlier chec
   const held = await until(function () { const t = tables(); return Promise.resolve(THREE.every(function (f) { return !!suiteRow(t, f, OWN[f]); })); }, 60000);
   await idle(60000);
   return !!held;
-}, test.limit.long, { why: 'it plants two fakes and waits for the engine to register them and run them' });
+}, test.limit.quick);
 test.run('runAll is a verb testicle serves: it is not refused as a verb it has not', 0.6, async function () {
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
@@ -1696,7 +1696,7 @@ test.run('runAll is a verb testicle serves: it is not refused as a verb it has n
   RA.first = r;
   await idle(60000);
   return r.status === 200 || false;
-}, test.limit.long, { why: 'it asks for a full run and waits for the end' });
+}, test.limit.quick);
 test.run('runAll marks every suite as needing running: each of the three own suites runs again though nothing changed', 0.8, async function () {
   if (!up()) return false;
   await idle(30000);
@@ -1705,7 +1705,7 @@ test.run('runAll marks every suite as needing running: each of the three own sui
   const ran = await until(function () { return Promise.resolve(OWNS.every(function (o) { return starts(from).some(function (l) { return l.suite === o; }); })); }, 60000);
   await idle(60000);
   return !!ran;
-}, test.limit.long, { why: 'it runs everything and waits for the end' });
+}, test.limit.quick);
 test.run('runAll runs the own suites fastest first: the quickest of last time first, the slowest last', 0.8, async function () {
   if (!up()) return false;
   say(NONES, { tests: [{ title: 'none takes longest', outcome: 'slow', ms: 600 }] });
@@ -1720,7 +1720,7 @@ test.run('runAll runs the own suites fastest first: the quickest of last time fi
   const order = [];
   starts(from).forEach(function (l) { if (OWNS.indexOf(l.suite) !== -1 && order.indexOf(l.suite) === -1) order.push(l.suite); });
   return order.join() === [NDS, BRS, NONES].join();
-}, test.limit.long, { why: 'it times three suites, runs them all and waits for the end' });
+}, test.limit.quick);
 test.run('runAll asked while a run goes on ends that run\'s process, and the whole run follows', 0.8, async function () {
   if (!up()) return false;
   say(NONES, { tests: [{ title: 'none is slow so a run is on', outcome: 'slow', ms: 900 }] });
@@ -1734,7 +1734,7 @@ test.run('runAll asked while a run goes on ends that run\'s process, and the who
   const again = await until(function () { return Promise.resolve(starts(from).filter(function (l) { return l.suite === NONES; }).length >= 2); }, 60000);
   await idle(60000);
   return (!!on && !!ended && !!again) || false;
-}, test.limit.long, { why: 'it starts a slow run, asks for runAll in the middle and waits for the end' });
+}, test.limit.quick);
 test.run('run.red runs again a pair that holds a red row, though nothing changed, and starts no suite that held no red row (Andy: "runRed")', 0.8, async function () {
   if (!up()) return false;
   say(NONES, { tests: [{ title: 'none is red for run red', outcome: 'red' }] });
@@ -1750,7 +1750,7 @@ test.run('run.red runs again a pair that holds a red row, though nothing changed
   const others = starts(from).filter(function (l) { return redSuites.indexOf(l.suite) === -1; });
   say(NONES, { tests: [{ title: 'none takes longest', outcome: 'slow', ms: 600 }] });
   return (r.status === 200 && !!ran && others.length === 0) || false;
-}, test.limit.long, { why: 'it turns one own suite red, asks for run red and waits for the end' });
+}, test.limit.quick);
 test.run('run.red.json sits beside run.all.json in testicle\'s folder, names a description, takes no argument and answers started', 0.4, function () {
   try {
     const d = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'run.red.json'), 'utf8'));
@@ -1777,7 +1777,7 @@ test.run('run.all.cancel with no Run All going answers cancelled false and start
   const r = await ask('run.all.cancel', {});
   await until(function () { return Promise.resolve(starts(from).length > 0); }, 1500);
   return (r.status === 200 && /"cancelled":\s*false/.test(r.text) && starts(from).length === 0) || false;
-}, test.limit.long, { why: 'it asks for a cancel while nothing runs' });
+}, test.limit.quick);
 const CANCEL = {};
 const cancelSetup = async function (mode) {
   say(NONES, { tests: [{ title: 'none takes a second', outcome: 'slow', ms: 1000 }] });
@@ -1805,7 +1805,7 @@ test.run('in manual, run.all.cancel ends the running suite of a Run All, answers
   await until(function () { return Promise.resolve(starts(CANCEL.m.from).some(function (l) { return l.suite === NONES || l.suite === BRS; })); }, 3000);
   const others = starts(CANCEL.m.from).filter(function (l) { return l.suite === NONES || l.suite === BRS; });
   return (r.status === 200 && /"cancelled":\s*true/.test(r.text) && !!ended && others.length === 0) || false;
-}, test.limit.long, { why: 'it starts a Run All with a slow first suite, cancels it and waits to see nothing else start' });
+}, test.limit.quick);
 test.run('after that cancel the suites the Run All had marked and not run stay marked, and nothing is running', 0.9, async function () {
   if (!CANCEL.m || !CANCEL.m.on) return false;
   const t = tables();
@@ -1832,7 +1832,7 @@ test.run('a suite stopped by run.all.cancel leaves none of its process tree stan
   say(NDS, {});
   await idle(30000);
   return (!!on && !!spawned && stood && gone) || false;
-}, test.limit.long, { why: 'it stops a suite whose child started a process and ended, and waits to see that process gone' });
+}, test.limit.quick);
 test.run('in auto, run.all.cancel drops the forced queue and testicle goes on in its own cycle: the marked suites still run', 0.9, async function () {
   if (!up()) return false;
   CANCEL.a = await cancelSetup('auto');
@@ -1843,7 +1843,7 @@ test.run('in auto, run.all.cancel drops the forced queue and testicle goes on in
   await idle(60000);
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   return (r.status === 200 && /"cancelled":\s*true/.test(r.text) && !!ended && !!ran) || false;
-}, test.limit.long, { why: 'it cancels a Run All in auto and waits for the rest to run by need' });
+}, test.limit.quick);
 test.run('during a Run All testicle\'s own stream carries ttl, the milliseconds left of the suite run, from above zero down to 0', 0.9, async function () {
   if (!up()) return false;
   say(NONES, { tests: [{ title: 'none takes a second', outcome: 'slow', ms: 1000 }] });
@@ -1863,7 +1863,7 @@ test.run('during a Run All testicle\'s own stream carries ttl, the milliseconds 
   const lead = all.findIndex(function (x) { return x > 0; });
   const seen = (lead === -1 ? [] : all.slice(lead)).filter(function (x, i, l) { return i === 0 || x !== l[i - 1]; });
   return (seen.length >= 3 && seen.every(function (x) { return x >= 0; }) && seen[0] > 0 && seen[seen.length - 1] === 0) || false;
-}, test.limit.long, { why: 'it runs three timed suites and reads testicle\'s stream while they run' });
+}, test.limit.quick);
 test.run('the ttl is revised after every recorded result: a suite of four tests of a second each, pressed again, streams four or more different ttl values, the last below the first', 0.9, async function () {
   if (!up()) return false;
   const four = [1, 2, 3, 4].map(function (n) { return { title: 'zz revised test ' + n, outcome: 'slow', ms: 1000 }; });
@@ -1881,7 +1881,7 @@ test.run('the ttl is revised after every recorded result: a suite of four tests 
   const lead = all.findIndex(function (x) { return x > 0; });
   const seen = (lead === -1 ? [] : all.slice(lead)).filter(function (x, i, l) { return i === 0 || x !== l[i - 1]; });
   return (seen.length >= 4 && seen.every(function (x) { return x >= 0; }) && seen[0] > 0 && seen[seen.length - 1] < seen[0]) || false;
-}, test.limit.long, { why: 'it presses a four-test suite twice and reads testicle\'s stream during the second run' });
+}, test.limit.quick);
 test.run('a run slower than its stored times streams a ttl above what those times add up to: four tests of a second each, run again six seconds late, show more than 4.5 s left', 0.9, async function () {
   if (!up()) return false;
   const four = [1, 2, 3, 4].map(function (n) { return { title: 'zz stretched test ' + n, outcome: 'slow', ms: 1000 }; });
@@ -1899,7 +1899,7 @@ test.run('a run slower than its stored times streams a ttl above what those time
   say(NONES, {});
   const all = ttlsIn(heard.text);
   return (all.length > 0 && Math.max.apply(null, all) > 4500 && all[all.length - 1] === 0) || false;
-}, test.limit.long, { why: 'it presses a four-test suite twice, the second time six seconds late, and reads testicle\'s stream' });
+}, test.limit.quick);
 test.run('a run on its stored times, most of each suite its start, streams no ttl far above what is left: a suite of a three-second start and twelve tests of 200 ms, timed, then run again the same, never shows a ttl above one and a half times its parts', 0.9, async function () {
   if (!up()) return false;
   const twelve = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (n) { return { title: 'zz quick test ' + n, outcome: 'slow', ms: 200 }; });
@@ -1920,7 +1920,7 @@ test.run('a run on its stored times, most of each suite its start, streams no tt
   while ((m = re.exec(heard.text))) pairs.push([Number(m[1]), Number(m[2]) + Number(m[3]) + Number(m[4])]);
   const late = pairs.filter(function (p) { return p[1] > 0 && p[1] <= 600; });
   return (late.length > 0 && late.every(function (p) { return p[0] <= p[1] * 1.5; })) || false;
-}, test.limit.long, { why: 'it presses a suite with a slow start twice and reads testicle\'s stream' });
+}, test.limit.quick);
 const learnTimes = async function () {
   say(NONES, { tests: [{ title: 'none takes a second', outcome: 'slow', ms: 1000 }] });
   say(BRS, { tests: [{ title: 'browser takes a second and a half', outcome: 'slow', ms: 1500 }] });
@@ -1955,7 +1955,7 @@ test.run('in auto the ttl counts every suite flagged to run, less the one runnin
   const seen = await heardTtls(async function () { touch(NONE); touch(BR); }, 20000);
   await settle();
   return (seen.length >= 2 && Math.max.apply(null, seen) >= 2000 && Math.max.apply(null, seen) <= 12000 && seen[seen.length - 1] === 0) || false;
-}, test.limit.long, { why: 'it changes two scripts in auto and listens to testicle\'s stream until it is idle again' });
+}, test.limit.quick);
 test.run('in auto busy is one flag: with two suites flagged it is heard true from the first job and never false between them, and false at the end', 0.9, async function () {
   if (!up()) return false;
   await learnTimes();
@@ -1978,7 +1978,7 @@ test.run('in auto busy is one flag: with two suites flagged it is heard true fro
   if (first === -1 || none === -1 || browser === -1 || flags[first].at > end) return false;
   const between = flags.slice(first).filter(function (f) { return f.at <= end; });
   return (between.every(function (f) { return f.busy; }) && flags.length > 0 && !flags[flags.length - 1].busy) || false;
-}, test.limit.long, { why: 'it changes two scripts in auto and reads the busy flags of testicle\'s stream until it is idle again' });
+}, test.limit.quick);
 test.run('in auto while testicle is busy no message of the stream carries a ttl of 0, every status message carries busy, running and ttl, and its job row the reported owed, reds and blues', 0.9, async function () {
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
@@ -1996,7 +1996,7 @@ test.run('in auto while testicle is busy no message of the stream carries a ttl 
   const whole = lines.every(function (l) { const x = l.split('"testicle":{')[1]; return ['"busy"', '"running"', '"ttl"'].every(function (f) { return x.indexOf(f) !== -1; }) && ['"owed"', '"reds"', '"blues"'].every(function (f) { return l.indexOf(f) !== -1; }); });
   const zero = busy.filter(function (x) { return /"ttl":0[,}]/.test(x); });
   return (busy.length >= 1 && whole && zero.length === 0) || false;
-}, test.limit.slow, { why: 'it changes two scripts in auto, listens for twelve seconds and reads every status message of the stream' });
+}, test.limit.quick);
 test.run('the red count of the stream counts only rows of scripts that are on the disc: a red row of a script gone from the disc is not counted', 0.8, async function () {
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
@@ -2026,14 +2026,14 @@ test.run('the red count of the stream counts only rows of scripts that are on th
   const after = counts(heard.text.slice(mark));
   const was = before[before.length - 1];
   return (before.length >= 1 && after.length >= 1 && after.every(function (x) { return x === was || x === was + 1; }) && after[after.length - 1] === was + 1) || false;
-}, test.limit.slow, { why: 'it plants two red rows, one of a script on the disc and one of a script gone, and reads the red counts of the stream' });
+}, test.limit.quick);
 test.run('in manual the ttl counts only the run in hand: two scripts changed and one suite pressed, no ttl heard above that suite\'s own time and a half', 0.9, async function () {
   if (!up()) return false;
   await learnTimes();
   const seen = await heardTtls(async function () { touch(NONE); touch(BR); await until(function () { return flagged(NONE, NONES)().then(function (a) { return a ? flagged(BR, BRS)() : false; }); }, 1500); await press(NONE, NONES); }, 8000);
   await settle();
   return (seen.length >= 1 && Math.max.apply(null, seen) > 0 && Math.max.apply(null, seen) <= 1800) || false;
-}, test.limit.long, { why: 'it changes two scripts in manual, presses one suite and listens to testicle\'s stream' });
+}, test.limit.quick);
 test.run('while a publishdata job runs the queue is not counted: scripts changed in auto during it, no ttl above zero is heard', 0.9, async function () {
   if (!up()) return false;
   await learnTimes();
@@ -2052,7 +2052,7 @@ test.run('while a publishdata job runs the queue is not counted: scripts changed
   const freed = ttlsIn(heard.text.slice(mark));
   await settle();
   return (held.every(function (x) { return x === 0; }) && freed.some(function (x) { return x > 0; })) || false;
-}, test.limit.long, { why: 'it changes two scripts in auto with the labs held, then lets them go, and listens to testicle\'s stream' });
+}, test.limit.quick);
 test.run('a runAll that ends is kept in runAllResults.json among the last runs, with suites, tests, hangs, crashes and ms', 0.8, async function () {
   if (!up()) return false;
   await idle(30000);
@@ -2065,7 +2065,7 @@ test.run('a runAll that ends is kept in runAllResults.json among the last runs, 
   const counts = function (o) { return !!o && ['run', 'red', 'green'].every(function (k) { return Number.isInteger(o[k]) && o[k] >= 0; }); };
   RA.shape = !!last && counts(last.suites) && counts(last.tests) && Number.isInteger(last.hangs) && Number.isInteger(last.crashes) && typeof last.ms === 'number' && last.ms > 0;
   return !!RA.shape;
-}, test.limit.long, { why: 'it runs everything with one red and waits for the end' });
+}, test.limit.quick);
 test.run('runAllResults.json keeps the last ten runs: past ten, the oldest is gone', 0.8, async function () {
   if (!up()) return false;
   await idle(30000);
@@ -2077,7 +2077,7 @@ test.run('runAllResults.json keeps the last ten runs: past ten, the oldest is go
   const all = resultsOf();
   const kept = Array.isArray(all) ? all.filter(function (r) { return r && r.tests && r.tests.run >= 1 && r.tests.run <= 10 && r.ms <= 10; }).length : -1;
   return (Array.isArray(all) && all.length === 10 && kept === 9) || false;
-}, test.limit.long, { why: 'it seeds ten runs, runs one more and waits for the end' });
+}, test.limit.quick);
 test.run('a write to a script\'s test json, <folder>/test/<name>.json, is no change of the tree: no whole-tree run is owed by it, while a change to a script still owes them', 0.8, async function () {
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
@@ -2100,7 +2100,7 @@ test.run('a write to a script\'s test json, <folder>/test/<name>.json, is no cha
   unput(T + 'test/script.json');
   await idle(30000);
   return (stayed && !!owed) || false;
-}, test.limit.long, { why: 'it plants the runners, writes a test json, waits, then changes a script and waits for the runs' });
+}, test.limit.quick);
 test.run('script.json.clear.json sits beside runAll.json in testicle\'s folder, names a description and takes no argument', 0.4, function () {
   try {
     const d = VR.shaped(JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'script.json.clear.json'), 'utf8')));
@@ -2137,7 +2137,7 @@ test.run('scriptJson.clear keeps the spec root of every test/script.json and dro
   const r = await ask('script.json.clear', {});
   cleared = r;
   return (r.status === 200 && JSON.stringify(planted(CLEARED)) === JSON.stringify({ spec: { segment: 'zz', title: 'zz spec', paragraph: 'kept' } }) && !fs.existsSync(abs(CLEAREDBR))) || false;
-}, test.limit.slow, { why: 'it waits for a quiet testicle and clears' });
+}, test.limit.quick);
 test.run('scriptJson.clear takes no argument and answers {}', 0.4, function () {
   return (!!cleared && cleared.status === 200 && JSON.stringify(cleared.body) === '{}') || false;
 }, test.limit.quick);
@@ -2157,7 +2157,7 @@ test.run('scriptJson.clear flags no suite and owes no classification: the script
   const quiet = starts(from).length === 0;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   return (r.status === 200 && quiet && rows(before) === rows(after)) || false;
-}, test.limit.long, { why: 'it clears in auto and waits to see whether anything is owed' });
+}, test.limit.quick);
 test.run('scriptJson.clear leaves a classification run in flight as it is: that run ends by itself and the classifier\'s answer is kept', 0.8, async function () {
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
@@ -2176,7 +2176,7 @@ test.run('scriptJson.clear leaves a classification run in flight as it is: that 
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await idle(30000);
   return (!!began && !!ended && !!e && e.at - k.at >= 2500 && kept && cl.status === 200) || false;
-}, test.limit.slow, { why: 'it clears during a slow classification and waits for its end' });
+}, test.limit.quick);
 
 const sha = function (rel) { try { return require('crypto').createHash('sha256').update(fs.readFileSync(abs(rel))).digest('hex'); } catch (e) { return ''; } };
 const scriptArg = function (rel) { return { name: rel, hash: sha(rel), size: fs.statSync(abs(rel)).size }; };
@@ -2194,13 +2194,13 @@ test.run('exposed.get of a script the classifier never loaded answers an empty l
   if (!up()) return false;
   const r = await ask('exposed.get', { script: BR });
   return (r.status === 200 && !!r.body && r.body.script === BR && Array.isArray(r.body.exposed) && r.body.exposed.length === 0 && r.body.stale === true) || false;
-}, test.limit.slow, { why: 'it asks the node' });
+}, test.limit.quick);
 test.run('exposed.set files a script\'s list under its hash and answers {}, and exposed.get answers the same list as exact spirit paths with stale false', 0.8, async function () {
   if (!up()) return false;
   const set = await ask('exposed.set', { script: scriptArg(NONE), exposed: ['spirit.zz.one', 'spirit.zz.two'] });
   const got = await ask('exposed.get', { script: NONE });
   return (set.status === 200 && JSON.stringify(set.body) === '{}' && got.status === 200 && !!got.body && got.body.script === NONE && sameSet(got.body.exposed, ['spirit.zz.one', 'spirit.zz.two']) && got.body.stale === false) || false;
-}, test.limit.slow, { why: 'it asks the node twice' });
+}, test.limit.quick);
 test.run('exposed.set again replaces the list of that script and no other: the old entries are gone, another script\'s list stays', 0.8, async function () {
   if (!up()) return false;
   await ask('exposed.set', { script: scriptArg(ND), exposed: ['spirit.zz.node'] });
@@ -2208,7 +2208,7 @@ test.run('exposed.set again replaces the list of that script and no other: the o
   const none = await ask('exposed.get', { script: NONE });
   const node = await ask('exposed.get', { script: ND });
   return (set.status === 200 && sameSet(none.body && none.body.exposed, ['spirit.zz.three']) && sameSet(node.body && node.body.exposed, ['spirit.zz.node'])) || false;
-}, test.limit.slow, { why: 'it asks the node four times' });
+}, test.limit.quick);
 test.run('a script changed since its list was filed answers its old list with stale true, and a list filed again for its new hash is stale false', 0.8, async function () {
   if (!up()) return false;
   touch(NONE);
@@ -2217,7 +2217,7 @@ test.run('a script changed since its list was filed answers its old list with st
   const again = await ask('exposed.set', { script: scriptArg(NONE), exposed: ['spirit.zz.four'] });
   const now = await ask('exposed.get', { script: NONE });
   return (!!old.body && old.body.stale === true && sameSet(old.body.exposed, ['spirit.zz.three']) && again.status === 200 && !!now.body && now.body.stale === false && sameSet(now.body.exposed, ['spirit.zz.four'])) || false;
-}, test.limit.slow, { why: 'it changes a script and asks the node' });
+}, test.limit.quick);
 test.run('exposed.set refuses an entry that is not a spirit path, a list that is no list, and a script that is not there, and changes nothing', 0.6, async function () {
   if (!up()) return false;
   const bare = await ask('exposed.set', { script: scriptArg(NONE), exposed: ['loadFile'] });
@@ -2225,7 +2225,7 @@ test.run('exposed.set refuses an entry that is not a spirit path, a list that is
   const gone = await ask('exposed.set', { script: { name: T + 'zzNoSuch/script.js', hash: 'h', size: 1 }, exposed: ['spirit.zz.x'] });
   const now = await ask('exposed.get', { script: NONE });
   return (bare.status >= 400 && notList.status >= 400 && gone.status >= 400 && sameSet(now.body && now.body.exposed, ['spirit.zz.four'])) || false;
-}, test.limit.slow, { why: 'it asks the node four times' });
+}, test.limit.quick);
 const anywhere = function (word) {
   let d = null;
   try {
@@ -2246,7 +2246,7 @@ test.run('a script deleted takes its exposed rows with it: no table of the datab
   await until(function () { return Promise.resolve(!anywhere('spirit.zz.dropword')); }, 1500);
   const after = await ask('exposed.get', { script: ZEXP });
   return (!!there && set.status === 200 && held && !!gone && !anywhere('spirit.zz.dropword') && after.status >= 400) || false;
-}, test.limit.slow, { why: 'it plants a script, files its list, deletes it and looks through the tables' });
+}, test.limit.quick);
 const pdStateIn = function (text) { const out = []; const re = /"id":"spirit\.app\.testicle\.job\.publishdata"[^\n]*?"state":"([a-z]+)"/g; let m; while ((m = re.exec(text))) out.push(m[1]); return out; };
 const hold = async function (on) {
   const heard = listen();
@@ -2269,7 +2269,7 @@ test.run('while a publishdata job runs a suite pressed by hand does not start, a
   await hold(false);
   const ran = await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 40000);
   return (r.status === 200 && quiet && !!ran) || false;
-}, test.limit.slow, { why: 'it holds the lab nodes, presses a suite, waits, lets go and waits for the run' });
+}, test.limit.quick);
 test.run('while a publishdata job runs testicle in auto starts nothing by itself, and starts the flagged suite once the job has ended', 0.9, async function () {
   if (!up()) return false;
   await idle(30000);
@@ -2282,7 +2282,7 @@ test.run('while a publishdata job runs testicle in auto starts nothing by itself
   const ran = await until(function () { return Promise.resolve(starts(from).length > 0); }, 40000);
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   return (quiet && !!ran) || false;
-}, test.limit.slow, { why: 'it holds the lab nodes in auto, changes a script, waits, lets go and waits for the run' });
+}, test.limit.quick);
 test.run('a suite running when a publishdata job starts is stopped at once, not run to its end, and nothing starts while the hold lasts', 0.9, async function () {
   if (!up()) return false;
   await idle(30000);
@@ -2302,7 +2302,7 @@ test.run('a suite running when a publishdata job starts is stopped at once, not 
   await hold(false);
   await idle(30000);
   return (held.status === 200 && stopped && quiet) || false;
-}, test.limit.long, { why: 'it runs a slow suite, holds the lab nodes during it and waits for its end' });
+}, test.limit.quick);
 test.run('while a publishdata job runs a pressed suite whose script is owed a class starts neither the classifier nor the suite; once it has ended, the classifier runs first', 0.9, async function () {
   if (!up()) return false;
   await idle(30000);
@@ -2317,7 +2317,7 @@ test.run('while a publishdata job runs a pressed suite whose script is owed a cl
   const first = starts(from)[0];
   await idle(30000);
   return (r.status === 200 && quiet && !!ran && !!first && first.suite === CLS) || false;
-}, test.limit.long, { why: 'it holds the lab nodes, changes and presses a script, waits, lets go and waits for the classifier and the run' });
+}, test.limit.quick);
 const ENGINE_FILE = path.join(RUN, 'spirit', 'app', 'testicle', 'engine', 'script.js');
 const ownSql = function (table) { let t = ''; try { t = fs.readFileSync(ENGINE_FILE, 'utf8'); } catch (e) { return null; } return new RegExp('(FROM|INTO|UPDATE|TABLE( IF NOT EXISTS)?|JOIN)\\s+' + table + '\\b', 'i').test(t); };
 test.run('the exposed table has a branch of its own: spirit/app/testicle/exposed with a script.js and a test/script.js, and the engine holds no SQL on it (issue 11)', 0.9, function () {
@@ -2346,7 +2346,7 @@ test.run('a publishdata run cancelled and a second one started: each run pauses 
   const ran = await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 40000);
   await idle(30000);
   return (r.status === 200 && quiet && !!ran) || false;
-}, test.limit.long, { why: 'the provided node runs a stand-in publishdata twice, each cancelled, with a suite pressed during the second' });
+}, test.limit.quick);
 test.run('the sweep of a testicle run inside a world spares that world: its Chrome still answers after the runs above', 0.8, async function () {
   const port = process.env.SPIRIT_CHROME_PORT;
   if (!port) return false;
