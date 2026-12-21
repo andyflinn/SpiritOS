@@ -5,7 +5,7 @@ const SPIRIT = spirit;
 const fs = require('fs');
 const net = require('net');
 const path = require('path');
-const { spawn, execSync } = require('child_process');
+const jobRun = SPIRIT.requireScript('spirit/job/run/script.js');
 
 const RUN = spirit.runRoot;
 const WAIT = 20000;
@@ -32,7 +32,7 @@ function appRuns(root, name) {
   const out = [];
   if (process.platform === 'win32') {
     let text = '';
-    try { text = execSync('powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name=\'node.exe\'\\" | ForEach-Object { [string]$_.ProcessId + \' \' + $_.CommandLine }"', { encoding: 'utf8', maxBuffer: 1 << 24 }); } catch (e) { text = ''; }
+    text = jobRun.runSync({ command: 'powershell', args: ['-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | ForEach-Object { [string]$_.ProcessId + ' ' + $_.CommandLine }"] }).stdout;
     text.split(/\r?\n/).forEach(function (l) { if (want.test(l) && l.toLowerCase().indexOf(String(root).toLowerCase()) !== -1) out.push(l.split(' ')[0]); });
     return out;
   }
@@ -69,10 +69,10 @@ function watchRuns(root, name, opts) {
     const want = runPattern(name).source.replace(/'/g, "''");
     const at = String(root).toLowerCase().replace(/'/g, "''");
     const loop = "while ($true) { $n = @(Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match '" + want + "' -and $_.CommandLine.ToLower().Contains('" + at + "') }).Count; [Console]::Out.WriteLine('N ' + $n); [Console]::Out.Flush(); Start-Sleep -Milliseconds 10 }";
-    const kid = spawn('powershell', ['-NoProfile', '-Command', loop], { stdio: ['ignore', 'pipe', 'ignore'] });
-    let rest = '';
-    kid.stdout.on('data', function (d) { rest += String(d); const lines = rest.split(/\r?\n/); rest = lines.pop(); lines.forEach(function (l) { const m = /^N (\d+)/.exec(l); if (m) take(Number(m[1])); }); });
-    return { stop: function () { try { kid.kill(); } catch (e) {  } return finish({ most: most, seen: seen }); } };
+    const kid = jobRun.run({ command: 'powershell', args: ['-NoProfile', '-Command', loop] });
+    kid.closeInput();
+    kid.onLine(function (l) { const m = /^N (\d+)/.exec(l); if (m) take(Number(m[1])); });
+    return { stop: function () { kid.kill(); return finish({ most: most, seen: seen }); } };
   }
   let on = true;
   const done = (async function () { while (on) { take(appRuns(root, name).length); await sleep(10); } }());
@@ -85,8 +85,9 @@ function findChrome() {
   const win = ['C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
     path.join(process.env.LOCALAPPDATA || '', 'Google', 'Chrome', 'Application', 'chrome.exe')];
   if (process.platform === 'win32') return win.filter(function (p) { return fs.existsSync(p); })[0] || '';
+  const dirs = String(process.env.PATH || '').split(path.delimiter).filter(Boolean);
   for (const name of ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser']) {
-    try { const p = execSync('command -v ' + name, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); if (p) return p; } catch (e) {  }
+    for (const d of dirs) { const p = path.join(d, name); try { fs.accessSync(p, fs.constants.X_OK); if (fs.statSync(p).isFile()) return p; } catch (e) {  } }
   }
   return '';
 }
@@ -143,12 +144,15 @@ function homeInTree(run) {
 async function startNode(lab, port) {
   const at = port || await freePort();
   homeInTree(lab.run);
-  const child = spawn(process.execPath, ['spirit/server/script.js', '--port', String(at)], { cwd: lab.run, stdio: 'ignore' });
+  const child = jobRun.run({ command: process.execPath, args: ['spirit/server/script.js', '--port', String(at)], cwd: lab.run });
+  child.closeInput();
   lab.started(child.pid);
   const base = 'http://127.0.0.1:' + at;
   let answered = false;
+  let over = false;
+  child.done.then(function () { over = true; });
   await until(function () {
-    if (child.exitCode !== null || child.signalCode !== null) return true;
+    if (over) return true;
     return labCall(at, 'spirit.branch').then(function (r) { answered = r.status === 200; return answered; });
   }, 60000);
   const up = answered;
@@ -156,13 +160,9 @@ async function startNode(lab, port) {
   return { child: child, base: base, port: at, up: up, debug: debug };
 }
 function stopChild(child) {
-  return new Promise(function (r) {
-    if (!child || child.exitCode !== null) return r();
-    const late = setTimeout(r, 6000);
-    const ended = function () { clearTimeout(late); r(); };
-    child.once('exit', ended);
-    try { child.kill(); } catch (e) { ended(); }
-  });
+  if (!child) return Promise.resolve();
+  child.kill();
+  return child.done.then(function () {});
 }
 
 let takenNode = null;
@@ -193,13 +193,8 @@ async function handed(opts) {
   n.start = async function () {
     const env = Object.assign({}, process.env);
     Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
-    const launch = "const k = require('child_process').spawn(process.execPath, ['spirit/server/script.js', '--port', " + JSON.stringify(String(port)) + "], { cwd: process.cwd(), stdio: 'ignore', detached: true, windowsHide: true }); k.unref(); process.stdout.write(String(k.pid));";
-    const pid = await new Promise(function (r) {
-      let out = '';
-      const l = spawn(process.execPath, ['-e', launch], { cwd: run, env: env, stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true });
-      l.stdout.on('data', function (d) { out += d; });
-      l.on('exit', function () { r(Number(out.trim()) || 0); });
-    });
+    const launch = 'const k = require(' + JSON.stringify(path.join(run, 'spirit', 'job', 'run', 'script.js')) + ').run({ command: process.execPath, args: ["spirit/server/script.js", "--port", ' + JSON.stringify(String(port)) + '], cwd: process.cwd(), detached: true }); process.stdout.write(String(k.pid), function () { process.exit(0); });';
+    const pid = Number((await jobRun.runAsync({ command: process.execPath, args: ['-e', launch], cwd: run, env: env, limitMs: 30000 })).stdout.trim()) || 0;
     if (pid) LAB.get().noteNode(name, pid);
     n.up = !!(await until(answers, 60000));
     if (n.up) await post('spirit.debug', { debug: { on: true } });
@@ -246,11 +241,12 @@ function scratchTree() {
   trees.set(path.resolve(lab.run), lab);
   return { root: lab.root, run: lab.run, name: lab.name, release: function () { trees.delete(path.resolve(lab.run)); lab.release(); } };
 }
-function startNodeOn(run, port, o) {
+function startNodeOn(run, port) {
   const lab = trees.get(path.resolve(run));
   if (!lab) throw new Error('startNodeOn: ' + run + ' is no lab node handed out by scratchTree');
   homeInTree(lab.run);
-  const child = spawn(process.execPath, ['spirit/server/script.js', '--port', String(port)], Object.assign({ cwd: lab.run, stdio: 'ignore' }, (o && o.stdio) ? { stdio: o.stdio } : {}, (o && o.windowsHide) ? { windowsHide: true } : {}));
+  const child = jobRun.run({ command: process.execPath, args: ['spirit/server/script.js', '--port', String(port)], cwd: lab.run });
+  child.closeInput();
   lab.started(child.pid);
   return child;
 }
@@ -286,7 +282,8 @@ async function scratchRelay(o) {
   if (opts.faceDomain) fs.writeFileSync(path.join(run, 'spirit', 'state', 'face.json'), JSON.stringify({ domain: opts.faceDomain }));
   if (opts.ramLimitMB) fs.writeFileSync(path.join(run, 'spirit', 'state', 'config.json'), JSON.stringify({ ramLimitMB: opts.ramLimitMB, discLimitMB: 64 }));
   const port = await freePort();
-  const child = spawn(process.execPath, relayArgs(run, port), { cwd: run, stdio: 'ignore', env: relayEnv(port, { debug: !!opts.debug }) });
+  const child = jobRun.run({ command: process.execPath, args: relayArgs(run, port), cwd: run, env: relayEnv(port, { debug: !!opts.debug }) });
+  child.closeInput();
   lab.started(child.pid);
   const base = 'http://127.0.0.1:' + port;
   const up = await until(function () { return fetch(base + '/').then(function (r) { return r.status > 0; }); }, 30000);
@@ -307,7 +304,7 @@ async function scratchFaceRelay(o) {
   fs.mkdirSync(path.join(run, 'spirit', 'state'), { recursive: true });
   fs.writeFileSync(path.join(run, 'spirit', 'state', 'face.json'), JSON.stringify({ domain: domain }));
   const port = await freePort();
-  const start = function () { return spawn(process.execPath, relayArgs(run, port), { cwd: run, stdio: ['ignore', 'ignore', 'ignore', 'ipc'], env: relayEnv(port, { faces: names, domain: domain }) }); };
+  const start = function () { const c = jobRun.run({ command: process.execPath, args: relayArgs(run, port), cwd: run, env: relayEnv(port, { faces: names, domain: domain }) }); c.closeInput(); return c; };
   let child = start();
   lab.started(child.pid);
   const base = 'http://127.0.0.1:' + port;
@@ -315,19 +312,20 @@ async function scratchFaceRelay(o) {
   const mailed = [];
   let ready = null;
   const hear = function (m) { if (m && m.ready) ready = m.ready; else if (m && m.mail) mailed.push(m.mail); else if (m && m.stream) lines.push(m); };
-  child.on('message', hear);
+  child.onMessage(hear);
   const up = await until(function () { return ready ? fetch(base + '/').then(function (r) { return r.status > 0; }) : false; }, 30000);
   return { up: up && !!ready, root: root, run: run, base: base, port: port, child: child, auth: auth, relayKey: ready && ready.relayKey, members: ready ? ready.members : {}, lines: lines, mailed: mailed, setFace: function (key, name, mail) { child.send({ setFace: [key, name, mail] }); },
     becomeOwned: async function (key) {
-      await new Promise(function (resolve) { child.once('exit', resolve); child.kill(); });
+      child.kill();
+      await child.done;
       auth.writeOwner(run, key);
       ready = null;
       child = start();
       lab.started(child.pid);
-      child.on('message', hear);
+      child.onMessage(hear);
       return until(function () { return ready ? fetch(base + '/').then(function (r) { return r.status > 0; }) : false; }, 30000);
     },
-    stop: function () { try { child.kill(); } catch (e) {  } lab.release(); } };
+    stop: function () { child.kill(); lab.release(); } };
 }
 
 const browserJob = SPIRIT.requireScript('spirit/app/testicle/job/headlessbrowser/script.js');

@@ -10,6 +10,8 @@ const http = require('http');
 const net = require('net');
 const { sleep, until: when, scratchRelay, scratchFaceRelay, scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const limits = LOADER.requireScript('spirit/limits/script.js');
+const jobRun = LOADER.requireScript('spirit/job/run/script.js');
+const running = function (child) { try { process.kill(child.pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 
 const FILES = [path.join(spirit.runRoot, 'spirit/relay/server/script.js'), path.join(RUN, 'spirit', 'server', 'script.js')];
 
@@ -381,7 +383,7 @@ test.run('the relay verbs took all their garbage as spirit.relay.<verb> at /spir
       statuses[r.status || 0] = (statuses[r.status || 0] || 0) + 1;
       if (broke(r)) broken[name] = true;
     });
-    if (relay.child.exitCode !== null) { G.killer = true; break; }
+    if (!running(relay.child)) { G.killer = true; break; }
     if (!(await G.plain())) G.hungAfter.push(i);
   }
   G.thrown = true;
@@ -410,7 +412,7 @@ async function door(ri) {
   let alive = await G.plain();
   if (!alive) alive = await when(G.plain, 500);
   if (!alive) bad = true;
-  if (relay.child.exitCode !== null && !G.killer) { G.killer = true; bad = true; }
+  if (!running(relay.child) && !G.killer) { G.killer = true; bad = true; }
   return !bad || false;
 }
 test.run('a body that is not JSON posted to spirit.relay.post at /spirit is answered, and the relay still answers', 0.2, function () { return door(0); }, test.limit.slow, { why: 'it sends a raw request, then a plain one, to the relay' });
@@ -618,7 +620,7 @@ test.run('a POST to the path /shell/boot.js%00 under a face\'s host is answered,
 test.run('the scratch relay is still running and answers', 0.2, async function () {
   if (!G.list) return false;
   const relay = G.relay;
-  return (relay.child.exitCode === null && await G.plain()) || false;
+  return (running(relay.child) && await G.plain()) || false;
 }, test.limit.slow, { why: 'it asks the scratch relay a plain request' });
 
 const BA = { R: null, got: {} };
@@ -645,12 +647,12 @@ async function answered(headers) {
   await raw(R.base, head, 'x', { ms: 3000 });
   return { viewer: await viewer };
 }
-async function ready() { return !!BA.R && !!BA.R.up && (BA.R.child.exitCode === null || await fresh()); }
+async function ready() { return !!BA.R && !!BA.R.up && (running(BA.R.child) || await fresh()); }
 async function badStatus(status) {
   if (!BA.R || !BA.R.up) return false;
   if (!(await ready())) return false;
   BA.got[status] = await answered({ 'X-Spirit-Status': status, 'X-Spirit-Type': 'text/plain' });
-  return !(await when(function () { return BA.R.child.exitCode !== null; }, 100)) || false;
+  return !(await when(function () { return !running(BA.R.child); }, 100)) || false;
 }
 function viewerGot(status) {
   const got = BA.got[status];
@@ -679,7 +681,7 @@ test.run('an answer with a bad x-spirit-type leaves the relay still running', 0.
   if (!BA.R || !BA.R.up) return false;
   if (!(await ready())) return false;
   await answered({ 'X-Spirit-Status': '200', 'X-Spirit-Type': 'text/\x7fbad' });
-  return !(await when(function () { return BA.R.child.exitCode !== null; }, 100)) || false;
+  return !(await when(function () { return !running(BA.R.child); }, 100)) || false;
 }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
 test.run('a good status, 201, still reaches the viewer as it is', 0.2, async function () {
   if (!BA.R || !BA.R.up) return false;
@@ -822,13 +824,7 @@ async function peerAskNA(call, args, to) {
   const body = { call: call, args: args || {} };
   const code = 'const S = require(' + JSON.stringify(path.join(NA.a.run, 'spirit', 'script.js')) + ');' +
     'Promise.resolve(S.peerPost(' + JSON.stringify(to || NA.rk) + ', "call", ' + JSON.stringify(body) + ')).then(function (r) { process.stdout.write("\\n@@" + JSON.stringify(r === undefined ? null : r) + "\\n"); process.exit(0); }, function () { process.stdout.write("\\n@@null\\n"); process.exit(0); });';
-  const out = await new Promise(function (resolve) {
-    const kid = require('child_process').spawn(process.execPath, ['-e', code], { cwd: NA.a.run, stdio: ['ignore', 'pipe', 'pipe'] });
-    let text = '';
-    kid.stdout.on('data', function (d) { text += d; });
-    const t = setTimeout(function () { try { kid.kill(); } catch (e) {  } }, 25000);
-    kid.on('close', function () { clearTimeout(t); resolve(text); });
-  });
+  const out = (await jobRun.runAsync({ command: process.execPath, args: ['-e', code], cwd: NA.a.run, limitMs: 25000 })).stdout;
   const m = /\n@@(.*)\n/.exec(out);
   return m ? parsedNA(m[1]) : null;
 }
@@ -974,8 +970,8 @@ test.run('on the relay, a member row\'s label is the name the member sent', 0.4,
   return (!!r && r.label === 'zzown') || false;
 }, test.limit.quick);
 test.run('no script keeps a column named publicLabel: no SQL names it, one label column', 0.4, function () {
-  const hits = require('child_process').spawnSync('git', ['grep', '-l', '-E', '(CREATE|ALTER|INSERT|SELECT|UPDATE|INDEX).*\\bpublicLabel\\b|\\bpublicLabel[[:space:]]+(TEXT|INTEGER)', '--', 'spirit/', ':!*/test/*'], { cwd: RUN, encoding: 'utf8' });
-  return (hits.status === 1 && hits.stdout === '') || false;
+  const hits = jobRun.runSync({ command: 'git', args: ['grep', '-l', '-E', '(CREATE|ALTER|INSERT|SELECT|UPDATE|INDEX).*\\bpublicLabel\\b|\\bpublicLabel[[:space:]]+(TEXT|INTEGER)', '--', 'spirit/', ':!*/test/*'], cwd: RUN });
+  return (hits.exitCode === 1 && hits.stdout === '') || false;
 }, test.limit.slow, { why: 'it runs git grep over the scripts' });
 
 test.run('the owner gives a member his own name on the relay he owns', 0.2, async function () {

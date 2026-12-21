@@ -84,7 +84,7 @@ async function ownScratch() {
     fs.writeFileSync(path.join(dir, 'node.json'), JSON.stringify({ active: true }));
   });
   const port = await freePort();
-  const child = LABH.startNodeOn(run, port, { windowsHide: true });
+  const child = LABH.startNodeOn(run, port);
   const base = 'http://127.0.0.1:' + port;
   const post = function (call, args) { return LABH.labCall(port, call, args); };
   const up = await until(function () { return post('spirit.branch', {}).then(function (r) { return r.status === 200; }); }, 60000);

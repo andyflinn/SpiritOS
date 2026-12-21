@@ -3,7 +3,14 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawn, execFileSync } = require('child_process');
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
+const gitSays = function (args, cwd) { const d = jobRun.runSync({ command: 'git', args: args, cwd: cwd }); if (d.exitCode !== 0) throw new Error('git ' + args[0]); return d.stdout; };
+const nodeChild = function (args, o) {
+  const kid = jobRun.run(Object.assign({ command: process.execPath, args: args }, o || {}));
+  kid.out = '';
+  kid.onLine(function (l) { kid.out += l + '\n'; });
+  return kid;
+};
 const RUN = spirit.runRoot;
 const SPIRIT = spirit;
 const REPO = path.resolve(RUN, '..', '..');
@@ -25,18 +32,18 @@ function ask(what, holdMs, plant, from) {
     (plant ? ' try { require("fs").mkdirSync(require("path").join(run, "spirit", "state"), { recursive: true }); require("fs").writeFileSync(require("path").join(run, "spirit", "state", ' + JSON.stringify(plant) + '), "left by a test"); } catch (e) {}' : '') +
     ' process.stdout.write("\\n@@" + JSON.stringify({ root: n.root || "", run: run, base: n.base || "", up: !!n.up, debug: !!n.debug }) + "\\n");' +
     ' setTimeout(function () { process.exit(0); }, ' + Number(holdMs || 0) + '); }()).catch(function () { process.stdout.write("\\n@@" + JSON.stringify({ error: true }) + "\\n"); process.exit(1); });';
-  const kid = spawn(process.execPath, ['-e', code], { cwd: fromRun, stdio: ['ignore', 'pipe', 'pipe'] });
-  let out = '';
+  const kid = nodeChild(['-e', code], { cwd: fromRun });
+  kid.closeInput();
   const got = new Promise(function (resolve) {
-    kid.stdout.on('data', function (d) { out += d; const m = /\n@@(.*)\n/.exec(out); if (m) { try { resolve(JSON.parse(m[1])); } catch (e) { resolve({ error: true }); } } });
-    kid.on('close', function () { resolve(null); });
+    kid.onLine(function () { const m = /\n@@(.*)\n/.exec(kid.out); if (m) { try { resolve(JSON.parse(m[1])); } catch (e) { resolve({ error: true }); } } });
+    kid.done.then(function () { resolve(null); });
   });
-  const ended = new Promise(function (r) { kid.on('close', r); });
+  const ended = kid.done;
   return { got: got, ended: ended, kid: kid };
 }
 const within = function (p, ms) { return Promise.race([p, sleep(ms).then(function () { return 'waiting'; })]); };
 
-const W = { first: null, head: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO, encoding: 'utf8' }).trim(), branch: execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: REPO, encoding: 'utf8' }).trim() };
+const W = { first: null, head: gitSays(['rev-parse', 'HEAD'], REPO).trim(), branch: gitSays(['rev-parse', '--abbrev-ref', 'HEAD'], REPO).trim() };
 
 const PS = { world: null, ran: 0, got: undefined, again: undefined, other: null };
 test.run('pageSpirit runs a path it was told to load in the world, at once, and answers what the script placed: fstat\'s factory', 0.4, function () {
@@ -87,9 +94,9 @@ test.run('it is up, with DEBUG on', 0.4, function () {
 test.run('its repo has no github remote, and the checkout\'s branch and HEAD are untouched', 0.4, function () {
   if (!W.first || W.first.error) return false;
   let remotes = '';
-  try { remotes = execFileSync('git', ['remote', '-v'], { cwd: W.first.root, encoding: 'utf8' }); } catch (e) { return false; }
-  const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO, encoding: 'utf8' }).trim();
-  const branch = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: REPO, encoding: 'utf8' }).trim();
+  try { remotes = gitSays(['remote', '-v'], W.first.root); } catch (e) { return false; }
+  const head = gitSays(['rev-parse', 'HEAD'], REPO).trim();
+  const branch = gitSays(['rev-parse', '--abbrev-ref', 'HEAD'], REPO).trim();
   if (/github\.com/i.test(remotes)) return false;
   if (W.head && (head !== W.head || branch !== W.branch)) return false;
   return true;
@@ -114,10 +121,9 @@ test.run('lab holds six personal nodes, personal1 to personal6, and its two rela
   return (!!P && JSON.stringify(P.node) === JSON.stringify(PERSONAL) && JSON.stringify(P.relay) === JSON.stringify(['relay1', 'relay2'])) || false;
 }, test.limit.quick);
 function inChild(code, ms, env) {
-  const kid = spawn(process.execPath, ['-e', LOAD_H + code], { cwd: RUN, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, env || {}) });
-  let out = '';
-  kid.stdout.on('data', function (d) { out += d; });
-  return within(new Promise(function (r) { kid.on('close', function () { const m = /@@(.*)/.exec(out); try { r(m ? JSON.parse(m[1]) : { error: true }); } catch (e) { r({ error: true }); } }); }), ms);
+  const kid = nodeChild(['-e', LOAD_H + code], { cwd: RUN, env: Object.assign({}, process.env, env || {}) });
+  kid.closeInput();
+  return within(new Promise(function (r) { kid.done.then(function () { const m = /@@(.*)/.exec(kid.out); try { r(m ? JSON.parse(m[1]) : { error: true }); } catch (e) { r({ error: true }); } }); }), ms);
 }
 const LOCKS = function () { try { return fs.readdirSync(LAB_NODES).filter(function (n) { return /^personal\d+\.lock$/.test(n); }); } catch (e) { return []; } };
 test.run('scratchTree takes one lab node and no more, and a node asked after it is another one', 0.4, async function () {
@@ -142,7 +148,7 @@ test.run('no lab node is left locked once its holders ended', 0.2, async functio
   const left = function () { return LOCKS().filter(function (n) { if (handed.indexOf(n.replace(/\.lock$/, '')) !== -1) return false; let pid = ''; try { pid = fs.readFileSync(path.join(LAB_NODES, n), 'utf8').trim(); process.kill(Number(pid), 0); return true; } catch (e) { return false; } }); };
   return !!(await until(function () { return Promise.resolve(left().length === 0); }, 5000)) || false;
 }, test.limit.quick);
-const LAB_GIT = path.join(REPO, 'lab', 'repo', '.git');
+const LAB_GIT = path.join(SPIRIT.requireScript('spirit/testicle/labNodes/script.js').LAB_REPO, '.git');
 const planted = [];
 const plantLock = function (at) { try { if (fs.existsSync(path.dirname(at)) && !fs.existsSync(at)) { fs.writeFileSync(at, ''); planted.push(at); return true; } } catch (e) {  } return false; };
 const unplant = function () { planted.splice(0).forEach(function (at) { try { fs.rmSync(at, { force: true }); } catch (e) {  } }); };
@@ -190,16 +196,15 @@ test.run('handed a node and a Chrome, scratchNode and providedPage start neither
     ' let served = false; for (let i = 0; i < 120 && !served; i++) { served = await fetch(n.base + "/spirit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ call: "spirit.verb", args: { branch: "spirit.app.testicle", which: "" } }) }).then(function (r) { return r.json(); }).then(function (b) { return !!b && Array.isArray(b.verbs) && b.verbs.length > 0; }, function () { return false; }); if (!served) await H.sleep(250); }' +
     ' const title = p && p.evaluate ? await p.evaluate("1 + 1") : null;' +
     ' console.log("@@" + JSON.stringify({ base: n.base, run: n.run || "", root: n.root || "", served: served, page: title === 2, port: p && p.port })); try { p.kid.kill(); } catch (e) {} process.exit(0); }());';
-  const kid = spawn(process.execPath, ['-e', code], { cwd: RUN, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: HANDED.node.base, SPIRIT_MOUNT_RUN: HANDED.node.run, SPIRIT_CHROME_PORT: String(HANDED.chrome.port) }) });
-  let out = '';
-  kid.stdout.on('data', function (d) { out += d; });
+  const kid = nodeChild(['-e', code], { cwd: RUN, env: Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: HANDED.node.base, SPIRIT_MOUNT_RUN: HANDED.node.run, SPIRIT_CHROME_PORT: String(HANDED.chrome.port) }) });
+  kid.closeInput();
   const own = { nodes: new Set(), chromes: new Set() };
   let ended = false;
-  const done = new Promise(function (r) { kid.on('close', function () { ended = true; r(); }); });
+  const done = kid.done.then(function () { ended = true; });
   const t0 = Date.now();
   while (!ended && Date.now() - t0 < 60000) {
     try {
-      const rows = execFileSync('ps', ['-eo', 'pid=,ppid=,args='], { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n');
+      const rows = jobRun.runSync({ command: 'ps', args: ['-eo', 'pid=,ppid=,args='] }).stdout.split('\n');
       const kids = {}, args = {};
       rows.forEach(function (l) { const m = /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(l); if (m) { (kids[m[2]] = kids[m[2]] || []).push(m[1]); args[m[1]] = m[3]; } });
       const walk = function (p) { (kids[p] || []).forEach(function (k) { if (/spirit\/server\/script\.js --port/.test(args[k])) own.nodes.add(k); else if (/chrome/.test(args[k]) && /--headless/.test(args[k]) && !/--type=/.test(args[k])) own.chromes.add(k); walk(k); }); };
@@ -207,8 +212,8 @@ test.run('handed a node and a Chrome, scratchNode and providedPage start neither
     } catch (e) {  }
     await sleep(50);
   }
-  if (!ended) { try { kid.kill('SIGKILL'); } catch (e) {  } await done; }
-  const m = /@@(.*)/.exec(out);
+  if (!ended) { kid.kill(); await done; }
+  const m = /@@(.*)/.exec(kid.out);
   let r = null; try { r = m ? JSON.parse(m[1]) : null; } catch (e) { r = null; }
   if (!r) return false;
   if (own.nodes.size) return false;
@@ -226,16 +231,16 @@ const pageLeft = async function (end) {
     ' const t = p && p.evaluate ? await p.evaluate(' + JSON.stringify('document.title = ' + JSON.stringify(mark)) + ') : null;' +
     ' process.stdout.write("\\n@@" + JSON.stringify({ titled: t === ' + JSON.stringify(mark) + ' }) + "\\n");' +
     (end === 'exit' ? ' try { p.kid.kill(); } catch (e) {} process.exit(0);' : ' setInterval(function () {}, 1000);') + ' }());';
-  const kid = spawn(process.execPath, ['-e', code], { cwd: RUN, stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { SPIRIT_CHROME_PORT: String(HANDED.chrome.port) }) });
-  let out = '';
+  const kid = nodeChild(['-e', code], { cwd: RUN, env: Object.assign({}, process.env, { SPIRIT_CHROME_PORT: String(HANDED.chrome.port) }) });
+  kid.closeInput();
   const got = new Promise(function (resolve) {
-    kid.stdout.on('data', function (d) { out += d; const m = /\n@@(.*)\n/.exec(out); if (m) { try { resolve(JSON.parse(m[1])); } catch (e) { resolve(null); } } });
-    kid.on('close', function () { resolve(null); });
+    kid.onLine(function () { const m = /\n@@(.*)\n/.exec(kid.out); if (m) { try { resolve(JSON.parse(m[1])); } catch (e) { resolve(null); } } });
+    kid.done.then(function () { resolve(null); });
   });
-  const ended = new Promise(function (r) { kid.on('close', r); });
+  const ended = kid.done;
   const r = await within(got, 30000);
-  if (!r || r === 'waiting' || !r.titled) { try { kid.kill('SIGKILL'); } catch (e) {  } return true; }
-  if (end === 'kill') kid.kill('SIGTERM');
+  if (!r || r === 'waiting' || !r.titled) { kid.kill(); return true; }
+  if (end === 'kill') process.kill(kid.pid, 'SIGTERM');
   await within(ended, 15000);
   const list = function () { return fetch('http://127.0.0.1:' + HANDED.chrome.port + '/json/list').then(function (x) { return x.json(); }); };
   const gone = await until(function () { return list().then(function (l) { return !l.some(function (t) { return t.type === 'page' && t.title === mark; }); }); }, 5000);
@@ -356,9 +361,8 @@ test.run('the node started again is noted as the lab node\'s, so the world\'s re
   return (!!now && now !== RS.pid) || false;
 }, test.limit.quick);
 const parentOf = function (pid) {
-  const cp = require('child_process');
   try {
-    if (process.platform === 'win32') return Number(cp.execFileSync('powershell', ['-NoProfile', '-Command', '(Get-CimInstance Win32_Process -Filter "ProcessId=' + pid + '").ParentProcessId'], { encoding: 'utf8' }).trim());
+    if (process.platform === 'win32') return Number(jobRun.runSync({ command: 'powershell', args: ['-NoProfile', '-Command', '(Get-CimInstance Win32_Process -Filter "ProcessId=' + pid + '").ParentProcessId'] }).stdout.trim());
     return Number(require('fs').readFileSync('/proc/' + pid + '/stat', 'utf8').replace(/^.*\)\s+\S+\s+/, '').split(' ')[0]);
   } catch (e) { return NaN; }
 };
@@ -381,12 +385,11 @@ test.run('the provided node\'s restart stops it and brings it back on the same a
   return (up && (await answersAt(RS.n.base)) && pidOf(RS.n) !== before) || false;
 }, test.limit.slow, { why: 'it restarts the provided node and waits until it answers' });
 test.run('the world, told reset, starts its node again on the same address with spirit/state cleared but its key pair and its port', 0.6, async function () {
-  const { spawn } = require('child_process');
   const fs = require('fs');
   const path = require('path');
-  const w = spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), { cwd: RUN, stdio: ['pipe', 'pipe', 'ignore'] });
+  const w = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), cwd: RUN });
   let buf = '';
-  w.stdout.on('data', function (d) { buf += d; });
+  w.onLine(function (l) { buf += l + '\n'; });
   const H = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
   const line = async function (re) { let m = null; await H.until(function () { m = re.exec(buf); return !!m; }, 60000); if (m) buf = buf.slice(m.index + m[0].length); return m ? m[1] : null; };
   try {
@@ -395,21 +398,21 @@ test.run('the world, told reset, starts its node again on the same address with 
     const state = path.join(world.run, 'spirit', 'state');
     const id = fs.readFileSync(path.join(state, 'identity.json'), 'utf8');
     fs.writeFileSync(path.join(state, 'zzLeft.json'), '{}');
-    w.stdin.write('reset\n');
+    w.write('reset\n');
     const r = JSON.parse((await line(/@@RESET (.*)\n/)) || 'null');
     const answers = await fetch(world.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"call":"spirit.branch","args":{}}' }).then(function (x) { return x.status; }, function () { return 0; });
     return (!!r && r.up === true && r.base === world.base && answers === 200 && !fs.existsSync(path.join(state, 'zzLeft.json')) && fs.readFileSync(path.join(state, 'identity.json'), 'utf8') === id) || false;
-  } finally { try { w.stdin.end(); } catch (e) {  } }
+  } finally { w.closeInput(); }
 }, test.limit.long, { why: 'it starts a world, plants state, and resets it' });
 const ASKED = {};
 async function askedWorld() {
   if (ASKED.said) return ASKED;
   const path = require('path');
   const H = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
-  const w = require('child_process').spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), { cwd: RUN, stdio: ['pipe', 'pipe', 'ignore'] });
+  const w = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), cwd: RUN });
   ASKED.kid = w;
   ASKED.buf = '';
-  w.stdout.on('data', function (d) { ASKED.buf += d; });
+  w.onLine(function (l) { ASKED.buf += l + '\n'; });
   await H.until(function () { return /@@WORLD (.*)\n/.test(ASKED.buf); }, 60000);
   ASKED.said = JSON.parse((/@@WORLD (.*)\n/.exec(ASKED.buf) || [])[1] || '{}');
   ASKED.left = path.join(String(ASKED.said.run || ''), 'spirit', 'state', 'zzLeft.json');
@@ -418,7 +421,7 @@ async function askedWorld() {
   ASKED.by = function (mark) { return fetch(ASKED.said.ask, { method: 'POST', body: mark }).then(function (r) { return r.json(); }, function () { return {}; }); };
   return ASKED;
 }
-test.after(function () { if (ASKED.kid) { try { ASKED.kid.stdin.end(); } catch (e) {  } } });
+test.after(function () { if (ASKED.kid) ASKED.kid.closeInput(); });
 test.run('the world hands its node out on asking: the first run to ask gets it as it stands, and asking again in that run leaves it alone', 0.7, async function () {
   const w = await askedWorld();
   if (!w.said.ask) return false;
@@ -458,11 +461,10 @@ test.run('the guard of a broken lab node puts its .git back when the suite that 
   const file = path.join(dir, '.git');
   const was = Buffer.from('gitdir: /nowhere/zz\n');
   fs.writeFileSync(file, was);
-  const guard = require('child_process').spawn(process.execPath, ['-e', GIT_GUARD, file, was.toString('base64')], { stdio: ['pipe', 'ignore', 'ignore'] });
-  const gone = new Promise(function (r) { guard.on('exit', r); });
+  const guard = jobRun.run({ command: process.execPath, args: ['-e', GIT_GUARD, file, was.toString('base64')] });
   fs.writeFileSync(file, 'z'.repeat(was.length));
-  guard.stdin.destroy();
-  await gone;
+  guard.closeInput();
+  await guard.done;
   const back = fs.readFileSync(file).equals(was);
   fs.rmSync(dir, { recursive: true, force: true });
   return back || false;
@@ -473,10 +475,10 @@ test.run('a node that does not come back is said on the world\'s output as one l
   const fs = require('fs');
   const file = require('path').join(w.said.run, '..', '..', '.git');
   const was = fs.readFileSync(file);
-  const guard = require('child_process').spawn(process.execPath, ['-e', GIT_GUARD, file, was.toString('base64')], { stdio: ['pipe', 'ignore', 'ignore'], detached: true });
+  const guard = jobRun.run({ command: process.execPath, args: ['-e', GIT_GUARD, file, was.toString('base64')] });
   fs.writeFileSync(file, 'z'.repeat(was.length), { flag: 'r+' });
   let got = {};
-  try { got = await w.by('run three'); } finally { fs.writeFileSync(file, was, { flag: 'r+' }); guard.stdin.end(); }
+  try { got = await w.by('run three'); } finally { fs.writeFileSync(file, was, { flag: 'r+' }); guard.closeInput(); }
   const said = JSON.parse((/@@BROKEN (.*)\n/.exec(w.buf) || [])[1] || '{}');
   return got.up === false && said.run === 'run three' && said.after === 'run two again';
 }, test.limit.long, { why: 'it waits until a node whose tree cannot be put back is given up' });
