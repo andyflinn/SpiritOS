@@ -580,6 +580,7 @@ Andy: *"NO SECOND TRIES"*. A general row judged red with the reason hung or cras
 Andy, 2026-12-16: the lab nodes are updated once per run. Testicle takes the lab snapshot (labNodes `snapshotNow`) and hands it to every run it starts as `SPIRIT_LAB_SHA`, with the commit it was taken at as `SPIRIT_LAB_HEAD`, so no run scans the checkout itself. It takes it again when its file watch saw a change since, when the checkout's commit moved, and at the start of a Run All; a lab it cannot snapshot hands nothing, and the runs take their own.
 
 - Its test: every run started after a point carries a sha, and the commit that is the checkout's now.
+- No run works in the tree of the node that launched it (goal/G49.75, Andy: *"tests are NOT allowed to touch the node that launches/runs the tests"*): every run testicle starts has its folder outside that node's run folder. Its test: every stand-in suite logs its folder, and none lies inside the launching node's run folder.
 
 - What the state stream says runs (running) carries started, the time the job began, for the classifier as for a suite, so the status tab counts the classifier's seconds too (goal/G49.70, Andy: *"i didn't say: drop the seconds."*).
 
