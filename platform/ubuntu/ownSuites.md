@@ -1,6 +1,6 @@
 # The own suites
 
-**Written Sunday, December 20, 2026, 18:56 UTC on andy-ubuntu by publishdata at `492b10dd9`.**
+**Written Monday, December 21, 2026, 01:32 UTC on andy-ubuntu by publishdata at `a31733135`.**
 
 - `spirit/api/openaichat/client/script.js`, its suite `spirit/api/openaichat/client/test/script.js`: 5 green, 0 red
 - `spirit/api/openaichat/client/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -324,7 +324,7 @@
 - `spirit/contact/client/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/contact/engine/script.js`, its suite `spirit/contact/engine/test/script.js`: 17 green, 0 red
 - `spirit/contact/engine/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/contact/faceHome/script.js`, its suite `spirit/contact/faceHome/test/script.js`: 111 green, 1 red
+- `spirit/contact/faceHome/script.js`, its suite `spirit/contact/faceHome/test/script.js`: 101 green, 11 red
 - `spirit/contact/faceHome/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/contact/hub/script.js`, its suite `spirit/contact/hub/test/script.js`: 32 green, 0 red
 - `spirit/contact/hub/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
@@ -708,7 +708,7 @@
 - `spirit/relayUrl/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/router/script.js`, its suite `spirit/router/test/script.js`: 25 green, 0 red
 - `spirit/router/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
-- `spirit/script.js`, its suite `spirit/test/script.js`: 286 green, 0 red
+- `spirit/script.js`, its suite `spirit/test/script.js`: 274 green, 12 red
 - `spirit/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
 - `spirit/seal/script.js`, its suite `spirit/seal/test/script.js`: 20 green, 0 red
 - `spirit/seal/script.js`, its suite `spirit/testicle/scriptClassify/script.js`: 3 green, 0 red
