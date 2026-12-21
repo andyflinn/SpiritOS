@@ -9,6 +9,7 @@ function appliesTo(scriptPath) {
 }
 
 function checks(scriptPath, tools) {
+const fs = tools.fs || require('fs');
 const ARGS = scriptPath ? [scriptPath] : [];
 const test = tools.test;
 const RUN = tools.run;

@@ -13,7 +13,7 @@ function appliesTo(scriptPath) {
 
 function checks(scriptPath, tools) {
 const test = tools.test;
-const fs = require('fs');
+const fs = tools.fs || require('fs');
 const path = require('path');
 const RUN = tools.run;
 function walk(dir, rel, out) {

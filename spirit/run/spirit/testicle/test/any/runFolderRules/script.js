@@ -19,7 +19,7 @@ function unforbidden(rel, text) {
   FORBIDS[own].forEach(function (n) { t = t.split(n).join(String(n).replace(/[^\n]/g, ' ')); });
   return t;
 }
-const fs = require('fs');
+const fs = tools.fs || require('fs');
 const path = require('path');
 const RUN = tools.run;
 function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\r\n?/g, '\n'); }

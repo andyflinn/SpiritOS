@@ -20,7 +20,7 @@ function unforbidden(rel, text) {
   FORBIDS[own].forEach(function (n) { t = t.split(n).join(String(n).replace(/[^\n]/g, ' ')); });
   return t;
 }
-const fs = require('fs');
+const fs = tools.fs || require('fs');
 const path = require('path');
 const RUN = tools.run;
 function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\r\n?/g, '\n'); }
@@ -34,6 +34,7 @@ for (const p of [path.resolve(arg), path.join(RUN, arg), path.join(REPO, arg)]) 
 }
 const rel = full ? path.relative(RUN, full).split(path.sep).join('/') : arg;
 function gitIn(cwd, args) { return require('child_process').execFileSync('git', args, { cwd: cwd, encoding: 'utf8' }).split('\n').filter(Boolean); }
+function grepped(cwd, args) { try { return new Set(gitIn(cwd, ['grep', '-l', '-I'].concat(args))); } catch (e) { return new Set(); } }
 const OLD_NODE_MODULES = /spirit\/run\/node_modules/;
 const NODE_MODULES_ON_PURPOSE = /^spirit\/run\/spirit\/(job\/engine|fs\/server)\/test\/script\.(js|md|json)$/;
 function codeLinesMatching(rel, re, bare) {
@@ -83,9 +84,12 @@ function every() {
   const asRun = function (f) { return f.indexOf('spirit/run/') === 0 ? f.slice('spirit/run/'.length) : f; };
   const inRepo = {};
   test.over('no tracked file of the repository names spirit/run/node_modules', 0.4, function () {
-    return gitIn(REPO, ['ls-files']).filter(function (f) { return !NODE_MODULES_ON_PURPOSE.test(f) && !/^platform\/[^/]+\/testState\.(json|md)$/.test(f) && !/\.(png|jpe?g|gif|ico|woff2?|ttf|zip|db)$/i.test(f) && fs.existsSync(path.join(REPO, f)); })
+    const gone = new Set(gitIn(REPO, ['ls-files', '-d']));
+    return gitIn(REPO, ['ls-files']).filter(function (f) { return !NODE_MODULES_ON_PURPOSE.test(f) && !/^platform\/[^/]+\/testState\.(json|md)$/.test(f) && !/\.(png|jpe?g|gif|ico|woff2?|ttf|zip|db)$/i.test(f) && !gone.has(f); })
       .map(function (f) { inRepo[asRun(f)] = f; return asRun(f); });
   }, function (f) {
+    if (!E.namedInRepo) E.namedInRepo = grepped(REPO, ['-F', 'spirit/run/node_modules']);
+    if (!E.namedInRepo.has(inRepo[f])) return true;
     const text = fs.readFileSync(path.join(REPO, inRepo[f]), 'utf8');
     return !OLD_NODE_MODULES.test(unforbidden(inRepo[f], TITLES.quotes(inRepo[f]) ? TITLES.out(text) : text));
   }, test.limit.quick);
@@ -95,7 +99,10 @@ function every() {
   test.over('no code skips node_modules by its own name: every walker reads spirit/path\'s VENDORED_FOLDERS', 0.4, function () {
     const all = E.elementFiles;
     return all && all.length > 100 ? all : null;
-  }, function (f) { return !codeLinesMatching(f, OWN_NODE_MODULES_SKIP).length; }, test.limit.quick);
+  }, function (f) {
+    if (!E.skipping) E.skipping = grepped(RUN, ['-E', '[\'"]node_modules[\'"]']);
+    return !E.skipping.has(f) || !codeLinesMatching(f, OWN_NODE_MODULES_SKIP).length;
+  }, test.limit.quick);
 }
 
 function oneFile() {

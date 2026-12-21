@@ -79,6 +79,7 @@ function checks(scriptPath, tools) {
 const ARGS = scriptPath ? [scriptPath] : [];
 const test = tools.test;
 const RUN = tools.run;
+const fs = tools.fs || require('fs');
 function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\r\n?/g, '\n'); }
 const REPO = path.join(RUN, '..', '..');
 const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;

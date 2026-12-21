@@ -33,3 +33,12 @@ The test plants six tiny modules in a tree of its own (one of each resource, one
 Andy, 2026-12-16: *"all general tests broswer or node or none, MUST rely only on the browser and the node provided."*; *"the app mount rules etc. can rely on the one provided node. you just reset it"*.
 
 - Handed a node and a Chrome (`SPIRIT_MOUNT_BASE`, `SPIRIT_MOUNT_RUN`, `SPIRIT_CHROME_PORT`, as testicle's world hands them), the runner and every rule it runs start no other node and no other Chrome. The test starts a world as testicle does (`headLessChrome/script.js --world`), runs the runner on desk's `script.js` and watches every process the runner starts: none may be a node (`spirit/server/script.js` without `--app`) or a Chrome main process. A runner cut short by the limit is red, never a vacuous green.
+
+## The tree is read once (goal/G49.75)
+
+Andy: *"can they be optimized by reading every file in the tree exactly once, and every whole tree rule checked at that time?"*, and *"i would agree to all whole tree rules done in 3 seconds"*; *"i LIKE quick limits on tests, lack of performance should be viewed as a bug"*.
+
+- `read(file)` answers a file's text as `readFileSync(file, 'utf8')` does, a path under the run folder or absolute, and reads each file once for the run: a missing file throws as `readFileSync` throws, every time.
+- `readerFs` is `fs` whose text reads go through `read`; every other call is `fs`'s own.
+- Every rule it runs is handed `read` and `fs` (that `readerFs`); a whole-tree rule takes `tools.fs` where it read the disc itself, and keeps its quick limit.
+- `readTree()` reads every tracked file of the repository once and answers how many and in how many milliseconds. Run whole, the runner first says *the tree is read once for every whole-tree rule*: green when it read more than a hundred files within `TREE_MS`, three seconds.

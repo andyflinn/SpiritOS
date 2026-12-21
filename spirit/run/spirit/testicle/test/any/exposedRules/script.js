@@ -139,7 +139,7 @@ async function judgeFile(rel, text, run, exposedOf) {
 
 function checks(scriptPath, tools) {
   const test = tools.test;
-  const fs = require('fs');
+  const fs = tools.fs || require('fs');
   const path = require('path');
   const P = spirit.requireScript('spirit/path/script.js');
   const read = function (rel) { try { return fs.readFileSync(path.join(tools.run, rel), 'utf8'); } catch (e) { return null; } };

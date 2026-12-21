@@ -70,6 +70,25 @@ function reporterFor(dir, t) {
   return own;
 }
 
+const readKept = new Map();
+function read(at) {
+  const abs = path.isAbsolute(String(at)) ? String(at) : path.join(RUN, String(at));
+  if (!readKept.has(abs)) { try { readKept.set(abs, { text: fs.readFileSync(abs, 'utf8') }); } catch (e) { readKept.set(abs, { error: e }); } }
+  const held = readKept.get(abs);
+  if (held.error) throw held.error;
+  return held.text;
+}
+const readerFs = Object.assign({}, fs, { readFileSync: function (p, enc) { const e = typeof enc === 'string' ? enc : enc && enc.encoding; return e === 'utf8' || e === 'utf-8' ? read(p) : fs.readFileSync(p, enc); } });
+const TREE_MS = 3000;
+function readTree() {
+  const repo = path.join(RUN, '..', '..');
+  const began = Date.now();
+  const listed = require('child_process').execFileSync('git', ['ls-files'], { cwd: repo, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean);
+  listed.forEach(function (f) { try { read(path.join(repo, f)); } catch (e) {  } });
+  files().all.forEach(function (f) { try { read(f); } catch (e) {  } });
+  return { files: listed.length, ms: Date.now() - began };
+}
+
 let filesKept = null;
 function files() {
   if (!filesKept) filesKept = filesOf(RUN, process.env.SPIRIT_SCRIPT_LIST);
@@ -109,7 +128,7 @@ function runModules(resource, list, given, tools, order) {
     for (const key of Object.keys(held)) { try { const v = await held[key]; if (v && typeof v.close === 'function') await v.close(); } catch (e) {  } }
   };
   const toolsFor = function (r) {
-    if (!toolsOf[r.dir]) toolsOf[r.dir] = Object.assign({}, tools, { files: files, shared: shared, test: reporterFor(r.dir, t), node: r.module.own === true ? { node: null, own: true } : tools.node });
+    if (!toolsOf[r.dir]) toolsOf[r.dir] = Object.assign({}, tools, { files: files, read: read, fs: readerFs, shared: shared, test: reporterFor(r.dir, t), node: r.module.own === true ? { node: null, own: true } : tools.node });
     return toolsOf[r.dir];
   };
   const part = function (r, one) {
@@ -165,10 +184,14 @@ function timed(boot, limitMs) {
     .then(function (up) { clearTimeout(timer); return up; });
 }
 
-module.exports = { RUN: RUN, GENERAL: GENERAL, runRel: runRel, givenOf: givenOf, found: found, forbidsOf: forbidsOf, threw: threw, reporterFor: reporterFor, runModules: runModules, needed: needed, timed: timed, files: files, filesOf: filesOf };
+module.exports = { RUN: RUN, GENERAL: GENERAL, TREE_MS: TREE_MS, runRel: runRel, givenOf: givenOf, found: found, forbidsOf: forbidsOf, threw: threw, reporterFor: reporterFor, runModules: runModules, needed: needed, timed: timed, files: files, filesOf: filesOf, read: read, readerFs: readerFs, readTree: readTree };
 
 if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/run/none/script.js')) {
   const list = found();
   const given = givenOf(process.argv.slice(2));
+  if (!given.length) test.run('the tree is read once for every whole-tree rule: every tracked file of the repository, within three seconds', 0.6, function () {
+    const r = readTree();
+    return (r.files > 100 && r.ms <= TREE_MS) || false;
+  }, test.limit.slow, { why: 'it reads every tracked file of the repository once, for all the whole-tree rules after it; it holds itself to three seconds' });
   runModules('none', list, given, { test: test, run: RUN, spirit: SPIRIT, node: { node: null }, forbids: forbidsOf(list) });
 }

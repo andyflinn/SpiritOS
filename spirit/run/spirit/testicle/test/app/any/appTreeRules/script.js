@@ -12,12 +12,13 @@ function appliesTo(scriptPath) {
 function checks(scriptPath, tools) {
   const test = tools.test;
   const RUN = tools.run;
+  const fs = tools.fs || require('fs');
   function isFile(rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } }
   function readText(rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return ''; } }
   function readJson(rel) { try { return JSON.parse(readText(rel)); } catch (e) { return null; } }
   let TREE = [];
   try {
-    TREE = tools.files().all.map(function (f) { return f.replace(/^spirit\/run\//, ''); }).filter(isFile);
+    TREE = tools.files().all.map(function (f) { return f.replace(/^spirit\/run\//, ''); });
   } catch (e) { TREE = []; }
   const inTest = function (rel) { return underTest(rel); };
   const APPS = {};

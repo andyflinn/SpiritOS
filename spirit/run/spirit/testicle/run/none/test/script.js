@@ -192,3 +192,35 @@ test.run('handed one node and one Chrome, the runner and every rule it runs star
     return (!r.cut && r.nodes === 0 && r.chromes === 0) || false;
   } finally { try { up.kid.stdin.end(); } catch (e) {  } }
 }, test.limit.long, { why: 'it starts a node and a Chrome to hand over, then runs the none rules on one app script and watches every process the runner starts' });
+
+test.run('read answers a file\'s text as readFileSync does, and reads it once: a change on the disc after the first read is not seen', 0.8, function () {
+  const at = plant('zzRead/one.txt', 'first');
+  const a = NONE.read(at);
+  fs.writeFileSync(at, 'second');
+  return (a === 'first' && NONE.read(at) === 'first') || false;
+}, test.limit.quick);
+test.run('read throws for a missing file, as readFileSync does, every time it is asked', 0.6, function () {
+  const at = path.join(PLANT, 'zzRead', 'none.txt');
+  let n = 0;
+  for (let i = 0; i < 2; i++) { try { NONE.read(at); } catch (e) { if (e && e.code === 'ENOENT') n++; } }
+  return n === 2 || false;
+}, test.limit.quick);
+test.run('readerFs reads text through read and anything else as fs does: a utf8 read is the kept text, a read with no encoding the disc', 0.6, function () {
+  const at = plant('zzRead/two.txt', 'kept');
+  NONE.read(at);
+  fs.writeFileSync(at, 'disc');
+  return (NONE.readerFs.readFileSync(at, 'utf8') === 'kept' && NONE.readerFs.readFileSync(at, { encoding: 'utf8' }) === 'kept' && String(NONE.readerFs.readFileSync(at)) === 'disc' && NONE.readerFs.existsSync === fs.existsSync) || false;
+}, test.limit.quick);
+test.run('readTree reads every tracked file of the repository once and says how many and how long', 0.6, function () {
+  const r = NONE.readTree();
+  return (r.files > 100 && typeof r.ms === 'number' && NONE.TREE_MS === 3000) || false;
+}, test.limit.slow, { why: 'it reads every tracked file of the repository' });
+test.run('a rule run by the runner is handed read and fs, the shared reader', 0.6, async function () {
+  global.zzTools = null;
+  const at = plant('spirit/testicle/test/zzTools/script.js', "'use strict';\nmodule.exports = { appliesTo: function () { return true; }, resource: 'none', own: false, forbids: [], checks: function (p, tools) { global.zzTools = tools; } };\n");
+  const kept = [];
+  const T = { limit: test.limit, run: function () {}, over: function () {}, forScript: function (s, fn) { fn(); } };
+  await NONE.runModules('none', [{ dir: 'spirit/testicle/test/zzTools', module: require(at) }], [], { test: T, run: PLANT, spirit: SPIRIT, node: { node: null }, forbids: {} });
+  const g = global.zzTools;
+  return (!!g && g.read === NONE.read && g.fs === NONE.readerFs) || false;
+}, test.limit.quick);

@@ -21,7 +21,7 @@ function unforbidden(rel, text) {
 }
 if (!String(ARGS[0] || '')) {
   const SH = { run: tools.run };
-  const shFs = require('fs');
+  const shFs = tools.fs || require('fs');
   const shPath = require('path');
   const productCode = function () {
     const vendored = SPIRIT.requireScript('spirit/path/script.js').VENDORED_FOLDERS;

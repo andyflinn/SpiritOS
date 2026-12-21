@@ -6,7 +6,7 @@ function appliesTo(scriptPath) {
 
 function checks(scriptPath, tools) {
   const test = tools.test;
-  const fs = require('fs');
+  const fs = tools.fs || require('fs');
   const path = require('path');
   const SKIP = ['state', 'app-state', '.git', 'lab'];
   const OWN = ['spirit/testicle/labNodes/', 'spirit/app/testicle/lab/', 'spirit/testicle/test/any/labNodeRules/'];
