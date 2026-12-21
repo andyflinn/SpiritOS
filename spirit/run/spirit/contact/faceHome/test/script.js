@@ -14,7 +14,7 @@ test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/faceHome')
 const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
 const seal = SPIRIT.requireScript('spirit/seal/script.js');
 const { createFaceHome } = SPIRIT.requireScript('spirit/contact/faceHome/script.js');
-const { scratchNode, scratchFaceRelay, providedPage, findChrome, sleep, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { scratchNode, scratchFaceRelay, providedPage, findChrome, sleep, until, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const settle = async function () { for (let i = 0; i < 10; i++) await new Promise(function (r) { setImmediate(r); }); };
 
@@ -394,9 +394,7 @@ test.run('when starred, a sealed peer.post to that relay carrying a face name re
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 
 async function home(base, verb, args) {
-  const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-  const text = await r.text();
-  return { status: r.status, text: text, body: parsed(text) };
+  return labCall(new URL(base).port, verb, args);
 }
 function page(relay, name, call, args, sid) {
   return new Promise(function (resolve) {
@@ -841,7 +839,7 @@ test.run('a real node has a real face, logged in', 0.2, async function () {
   A.R = await scratchFaceRelay({ members: [], faceDomain: DOMAIN });
   if (!A.N || !A.N.up || !A.R.up) return false;
   const on = async function (key) {
-    const r = await fetch(A.N.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.active', args: { key: key, active: true } }) }).then(function (x) { return x.status; }, function () { return 0; });
+    const r = (await labCall(A.N.port, 'spirit.app.active', { key: key, active: true })).status;
     return r === 200;
   };
   if (!(await on(SPIRIT.dottedPath('spirit/app/text'))) || !(await on(SPIRIT.dottedPath('spirit/app/media')))) return false;

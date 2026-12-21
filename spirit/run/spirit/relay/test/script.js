@@ -6,7 +6,7 @@ const path = require('path');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const VR = LOADER.requireScript('spirit/testicle/verbRequest/script.js');
 const RUN = spirit.runRoot;
-const { scratchRelay, scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { scratchRelay, scratchNode, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = 'spirit/relay/script.js';
 const WORK = 'spirit/relay/server/script.js';
 
@@ -15,11 +15,7 @@ const ruleOf = function (r) { return String(r).replace(/\?$/, ''); };
 const fieldsOf = function (side) { return VR.shapeOf(side) || {}; };
 const required = function (side) { const args = fieldsOf(side); return Object.keys(args).filter(function (a) { return !/\?$/.test(String(args[a])); }); };
 async function ask(base, call, args) {
-  try {
-    const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) });
-    const t = await r.text(); let b = null; try { b = JSON.parse(t); } catch (e) { b = null; }
-    return { status: r.status, body: b };
-  } catch (e) { return { status: 0, body: null }; }
+  return labCall(new URL(base).port, call, args);
 }
 async function upload(base, call) {
   try {

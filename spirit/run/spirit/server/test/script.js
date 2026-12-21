@@ -258,8 +258,7 @@ function plantBranches(run) {
 }
 const PLANTED = { node: null, tree: null };
 function askNode(call, args) {
-  return fetch(PLANTED.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) })
-    .then(function (r) { return r.json().then(function (b) { return b; }, function () { return null; }); }, function () { return null; });
+  return H.labCall(PLANTED.node.port, call, args).then(function (r) { return r.body; });
 }
 function branchList(b) { return b && Array.isArray(b.branches) ? b.branches : null; }
 function verbList(b) { return b && Array.isArray(b.verbs) ? b.verbs : null; }
@@ -274,14 +273,12 @@ const REPLY = { node: {}, sender: null, standIn: null };
 test.after(function () { try { if (REPLY.standIn) REPLY.standIn.close(); } catch (e) {  } });
 test.run('a reply its <verb>.json describes goes out from the node as the handler made it', 0.6, async function () {
   if (!PLANTED.node || !PLANTED.node.up) return false;
-  const r = await fetch(PLANTED.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.zzreply.say', args: { word: 'fine' } }) })
-    .then(function (x) { return x.text().then(function (t) { let b = null; try { b = JSON.parse(t); } catch (e) { b = null; } return { status: x.status, body: b }; }); }, function () { return { status: 0, body: null }; });
+  const r = await H.labCall(PLANTED.node.port, 'spirit.zzreply.say', { word: 'fine' });
   return (r.status === 200 && !!r.body && r.body.said === 'fine' && Object.keys(r.body).length === 1) || false;
 }, test.limit.quick);
 test.run('a reply its <verb>.json refuses is not sent by the node: it answers a refusal with a code', 0.6, async function () {
   if (!PLANTED.node || !PLANTED.node.up) return false;
-  const r = await fetch(PLANTED.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.zzreply.say', args: { word: 'bad' } }) })
-    .then(function (x) { return x.text().then(function (t) { let b = null; try { b = JSON.parse(t); } catch (e) { b = null; } return { status: x.status, body: b }; }); }, function () { return { status: 0, body: null }; });
+  const r = await H.labCall(PLANTED.node.port, 'spirit.zzreply.say', { word: 'bad' });
   REPLY.node = r;
   return (r.status >= 400 && !!r.body && typeof r.body.code === 'string' && r.body.code !== '' && typeof r.body.error === 'string' && r.body.said === undefined) || false;
 }, test.limit.quick);

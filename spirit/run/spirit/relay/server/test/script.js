@@ -8,7 +8,7 @@ const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const http = require('http');
 const net = require('net');
-const { sleep, until: when, scratchRelay, scratchFaceRelay, scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { sleep, until: when, scratchRelay, scratchFaceRelay, scratchNode, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const limits = LOADER.requireScript('spirit/limits/script.js');
 const jobRun = LOADER.requireScript('spirit/job/run/script.js');
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
@@ -762,10 +762,7 @@ const trunkNA = function (names) {
 const parsedNA = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
 async function askNA(n, call, args) {
   if (!n || !n.up) return { status: 0, body: null };
-  try {
-    const r = await fetch(n.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) });
-    return { status: r.status, body: parsedNA(await r.text()) };
-  } catch (e) { return { status: 0, body: null }; }
+  return labCall(n.port, call, args);
 }
 function claimed(n, args) { return when(function () { return askNA(n, 'spirit.contact.claim', args).then(function (r) { return r.status === 201; }); }, 15000); }
 function listenNA(n) {
