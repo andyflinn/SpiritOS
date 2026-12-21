@@ -238,8 +238,7 @@ test.run('plain node with a cgi app\'s own cgi/script.js is refused, process-not
 }, test.limit.slow, { why: 'it asks the node' });
 test.run('a new cgi app switched on at boot answers its call from its cgi/script.js', 0.2, async function () {
   const answered = await until(function () {
-    return fetch(J.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.zznewcgi.ping.get', args: {} }) })
-      .then(function (r) { return r.json(); }).then(function (b) { return !!(b && b.newCgi === true); }, function () { return false; });
+    return H.labCall(J.node.port, 'spirit.app.zznewcgi.ping.get', {}).then(function (r) { return !!(r.body && r.body.newCgi === true); });
   }, 15000);
   return answered || false;
 }, test.limit.slow, { why: 'it waits up to 15 s for the new cgi app to answer' });
@@ -252,8 +251,7 @@ test.run('a folder with run/script.js, script.js and client/script.js, and no cg
   plant('spirit/app/zzcontrol/element/script.js', mark('control'));
   fs.writeFileSync(path.join(J.run, 'spirit/app/zzcontrol/manifest.json'), JSON.stringify({ icon: 'Z', label: 'Zz Control', intrinsic: false }));
   if (!(await untilApp(J.node.base, 'zzcontrol'))) return false;
-  const r = await fetch(J.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.search', args: { q: '' } }) });
-  let b = null; try { b = await r.json(); } catch (e) { b = null; }
+  const b = (await H.labCall(J.node.port, 'spirit.app.search', { q: '' })).body;
   RC.runListed = !!(b && Array.isArray(b.items) && b.items.some(function (it) { return it.key === appId('zznewrun'); }));
   RC.controlSeen = true;
   return (!!b && Array.isArray(b.items) && !RC.runListed) || false;
@@ -272,14 +270,13 @@ test.run('a new app with a face and no run/script.js has nothing to start: its e
 }, test.limit.slow, { why: 'it plants a new app and waits for the app list' });
 test.run('a new app server switched on at boot answers its call from its server/script.js', 0.2, async function () {
   const answered = await until(function () {
-    return fetch(J.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.zznewsrv.ping.get', args: {} }) })
-      .then(function (r) { return r.json(); }).then(function (b) { return !!(b && b.newServer === true); }, function () { return false; });
+    return H.labCall(J.node.port, 'spirit.app.zznewsrv.ping.get', {}).then(function (r) { return !!(r.body && r.body.newServer === true); });
   }, 15000);
   return answered || false;
 }, test.limit.slow, { why: 'it waits up to 15 s for the new server to answer' });
 test.run('a new app server whose manifest says remote false refuses remote, no-remote-support', 0.2, async function () {
-  const r = await fetch(J.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.app.zznewsrv.remote', args: {} }) });
-  let b = null; try { b = await r.json(); } catch (e) { b = null; }
+  const r = await H.labCall(J.node.port, 'spirit.app.zznewsrv.remote', {});
+  const b = r.body;
   return (r.status >= 400 && !!b && JSON.stringify(b).indexOf('no-remote-support') !== -1) || false;
 }, test.limit.quick);
 test.run('a second script in a cgi app\'s folder is refused with a code', 0.8, async function () {
@@ -333,10 +330,7 @@ test.run('a spirit/server/script.js outside this node\'s tree, then --app, then 
 test.run('a spirit/server/script.js planted inside an app folder of this node, then --app, then the own script of a cgi app, never ran', 0.8, function () { return neverRan('fakeServerIn'); }, test.limit.slow, { why: 'it waits for a one-shot app\'s round trip, a process started after the ask' });
 
 const door = async function (verb, args) {
-  const r = await fetch(J.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: asSent(verb, args) }) });
-  const text = await r.text();
-  let body = null; try { body = JSON.parse(text); } catch (e) { body = null; }
-  return { status: r.status, body: body, text: text };
+  return H.labCall(J.node.port, verb, asSent(verb, args));
 };
 const setDebug = async function (on) { const a = await door('spirit.debug', { debug: { on: on } }); return !!(a.body && a.body.debug === on); };
 const cgiApp = function (name, top) {
@@ -525,8 +519,7 @@ function plantApp(run, name, ms, cgi) {
 }
 const RT = {};
 const rask = function (call, args) {
-  return fetch(RT.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: asSent(call, args) }) })
-    .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; });
+  return H.labCall(RT.node.port, call, asSent(call, args));
 };
 
 test.run('the provided node, restarted, comes up for the job routes', 0.2, async function () {
@@ -662,8 +655,7 @@ function serverScriptOf(n) {
 function appServers() { return fs.readdirSync(APPS).filter(function (n) { return !!serverScriptOf(n); }); }
 const SL = { servers: [] };
 const sask = function (call, args) {
-  return fetch(SL.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) })
-    .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; });
+  return H.labCall(SL.node.port, call, args);
 };
 const answersApi = function (name) {
   return H.until(function () { return sask('spirit.verb', { branch: appId(name), which: '' }).then(function (r) { return r.status === 200 && !!r.body && Array.isArray(r.body.verbs) && r.body.verbs.length > 0; }); }, 30000);
@@ -864,11 +856,7 @@ function mountPart() {
     fs.writeFileSync(path.join(dir, 'client', 'script.js'), "module.exports = {};\n");
   }
   async function call(base, verb, args) {
-    try {
-      const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: asSent(verb, args) }) });
-      const text = await r.text();
-      return { status: r.status, text: text, body: parsed(text) };
-    } catch (e) { return { status: 0, text: '', body: null }; }
+    return H.labCall(new URL(base).port, verb, asSent(verb, args));
   }
   let PN = null;
   async function reboot() {

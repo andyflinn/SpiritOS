@@ -1161,8 +1161,7 @@ async function provided() {
   return PV.node;
 }
 function nodeCall(call, args) {
-  return fetch(PV.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) })
-    .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; });
+  return H.labCall(PV.node.port, call, args);
 }
 test.run('the provided node, an old-shape folder planted in its tree and desk switched off, has a headless page on it', 0.2, async function () {
   L.node = await provided();
@@ -1244,10 +1243,8 @@ test.run('the provided node takes an app named over 32 bytes, planted in its tre
 }, test.limit.slow, { why: 'it plants an app into the provided node and waits for the node to list it' });
 const doorOf = async function (call, args) {
   if (!D.node || !D.node.up) return null;
-  try {
-    const r = await fetch(D.node.base + '/spirit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ call: call, args: args || {} }) });
-    return { status: r.status, body: await r.json().catch(function () { return null; }) };
-  } catch (e) { return null; }
+  const r = await H.labCall(D.node.port, call, args);
+  return r.status ? { status: r.status, body: r.body } : null;
 };
 test.run('on the node, spirit.branch answers with the app of the long name among the branches, and no bad-reply', 0.2, async function () {
   const r = await doorOf('spirit.branch', {});
@@ -1410,9 +1407,7 @@ const MAIL = 'bert@example.org';
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 
 async function homeCall(base, verb, args) {
-  const r = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
-  const text = await r.text();
-  return { status: r.status, text: text, body: parsed(text) };
+  return H.labCall(new URL(base).port, verb, args);
 }
 function atFace(relay, method, p, body, sid) {
   return new Promise(function (resolve) {
