@@ -3,13 +3,14 @@
 
 const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, providedPage, findChrome, until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until, labCall } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const MODULE = 'spirit/app/provider/element/script.js';
 const API = 'spirit/api/openaichat';
 const W = { node: null, chrome: null, alpha: '', beta: '', pair: '', boxes: 0 };
 const askNode = async function (node, name, args) {
-  try { const r = await fetch(node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
+  const r = await labCall(node && node.port, name, args);
+  return r.status === 200 ? r.body : null;
 };
 const defaultOf = async function (node, api) {
   const r = await askNode(node, 'spirit.provider.offer.search', { text: '', api: api });
@@ -27,9 +28,7 @@ test.after(async function () {
   try { if (W.chrome && W.chrome.kid) W.chrome.kid.kill(); } catch (e) {  }
   await putBack(W.node, W.oldDefault, [W.pair], [W.alpha, W.beta]);
 });
-async function call(name, args) {
-  try { const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
-}
+const call = function (name, args) { return askNode(W.node, name, args); };
 const page = function (x) { return W.chrome && W.chrome.evaluate ? W.chrome.evaluate(x) : Promise.resolve(undefined); };
 const soon = function (fn) { return until(fn, 6000); };
 const HELPERS = "window.T = { mounts: {}, " +
@@ -89,10 +88,7 @@ test.after(async function () {
 
 async function call(name, args) {
   if (!W.node || !W.node.up) return null;
-  try {
-    const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) });
-    return r.status === 200 ? await r.json() : null;
-  } catch (e) { return null; }
+  return askNode(W.node, name, args);
 }
 const row = function () { return call('spirit.provider.get', { id: W.provider }); };
 const secrets = async function () { const r = await row(); return r && Array.isArray(r.secretsSet) ? r.secretsSet.join(',') : null; };

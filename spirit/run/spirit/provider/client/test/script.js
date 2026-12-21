@@ -3,7 +3,7 @@
 
 const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, providedPage, findChrome, until, sleep } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until, sleep, labCall } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const MODULE = 'spirit/provider/script.js';
 const API = 'spirit/api/openaichat';
@@ -13,7 +13,8 @@ test.after(async function () {
   try { if (W.node) await W.node.release(); } catch (e) {  }
 });
 async function call(name, args) {
-  try { const r = await fetch(W.node.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: name, args: args || {} }) }); return r.status === 200 ? await r.json() : null; } catch (e) { return null; }
+  const r = await labCall(W.node && W.node.port, name, args);
+  return r.status === 200 ? r.body : null;
 }
 const page = function (x) { return W.chrome && W.chrome.evaluate ? W.chrome.evaluate(x) : Promise.resolve(undefined); };
 const soon = async function (x) { return !!(await until(function () { return page(x); }, 6000)); };
