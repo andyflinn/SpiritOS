@@ -1323,7 +1323,7 @@ function ttlNow() {
 function ttlFigured() {
   const base = rawTtl();
   if (base === undefined) {
-    if (job || working || timer) { if (ceilAt >= 0) return ceilAt; return base; }
+    if (!paused() && (job || working || timer)) { if (ceilAt >= 0) return ceilAt; return base; }
     ceilAt = -1;
     return base;
   }

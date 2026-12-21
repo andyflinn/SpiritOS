@@ -82,6 +82,14 @@ test.run('git is asked for the status of the suite and its spec only, and a stat
   const first = g.calls[0] || [];
   return (r === 'suite-has-edits' && g.calls.length === 1 && first[0] === 'status' && first.indexOf('--porcelain') !== -1 && first.slice(first.indexOf('--') + 1).join() === [SUITE, SPEC].join() && readIn(dir, SUITE) === text && readIn(dir, SPEC) === spec) || false;
 }, test.limit.quick);
+test.run('a suite git ignores is never committed: the status shows ignored files too, and one shown ignored is refused suite-has-edits, nothing written, no add, no commit', 0.8, async function () {
+  if (!E) return false;
+  const text = SRC('old one');
+  const dir = repoWith(text);
+  const g = fakeGit(function (args) { return args[0] === 'status' ? (args.indexOf('--ignored') !== -1 ? '!! ' + SUITE + '\n' : '') : undefined; });
+  const r = await refusalOf(E.open(dir, g).rename(SUITE, 'old one', 'new one'));
+  return (r === 'suite-has-edits' && g.calls.length === 1 && readIn(dir, SUITE) === text) || false;
+}, test.limit.quick);
 test.run('a rename keeps the quote the title was written in, rewrites only that one title, and the spec beside it has every mention of the old title changed', 0.8, async function () {
   if (!E) return false;
   const single = SRC('old one') + SRC('keep me');

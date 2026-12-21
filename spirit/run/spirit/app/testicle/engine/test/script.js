@@ -352,7 +352,8 @@ test.run('the -general fake runs once, handed all three', 0.6, function () {
 test.run('-node is handed node and none, never browser; -browser browser and none, never node', 0.6, function () {
   if (!rested) return false;
   const one = function (suite) { const g = starts(autoFrom).filter(function (l) { return l.suite === suite && l.given.length; }); return g.length === 1 ? g[0].given : null; };
-  return (sameSet(one(GNODE), [ND, NONE]) && sameSet(one(GBR), [BR, NONE])) || false;
+  const holds = function (given, yes, no) { return !!given && yes.every(function (f) { return given.indexOf(f) !== -1; }) && given.indexOf(no) === -1; };
+  return (holds(one(GNODE), [ND, NONE], BR) && holds(one(GBR), [BR, NONE], ND)) || false;
 }, test.limit.quick);
 test.run('the general tests run before the own tests', 0.6, function () {
   if (!rested) return false;

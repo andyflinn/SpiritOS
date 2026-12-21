@@ -35,7 +35,7 @@ function open(repo, git) {
         fs.writeFileSync(suiteFile, text);
         if (spec !== null) fs.writeFileSync(specFile, spec);
       };
-      resolve(git(['status', '--porcelain', '--'].concat(files)).then(function (dirty) {
+      resolve(git(['status', '--porcelain', '--ignored', '--'].concat(files)).then(function (dirty) {
         if (String(dirty).trim()) throw refused('suite-has-edits');
         fs.writeFileSync(suiteFile, text.replace(olds[form], literalsOf(title)[form]));
         if (spec !== null && spec.indexOf(old) !== -1) fs.writeFileSync(specFile, spec.split(old).join(title));
