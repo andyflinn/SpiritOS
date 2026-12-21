@@ -8,7 +8,7 @@ const JOB = spirit.requireScript('spirit/job/run/script.js');
 const LABNODES = spirit.requireScript('spirit/testicle/labNodes/script.js');
 const TOOL = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
 const net = require('net');
-const { execFile, execFileSync } = require('child_process');
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const NODE_UP_MS = 90000;
 const WAIT_MS = 200;
 const WAIT_MAX_MS = 600000;
@@ -56,7 +56,11 @@ function slotOf(id) {
   if (!s) throw refused('no-such-slot');
   return s;
 }
-function gitLab(args) { return execFileSync('git', ['-C', LABNODES.LAB_REPO].concat(args), { windowsHide: true, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000 }).trim(); }
+function gitLab(args) {
+  const said = jobRun.runSync({ command: 'git', args: ['-C', LABNODES.LAB_REPO].concat(args), limitMs: 120000 });
+  if (said.exitCode !== 0) throw new Error('git ' + args[0] + ': ' + said.stderr.trim());
+  return said.stdout.trim();
+}
 let treeTurn = Promise.resolve();
 function addTree(s, sha) {
   const mine = treeTurn.then(function () { return addTreeNow(s, sha); });
@@ -64,9 +68,11 @@ function addTree(s, sha) {
   return mine;
 }
 function addTreeNow(s, sha) {
-  return new Promise(function (resolve, reject) {
-    execFile('git', ['-C', LABNODES.LAB_REPO, 'worktree', 'add', '-q', '--detach', s.folder, sha], { windowsHide: true, encoding: 'utf8', timeout: 120000 }, function (e) { if (e) reject(e); else resolve(); });
-  });
+  const kid = jobRun.run({ command: 'git', args: ['-C', LABNODES.LAB_REPO, 'worktree', 'add', '-q', '--detach', s.folder, sha], limitMs: 120000 });
+  const said = [];
+  kid.onLine(function (l) { said.push(l); });
+  kid.closeInput();
+  return kid.done.then(function (d) { if (d.exitCode !== 0) throw new Error('git worktree add: ' + said.join(' ').trim()); });
 }
 function dropTree(s) {
   try { gitLab(['worktree', 'remove', '--force', '--force', s.folder]); } catch (e) { }

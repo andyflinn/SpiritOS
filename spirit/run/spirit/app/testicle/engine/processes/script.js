@@ -1,5 +1,5 @@
 'use strict';
-const { spawn, execFile } = require('child_process');
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const { randomUUID } = require('crypto');
 
 const LIMIT_MS = 30000;
@@ -17,21 +17,16 @@ let last = Promise.resolve();
 
 function opened() {
   if (shell) return shell;
-  const kid = spawn('powershell', ['-NoProfile', '-NonInteractive', '-Command', '-'], { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] });
+  const kid = jobRun.run({ command: 'powershell', args: ['-NoProfile', '-NonInteractive', '-Command', '-'] });
   const s = { kid: kid, heard: '', end: '', answer: null };
   const over = function () { if (shell === s) shell = null; if (s.answer) s.answer(null); };
-  kid.stdout.setEncoding('utf8');
-  kid.stdout.on('data', function (d) {
-    s.heard += d;
-    const at = s.end ? s.heard.indexOf('\n' + s.end) : -1;
-    if (at === -1 || !s.answer) return;
-    const text = s.heard.slice(0, at);
+  kid.onLine(function (l) {
+    if (!s.end || l.trim() !== s.end || !s.answer) { s.heard += l + '\n'; return; }
+    const text = s.heard;
     s.heard = '';
     s.answer(rowsOf(text));
   });
-  kid.stdin.on('error', over);
-  kid.on('error', over);
-  kid.on('exit', over);
+  kid.done.then(over);
   shell = s;
   return s;
 }
@@ -42,16 +37,13 @@ function askShell() {
     s.answer = function (rows) { s.answer = null; clearTimeout(late); resolve(rows); };
     s.heard = '';
     s.end = 'end-' + randomUUID();
-    s.kid.stdin.write(ask(s.end));
+    s.kid.write(ask(s.end));
   });
 }
 function askPs() {
-  return new Promise(function (resolve) {
-    execFile('ps', ['-A', '-o', 'pid=,ppid=,args='], { timeout: LIMIT_MS, maxBuffer: 1 << 24 }, function (err, out) {
-      if (err) { resolve(null); return; }
-      resolve(String(out).split('\n').map(function (l) { const m = /^\s*(\d+)\s+(\d+)\s?(.*)$/.exec(l); return m ? { pid: Number(m[1]), parent: Number(m[2]), made: 0, line: m[3] } : null; }).filter(Boolean));
-    });
-  });
+  const said = jobRun.runSync({ command: 'ps', args: ['-A', '-o', 'pid=,ppid=,args='], limitMs: LIMIT_MS });
+  if (said.exitCode !== 0) return Promise.resolve(null);
+  return Promise.resolve(said.stdout.split('\n').map(function (l) { const m = /^\s*(\d+)\s+(\d+)\s?(.*)$/.exec(l); return m ? { pid: Number(m[1]), parent: Number(m[2]), made: 0, line: m[3] } : null; }).filter(Boolean));
 }
 function list() {
   const mine = last.then(process.platform === 'win32' ? askShell : askPs).then(null, function () { return null; });
@@ -62,7 +54,7 @@ function close() {
   const s = shell;
   if (!s) return;
   shell = null;
-  try { s.kid.stdin.end(); } catch (e) { s.kid.kill(); }
+  s.kid.closeInput();
 }
 
 module.exports = { list: list, close: close };

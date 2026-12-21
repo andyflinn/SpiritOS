@@ -5,7 +5,6 @@ const spiritTime = spirit.requireScript('spirit/time/script.js');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { execFile, execFileSync } = require('child_process');
 const EventEmitter = require('events');
 const appServer = spirit.requireScript('spirit/server/app/script.js');
 const jobRun = spirit.requireScript('spirit/job/run/script.js');
@@ -348,7 +347,7 @@ function endLoiterers(when, records, profiles, rows) {
   pids = pids.filter(alive);
   if (!pids.length) return spared;
   logError('sweep ' + when + ': ending ' + pids.length + ' loitering process(es): ' + pids.join(' '), null);
-  pids.forEach(endTree);
+  pids.forEach(jobRun.endTree);
   return spared;
 }
 function processPairs(rows) {
@@ -370,13 +369,6 @@ function treeOf(root, pairs) {
   return out;
 }
 function alive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
-function endTree(pid) {
-  if (process.platform === 'win32') { try { execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore', timeout: 30000 }); } catch (e) {  } return; }
-  let kids = [];
-  try { kids = execFileSync('ps', ['-A', '-o', 'pid=,ppid='], { encoding: 'utf8', timeout: 30000 }).split('\n').map(function (l) { return /^\s*(\d+)\s+(\d+)/.exec(l); }).filter(Boolean); } catch (e) { kids = []; }
-  (function down(p) { kids.filter(function (m) { return Number(m[2]) === p; }).forEach(function (m) { down(Number(m[1])); try { process.kill(Number(m[1]), 'SIGKILL'); } catch (e) {  } }); }(pid));
-  try { process.kill(pid, 'SIGKILL'); } catch (e) {  }
-}
 function chromesOn(profiles, rows) {
   const want = path.resolve(profiles).toLowerCase();
   if (process.platform === 'linux') {
@@ -493,7 +485,8 @@ function testicleDoor() {
 }
 const TESTICLE_CALLS = 'spirit.app.testicle.';
 function treeState(root) {
-  try { return execFileSync('git', ['status', '--porcelain', '--ignored', '--untracked-files=all'], { cwd: root, encoding: 'utf8', windowsHide: true, timeout: 30000, maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return null; }
+  const said = jobRun.runSync({ command: 'git', args: ['status', '--porcelain', '--ignored', '--untracked-files=all'], cwd: root, limitMs: 30000 });
+  return said.exitCode === 0 ? said.stdout : null;
 }
 async function suiteRun(sha) {
   if (!SUITES.lab) SUITES.lab = await LAB.handOut('suite');
@@ -629,9 +622,8 @@ function logError(where, e) {
 process.on('uncaughtException', function (e) { logError('uncaught', e); process.exit(1); });
 const REPO_ROOT = path.resolve(RUN, '..', '..');
 function git(args) {
-  return new Promise(function (resolve, reject) {
-    execFile('git', args, { cwd: REPO_ROOT, windowsHide: true, maxBuffer: 1 << 24 }, function (e, out, err) { if (e) reject(new Error(String(err || e.message).trim())); else resolve(String(out)); });
-  });
+  const said = jobRun.runSync({ command: 'git', args: args, cwd: REPO_ROOT });
+  return said.exitCode === 0 ? Promise.resolve(said.stdout) : Promise.reject(new Error(String(said.stderr || 'git ' + args[0] + ' failed').trim()));
 }
 const titleRenamer = spirit.requireScript('spirit/app/testicle/titleRename/script.js').open(REPO_ROOT, git);
 function renameTitle(script, suite, old, title) {
@@ -721,7 +713,8 @@ function runNames(dir) {
   let top = [];
   try { top = fs.readdirSync(dir); } catch (e) { top = []; }
   let changed = [];
-  try { changed = execFileSync('git', ['status', '--porcelain', '--untracked-files=all', '--', '.'], { cwd: dir, encoding: 'utf8', windowsHide: true, timeout: 30000, maxBuffer: 1 << 24, stdio: ['ignore', 'pipe', 'ignore'] }).split(/\r?\n/).filter(Boolean); } catch (e) { changed = []; }
+  const said = jobRun.runSync({ command: 'git', args: ['status', '--porcelain', '--untracked-files=all', '--', '.'], cwd: dir, limitMs: 30000 });
+  if (said.exitCode === 0) changed = said.stdout.split(/\r?\n/).filter(Boolean);
   return top.concat(changed).sort();
 }
 function judgeLitter(j, script, scriptHash) {
