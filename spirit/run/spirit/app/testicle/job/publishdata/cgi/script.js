@@ -4,7 +4,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { runSync } = spirit.requireScript('spirit/job/run/script.js');
 
 const USAGE = 'usage: node spirit/run/spirit/app/testicle/job/publishdata/cgi/script.js [<port of its node>] [--asks N] [--only packets] [--out <dir>] [--divide N] [--stall seconds]';
 const NODE_WAIT_MS = 20000;
@@ -97,7 +97,7 @@ function tell(done, text, unitsDone, unitsTotal) {
     : times.read(STEPS, done - 1, into);
   return Promise.resolve(J.progress(done, STEPS, text, eta)).catch(function () {  });
 }
-function git(args, cwd) { return spawnSync('git', args, { cwd: cwd, encoding: 'utf8', windowsHide: true }); }
+function git(args, cwd, more) { return runSync(Object.assign({ command: 'git', args: args, cwd: cwd }, more || {})); }
 
 
 function ask(verb, args) {
@@ -326,7 +326,7 @@ const MODE_FILE = path.join(NODE_STATE, 'job', 'publishdata', 'mode.json');
 
 async function main() {
   const top = git(['rev-parse', '--show-toplevel'], process.cwd());
-  if (top.status !== 0) end(1, 'publishdata: not in a git clone');
+  if (top.exitCode !== 0) end(1, 'publishdata: not in a git clone');
   const clone = path.resolve(top.stdout.trim());
   const platform = platformName();
   const tempOut = outArg ? '' : spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit.app.testicle.job.publishdata/out-' + process.pid);
@@ -428,8 +428,8 @@ async function main() {
   const message = 'publish: ' + platform + ' at ' + commit + ' (platform/' + platform + '/, the standing grant of goal/G4.33)';
   const mine = PUBLISHED.filter(function (f) { return fs.existsSync(path.join(out, f)); });
   const index = path.join(spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit.app.testicle.job.publishdata/index'), 'index-' + process.pid);
-  const withIndex = { cwd: clone, encoding: 'utf8', windowsHide: true, env: Object.assign({}, process.env, { GIT_INDEX_FILE: index }) };
-  const blob = function (text) { return (spawnSync('git', ['hash-object', '-w', '--stdin'], Object.assign({ input: text }, withIndex)).stdout || '').trim(); };
+  const withIndex = { env: Object.assign({}, process.env, { GIT_INDEX_FILE: index }) };
+  const blob = function (text) { return (git(['hash-object', '-w', '--stdin'], clone, Object.assign({ input: text }, withIndex)).stdout || '').trim(); };
   const startedOnMaster = (git(['rev-parse', '--abbrev-ref', 'HEAD'], clone).stdout || '').trim() === 'master';
   if (startedOnMaster) {
     git(['fetch', '--quiet', 'origin', 'master'], clone);
@@ -447,11 +447,11 @@ async function main() {
   let listText = '';
   for (let attempt = 0; attempt < LIST_TRIES && !(pushed && pushed.ok); attempt++) {
     const fetched = git(['fetch', '--quiet', 'origin', 'master'], clone);
-    if (fetched.status !== 0) { pushed = { ok: false, reason: 'fetch of origin master failed: ' + (fetched.stderr || fetched.stdout).trim() }; break; }
+    if (fetched.exitCode !== 0) { pushed = { ok: false, reason: 'fetch of origin master failed: ' + (fetched.stderr || fetched.stdout).trim() }; break; }
     const base = (git(['rev-parse', 'origin/master'], clone).stdout || '').trim();
     try { fs.rmSync(index, { force: true }); } catch (e) {  }
-    spawnSync('git', ['read-tree', base], withIndex);
-    const put = function (relPath, text) { spawnSync('git', ['update-index', '--add', '--cacheinfo', '100644,' + blob(text) + ',' + relPath], withIndex); };
+    git(['read-tree', base], clone, withIndex);
+    const put = function (relPath, text) { git(['update-index', '--add', '--cacheinfo', '100644,' + blob(text) + ',' + relPath], clone, withIndex); };
     mine.forEach(function (f) { put(rel + '/' + f, fs.readFileSync(path.join(out, f))); });
     let seen = 0;
     loopFrom = Date.now();
@@ -460,7 +460,7 @@ async function main() {
       if (Date.now() - toldAt >= 3000) { toldAt = Date.now(); await tell(5, 'committing and pushing platform/' + platform + '/: ' + seen + ' of ' + records.files.length + ' script records', seen, records.files.length); }
       const repoPath = 'spirit/run/' + f;
       const held = git(['show', base + ':' + repoPath], clone);
-      const was = held.status === 0 ? held.stdout : '';
+      const was = held.exitCode === 0 ? held.stdout : '';
       let text = was;
       try { text = RECORD.mergeText(was, { fact: JSON.parse(fs.readFileSync(path.join(records.dir, f), 'utf8')).fact }); } catch (e) { continue; }
       if (text !== was) put(repoPath, text);
@@ -468,28 +468,28 @@ async function main() {
     if (records.files.length) filedPerFile = Math.round((Date.now() - loopFrom) / records.files.length * 1000) / 1000;
     const listed = (git(['ls-tree', '--name-only', base, path.posix.dirname(rel) + '/'], clone).stdout || '').split('\n')
       .map(function (l) { return l.trim().split('/').pop(); })
-      .filter(function (p) { return p && git(['cat-file', '-e', base + ':' + path.posix.dirname(rel) + '/' + p + '/README.md'], clone).status === 0; });
+      .filter(function (p) { return p && git(['cat-file', '-e', base + ':' + path.posix.dirname(rel) + '/' + p + '/README.md'], clone).exitCode === 0; });
     listText = README.listOf(listed.concat([platform]));
     put(listRel, listText);
     paths = mine.map(function (f) { return rel + '/' + f; }).concat([listRel]);
     if (memberIdleBytes > 0) {
       const now = git(['show', base + ':' + LIMITS_REL], clone);
-      const text = now.status === 0 ? limits.memberCostText(now.stdout, platform, memberIdleBytes) : null;
+      const text = now.exitCode === 0 ? limits.memberCostText(now.stdout, platform, memberIdleBytes) : null;
       if (text !== null) { put(LIMITS_REL, text); limitsText = text; }
     }
-    const tree = (spawnSync('git', ['write-tree'], withIndex).stdout || '').trim();
+    const tree = (git(['write-tree'], clone, withIndex).stdout || '').trim();
     const made = git(['commit-tree', tree, '-p', base, '-m', message], clone);
     const sha = (made.stdout || '').trim();
-    if (made.status !== 0 || !sha) { pushed = { ok: false, reason: 'the commit was refused: ' + (made.stderr || made.stdout).trim() }; break; }
+    if (made.exitCode !== 0 || !sha) { pushed = { ok: false, reason: 'the commit was refused: ' + (made.stderr || made.stdout).trim() }; break; }
     const p = git(['push', '--quiet', 'origin', sha + ':refs/heads/master'], clone);
-    if (p.status === 0) landed = sha;
-    pushed = p.status === 0 ? { ok: true } : { ok: false, reason: 'push to origin master refused: ' + (p.stderr || p.stdout).trim() };
+    if (p.exitCode === 0) landed = sha;
+    pushed = p.exitCode === 0 ? { ok: true } : { ok: false, reason: 'push to origin master refused: ' + (p.stderr || p.stdout).trim() };
     if (!pushed.ok) say('origin master moved meanwhile; built again on its newest');
   }
   try { fs.rmSync(index, { force: true }); } catch (e) {  }
   if (!pushed || !pushed.ok) end(1, 'publishdata: ' + ((pushed && pushed.reason) || 'the push did not finish'));
   const onMaster = (git(['rev-parse', '--abbrev-ref', 'HEAD'], clone).stdout || '').trim() === 'master';
-  if (onMaster && landed && git(['merge-base', '--is-ancestor', 'HEAD', landed], clone).status === 0) {
+  if (onMaster && landed && git(['merge-base', '--is-ancestor', 'HEAD', landed], clone).exitCode === 0) {
     git(['merge', '--ff-only', '--quiet', landed], clone);
   }
   saveTimes();

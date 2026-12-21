@@ -3,7 +3,7 @@
 const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
+const { runSync } = spirit.requireScript('spirit/job/run/script.js');
 
 const RUN = process.cwd();
 const TESTICLE = SPIRIT.requireScript('spirit/app/testicle/database/script.js');
@@ -45,9 +45,11 @@ function shortDiff(text) {
 }
 let REPO = null;
 function git(argv) {
-  if (REPO === null) { try { REPO = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: RUN, encoding: 'utf8', windowsHide: true }).trim(); } catch (e) { REPO = ''; } }
+  if (REPO === null) { const top = runSync({ command: 'git', args: ['rev-parse', '--show-toplevel'], cwd: RUN }); REPO = top.exitCode === 0 ? top.stdout.trim() : ''; }
   if (!REPO) throw new Error('no git');
-  return execFileSync('git', argv, { cwd: REPO, encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 26 });
+  const said = runSync({ command: 'git', args: argv, cwd: REPO });
+  if (said.exitCode !== 0) throw new Error('git ' + argv[0] + ': ' + said.stderr.trim());
+  return said.stdout;
 }
 
 let row = null;

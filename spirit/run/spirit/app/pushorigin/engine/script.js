@@ -1,34 +1,35 @@
 'use strict';
 
-const { spawnSync } = require('child_process');
+const { runSync } = spirit.requireScript('spirit/job/run/script.js');
+function git(args, cwd) { return runSync({ command: 'git', args: args, cwd: cwd }); }
 const { push } = spirit.requireScript('spirit/git/push/script.js');
-function ownClone() { return (spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: __dirname, encoding: 'utf8' }).stdout || '').trim(); }
+function ownClone() { return (git(['rev-parse', '--show-toplevel'], __dirname).stdout || '').trim(); }
 const OWNER = spirit.requireScript('spirit/git/owner/script.js');
-function records(repo, args) { return (spawnSync('git', args, { cwd: repo, encoding: 'utf8' }).stdout || '').split('\n').map(function (f) { return f.trim(); }).filter(OWNER.isRecord); }
+function records(repo, args) { return (git(args, repo).stdout || '').split('\n').map(function (f) { return f.trim(); }).filter(OWNER.isRecord); }
 function commitAll(repo, owner) {
-  const add = spawnSync('git', ['add', '-A'], { cwd: repo, encoding: 'utf8' });
-  if (add.status !== 0) return 'git add failed: ' + ((add.stderr || add.stdout) || '').trim();
+  const add = git(['add', '-A'], repo);
+  if (add.exitCode !== 0) return 'git add failed: ' + ((add.stderr || add.stdout) || '').trim();
   const held = owner ? [] : records(repo, ['diff', '--cached', '--name-only']);
-  if (held.length) spawnSync('git', ['reset', '-q', '--'].concat(held), { cwd: repo });
-  if (spawnSync('git', ['diff', '--cached', '--quiet'], { cwd: repo }).status === 0) return '';
+  if (held.length) git(['reset', '-q', '--'].concat(held), repo);
+  if (git(['diff', '--cached', '--quiet'], repo).exitCode === 0) return '';
   const platform = spirit.requireScript('spirit/limits/script.js').platformName();
-  const c = spawnSync('git', ['commit', '-q', '-m', 'pushorigin: ' + platform], { cwd: repo, encoding: 'utf8' });
-  return c.status === 0 ? '' : 'the commit was refused: ' + ((c.stderr || c.stdout) || '').trim();
+  const c = git(['commit', '-q', '-m', 'pushorigin: ' + platform], repo);
+  return c.exitCode === 0 ? '' : 'the commit was refused: ' + ((c.stderr || c.stdout) || '').trim();
 }
 function pushorigin(args) {
   const a = args || {};
   if (!a.repo) return push(a);
-  const head = function () { return (spawnSync('git', ['rev-parse', 'HEAD'], { cwd: a.repo, encoding: 'utf8' }).stdout || '').trim(); };
+  const head = function () { return (git(['rev-parse', 'HEAD'], a.repo).stdout || '').trim(); };
   const before = head();
-  const staged = (spawnSync('git', ['write-tree'], { cwd: a.repo, encoding: 'utf8' }).stdout || '').trim();
+  const staged = (git(['write-tree'], a.repo).stdout || '').trim();
   const owner = OWNER.nodeOwnsSpiritRepo(a.repo, require('path').join(a.repo, 'spirit', 'run'));
   const refused = commitAll(a.repo, owner);
   if (refused) return Promise.resolve({ ok: false, reason: refused });
   const committed = head() !== before;
   return push({ repo: a.repo, to: 'master' }).then(function (r) {
     if (!(r && r.ok) && committed && before) {
-      spawnSync('git', ['reset', '-q', '--soft', before], { cwd: a.repo });
-      if (staged) spawnSync('git', ['read-tree', staged], { cwd: a.repo });
+      git(['reset', '-q', '--soft', before], a.repo);
+      if (staged) git(['read-tree', staged], a.repo);
     }
     return r;
   });

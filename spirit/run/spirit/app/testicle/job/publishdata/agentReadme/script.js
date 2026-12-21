@@ -4,7 +4,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { runSync } = spirit.requireScript('spirit/job/run/script.js');
 
 const RAM_MB = 512;
 const DISK_MB = 512;
@@ -59,8 +59,8 @@ function summaryOf(cap) {
 
 function spiritNodes() {
   const lines = process.platform === 'win32'
-    ? spawnSync('powershell', ['-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | ForEach-Object { $_.CommandLine }"], { encoding: 'utf8', windowsHide: true }).stdout
-    : spawnSync('ps', ['-eo', 'args'], { encoding: 'utf8' }).stdout;
+    ? runSync({ command: 'powershell', args: ['-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | ForEach-Object { $_.CommandLine }"] }).stdout
+    : runSync({ command: 'ps', args: ['-eo', 'args'] }).stdout;
   return String(lines || '').split(/\r?\n/).filter(function (l) { return /\bnode(\.exe)?["']?\s/i.test(l) && /spirit[\/\\]server\.js/.test(l); }).length;
 }
 function machineOf() {

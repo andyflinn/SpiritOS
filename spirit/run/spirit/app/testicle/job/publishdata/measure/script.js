@@ -4,7 +4,7 @@
 const fs = require('fs');
 const net = require('net');
 const path = require('path');
-const { spawn, spawnSync } = require('child_process');
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 const AT_REST_MS = 30000;
 const CALLS = 100;
@@ -17,7 +17,7 @@ function median(a) { if (!a.length) return 0; const s = a.slice().sort(function 
 function max(a) { return a.length ? Math.max.apply(null, a) : 0; }
 function freePort() { return new Promise(function (resolve) { const s = net.createServer(); s.listen(0, '127.0.0.1', function () { const p = s.address().port; s.close(function () { resolve(p); }); }); }); }
 async function until(fn, ms) { const end = Date.now() + ms; while (Date.now() < end) { try { if (await fn()) return true; } catch (e) {  } await sleep(250); } return false; }
-function stop(child) { return new Promise(function (r) { if (!child || child.exitCode !== null) return r(); child.once('exit', function () { r(); }); try { child.kill(); } catch (e) { r(); } setTimeout(r, 6000); }); }
+function stop(child) { if (!child) return Promise.resolve(); child.kill(); return child.done.then(function () {}); }
 
 async function call(base, verb, args) {
   const r = await spirit.requireScript('spirit/testicle/headLessChrome/script.js').labCall(new URL(base).port, verb, args);
@@ -27,7 +27,7 @@ async function call(base, verb, args) {
 
 function rssOf(pid) {
   if (process.platform === 'win32') {
-    const out = spawnSync('tasklist', ['/FI', 'PID eq ' + pid, '/FO', 'CSV', '/NH'], { encoding: 'utf8', windowsHide: true }).stdout || '';
+    const out = jobRun.runSync({ command: 'tasklist', args: ['/FI', 'PID eq ' + pid, '/FO', 'CSV', '/NH'] }).stdout;
     const m = /"([^"]+) K"\s*$/.exec(out.trim());
     return m ? Number(m[1].replace(/[^\d]/g, '')) * 1024 : 0;
   }
@@ -37,7 +37,7 @@ function rssOf(pid) {
 function cpuOf(pid) {
   if (!pid) return 0;
   if (process.platform === 'win32') {
-    const out = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', '(Get-Process -Id ' + Number(pid) + ').TotalProcessorTime.TotalMilliseconds'], { encoding: 'utf8', windowsHide: true }).stdout || '';
+    const out = jobRun.runSync({ command: 'powershell', args: ['-NoProfile', '-NonInteractive', '-Command', '(Get-Process -Id ' + Number(pid) + ').TotalProcessorTime.TotalMilliseconds'] }).stdout;
     return Number(String(out).trim().replace(',', '.')) || 0;
   }
   try { const f = fs.readFileSync('/proc/' + pid + '/stat', 'utf8').split(') ')[1].split(' '); return (Number(f[11]) + Number(f[12])) * 10; } catch (e) { return 0; }
@@ -55,7 +55,7 @@ async function labNode(lab) {
   const cfgFile = path.join(got.run, 'spirit', 'state', 'config.json');
   fs.mkdirSync(path.dirname(cfgFile), { recursive: true });
   fs.writeFileSync(cfgFile, JSON.stringify({ spiritHome: path.join(got.root, '.spiritHome') }));
-  const child = spawn(process.execPath, ['spirit/server/script.js', '--port', String(port)], { cwd: got.run, stdio: 'ignore', windowsHide: true });
+  const child = jobRun.run({ command: process.execPath, args: ['spirit/server/script.js', '--port', String(port)], cwd: got.run });
   got.started(child.pid);
   const base = 'http://127.0.0.1:' + port;
   const up = await until(function () { return call(base, 'spirit.branch', {}).then(function (r) { return r.status === 200; }); }, UP_MS);
@@ -70,7 +70,7 @@ async function labRelay(lab, ownerKey) {
   const auth = spirit.requireScript('spirit/relayAuth/script.js');
   auth.writeOwner(got.run, ownerKey);
   const port = await freePort();
-  const child = spawn(process.execPath, ['spirit/server/script.js', '--relay', '--port', String(port)], { cwd: got.run, stdio: 'ignore', windowsHide: true });
+  const child = jobRun.run({ command: process.execPath, args: ['spirit/server/script.js', '--relay', '--port', String(port)], cwd: got.run });
   got.started(child.pid);
   const base = 'http://127.0.0.1:' + port;
   const up = await until(function () { return fetch(base + '/').then(function (r) { return r.status > 0; }); }, UP_MS);
@@ -253,7 +253,7 @@ async function memberCost(lab, ownerKey, tell) {
   lab.seatMembers(got.run, ids.map(function (id, i) { return { publicKey: id.publicKey, publicLabel: 'm' + i }; }));
   const port = await freePort();
   const inspect = await freePort();
-  const child = spawn(process.execPath, ['--inspect=127.0.0.1:' + inspect, 'spirit/server/script.js', '--relay', '--port', String(port)], { cwd: got.run, stdio: 'ignore', windowsHide: true });
+  const child = jobRun.run({ command: process.execPath, args: ['--inspect=127.0.0.1:' + inspect, 'spirit/server/script.js', '--relay', '--port', String(port)], cwd: got.run });
   got.started(child.pid);
   const base = 'http://127.0.0.1:' + port;
   const streams = [];
