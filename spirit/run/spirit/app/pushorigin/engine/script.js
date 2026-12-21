@@ -3,9 +3,13 @@
 const { spawnSync } = require('child_process');
 const { push } = spirit.requireScript('spirit/git/push/script.js');
 function ownClone() { return (spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: __dirname, encoding: 'utf8' }).stdout || '').trim(); }
-function commitAll(repo) {
+const OWNER = spirit.requireScript('spirit/git/owner/script.js');
+function records(repo, args) { return (spawnSync('git', args, { cwd: repo, encoding: 'utf8' }).stdout || '').split('\n').map(function (f) { return f.trim(); }).filter(OWNER.isRecord); }
+function commitAll(repo, owner) {
   const add = spawnSync('git', ['add', '-A'], { cwd: repo, encoding: 'utf8' });
   if (add.status !== 0) return 'git add failed: ' + ((add.stderr || add.stdout) || '').trim();
+  const held = owner ? [] : records(repo, ['diff', '--cached', '--name-only']);
+  if (held.length) spawnSync('git', ['reset', '-q', '--'].concat(held), { cwd: repo });
   if (spawnSync('git', ['diff', '--cached', '--quiet'], { cwd: repo }).status === 0) return '';
   const platform = spirit.requireScript('spirit/limits/script.js').platformName();
   const c = spawnSync('git', ['commit', '-q', '-m', 'pushorigin: ' + platform], { cwd: repo, encoding: 'utf8' });
@@ -17,7 +21,8 @@ function pushorigin(args) {
   const head = function () { return (spawnSync('git', ['rev-parse', 'HEAD'], { cwd: a.repo, encoding: 'utf8' }).stdout || '').trim(); };
   const before = head();
   const staged = (spawnSync('git', ['write-tree'], { cwd: a.repo, encoding: 'utf8' }).stdout || '').trim();
-  const refused = commitAll(a.repo);
+  const owner = OWNER.nodeOwnsSpiritRepo(a.repo);
+  const refused = commitAll(a.repo, owner);
   if (refused) return Promise.resolve({ ok: false, reason: refused });
   const committed = head() !== before;
   return push({ repo: a.repo, to: 'master' }).then(function (r) {

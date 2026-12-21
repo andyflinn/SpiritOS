@@ -14,6 +14,7 @@ test.after(function () { try { require('fs').rmSync(tempFolder.path('spirit/app/
 
 function git(args, cwd) { return spawnSync('git', args, { cwd: cwd, encoding: 'utf8' }); }
 const FILE = path.join(RUN, 'spirit', 'app', 'pushorigin', 'engine', 'script.js');
+const OWNER = S.requireScript('spirit/git/owner/script.js');
 
 const W = {};
 test.after(function () { if (W.tmp) { try { fs.rmSync(W.tmp, { recursive: true, force: true }); } catch (e) {  } } });
@@ -36,7 +37,7 @@ test.run('a clone is made with one commit its bare origin does not hold', 0.2, f
   W.run = path.join(clone, 'spirit', 'run');
   const repo = path.resolve(path.dirname(FILE), '..', '..', '..', '..', '..', '..');
   (spawnSync('git', ['ls-files', '--', 'spirit/run/spirit'], { cwd: repo, encoding: 'utf8', maxBuffer: 1 << 26 }).stdout || '').split('\n').filter(Boolean)
-    .filter(function (f) { return fs.existsSync(path.join(repo, f)); })
+    .filter(function (f) { return fs.existsSync(path.join(repo, f)) && !OWNER.isRecord(f); })
     .forEach(function (f) { const d = path.join(clone, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(repo, f), d); });
   fs.mkdirSync(path.dirname(copy), { recursive: true });
   fs.copyFileSync(FILE, copy);
@@ -192,3 +193,35 @@ test.run('pushorigin where a file needs merging leaves staged exactly what its o
   if (!M.w || M.stagedBefore !== 'new.txt') return false;
   return ((git(['diff', '--cached', '--name-only'], M.w.clone).stdout || '').trim() === 'new.txt') || false;
 }, test.limit.quick);
+
+const RECORD = 'spirit/run/spirit/zz/test/script.json';
+function withRecord(w) { fs.mkdirSync(path.dirname(path.join(w.clone, RECORD)), { recursive: true }); fs.writeFileSync(path.join(w.clone, RECORD), '{}\n'); return w; }
+function ownedBy(w, key) { const at = path.join(w.clone, OWNER.OWNER_AT); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, JSON.stringify({ key: key })); git(['add', OWNER.OWNER_AT], w.clone); git(['commit', '-q', '-m', 'owner'], w.clone); return git(['push', '-q', 'origin', 'HEAD:master'], w.clone).status === 0 ? w : null; }
+const N = {};
+test.run('pushorigin on a node that is not the repo owner ends ok with a test/script.json changed', 0.6, async function () {
+  const m = lib(); if (!m) return false;
+  const w = world(''); if (!w) return false;
+  N.w = ownedBy(withRecord(w), 'zzSomeoneElse');
+  if (!N.w) return false;
+  try { N.r = await m.pushorigin({ repo: N.w.clone }); } catch (e) { N.r = null; }
+  return (!!N.r && N.r.ok === true) || false;
+}, test.limit.slow, { why: 'it makes a git clone with a bare origin and pushes' });
+test.run('pushorigin on a node that is not the repo owner leaves the test/script.json out of origin master, and pushes the rest', 0.8, function () {
+  return (!!N.w && onMaster(N.w, RECORD) === null && onMaster(N.w, 'new.txt') === 'new\n') || false;
+}, test.limit.quick);
+test.run('pushorigin on a node that is not the repo owner keeps the test/script.json in the clone, uncommitted', 0.6, function () {
+  if (!N.w) return false;
+  let text = null; try { text = fs.readFileSync(path.join(N.w.clone, RECORD), 'utf8'); } catch (e) { text = null; }
+  const s = (git(['status', '--porcelain', '-uall'], N.w.clone).stdout || '').trim();
+  return (text === '{}\n' && s.indexOf('zz/test/script.json') !== -1) || false;
+}, test.limit.quick);
+const O = {};
+test.run('pushorigin on the repo owner\'s node puts a changed test/script.json on origin master', 0.8, async function () {
+  const m = lib(); if (!m) return false;
+  const key = OWNER.nodeKey(); if (!key) return false;
+  const w = world(''); if (!w) return false;
+  O.w = ownedBy(withRecord(w), key);
+  if (!O.w) return false;
+  try { O.r = await m.pushorigin({ repo: O.w.clone }); } catch (e) { O.r = null; }
+  return (!!O.r && O.r.ok === true && onMaster(O.w, RECORD) === '{}\n') || false;
+}, test.limit.slow, { why: 'it makes a git clone with a bare origin and pushes' });

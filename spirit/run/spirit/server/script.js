@@ -1266,6 +1266,7 @@ catch (e) {
 const startEmail = common.emailFromArgs(process.argv.slice(2));
 common.answerClientErrors(server);
 if (relayAt) server.requestTimeout = 0;
+if (!relayAt) { try { spirit.requireScript('spirit/git/hook/script.js').install(); } catch (e) {  } }
 server.listen(port, BIND_HOST, () => {
   if (relayAt) { relayAt.listening(BIND_HOST); return; }
   hub.joinAtStart(startEmail, { router: peerRouter, port: Number(port) || spirit.DEFAULT_SPIRIT_PORT, probe: contactHub.relayKeyAsk(peerRouter) })
