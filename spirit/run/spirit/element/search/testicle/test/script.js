@@ -474,7 +474,7 @@ test.run('with the suite unselected and no script chosen, every script\'s tests 
 
 test.run('a test set on the node shows in the list with no press', 0.2, async function () {
   if (mounted()) return false;
-  const r = await plant({ script: B, suite: BS, test: 'beta answers later', verified: true, severity: 1 });
+  const r = await plant({ script: B, suite: BS, test: 'beta answers later', verified: false, severity: 0.4 });
   if (r.status !== 200) return false;
   const ok = await until(function () { return T('cells()').then(function (rows) { return (rows || []).some(function (x) { return titleOf(x) === 'beta answers later'; }); }); }, 10000);
   return !!ok || false;
@@ -489,7 +489,7 @@ test.run('destroy leaves its container empty', 0.2, async function () {
 const LOUDB = function (i) { return 'beta passes loudly, number ' + i; };
 const REDA = function (i) { return 'alpha fails, number ' + i; };
 const QUOKKA = 'alpha passes quietly, the quokka';
-const REDS = 27 + GAMMA_REDS;
+const REDS = 28 + GAMMA_REDS;
 const PLANTED = 'spirit/zzTsearch';
 const plantedCells = function () { return T('cells()').then(function (rows) { return (rows || []).filter(function (r) { return String(r.key).indexOf(PLANTED) === 0; }); }); };
 let many = false, opened = '';

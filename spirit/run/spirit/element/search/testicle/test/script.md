@@ -51,7 +51,7 @@ unnarrowed answer does not hold.
 - Two dropdown selectors, script first. With no script chosen every script's tests show and the suite selector offers every
   suite. The script selector lists production scripts only; a script chosen narrows the rows; its suites are listed in the
   suite selector, and a suite chosen narrows them; None unselects each again.
-- A test set on the node shows in the list with no press (a pass, at 1).
+- A test set on the node shows in the list with no press (a failure, at 0.4: a full page cache drops green rows first, so a pass could be dropped before the list draws it, as in the list's own suite).
 - destroy leaves its container empty.
 - The search fix (goal/G47.1, the box: *"Every test search answers its failed tests first, then by severity"*, *"Opened
   with no words and no selector, the page shows the reds first; typed words show the tests they find"*; Q17, one answer):
