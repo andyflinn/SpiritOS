@@ -2,7 +2,7 @@
 const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
+const { run: runJob } = spirit.requireScript('spirit/job/run/script.js');
 
 function placeKeys(rel) { const k = rel.replace(/\.js$/, '').split('/'); if (k.length > 1 && k[k.length - 1] === 'script') k.pop(); return k.slice(1); }
 
@@ -67,14 +67,12 @@ function spawned(run, o) {
   return new Promise(function (resolve) {
     const beside = function () { try { return fs.readdirSync(run).filter(function (n) { return n !== 'spirit'; }); } catch (e) { return null; } };
     const runBefore = beside();
-    const kid = spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/loadProbe/script.js', [JSON.stringify(o)]), { cwd: run, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    const kid = runJob({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/loadProbe/script.js', [JSON.stringify(o)]), cwd: run, limitMs: 20000 });
+    kid.closeInput();
     let out = '';
-    kid.stdout.on('data', function (d) { out += d; });
-    kid.stderr.on('data', function (d) { out += d; });
-    let hung = false;
-    const t = setTimeout(function () { hung = true; kid.kill('SIGKILL'); }, 20000);
-    kid.on('close', function () {
-      clearTimeout(t);
+    kid.onLine(function (l) { out += l + '\n'; });
+    kid.done.then(function (d) {
+      const hung = d.ended === 'limit';
       const read = function (re) { const m = re.exec(out); try { return m ? JSON.parse(m[1]) : null; } catch (e) { return null; } };
       const r = read(/\n@@(\{.*)\n/);
       const names = read(/\n@@names(\{.*)\n/);

@@ -500,7 +500,10 @@ async function suiteRun(sha) {
   const lab = SUITES.lab;
   const ready = async function () {
     const states = path.join(lab.run, 'spirit', 'state');
+    const AUTH = spirit.requireScript('spirit/relayAuth/script.js');
+    const identity = AUTH.loadIdentity(lab.run) || AUTH.generateIdentity(lab.name);
     fs.rmSync(states, { recursive: true, force: true });
+    AUTH.saveIdentity(lab.run, identity);
     fs.rmSync(path.dirname(spirit.requireScript('spirit/tempFolder/script.js').path('x', { run: lab.run })), { recursive: true, force: true });
     fs.mkdirSync(states, { recursive: true });
     fs.writeFileSync(path.join(states, 'environment.json'), JSON.stringify({ PORT: await testicleDoor() }));

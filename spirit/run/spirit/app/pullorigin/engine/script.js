@@ -4,12 +4,12 @@ const spiritTime = spirit.requireScript('spirit/time/script.js');
 
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { runSync } = spirit.requireScript('spirit/job/run/script.js');
 
 const GIT_ENV = Object.assign({}, process.env, { LC_ALL: 'C', LANG: 'C', LANGUAGE: 'C' });
-function git(args, cwd) { return spawnSync('git', args, { cwd: cwd, encoding: 'utf8', timeout: 60000, env: GIT_ENV, windowsHide: true }); }
+function git(args, cwd) { return runSync({ command: 'git', args: args, cwd: cwd, env: GIT_ENV, limitMs: 60000 }); }
 function out(r) { return ((r && (r.stdout || '') + (r.stderr || '')) || '').trim(); }
-function ok(r) { return !!r && r.status === 0; }
+function ok(r) { return !!r && r.exitCode === 0; }
 
 const BRANCH = 'master';
 const IN_PROGRESS = [

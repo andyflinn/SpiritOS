@@ -83,7 +83,7 @@ const TREE_MS = 3000;
 function readTree() {
   const repo = path.join(RUN, '..', '..');
   const began = Date.now();
-  const listed = require('child_process').execFileSync('git', ['ls-files'], { cwd: repo, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean);
+  const listed = SPIRIT.requireScript('spirit/job/run/script.js').runSync({ command: 'git', args: ['ls-files'], cwd: repo }).stdout.split('\n').filter(Boolean);
   listed.forEach(function (f) { try { read(path.join(repo, f)); } catch (e) {  } });
   files().all.forEach(function (f) { try { read(f); } catch (e) {  } });
   return { files: listed.length, ms: Date.now() - began };

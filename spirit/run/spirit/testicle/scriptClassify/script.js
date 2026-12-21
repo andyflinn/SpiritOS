@@ -2,7 +2,7 @@
 const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
+const { runSync } = spirit.requireScript('spirit/job/run/script.js');
 const { Worker } = require('worker_threads');
 const AS_COMMAND = spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/scriptClassify/script.js');
 const test = AS_COMMAND ? SPIRIT.requireScript('spirit/testicle/testReport/script.js') : null;
@@ -20,7 +20,7 @@ const LACKS_BROWSER = /\b(window|document|navigator|location|localStorage|sessio
 function posix(p) { return String(p).split(path.sep).join('/'); }
 const PATH = SPIRIT.requireScript('spirit/path/script.js');
 function productScripts() {
-  return execFileSync('git', ['ls-files'], { cwd: RUN, encoding: 'utf8' }).split('\n')
+  return runSync({ command: 'git', args: ['ls-files'], cwd: RUN }).stdout.split('\n')
     .filter(function (f) { return /^spirit\//.test(f) && PATH.isScript(f) && fs.existsSync(path.join(RUN, f)); });
 }
 const given = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; })

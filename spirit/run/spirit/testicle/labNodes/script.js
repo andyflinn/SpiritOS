@@ -3,7 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
+const { runSync } = spirit.requireScript('spirit/job/run/script.js');
 
 const HOME = path.resolve(spirit.runRoot, '..', '..');
 const AROUND = path.resolve(HOME, '..', '..');
@@ -20,7 +20,9 @@ const POOLS = { node: ['personal1', 'personal2', 'personal3', 'personal4', 'pers
 const sleepSync = function (ms) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); };
 const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 function git(args, opts) {
-  return execFileSync('git', args, Object.assign({ windowsHide: true, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 26 }, opts || {})).trim();
+  const r = runSync({ command: 'git', args: args, cwd: (opts || {}).cwd });
+  if (r.exitCode !== 0) throw new Error('git ' + args.join(' ') + ': ' + r.stderr);
+  return r.stdout.trim();
 }
 function labGit(args) { return git(['--git-dir=' + path.join(LAB_REPO, '.git'), '--work-tree=' + REPO].concat(args), { cwd: REPO }); }
 function alive(pid) { if (!pid) return false; try { process.kill(Number(pid), 0); return true; } catch (e) { return e.code === 'EPERM'; } }

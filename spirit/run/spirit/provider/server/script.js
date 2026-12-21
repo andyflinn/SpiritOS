@@ -5,7 +5,6 @@ const { createProbabilityBucket } = spirit.requireScript('spirit/listLimiter/scr
 const { probabilityStringObjectMatch } = spirit.requireScript('spirit/search/object/script.js');
 const limits = spirit.requireScript('spirit/limits/script.js');
 const spiritErrors = spirit.requireScript('spirit/error/script.js');
-const childProcess = require('child_process');
 const path = require('path');
 
 const JOB = 'spirit.provider';
@@ -93,9 +92,9 @@ function heard(m) {
 }
 function startProxy() {
   const started = spirit.requireScript('spirit/path/script.js').startArgs(spirit.appParts('spirit/provider/proxy').script, [held.node.rootDir]);
-  const child = childProcess.fork(path.join(held.node.rootDir, started[0]), started.slice(1), { cwd: held.node.rootDir, stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+  const child = spirit.requireScript('spirit/job/run/script.js').run({ command: process.execPath, args: [path.join(held.node.rootDir, started[0])].concat(started.slice(1)), cwd: held.node.rootDir });
   held.child = child;
-  child.on('message', heard);
+  child.onMessage(heard);
   const gone = function () {
     if (held.child !== child) return;
     held.child = null;
@@ -104,8 +103,7 @@ function startProxy() {
     const again = setTimeout(function () { if (!held.child) startProxy(); }, PROXY_AGAIN_MS);
     if (again.unref) again.unref();
   };
-  child.on('exit', gone);
-  child.on('error', gone);
+  child.done.then(gone);
 }
 function startOnce(node, offerTables) {
   if (!held.node) {
@@ -117,7 +115,7 @@ function startOnce(node, offerTables) {
   if (!held.child) startProxy();
 }
 function relay(api, verb, args, res) {
-  if (!held.child || !held.child.connected) { refusedInto(res, 'proxy-down', 'the proxy is not running'); return; }
+  if (!held.child) { refusedInto(res, 'proxy-down', 'the proxy is not running'); return; }
   const id = ++held.next;
   held.calls.set(id, res);
   held.child.send({ id: id, api: api, verb: verb, args: args });

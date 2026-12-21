@@ -4,9 +4,9 @@ const appServer = spirit.requireScript('spirit/server/app/script.js');
 const { pushorigin, ownClone } = spirit.requireScript('spirit/app/pushorigin/engine/script.js');
 const JOB = spirit.requireScript('spirit/server/app/script.js').job;
 function tell(state, text) { return Promise.resolve(JOB.cycle({ state: state, text: text })).then(null, function () {  }); }
-const { spawnSync: gitRun } = require('child_process');
+const { runSync } = spirit.requireScript('spirit/job/run/script.js');
 function isWorktree(repo) {
-  const one = function (a) { return (gitRun('git', ['rev-parse', '--path-format=absolute', a], { cwd: repo, encoding: 'utf8' }).stdout || '').trim(); };
+  const one = function (a) { return runSync({ command: 'git', args: ['rev-parse', '--path-format=absolute', a], cwd: repo }).stdout.trim(); };
   const own = one('--git-dir'), common = one('--git-common-dir');
   return !!own && !!common && require('path').resolve(own) !== require('path').resolve(common);
 }
