@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
@@ -8,6 +7,7 @@ const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
 const W = {};
 const stateOf = function () { try { return JSON.parse(fs.readFileSync(path.join(W.node.run, 'spirit', 'state', 'console', 'node.json'), 'utf8')); } catch (e) { return null; } };
@@ -20,7 +20,7 @@ const history = function () {
 };
 const last = function () { const h = history(); return h && h.length ? h[h.length - 1] : null; };
 function run(words, input) {
-  const kid = jobRun.run({ command: process.execPath, args: [path.join(W.node.run, 'spirit', 'console', 'script.js')].concat(words || []), cwd: W.node.root });
+  const kid = childNode.start({ args: [path.join(W.node.run, 'spirit', 'console', 'script.js')].concat(words || []), cwd: W.node.root });
   const p = { kid: kid, out: '', err: '', ended: false, code: null };
   kid.onStdout(function (d) { p.out += d; });
   kid.onStderr(function (d) { p.err += d; });
@@ -113,7 +113,7 @@ test.run('"path <<" at the root is refused with an error, and the path stays the
   return refused(p, '') || false;
 }, test.limit.slow, { why: 'it runs console.js as a child process' });
 const verbsOf = function (rel) {
-  const r = jobRun.runSync({ command: process.execPath, args: ['-e', 'process.stdout.write(JSON.stringify(Object.keys(require(process.argv[1]).verbs || {}).sort()))', rel ? path.join(W.node.run, 'spirit', rel, 'api.js') : path.join(W.node.run, 'spirit', 'script.js')], limitMs: 30000 });
+  const r = childNode.run({ args: ['-e', 'process.stdout.write(JSON.stringify(Object.keys(require(process.argv[1]).verbs || {}).sort()))', rel ? path.join(W.node.run, 'spirit', rel, 'api.js') : path.join(W.node.run, 'spirit', 'script.js')], limitMs: 30000 });
   try { return JSON.parse(r.stdout); } catch (e) { return null; }
 };
 const fileOf = function (rel, verb) { try { return JSON.parse(fs.readFileSync(path.join(W.node.run, 'spirit', rel, verb + '.json'), 'utf8')); } catch (e) { return null; } };

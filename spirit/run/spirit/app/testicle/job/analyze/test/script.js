@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const fs = require('fs');
 const path = require('path');
 const { DatabaseSync } = require('node:sqlite');
@@ -8,6 +7,7 @@ const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = S.requireScript('spirit/tempFolder/script.js').tempFolder;
 const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const SUBJECT = path.join(RUN, 'spirit', 'app', 'testicle', 'job', 'analyze', 'script.js');
 
 const TM = 1000000000000 - 60000, T0 = 1000000000000, T1 = T0 + 60000, T2 = T0 + 120000;
@@ -86,7 +86,7 @@ function run(root, args) {
   if (!fs.existsSync(copy) && fs.existsSync(SUBJECT)) { fs.mkdirSync(path.dirname(copy), { recursive: true }); fs.copyFileSync(SUBJECT, copy); }
   const spiritHere = path.join(root, 'spirit', 'script.js');
   if (!fs.existsSync(spiritHere)) fs.writeFileSync(spiritHere, "'use strict';\nmodule.exports = require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ");\nmodule.exports.runRoot = " + JSON.stringify(root) + ';\n');
-  const r = jobRun.runSync({ command: process.execPath, args: startedAt(root).concat(args || []), cwd: root, limitMs: 60000 });
+  const r = childNode.run({ args: startedAt(root).concat(args || []), cwd: root, limitMs: 60000 });
   let json = null;
   try { json = JSON.parse(r.stdout); } catch (e) { json = null; }
   return { code: r.exitCode, out: r.stdout || '', err: r.stderr || '', json: json };
@@ -198,7 +198,7 @@ test.run('started while testicle.db is held by a write for 2 s, it waits and ans
   const db = new DatabaseSync(path.join(W.root, 'spirit', 'state', 'app', 'testicle', 'data', 'testicle.db'));
   db.exec('BEGIN EXCLUSIVE');
   db.exec('UPDATE testicle SET severity = severity WHERE id = (SELECT min(id) FROM testicle)');
-  const kid = jobRun.run({ command: process.execPath, args: startedAt(W.root), cwd: W.root });
+  const kid = childNode.start({ args: startedAt(W.root), cwd: W.root });
   let out = '';
   kid.onStdout(function (d) { out += d; });
   let closed = false;

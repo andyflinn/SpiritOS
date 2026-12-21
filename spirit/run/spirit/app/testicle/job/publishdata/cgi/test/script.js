@@ -11,6 +11,7 @@ const RUN = spirit.runRoot;
 const test = SP.requireScript('spirit/testicle/testReport/script.js');
 const STARTS = SP.requireScript('spirit/path/script.js');
 const tempFolder = SP.requireScript('spirit/tempFolder/script.js').tempFolder;
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/testicle/job/publishdata/test/publishdata/' + name + tempAsked); }
 test.after(function () { try { require('fs').rmSync(tempFolder.path('spirit/app/testicle/job/publishdata/test/publishdata'), { recursive: true, force: true }); } catch (e) {  } });
@@ -30,7 +31,7 @@ test.run('run with no argument, publishdata does not stop at its usage', 0.2, as
   try {
     const env = Object.assign({}, process.env, { SPIRIT_CALLBACK_URL: 'http://localhost:' + port + '/spirit' });
     delete env.SPIRIT_JOB_ID;
-    const r = jobRun.runSync({ command: process.execPath, args: [path.join(RUN, PD_STARTED[0])].concat(PD_STARTED.slice(1)), cwd: tmp, env: env, limitMs: 30000 });
+    const r = childNode.run({ args: [path.join(RUN, PD_STARTED[0])].concat(PD_STARTED.slice(1)), cwd: tmp, env: env, limitMs: 30000 });
     W.said = String(r.stdout || '') + String(r.stderr || '');
     W.status = r.exitCode;
     return (r.exitCode !== 2 && !/usage:/.test(W.said)) ? true : false;
@@ -190,7 +191,7 @@ const STUB = [
 async function publish(cwd, args, extraEnv) {
   try { fs.unlinkSync(LOG); } catch (e) {  }
   const ownWorld = function () { const e = Object.assign({}, process.env, { PD_LOG: LOG }, extraEnv || {}); delete e.DEBUG; delete e.SPIRIT_CALLBACK_URL; delete e.SPIRIT_JOB_ID; return e; };
-  const r = await new Promise(function (resolve) { const kid = jobRun.run({ command: process.execPath, args: ['-r', PRELOAD, PLANTED_STARTER].concat(PD_STARTED.slice(1), args), cwd: cwd, env: ownWorld(), limitMs: 280000 }); let out = ''; let err = ''; kid.onStdout(function (d) { out += d; }); kid.onStderr(function (d) { err += d; }); kid.done.then(function (d) { resolve({ status: d.ended === 'exit' ? d.exitCode : null, stdout: out, stderr: err }); }); });
+  const r = await new Promise(function (resolve) { const kid = childNode.start({ args: ['-r', PRELOAD, PLANTED_STARTER].concat(PD_STARTED.slice(1), args), cwd: cwd, env: ownWorld(), limitMs: 280000 }); let out = ''; let err = ''; kid.onStdout(function (d) { out += d; }); kid.onStderr(function (d) { err += d; }); kid.done.then(function (d) { resolve({ status: d.ended === 'exit' ? d.exitCode : null, stdout: out, stderr: err }); }); });
   let asks = [];
   try { asks = fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map(function (l) { return JSON.parse(l); }); } catch (e) { asks = []; }
   return { status: r.status, out: String(r.stdout || '').trim(), err: String(r.stderr || '').trim(), all: asks, asks: asks.filter(function (a) { return a.verb; }), required: asks.filter(function (a) { return a.require; }), progress: asks.filter(function (a) { return a.progress; }).map(function (a) { return a.progress; }), jobs: asks.filter(function (a) { return a.job; }).map(function (a) { return a.job; }), joblogs: asks.filter(function (a) { return typeof a.joblog === 'string'; }).map(function (a) { return a.joblog; }) };
@@ -1205,7 +1206,7 @@ test.run('started as the node starts it, through the launcher with --pipe, its s
   fs.mkdirSync(path.join(TMP, 'served'), { recursive: true });
   const env = Object.assign({}, process.env, { SPIRIT_CALLBACK_URL: 'http://localhost:1/spirit' });
   delete env.SPIRIT_JOB_ID;
-  const kid = jobRun.run({ command: process.execPath, args: [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/testicle/job/publishdata/cgi/script.js', '{}', '--pipe', pipe, '--state', path.join(TMP, 'served'), '--node', JSON.stringify({ name: 'zz', publicKey: 'zz', ownerKey: '' })], cwd: RUN, env: env });
+  const kid = childNode.start({ args: [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/testicle/job/publishdata/cgi/script.js', '{}', '--pipe', pipe, '--state', path.join(TMP, 'served'), '--node', JSON.stringify({ name: 'zz', publicKey: 'zz', ownerKey: '' })], cwd: RUN, env: env });
   let over = false;
   kid.done.then(function () { over = true; });
   const reached = function () { return new Promise(function (done) { const s = require('net').connect(pipe, function () { s.destroy(); done(true); }); s.on('error', function () { done(false); }); }); };
@@ -1217,7 +1218,7 @@ test.run('started as the node starts it, through the launcher with --pipe, its s
 }, test.limit.slow, { why: 'it starts publishdata as a process and waits for its pipe' });
 test.run('with testicle writing its database as it reads, the test state is still written', 0.8, async function () {
   if (!WR.ready) return false;
-  const holder = jobRun.run({ command: process.execPath, args: ['-e', "const { DatabaseSync } = require('node:sqlite'); const db = new DatabaseSync(process.argv[1]); db.exec('BEGIN EXCLUSIVE'); process.stdout.write('held'); setTimeout(function () { db.exec('COMMIT'); db.close(); }, 4000);", PLANTED_DB] });
+  const holder = childNode.start({ args: ['-e', "const { DatabaseSync } = require('node:sqlite'); const db = new DatabaseSync(process.argv[1]); db.exec('BEGIN EXCLUSIVE'); process.stdout.write('held'); setTimeout(function () { db.exec('COMMIT'); db.close(); }, 4000);", PLANTED_DB] });
   const held = await new Promise(function (done) { holder.onStdout(function () { done(true); }); holder.done.then(function () { done(false); }); });
   const dir = path.join(TMP, 'locked');
   const run = held ? await publish(CLONE, ['45440', '--only', 'packets', '--out', dir, '--asks', '1'], STOOD_IN) : null;

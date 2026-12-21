@@ -15,6 +15,7 @@ test.after(function () { try { require('fs').rmSync(tempFolder.path('spirit/app/
 function git(args, cwd) { return jobRun.runSync({ command: 'git', args: args, cwd: cwd }); }
 const FILE = path.join(RUN, 'spirit', 'app', 'pullorigin', 'engine', 'script.js');
 const lib = function () { try { return require(FILE).pullorigin; } catch (e) { return null; } };
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
 const W = { tmps: [] };
 test.after(function () { W.tmps.forEach(function (t) { try { fs.rmSync(t, { recursive: true, force: true }); } catch (e) {  } }); });
@@ -150,7 +151,7 @@ test.run('run with no argument it syncs the clone it lives in, and its line says
   const copy = path.join(w.clone, 'spirit', 'run', 'spirit', 'app', 'pullorigin', 'engine', 'script.js');
   fs.mkdirSync(path.dirname(copy), { recursive: true });
   fs.copyFileSync(FILE, copy);
-  const r = jobRun.runSync({ command: process.execPath, args: S.requireScript('spirit/path/script.js').startArgs('spirit/app/pullorigin/engine/script.js'), cwd: path.join(w.clone, 'spirit', 'run'), limitMs: 120000 });
+  const r = childNode.run({ args: S.requireScript('spirit/path/script.js').startArgs('spirit/app/pullorigin/engine/script.js'), cwd: path.join(w.clone, 'spirit', 'run'), limitMs: 120000 });
   return (r.exitCode === 0 && /^pullorigin: ok/.test(r.stdout || '') && w.atFront() && (git(['ls-tree', '-r', '--name-only', 'master'], w.origin).stdout || '').indexOf('spirit/run/spirit/app/pullorigin/engine/script.js') !== -1) || false;
 }, test.limit.long, { why: 'it copies the tree and runs pullorigin in it' });
 

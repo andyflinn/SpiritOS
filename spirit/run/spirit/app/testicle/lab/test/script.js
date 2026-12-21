@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const LOADER = spirit;
 const fs = require('fs');
 const net = require('net');
@@ -11,6 +10,7 @@ const LABTYPE = 'spirit/type/object/lab/script.js';
 
 let M = null;
 const until = LOADER.requireScript('spirit/testicle/headLessChrome/script.js').until;
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const code = async function (f) { try { await f(); return ''; } catch (e) { return String((e && (e.refusal || e.code)) || ''); } };
 const listening = function (port) {
   return new Promise(function (resolve) {
@@ -21,7 +21,7 @@ const listening = function (port) {
 };
 const closed = function (port) { return until(function () { return listening(port).then(function (on) { return !on; }); }, 5000); };
 const deadPid = function () {
-  const c = jobRun.runSync({ command: process.execPath, args: ['-e', 'process.stdout.write(String(process.pid))'] });
+  const c = childNode.run({ args: ['-e', 'process.stdout.write(String(process.pid))'] });
   return Number(c.stdout);
 };
 const drain = async function () {

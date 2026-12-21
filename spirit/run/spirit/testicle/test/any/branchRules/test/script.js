@@ -9,6 +9,7 @@ const RUN = spirit.runRoot;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const RULE = SPIRIT.requireScript('spirit/testicle/test/any/branchRules/script.js');
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const ROUTE = 'spirit/testicle/test/branchRules/test/script';
 const PLANT = path.join(tempFolder(ROUTE), 'spirit', 'run');
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
@@ -181,7 +182,7 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
     const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });
     delete env.SPIRIT_WORLD_ASK;
     H.out = await new Promise(function (resolve) {
-      const kid = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', SCRIPTS), cwd: COPY.run, env: env });
+      const kid = childNode.start({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', SCRIPTS), cwd: COPY.run, env: env });
       let out = '';
       kid.onStdout(function (d) { out += d; });
       kid.onStderr(function (d) { out += d; });
@@ -222,7 +223,7 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
     const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });
     delete env.SPIRIT_WORLD_ASK;
     const out = await new Promise(function (resolve) {
-      const kid = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', ['spirit/zznewshape/script.js']), cwd: COPY2.run, env: env });
+      const kid = childNode.start({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', ['spirit/zznewshape/script.js']), cwd: COPY2.run, env: env });
       let o = '';
       kid.onStdout(function (d) { o += d; });
       kid.onStderr(function (d) { o += d; });
@@ -238,7 +239,7 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
     const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });
     delete env.SPIRIT_WORLD_ASK;
     return new Promise(function (resolve) {
-      const kid = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', ['spirit/zznewshape/script.js']), cwd: copyRun, env: env });
+      const kid = childNode.start({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', ['spirit/zznewshape/script.js']), cwd: copyRun, env: env });
       let o = '';
       kid.onStdout(function (d) { o += d; });
       kid.onStderr(function (d) { o += d; });

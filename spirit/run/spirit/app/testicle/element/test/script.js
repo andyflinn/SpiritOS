@@ -22,6 +22,7 @@ const APP = path.join(RUN, 'spirit', 'app', 'testicle');
 const FACE = path.join(APP, 'element', 'script.js');
 const T_SPIRIT = 'spirit/app/testicle/temp/spirit/';
 const Z = T_SPIRIT + 'zzTesticle/';
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const DEBUG_SCOPE = 'spirit/app/testicle/';
 const CLASSIFIER_STANDIN = T_SPIRIT + 'testicle/scriptClassify/script.js';
 const GENERALS = ['none', 'node', 'browser'].map(function (k) { return T_SPIRIT + 'testicle/run/' + k + '/script.js'; });
@@ -80,7 +81,7 @@ async function call(base, verb, args) {
   } catch (e) { return { status: 0, text: '', body: null }; }
 }
 function concerning(run, name) {
-  const lines = jobRun.output({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/testModule/script.js'), cwd: run }).split('\n').filter(Boolean);
+  const lines = childNode.output({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/testModule/script.js'), cwd: run }).split('\n').filter(Boolean);
   const own = path.posix.join(path.posix.dirname(name), 'test', path.posix.basename(name));
   const out = [];
   if (fs.existsSync(path.join(run, own))) out.push(own);

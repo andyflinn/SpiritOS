@@ -15,6 +15,7 @@ test.after(function () { try { require('fs').rmSync(tempFolder.path('spirit/app/
 function git(args, cwd) { return jobRun.runSync({ command: 'git', args: args, cwd: cwd }); }
 const FILE = path.join(RUN, 'spirit', 'app', 'pushorigin', 'engine', 'script.js');
 const OWNER = S.requireScript('spirit/git/owner/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
 const W = {};
 test.after(function () { if (W.tmp) { try { fs.rmSync(W.tmp, { recursive: true, force: true }); } catch (e) {  } } });
@@ -50,7 +51,7 @@ test.run('a clone is made with one commit its bare origin does not hold', 0.2, f
 
 test.run('run with no argument it ends well', 0.2, function () {
   if (!W.head) return false;
-  const r = jobRun.runSync({ command: process.execPath, args: S.requireScript('spirit/path/script.js').startArgs('spirit/app/pushorigin/engine/script.js'), cwd: W.run, limitMs: 60000 });
+  const r = childNode.run({ args: S.requireScript('spirit/path/script.js').startArgs('spirit/app/pushorigin/engine/script.js'), cwd: W.run, limitMs: 60000 });
   return r.exitCode === 0 ? true : false;
 }, test.limit.slow, { why: 'it runs pushorigin as a process' });
 test.run('origin now holds the commit of the repo it lives in', 0.2, function () {

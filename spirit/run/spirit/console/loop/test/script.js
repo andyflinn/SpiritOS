@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
@@ -8,6 +7,7 @@ const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
 const W = {};
 const UP = '\x1b[A';
@@ -17,7 +17,7 @@ const at = function () { const s = stateOf(); if (!s) return null; const p = Str
 const plain = function (t) { return String(t).replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replace(/\r/g, '\n'); };
 function open() {
   const tty = 'data:text/javascript,process.stdin.isTTY=true;process.stdout.isTTY=true;process.stdout.columns=200;';
-  const kid = jobRun.run({ command: process.execPath, args: ['--import', tty, path.join(W.node.run, 'spirit', 'console', 'script.js')], cwd: W.node.root, env: Object.assign({}, process.env, { TERM: 'xterm' }) });
+  const kid = childNode.start({ args: ['--import', tty, path.join(W.node.run, 'spirit', 'console', 'script.js')], cwd: W.node.root, env: Object.assign({}, process.env, { TERM: 'xterm' }) });
   const t = { kid: kid, out: '', ended: false };
   kid.onStdout(function (d) { t.out += d; });
   kid.done.then(function () { t.ended = true; });

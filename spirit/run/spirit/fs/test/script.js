@@ -1,11 +1,11 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const path = require('path');
 const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 let api = null;
 
 function refused(status, code, message) { const e = new Error(message); e.status = status; e.code = code; return e; }
@@ -85,7 +85,7 @@ test.run('the world: a run root with no node, and a process asking its spirit.fs
       process.exit(0);
     })().catch(function (e) { process.stdout.write(JSON.stringify({ threw: String(e && e.message) })); process.exit(0); });
   `;
-  const r = jobRun.runSync({ command: process.execPath, args: ['-e', script], cwd: root, limitMs: 20000 });
+  const r = childNode.run({ args: ['-e', script], cwd: root, limitMs: 20000 });
   try { LOCAL.o = JSON.parse(r.stdout); } catch (e) { LOCAL.o = null; }
   return !!LOCAL.o && !LOCAL.o.threw;
 }, test.limit.slow, { why: 'it copies the tree and runs a child process' });

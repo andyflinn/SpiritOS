@@ -11,6 +11,7 @@ const net = require('net');
 const { sleep, until: when, scratchRelay, scratchFaceRelay, scratchNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const limits = LOADER.requireScript('spirit/limits/script.js');
 const jobRun = LOADER.requireScript('spirit/job/run/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const running = function (child) { try { process.kill(child.pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 
 const FILES = [path.join(spirit.runRoot, 'spirit/relay/server/script.js'), path.join(RUN, 'spirit', 'server', 'script.js')];
@@ -824,7 +825,7 @@ async function peerAskNA(call, args, to) {
   const body = { call: call, args: args || {} };
   const code = 'const S = require(' + JSON.stringify(path.join(NA.a.run, 'spirit', 'script.js')) + ');' +
     'Promise.resolve(S.peerPost(' + JSON.stringify(to || NA.rk) + ', "call", ' + JSON.stringify(body) + ')).then(function (r) { process.stdout.write("\\n@@" + JSON.stringify(r === undefined ? null : r) + "\\n"); process.exit(0); }, function () { process.stdout.write("\\n@@null\\n"); process.exit(0); });';
-  const out = (await jobRun.runAsync({ command: process.execPath, args: ['-e', code], cwd: NA.a.run, limitMs: 25000 })).stdout;
+  const out = (await childNode.runAsync({ args: ['-e', code], cwd: NA.a.run, limitMs: 25000 })).stdout;
   const m = /\n@@(.*)\n/.exec(out);
   return m ? parsedNA(m[1]) : null;
 }

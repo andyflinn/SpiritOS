@@ -10,6 +10,7 @@ const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const PLANTER = S.requireScript('spirit/testicle/planter/script.js');
 
 const jobRun = spirit.requireScript('spirit/job/run/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const execL = function (command, args, o) {
   const d = jobRun.runSync({ command: command, args: args, cwd: (o || {}).cwd });
   if (d.exitCode !== 0) throw new Error(command + ' ' + args[0] + ' exited ' + d.exitCode);
@@ -20,7 +21,7 @@ const common = async function () { if (!L.node) L.node = await H.providedNode();
 function launch(run, args) {
   const env = Object.assign({}, process.env);
   Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
-  const kid = jobRun.run({ command: process.execPath, args: ['spirit/server/script.js'].concat(args), cwd: run, env: env });
+  const kid = childNode.start({ args: ['spirit/server/script.js'].concat(args), cwd: run, env: env });
   kid.closeInput();
   const r = { kid: kid, code: null };
   kid.done.then(function (d) { r.code = d.exitCode; });
@@ -75,10 +76,10 @@ test.run('a node started without --no-debug still turns debug on when asked', 0.
   return (!!on && on.status === 200 && !!on.body && on.body.debug === true) || false;
 }, test.limit.quick);
 test.run('--no-debug is a known option: the launcher accepts it, and --help names it', 0.6, function () {
-  const out = jobRun.runSync({ command: process.execPath, args: ['spirit/server/script.js', '--help'], cwd: RUN, limitMs: 30000 });
+  const out = childNode.run({ args: ['spirit/server/script.js', '--help'], cwd: RUN, limitMs: 30000 });
   return (out.exitCode === 0 && /--no-debug/.test(String(out.stdout) + String(out.stderr))) || false;
 }, test.limit.slow, { why: 'it starts the launcher for its help text' });
-const runWith = function (args) { return jobRun.runSync({ command: process.execPath, args: ['spirit/server/script.js'].concat(args), cwd: RUN, limitMs: 60000 }); };
+const runWith = function (args) { return childNode.run({ args: ['spirit/server/script.js'].concat(args), cwd: RUN, limitMs: 60000 }); };
 test.run('--run starts the script after it with the spirit object loaded, as the script --run started, its arguments after it', 0.6, function () {
   const out = runWith(['--run', 'spirit/testicle/testModule/script.js', 'spirit/path/script.js']);
   return (out.exitCode === 0 && String(out.stdout).split('\n').indexOf('spirit/path/test/script.js') !== -1) || false;
@@ -115,7 +116,7 @@ const runTree = function () {
   fs.writeFileSync(path.join(run, 'spirit', 'zzAsks', 'script.js'), "const m = spirit.requireScript('spirit/server/script.js');\nconsole.log('zzAsks ' + Object.keys(m).length + ' ' + typeof m.readBody);\n");
   return run;
 };
-const runIn = function (run, args) { return jobRun.runSync({ command: process.execPath, args: ['spirit/server/script.js', '--run'].concat(args), cwd: run, limitMs: 60000 }); };
+const runIn = function (run, args) { return childNode.run({ args: ['spirit/server/script.js', '--run'].concat(args), cwd: run, limitMs: 60000 }); };
 test.run('--run writes nothing of a node into the run folder: no spirit/state, no identity, and the script still runs', 0.6, function () {
   const run = runTree();
   const out = runIn(run, ['spirit/zzRan/script.js', 'a']);
@@ -200,7 +201,7 @@ test.run('no product script but spirit/server/script.js sets spirit.IS_RELAY tru
 const HELPERS = ['writeEnvironment', 'ensureFirstRun', 'firstDescription', 'bodyBytes', 'verifyStartupCwd', 'portFromArgs', 'emailFromArgs', 'sendFile', 'serveStatic', 'readBody', 'readJsonBody', 'useBody', 'clientKeyFor', 'nodeRefusal', 'refuseTooBig', 'parseRequestPath', 'answerClientErrors', 'refuseListenError'];
 const REQUIRED = { out: null };
 test.run('required by another script, spirit/server/script.js starts nothing: the process that requires it ends by itself', 0.4, function () {
-  const r = jobRun.runSync({ command: process.execPath, args: ['-e', "const s = require(process.argv[1]); process.stdout.write('\\nKEYS ' + JSON.stringify(Object.keys(s || {})) + '\\n');", path.join(RUN, 'spirit', 'server', 'script.js')], cwd: RUN, limitMs: 20000 });
+  const r = childNode.run({ args: ['-e', "const s = require(process.argv[1]); process.stdout.write('\\nKEYS ' + JSON.stringify(Object.keys(s || {})) + '\\n');", path.join(RUN, 'spirit', 'server', 'script.js')], cwd: RUN, limitMs: 20000 });
   const line = String(r.stdout || '').split('\n').filter(function (l) { return l.indexOf('KEYS ') === 0; })[0];
   try { REQUIRED.out = line ? JSON.parse(line.slice(5)) : null; } catch (e) { REQUIRED.out = null; }
   return (r.exitCode === 0 && r.ended === 'exit' && !!REQUIRED.out) || false;
@@ -311,7 +312,7 @@ test.run('a caller of its own, its node a stand-in answering as the handler does
     "Promise.resolve(s.requireScript('spirit/zzreply/script.js')).then(function (b) { return Promise.all(['fine', 'bad'].map(function (w) { return Promise.resolve().then(function () { return b.say({ word: w }); }).then(function (r) { return { word: w, reply: r }; }, function (e) { return { word: w, code: e && e.code, words: e && e.message }; }); })); })" +
     ".then(function (out) { fs.writeFileSync(process.argv[2], JSON.stringify(out)); }, function (e) { fs.writeFileSync(process.argv[2], JSON.stringify({ threw: String(e) })); }).then(function () { process.exit(0); });\n";
   await new Promise(function (resolve) {
-    const kid = jobRun.run({ command: process.execPath, args: ['-e', CALLER, t.run, outAt], cwd: t.run, limitMs: 60000 });
+    const kid = childNode.start({ args: ['-e', CALLER, t.run, outAt], cwd: t.run, limitMs: 60000 });
     kid.closeInput();
     kid.done.then(function () { resolve(); });
   });
@@ -1382,3 +1383,4 @@ test.run('a verb behind authVerb whose store throws is answered with the thrown 
     return (r.status === 503 && body.code === 'store-unavailable' && /zzboom/.test(JSON.stringify(body.extra || {}))) || false;
   } finally { try { const db = new DatabaseSync(dbAt); db.exec('DROP TRIGGER IF EXISTS zzfail'); db.close(); } catch (e) {  } }
 }, test.limit.slow, { why: 'it makes the provided node\'s provider table refuse an insert and adds a provider' });
+

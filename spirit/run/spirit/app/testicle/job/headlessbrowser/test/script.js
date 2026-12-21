@@ -6,6 +6,7 @@ const http = require('http');
 const net = require('net');
 const path = require('path');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const SUBJECT = 'spirit/app/testicle/job/headlessbrowser/script.js';
 const APP = path.resolve(spirit.runRoot, 'spirit/app/testicle/job/headlessbrowser');
 const WHY = { why: 'it starts and ends a real browser' };
@@ -141,7 +142,7 @@ test.run('stop ends the browser and its processes: the port no longer answers an
 }, test.limit.slow, WHY);
 test.run('with a Chrome handed in SPIRIT_CHROME_PORT, ensure answers that port and starts no browser of its own, and stop leaves the handed one up', 0.9, async function () {
   if (!B) return false;
-  const holder = jobRun.run({ command: process.execPath, args: ['-e', 'const B = require(' + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ').requireScript(' + JSON.stringify(SUBJECT) + '); B.ensure().then(function (b) { console.log("port " + b.port); }); process.stdin.on("data", function () { B.stop().then(function () { process.exit(0); }); });'], cwd: RUN });
+  const holder = childNode.start({ args: ['-e', 'const B = require(' + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ').requireScript(' + JSON.stringify(SUBJECT) + '); B.ensure().then(function (b) { console.log("port " + b.port); }); process.stdin.on("data", function () { B.stop().then(function () { process.exit(0); }); });'], cwd: RUN });
   let out = '';
   let over = false;
   holder.done.then(function () { over = true; });

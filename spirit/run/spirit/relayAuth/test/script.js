@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
@@ -8,6 +7,7 @@ const RUN = spirit.runRoot;
 const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = require(spirit.runRoot + '/spirit/tempFolder/script.js').tempFolder;
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/relayAuth/' + name + tempAsked); }
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/relayAuth'), { recursive: true, force: true }); } catch (e) {  } });
@@ -40,7 +40,7 @@ test.run('a scratch node identity is asked fifty times, saved anew and asked aga
     "fs.readFileSync = read;",
     "console.log(JSON.stringify({ fifty: fifty, own: own, renamedName: renamed && (renamed.name || renamed.label), readAfterSave: reads, firstName: id.name || id.label || '' }));",
   ].join('\n');
-  const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, root], cwd: RUN, limitMs: 60000 });
+  const r = childNode.run({ args: ['-e', src, root], cwd: RUN, limitMs: 60000 });
   try { seen = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (e) { seen = null; }
   return !!seen || false;
 }, test.limit.slow, { why: 'it runs the identity reads in a child process' });

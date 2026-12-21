@@ -8,6 +8,7 @@ const RUN = spirit.runRoot;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 
 const RULE = SPIRIT.requireScript('spirit/testicle/test/browser/pageRules/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 test.run('it hands out appliesTo, its resource browser, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'browser' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 }, test.limit.quick);
@@ -96,7 +97,7 @@ test.run('the general test runs on six elements with the hung script among them,
   if (!SCR.node || !SCR.node.up) return false;
   return onStub(async function () {
   W.startAt = Date.now();
-  const kid = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/browser/script.js', list), cwd: SCR.run, env: ownEnv({ SPIRIT_RULE_MODULES: 'spirit/testicle/test/browser' }) });
+  const kid = childNode.start({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/browser/script.js', list), cwd: SCR.run, env: ownEnv({ SPIRIT_RULE_MODULES: 'spirit/testicle/test/browser' }) });
   kid.onStdout(function (d) { W.out += d; });
   kid.onStderr(function (d) { W.out += d; });
   let ended = false;
@@ -166,7 +167,7 @@ function ranOn(rel) {
   return onStub(function () {
     return new Promise(function (r) {
       let out = '';
-      const kid = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/browser/script.js', [rel]), cwd: SCR.run, env: ownEnv() });
+      const kid = childNode.start({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/browser/script.js', [rel]), cwd: SCR.run, env: ownEnv() });
       kid.onStdout(function (d) { out += d; });
       kid.onStderr(function (d) { out += d; });
       kid.done.then(function () { r(out); });

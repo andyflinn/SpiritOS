@@ -1,11 +1,11 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const LOADER = spirit;
 const path = require('path');
 const RUN = spirit.runRoot;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 let FS = {};
 try { FS = LOADER.requireScript('spirit/fs/fileSystem/script.js'); } catch (e) { FS = {}; }
 test.run('spirit/fs/fileSystem/script.js stands, and spirit/fileSystem.js is gone', 0.8, function () {
@@ -183,7 +183,7 @@ test.run('in the provided node\'s tree a link to its spirit/state/ is planted, a
       'const r = {' +
       ' save: F.saveFile("zzStateLink/zzWritten.json", "{}") };' +
       'process.stdout.write("\\n@@" + JSON.stringify(r) + "\\n"); process.exit(0);';
-    const out = jobRun.output({ command: process.execPath, args: ['-e', probe], cwd: run, limitMs: 30000 });
+    const out = childNode.output({ args: ['-e', probe], cwd: run, limitMs: 30000 });
     const line = out.split('\n').filter(function (l) { return l.indexOf('@@') === 0; })[0];
     LINKED.r = line ? JSON.parse(line.slice(2)) : null;
     LINKED.written = fs.existsSync(path.join(run, 'spirit', 'state', 'zzWritten.json'));

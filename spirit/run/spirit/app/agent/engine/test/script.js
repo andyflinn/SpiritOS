@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const SPIRIT = spirit;
@@ -11,6 +10,7 @@ const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolde
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/agent/test/nodeAgent/' + name + tempAsked); }
 const appClient = SPIRIT.requireScript('spirit/app/adapter/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
 const DIR = path.join(spirit.runRoot, 'spirit/app/agent');
 const SERVER = path.join(DIR, 'server', 'script.js');
@@ -62,7 +62,7 @@ test.run('the agent server starts and answers on its pipe', 0.2, async function 
   X.client = appClient.createAppClient({ rootDir: scratch });
   X.client.register('spirit.app.agent', pipe);
   const env = Object.assign({}, process.env); delete env.SPIRIT_JOB_ID;
-  X.kid = jobRun.run({ command: process.execPath, args: [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/agent/server/script.js', '{}', '--pipe', pipe, '--state', state], env: env });
+  X.kid = childNode.start({ args: [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/agent/server/script.js', '{}', '--pipe', pipe, '--state', state], env: env });
   for (let i = 0; i < 180; i++) {
     await sleep(50);
     const r = await ask('debug', {});

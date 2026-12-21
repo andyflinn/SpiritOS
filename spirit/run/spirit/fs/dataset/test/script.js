@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const LOADER = spirit;
@@ -9,6 +8,7 @@ const RUN = spirit.runRoot;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
 function code(rel) { let t = ''; try { t = fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return ''; } return t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1'); }
 
@@ -39,7 +39,7 @@ function caller() {
     "  }, 500);",
     "});",
   ].join('\n');
-  const kid = jobRun.run({ command: process.execPath, args: ['-e', script], cwd: W.node.run });
+  const kid = childNode.start({ args: ['-e', script], cwd: W.node.run });
   W.last = null;
   let buf = '';
   kid.onStdout(function (d) {

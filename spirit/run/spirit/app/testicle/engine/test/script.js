@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 
@@ -11,6 +10,7 @@ const RUN = path.resolve(__dirname, '../../../../..');
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const VR = SPIRIT.requireScript('spirit/testicle/verbRequest/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const { until, sleep } = LABH;
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
@@ -295,7 +295,7 @@ test.run('after a run that found nothing to end, a stray node with a record in t
   const ROUTE = SPIRIT.requireScript('spirit/app/testicle/job/headlessbrowser/script.js').ROUTE;
   const profile = path.join(SPIRIT.requireScript('spirit/tempFolder/script.js').path(ROUTE, { run: s.run }), 'chrome-zzstray');
   const record = path.join(SPIRIT.requireScript('spirit/testicle/labNodes/script.js').NODES, 'zzstray.pid');
-  const stray = function (arg) { const k = jobRun.run({ command: process.execPath, args: ['-e', 'setTimeout(function () {}, 60000)', arg] }); k.done.then(function () { k.over = true; }); LOITERERS.push(function () { k.kill(); }); return k; };
+  const stray = function (arg) { const k = childNode.start({ args: ['-e', 'setTimeout(function () {}, 60000)', arg] }); k.done.then(function () { k.over = true; }); LOITERERS.push(function () { k.kill(); }); return k; };
   const gone = function (k) { return k.over === true; };
   const node = stray('zzstray'), chrome = stray('--user-data-dir=' + profile);
   LOITERERS.push(function () { fs.rmSync(record, { force: true }); fs.rmSync(profile, { recursive: true, force: true }); });
@@ -798,7 +798,7 @@ test.run('a best time holds for the script it was measured on: run again unchang
 const LITTER = 'it leaves nothing new in the run folder', STRAY = 'it leaves no temp folder behind';
 const dropTemp = function (suite) {
   try {
-    const at = jobRun.output({ command: process.execPath, args: ['-e', 'process.stdout.write(require("./spirit/tempFolder/script.js").path(' + JSON.stringify(suite.replace(/\.js$/, '')) + '))'], cwd: s.run });
+    const at = childNode.output({ args: ['-e', 'process.stdout.write(require("./spirit/tempFolder/script.js").path(' + JSON.stringify(suite.replace(/\.js$/, '')) + '))'], cwd: s.run });
     if (at) fs.rmSync(at, { recursive: true, force: true });
   } catch (e) {  }
 };

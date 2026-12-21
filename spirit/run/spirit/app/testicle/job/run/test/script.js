@@ -69,7 +69,7 @@ test.run('a suite that does not exist ends at once with a non-zero exit code, an
 test.run('a suite whose starter dies (testicle switched off, its node gone) does not run on alone: it ends within five seconds', 0.9, async function () {
   if (!J) return false;
   const holder = "const J = require(" + JSON.stringify(path.join(spirit.runRoot, 'spirit', 'script.js')) + ").requireScript('" + SUBJECT + "'); const h = J.start({ suite: 'hang.js', cwd: " + JSON.stringify(ROOT) + " }); console.log('suite ' + h.pid); setInterval(function () {}, 1000);";
-  const starter = spirit.requireScript('spirit/job/run/script.js').run({ command: process.execPath, args: ['-e', holder], cwd: ROOT });
+  const starter = spirit.requireScript('spirit/testicle/child/script.js').start({ args: ['-e', holder], cwd: ROOT });
   let pid = 0;
   starter.onLine(function (l) { const m = /suite (\d+)/.exec(l); if (m) pid = Number(m[1]); });
   await until(function () { return pid !== 0; }, 8000);

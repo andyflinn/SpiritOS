@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 
@@ -8,6 +7,7 @@ const path = require('path');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const PRELOAD = SPIRIT.requireScript('spirit/testicle/headLessChrome/relayPreload/script.js');
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const ROUTE = 'spirit/testicle/headLessChrome/relayPreload/test/script';
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 
@@ -18,7 +18,7 @@ function preloaded(ask, code, cwd, ms) {
   const env = Object.assign({}, process.env);
   delete env[ASK];
   if (ask !== undefined) env[ASK] = JSON.stringify(ask);
-  const kid = jobRun.run({ command: process.execPath, args: ['-r', FILE, '-e', code], cwd: cwd || RUN, env: env, limitMs: ms || 30000 });
+  const kid = childNode.start({ args: ['-r', FILE, '-e', code], cwd: cwd || RUN, env: env, limitMs: ms || 30000 });
   const got = { out: '', messages: [] };
   kid.onStdout(function (d) { got.out += d; });
   return new Promise(function (resolve) {

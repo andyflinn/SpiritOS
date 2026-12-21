@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const SPIRIT = spirit;
@@ -14,7 +13,7 @@ test.run('spirit/app/agent/model/script.js exposes an object holding table, neve
   const P = require('path');
   let run = __dirname;
   while (run !== P.dirname(run) && !require('fs').existsSync(P.join(run, 'spirit', 'script.js'))) run = P.dirname(run);
-  const r = jobRun.runSync({ command: process.execPath, args: ['-e', "require('./spirit/script.js'); let m = null; try { m = spirit.requireScript('spirit/app/agent/model/script.js'); } catch (e) { m = null; } process.stdout.write(JSON.stringify({ t: typeof m, k: ['table'].map(function (k) { return m ? typeof m[k] : ''; }) }));"], cwd: run, limitMs: 20000 });
+  const r = childNode.run({ args: ['-e', "require('./spirit/script.js'); let m = null; try { m = spirit.requireScript('spirit/app/agent/model/script.js'); } catch (e) { m = null; } process.stdout.write(JSON.stringify({ t: typeof m, k: ['table'].map(function (k) { return m ? typeof m[k] : ''; }) }));"], cwd: run, limitMs: 20000 });
   let o = null; try { o = JSON.parse(r.stdout); } catch (e) { o = null; }
   return (!!o && o.t === 'object' && o.k.length === 1 && o.k.every(function (k) { return k === 'function'; })) || false;
 }, test.limit.quick);
@@ -22,6 +21,7 @@ const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolde
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/agent/table/model/test/server/' + name + tempAsked); }
 const { DatabaseSync } = require('node:sqlite');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
 const DIR = path.join(spirit.runRoot, 'spirit/app/agent/model');
 const EL = path.join(spirit.runRoot, 'spirit/element/table/model');

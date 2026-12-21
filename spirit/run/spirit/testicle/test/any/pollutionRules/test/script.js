@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 
@@ -9,6 +8,7 @@ const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const RULE = SPIRIT.requireScript('spirit/testicle/test/any/pollutionRules/script.js');
 const PLANTER = SPIRIT.requireScript('spirit/testicle/planter/script.js');
 const { providedNode } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
 test.run('it hands out appliesTo, its resource node, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'node' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
@@ -30,9 +30,9 @@ function heldEnv() {
   delete env.SPIRIT_WORLD_ASK;
   return env;
 }
-function lineOf(arg, check) {
+async function lineOf(arg, check) {
   let out = '';
-  try { out = jobRun.output({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', arg ? [arg] : []), cwd: run, env: heldEnv() }); } catch (e) { out = String((e && e.stdout) || ''); }
+  out = String((await childNode.runAsync({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', arg ? [arg] : []), cwd: run, env: heldEnv() })).stdout || '');
   let script = '';
   let found = null;
   out.split('\n').forEach(function (l) {
@@ -58,23 +58,23 @@ test.run('the provided node comes up with the three scripts planted in its tree'
   return Object.keys(TREE_PLANT).every(function (f) { return fs.existsSync(path.join(run, f)); }) || false;
 }, test.limit.slow, { why: 'it takes the provided node and plants into its tree' });
 
-test.run('a node script that assigns a name onto global is red on the global object check', 0.4, function () {
+test.run('a node script that assigns a name onto global is red on the global object check', 0.4, async function () {
   if (!run) return false;
-  const l = lineOf(LEAKY, GLOBALS);
+  const l = await lineOf(LEAKY, GLOBALS);
   return (!!l && l.red && l.script.indexOf(LEAKY) !== -1) || false;
 }, test.limit.slow, { why: 'it runs the node runner on the provided node' });
-test.run('a node script that hands out its value through module.exports alone is green on the global object check', 0.4, function () {
+test.run('a node script that hands out its value through module.exports alone is green on the global object check', 0.4, async function () {
   if (!run) return false;
-  const l = lineOf(CLEAN, GLOBALS);
+  const l = await lineOf(CLEAN, GLOBALS);
   return (!!l && !l.red) || false;
 }, test.limit.slow, { why: 'it runs the node runner on the provided node' });
-test.run('a script that calls the system temp folder directly is red on the temp check', 0.4, function () {
+test.run('a script that calls the system temp folder directly is red on the temp check', 0.4, async function () {
   if (!run) return false;
-  const l = lineOf(OWN_TEMP, TEMP_CHECK);
+  const l = await lineOf(OWN_TEMP, TEMP_CHECK);
   return (!!l && l.red && l.script.indexOf(OWN_TEMP) !== -1) || false;
 }, test.limit.slow, { why: 'it runs the node runner on the provided node' });
-test.run('a script that builds no temp path is green on the temp check', 0.4, function () {
+test.run('a script that builds no temp path is green on the temp check', 0.4, async function () {
   if (!run) return false;
-  const l = lineOf(CLEAN, TEMP_CHECK);
+  const l = await lineOf(CLEAN, TEMP_CHECK);
   return (!!l && !l.red) || false;
 }, test.limit.slow, { why: 'it runs the node runner on the provided node' });

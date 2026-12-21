@@ -7,6 +7,7 @@ const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const HOOK = S.requireScript('spirit/git/hook/script.js');
 const tempFolder = S.requireScript('spirit/tempFolder/script.js').tempFolder;
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const ROUTE = 'spirit/git/hook/test/script';
 const ROOT = tempFolder(ROUTE);
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
@@ -39,7 +40,7 @@ function hookRun(work, url, sha) {
   const line = 'refs/heads/master ' + sha + ' refs/heads/master ' + '0'.repeat(40) + '\n';
   const args = S.requireScript('spirit/path/script.js').startArgs('spirit/git/hook/script.js', ['origin', url]);
   args[0] = path.join(S.runRoot, args[0]);
-  const r = runSync({ command: process.execPath, args: args, cwd: work, input: line, limitMs: 60000 });
+  const r = childNode.run({ args: args, cwd: work, input: line, limitMs: 60000 });
   return { status: r.exitCode, stdout: r.stdout, stderr: r.stderr };
 }
 

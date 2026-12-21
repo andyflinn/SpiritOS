@@ -9,6 +9,7 @@ const RUN = spirit.runRoot;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const RULE = SPIRIT.requireScript('spirit/testicle/test/any/noFuckingGarbage/script.js');
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const ROUTE = 'spirit/testicle/test/noFuckingGarbage/test/script';
 const PLANT = path.join(tempFolder(ROUTE), 'spirit', 'run');
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
@@ -74,9 +75,9 @@ TREE_PLANT[LACKS] = '\'use strict\';\n// lacks, no test of its own\n';
 TREE_PLANT[VENDORED] = '\'use strict\';\n// a vendored script, no test of its own\n';
 
 let root = null, run = null;
-function lineOf(arg, check, env) {
+async function lineOf(arg, check, env) {
   let out = '';
-  try { out = jobRun.output({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/none/script.js', arg ? [arg] : []), cwd: run, env: Object.assign({}, process.env, env || {}) }); } catch (e) { out = String((e && e.stdout) || ''); }
+  out = String((await childNode.runAsync({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/none/script.js', arg ? [arg] : []), cwd: run, env: Object.assign({}, process.env, env || {}) })).stdout || '');
   let script = '';
   let found = null;
   out.split('\n').forEach(function (l) {
@@ -106,36 +107,36 @@ test.run('the rule holds the check "every production script has its own test", a
   return /test\.over\(\s*'every production script has its own test'\s*,\s*0\.2\s*,/.test(src) || false;
 }, test.limit.quick);
 
-test.run('over the whole tree, with a script missing its own test, the check is red', 0.2, function () {
+test.run('over the whole tree, with a script missing its own test, the check is red', 0.2, async function () {
   if (!run) return false;
-  const l = lineOf('');
+  const l = await lineOf('');
   return (!!l && l.red) || false;
 }, test.limit.slow, { why: 'it runs the none runner over the whole scratch tree' });
-test.run('handed spirit.js, it judges the whole tree the same', 0.2, function () {
+test.run('handed spirit.js, it judges the whole tree the same', 0.2, async function () {
   if (!run) return false;
-  const l = lineOf('spirit/script.js');
+  const l = await lineOf('spirit/script.js');
   return (!!l && l.red) || false;
 }, test.limit.slow, { why: 'it runs the none runner over the whole scratch tree' });
 
-test.run('handed a script with its own test, the check is green', 0.2, function () {
+test.run('handed a script with its own test, the check is green', 0.2, async function () {
   if (!run) return false;
-  const l = lineOf(HAS);
+  const l = await lineOf(HAS);
   return (!!l && !l.red) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
-test.run('handed a script with no own test, the check is red, under that script', 0.2, function () {
+test.run('handed a script with no own test, the check is red, under that script', 0.2, async function () {
   if (!run) return false;
-  const l = lineOf(LACKS);
+  const l = await lineOf(LACKS);
   return (!!l && l.red && l.script.indexOf(LACKS) !== -1) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
 const NAME_CHECK = 'a product script is called <name>/script.js';
-test.run('handed spirit/element/codeEditor/script.js, our editor element, the script.js name check is made and green: no script is let off it', 0.2, function () {
+test.run('handed spirit/element/codeEditor/script.js, our editor element, the script.js name check is made and green: no script is let off it', 0.2, async function () {
   if (!run || !fs.existsSync(path.join(run, 'spirit', 'element', 'codeEditor', 'script.js'))) return false;
-  const l = lineOf('spirit/element/codeEditor/script.js', NAME_CHECK);
+  const l = await lineOf('spirit/element/codeEditor/script.js', NAME_CHECK);
   return (!!l && !l.red) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
-test.run('handed another ./<name>.js, the script.js name check is red under it', 0.2, function () {
+test.run('handed another ./<name>.js, the script.js name check is red under it', 0.2, async function () {
   if (!run) return false;
-  const l = lineOf(LACKS, NAME_CHECK);
+  const l = await lineOf(LACKS, NAME_CHECK);
   return (!!l && l.red && l.script.indexOf(LACKS) !== -1) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
 

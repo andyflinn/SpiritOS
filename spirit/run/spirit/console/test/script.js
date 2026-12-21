@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
@@ -8,12 +7,13 @@ const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
 const W = {};
 const consoleOf = function () { return path.join(W.node.run, 'spirit', 'console', 'script.js'); };
 const stateOf = function () { try { return JSON.parse(fs.readFileSync(path.join(W.node.run, 'spirit', 'state', 'console', 'node.json'), 'utf8')); } catch (e) { return null; } };
 function start(words) {
-  const kid = jobRun.run({ command: process.execPath, args: [consoleOf()].concat(words), cwd: W.node.root });
+  const kid = childNode.start({ args: [consoleOf()].concat(words), cwd: W.node.root });
   const p = { kid: kid, out: '', ended: false, code: null };
   kid.onStdout(function (d) { p.out += d; });
   kid.onStderr(function (d) { p.out += d; });

@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 const fs = require('fs');
 const os = require('os');
@@ -8,11 +7,12 @@ const crypto = require('crypto');
 const RUN = spirit.runRoot;
 const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 test.run('spirit/tempFolder/script.js exposes an object holding tempFolder and path, never a bare function', 0.2, function () {
   const P = require('path');
   let run = __dirname;
   while (run !== P.dirname(run) && !require('fs').existsSync(P.join(run, 'spirit', 'script.js'))) run = P.dirname(run);
-  const r = jobRun.runSync({ command: process.execPath, args: ['-e', "require('./spirit/script.js'); let m = null; try { m = spirit.requireScript('spirit/tempFolder/script.js'); } catch (e) { m = null; } process.stdout.write(JSON.stringify({ t: typeof m, k: ['tempFolder', 'path'].map(function (k) { return m ? typeof m[k] : ''; }) }));"], cwd: run, limitMs: 20000 });
+  const r = childNode.run({ args: ['-e', "require('./spirit/script.js'); let m = null; try { m = spirit.requireScript('spirit/tempFolder/script.js'); } catch (e) { m = null; } process.stdout.write(JSON.stringify({ t: typeof m, k: ['tempFolder', 'path'].map(function (k) { return m ? typeof m[k] : ''; }) }));"], cwd: run, limitMs: 20000 });
   let o = null; try { o = JSON.parse(r.stdout); } catch (e) { o = null; }
   return (!!o && o.t === 'object' && o.k.length === 2 && o.k.every(function (k) { return k === 'function'; })) || false;
 }, test.limit.quick);
@@ -85,7 +85,7 @@ test.run('a run with no key yet is named by its own path, hashed the same way', 
 
 function childMakes(route, stay) {
   const code = "require('./spirit/script.js'); const d = spirit.requireScript('spirit/tempFolder/script.js').tempFolder(" + JSON.stringify(route) + "); process.stdout.write(d + '\\n');" + (stay ? ' setInterval(function () {}, 1000);' : '');
-  return jobRun.run({ command: process.execPath, args: ['-e', code], cwd: RUN });
+  return childNode.start({ args: ['-e', code], cwd: RUN });
 }
 function dirOf(child) {
   return new Promise(function (resolve) { let out = ''; child.onStdout(function (b) { out += b; if (/\n/.test(out)) resolve(out.trim()); }); child.done.then(function () { resolve(out.trim()); }); });
@@ -132,13 +132,13 @@ function plantRoot(name, ownerPid, ageMs) {
   fs.utimesSync(root, then, then);
   return { root: root, spot: spot };
 }
-const DEAD = (function () { const r = jobRun.runSync({ command: process.execPath, args: ['-e', 'process.stdout.write(String(process.pid))'] }); return Number(r.stdout); }());
+const DEAD = (function () { const r = childNode.run({ args: ['-e', 'process.stdout.write(String(process.pid))'] }); return Number(r.stdout); }());
 const PLANT = {};
 test.run('a hand-out in a fresh process sweeps three planted roots of other nodes', 0.2, function () {
   PLANT.dead = plantRoot('zzRootDead' + process.pid, DEAD, 2 * 3600000);
   PLANT.none = plantRoot('zzRootNone' + process.pid, null, 2 * 3600000);
   PLANT.live = plantRoot('zzRootLive' + process.pid, process.pid, 2 * 3600000);
-  const r = jobRun.runSync({ command: process.execPath, args: ['-e', "require('./spirit/script.js'); const d = spirit.requireScript('spirit/tempFolder/script.js').tempFolder('zzSweepAll/one'); process.stdout.write(d);"], cwd: RUN, limitMs: 20000 });
+  const r = childNode.run({ args: ['-e', "require('./spirit/script.js'); const d = spirit.requireScript('spirit/tempFolder/script.js').tempFolder('zzSweepAll/one'); process.stdout.write(d);"], cwd: RUN, limitMs: 20000 });
   if (r.stdout) made.push(r.stdout);
   return (r.exitCode === 0 && !!r.stdout) || false;
 }, test.limit.slow, { why: 'it runs a hand-out in a child process' });

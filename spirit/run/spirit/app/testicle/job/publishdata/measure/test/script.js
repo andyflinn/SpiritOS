@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const S = spirit;
@@ -13,6 +12,7 @@ const LAB_NODES = S.requireScript('spirit/testicle/labNodes/script.js').NODES;
 
 const M = { mod: null, got: null, said: [], threw: false, run: null };
 const { until } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const STAGE_MS = 28000;
 const saying = function (words) { return M.said.some(function (s) { return s.indexOf(words) !== -1; }); };
 const reaches = async function (words) {
@@ -34,7 +34,7 @@ test.run('rssOf answers this running process\'s memory, near what node.js says o
 }, test.limit.quick);
 test.run('rssOf answers 0 for a process that has ended', 0.2, function () {
   if (!M.mod) return false;
-  const ended = jobRun.runSync({ command: process.execPath, args: ['-e', 'console.log(process.pid)'] });
+  const ended = childNode.run({ args: ['-e', 'console.log(process.pid)'] });
   const pid = Number(String(ended.stdout).trim());
   return (pid > 0 && M.mod.rssOf(pid) === 0) || false;
 }, test.limit.quick);

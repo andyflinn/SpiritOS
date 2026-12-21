@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
@@ -15,6 +14,7 @@ test.after(function () { try { fs.rmSync(tempFolder.path('spirit/testicle/testRe
 const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 
 const REPORTER = "spirit.requireScript('spirit/testicle/testReport/script.js')";
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const PROBE = [
   "'use strict';",
   "const fs = require('fs');",
@@ -249,7 +249,7 @@ function runSuite(run, rel, args, extraEnv) {
     const env = Object.assign({}, process.env);
     Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && test.runVariables.indexOf(k) === -1) delete env[k]; });
     Object.assign(env, extraEnv || {});
-    const kid = jobRun.run({ command: process.execPath, args: spirit.requireScript('spirit/path/script.js').startArgs(rel, args || []), cwd: run, env: env, limitMs: 30000 });
+    const kid = childNode.start({ args: spirit.requireScript('spirit/path/script.js').startArgs(rel, args || []), cwd: run, env: env, limitMs: 30000 });
     let out = '';
     kid.onStdout(function (c) { out += c; });
     kid.onStderr(function (c) { out += c; });
@@ -285,7 +285,7 @@ test.run('a suite not started by testicle refuses to run: started with no testic
   const r = await new Promise(function (resolve) {
     const env = Object.assign({}, process.env);
     Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
-    const kid = jobRun.run({ command: process.execPath, args: spirit.requireScript('spirit/path/script.js').startArgs('spirit/zzprobe/test/probe.js', []), cwd: W.tree.run, env: env });
+    const kid = childNode.start({ args: spirit.requireScript('spirit/path/script.js').startArgs('spirit/zzprobe/test/probe.js', []), cwd: W.tree.run, env: env });
     let out = '';
     kid.onStdout(function (c) { out += c; });
     kid.onStderr(function (c) { out += c; });
@@ -299,7 +299,7 @@ test.run('a suite handed a copied testicle run mark, but started by no run of te
   const r = await new Promise(function (resolve) {
     const env = Object.assign({}, process.env);
     Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && k !== test.runVariables[0]) delete env[k]; });
-    const kid = jobRun.run({ command: process.execPath, args: spirit.requireScript('spirit/path/script.js').startArgs('spirit/zzprobe/test/probe.js', []), cwd: W.tree.run, env: env });
+    const kid = childNode.start({ args: spirit.requireScript('spirit/path/script.js').startArgs('spirit/zzprobe/test/probe.js', []), cwd: W.tree.run, env: env });
     let out = '';
     kid.onStdout(function (c) { out += c; });
     kid.onStderr(function (c) { out += c; });
@@ -372,7 +372,7 @@ const stopProbe = async function (stop, file) {
   ['stopped-started.txt', 'stopped-after.txt'].forEach(function (f) { try { fs.rmSync(path.join(dir, f), { force: true }); } catch (e) {  } });
   const env = Object.assign({}, process.env);
   Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && test.runVariables.indexOf(k) === -1) delete env[k]; });
-  const kid = jobRun.run({ command: process.execPath, args: spirit.requireScript('spirit/path/script.js').startArgs('spirit/zzprobe/test/' + file, []), cwd: W.tree.run, env: env });
+  const kid = childNode.start({ args: spirit.requireScript('spirit/path/script.js').startArgs('spirit/zzprobe/test/' + file, []), cwd: W.tree.run, env: env });
   let ended = false;
   kid.done.then(function () { ended = true; });
   const started = await until(function () { return Promise.resolve(fs.existsSync(path.join(dir, 'stopped-started.txt'))); }, 20000);

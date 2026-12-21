@@ -19,6 +19,7 @@ const BREAKS = plant('spirit/zz/breaks/script.js', "const fs = require('fs');\nm
 const CLIMBS = plant('spirit/zz/climbs/script.js', "'use strict';\nrequire('../../script.js');\nconst fs = require('fs');\nmodule.exports = { fs: fs };\n");
 const PLAIN = plant('spirit/zz/plain/script.js', "'use strict';\nconst other = require('../keeps/script.js');\nmodule.exports = { other: other };\n");
 const PREFIXED = plant('spirit/zz/prefixed/script.js', "'use strict';\nconst sqlite = require('node:sqlite');\nconst P = spirit.requireScript('spirit/path/script.js');\nmodule.exports = { sqlite: sqlite, P: P };\n");
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
 const RULE_TITLE = 'it starts with \'use strict\' and loads the tree only through spirit.requireScript';
 const LOAD_TITLE = 'it loads only node\'s own modules by a plain require';
@@ -89,9 +90,9 @@ const LATE = 'spirit/zzGarbage/late.js';
 TREE_PLANT[LATE] = '\'use strict\';\nconst fs = require(\'fs\');\nrequire(\'../spirit.js\');\n';
 
 let root = null, run = null;
-function lineOf(arg, check, env) {
+async function lineOf(arg, check, env) {
   let out = '';
-  try { out = jobRun.output({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/none/script.js', arg ? [arg] : []), cwd: run, env: Object.assign({}, process.env, { SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/moduleRules' }, env || {}) }); } catch (e) { out = String((e && e.stdout) || ''); }
+  out = String((await childNode.runAsync({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/none/script.js', arg ? [arg] : []), cwd: run, env: Object.assign({}, process.env, { SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/moduleRules' }, env || {}) })).stdout || '');
   let script = '';
   let found = null;
   out.split('\n').forEach(function (l) {
@@ -115,14 +116,14 @@ test.run('a scratch tree is made of the tracked files and the planted scripts, i
   return listed.length === Object.keys(TREE_PLANT).length || false;
 }, test.limit.long, { why: 'it copies every tracked file into a scratch tree' });
 
-test.run('the general rules pass spirit.js itself: it sets the global spirit before its first require', 0.2, function () {
+test.run('the general rules pass spirit.js itself: it sets the global spirit before its first require', 0.2, async function () {
   if (!run) return false;
-  const l = lineOf('spirit/script.js', 'it sets the global spirit before its first require');
+  const l = await lineOf('spirit/script.js', 'it sets the global spirit before its first require');
   return (!!l && !l.red) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
-test.run('a module loading another file by a plain require goes red on the load rule', 0.2, function () {
+test.run('a module loading another file by a plain require goes red on the load rule', 0.2, async function () {
   if (!run) return false;
-  const l = lineOf(LATE, LOAD_TITLE);
+  const l = await lineOf(LATE, LOAD_TITLE);
   return (!!l && l.red && l.script.indexOf(LATE) !== -1) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
 

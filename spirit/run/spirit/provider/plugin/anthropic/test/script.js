@@ -1,10 +1,10 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const { providedNode } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
 const API = 'spirit/api/openaichat';
 const KEY = 'sk-ant-red-0123456789abcdef';
@@ -59,7 +59,7 @@ function ask(args, verb) {
     ".then(function (o) { process.stdout.write(JSON.stringify(o), function () { process.exit(0); }); }, function () { process.exit(1); });";
   return new Promise(function (done) {
     if (!W.node || !W.node.up) { done({ out: null, text: '' }); return; }
-    const c = jobRun.run({ command: process.execPath, args: ['-e', code], cwd: W.node.run, limitMs: 8000 });
+    const c = childNode.start({ args: ['-e', code], cwd: W.node.run, limitMs: 8000 });
     let text = '';
     c.onStdout(function (d) { text += d; });
     c.done.then(function () { done({ out: parsed(text), text: text }); });

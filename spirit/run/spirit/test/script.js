@@ -9,6 +9,7 @@ const path = require('path');
 const RUN = spirit.runRoot;
 const test = require(path.join(RUN, 'spirit', 'testicle', 'testReport', 'script.js'));
 const tempFolder = spirit.requireScript('spirit/tempFolder/script.js').tempFolder;
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/spirit/' + name + tempAsked); }
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/spirit'), { recursive: true, force: true }); } catch (e) {  } });
@@ -227,7 +228,7 @@ function observe(root, mode, port) {
   const file = path.join(root, 'observe.js');
   fs.writeFileSync(file, OBSERVE);
   return new Promise(function (resolve) {
-    const kid = jobRun.run({ command: process.execPath, args: [file, root, mode || '', String(port || ''), '--node', JSON.stringify({ name: 'nodey', publicKey: 'K1', ownerKey: 'O1' })], cwd: root, env: Object.assign({}, process.env, { SPIRIT_JOB_ID: 'spirit.app.zzjob' }), limitMs: OBSERVE_MS });
+    const kid = childNode.start({ args: [file, root, mode || '', String(port || ''), '--node', JSON.stringify({ name: 'nodey', publicKey: 'K1', ownerKey: 'O1' })], cwd: root, env: Object.assign({}, process.env, { SPIRIT_JOB_ID: 'spirit.app.zzjob' }), limitMs: OBSERVE_MS });
     let said = '';
     let errs = false;
     observers.push(kid);
@@ -331,7 +332,7 @@ test.run('in node, require answers the one instance, the global spirit, every ti
   return (globalThis.spirit === s && spirit === s) || false;
 }, test.limit.quick);
 test.run('a global spirit already there is the one it fills, not replaced', 0.2, function () {
-  const kept = jobRun.runSync({ command: process.execPath, args: ['-e', 'globalThis.spirit = { mark: 1 }; const s = require(process.argv[1]); console.log(String(s === globalThis.spirit && s.mark === 1 && typeof s.requireScript === "function"));', path.join(RUN, 'spirit', 'script.js')] });
+  const kept = childNode.run({ args: ['-e', 'globalThis.spirit = { mark: 1 }; const s = require(process.argv[1]); console.log(String(s === globalThis.spirit && s.mark === 1 && typeof s.requireScript === "function"));', path.join(RUN, 'spirit', 'script.js')] });
   return String(kept.stdout).trim() === 'true' || false;
 }, test.limit.quick);
 test.run('on a page, window.spirit is there at once, isBrowser() answers true and isNode() false', 0.2, function () {
@@ -511,7 +512,7 @@ test.run('in node, spirit.requireScript of a path, a script.js or another file, 
     "const gained2 = Object.keys(require.cache).filter(function (k) { return !had2.has(k); }).map(function (k) { return require('path').relative(process.argv[1], k).split(require('path').sep).join('/'); });",
     "process.stdout.write(JSON.stringify({ leaf: !!got && got.leaf === true, gained: gained, other: !!other && other.other === true, gained2: gained2 }));",
   ].join('\n');
-  const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, root], cwd: root, limitMs: 20000 });
+  const r = childNode.run({ args: ['-e', src, root], cwd: root, limitMs: 20000 });
   let o = null;
   try { o = JSON.parse(String(r.stdout || '')); } catch (e) { o = null; }
   return (!!o && o.leaf === true && JSON.stringify(o.gained) === JSON.stringify([LEAF]) && o.other === true && JSON.stringify(o.gained2) === JSON.stringify(['spirit/zzLoads/plain/deep/leaf/other.js'])) || false;
@@ -542,7 +543,7 @@ test.run('spirit.appPath is run in a process whose file cache holds an app', 0.2
       "  process.exit(0);",
       "})().catch(function (e) { console.log(JSON.stringify({ threw: String(e) })); process.exit(0); });",
     ].join('\n');
-    const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, dir], cwd: RUN, limitMs: 90000 });
+    const r = childNode.run({ args: ['-e', src, dir], cwd: RUN, limitMs: 90000 });
     try { AP.out = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (e) { AP.out = null; }
     return (!!AP.out && !AP.out.none && !AP.out.threw) || false;
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
@@ -1122,7 +1123,7 @@ test.run('on a page, once spirit.js has started, the spirit object has no dataSt
   return (!!T.cq && !('dataStore' in T.cq.spirit)) || false;
 }, test.limit.quick);
 test.run('in node, once spirit/script.js is loaded, spirit.IS_RELAY is false', 0.2, function () {
-  const inProcess = jobRun.runSync({ command: process.execPath, args: ['-e', "const s = require(process.argv[1]); process.stdout.write(String(s.IS_RELAY === false));", path.join(RUN, 'spirit', 'script.js')], limitMs: 20000 });
+  const inProcess = childNode.run({ args: ['-e', "const s = require(process.argv[1]); process.stdout.write(String(s.IS_RELAY === false));", path.join(RUN, 'spirit', 'script.js')], limitMs: 20000 });
   return (inProcess.stdout === 'true' && s.IS_RELAY === false) || false;
 }, test.limit.quick);
 test.run('on a page, once spirit.js has started, spirit.IS_RELAY is false', 0.2, function () {
@@ -1139,7 +1140,7 @@ test.run('on a page spirit.js loads the cache and no element, and so no files ro
   return !preloaded.length || false;
 }, test.limit.quick);
 test.run('in a process, requiring spirit.js gives spirit.client, the cache', 0.2, function () {
-  const inProcess = jobRun.runSync({ command: process.execPath, args: ['-e', "const s = require(process.argv[1]); const d = s.client; process.stdout.write(String(!!d && typeof d.getPath === 'function' && typeof d.setPath === 'function' && typeof d.addTranslator === 'function'));", path.join(RUN, 'spirit', 'script.js')], limitMs: 20000 });
+  const inProcess = childNode.run({ args: ['-e', "const s = require(process.argv[1]); const d = s.client; process.stdout.write(String(!!d && typeof d.getPath === 'function' && typeof d.setPath === 'function' && typeof d.addTranslator === 'function'));", path.join(RUN, 'spirit', 'script.js')], limitMs: 20000 });
   return inProcess.stdout === 'true' || false;
 }, test.limit.quick);
 
@@ -1679,7 +1680,7 @@ function ldNode() {
   if (LD.inNode !== undefined) return LD.inNode;
   LD.inNode = null;
   if (!LD.node || !LD.node.run) return null;
-  const r = jobRun.runSync({ command: process.execPath, args: ['-e', "require('./spirit/script.js'); " + LD_ASK + ".then(function (s) { process.stdout.write(s); }, function (e) { process.stdout.write('{}'); })"], cwd: LD.node.run, limitMs: 20000 });
+  const r = childNode.run({ args: ['-e', "require('./spirit/script.js'); " + LD_ASK + ".then(function (s) { process.stdout.write(s); }, function (e) { process.stdout.write('{}'); })"], cwd: LD.node.run, limitMs: 20000 });
   try { LD.inNode = JSON.parse(r.stdout || 'null'); } catch (e) { LD.inNode = null; }
   return LD.inNode;
 }
@@ -1708,7 +1709,7 @@ test.run('in node, a stand-in put into the module cache for a script is what req
   const ask = "const path = require('path'); require('./spirit/script.js'); const file = path.join(process.cwd(), 'spirit/zzLoader/stand/script.js'); " +
     "const stand = { stand: true }; require.cache[file] = { id: file, filename: file, loaded: true, exports: stand }; " +
     "Promise.resolve(globalThis.spirit.requireScript('spirit/zzLoader/stand/script.js')).then(function (a) { process.stdout.write(JSON.stringify({ answer: a === stand, at: globalThis.spirit.zzLoader.stand === stand })); }, function () { process.stdout.write('{}'); });";
-  const r = jobRun.runSync({ command: process.execPath, args: ['-e', ask], cwd: LD.node.run, limitMs: 20000 });
+  const r = childNode.run({ args: ['-e', ask], cwd: LD.node.run, limitMs: 20000 });
   let o = null;
   try { o = JSON.parse(r.stdout || 'null'); } catch (e) { o = null; }
   return !!o && o.answer === true && o.at === true || false;
@@ -1913,7 +1914,7 @@ const REPEAT_PROBE = 'const path = require("path"); const fs = require("fs");' +
   ' const bad = S.checkArgs("t", spec, { v: 7 });' +
   ' process.stdout.write("@@" + JSON.stringify({ first: !first, again: !again, calls: calls, bad: !!bad }));';
 const REPEAT = (function () {
-  const r = jobRun.runSync({ command: process.execPath, args: ['-e', REPEAT_PROBE, RUN], cwd: RUN, limitMs: 20000 });
+  const r = childNode.run({ args: ['-e', REPEAT_PROBE, RUN], cwd: RUN, limitMs: 20000 });
   const m = /@@(.*)$/.exec(r.stdout || '');
   try { return m ? JSON.parse(m[1]) : null; } catch (e) { return null; }
 });
@@ -1935,7 +1936,7 @@ const RULE_PROBE = 'const path = require("path");' +
   ' String.prototype.replace = rep; RegExp.prototype.exec = exe;' +
   ' process.stdout.write("@@" + JSON.stringify({ first: !first, seen: seen, again: !again, calls: calls, bad: !!bad }));';
 const RULE_KEPT = (function () {
-  const r = jobRun.runSync({ command: process.execPath, args: ['-e', RULE_PROBE, RUN], cwd: RUN, limitMs: 20000 });
+  const r = childNode.run({ args: ['-e', RULE_PROBE, RUN], cwd: RUN, limitMs: 20000 });
   const m = /@@(.*)$/.exec(r.stdout || '');
   try { return m ? JSON.parse(m[1]) : null; } catch (e) { return null; }
 });
@@ -1973,7 +1974,7 @@ const NEST_RUN = (function () {
   put('zzMixLeaf', { word: NEST_WORD });
   put('zzMixMid', { inner: 'spirit/type/object/zzMixLeaf/script.js' });
   put('zzMixA', { rows: ['spirit/type/object/zzMixMid/script.js'] });
-  const r = jobRun.runSync({ command: process.execPath, args: ['-e', NEST_PROBE, root], cwd: root, limitMs: 30000 });
+  const r = childNode.run({ args: ['-e', NEST_PROBE, root], cwd: root, limitMs: 30000 });
   const m = /@@(.*)$/.exec(r.stdout || '');
   try { return m ? JSON.parse(m[1]) : null; } catch (e) { return null; }
 }());
@@ -2174,7 +2175,7 @@ test.run('spirit.jsonPath, asked in a scratch run root holding planted json file
     "Promise.all(routes.map(function (r) { return Promise.resolve().then(function () { return s.jsonPath(r); }).then(function (v) { return { value: v === undefined ? null : v, set: v !== undefined }; }, function (e) { return { code: String((e && e.code) || 'error'), set: false }; }); }))",
     ".then(function (a) { process.stdout.write(JSON.stringify(a)); process.exit(0); });",
   ].join('\n');
-  const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, root, JSON.stringify(JSONPATH_ROUTES)], cwd: root, limitMs: 60000 });
+  const r = childNode.run({ args: ['-e', src, root, JSON.stringify(JSONPATH_ROUTES)], cwd: root, limitMs: 60000 });
   try { JSONPATH_GOT = JSON.parse(String(r.stdout || '')); } catch (e) { JSONPATH_GOT = null; }
   return (Array.isArray(JSONPATH_GOT) && JSONPATH_GOT.length === JSONPATH_ROUTES.length) || false;
 }, test.limit.slow, { why: 'it copies a scratch run root and starts node in it' });

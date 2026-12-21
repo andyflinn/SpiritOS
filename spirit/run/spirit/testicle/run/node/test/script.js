@@ -24,6 +24,7 @@ plant(G + 'zzShared/script.js', rule('zzShared', 'node', false));
 plant(G + 'zzOwn/script.js', rule('zzOwn', 'node', true));
 plant(G + 'zzNone/script.js', rule('zzNone', 'none', false));
 const LIST = NONE.found(PLANT, function (rel) { return require(path.join(PLANT, rel)); });
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
 function keeper() {
   const kept = [];
@@ -90,7 +91,7 @@ function plainEnv() {
 }
 function worldUp(ms) {
   return new Promise(function (resolve) {
-    const kid = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), cwd: NONE.RUN, env: plainEnv() });
+    const kid = childNode.start({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), cwd: NONE.RUN, env: plainEnv() });
     let text = '';
     let said = false;
     const say = function (w) { if (said) return; said = true; clearTimeout(late); resolve({ kid: kid, world: w }); };
@@ -102,7 +103,7 @@ function worldUp(ms) {
 function runnerWatched(scripts, w, ms) {
   return new Promise(function (resolve) {
     const env = Object.assign(plainEnv(), { SPIRIT_MOUNT_BASE: w.base, SPIRIT_MOUNT_RUN: w.run, SPIRIT_CHROME_PORT: w.chromePort });
-    const kid = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', scripts), cwd: NONE.RUN, env: env });
+    const kid = childNode.start({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', scripts), cwd: NONE.RUN, env: env });
     const seen = Object.create(null);
     let open = true;
     const look = function () { if (!open) return; processTreeOf(processRows(), kid.pid).forEach(function (r) { seen[r.pid] = r.args; }); setTimeout(look, 50); };

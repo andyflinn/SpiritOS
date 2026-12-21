@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const LOADER = spirit;
@@ -13,6 +12,7 @@ function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/word/test/scr
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/word/test/script'), { recursive: true, force: true }); } catch (e) {  } });
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const isVendored = LOADER.requireScript('spirit/path/script.js').isVendored;
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
 const HARD = (function () {
   let src = '';
@@ -32,7 +32,7 @@ function asks(run, list) {
   return answerOf(run, code);
 }
 function answerOf(run, code) {
-  const r = jobRun.runSync({ command: process.execPath, args: ['-e', code], cwd: run, limitMs: 30000 });
+  const r = childNode.run({ args: ['-e', code], cwd: run, limitMs: 30000 });
   const line = String(r.stdout || '').split('\n').filter(function (l) { return l.indexOf('ANSWER') === 0; })[0];
   try { return JSON.parse(line.slice('ANSWER'.length)); } catch (e) { return { threw: true }; }
 }

@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const LOADER = spirit;
@@ -9,6 +8,7 @@ const RUN = spirit.runRoot;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/fs/node/script.js';
 const tempFolder = LOADER.requireScript('spirit/tempFolder/script.js').tempFolder;
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const ROUTE = 'spirit/fs/node/test/script';
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 
@@ -93,7 +93,7 @@ test.run('the world: a copy of the tree asks its own node half to save and delet
     out.delFolder = N.answer('delete', { path: 'media/zzNode/aFolder' });
     process.stdout.write(JSON.stringify(out));
   `;
-  const r = jobRun.runSync({ command: process.execPath, args: ['-e', script], cwd: root, limitMs: 20000 });
+  const r = childNode.run({ args: ['-e', script], cwd: root, limitMs: 20000 });
   try { W.o = JSON.parse(r.stdout.slice(r.stdout.indexOf('{"mSave"'))); } catch (e) { W.o = null; }
   return !!W.o;
 }, test.limit.slow, { why: 'it copies the tree and runs a child process' });

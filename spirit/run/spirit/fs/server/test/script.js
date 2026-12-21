@@ -37,6 +37,7 @@ test.run('nothing is left in spirit/job/chokidar/ or spirit/job/readdirp/', 0.2,
 const BASE_HASHES = {"chokidar/LICENSE":"bdfd5e0edb6089e6586c8f15e6a86fab83ffbeeda3b3b7b33734ccb8c5906965","chokidar/README.md":"1b82b52f67c8b964ad6f1c9e1ea052d305d9a16421a48f732c5d2d5a3d821b86","chokidar/handler.d.ts":"97a50b01aa5289ea4e360a4d86f2dd8fed81a03ad657439b369dcace978feca2","chokidar/handler.js":"dbc95cbb1f149acf9155fc605a5a6aeeecf354aeff7606192378d71778126450","chokidar/index.d.ts":"7c06703b5cba08462692c2df83b4ec2faedac46ecd3a6a83240db8729f0efa71","chokidar/index.js":"4d1669ff207e874eb6185b8a4f04c1e694120b9eaf6723ddea1be7ce5583b164","chokidar/package.json":"cb75ae8c3a8ac02e09efc5886a75a87256474ac8349ceea731ec389c03a70d96","readdirp/LICENSE":"dffec71d93f273d2af7b54c6c7e7e70b3289c632ec0d7253210ec21ac336d5ac","readdirp/README.md":"3a5dbfbb94a1b9dcb1321c119ed079a146f9ce0a02f177a698135456eceaaec6","readdirp/index.d.ts":"29b4fbc889e18ffcf18274ecd17a941320164a6fab2df97c416cbd9aeb5f74a1","readdirp/index.js":"a42d9f1a7de9f9db1f2e3d7afe6ca82d337a7e65a49edbbce1f62de6b1ea18f1","readdirp/package.json":"e4243493fb09c5a7b68b2128892b6e2fa3bbc1422030a2a777975fba3a1784f6"};
 const BASE_LINE_6 = "import { readdirp, ReaddirpStream } from 'readdirp';";
 const hashOf = function (text) { return require('crypto').createHash('sha256').update(text, 'latin1').digest('hex'); };
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const plainOf = function (file) { return fs.readFileSync(file, 'latin1').replace(/\r\n/g, '\n'); };
 const OLD = 'spirit/run/node_modules/';
 const NEW = 'spirit/run/spirit/fs/';
@@ -119,7 +120,7 @@ test.run('no file requires chokidar by its bare name', 0.2, function () {
 function child(src, dir) {
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
-  const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, dir], cwd: RUN, limitMs: 30000 });
+  const r = childNode.run({ args: ['-e', src, dir], cwd: RUN, limitMs: 30000 });
   fs.rmSync(dir, { recursive: true, force: true });
   return String(r.stdout || '').trim();
 }
@@ -182,7 +183,7 @@ const NOT_INTRINSIC = (function () {
   return name ? { file: 'spirit/app/' + name + '/element/script.js', json: 'spirit/app/' + name + '/manifest.json' } : {};
 }());
 test.run('the fs-watcher job watches the run folder, the tree is asked twice, and reads of the app jsons are counted', 0.2, function () {
-  const run = function (src) { const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, RUN], cwd: RUN, limitMs: 60000 }); return r.stderr ? '' : String(r.stdout || '').trim(); };
+  const run = function (src) { const r = childNode.run({ args: ['-e', src, RUN], cwd: RUN, limitMs: 60000 }); return r.stderr ? '' : String(r.stdout || '').trim(); };
   const out = run([
     "const fs = require('fs'), dir = process.argv[1];",
     "const jobs = (require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + "), spirit.requireScript('spirit/job/engine/script.js')).installJobs(1);",
@@ -254,7 +255,7 @@ test.run("the provided node's tree holds an app zzKept whose manifest turns intr
       "  process.exit(0);",
       "})(); })();",
     ].join('\n');
-    const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, run], cwd: run, limitMs: 60000 });
+    const r = childNode.run({ args: ['-e', src, run], cwd: run, limitMs: 60000 });
     try { flagged = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (e) { flagged = null; }
     return !!flagged || false;
   }
@@ -310,7 +311,7 @@ test.run('the watcher runs on a scratch folder holding an old branch, a new bran
       "  }, 1500);",
       "})();",
     ].join('\n');
-    const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, dir], cwd: RUN, limitMs: 90000 });
+    const r = childNode.run({ args: ['-e', src, dir], cwd: RUN, limitMs: 90000 });
     try { rows = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (e) { rows = null; }
     return !!rows || false;
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
@@ -363,7 +364,7 @@ test.run('the watcher runs on a scratch folder holding new-style apps, each with
       "  }, 1500);",
       "})();",
     ].join('\n');
-    const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, dir], cwd: RUN, limitMs: 90000 });
+    const r = childNode.run({ args: ['-e', src, dir], cwd: RUN, limitMs: 90000 });
     try { newApps = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (e) { newApps = null; }
     return (!!newApps && Object.keys(NEW_APPS).every(function (n) { return !!newApps[n]; })) || false;
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
@@ -395,7 +396,7 @@ function treeAs(run, relay) {
     "  job._stop(); process.stdout.write('\\nTREE ' + JSON.stringify(out) + '\\n', function () { process.exit(0); });",
     "})();",
   ].join('\n');
-  const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, run], cwd: run, limitMs: 60000 });
+  const r = childNode.run({ args: ['-e', src, run], cwd: run, limitMs: 60000 });
   const line = String(r.stdout || '').split('\n').filter(function (l) { return l.indexOf('TREE ') === 0; })[0];
   try { return line ? JSON.parse(line.slice(5)) : null; } catch (e) { return null; }
 }

@@ -12,6 +12,7 @@ let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/nodeStore/' + name + tempAsked); }
 const nodeStore = S.requireScript('spirit/nodeStore/script.js');
 const { DatabaseSync } = require('node:sqlite');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
 const TMP = ownTemp('spirit-nodestore-');
 let homes = 0;
@@ -56,7 +57,7 @@ test.run('a queue row written by a process killed at once is there when the stor
   fs.writeFileSync(child, "'use strict';\nconst S = require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ");\n" +
     "const s = S.requireScript('spirit/nodeStore/script.js').open(" + JSON.stringify(h) + ");\n" +
     "s.queue.put({ hash: 'crashrow', body: 'b' });\nprocess.kill(process.pid, 'SIGKILL');\n");
-  const r = jobRun.runSync({ command: process.execPath, args: [child], cwd: RUN, limitMs: 30000 });
+  const r = childNode.run({ args: [child], cwd: RUN, limitMs: 30000 });
   const s = nodeStore.open(h);
   const there = s.queue.all().some(function (q) { return q.hash === 'crashrow'; });
   s.close();

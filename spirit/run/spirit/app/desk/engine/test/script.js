@@ -13,6 +13,7 @@ let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/desk/test/nodeDesk/' + name + tempAsked); }
 const appClient = SPIRIT.requireScript('spirit/app/adapter/script.js');
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1').replace(/<!--[\s\S]*?-->/g, ''); } catch (e) { return ''; } }
 function tracked(dir) { return jobRun.output({ command: 'git', args: ['ls-files', '--', dir], cwd: REPO }).split('\n').filter(Boolean); }
@@ -65,7 +66,7 @@ test.run('a scratch desk answers, and its interface names its verbs, item.get am
   fs.mkdirSync(state, { recursive: true });
   const pipe = appClient.pipePathFor(scratch, 'spirit/app/desk', process.platform);
   if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
-  W.kid = jobRun.run({ command: process.execPath, args: [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/desk/server/script.js', '{}', '--pipe', pipe, '--state', state] });
+  W.kid = childNode.start({ args: [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/desk/server/script.js', '{}', '--pipe', pipe, '--state', state] });
   const client2 = appClient.createAppClient({ rootDir: scratch });
   if (typeof client2.register === 'function') client2.register(ID, pipe);
   const ask = W.ask = function (body, caller) { return client2.ask(body, caller).then(function (r) { return r || {}; }, function () { return {}; }); };
@@ -87,7 +88,7 @@ test.run('a desk.db holding the old tables claims, agents and files has them dro
   old.close();
   const pipe = appClient.pipePathFor(scratch, 'spirit/app/desk', process.platform);
   if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
-  const kid = jobRun.run({ command: process.execPath, args: [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/desk/server/script.js', '{}', '--pipe', pipe, '--state', state] });
+  const kid = childNode.start({ args: [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/desk/server/script.js', '{}', '--pipe', pipe, '--state', state] });
   let names = [];
   const until = Date.now() + 15000;
   while (Date.now() < until) {

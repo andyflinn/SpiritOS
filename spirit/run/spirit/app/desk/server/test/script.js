@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
@@ -15,6 +14,7 @@ function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/desk/test
 const appClient = SPIRIT.requireScript('spirit/app/adapter/script.js');
 const packet = SPIRIT.requireScript('spirit/peer/packet/script.js');
 const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const SKIP = ['app-state', 'media', 'published', 'test'];
 function runCopy(dir, port) {
   fs.cpSync(RUN, dir, { recursive: true, filter: function (src) {
@@ -157,7 +157,7 @@ const startDesk = async function (name, values, sessions) {
   if (process.platform !== 'win32') fs.mkdirSync(path.dirname(p), { recursive: true });
   const c = appClient.createAppClient({ rootDir: root });
   c.register(ID, p);
-  W.pullKids.push(jobRun.run({ command: process.execPath, args: appArgs(server, [JSON.stringify(values), '--pipe', p, '--state', st]), env: Object.assign({}, process.env, { SPIRIT_JOB_ID: ID }) }));
+  W.pullKids.push(childNode.start({ args: appArgs(server, [JSON.stringify(values), '--pipe', p, '--state', st]), env: Object.assign({}, process.env, { SPIRIT_JOB_ID: ID }) }));
   let on = false;
   for (let i = 0; i < 180 && !on; i++) { await sleep(50); try { on = listens(await c.ask({ [ID]: { 'item.get': { id: 'goal/G0' } } })); } catch (e) {  } }
   if (!on) return null;
@@ -179,7 +179,7 @@ test.run('a desk server starts for this suite', 0.2, async function () {
   const node = W.node = pretendNode();
   await new Promise(function (r) { node.server.listen(0, '127.0.0.1', r); });
   W.SERVER = runCopy(path.join(scratch, 'run'), node.server.address().port);
-  W.kid = jobRun.run({ command: process.execPath, args: appArgs(W.SERVER, ['{}', '--pipe', pipe, '--state', state]), env: Object.assign({}, process.env, { SPIRIT_JOB_ID: ID }) });
+  W.kid = childNode.start({ args: appArgs(W.SERVER, ['{}', '--pipe', pipe, '--state', state]), env: Object.assign({}, process.env, { SPIRIT_JOB_ID: ID }) });
   let up = false;
   for (let i = 0; i < 180 && !up; i++) { await sleep(50); try { up = listens(await W.client.ask({ [ID]: { 'item.get': { id: 'goal/G0' } } })); } catch (e) {  } }
   if (!up) return false;

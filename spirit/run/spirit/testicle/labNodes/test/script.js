@@ -20,11 +20,12 @@ const plant = function (run) {
   fs.writeFileSync(path.join(run, 'spirit', 'script.js'), STAND_IN_CORE);
 };
 const nodeSays = function (code, run) {
-  const d = JOB.runSync({ command: process.execPath, args: ['-e', code], cwd: run, limitMs: 60000 });
+  const d = childNode.run({ args: ['-e', code], cwd: run, limitMs: 60000 });
   if (d.exitCode !== 0) return null;
   try { return JSON.parse(d.stdout); } catch (e) { return null; }
 };
 const STAND_IN_CORE = "'use strict';\nconst S = { runRoot: require('path').join(__dirname, '..'), requireScript: function (p) { return require(require('path').join(__dirname, '..', p)); } };\nglobalThis.spirit = S;\nmodule.exports = S;\n";
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 function askCopy(run) {
   const code = 'const S = require(' + JSON.stringify(path.join(run, 'spirit', 'script.js')) + '); const L = S.requireScript(' + JSON.stringify(SUBJECT) + ');' +
     ' (L.FOUND ? Promise.resolve("") : L.handOut("node").then(function () { return ""; }, function (e) { return String(e && e.message || e); })).then(function (refused) {' +
@@ -67,7 +68,7 @@ test.run('its copy in a lab node finds the lab that node belongs to', 0.4, funct
 const treeStarts = function () {
   return new Promise(function (r) {
     const code = 'const k = require(' + JSON.stringify(path.join(RUN, ...JOB_RUN.split('/'))) + ').run({ command: process.execPath, args: ["-e", "setInterval(function () {}, 1000)"] }); process.stdout.write(String(k.pid) + "\\n"); setInterval(function () {}, 1000);';
-    const h = JOB.run({ command: process.execPath, args: ['-e', code] });
+    const h = childNode.start({ args: ['-e', code] });
     h.onLine(function (l) { r({ parent: h.pid, child: Number(l) || 0 }); });
     h.done.then(function () { r({ parent: h.pid, child: 0 }); });
   });
@@ -86,7 +87,7 @@ test.run('stopping a lab node ends its whole process tree: the node noted and a 
 }, test.limit.slow, { why: 'it starts two processes and waits for both to end' });
 test.run('a process left running in a lab node\'s folder, noted nowhere, is ended before the folder is cleaned: endInFolder ends it', 0.4, async function () {
   if (!H.lab) return false;
-  const left = JOB.run({ command: process.execPath, args: ['-e', 'setInterval(function () {}, 1000)', path.join(H.lab.root, 'spirit', 'run', 'zz-left-behind')] });
+  const left = childNode.start({ args: ['-e', 'setInterval(function () {}, 1000)', path.join(H.lab.root, 'spirit', 'run', 'zz-left-behind')] });
   const ended = await LAB.endInFolder(H.lab.root);
   const at = Date.now() + 10000;
   let up = true;

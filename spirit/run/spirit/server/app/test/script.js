@@ -14,6 +14,7 @@ const SELF_FILE = __filename;
 const CHILD = process.argv[2] === '--child' ? String(process.argv[3] || '') : '';
 const TREE = CHILD ? String(process.argv[7] || '') : path.resolve(process.env.SPIRIT_MOUNT_RUN || '');
 const subject = function () { return require(path.join(TREE, SUBJECT)); };
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const BRANCH = 'zzstream';
 const SHED_BRANCH = 'zzshed';
 const idOf = function (n) { return LOADER.dottedPath('spirit/app/' + n); };
@@ -348,7 +349,7 @@ async function child(mode) {
   process.exit(0);
 }
 function runChild(mode, name, fam) {
-  const r = jobRun.runSync({ command: process.execPath, args: ['spirit/server/script.js', '--run', path.relative(RUN, SELF_FILE).split(path.sep).join('/'), '--child', mode, TMP, name, fam || BRANCH, TREE], cwd: RUN, limitMs: 30000 });
+  const r = childNode.run({ args: ['spirit/server/script.js', '--run', path.relative(RUN, SELF_FILE).split(path.sep).join('/'), '--child', mode, TMP, name, fam || BRANCH, TREE], cwd: RUN, limitMs: 30000 });
   const line = String(r.stdout || '').split('\n').filter(function (l) { return l.indexOf('RESULT ') === 0; })[0];
   try { return JSON.parse(line.slice(7)); } catch (e) { return {}; }
 }
@@ -408,7 +409,7 @@ function gateSection() {
       "s.listen(pipe, async function () { const zero = await ask('zero'); await new Promise(function (r) { setTimeout(r, 300); }); const ping = await ask('ping'); console.log(JSON.stringify({ zero: zero, ping: ping })); process.exit(0); });",
     ].join('\n');
     const dir = ownTemp('statusZero');
-    const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, dir], cwd: RUN, limitMs: 20000 });
+    const r = childNode.run({ args: ['-e', src, dir], cwd: RUN, limitMs: 20000 });
     try { Z.out = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (e) { Z.out = null; }
     return (!!Z.out && Z.out.zero === 502) || false;
   }, test.limit.slow, { why: 'it spawns an app server process and calls it twice' });
@@ -457,7 +458,7 @@ function stateCachePart() {
     const saved = path.join(root, 'saved-' + kids.length + '.json');
     const pipe = process.platform === 'win32' ? require(path.join(run, 'spirit', 'app', 'adapter', 'script.js')).pipePathFor(root, 'spirit/app/' + NAME, process.platform) : path.join(ownTemp('f'), 'door.sock');
     if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
-    const kid = jobRun.run({ command: process.execPath, args: [path.join('spirit', 'app', NAME, NAME + '.js'), '--pipe', pipe, '--state', path.join(state, 'data')], cwd: run, env: Object.assign({}, process.env, { ROW_SEEN: seen, SAVED: saved }) });
+    const kid = childNode.start({ args: [path.join('spirit', 'app', NAME, NAME + '.js'), '--pipe', pipe, '--state', path.join(state, 'data')], cwd: run, env: Object.assign({}, process.env, { ROW_SEEN: seen, SAVED: saved }) });
     kids.push(kid);
     await until(function () { return Promise.resolve(readJson(saved) !== null); }, 8000);
     try { kid.kill(); } catch (e) {  }
@@ -524,7 +525,7 @@ function stateCachePart() {
     const saved = path.join(root, 'saved-x' + kids.length + '.json');
     const pipe = process.platform === 'win32' ? require(path.join(run, 'spirit', 'app', 'adapter', 'script.js')).pipePathFor(root, 'spirit/app/' + NAME, process.platform) : path.join(ownTemp('f'), 'door.sock');
     if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
-    const kid = jobRun.run({ command: process.execPath, args: [path.join('spirit', 'app', NAME, NAME + '.js'), '--pipe', pipe, '--state', path.join(state, 'data')], cwd: run, env: Object.assign({}, process.env, { ROW_SEEN: seen, SAVED: saved }) });
+    const kid = childNode.start({ args: [path.join('spirit', 'app', NAME, NAME + '.js'), '--pipe', pipe, '--state', path.join(state, 'data')], cwd: run, env: Object.assign({}, process.env, { ROW_SEEN: seen, SAVED: saved }) });
     kids.push(kid);
     const up = await until(function () { return Promise.resolve(readJson(saved) !== null); }, 8000);
     try { kid.kill(); } catch (e) {  }
@@ -1140,7 +1141,7 @@ function sharedVerbsPart() {
     if (process.platform !== 'win32') { fs.mkdirSync(path.dirname(pipe), { recursive: true }); try { fs.rmSync(pipe, { force: true }); } catch (e) {  } }
     const state = path.join(ownTemp('shared'), 'data');
     fs.mkdirSync(state, { recursive: true });
-    const kid = jobRun.run({ command: process.execPath, args: [path.join('spirit', 'app', name, 'server', 'script.js'), '--pipe', pipe, '--state', state], cwd: TREE });
+    const kid = childNode.start({ args: [path.join('spirit', 'app', name, 'server', 'script.js'), '--pipe', pipe, '--state', state], cwd: TREE });
     kids.push(kid);
     const run = { pipe: pipe, said: '', code: null };
     kid.onStderr(function (c) { run.said += c; });
@@ -1200,7 +1201,7 @@ function sharedVerbsPart() {
       "Promise.resolve(spirit.requireScript('spirit/app/zzface/script.js')).then(function (f) {" +
       "return Promise.all(Object.keys(wrong).map(function (v) { return Promise.resolve(f[v](wrong[v])).then(function () { return [v, '']; }, function (e) { return [v, String(e.message)]; }); }));" +
       "}).then(function (all) { process.stdout.write('SAID ' + JSON.stringify(all)); process.exit(0); }, function () { process.exit(1); });";
-    const r = jobRun.runSync({ command: process.execPath, args: ['-e', src, TREE, JSON.stringify(wrong)], cwd: TREE, limitMs: 20000 });
+    const r = childNode.run({ args: ['-e', src, TREE, JSON.stringify(wrong)], cwd: TREE, limitMs: 20000 });
     let said = null;
     try { said = JSON.parse(String(r.stdout).split('SAID ')[1]); } catch (e) { return false; }
     return said.length === 3 && said.every(function (pair) {
@@ -1292,7 +1293,7 @@ function cgiLeavesPart() {
     const home = ownTemp('leaves');
     fs.mkdirSync(path.join(home, 'data'), { recursive: true });
     if (remembered) fs.writeFileSync(path.join(home, 'remote.json'), JSON.stringify(remembered));
-    const kid = jobRun.run({ command: process.execPath, args: [path.join('spirit', 'app', NAME_, 'cgi', 'script.js'), '--pipe', pipe, '--state', path.join(home, 'data')], cwd: TREE, env: Object.assign({}, process.env, { SPIRIT_JOB_ID: idOf(NAME_) }) });
+    const kid = childNode.start({ args: [path.join('spirit', 'app', NAME_, 'cgi', 'script.js'), '--pipe', pipe, '--state', path.join(home, 'data')], cwd: TREE, env: Object.assign({}, process.env, { SPIRIT_JOB_ID: idOf(NAME_) }) });
     kids.push(kid);
     const run = { pipe: pipe, code: null, answeredAtExit: [] };
     kid.done.then(function (d) { run.code = d.exitCode; run.answeredAtExit = stand.answered.slice(); });

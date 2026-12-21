@@ -9,6 +9,7 @@ const http = require('http');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const planter = SPIRIT.requireScript('spirit/testicle/planter/script.js').planter;
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const RUN = spirit.runRoot;
 
 const SUBJECT = 'spirit/testicle/scriptClassify/script.js';
@@ -86,7 +87,7 @@ function classify(run, scripts) {
   return new Promise(function (resolve) {
     const env = Object.assign({}, process.env);
     Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && test.runVariables.indexOf(k) === -1) delete env[k]; });
-    const kid = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs(SUBJECT, scripts), cwd: run, env: env });
+    const kid = childNode.start({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs(SUBJECT, scripts), cwd: run, env: env });
     let out = '';
     kid.onStdout(function (c) { out += c; });
     kid.onStderr(function (c) { out += c; });
@@ -286,7 +287,7 @@ function classifyWatched(run, scripts, ms) {
   return new Promise(function (resolve) {
     const env = Object.assign({}, process.env);
     Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && test.runVariables.indexOf(k) === -1) delete env[k]; });
-    const kid = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs(SUBJECT, scripts), cwd: run, env: env });
+    const kid = childNode.start({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs(SUBJECT, scripts), cwd: run, env: env });
     const seen = Object.create(null);
     let out = '';
     let open = true;

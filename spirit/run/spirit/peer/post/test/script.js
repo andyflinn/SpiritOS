@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
@@ -8,6 +7,7 @@ const RUN = spirit.runRoot;
 const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/peerPost/' + name + tempAsked); }
 test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/peerPost'), { recursive: true, force: true }); } catch (e) {  } });
@@ -161,7 +161,7 @@ function keepingPost(auth, relay, text) {
 function sealKeyOnDisc(home, key) {
   const code = 'const S = require(process.argv[1]); const E = S.requireScript("spirit/contact/engine/script.js"); let k = ""; try { k = E.sealKeyOf(E.byPublicKey(process.argv[2], process.argv[3])) || ""; } catch (e) { k = ""; } process.stdout.write("@@" + k + "@@"); process.exit(0);';
   let out = '';
-  try { out = jobRun.output({ command: process.execPath, args: ['-e', code, path.join(RUN, 'spirit', 'script.js'), home, key], cwd: RUN, limitMs: 20000 }); } catch (e) { out = String((e && e.stdout) || ''); }
+  try { out = childNode.output({ args: ['-e', code, path.join(RUN, 'spirit', 'script.js'), home, key], cwd: RUN, limitMs: 20000 }); } catch (e) { out = String((e && e.stdout) || ''); }
   const m = /@@([^@]*)@@/.exec(out);
   return m ? m[1] : '';
 }

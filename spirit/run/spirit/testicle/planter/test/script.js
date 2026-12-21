@@ -1,11 +1,11 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const P = SPIRIT.requireScript('spirit/testicle/planter/script.js');
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const ROUTE = 'spirit/testicle/planter/test/script';
 const TREE = tempFolder(ROUTE);
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
@@ -48,7 +48,7 @@ test.run('it plants nothing outside the tree it is given', 0.4, function () {
 test.run('a process that ends without its clean-up step, even by an error, still puts its plants back', 0.6, function () {
   seed();
   const code = "const P = require(" + JSON.stringify(path.join(spirit.runRoot, 'spirit/testicle/planter/script.js')) + "); const p = P.planter(" + JSON.stringify(TREE) + "); p.plant('kept/old.js', 'crash'); p.plant('x/y.js', 'z'); throw new Error('zz crash');";
-  jobRun.runSync({ command: process.execPath, args: ['-e', code], encoding: 'buffer' });
+  childNode.run({ args: ['-e', code], encoding: 'buffer' });
   return (fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' && !fs.existsSync(path.join(TREE, 'x'))) || false;
 }, test.limit.slow, { why: 'it runs a child process that plants and throws' });
 test.run('planted runs a plant step of plain file writes, a new app folder with its files and an old file overwritten, and puts all of it back when the suite ends', 0.6, function () {

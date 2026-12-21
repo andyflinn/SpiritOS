@@ -9,6 +9,7 @@ const SUITE = 'spirit/testicle/run/browser/script.js';
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 
 const RULE = S.requireScript('spirit/testicle/test/app/browser/mountRules/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 test.run('it hands out appliesTo, its resource browser, own false (it takes the node its runner hands it), its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'browser' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 }, test.limit.quick);
@@ -122,7 +123,7 @@ test.run('the general test is run on six elements, the hang among them, and watc
   if (!SCR.node || !SCR.node.up) return false;
   return onStub(async function () {
   W.startAt = Date.now();
-  const kid = jobRun.run({ command: process.execPath, args: S.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/browser/script.js', list), cwd: SCR.run, env: ownEnv({ SPIRIT_RULE_MODULES: 'spirit/testicle/test/app/browser/mountRules' }) });
+  const kid = childNode.start({ args: S.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/browser/script.js', list), cwd: SCR.run, env: ownEnv({ SPIRIT_RULE_MODULES: 'spirit/testicle/test/app/browser/mountRules' }) });
   kid.onStdout(function (d) { W.out += d; });
   kid.onStderr(function (d) { W.out += d; });
   let ended = false;

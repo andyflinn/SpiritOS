@@ -6,7 +6,7 @@ const path = require('path');
 const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const gitSays = function (args, cwd) { const d = jobRun.runSync({ command: 'git', args: args, cwd: cwd }); if (d.exitCode !== 0) throw new Error('git ' + args[0]); return d.stdout; };
 const nodeChild = function (args, o) {
-  const kid = jobRun.run(Object.assign({ command: process.execPath, args: args }, o || {}));
+  const kid = childNode.start(Object.assign({ args: args }, o || {}));
   kid.out = '';
   kid.onLine(function (l) { kid.out += l + '\n'; });
   return kid;
@@ -21,6 +21,7 @@ const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 const until = require(HELPER).until;
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const under = function (p, dir) { const rel = path.relative(dir, String(p || '')); return !!p && !!rel && rel.indexOf('..') !== 0 && !path.isAbsolute(rel); };
 const tempCopies = function () { try { return fs.readdirSync(os.tmpdir()).filter(function (n) { return /^spirit-(shell-child|relay-child|relay-face)-/.test(n); }).length; } catch (e) { return -1; } };
 
@@ -387,7 +388,7 @@ test.run('the provided node\'s restart stops it and brings it back on the same a
 test.run('the world, told reset, starts its node again on the same address with spirit/state cleared but its key pair and its port', 0.6, async function () {
   const fs = require('fs');
   const path = require('path');
-  const w = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), cwd: RUN });
+  const w = childNode.start({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), cwd: RUN });
   let buf = '';
   w.onLine(function (l) { buf += l + '\n'; });
   const H = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
@@ -409,7 +410,7 @@ async function askedWorld() {
   if (ASKED.said) return ASKED;
   const path = require('path');
   const H = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
-  const w = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), cwd: RUN });
+  const w = childNode.start({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), cwd: RUN });
   ASKED.kid = w;
   ASKED.buf = '';
   w.onLine(function (l) { ASKED.buf += l + '\n'; });
@@ -461,7 +462,7 @@ test.run('the guard of a broken lab node puts its .git back when the suite that 
   const file = path.join(dir, '.git');
   const was = Buffer.from('gitdir: /nowhere/zz\n');
   fs.writeFileSync(file, was);
-  const guard = jobRun.run({ command: process.execPath, args: ['-e', GIT_GUARD, file, was.toString('base64')] });
+  const guard = childNode.start({ args: ['-e', GIT_GUARD, file, was.toString('base64')] });
   fs.writeFileSync(file, 'z'.repeat(was.length));
   guard.closeInput();
   await guard.done;
@@ -475,7 +476,7 @@ test.run('a node that does not come back is said on the world\'s output as one l
   const fs = require('fs');
   const file = require('path').join(w.said.run, '..', '..', '.git');
   const was = fs.readFileSync(file);
-  const guard = jobRun.run({ command: process.execPath, args: ['-e', GIT_GUARD, file, was.toString('base64')] });
+  const guard = childNode.start({ args: ['-e', GIT_GUARD, file, was.toString('base64')] });
   fs.writeFileSync(file, 'z'.repeat(was.length), { flag: 'r+' });
   let got = {};
   try { got = await w.by('run three'); } finally { fs.writeFileSync(file, was, { flag: 'r+' }); guard.closeInput(); }
