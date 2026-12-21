@@ -661,9 +661,13 @@
   function nodeBranchName(p) {
     var name = branchNameOf(p);
     if (!name || !isNode()) return '';
-    if (!nodeFiles().statFile(p)) return '';
+    var at = placedAt(p);
     var mod = null;
-    try { mod = nodeScript(p); } catch (e) { return ''; }
+    if (at && at._spiritPath === p && !(at instanceof Error)) mod = at;
+    else {
+      if (!nodeFiles().statFile(p)) return '';
+      try { mod = nodeScript(p); } catch (e) { return ''; }
+    }
     return isInterface(mod) ? name : '';
   }
   var branchFolder = Object.create(null);

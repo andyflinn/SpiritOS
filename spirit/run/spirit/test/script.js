@@ -2208,3 +2208,12 @@ test.run('spirit.jsonPath fails with invalid-json for a json file that does not 
 test.run('spirit.jsonPath refuses what is no route, or does not start with spirit, and answers no value for it', 0.4, function () {
   return ['', 'Spirit.zzplant.data.json', 'spirit..zzplant', 'spirit/zzplant/data.json', 'zzplant.data.json', 'app.desk.script.json', 'spirit.zzPlant.data.json'].every(function (r) { const a = jsonPathAt(r); return !!a && a.set === false; }) || false;
 }, test.limit.quick);
+test.run('on the node, a requireScript of a script already loaded answers it without asking the disc again: five thousand of them within 100 ms', 0.6, function () {
+  const p = 'spirit/type/string/file/script/testicle/script.js';
+  const first = spirit.requireScript(p);
+  if (!first || first instanceof Error) return false;
+  const began = Date.now();
+  let same = true;
+  for (let i = 0; i < 5000; i++) { if (spirit.requireScript(p) !== first) same = false; }
+  return (same && Date.now() - began <= 100) || false;
+}, test.limit.quick);
