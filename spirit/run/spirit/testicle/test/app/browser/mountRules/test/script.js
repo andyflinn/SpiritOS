@@ -3,7 +3,6 @@ const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
 const RUN = spirit.runRoot;
 const S = spirit;
 const SUITE = 'spirit/testicle/run/browser/script.js';
@@ -123,11 +122,11 @@ test.run('the general test is run on six elements, the hang among them, and watc
   if (!SCR.node || !SCR.node.up) return false;
   return onStub(async function () {
   W.startAt = Date.now();
-  const kid = spawn(process.execPath, S.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/browser/script.js', list), { cwd: SCR.run, stdio: ['ignore', 'pipe', 'pipe'], env: ownEnv({ SPIRIT_RULE_MODULES: 'spirit/testicle/test/app/browser/mountRules' }) });
-  kid.stdout.on('data', function (d) { W.out += d; });
-  kid.stderr.on('data', function (d) { W.out += d; });
+  const kid = jobRun.run({ command: process.execPath, args: S.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/browser/script.js', list), cwd: SCR.run, env: ownEnv({ SPIRIT_RULE_MODULES: 'spirit/testicle/test/app/browser/mountRules' }) });
+  kid.onStdout(function (d) { W.out += d; });
+  kid.onStderr(function (d) { W.out += d; });
   let ended = false;
-  const done = new Promise(function (r) { kid.on('close', function () { ended = true; W.endAt = Date.now(); r(); }); });
+  const done = new Promise(function (r) { kid.done.then(function () { ended = true; W.endAt = Date.now(); r(); }); });
   while (!ended && Date.now() - W.startAt < 240000) {
     (descendants(kid.pid) || []).forEach(function (p) {
       if (/spirit\/server\/script\.js --port/.test(p.args)) W.nodes.add(p.pid);
@@ -139,7 +138,7 @@ test.run('the general test is run on six elements, the hang among them, and watc
   if (!ended) {
     W.hung = true;
     (descendants(kid.pid) || []).forEach(function (p) { try { process.kill(Number(p.pid), 'SIGKILL'); } catch (e) {  } });
-    try { kid.kill('SIGKILL'); } catch (e) {  }
+    try { kid.kill(); } catch (e) {  }
     await done;
   }
   W.list = list;

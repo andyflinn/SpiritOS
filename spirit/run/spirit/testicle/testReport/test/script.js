@@ -1,10 +1,10 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
-const { spawn } = require('child_process');
 const RUN = spirit.runRoot;
 const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
@@ -249,12 +249,11 @@ function runSuite(run, rel, args, extraEnv) {
     const env = Object.assign({}, process.env);
     Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && k !== 'SPIRIT_TESTICLE_RUN') delete env[k]; });
     Object.assign(env, extraEnv || {});
-    const kid = spawn(process.execPath, spirit.requireScript('spirit/path/script.js').startArgs(rel, args || []), { cwd: run, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const kid = jobRun.run({ command: process.execPath, args: spirit.requireScript('spirit/path/script.js').startArgs(rel, args || []), cwd: run, env: env, limitMs: 30000 });
     let out = '';
-    kid.stdout.on('data', function (c) { out += c; });
-    kid.stderr.on('data', function (c) { out += c; });
-    const timer = setTimeout(function () { kid.kill('SIGKILL'); }, 30000);
-    kid.on('close', function (code) { clearTimeout(timer); resolve({ code: code, out: out }); });
+    kid.onStdout(function (c) { out += c; });
+    kid.onStderr(function (c) { out += c; });
+    kid.done.then(function (r) { resolve({ code: r.exitCode, out: out }); });
   });
 }
 
@@ -286,11 +285,11 @@ test.run('a suite not started by testicle refuses to run: started with no testic
   const r = await new Promise(function (resolve) {
     const env = Object.assign({}, process.env);
     Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
-    const kid = spawn(process.execPath, spirit.requireScript('spirit/path/script.js').startArgs('spirit/zzprobe/test/probe.js', []), { cwd: W.tree.run, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const kid = jobRun.run({ command: process.execPath, args: spirit.requireScript('spirit/path/script.js').startArgs('spirit/zzprobe/test/probe.js', []), cwd: W.tree.run, env: env });
     let out = '';
-    kid.stdout.on('data', function (c) { out += c; });
-    kid.stderr.on('data', function (c) { out += c; });
-    kid.on('close', function (code) { resolve({ code: code, out: out }); });
+    kid.onStdout(function (c) { out += c; });
+    kid.onStderr(function (c) { out += c; });
+    kid.done.then(function (d) { resolve({ code: d.exitCode, out: out }); });
   });
   return (r.code === 1 && /a suite runs only when testicle starts it/.test(r.out) && markIn(r.out, 'it passes') === '' && W.node.sets.length === before) || false;
 }, test.limit.slow, { why: 'it starts the planted suite as a process' });
@@ -359,14 +358,14 @@ const stopProbe = async function (stop, file) {
   ['stopped-started.txt', 'stopped-after.txt'].forEach(function (f) { try { fs.rmSync(path.join(dir, f), { force: true }); } catch (e) {  } });
   const env = Object.assign({}, process.env);
   Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && k !== 'SPIRIT_TESTICLE_RUN') delete env[k]; });
-  const kid = spawn(process.execPath, spirit.requireScript('spirit/path/script.js').startArgs('spirit/zzprobe/test/' + file, []), { cwd: W.tree.run, env: env, stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+  const kid = jobRun.run({ command: process.execPath, args: spirit.requireScript('spirit/path/script.js').startArgs('spirit/zzprobe/test/' + file, []), cwd: W.tree.run, env: env });
   let ended = false;
-  kid.on('exit', function () { ended = true; });
+  kid.done.then(function () { ended = true; });
   const started = await until(function () { return Promise.resolve(fs.existsSync(path.join(dir, 'stopped-started.txt'))); }, 20000);
-  if (!started) { try { kid.kill('SIGKILL'); } catch (e) {  } return false; }
+  if (!started) { try { kid.kill(); } catch (e) {  } return false; }
   stop(kid);
   const gone = await until(function () { return Promise.resolve(ended); }, 10000);
-  if (!gone) { try { kid.kill('SIGKILL'); } catch (e) {  } }
+  if (!gone) { try { kid.kill(); } catch (e) {  } }
   return !!gone && fs.existsSync(path.join(dir, 'stopped-after.txt'));
 };
 test.run('a suite sent the stop message while a test runs runs its test.after and ends by itself within 10 seconds', 0.4, async function () {
@@ -374,7 +373,7 @@ test.run('a suite sent the stop message while a test runs runs its test.after an
 }, test.limit.slow, { why: 'it waits up to 10 s for a stopped suite to end' });
 if (process.platform !== 'win32') {
   test.run('a suite sent SIGTERM while a test runs runs its test.after and ends by itself within 10 seconds', 0.4, async function () {
-    return (await stopProbe(function (kid) { kid.kill('SIGTERM'); }, 'stopped.js')) || false;
+    return (await stopProbe(function (kid) { process.kill(kid.pid, 'SIGTERM'); }, 'stopped.js')) || false;
   }, test.limit.slow, { why: 'it waits up to 10 s for a stopped suite to end' });
 }
 test.run('the completion line counts every test, the reporter\'s own no-sleep row too, and the exit code says a test failed', 0.2, function () {

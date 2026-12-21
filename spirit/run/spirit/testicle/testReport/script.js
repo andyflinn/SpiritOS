@@ -226,6 +226,7 @@ let stopping = false;
 function stopAsked() { if (stopping) return; stopping = true; runAfters().then(function () { process.exit(1); }, function () { process.exit(1); }); }
 process.on('SIGTERM', stopAsked);
 process.on('message', function (m) { if (m && m.stop === true) stopAsked(); });
+if (process.channel) process.channel.unref();
 
 const TIMED_FLOOR_MS = 2000;
 const TIMED_FACTOR = 5;

@@ -1,10 +1,10 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 
 const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const PRELOAD = SPIRIT.requireScript('spirit/testicle/headLessChrome/relayPreload/script.js');
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
@@ -18,13 +18,12 @@ function preloaded(ask, code, cwd, ms) {
   const env = Object.assign({}, process.env);
   delete env[ASK];
   if (ask !== undefined) env[ASK] = JSON.stringify(ask);
-  const kid = spawn(process.execPath, ['-r', FILE, '-e', code], { cwd: cwd || RUN, stdio: ['ignore', 'pipe', 'ignore', 'ipc'], env: env });
+  const kid = jobRun.run({ command: process.execPath, args: ['-r', FILE, '-e', code], cwd: cwd || RUN, env: env, limitMs: ms || 30000 });
   const got = { out: '', messages: [] };
-  kid.stdout.on('data', function (d) { got.out += d; });
+  kid.onStdout(function (d) { got.out += d; });
   return new Promise(function (resolve) {
-    const t = setTimeout(function () { try { kid.kill(); } catch (e) {  } }, ms || 30000);
-    kid.on('message', function (m) { got.messages.push(m); if (m && m.ready) { try { kid.kill(); } catch (e) {  } } });
-    kid.on('close', function () { clearTimeout(t); resolve(got); });
+    kid.onMessage(function (m) { got.messages.push(m); if (m && m.ready) { try { kid.kill(); } catch (e) {  } } });
+    kid.done.then(function () { resolve(got); });
   });
 }
 const SPIRIT_FILE = JSON.stringify(path.join(RUN, 'spirit', 'script.js'));

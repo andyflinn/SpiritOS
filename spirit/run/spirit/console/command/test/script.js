@@ -4,7 +4,6 @@ const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
 const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
@@ -21,12 +20,13 @@ const history = function () {
 };
 const last = function () { const h = history(); return h && h.length ? h[h.length - 1] : null; };
 function run(words, input) {
-  const kid = spawn(process.execPath, [path.join(W.node.run, 'spirit', 'console', 'script.js')].concat(words || []), { cwd: W.node.root, stdio: ['pipe', 'pipe', 'pipe'] });
+  const kid = jobRun.run({ command: process.execPath, args: [path.join(W.node.run, 'spirit', 'console', 'script.js')].concat(words || []), cwd: W.node.root });
   const p = { kid: kid, out: '', err: '', ended: false, code: null };
-  kid.stdout.on('data', function (d) { p.out += String(d); });
-  kid.stderr.on('data', function (d) { p.err += String(d); });
-  kid.on('exit', function (code) { p.ended = true; p.code = code; });
-  if (input !== undefined) kid.stdin.end(input); else kid.stdin.end();
+  kid.onStdout(function (d) { p.out += d; });
+  kid.onStderr(function (d) { p.err += d; });
+  kid.done.then(function (r) { p.ended = true; p.code = r.exitCode; });
+  if (input !== undefined) kid.write(input);
+  kid.closeInput();
   return H.until(function () { return Promise.resolve(p.ended); }, 120000).then(function () { if (!p.ended) { try { kid.kill(); } catch (e) {  } } return p; });
 }
 const waiting = function () { return H.until(function () { return fs.existsSync(path.join(W.node.run, 'spirit', 'state', 'console', 'wait.pid')) && fs.existsSync(path.join(W.node.run, 'spirit', 'state', 'console', 'since.json')); }, 5000); };

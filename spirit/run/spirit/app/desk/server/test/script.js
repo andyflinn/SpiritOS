@@ -1,10 +1,10 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
-const { spawn } = require('child_process');
 const { DatabaseSync } = require('node:sqlite');
 const RUN = spirit.runRoot;
 const SPIRIT = spirit;
@@ -157,8 +157,7 @@ const startDesk = async function (name, values, sessions) {
   if (process.platform !== 'win32') fs.mkdirSync(path.dirname(p), { recursive: true });
   const c = appClient.createAppClient({ rootDir: root });
   c.register(ID, p);
-  W.pullKids.push(spawn(process.execPath, appArgs(server, [JSON.stringify(values), '--pipe', p, '--state', st]), {
-    stdio: ['ignore', 'ignore', 'ignore', 'ipc'], env: Object.assign({}, process.env, { SPIRIT_JOB_ID: ID }) }));
+  W.pullKids.push(jobRun.run({ command: process.execPath, args: appArgs(server, [JSON.stringify(values), '--pipe', p, '--state', st]), env: Object.assign({}, process.env, { SPIRIT_JOB_ID: ID }) }));
   let on = false;
   for (let i = 0; i < 180 && !on; i++) { await sleep(50); try { on = listens(await c.ask({ [ID]: { 'item.get': { id: 'goal/G0' } } })); } catch (e) {  } }
   if (!on) return null;
@@ -180,10 +179,7 @@ test.run('a desk server starts for this suite', 0.2, async function () {
   const node = W.node = pretendNode();
   await new Promise(function (r) { node.server.listen(0, '127.0.0.1', r); });
   W.SERVER = runCopy(path.join(scratch, 'run'), node.server.address().port);
-  W.kid = spawn(process.execPath, appArgs(W.SERVER, ['{}', '--pipe', pipe, '--state', state]), {
-    stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
-    env: Object.assign({}, process.env, { SPIRIT_JOB_ID: ID }),
-  });
+  W.kid = jobRun.run({ command: process.execPath, args: appArgs(W.SERVER, ['{}', '--pipe', pipe, '--state', state]), env: Object.assign({}, process.env, { SPIRIT_JOB_ID: ID }) });
   let up = false;
   for (let i = 0; i < 180 && !up; i++) { await sleep(50); try { up = listens(await W.client.ask({ [ID]: { 'item.get': { id: 'goal/G0' } } })); } catch (e) {  } }
   if (!up) return false;

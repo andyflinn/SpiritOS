@@ -6,7 +6,6 @@ const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
-const { spawn } = require('child_process');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const planter = SPIRIT.requireScript('spirit/testicle/planter/script.js').planter;
@@ -87,12 +86,12 @@ function classify(run, scripts) {
   return new Promise(function (resolve) {
     const env = Object.assign({}, process.env);
     Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && k !== 'SPIRIT_TESTICLE_RUN') delete env[k]; });
-    const kid = spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs(SUBJECT, scripts), { cwd: run, env: env, stdio: ['ignore', 'pipe', 'pipe', 'ipc'], windowsHide: true });
+    const kid = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs(SUBJECT, scripts), cwd: run, env: env });
     let out = '';
-    kid.stdout.on('data', function (c) { out += c; });
-    kid.stderr.on('data', function (c) { out += c; });
-    const timer = setTimeout(function () { try { kid.kill('SIGKILL'); } catch (e) {  } }, test.limit.long - 3000);
-    kid.on('close', function (code) { clearTimeout(timer); resolve({ code: code, out: out }); });
+    kid.onStdout(function (c) { out += c; });
+    kid.onStderr(function (c) { out += c; });
+    const timer = setTimeout(function () { try { kid.kill(); } catch (e) {  } }, test.limit.long - 3000);
+    kid.done.then(function (r) { clearTimeout(timer); resolve({ code: r.exitCode, out: out }); });
   });
 }
 
@@ -287,16 +286,16 @@ function classifyWatched(run, scripts, ms) {
   return new Promise(function (resolve) {
     const env = Object.assign({}, process.env);
     Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && k !== 'SPIRIT_TESTICLE_RUN') delete env[k]; });
-    const kid = spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs(SUBJECT, scripts), { cwd: run, env: env, stdio: ['ignore', 'pipe', 'pipe', 'ipc'], windowsHide: true });
+    const kid = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs(SUBJECT, scripts), cwd: run, env: env });
     const seen = Object.create(null);
     let out = '';
     let open = true;
-    kid.stdout.on('data', function (c) { out += c; });
-    kid.stderr.on('data', function (c) { out += c; });
+    kid.onStdout(function (c) { out += c; });
+    kid.onStderr(function (c) { out += c; });
     const look = function () { if (!open) return; processTreeOf(processRows(), kid.pid).forEach(function (r) { seen[r.pid] = r.args; }); setTimeout(look, 50); };
     setTimeout(look, 50);
     const timer = setTimeout(function () { try { kid.kill(); } catch (e) {  } }, ms);
-    kid.on('close', function () {
+    kid.done.then(function () {
       open = false;
       clearTimeout(timer);
       Object.keys(seen).forEach(function (pid) { try { process.kill(Number(pid)); } catch (e) {  } });

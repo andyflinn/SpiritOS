@@ -22,7 +22,7 @@ suite('green.js', "console.log('one'); console.log('two'); process.exit(0);\n");
 suite('args.js', "console.log('args ' + process.argv.slice(2).join(' ')); process.exit(0);\n");
 suite('red.js', "console.log('before'); process.exit(3);\n");
 suite('hang.js', "console.log('up'); setInterval(function () {}, 1000);\n");
-suite('tree.js', "const cp = require('child_process'); const c = cp.spawn(process.execPath, ['-e', 'setInterval(function () {}, 1000)'], { stdio: 'ignore' }); console.log('child ' + c.pid); setInterval(function () {}, 1000);\n");
+suite('tree.js', "const c = require(" + JSON.stringify(path.join(spirit.runRoot, 'spirit', 'job', 'run', 'script.js')) + ").run({ command: process.execPath, args: ['-e', 'setInterval(function () {}, 1000)'] }); console.log('child ' + c.pid); setInterval(function () {}, 1000);\n");
 
 test.run('spirit/app/testicle/job/classify/script.js exists and loads, handing out start', 0.2, function () {
   try { J = LOADER.requireScript(SUBJECT); } catch (e) { J = null; }

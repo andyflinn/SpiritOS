@@ -432,7 +432,6 @@ function stateCachePart() {
   const fs = require('fs');
   const os = require('os');
   const path = require('path');
-  const { spawn, spawnSync, execSync } = require('child_process');
   const RUN = LOADER.runRoot;
   const REPO = path.resolve(RUN, '..', '..');
   let until, sleep;
@@ -447,7 +446,7 @@ function stateCachePart() {
   const kids = [];
   test.after(async function () {
     kids.forEach(function (k) { try { k.kill(); } catch (e) {  } });
-    await pollUntil(function () { return kids.every(function (k) { return k.exitCode !== null || k.signalCode !== null; }); }, 5000);
+    await Promise.race([Promise.all(kids.map(function (k) { return k.done; })), new Promise(function (r) { setTimeout(r, 5000); })]);
     if (root) { try { fs.rmSync(root, { recursive: true, force: true }); } catch (e) {  } }
   });
   const startWith = async function (where) {
@@ -458,7 +457,7 @@ function stateCachePart() {
     const saved = path.join(root, 'saved-' + kids.length + '.json');
     const pipe = process.platform === 'win32' ? require(path.join(run, 'spirit', 'app', 'adapter', 'script.js')).pipePathFor(root, 'spirit/app/' + NAME, process.platform) : path.join(ownTemp('f'), 'door.sock');
     if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
-    const kid = spawn(process.execPath, [path.join('spirit', 'app', NAME, NAME + '.js'), '--pipe', pipe, '--state', path.join(state, 'data')], { cwd: run, stdio: 'ignore', env: Object.assign({}, process.env, { ROW_SEEN: seen, SAVED: saved }) });
+    const kid = jobRun.run({ command: process.execPath, args: [path.join('spirit', 'app', NAME, NAME + '.js'), '--pipe', pipe, '--state', path.join(state, 'data')], cwd: run, env: Object.assign({}, process.env, { ROW_SEEN: seen, SAVED: saved }) });
     kids.push(kid);
     await until(function () { return Promise.resolve(readJson(saved) !== null); }, 8000);
     try { kid.kill(); } catch (e) {  }
@@ -525,7 +524,7 @@ function stateCachePart() {
     const saved = path.join(root, 'saved-x' + kids.length + '.json');
     const pipe = process.platform === 'win32' ? require(path.join(run, 'spirit', 'app', 'adapter', 'script.js')).pipePathFor(root, 'spirit/app/' + NAME, process.platform) : path.join(ownTemp('f'), 'door.sock');
     if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
-    const kid = spawn(process.execPath, [path.join('spirit', 'app', NAME, NAME + '.js'), '--pipe', pipe, '--state', path.join(state, 'data')], { cwd: run, stdio: 'ignore', env: Object.assign({}, process.env, { ROW_SEEN: seen, SAVED: saved }) });
+    const kid = jobRun.run({ command: process.execPath, args: [path.join('spirit', 'app', NAME, NAME + '.js'), '--pipe', pipe, '--state', path.join(state, 'data')], cwd: run, env: Object.assign({}, process.env, { ROW_SEEN: seen, SAVED: saved }) });
     kids.push(kid);
     const up = await until(function () { return Promise.resolve(readJson(saved) !== null); }, 8000);
     try { kid.kill(); } catch (e) {  }
@@ -1116,7 +1115,6 @@ function ownPart() {
 }
 
 function sharedVerbsPart() {
-  const { spawn } = require('child_process');
   const FIVE = ['debug', 'listener', 'remote', 'subscribe', 'unsubscribe'];
   const kids = [];
   test.after(function () {
@@ -1142,11 +1140,11 @@ function sharedVerbsPart() {
     if (process.platform !== 'win32') { fs.mkdirSync(path.dirname(pipe), { recursive: true }); try { fs.rmSync(pipe, { force: true }); } catch (e) {  } }
     const state = path.join(ownTemp('shared'), 'data');
     fs.mkdirSync(state, { recursive: true });
-    const kid = spawn(process.execPath, [path.join('spirit', 'app', name, 'server', 'script.js'), '--pipe', pipe, '--state', state], { cwd: TREE, stdio: ['ignore', 'ignore', 'pipe'] });
+    const kid = jobRun.run({ command: process.execPath, args: [path.join('spirit', 'app', name, 'server', 'script.js'), '--pipe', pipe, '--state', state], cwd: TREE });
     kids.push(kid);
     const run = { pipe: pipe, said: '', code: null };
-    kid.stderr.on('data', function (c) { run.said += String(c); });
-    kid.on('exit', function (code) { run.code = code; });
+    kid.onStderr(function (c) { run.said += c; });
+    kid.done.then(function (d) { run.code = d.exitCode; });
     return run;
   };
   const ask = function (run, body) {
@@ -1247,7 +1245,6 @@ function interfacePart() {
   }, test.limit.quick);
 }
 function cgiLeavesPart() {
-  const { spawn } = require('child_process');
   const NAME_ = 'zzleaves';
   const SIBLING = 'MCowBQYDK2VwAyEAKEYSIBLINGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
   const where = path.join(TREE, 'spirit', 'state', 'environment.json');
@@ -1295,10 +1292,10 @@ function cgiLeavesPart() {
     const home = ownTemp('leaves');
     fs.mkdirSync(path.join(home, 'data'), { recursive: true });
     if (remembered) fs.writeFileSync(path.join(home, 'remote.json'), JSON.stringify(remembered));
-    const kid = spawn(process.execPath, [path.join('spirit', 'app', NAME_, 'cgi', 'script.js'), '--pipe', pipe, '--state', path.join(home, 'data')], { cwd: TREE, stdio: 'ignore', env: Object.assign({}, process.env, { SPIRIT_JOB_ID: idOf(NAME_) }) });
+    const kid = jobRun.run({ command: process.execPath, args: [path.join('spirit', 'app', NAME_, 'cgi', 'script.js'), '--pipe', pipe, '--state', path.join(home, 'data')], cwd: TREE, env: Object.assign({}, process.env, { SPIRIT_JOB_ID: idOf(NAME_) }) });
     kids.push(kid);
     const run = { pipe: pipe, code: null, answeredAtExit: [] };
-    kid.on('exit', function (code) { run.code = code; run.answeredAtExit = stand.answered.slice(); });
+    kid.done.then(function (d) { run.code = d.exitCode; run.answeredAtExit = stand.answered.slice(); });
     return run;
   };
   const ask = function (run, body, headers) {

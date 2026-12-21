@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const LOADER = spirit;
@@ -58,14 +59,12 @@ function ask(args, verb) {
     ".then(function (o) { process.stdout.write(JSON.stringify(o), function () { process.exit(0); }); }, function () { process.exit(1); });";
   return new Promise(function (done) {
     if (!W.node || !W.node.up) { done({ out: null, text: '' }); return; }
-    const c = require('child_process').spawn(process.execPath, ['-e', code], { cwd: W.node.run, stdio: ['pipe', 'pipe', 'ignore'] });
+    const c = jobRun.run({ command: process.execPath, args: ['-e', code], cwd: W.node.run, limitMs: 8000 });
     let text = '';
-    const timer = setTimeout(function () { c.kill(); }, 8000);
-    c.stdout.setEncoding('utf8');
-    c.stdout.on('data', function (d) { text += d; });
-    c.on('close', function () { clearTimeout(timer); done({ out: parsed(text), text: text }); });
-    c.stdin.on('error', function () {  });
-    c.stdin.end(JSON.stringify(args));
+    c.onStdout(function (d) { text += d; });
+    c.done.then(function () { done({ out: parsed(text), text: text }); });
+    c.write(JSON.stringify(args));
+    c.closeInput();
   });
 }
 async function chat(model, thinking, more) {

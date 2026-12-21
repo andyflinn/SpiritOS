@@ -144,8 +144,6 @@ function elementRuleFiles() {
     return /^spirit\//.test(f) && /\.(js|html|md|css|txt|json)$/.test(f) && !isVendored(f) && fs.existsSync(path.join(RUN, f));
   });
 }
-const PRELOAD = 'spirit/testicle/hidden/script.js';
-const notPreload = function (list) { return list ? list.filter(function (f) { return f !== PRELOAD; }) : list; };
 function every() {
   const E = {};
   let ELEMENT_FILES = null;
@@ -156,7 +154,7 @@ function every() {
   }, test.limit.quick);
 
   test.run('the product scripts are read, tests and vendored code left out', 0.2, function () {
-    E.scripts = notPreload(productScripts());
+    E.scripts = productScripts();
     return E.scripts.length > 100 || false;
   }, test.limit.quick);
   test.over('all of them hold the shape', 0.4, function () { return floor(E.scripts); }, function (f) {
@@ -165,7 +163,7 @@ function every() {
 
   const ruleOf = {};
   test.run('the product scripts are read for the module rules', 0.2, function () {
-    const all = notPreload(productScripts());
+    const all = productScripts();
     E.ruled = all.map(function (f) { return { f: f, r: moduleRules(path.join(RUN, f)) }; });
     E.ruled.forEach(function (x) { ruleOf[x.f] = x.r; });
     return all.length > 100 || false;
@@ -186,12 +184,7 @@ function oneFile() {
         return !missing.length || false;
       }, test.limit.quick);
   }
-  if (rel === PRELOAD) {
-    test.run('it is the preload every process testicle starts loads first: it takes no spirit object, so no lab node holds a second tree, and needs only child_process, fs and path', 0.4, function () {
-      const lits = (codeOf(fs.readFileSync(full, 'utf8')).match(/require\(\s*['"][^'"]+['"]\s*\)/g) || []).map(function (s) { return /['"]([^'"]+)['"]/.exec(s)[1]; });
-      return lits.length > 0 && lits.every(function (p) { return ['child_process', 'fs', 'path'].indexOf(p) !== -1; });
-    }, test.limit.quick);
-  } else spiritFirst();
+  spiritFirst();
   test.run('none of its require paths breaks the rule', 0.4, function () {
     return !moduleRules(full).bad.length;
   }, test.limit.quick);

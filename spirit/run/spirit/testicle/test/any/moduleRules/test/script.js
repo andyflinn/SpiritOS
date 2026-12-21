@@ -126,13 +126,3 @@ test.run('a module loading another file by a plain require goes red on the load 
   return (!!l && l.red && l.script.indexOf(LATE) !== -1) || false;
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
 
-const PRELOAD = 'spirit/testicle/hidden/script.js';
-const PRELOAD_TITLE = 'it is the preload every process testicle starts loads first: it takes no spirit object, so no lab node holds a second tree, and needs only child_process, fs and path';
-test.run('judged alone, the preload stands under its own check and under no load rule: plain, it is green', 0.6, async function () {
-  const at = plant(PRELOAD, "'use strict';\nconst cp = require('child_process');\nconst fs = require('fs');\nconst path = require('path');\nmodule.exports = { cp: cp, fs: fs, path: path };\n");
-  return ((await verdict(at, PRELOAD_TITLE)) === true && (await verdict(at, RULE_TITLE)) === null && (await verdict(at, LOAD_TITLE)) === null) || false;
-}, test.limit.quick);
-test.run('a preload that takes anything beyond child_process, fs and path is red on its own check', 0.6, async function () {
-  const at = plant(PRELOAD, "'use strict';\nconst os = require('os');\nmodule.exports = { os: os };\n");
-  return (await verdict(at, PRELOAD_TITLE)) === false;
-}, test.limit.quick);

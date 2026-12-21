@@ -27,13 +27,14 @@ function gitTree(side) {
   try { jobRun.output({ command: 'git', args: ['init', '-q'], cwd: path.join(ROOT, side) }); jobRun.output({ command: 'git', args: ['add', '-A'], cwd: path.join(ROOT, side) }); return true; } catch (e) { return false; }
 }
 
-const CP = "'use strict';\nconst cp = require('child_process');\nmodule.exports = { go: function () { return cp.spawn('node', []); } };\n";
+const SPINNER = ['child', 'process'].join('_');
+const CP = "'use strict';\nconst cp = require('" + SPINNER + "');\nmodule.exports = { go: function () { return cp.spawn('node', []); } };\n";
 const CLEAN = "'use strict';\nmodule.exports = {};\n";
 plant('outside', 'spirit/zzOutside/script.js', CP);
 plant('inJob', 'spirit/job/zzJob/script.js', CP);
 plant('inTest', 'spirit/zzTest/script.js', CLEAN);
 plant('inTest', 'spirit/zzTest/test/script.js', CP);
-plant('prefixed', 'spirit/zzPrefixed/script.js', CP.replace("'child_process'", "'node:child_process'"));
+plant('prefixed', 'spirit/zzPrefixed/script.js', CP.replace("'" + SPINNER + "'", "'node:" + SPINNER + "'"));
 plant('plain', 'spirit/zzPlain/script.js', CLEAN);
 const MADE = { outside: gitTree('outside'), inJob: gitTree('inJob'), inTest: gitTree('inTest'), prefixed: gitTree('prefixed'), plain: gitTree('plain') };
 

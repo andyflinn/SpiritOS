@@ -141,10 +141,11 @@ test.run('stop ends the browser and its processes: the port no longer answers an
 }, test.limit.slow, WHY);
 test.run('with a Chrome handed in SPIRIT_CHROME_PORT, ensure answers that port and starts no browser of its own, and stop leaves the handed one up', 0.9, async function () {
   if (!B) return false;
-  const { spawn, execFileSync } = require('child_process');
-  const holder = spawn(process.execPath, ['-e', 'const B = require(' + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ').requireScript(' + JSON.stringify(SUBJECT) + '); B.ensure().then(function (b) { console.log("port " + b.port); }); process.stdin.on("data", function () { B.stop().then(function () { process.exit(0); }); });'], { cwd: RUN, stdio: ['pipe', 'pipe', 'ignore'] });
+  const holder = jobRun.run({ command: process.execPath, args: ['-e', 'const B = require(' + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ').requireScript(' + JSON.stringify(SUBJECT) + '); B.ensure().then(function (b) { console.log("port " + b.port); }); process.stdin.on("data", function () { B.stop().then(function () { process.exit(0); }); });'], cwd: RUN });
   let out = '';
-  holder.stdout.on('data', function (d) { out += String(d); });
+  let over = false;
+  holder.done.then(function () { over = true; });
+  holder.onStdout(function (d) { out += d; });
   const chromesOf = function (pid) { try { return jobRun.output({ command: 'pgrep', args: ['-P', String(pid), '-f', '--headless'] }).trim().split('\n').filter(Boolean); } catch (e) { return []; } };
   try {
     for (let i = 0; i < 600 && !/port \d+/.test(out); i++) await sleep(50);
@@ -158,8 +159,8 @@ test.run('with a Chrome handed in SPIRIT_CHROME_PORT, ensure answers that port a
   } finally {
     delete process.env.SPIRIT_CHROME_PORT;
     await B.stop();
-    try { holder.stdin.write('stop\n'); } catch (e) { }
-    for (let i = 0; i < 200 && holder.exitCode === null; i++) await sleep(50);
-    if (holder.exitCode === null) holder.kill('SIGKILL');
+    holder.write('stop\n');
+    for (let i = 0; i < 200 && !over; i++) await sleep(50);
+    if (!over) holder.kill();
   }
 }, test.limit.slow, WHY);

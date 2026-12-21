@@ -181,12 +181,12 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
     const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });
     delete env.SPIRIT_WORLD_ASK;
     H.out = await new Promise(function (resolve) {
-      const kid = require('child_process').spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', SCRIPTS), { cwd: COPY.run, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
+      const kid = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', SCRIPTS), cwd: COPY.run, env: env });
       let out = '';
-      kid.stdout.on('data', function (d) { out += d; });
-      kid.stderr.on('data', function (d) { out += d; });
+      kid.onStdout(function (d) { out += d; });
+      kid.onStderr(function (d) { out += d; });
       const timer = setTimeout(function () { try { kid.kill(); } catch (e) {  } }, 280000);
-      kid.on('exit', function () { clearTimeout(timer); resolve(out); });
+      kid.done.then(function () { clearTimeout(timer); resolve(out); });
     });
     return /Test completed/.test(H.out) || false;
   }, test.limit.long, { why: 'it runs the node runner on two scripts' });
@@ -222,12 +222,12 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
     const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });
     delete env.SPIRIT_WORLD_ASK;
     const out = await new Promise(function (resolve) {
-      const kid = require('child_process').spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', ['spirit/zznewshape/script.js']), { cwd: COPY2.run, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
+      const kid = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', ['spirit/zznewshape/script.js']), cwd: COPY2.run, env: env });
       let o = '';
-      kid.stdout.on('data', function (d) { o += d; });
-      kid.stderr.on('data', function (d) { o += d; });
+      kid.onStdout(function (d) { o += d; });
+      kid.onStderr(function (d) { o += d; });
       const timer = setTimeout(function () { try { kid.kill(); } catch (e) {  } }, 280000);
-      kid.on('exit', function () { clearTimeout(timer); resolve(o); });
+      kid.done.then(function () { clearTimeout(timer); resolve(o); });
     });
     return (said(out, NEW_TITLES[0]) === false && said(out, NEW_TITLES[1]) === false) || false;
   }, test.limit.long, { why: 'it runs the node runner on the wider copy' });
@@ -238,12 +238,12 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
     const env = Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: H.base, SPIRIT_MOUNT_RUN: H.node.run, SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/branchRules' });
     delete env.SPIRIT_WORLD_ASK;
     return new Promise(function (resolve) {
-      const kid = require('child_process').spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', ['spirit/zznewshape/script.js']), { cwd: copyRun, env: env, stdio: ['ignore', 'pipe', 'pipe'] });
+      const kid = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/node/script.js', ['spirit/zznewshape/script.js']), cwd: copyRun, env: env });
       let o = '';
-      kid.stdout.on('data', function (d) { o += d; });
-      kid.stderr.on('data', function (d) { o += d; });
+      kid.onStdout(function (d) { o += d; });
+      kid.onStderr(function (d) { o += d; });
       const timer = setTimeout(function () { try { kid.kill(); } catch (e) {  } }, 280000);
-      kid.on('exit', function () { clearTimeout(timer); resolve(o); });
+      kid.done.then(function () { clearTimeout(timer); resolve(o); });
     });
   };
   test.run('judged against that node, the planted branch whose script.js is the node\'s keeps the rule that both sides refuse alike', 0.6, async function () {
@@ -297,15 +297,15 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
 }
 
 test.run('it starts no git for the tree: it reads the files it is handed in tools.files', 0.2, async function () {
-  const cp = require('child_process');
-  const was = cp.execFileSync;
+  const jobs = spirit.requireScript('spirit/job/run/script.js');
+  const was = { run: jobs.run, runSync: jobs.runSync, runAsync: jobs.runAsync, output: jobs.output };
   const S = require(require('path').join(__dirname, '../../../../..', 'script.js'));
   const RULE = S.requireScript('spirit/testicle/test/any/branchRules/script.js');
   const RUN_AT = require('path').resolve(require.resolve(require('path').join(__dirname, '../../../../..', 'script.js')), '..', '..');
   const TWO = ['spirit/app/desk/element/deskDetails/script.js', 'spirit/app/file/element/script.js'];
   let asked = 0;
   let listed = 0;
-  cp.execFileSync = function (cmd) { if (cmd === 'git') asked += 1; return was.apply(this, arguments); };
+  Object.keys(was).forEach(function (k) { jobs[k] = function (o) { if (o && o.command === 'git') asked += 1; return was[k].apply(this, arguments); }; });
   const judge = async function (batch) {
     const tools = { files: function () { listed += 1; return S.requireScript('spirit/testicle/run/none/script.js').filesOf(RUN_AT); }, run: RUN_AT, spirit: S, node: { node: null }, batch: batch, forbids: {} };
     for (const one of TWO) {
@@ -318,5 +318,5 @@ test.run('it starts no git for the tree: it reads the files it is handed in tool
   try {
     await judge(true); await judge(false);
     return (asked === 0 && listed > 0) || false;
-  } finally { cp.execFileSync = was; }
+  } finally { Object.assign(jobs, was); }
 }, test.limit.slow, { why: 'it judges two scripts of the checkout four times, reading the tree' });

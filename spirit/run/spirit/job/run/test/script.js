@@ -38,10 +38,10 @@ test.run('endTree ends a process and a process it started, detached', 0.4, async
   M.endTree(t.parent);
   return ((await gone(t.parent, 10000)) && (await gone(t.child, 10000))) || false;
 }, test.limit.slow, { why: 'it starts two processes and waits for both to end' });
-test.run('run answers a handle at once: a pid, kill, write, onLine, onMessage, send, and done, a promise', 0.4, function () {
+test.run('run answers a handle at once: a pid, kill, write, onLine, onStdout, onStderr, onMessage, send, and done, a promise', 0.4, function () {
   if (!M) return false;
   const h = start('setTimeout(function () {}, 300)');
-  const out = typeof h.pid === 'number' && ['kill', 'write', 'onLine', 'onMessage', 'send'].every(function (k) { return typeof h[k] === 'function'; }) && !!h.done && typeof h.done.then === 'function';
+  const out = typeof h.pid === 'number' && ['kill', 'write', 'onLine', 'onStdout', 'onStderr', 'onMessage', 'send'].every(function (k) { return typeof h[k] === 'function'; }) && !!h.done && typeof h.done.then === 'function';
   h.kill();
   return out || false;
 }, test.limit.quick);
@@ -58,6 +58,16 @@ test.run('onLine is handed each line the program wrote, with no line end', 0.4, 
   h.onLine(function (l) { seen.push(l); });
   await h.done;
   return (seen.join('|') === 'one|two|three') || false;
+}, test.limit.quick);
+test.run('onStdout and onStderr are handed what the program wrote on each, as it came, a text with no line end included', 0.4, async function () {
+  if (!M) return false;
+  const h = start('process.stdout.write("pro"); process.stderr.write("oops"); setTimeout(function () { process.stdout.write("mpt> \u00e9"); }, 150)');
+  let out = '';
+  let err = '';
+  h.onStdout(function (t) { out += t; });
+  h.onStderr(function (t) { err += t; });
+  await h.done;
+  return (out === 'prompt> \u00e9' && err === 'oops') || false;
 }, test.limit.quick);
 test.run('write puts text on the program\'s input: a program that echoes what it reads gives it back through onLine', 0.4, async function () {
   if (!M) return false;
@@ -238,4 +248,26 @@ test.run('output throws for a program that fails, past its limit or not there: i
   const late = thrown({ command: NODE, args: ['-e', 'setInterval(function () {}, 1000)'], limitMs: 300 });
   const none = thrown({ command: 'zz-no-such-command-' + process.pid, args: [] });
   return (!!failed && failed.exitCode === 2 && failed.stdout === 'half' && failed.stderr === 'why' && /why/.test(failed.message) && !!late && late.exitCode === -1 && !!none && none.exitCode === -1) || false;
+}, test.limit.quick);
+const pidsDir = function (name) { return spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit/job/run/test/script/' + name); };
+const settle = async function (fn, ms) { const end = Date.now() + ms; while (Date.now() < end) { if (fn()) return true; await new Promise(function (r) { setTimeout(r, 50); }); } return fn(); };
+test.run('handed a folder in SPIRIT_RUN_PIDS, run leaves there the number of the program it started, and so does a run inside it, for a program that outlives its parent', 0.8, async function () {
+  if (!M) return false;
+  const dir = pidsDir('pids');
+  const grand = 'require(' + JSON.stringify(path.join(spirit.runRoot, 'spirit', 'job', 'run', 'script.js')) + ').run({ command: process.execPath, args: ["-e", "setTimeout(function () {}, 1500)"], detached: true });';
+  const h = M.run({ command: NODE, args: ['-e', grand], env: Object.assign({}, process.env, { SPIRIT_RUN_PIDS: dir }), limitMs: 10000 });
+  await h.done;
+  const two = await settle(function () { return fs.readdirSync(dir).length === 2; }, 5000);
+  const left = fs.readdirSync(dir);
+  fs.rmSync(path.dirname(dir), { recursive: true, force: true });
+  return (two && left.indexOf(String(h.pid)) !== -1 && left.every(function (n) { return /^\d+$/.test(n); })) || false;
+}, test.limit.slow, { why: 'it starts a program that starts another and ends' });
+test.run('runAsync leaves the number of its program in SPIRIT_RUN_PIDS too', 0.6, async function () {
+  if (!M) return false;
+  const dir = pidsDir('async');
+  const env = Object.assign({}, process.env, { SPIRIT_RUN_PIDS: dir });
+  const d = await M.runAsync({ command: NODE, args: ['-e', 'process.stdout.write(String(process.pid))'], env: env, limitMs: 10000 });
+  const noted = fs.readdirSync(dir);
+  fs.rmSync(path.dirname(dir), { recursive: true, force: true });
+  return (d.exitCode === 0 && noted.length === 1 && noted[0] === d.stdout) || false;
 }, test.limit.quick);

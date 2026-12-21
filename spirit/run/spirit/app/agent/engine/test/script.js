@@ -1,10 +1,10 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
 const RUN = spirit.runRoot;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
@@ -23,7 +23,7 @@ function readJson(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8'))
 const X = { branch: null, scratch: '', state: '', pipe: '', client: null, kid: null, up: false, db: '' };
 const API = path.join(DIR, 'script.js');
 const ask = function (verb, args) { const q = {}; q[verb] = args; return X.client.ask({ 'spirit.app.agent': q }, { owner: true, key: 'MCowBQYDK2VwAyEAagentTestOwnerAAAAAAAAAAAAAAAAAAAAAAAAA=', label: 'andy' }).then(function (r) { return r || {}; }, function (e) { return { refused: e && (e.code || e.message) }; }); };
-const stop = function () { return new Promise(function (r) { const kid = X.kid; X.kid = null; if (!kid || kid.exitCode !== null) return r(); kid.once('exit', r); kid.kill(); setTimeout(r, 3000); }); };
+const stop = function () { return new Promise(function (r) { const kid = X.kid; X.kid = null; if (!kid) return r(); kid.done.then(function () { r(); }); kid.kill(); setTimeout(r, 3000); }); };
 test.after(async function () {
   await stop();
   try { if (X.scratch) fs.rmSync(X.scratch, { recursive: true, force: true }); } catch (e) {  }
@@ -62,8 +62,7 @@ test.run('the agent server starts and answers on its pipe', 0.2, async function 
   X.client = appClient.createAppClient({ rootDir: scratch });
   X.client.register('spirit.app.agent', pipe);
   const env = Object.assign({}, process.env); delete env.SPIRIT_JOB_ID;
-  const kid = X.kid = spawn(process.execPath, [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/agent/server/script.js', '{}', '--pipe', pipe, '--state', state], { stdio: ['ignore', 'ignore', 'pipe', 'ipc'], env: env });
-  kid.stderr.resume();
+  X.kid = jobRun.run({ command: process.execPath, args: [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/agent/server/script.js', '{}', '--pipe', pipe, '--state', state], env: env });
   for (let i = 0; i < 180; i++) {
     await sleep(50);
     const r = await ask('debug', {});

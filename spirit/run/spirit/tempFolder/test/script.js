@@ -83,19 +83,18 @@ test.run('a run with no key yet is named by its own path, hashed the same way', 
   return path.basename(path.dirname(T.path('zzRoute', { run: bare }))) === want || false;
 }, test.limit.quick);
 
-const CP = require('child_process');
 function childMakes(route, stay) {
   const code = "require('./spirit/script.js'); const d = spirit.requireScript('spirit/tempFolder/script.js').tempFolder(" + JSON.stringify(route) + "); process.stdout.write(d + '\\n');" + (stay ? ' setInterval(function () {}, 1000);' : '');
-  return CP.spawn(process.execPath, ['-e', code], { cwd: RUN, stdio: ['ignore', 'pipe', 'ignore'] });
+  return jobRun.run({ command: process.execPath, args: ['-e', code], cwd: RUN });
 }
 function dirOf(child) {
-  return new Promise(function (resolve) { let out = ''; child.stdout.on('data', function (b) { out += b; if (/\n/.test(out)) resolve(out.trim()); }); child.on('exit', function () { resolve(out.trim()); }); });
+  return new Promise(function (resolve) { let out = ''; child.onStdout(function (b) { out += b; if (/\n/.test(out)) resolve(out.trim()); }); child.done.then(function () { resolve(out.trim()); }); });
 }
 test.run('a spot whose process has ended is removed by the next hand-out', 0.2, async function () {
   const T2 = S.requireScript('spirit/tempFolder/script.js');
   const kid = childMakes('zzLeft/gone', false);
   const dir = await dirOf(kid);
-  await new Promise(function (r) { if (kid.exitCode !== null) r(); else kid.on('exit', r); });
+  await kid.done;
   if (!dir || !fs.existsSync(dir)) return false;
   made.push(T2.tempFolder('zzLeft/other'));
   return !fs.existsSync(dir) || false;

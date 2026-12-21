@@ -1,5 +1,5 @@
 'use strict';
-const { spawn } = require('child_process');
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const PROCESSES = SPIRIT.requireScript('spirit/app/testicle/engine/processes/script.js');
@@ -15,7 +15,7 @@ test.run('the list holds this very process, with its parent and its command line
 }, test.limit.slow, { why: 'it lists every process of the machine' });
 
 test.run('a process whose command line holds a line break is one row, and a process started since the last list is in the next', 0.6, async function () {
-  const kid = spawn(process.execPath, ['-e', 'setTimeout(function () {}, 60000);\n// second line'], { stdio: 'ignore', windowsHide: true });
+  const kid = jobRun.run({ command: process.execPath, args: ['-e', 'setTimeout(function () {}, 60000);\n// second line'] });
   kids.push(kid);
   const rows = await PROCESSES.list();
   const mine = (rows || []).filter(function (r) { return r.pid === kid.pid; });

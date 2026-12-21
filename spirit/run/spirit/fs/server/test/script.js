@@ -5,7 +5,6 @@ const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
 const RUN = spirit.runRoot;
 const { providedNode } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const PLANTER = SPIRIT.requireScript('spirit/testicle/planter/script.js');

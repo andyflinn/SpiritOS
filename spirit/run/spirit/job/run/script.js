@@ -1,5 +1,7 @@
 'use strict';
 const cp = require('child_process');
+const fs = require('fs');
+const path = require('path');
 
 function endTree(pid) {
   if (process.platform === 'win32') { try { cp.execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore', timeout: 30000 }); } catch (e) { } return; }
@@ -20,6 +22,12 @@ function guard(parent, child, remove) {
 
 const EXIT_FLUSH_MS = 300;
 
+function note(env, pid) {
+  const dir = env && env.SPIRIT_RUN_PIDS;
+  if (!dir || !pid) return;
+  try { fs.writeFileSync(path.join(dir, String(pid)), ''); } catch (e) { }
+}
+
 function run(options) {
   const o = options || {};
   const began = Date.now();
@@ -32,6 +40,7 @@ function run(options) {
   const done = new Promise(function (r) { resolveDone = r; });
   const child = cp.spawn(o.command, o.args || [], { cwd: o.cwd, env: o.env || process.env, windowsHide: true, detached: !!o.detached, stdio: o.detached ? 'ignore' : ['pipe', 'pipe', 'pipe', 'ipc'] });
   if (o.detached) child.unref();
+  note(o.env || process.env, child.pid);
   if (o.watch && child.pid) guard(process.pid, child.pid, o.watch.remove);
   const finish = function (code) {
     if (finished) return;
@@ -51,8 +60,10 @@ function run(options) {
     pending = parts.pop();
     parts.forEach(function (l) { const line = l.replace(/\r$/, ''); lineFns.forEach(function (f) { f(line); }); });
   };
-  if (child.stdout) child.stdout.on('data', function (d) { feed(d.toString('utf8')); });
-  if (child.stderr) child.stderr.on('data', function (d) { feed(d.toString('utf8')); });
+  const outFns = [];
+  const errFns = [];
+  if (child.stdout) { child.stdout.setEncoding('utf8'); child.stdout.on('data', function (d) { outFns.forEach(function (f) { f(d); }); feed(d); }); }
+  if (child.stderr) { child.stderr.setEncoding('utf8'); child.stderr.on('data', function (d) { errFns.forEach(function (f) { f(d); }); feed(d); }); }
   child.on('message', function (m) { messageFns.forEach(function (f) { f(m); }); });
   child.on('error', function () { finish(-1); });
   const rest = function () { if (pending) { const r = pending; pending = ''; lineFns.forEach(function (f) { f(r); }); } };
@@ -70,6 +81,8 @@ function run(options) {
     write: function (text) { try { child.stdin.write(text); } catch (e) { } },
     closeInput: function () { try { child.stdin.end(); } catch (e) { } },
     onLine: function (fn) { lineFns.push(fn); },
+    onStdout: function (fn) { outFns.push(fn); },
+    onStderr: function (fn) { errFns.push(fn); },
     onMessage: function (fn) { messageFns.push(fn); },
     send: function (message) { try { if (child.connected) child.send(message); } catch (e) { } },
     done: done
@@ -109,6 +122,7 @@ function runAsync(options) {
     };
     let child = null;
     try { child = cp.spawn(o.command, o.args || [], { cwd: o.cwd, env: o.env || process.env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] }); } catch (e) { finish(-1); return; }
+    note(o.env || process.env, child.pid);
     const keep = function (parts) { return function (d) { size += d.length; if (size <= SYNC_MAX_BUFFER) parts.push(d); else if (ended === 'exit') { ended = 'limit'; if (child.pid) endTree(child.pid); } }; };
     child.stdout.on('data', keep(out));
     child.stderr.on('data', keep(err));

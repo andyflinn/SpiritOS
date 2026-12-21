@@ -440,7 +440,7 @@ function nextJob() {
     ranAs.push({ mark: j.mark, suite: j.suite });
     while (ranAs.length > 200) ranAs.shift();
     j.launchedAt = Date.now();
-    const env = suiteEnv(Object.assign({}, process.env, extra || {}, { [RUN_MARK]: j.mark }, pidFolder(j), timesEnv(j), listEnv()), cwd);
+    const env = suiteEnv(Object.assign({}, process.env, extra || {}, { [RUN_MARK]: j.mark }, pidFolder(j), timesEnv(j), listEnv()));
     j.kid = kidOf(j.classify ? classifyJob.start({ classifier: n.suite, scripts: j.scripts, cwd: cwd, env: env }) : suiteJob.start({ suite: n.suite, args: args.slice(1), cwd: cwd, env: env }));
     j.kid.on('exit', function (code) { j.exitCode = code; end(); });
   };
@@ -535,7 +535,7 @@ function handWorld() {
   if (!worldBoot) {
     const since = Date.now();
     worldBoot = new Promise(function (resolve) {
-      const kid = kidOf(jobRun.run({ job: 'spirit.app.testicle.engine', command: process.execPath, args: PATH.startArgs(WORLD_TOOL, ['--world']), cwd: RUN, env: suiteEnv(Object.assign({}, process.env), RUN) }));
+      const kid = kidOf(jobRun.run({ job: 'spirit.app.testicle.engine', command: process.execPath, args: PATH.startArgs(WORLD_TOOL, ['--world']), cwd: RUN, env: suiteEnv(Object.assign({}, process.env)) }));
       let said = false;
       const say = function (env) { if (said) return; said = true; world = { kid: kid, env: env, since: since }; resolve(world); if (worldDrop) { worldDrop = false; dropWorld(); } };
       kid.handle.onLine(function (line) {
@@ -736,11 +736,8 @@ function judgeStray(j) {
   catch (e) { logError('judgeStray ' + j.script + ' ' + j.suite, e); }
 }
 const RUN_MARK = 'SPIRIT_TESTICLE_RUN';
-const HIDDEN = 'spirit/testicle/hidden/script.js';
-function suiteEnv(env, root) {
+function suiteEnv(env) {
   delete env.SPIRIT_JOB_ID;
-  const want = '--require=' + path.join(root, HIDDEN);
-  if (String(env.NODE_OPTIONS || '').indexOf(want) === -1) env.NODE_OPTIONS = (String(env.NODE_OPTIONS || '') + ' ' + want).trim();
   return env;
 }
 let timesRuns = 0;

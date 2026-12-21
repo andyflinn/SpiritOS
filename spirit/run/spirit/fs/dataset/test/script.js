@@ -1,10 +1,10 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const LOADER = spirit;
 const fs = require('fs');
 const path = require('path');
-const { spawn } = require('child_process');
 const RUN = spirit.runRoot;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
@@ -39,11 +39,11 @@ function caller() {
     "  }, 500);",
     "});",
   ].join('\n');
-  const kid = spawn(process.execPath, ['-e', script], { cwd: W.node.run, stdio: ['ignore', 'pipe', 'ignore'] });
+  const kid = jobRun.run({ command: process.execPath, args: ['-e', script], cwd: W.node.run });
   W.last = null;
   let buf = '';
-  kid.stdout.on('data', function (d) {
-    buf += String(d);
+  kid.onStdout(function (d) {
+    buf += d;
     const lines = buf.split('\n'); buf = lines.pop();
     lines.forEach(function (l) { try { W.last = JSON.parse(l); } catch (e) {  } });
   });

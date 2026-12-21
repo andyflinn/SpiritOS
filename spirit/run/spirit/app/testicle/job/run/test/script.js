@@ -21,7 +21,7 @@ suite(LOADER.requireScript('spirit/path/script.js').STARTERS[0], "'use strict';\
 suite('green.js', "console.log('one'); console.log('two'); process.exit(0);\n");
 suite('red.js', "console.log('before'); process.exit(3);\n");
 suite('hang.js', "console.log('up'); setInterval(function () {}, 1000);\n");
-suite('tree.js', "const cp = require('child_process'); const c = cp.spawn(process.execPath, ['-e', 'setInterval(function () {}, 1000)'], { stdio: 'ignore' }); console.log('child ' + c.pid); setInterval(function () {}, 1000);\n");
+suite('tree.js', "const c = require(" + JSON.stringify(path.join(spirit.runRoot, 'spirit', 'job', 'run', 'script.js')) + ").run({ command: process.execPath, args: ['-e', 'setInterval(function () {}, 1000)'] }); console.log('child ' + c.pid); setInterval(function () {}, 1000);\n");
 
 test.run('spirit/app/testicle/job/run/script.js exists and loads, handing out start', 0.2, function () {
   try { J = LOADER.requireScript(SUBJECT); } catch (e) { J = null; }
@@ -69,12 +69,12 @@ test.run('a suite that does not exist ends at once with a non-zero exit code, an
 test.run('a suite whose starter dies (testicle switched off, its node gone) does not run on alone: it ends within five seconds', 0.9, async function () {
   if (!J) return false;
   const holder = "const J = require(" + JSON.stringify(path.join(spirit.runRoot, 'spirit', 'script.js')) + ").requireScript('" + SUBJECT + "'); const h = J.start({ suite: 'hang.js', cwd: " + JSON.stringify(ROOT) + " }); console.log('suite ' + h.pid); setInterval(function () {}, 1000);";
-  const starter = require('child_process').spawn(process.execPath, ['-e', holder], { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] });
+  const starter = spirit.requireScript('spirit/job/run/script.js').run({ command: process.execPath, args: ['-e', holder], cwd: ROOT });
   let pid = 0;
-  starter.stdout.on('data', function (d) { const m = /suite (\d+)/.exec(String(d)); if (m) pid = Number(m[1]); });
+  starter.onLine(function (l) { const m = /suite (\d+)/.exec(l); if (m) pid = Number(m[1]); });
   await until(function () { return pid !== 0; }, 8000);
-  if (!pid || !alive(pid)) { try { starter.kill('SIGKILL'); } catch (e) { } return false; }
-  starter.kill('SIGKILL');
+  if (!pid || !alive(pid)) { try { starter.kill(); } catch (e) { } return false; }
+  try { process.kill(starter.pid, 'SIGKILL'); } catch (e) { }
   await until(function () { return !alive(pid); }, 5000);
   const left = alive(pid);
   if (left) { try { process.kill(pid, 'SIGKILL'); } catch (e) { } }

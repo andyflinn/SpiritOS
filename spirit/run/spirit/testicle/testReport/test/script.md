@@ -80,7 +80,7 @@ node is touched.
   which works on every system, and by SIGTERM where the system has one (not on Windows, where a child cannot catch it).
 
 - A suite that judges nothing is red (Andy's rule: nothing to judge is a red; goal/G49.37): a planted suite that asks for no test,
-  and one whose checks are lost to a throw it catches itself, each ends with "nothing was judged" and an exit that is not 0.
+  and one whose checks are lost to a throw it catches itself, each ends with "nothing was judged" and an exit that is not 0. Both are started as testicle starts a suite, through spirit/job's run, with the message channel open: listening for the stop message must not keep a suite that has nothing left to do alive (goal/G49.75, it hung there).
 
 ## The timed limit (goal/G49.55)
 

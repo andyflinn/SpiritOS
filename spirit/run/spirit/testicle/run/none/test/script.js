@@ -144,7 +144,6 @@ const processTreeOf = function (rows, root) {
   while (grew) { grew = false; rows.forEach(function (r) { if (!inside[r.pid] && inside[r.ppid]) { inside[r.pid] = true; out.push(r); grew = true; } }); }
   return out;
 };
-const { spawn } = require('child_process');
 function plainEnv() {
   const env = Object.assign({}, process.env);
   Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && k !== 'SPIRIT_TESTICLE_RUN') delete env[k]; });
@@ -152,26 +151,26 @@ function plainEnv() {
 }
 function worldUp(ms) {
   return new Promise(function (resolve) {
-    const kid = spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), { cwd: NONE.RUN, env: plainEnv(), stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+    const kid = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), cwd: NONE.RUN, env: plainEnv() });
     let text = '';
     let said = false;
     const say = function (w) { if (said) return; said = true; clearTimeout(late); resolve({ kid: kid, world: w }); };
     const late = setTimeout(function () { say(null); }, ms);
-    kid.stdout.on('data', function (c) { text += c; const m = /@@WORLD (.*)\n/.exec(text); if (m) { let w = null; try { w = JSON.parse(m[1]); } catch (e) {  } say(w); } });
-    kid.on('exit', function () { say(null); });
+    kid.onStdout(function (c) { text += c; const m = /@@WORLD (.*)\n/.exec(text); if (m) { let w = null; try { w = JSON.parse(m[1]); } catch (e) {  } say(w); } });
+    kid.done.then(function () { say(null); });
   });
 }
 function runnerWatched(scripts, w, ms) {
   return new Promise(function (resolve) {
     const env = Object.assign(plainEnv(), { SPIRIT_MOUNT_BASE: w.base, SPIRIT_MOUNT_RUN: w.run, SPIRIT_CHROME_PORT: w.chromePort });
-    const kid = spawn(process.execPath, SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/none/script.js', scripts), { cwd: NONE.RUN, env: env, stdio: 'ignore', windowsHide: true });
+    const kid = jobRun.run({ command: process.execPath, args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/none/script.js', scripts), cwd: NONE.RUN, env: env });
     const seen = Object.create(null);
     let open = true;
     const look = function () { if (!open) return; processTreeOf(processRows(), kid.pid).forEach(function (r) { seen[r.pid] = r.args; }); setTimeout(look, 50); };
     setTimeout(look, 50);
     let cut = false;
     const timer = setTimeout(function () { cut = true; try { kid.kill(); } catch (e) {  } }, ms);
-    kid.on('close', function () {
+    kid.done.then(function () {
       open = false;
       clearTimeout(timer);
       Object.keys(seen).forEach(function (pid) { try { process.kill(Number(pid)); } catch (e) {  } });
@@ -191,7 +190,7 @@ test.run('handed one node and one Chrome, the runner and every rule it runs star
     if (!up.world || !up.world.base || !up.world.chromePort) return false;
     const r = await runnerWatched(['spirit/app/desk/script.js'], up.world, test.limit.long - (Date.now() - began) - 2000);
     return (!r.cut && r.nodes === 0 && r.chromes === 0) || false;
-  } finally { try { up.kid.stdin.end(); } catch (e) {  } }
+  } finally { try { up.kid.closeInput(); } catch (e) {  } }
 }, test.limit.long, { why: 'it starts a node and a Chrome to hand over, then runs the none rules on one app script and watches every process the runner starts' });
 
 test.run('read answers a file\'s text as readFileSync does, and reads it once: a change on the disc after the first read is not seen', 0.8, function () {

@@ -41,13 +41,13 @@ const head = function (paths) {
     "function passed(ms) { const to = Date.now() + ms; return new Promise(function (r) { (function again() { if (Date.now() >= to) r(true); else setTimeout(again, 20); }()); }); }\n" +
     "function body(t) { return function () { if (t.outcome === 'throw') throw new Error('zz thrown, as a divide by zero would'); if (t.outcome === 'hang') return new Promise(function () {}); if (t.outcome === 'slow') return passed(t.ms || 300); return t.outcome !== 'red'; }; }\n";
 };
-const GRANDCHILD = "const c = require('child_process').spawn(process.execPath, ['-e', 'setTimeout(function () {}, 60000)'], { detached: true, stdio: 'ignore' }); c.unref(); console.log(c.pid);";
+const GRANDCHILD = "const c = require(require('path').resolve('spirit/job/run/script.js')).run({ command: process.execPath, args: ['-e', 'setTimeout(function () {}, 60000)'], detached: true }); console.log(c.pid);";
 const OWN_FAKE = function (paths, name) {
   return head(paths) +
     "if (C.crash) process.exit(1);\n" +
     "if (C.startDelay) { const until = Date.now() + C.startDelay; while (Date.now() < until) {} }\n" +
-    "if (C.orphan) { const k = require('child_process').spawn(process.execPath, ['-e', 'setTimeout(function () {}, 30000)'], { detached: true, stdio: 'ignore' }); k.unref(); log('orphan', { orphan: k.pid }); }\n" +
-    "if (C.grandchild) { const k = require('child_process').spawn(process.execPath, ['-e', " + JSON.stringify(GRANDCHILD) + "], { stdio: ['ignore', 'pipe', 'ignore'] }); k.stdout.on('data', function (d) { log('grandchild', { grandchild: Number(String(d).trim()) }); }); }\n" +
+    "if (C.orphan) { const k = require(require('path').resolve('spirit/job/run/script.js')).run({ command: process.execPath, args: ['-e', 'setTimeout(function () {}, 30000)'], detached: true }); log('orphan', { orphan: k.pid }); }\n" +
+    "if (C.grandchild) { const k = require(require('path').resolve('spirit/job/run/script.js')).run({ command: process.execPath, args: ['-e', " + JSON.stringify(GRANDCHILD) + "] }); k.onLine(function (l) { const n = Number(l.trim()); if (n) log('grandchild', { grandchild: n }); }); }\n" +
     "if (C.litter) fs.mkdirSync(require('path').join(process.cwd(), 'zzLitter'), { recursive: true });\n" +
     "if (C.deep) fs.writeFileSync(require('path').join(process.cwd(), 'spirit', 'zzDeep.js'), 'left by a test\\n');\n" +
     "if (C.wholeLab) test.wholeLab();\n" +
@@ -292,12 +292,11 @@ const pressedWhole = async function () {
 test.after(function () { LOITERERS.forEach(function (f) { f(); }); });
 test.run('after a run that found nothing to end, a stray node with a record in the lab and a stray Chrome with a profile folder turn up: the next run ends both', 0.8, async function () {
   if (!classified || !(await pressedWhole())) return false;
-  const { spawn } = require('child_process');
   const ROUTE = SPIRIT.requireScript('spirit/app/testicle/job/headlessbrowser/script.js').ROUTE;
   const profile = path.join(SPIRIT.requireScript('spirit/tempFolder/script.js').path(ROUTE, { run: s.run }), 'chrome-zzstray');
   const record = path.join(SPIRIT.requireScript('spirit/testicle/labNodes/script.js').NODES, 'zzstray.pid');
-  const stray = function (arg) { const k = spawn(process.execPath, ['-e', 'setTimeout(function () {}, 60000)', arg], { stdio: 'ignore', windowsHide: true }); LOITERERS.push(function () { k.kill(); }); return k; };
-  const gone = function (k) { return k.exitCode !== null || k.signalCode !== null; };
+  const stray = function (arg) { const k = jobRun.run({ command: process.execPath, args: ['-e', 'setTimeout(function () {}, 60000)', arg] }); k.done.then(function () { k.over = true; }); LOITERERS.push(function () { k.kill(); }); return k; };
+  const gone = function (k) { return k.over === true; };
   const node = stray('zzstray'), chrome = stray('--user-data-dir=' + profile);
   LOITERERS.push(function () { fs.rmSync(record, { force: true }); fs.rmSync(profile, { recursive: true, force: true }); });
   fs.mkdirSync(profile, { recursive: true });

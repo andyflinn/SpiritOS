@@ -5,7 +5,6 @@ const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
-const { spawn, execSync } = require('child_process');
 const RUN = spirit.runRoot;
 const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
@@ -66,7 +65,7 @@ test.run('a scratch desk answers, and its interface names its verbs, item.get am
   fs.mkdirSync(state, { recursive: true });
   const pipe = appClient.pipePathFor(scratch, 'spirit/app/desk', process.platform);
   if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
-  W.kid = spawn(process.execPath, [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/desk/server/script.js', '{}', '--pipe', pipe, '--state', state], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+  W.kid = jobRun.run({ command: process.execPath, args: [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/desk/server/script.js', '{}', '--pipe', pipe, '--state', state] });
   const client2 = appClient.createAppClient({ rootDir: scratch });
   if (typeof client2.register === 'function') client2.register(ID, pipe);
   const ask = W.ask = function (body, caller) { return client2.ask(body, caller).then(function (r) { return r || {}; }, function () { return {}; }); };
@@ -88,7 +87,7 @@ test.run('a desk.db holding the old tables claims, agents and files has them dro
   old.close();
   const pipe = appClient.pipePathFor(scratch, 'spirit/app/desk', process.platform);
   if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
-  const kid = spawn(process.execPath, [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/desk/server/script.js', '{}', '--pipe', pipe, '--state', state], { stdio: ['ignore', 'ignore', 'ignore', 'ipc'] });
+  const kid = jobRun.run({ command: process.execPath, args: [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/desk/server/script.js', '{}', '--pipe', pipe, '--state', state] });
   let names = [];
   const until = Date.now() + 15000;
   while (Date.now() < until) {
@@ -200,8 +199,7 @@ test.run('chat.add still writes a plain line as it is given, its text untouched'
 }
 
 test.after(async function () {
-  try { if (W.kid) W.kid.kill(); } catch (e) {  }
-  if (W.kid) await H.until(function () { return W.kid.exitCode !== null || W.kid.signalCode !== null; }, 3000);
+  if (W.kid) { W.kid.kill(); await Promise.race([W.kid.done, new Promise(function (r) { setTimeout(r, 3000); })]); }
   try { fs.rmSync(tempFolder.path('spirit/app/desk/test/nodeDesk'), { recursive: true, force: true }); } catch (e) {  }
 });
 

@@ -6,7 +6,6 @@ const fs = require('fs');
 const vm = require('vm');
 const http = require('http');
 const path = require('path');
-const { spawn } = require('child_process');
 const RUN = spirit.runRoot;
 const test = require(path.join(RUN, 'spirit', 'testicle', 'testReport', 'script.js'));
 const tempFolder = spirit.requireScript('spirit/tempFolder/script.js').tempFolder;
@@ -228,21 +227,19 @@ function observe(root, mode, port) {
   const file = path.join(root, 'observe.js');
   fs.writeFileSync(file, OBSERVE);
   return new Promise(function (resolve) {
-    const kid = spawn(process.execPath, [file, root, mode || '', String(port || ''), '--node', JSON.stringify({ name: 'nodey', publicKey: 'K1', ownerKey: 'O1' })],
-      { cwd: root, env: Object.assign({}, process.env, { SPIRIT_JOB_ID: 'spirit.app.zzjob' }) });
+    const kid = jobRun.run({ command: process.execPath, args: [file, root, mode || '', String(port || ''), '--node', JSON.stringify({ name: 'nodey', publicKey: 'K1', ownerKey: 'O1' })], cwd: root, env: Object.assign({}, process.env, { SPIRIT_JOB_ID: 'spirit.app.zzjob' }), limitMs: OBSERVE_MS });
     let said = '';
     let errs = false;
     observers.push(kid);
-    const late = setTimeout(function () { try { kid.kill('SIGKILL'); } catch (e) {  } }, OBSERVE_MS);
-    kid.stdout.on('data', function (c) { said += c; });
-    kid.stderr.on('data', function (c) { if (String(c) !== '') errs = true; });
-    kid.on('close', function () { clearTimeout(late); try { resolve(JSON.parse(said)); } catch (e) { resolve({ threw: said !== '' || errs }); } });
+    kid.onStdout(function (c) { said += c; });
+    kid.onStderr(function (c) { if (String(c) !== '') errs = true; });
+    kid.done.then(function () { try { resolve(JSON.parse(said)); } catch (e) { resolve({ threw: said !== '' || errs }); } });
   });
 }
 const OBSERVE_MS = 20000;
 const observers = [];
-test.after(function () { observers.forEach(function (k) { try { if (k.exitCode === null) k.kill('SIGKILL'); } catch (e) {  } }); });
-process.on('exit', function () { observers.forEach(function (k) { try { if (k.exitCode === null) k.kill('SIGKILL'); } catch (e) {  } }); });
+test.after(function () { observers.forEach(function (k) { try { k.kill(); } catch (e) {  } }); });
+process.on('exit', function () { observers.forEach(function (k) { try { k.kill(); } catch (e) {  } }); });
 
 const PLANTED = { 'spirit/zzdemo/script.js': DEMO, 'spirit/zzdemo/client/script.js': DEMO_CLIENT, 'spirit/app/zzApp/script.js': DEMO, 'spirit/app/zzApp/client/script.js': DEMO_CLIENT };
 function page(served) {

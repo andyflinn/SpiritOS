@@ -198,11 +198,11 @@ test.run('started while testicle.db is held by a write for 2 s, it waits and ans
   const db = new DatabaseSync(path.join(W.root, 'spirit', 'state', 'app', 'testicle', 'data', 'testicle.db'));
   db.exec('BEGIN EXCLUSIVE');
   db.exec('UPDATE testicle SET severity = severity WHERE id = (SELECT min(id) FROM testicle)');
-  const kid = require('child_process').spawn(process.execPath, startedAt(W.root), { cwd: W.root });
+  const kid = jobRun.run({ command: process.execPath, args: startedAt(W.root), cwd: W.root });
   let out = '';
-  kid.stdout.on('data', function (d) { out += d; });
+  kid.onStdout(function (d) { out += d; });
   let closed = false;
-  const ended = new Promise(function (r) { kid.on('close', function (code) { closed = true; r(code); }); });
+  const ended = kid.done.then(function (d) { closed = true; return d.exitCode; });
   await H.until(function () { return closed; }, 2000);
   db.exec('ROLLBACK');
   db.close();
