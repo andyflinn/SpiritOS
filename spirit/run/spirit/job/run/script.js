@@ -30,7 +30,8 @@ function run(options) {
   let timer = null;
   let resolveDone = null;
   const done = new Promise(function (r) { resolveDone = r; });
-  const child = cp.spawn(o.command, o.args || [], { cwd: o.cwd, env: o.env || process.env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe', 'ipc'] });
+  const child = cp.spawn(o.command, o.args || [], { cwd: o.cwd, env: o.env || process.env, windowsHide: true, detached: !!o.detached, stdio: o.detached ? 'ignore' : ['pipe', 'pipe', 'pipe', 'ipc'] });
+  if (o.detached) child.unref();
   if (o.watch && child.pid) guard(process.pid, child.pid, o.watch.remove);
   const finish = function (code) {
     if (finished) return;
@@ -50,8 +51,8 @@ function run(options) {
     pending = parts.pop();
     parts.forEach(function (l) { const line = l.replace(/\r$/, ''); lineFns.forEach(function (f) { f(line); }); });
   };
-  child.stdout.on('data', function (d) { feed(d.toString('utf8')); });
-  child.stderr.on('data', function (d) { feed(d.toString('utf8')); });
+  if (child.stdout) child.stdout.on('data', function (d) { feed(d.toString('utf8')); });
+  if (child.stderr) child.stderr.on('data', function (d) { feed(d.toString('utf8')); });
   child.on('message', function (m) { messageFns.forEach(function (f) { f(m); }); });
   child.on('error', function () { finish(-1); });
   const rest = function () { if (pending) { const r = pending; pending = ''; lineFns.forEach(function (f) { f(r); }); } };
@@ -92,4 +93,31 @@ function runSync(options) {
   return { exitCode: typeof r.status === 'number' ? r.status : -1, stdout: r.stdout == null ? empty : r.stdout, stderr: r.stderr == null ? empty : r.stderr, ended: limited ? 'limit' : 'exit', ms: Date.now() - began };
 }
 
-module.exports = { run, runSync, endTree };
+function runAsync(options) {
+  const o = options || {};
+  const encoding = o.encoding || 'utf8';
+  const began = Date.now();
+  return new Promise(function (resolve) {
+    const out = [], err = [];
+    let size = 0, ended = 'exit', timer = null, finished = false;
+    const finish = function (code) {
+      if (finished) return;
+      finished = true;
+      if (timer) clearTimeout(timer);
+      const take = function (parts) { const b = Buffer.concat(parts); return encoding === 'buffer' ? b : b.toString(encoding); };
+      resolve({ exitCode: ended === 'exit' && typeof code === 'number' ? code : -1, stdout: take(out), stderr: take(err), ended: ended, ms: Date.now() - began });
+    };
+    let child = null;
+    try { child = cp.spawn(o.command, o.args || [], { cwd: o.cwd, env: o.env || process.env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] }); } catch (e) { finish(-1); return; }
+    const keep = function (parts) { return function (d) { size += d.length; if (size <= SYNC_MAX_BUFFER) parts.push(d); else if (ended === 'exit') { ended = 'limit'; if (child.pid) endTree(child.pid); } }; };
+    child.stdout.on('data', keep(out));
+    child.stderr.on('data', keep(err));
+    child.on('error', function () { finish(-1); });
+    child.on('close', function (code) { finish(code); });
+    child.stdin.on('error', function () { });
+    if (o.input !== undefined) child.stdin.end(o.input); else child.stdin.end();
+    if (o.limitMs > 0) timer = setTimeout(function () { ended = 'limit'; if (child.pid) endTree(child.pid); }, o.limitMs);
+  });
+}
+
+module.exports = { run, runSync, runAsync, endTree };

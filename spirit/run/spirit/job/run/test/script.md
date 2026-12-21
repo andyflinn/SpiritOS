@@ -1,6 +1,6 @@
 # spirit/job/run/test/script.js
 
-The test of `spirit/job/run/script.js`, the one function the job system starts every process with (goal/G49.60, issue 9): `run({ job, command, args, cwd, env, limitMs })`, `runSync({ command, args, cwd, env, input, limitMs, encoding })`, the one call for a program run to its end, and `endTree(pid)`, which ends a process and every process under it.
+The test of `spirit/job/run/script.js`, the one function the job system starts every process with (goal/G49.60, issue 9): `run({ job, command, args, cwd, env, limitMs })`, `runSync({ command, args, cwd, env, input, limitMs, encoding })` and `runAsync`, its twin answering a promise, the calls for a program run to its end, and `endTree(pid)`, which ends a process and every process under it.
 
 Only the job system spins processes (goal/G49.60; processRules asserts it); a script elsewhere asks `run` or `runSync` for its process.
 
@@ -10,4 +10,6 @@ Only the job system spins processes (goal/G49.60; processRules asserts it); a sc
 - A program that ends by itself answers its exit code and `exit`; `onLine` gets each line without its line end; `write` reaches the program's input; `cwd` and `env` reach the program.
 - `limitMs` ends a program that runs longer (`limit`), and `kill` ends one (`cancelled`); both end the whole tree, a program it started included.
 - `runSync` answers `{ exitCode, stdout, stderr, ended, ms }` and never throws: `input` reaches the program's input, `cwd` and `env` reach it, `limitMs` ends it (`limit`, exit code -1), a command that does not exist answers exit code -1 and empty output, and `encoding: 'buffer'` answers Buffers instead of text.
+- `run({ ..., detached: true })` starts the program detached, its input and output closed, and unref'd, so it outlives the process that started it; `onLine` hears nothing, `pid`, `kill` and `done` hold as for any run. Every program `run` starts is hidden (`windowsHide`), detached or not: on Windows a detached program opens a console window of its own unless hidden, and Andy has ruled out console windows (cw, goal/G49.75).
+- `runAsync`, the same options, answers a promise of what `runSync` answers and never rejects; the program runs while the event loop goes on (cw, goal/G49.75: the lab's sync git froze its caller for seconds). Its `limitMs` ends the program's whole tree.
 - Not pinned here: `send` and `onMessage` (the channel to a node program), a command that does not exist, and what `job` is used for; they wait for the box.

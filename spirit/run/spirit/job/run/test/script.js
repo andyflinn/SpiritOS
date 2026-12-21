@@ -18,10 +18,10 @@ const gone = async function (pid, ms) {
 };
 const start = function (code, more) { return M.run(Object.assign({ job: 'spirit.job.run.test', command: NODE, args: ['-e', code], limitMs: 10000 }, more || {})); };
 
-test.run('spirit/job/run/script.js exists and loads, and holds the functions run and runSync', 0.2, function () {
+test.run('spirit/job/run/script.js exists and loads, and holds the functions run, runSync and runAsync', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
   try { M = SPIRIT.requireScript(SUBJECT); } catch (e) { M = null; }
-  return (!!M && typeof M.run === 'function' && typeof M.runSync === 'function') || false;
+  return (!!M && typeof M.run === 'function' && typeof M.runSync === 'function' && typeof M.runAsync === 'function') || false;
 }, test.limit.quick);
 const treeStarts = function () {
   return new Promise(function (r) {
@@ -156,5 +156,67 @@ test.run('runSync of a command that does not exist does not throw: exit code -1,
 test.run('runSync with encoding buffer answers Buffers', 0.6, function () {
   if (!M || typeof M.runSync !== 'function') return false;
   const d = once('process.stdout.write(Buffer.from([0, 255]))', { encoding: 'buffer' });
+  return (Buffer.isBuffer(d.stdout) && Buffer.isBuffer(d.stderr) && d.stdout.length === 2 && d.stdout[0] === 0 && d.stdout[1] === 255) || false;
+}, test.limit.quick);
+test.run('run with detached true starts the program detached and hidden, its input and output closed; without it, hidden too', 0.8, function () {
+  if (!M) return false;
+  const cp = require('child_process');
+  const real = cp.spawn;
+  const seen = [];
+  cp.spawn = function (command, args, opts) { seen.push(opts || {}); return real.apply(cp, arguments); };
+  let a = null, b = null;
+  try { a = start('setInterval(function () {}, 1000)', { detached: true }); b = start('0'); } finally { cp.spawn = real; }
+  a.kill();
+  const d = seen[0] || {}, n = seen[1] || {};
+  return (seen.length === 2 && d.detached === true && d.windowsHide === true && d.stdio === 'ignore' && n.detached === false && n.windowsHide === true) || false;
+}, test.limit.quick);
+test.run('kill ends a detached program: ended cancelled, and the program is gone', 0.8, async function () {
+  if (!M) return false;
+  const h = start('setInterval(function () {}, 1000)', { detached: true });
+  const up = alive(h.pid);
+  h.kill();
+  const d = await h.done;
+  return (up && d.ended === 'cancelled' && (await gone(h.pid, 2000))) || false;
+}, test.limit.quick);
+const later = function (code, more) { return M.runAsync(Object.assign({ command: NODE, args: ['-e', code], limitMs: 10000 }, more || {})); };
+test.run('runAsync answers a promise of what runSync answers: the exit code, its output, its errors, ended exit', 0.4, async function () {
+  if (!M || typeof M.runAsync !== 'function') return false;
+  const p = later('process.stdout.write("out"); process.stderr.write("err"); process.exit(3)');
+  if (!p || typeof p.then !== 'function') return false;
+  const d = await p;
+  return (d.exitCode === 3 && d.stdout === 'out' && d.stderr === 'err' && d.ended === 'exit' && typeof d.ms === 'number') || false;
+}, test.limit.quick);
+test.run('runAsync keeps the event loop free: a timer ticks while the program runs', 0.6, async function () {
+  if (!M || typeof M.runAsync !== 'function') return false;
+  let ticks = 0;
+  const t = setInterval(function () { ticks++; }, 20);
+  const d = await later('const until = Date.now() + 400; while (Date.now() < until) {}');
+  clearInterval(t);
+  return (d.exitCode === 0 && ticks >= 5) || false;
+}, test.limit.quick);
+test.run('runAsync hands input to the program, and cwd and env reach it', 0.4, async function () {
+  if (!M || typeof M.runAsync !== 'function') return false;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jobrunasync-'));
+  const d = await later('let t = ""; process.stdin.on("data", function (c) { t += c; }); process.stdin.on("end", function () { console.log(t); console.log(process.cwd()); console.log(process.env.ZZ_JOB_RUN); })', { input: 'given in', cwd: dir, env: Object.assign({}, process.env, { ZZ_JOB_RUN: 'given' }) });
+  const lines = String(d.stdout).split('\n');
+  const same = !!lines[1] && fs.realpathSync(lines[1]) === fs.realpathSync(dir);
+  fs.rmSync(dir, { recursive: true, force: true });
+  return (lines[0] === 'given in' && same && lines[2] === 'given') || false;
+}, test.limit.quick);
+test.run('runAsync with limitMs ends a program that runs longer, its tree with it: ended limit, exit code -1', 0.6, async function () {
+  if (!M || typeof M.runAsync !== 'function') return false;
+  const began = Date.now();
+  const d = await later('console.log(process.pid); setInterval(function () {}, 1000)', { limitMs: 300 });
+  return (d.ended === 'limit' && d.exitCode === -1 && Date.now() - began < 1300 && (await gone(Number(String(d.stdout).trim()), 2000))) || false;
+}, test.limit.quick);
+test.run('runAsync of a command that does not exist does not reject: exit code -1, empty output', 0.6, async function () {
+  if (!M || typeof M.runAsync !== 'function') return false;
+  let d = null;
+  try { d = await M.runAsync({ command: 'zz-no-such-command-' + process.pid, args: [] }); } catch (e) { return false; }
+  return (d.exitCode === -1 && d.stdout === '' && d.stderr === '' && d.ended === 'exit') || false;
+}, test.limit.quick);
+test.run('runAsync with encoding buffer answers Buffers', 0.6, async function () {
+  if (!M || typeof M.runAsync !== 'function') return false;
+  const d = await later('process.stdout.write(Buffer.from([0, 255]))', { encoding: 'buffer' });
   return (Buffer.isBuffer(d.stdout) && Buffer.isBuffer(d.stderr) && d.stdout.length === 2 && d.stdout[0] === 0 && d.stdout[1] === 255) || false;
 }, test.limit.quick);
