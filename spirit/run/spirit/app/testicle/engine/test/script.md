@@ -208,6 +208,9 @@ The box, in Andy's words where he gave them:
   - the runner says on its stderr when it starts classifying (with the mode), and while scripts are owed a class, each
     time it waits and why, a reason once until it changes; a failed write of a moment is said there too. No file keeps
     what it says: there is no testicle.err (goal/G47.1, Q16).
+  - the changes of run:// are written in moments of at most 64 files (`WRITE_CHUNK`), the next moment at once while more
+    wait, so a call is answered between moments: a node's first scan of a tree of 660 scripts held every call for 10 s
+    and more, and a suite setting rows on its freshly wiped node ran out of its limit (cw, goal/G49.75).
 - **What it is doing** (goal/G47.1, Andy: *"do that"*): every message carries `doing` beside `busy`: `classifying <n> of <m>` while a classifying run goes (n the scripts it has told the class of so far), `running <suite file> for <script>` while a suite runs, `` when no job runs; told again whenever it changes.
 - **Which kind judges which script** (goal/G47.1, box v94, 2: *"node only scripts are tested by -general AND -node general
   tests. browser only scripts are tested by -general and -browser general tests. if a script is NOT browser only AND NOT

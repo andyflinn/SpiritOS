@@ -1117,17 +1117,18 @@ const pending = new Set();
 let working = false;
 let timer = null;
 let getting = 0;
-function kick() {
+const WRITE_CHUNK = 64;
+function kick(more) {
   if (working || timer || !pending.size) { told(); return; }
   timer = setTimeout(function () {
     timer = null;
     working = true;
-    const changed = Array.from(pending);
-    pending.clear();
+    const changed = Array.from(pending).slice(0, WRITE_CHUNK);
+    changed.forEach(function (rel) { pending.delete(rel); });
     pairs().then(function (P) { apply(changed, P); }).then(null, function (e) {
       logError('the write of a moment', e);
-    }).then(function () { working = false; kick(); if (!working && !timer && !pending.size) soon(); });
-  }, 50);
+    }).then(function () { working = false; kick(true); if (!working && !timer && !pending.size) soon(); });
+  }, more ? 0 : 50);
   told();
 }
 
