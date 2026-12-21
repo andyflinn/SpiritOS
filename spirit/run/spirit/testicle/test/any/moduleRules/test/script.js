@@ -17,6 +17,7 @@ const KEEPS = plant('spirit/zz/keeps/script.js', "'use strict';\nconst fs = requ
 const BREAKS = plant('spirit/zz/breaks/script.js', "const fs = require('fs');\nmodule.exports = { fs: fs };\n");
 const CLIMBS = plant('spirit/zz/climbs/script.js', "'use strict';\nrequire('../../script.js');\nconst fs = require('fs');\nmodule.exports = { fs: fs };\n");
 const PLAIN = plant('spirit/zz/plain/script.js', "'use strict';\nconst other = require('../keeps/script.js');\nmodule.exports = { other: other };\n");
+const PREFIXED = plant('spirit/zz/prefixed/script.js', "'use strict';\nconst sqlite = require('node:sqlite');\nconst P = spirit.requireScript('spirit/path/script.js');\nmodule.exports = { sqlite: sqlite, P: P };\n");
 
 const RULE_TITLE = 'it starts with \'use strict\' and loads the tree only through spirit.requireScript';
 const LOAD_TITLE = 'it loads only node\'s own modules by a plain require';
@@ -61,6 +62,9 @@ test.run('a requireScript called in code with a written path no file stands at b
 }, test.limit.quick);
 test.run('a planted script with use strict, a node module and spirit.requireScript, loading no spirit/script.js, keeps the shape and the load rule', 0.4, async function () {
   return ((await verdict(KEEPS, RULE_TITLE)) === true && (await verdict(KEEPS, LOAD_TITLE)) === true) || false;
+}, test.limit.quick);
+test.run('a node module only named with its node: prefix, node:sqlite, is node\'s own: a planted script requiring it keeps the shape and the load rule', 0.4, async function () {
+  return ((await verdict(PREFIXED, RULE_TITLE)) === true && (await verdict(PREFIXED, LOAD_TITLE)) === true) || false;
 }, test.limit.quick);
 test.run('a planted script without use strict is red on the shape', 0.4, async function () {
   return (await verdict(BREAKS, RULE_TITLE)) === false;

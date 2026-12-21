@@ -8,7 +8,7 @@ function appliesTo(scriptPath) {
 
 const fs = require('fs');
 const path = require('path');
-const BUILTIN = require('module').builtinModules;
+const isBuiltin = require('module').isBuiltin;
 function regexStarts(before) {
   let i = before.length - 1;
   while (i >= 0 && /\s/.test(before[i])) i--;
@@ -55,7 +55,7 @@ function moduleRulesAt(RUN, full) {
   const first = requires[0];
   const isTestFile = /(^|[\\/])test[\\/]/.test(path.relative(RUN, full));
   const page = !isSpirit && !isTestFile && /\bwindow\b/.test(code) && !/\bmodule\.exports\b/.test(code);
-  const native = function (p) { return BUILTIN.indexOf(p) !== -1 || BUILTIN.indexOf(p.replace(/^node:/, '')) !== -1; };
+  const native = function (p) { return isBuiltin(p); };
   const isCore = function (r) { return path.resolve(path.dirname(full), r.path) === path.join(RUN, 'spirit/script.js'); };
   let early = false;
   if (page || !requires.length) early = false;
@@ -108,7 +108,7 @@ function shapeBreaks(rel) {
     const named = lit ? lit[2] : '';
     const spiritJs = (!!named && path.resolve(path.dirname(path.join(RUN, rel)), named) === path.join(RUN, 'spirit/script.js')) || /['"]spirit['"]\s*,\s*['"]script\.js['"]\s*\)\s*\)?$/.test(arg);
     if (spiritJs) continue;
-    if (!spiritJs && lit && (BUILTIN.indexOf(named) !== -1 || BUILTIN.indexOf(named.replace(/^node:/, '')) !== -1)) continue;
+    if (!spiritJs && lit && isBuiltin(named)) continue;
     return true;
   }
   return false;
