@@ -18,18 +18,17 @@ const gone = async function (pid, ms) {
 };
 const start = function (code, more) { return M.run(Object.assign({ job: 'spirit.job.run.test', command: NODE, args: ['-e', code], limitMs: 10000 }, more || {})); };
 
-test.run('spirit/job/run/script.js exists and loads, and holds the function run', 0.2, function () {
+test.run('spirit/job/run/script.js exists and loads, and holds the functions run and runSync', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
   try { M = SPIRIT.requireScript(SUBJECT); } catch (e) { M = null; }
-  return (!!M && typeof M.run === 'function') || false;
+  return (!!M && typeof M.run === 'function' && typeof M.runSync === 'function') || false;
 }, test.limit.quick);
 const treeStarts = function () {
   return new Promise(function (r) {
     const code = 'const k = require("child_process").spawn(process.execPath, ["-e", "setInterval(function () {}, 1000)"], { detached: true, stdio: "ignore", windowsHide: true }); process.stdout.write(String(k.pid) + "\\n"); setInterval(function () {}, 1000);';
-    const p = require('child_process').spawn(process.execPath, ['-e', code], { stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true });
-    let out = '';
-    p.stdout.on('data', function (d) { out += d; if (out.indexOf('\n') !== -1) r({ parent: p.pid, child: Number(out.trim()) }); });
-    p.on('exit', function () { r({ parent: p.pid, child: Number(out.trim()) || 0 }); });
+    const h = start(code, { limitMs: 0 });
+    h.onLine(function (l) { r({ parent: h.pid, child: Number(l) || 0 }); });
+    h.done.then(function () { r({ parent: h.pid, child: 0 }); });
   });
 };
 test.run('endTree ends a process and a process it started, detached', 0.4, async function () {
@@ -126,3 +125,36 @@ test.run('a process that ends while a grandchild of its own still holds its outp
   if (grandchild) M.endTree(grandchild);
   return ok;
 }, test.limit.slow, { why: 'a grandchild lives six seconds beyond the process it started' });
+const once = function (code, more) { return M.runSync(Object.assign({ command: NODE, args: ['-e', code], limitMs: 10000 }, more || {})); };
+test.run('runSync answers the exit code, what the program wrote on its output and on its errors, and ended exit', 0.4, function () {
+  if (!M || typeof M.runSync !== 'function') return false;
+  const d = once('process.stdout.write("out"); process.stderr.write("err"); process.exit(3)');
+  const z = once('0');
+  return (d.exitCode === 3 && d.stdout === 'out' && d.stderr === 'err' && d.ended === 'exit' && z.exitCode === 0 && z.stdout === '' && z.ended === 'exit') || false;
+}, test.limit.quick);
+test.run('runSync hands input to the program, and cwd and env reach it', 0.4, function () {
+  if (!M || typeof M.runSync !== 'function') return false;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jobrunsync-'));
+  const d = once('let t = ""; process.stdin.on("data", function (c) { t += c; }); process.stdin.on("end", function () { console.log(t); console.log(process.cwd()); console.log(process.env.ZZ_JOB_RUN); })', { input: 'given in', cwd: dir, env: Object.assign({}, process.env, { ZZ_JOB_RUN: 'given' }) });
+  const lines = String(d.stdout).split('\n');
+  const same = !!lines[1] && fs.realpathSync(lines[1]) === fs.realpathSync(dir);
+  fs.rmSync(dir, { recursive: true, force: true });
+  return (lines[0] === 'given in' && same && lines[2] === 'given') || false;
+}, test.limit.quick);
+test.run('runSync with limitMs ends a program that runs longer: ended limit, within a second of the limit, and the program is gone', 0.6, function () {
+  if (!M || typeof M.runSync !== 'function') return false;
+  const began = Date.now();
+  const d = once('console.log(process.pid); setInterval(function () {}, 1000)', { limitMs: 300 });
+  return (d.ended === 'limit' && d.exitCode === -1 && Date.now() - began < 1300 && !alive(Number(String(d.stdout).trim()))) || false;
+}, test.limit.quick);
+test.run('runSync of a command that does not exist does not throw: exit code -1, empty output', 0.6, function () {
+  if (!M || typeof M.runSync !== 'function') return false;
+  let d = null;
+  try { d = M.runSync({ command: 'zz-no-such-command-' + process.pid, args: [] }); } catch (e) { return false; }
+  return (d.exitCode === -1 && d.stdout === '' && d.stderr === '' && d.ended === 'exit') || false;
+}, test.limit.quick);
+test.run('runSync with encoding buffer answers Buffers', 0.6, function () {
+  if (!M || typeof M.runSync !== 'function') return false;
+  const d = once('process.stdout.write(Buffer.from([0, 255]))', { encoding: 'buffer' });
+  return (Buffer.isBuffer(d.stdout) && Buffer.isBuffer(d.stderr) && d.stdout.length === 2 && d.stdout[0] === 0 && d.stdout[1] === 255) || false;
+}, test.limit.quick);

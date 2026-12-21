@@ -75,4 +75,21 @@ function run(options) {
   };
 }
 
-module.exports = { run, endTree };
+const SYNC_MAX_BUFFER = 64 * 1024 * 1024;
+
+function runSync(options) {
+  const o = options || {};
+  const encoding = o.encoding || 'utf8';
+  const began = Date.now();
+  let r = null;
+  try {
+    r = cp.spawnSync(o.command, o.args || [], { cwd: o.cwd, env: o.env || process.env, input: o.input, timeout: o.limitMs > 0 ? o.limitMs : undefined, killSignal: 'SIGKILL', maxBuffer: SYNC_MAX_BUFFER, windowsHide: true, encoding: encoding });
+  } catch (e) {
+    r = { error: e, status: null };
+  }
+  const empty = encoding === 'buffer' ? Buffer.alloc(0) : '';
+  const limited = !!(r.error && r.error.code === 'ETIMEDOUT');
+  return { exitCode: typeof r.status === 'number' ? r.status : -1, stdout: r.stdout == null ? empty : r.stdout, stderr: r.stderr == null ? empty : r.stderr, ended: limited ? 'limit' : 'exit', ms: Date.now() - began };
+}
+
+module.exports = { run, runSync, endTree };
