@@ -307,7 +307,7 @@ test.run('a row pressed is handed to pick, by its key', 0.2, async function () {
 
 test.run('a test set on the node shows in the list with no press', 0.2, async function () {
   if (!mounted()) return false;
-  const r = await call(N.base, 'spirit.app.testicle.testicle.result', { script: B, suite: BS, test: 'beta answers later', verified: true, severity: 0.4 });
+  const r = await call(N.base, 'spirit.app.testicle.testicle.result', { script: B, suite: BS, test: 'beta answers later', verified: false, severity: 0.4 });
   if (r.status !== 200) return false;
   const ok = await until(function () { return column(2).then(function (l) { return l.indexOf('beta answers later') !== -1; }); }, 10000);
   return !!ok || false;
@@ -315,10 +315,10 @@ test.run('a test set on the node shows in the list with no press', 0.2, async fu
 
 test.run('a test flipped on the node while the list is open shows once, by its new current row', 0.2, async function () {
   if (!mounted()) return false;
-  const r = await call(N.base, 'spirit.app.testicle.testicle.result', { script: B, suite: BS, test: FAILS, verified: true, severity: 1 });
+  const r = await call(N.base, 'spirit.app.testicle.testicle.result', { script: A, suite: AS, test: PASSES, verified: false, severity: 1 });
   if (r.status !== 200 || !r.body || !r.body.key) return false;
-  const ok = await until(function () { return T('keys()').then(function (k) { return (k || []).indexOf(r.body.key) !== -1 && k.filter(function (x) { return x.indexOf(B + '|' + BS + '|' + FAILS + '|') === 0; }).length === 1; }); }, 10000);
-  const ks = ((await T('keys()')) || []).filter(function (k) { return k.indexOf(B + '|' + BS + '|' + FAILS + '|') === 0; });
+  const ok = await until(function () { return T('keys()').then(function (k) { return (k || []).indexOf(r.body.key) !== -1 && k.filter(function (x) { return x.indexOf(A + '|' + AS + '|' + PASSES + '|') === 0; }).length === 1; }); }, 10000);
+  const ks = ((await T('keys()')) || []).filter(function (k) { return k.indexOf(A + '|' + AS + '|' + PASSES + '|') === 0; });
   return (!!ok && ks.length === 1 && ks[0] === r.body.key) || false;
 }, test.limit.slow, { why: 'it flips a row on the node and waits for the draw' });
 
