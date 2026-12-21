@@ -10,7 +10,6 @@ const path = require('path');
 const os = require('os');
 const http = require('http');
 const Readable = require('stream').Readable;
-const childProcess = require('child_process');
 const limits = spirit.requireScript('spirit/limits/script.js');
 const fileSystem = spirit.requireScript('spirit/fs/fileSystem/script.js');
 const relayAuth = spirit.requireScript('spirit/relayAuth/script.js');
@@ -1517,8 +1516,9 @@ function restartPolicy() {
 
     const user = /\/user@\d+\.service\//.test(cgroup);
     const args = (user ? ['--user'] : []).concat(['show', '-p', 'LoadState', '-p', 'Restart', unit]);
-    const out = String(childProcess.execFileSync('systemctl', args,
-      { encoding: 'utf8', timeout: 2000 }) || '');
+    const said = spirit.requireScript('spirit/job/run/script.js').runSync({ command: 'systemctl', args: args, limitMs: 2000 });
+    if (said.exitCode !== 0) return null;
+    const out = said.stdout;
 
     const loaded = /^LoadState=(.*)$/m.exec(out);
     if (!loaded || loaded[1].trim() !== 'loaded') return null;
@@ -1536,7 +1536,8 @@ function setServiceCap(mb) {
     if (!own) return false;
     const user = /\/user@\d+\.service\//.test(own.cgroup);
     const args = (user ? ['--user'] : []).concat(['set-property', own.unit, 'MemoryMax=' + Math.floor(mb) + 'M']);
-    childProcess.execFileSync('systemctl', args, { encoding: 'utf8', timeout: 10000 });
+    const said = spirit.requireScript('spirit/job/run/script.js').runSync({ command: 'systemctl', args: args, limitMs: 10000 });
+    if (said.exitCode !== 0) throw new Error(said.stderr.trim() || 'systemctl exited ' + said.exitCode);
     console.log('    service cap of ' + own.unit + ' moved to ' + Math.floor(mb) + ' MB (twice the RAM limit)');
     return true;
   } catch (e) {

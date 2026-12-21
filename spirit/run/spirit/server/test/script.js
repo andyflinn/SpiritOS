@@ -9,15 +9,21 @@ const test = S.requireScript('spirit/testicle/testReport/script.js');
 const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const PLANTER = S.requireScript('spirit/testicle/planter/script.js');
 
-const { spawn: spawnL, execFileSync: execL } = require('child_process');
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
+const execL = function (command, args, o) {
+  const d = jobRun.runSync({ command: command, args: args, cwd: (o || {}).cwd });
+  if (d.exitCode !== 0) throw new Error(command + ' ' + args[0] + ' exited ' + d.exitCode);
+  return d.stdout;
+};
 const L = { kids: [], node: null };
 const common = async function () { if (!L.node) L.node = await H.providedNode(); return L.node; };
 function launch(run, args) {
   const env = Object.assign({}, process.env);
   Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
-  const kid = spawnL(process.execPath, ['spirit/server/script.js'].concat(args), { cwd: run, stdio: 'ignore', env: env });
+  const kid = jobRun.run({ command: process.execPath, args: ['spirit/server/script.js'].concat(args), cwd: run, env: env });
+  kid.closeInput();
   const r = { kid: kid, code: null };
-  kid.on('exit', function (c) { r.code = c; });
+  kid.done.then(function (d) { r.code = d.exitCode; });
   L.kids.push(kid);
   return r;
 }
@@ -36,7 +42,7 @@ async function nodeComesUp(modeArgs) {
 }
 async function done(l) {
   try { if (l.r.code === null) l.r.kid.kill(); } catch (e) {  }
-  await H.until(function () { return l.r.code !== null || l.r.kid.signalCode !== null; }, 15000);
+  await H.until(function () { return l.r.code !== null; }, 15000);
   return l.n.start();
 }
 test.after(function () {
@@ -69,23 +75,23 @@ test.run('a node started without --no-debug still turns debug on when asked', 0.
   return (!!on && on.status === 200 && !!on.body && on.body.debug === true) || false;
 }, test.limit.quick);
 test.run('--no-debug is a known option: the launcher accepts it, and --help names it', 0.6, function () {
-  const out = require('child_process').spawnSync(process.execPath, ['spirit/server/script.js', '--help'], { cwd: RUN, encoding: 'utf8', timeout: 30000 });
-  return (out.status === 0 && /--no-debug/.test(String(out.stdout) + String(out.stderr))) || false;
+  const out = jobRun.runSync({ command: process.execPath, args: ['spirit/server/script.js', '--help'], cwd: RUN, limitMs: 30000 });
+  return (out.exitCode === 0 && /--no-debug/.test(String(out.stdout) + String(out.stderr))) || false;
 }, test.limit.slow, { why: 'it starts the launcher for its help text' });
-const runWith = function (args) { return require('child_process').spawnSync(process.execPath, ['spirit/server/script.js'].concat(args), { cwd: RUN, encoding: 'utf8', timeout: 60000 }); };
+const runWith = function (args) { return jobRun.runSync({ command: process.execPath, args: ['spirit/server/script.js'].concat(args), cwd: RUN, limitMs: 60000 }); };
 test.run('--run starts the script after it with the spirit object loaded, as the script --run started, its arguments after it', 0.6, function () {
   const out = runWith(['--run', 'spirit/testicle/testModule/script.js', 'spirit/path/script.js']);
-  return (out.status === 0 && String(out.stdout).split('\n').indexOf('spirit/path/test/script.js') !== -1) || false;
+  return (out.exitCode === 0 && String(out.stdout).split('\n').indexOf('spirit/path/test/script.js') !== -1) || false;
 }, test.limit.slow, { why: 'it starts the server script with --run as a process' });
 test.run('--run with no script after it stops with the reason and a code that is not 0', 0.6, function () {
   const out = runWith(['--run']);
-  return (out.status !== 0 && out.status !== null && /--run needs the script after it/.test(String(out.stderr))) || false;
+  return (out.exitCode > 0 && /--run needs the script after it/.test(String(out.stderr))) || false;
 }, test.limit.slow, { why: 'it starts the server script with --run as a process' });
 test.run('--run with a script spirit.requireScript refuses stops with its reason and a code that is not 0', 0.6, function () {
   const relative = runWith(['--run', '../zz/script.js']);
   const missing = runWith(['--run', 'spirit/zzNoSuchScript/script.js']);
-  return (relative.status !== 0 && relative.status !== null && /could not be run: .*no full spirit path/.test(String(relative.stderr)) &&
-    missing.status !== 0 && missing.status !== null && /could not be run: .*is not there/.test(String(missing.stderr))) || false;
+  return (relative.exitCode > 0 && /could not be run: .*no full spirit path/.test(String(relative.stderr)) &&
+    missing.exitCode > 0 && /could not be run: .*is not there/.test(String(missing.stderr))) || false;
 }, test.limit.slow, { why: 'it starts the server script with --run as a process' });
 const RUN_TREE = {};
 const runTree = function () {
@@ -109,20 +115,20 @@ const runTree = function () {
   fs.writeFileSync(path.join(run, 'spirit', 'zzAsks', 'script.js'), "const m = spirit.requireScript('spirit/server/script.js');\nconsole.log('zzAsks ' + Object.keys(m).length + ' ' + typeof m.readBody);\n");
   return run;
 };
-const runIn = function (run, args) { return require('child_process').spawnSync(process.execPath, ['spirit/server/script.js', '--run'].concat(args), { cwd: run, encoding: 'utf8', timeout: 60000 }); };
+const runIn = function (run, args) { return jobRun.runSync({ command: process.execPath, args: ['spirit/server/script.js', '--run'].concat(args), cwd: run, limitMs: 60000 }); };
 test.run('--run writes nothing of a node into the run folder: no spirit/state, no identity, and the script still runs', 0.6, function () {
   const run = runTree();
   const out = runIn(run, ['spirit/zzRan/script.js', 'a']);
-  return (out.status === 0 && String(out.stdout).indexOf('zzRan spirit/zzRan/script.js a') !== -1 && !fs.existsSync(path.join(run, 'spirit', 'state'))) || false;
+  return (out.exitCode === 0 && String(out.stdout).indexOf('zzRan spirit/zzRan/script.js a') !== -1 && !fs.existsSync(path.join(run, 'spirit', 'state'))) || false;
 }, test.limit.slow, { why: 'it copies the product tree and starts the server script with --run as a process' });
 test.run('a script --run starts that asks for spirit/server/script.js gets its whole interface, readBody among it', 0.6, function () {
   const out = runIn(runTree(), ['spirit/zzAsks/script.js']);
   const m = /zzAsks (\d+) (\w+)/.exec(String(out.stdout));
-  return (out.status === 0 && !!m && Number(m[1]) > 10 && m[2] === 'function') || false;
+  return (out.exitCode === 0 && !!m && Number(m[1]) > 10 && m[2] === 'function') || false;
 }, test.limit.slow, { why: 'it copies the product tree and starts the server script with --run as a process' });
 test.run('--run stands first: after another word it is refused', 0.6, function () {
   const out = runWith(['--port', '1', '--run', 'spirit/path/script.js']);
-  return (out.status !== 0 && out.status !== null && /--run stands first/.test(String(out.stderr))) || false;
+  return (out.exitCode > 0 && /--run stands first/.test(String(out.stderr))) || false;
 }, test.limit.slow, { why: 'it starts the server script as a process' });
 test.run('the launcher refuses a mode it does not know: it exits, with a code that is not 0, and serves nothing', 0.8, async function () {
   const l = await launchOnCommon(['--zznosuchmode']);
@@ -145,7 +151,7 @@ test.run('a relay the launcher starts with --relay, whose store cannot open, exi
   await H.until(function () { return Promise.resolve(l.r.code !== null); }, 30000);
   const code = l.r.code;
   try { if (l.r.code === null) l.r.kid.kill(); } catch (e) {  }
-  await H.until(function () { return l.r.code !== null || l.r.kid.signalCode !== null; }, 15000);
+  await H.until(function () { return l.r.code !== null; }, 15000);
   ['spirit/state/node.db-wal', 'spirit/state/node.db-shm', 'spirit/state/node.db-journal'].forEach(function (j) { p.remove(j); });
   p.restore();
   await n.start();
@@ -155,11 +161,11 @@ const OLD_PATHS = ['spirit/' + 'appServer.js', 'spirit/' + 'relayServer.js', 'sp
 const OLD_FILES = ['spirit/' + 'appServer.js', 'spirit/' + 'relayServer.js', 'spirit/' + 'serveCommon.js', 'spirit/app/agent/node' + 'Agent.js', 'spirit/app/chat/node' + 'Chat.js', 'spirit/app/desk/node' + 'Desk.js', 'spirit/app/icons/node' + 'Icons.js'];
 test.run('no tracked file names an old path: none of the three moved core files, none of the four node<Name>.js', 0.4, function () {
   const REPO = path.resolve(RUN, '..', '..');
-  const hits = OLD_PATHS.filter(function (p) { try { execL('git', ['grep', '-l', '-F', p], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }); return true; } catch (e) { return false; } });
+  const hits = OLD_PATHS.filter(function (p) { try { execL('git', ['grep', '-l', '-F', p], { cwd: REPO }); return true; } catch (e) { return false; } });
   const q = "'";
   const pieces = new RegExp('RUN, ' + q + 'spirit' + q + ', ' + q + '(' + ['app' + 'Server', 'relay' + 'Server', 'serve' + 'Common'].join('|') + ')\\.js' + q);
   let built = '';
-  try { built = execL('git', ['grep', '-n', '-E', pieces.source], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { built = ''; }
+  try { built = execL('git', ['grep', '-n', '-E', pieces.source], { cwd: REPO }); } catch (e) { built = ''; }
   return (!hits.length && !built.trim()) || false;
 }, test.limit.slow, { why: 'it runs git grep over the whole repo' });
 test.run('no file stands at an old path: neither the three core files nor the four node<Name>.js', 0.4, function () {
@@ -187,23 +193,17 @@ test.run('launched with --relay, it sets spirit.IS_RELAY true in the statement r
 test.run('no product script but spirit/server/script.js sets spirit.IS_RELAY true', 0.4, function () {
   const REPO = path.resolve(RUN, '..', '..');
   let hits = '';
-  try { hits = execL('git', ['grep', '-l', '-E', 'IS_RELAY\\s*=\\s*true', '--', 'spirit/run/spirit/*.js', ':!spirit/run/spirit/**/test/**'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { hits = ''; }
+  try { hits = execL('git', ['grep', '-l', '-E', 'IS_RELAY\\s*=\\s*true', '--', 'spirit/run/spirit/*.js', ':!spirit/run/spirit/**/test/**'], { cwd: REPO }); } catch (e) { hits = ''; }
   const files = hits.split('\n').filter(Boolean);
   return (files.length === 1 && files[0] === 'spirit/run/spirit/server/script.js') || false;
 }, test.limit.slow, { why: 'it runs git grep over the product scripts' });
-const HELPERS = (function () {
-  let t = '';
-  try { t = execL('git', ['show', 'f3e398ecb:spirit/run/spirit/server/serveCommon/script.js'], { cwd: path.resolve(RUN, '..', '..'), encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { return []; }
-  const block = /module\.exports\s*=\s*\{([\s\S]*?)\};/.exec(t);
-  if (!block) return [];
-  return block[1].split('\n').map(function (l) { const k = /^\s*([A-Za-z_$][\w$]*)\s*:/.exec(l); return k ? k[1] : ''; }).filter(Boolean).filter(function (k) { return k !== 'debugFirst'; });
-}());
+const HELPERS = ['writeEnvironment', 'ensureFirstRun', 'firstDescription', 'bodyBytes', 'verifyStartupCwd', 'portFromArgs', 'emailFromArgs', 'sendFile', 'serveStatic', 'readBody', 'readJsonBody', 'useBody', 'clientKeyFor', 'nodeRefusal', 'refuseTooBig', 'parseRequestPath', 'answerClientErrors', 'refuseListenError'];
 const REQUIRED = { out: null };
 test.run('required by another script, spirit/server/script.js starts nothing: the process that requires it ends by itself', 0.4, function () {
-  const r = require('child_process').spawnSync(process.execPath, ['-e', "const s = require(process.argv[1]); process.stdout.write('\\nKEYS ' + JSON.stringify(Object.keys(s || {})) + '\\n');", path.join(RUN, 'spirit', 'server', 'script.js')], { cwd: RUN, encoding: 'utf8', timeout: 20000 });
+  const r = jobRun.runSync({ command: process.execPath, args: ['-e', "const s = require(process.argv[1]); process.stdout.write('\\nKEYS ' + JSON.stringify(Object.keys(s || {})) + '\\n');", path.join(RUN, 'spirit', 'server', 'script.js')], cwd: RUN, limitMs: 20000 });
   const line = String(r.stdout || '').split('\n').filter(function (l) { return l.indexOf('KEYS ') === 0; })[0];
   try { REQUIRED.out = line ? JSON.parse(line.slice(5)) : null; } catch (e) { REQUIRED.out = null; }
-  return (r.status === 0 && r.signal === null && !!REQUIRED.out) || false;
+  return (r.exitCode === 0 && r.ended === 'exit' && !!REQUIRED.out) || false;
 }, test.limit.slow, { why: 'it spawns a node process that requires the server' });
 test.run('required, it hands out every helper serveCommon handed out', 0.4, function () {
   return (HELPERS.length > 10 && !!REQUIRED.out && HELPERS.every(function (k) { return REQUIRED.out.indexOf(k) !== -1; })) || false;
@@ -311,9 +311,9 @@ test.run('a caller of its own, its node a stand-in answering as the handler does
     "Promise.resolve(s.requireScript('spirit/zzreply/script.js')).then(function (b) { return Promise.all(['fine', 'bad'].map(function (w) { return Promise.resolve().then(function () { return b.say({ word: w }); }).then(function (r) { return { word: w, reply: r }; }, function (e) { return { word: w, code: e && e.code, words: e && e.message }; }); })); })" +
     ".then(function (out) { fs.writeFileSync(process.argv[2], JSON.stringify(out)); }, function (e) { fs.writeFileSync(process.argv[2], JSON.stringify({ threw: String(e) })); }).then(function () { process.exit(0); });\n";
   await new Promise(function (resolve) {
-    const kid = require('child_process').spawn(process.execPath, ['-e', CALLER, t.run, outAt], { cwd: t.run, stdio: 'ignore' });
-    const timer = setTimeout(function () { try { kid.kill(); } catch (e) {  } }, 60000);
-    kid.on('exit', function () { clearTimeout(timer); resolve(); });
+    const kid = jobRun.run({ command: process.execPath, args: ['-e', CALLER, t.run, outAt], cwd: t.run, limitMs: 60000 });
+    kid.closeInput();
+    kid.done.then(function () { resolve(); });
   });
   p.restore();
   try { REPLY.sender = JSON.parse(fs.readFileSync(outAt, 'utf8')); } catch (e) { REPLY.sender = null; }
@@ -388,17 +388,17 @@ test.run('it serves spirit/zzloaded/script.js and its spirit/zzloaded/server/scr
 const REPO_ROOT = path.resolve(RUN, '..', '..');
 function productHits(args) {
   let out = '';
-  try { out = execL('git', ['grep', '-l'].concat(args, ['--', 'spirit/run/spirit/*.js', ':!spirit/run/spirit/**/test/**', ':!spirit/run/spirit/test/**']), { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { out = ''; }
+  try { out = execL('git', ['grep', '-l'].concat(args, ['--', 'spirit/run/spirit/*.js', ':!spirit/run/spirit/**/test/**', ':!spirit/run/spirit/test/**']), { cwd: REPO_ROOT }); } catch (e) { out = ''; }
   return out.split('\n').filter(Boolean);
 }
 function productLines(args) {
   let out = '';
-  try { out = execL('git', ['grep', '-h'].concat(args, ['--', 'spirit/run/spirit/*.js', ':!spirit/run/spirit/**/test/**', ':!spirit/run/spirit/test/**']), { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }); } catch (e) { out = ''; }
+  try { out = execL('git', ['grep', '-h'].concat(args, ['--', 'spirit/run/spirit/*.js', ':!spirit/run/spirit/**/test/**', ':!spirit/run/spirit/test/**']), { cwd: REPO_ROOT }); } catch (e) { out = ''; }
   return out.split('\n').filter(function (l) { return l && !/^\s*(\/\/|\*)/.test(l); });
 }
 function routeMds() {
   let out = '';
-  try { out = execL('git', ['grep', '-l', '-E', '^GET /', '--', 'spirit/run/spirit/*.md'], { cwd: REPO_ROOT, encoding: 'utf8' }); } catch (e) { out = ''; }
+  try { out = execL('git', ['grep', '-l', '-E', '^GET /', '--', 'spirit/run/spirit/*.md'], { cwd: REPO_ROOT }); } catch (e) { out = ''; }
   return out.split('\n').filter(Boolean).map(function (rel) {
     let first = ''; try { first = fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8').split('\n')[0]; } catch (e) { first = ''; }
     const words = /^GET \//.test(first) ? (first.match(/(^|[\s`'"(,])\/[^\s`'",)]*/g) || []) : [];
@@ -408,7 +408,7 @@ function routeMds() {
 function addressBase(a) { return String(a).split('?')[0].split('<')[0]; }
 function comparedAddresses() {
   let files = ['spirit/run/spirit/server/script.js'];
-  try { files = files.concat(execL('git', ['ls-files', '--', 'spirit/run/spirit/relay/**/script.js', 'spirit/run/spirit/relay/script.js'], { cwd: REPO_ROOT, encoding: 'utf8' }).split('\n').filter(function (f) { return f && !/\/test\//.test(f); })); } catch (e) {  }
+  try { files = files.concat(execL('git', ['ls-files', '--', 'spirit/run/spirit/relay/**/script.js', 'spirit/run/spirit/relay/script.js'], { cwd: REPO_ROOT }).split('\n').filter(function (f) { return f && !/\/test\//.test(f); })); } catch (e) {  }
   const found = [];
   files.forEach(function (rel) {
     let src = ''; try { src = fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8'); } catch (e) { return; }
@@ -1354,9 +1354,7 @@ test.run('spirit/relayDump/script.js moved to spirit/relay/dump/script.js, and n
   return (fs.existsSync(path.join(RUN, 'spirit/relay/dump/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/relayDump/script.js')) && productHits(['-F', "'spirit/relayDump/script.js'"]).length === 0) || false;
 }, test.limit.slow, { why: 'it runs git grep over the product scripts' });
 const RENAMED_VERB_FILES = { 'faceAnswer.json': 'face.answer.json', 'faceCall.json': 'face.call.json', 'faceEvents.json': 'face.events.json', 'faceFeed.json': 'face.feed.json', 'faceLogin.json': 'face.login.json', 'faceLogout.json': 'face.logout.json', 'faceState.json': 'face.state.json', 'joinConfirm.json': 'join.confirm.json', 'relayLabel.json': 'relay.label.json', 'removePeer.json': 'remove.peer.json' };
-const SELF_FILES = (function () {
-  try { return execL('git', ['ls-tree', '--name-only', '69e84b672', 'spirit/run/spirit/relaySelf/'], { cwd: REPO_ROOT, encoding: 'utf8' }).split('\n').filter(Boolean).map(function (p) { return p.slice(p.lastIndexOf('/') + 1); }).map(function (n) { return RENAMED_VERB_FILES[n] || n; }); } catch (e) { return []; }
-}());
+const SELF_FILES = ['AGENTS.md', 'card.json', 'config.json', 'debug.json', 'face.json', 'invite.json', 'monitor.json', 'relayLabel.json', 'removePeer.json', 'rename.json', 'revoke.json', 'search.json'].map(function (n) { return RENAMED_VERB_FILES[n] || n; });
 test.run('spirit/relaySelf/ is gone, and each file it held stands in spirit/relay/', 0.4, function () {
   return (SELF_FILES.length > 5 && !fs.existsSync(path.join(RUN, 'spirit', 'relaySelf')) && SELF_FILES.every(function (n) { return fs.existsSync(path.join(RUN, 'spirit', 'relay', n)); })) || false;
 }, test.limit.quick);

@@ -22,7 +22,7 @@ Each start runs in the provided node's tree, on its port: the suite stops that n
 spirit/server/script.js is the node and the relay; --app still goes to spirit/server/app/script.js. The old node, relay and serveCommon
 folders under spirit/server/ hold no script.js. Launched with --relay it sets spirit.IS_RELAY true in the statement right after its
 require of spirit/script.js, and no other product script sets it true. Required by another script it starts nothing (the
-process ends by itself) and hands out every helper serveCommon handed out at f3e398ecb. It requires spirit/fs/script.js and
+process ends by itself) and hands out every helper serveCommon handed out at f3e398ecb (that list and relaySelf's files at 69e84b672 are written in the test: a suite runs in a lab tree, whose repo holds no history). It requires spirit/fs/script.js and
 mounts, by a written name, only spirit and spirit.fs. The provided node, restarted with trunk branches planted through the planter, serves spirit.zzLoaded (new
 shape) and spirit.zzOld (old shape) unnamed, no spirit.relay although spirit/relay carries the mark, and never a branch's
 server/ folder.
