@@ -104,6 +104,21 @@ test.run('a copy in a tree with no lab around it finds none, and hands out nothi
   const r = askCopy(run);
   return (!!r && r.found === false && /^no lab/.test(r.refused) && !fs.existsSync(path.join(run, '..', '..', 'lab'))) || false;
 }, test.limit.slow, { why: 'a process of its own loads a planted copy' });
+test.run('a hand-out of a node already clean at the same snapshot starts one process, its git status: no checkout, no clean, no process list', 0.8, function () {
+  const repo = path.join(tempFolder(ROUTE), 'clean');
+  const run = path.join(repo, 'spirit', 'run');
+  fs.mkdirSync(path.join(repo, 'lab'), { recursive: true });
+  plant(run);
+  fs.writeFileSync(path.join(run, 'spirit', 'job', 'run', 'script.js'), "'use strict';\nconst real = require(" + JSON.stringify(path.join(RUN, ...JOB_RUN.split('/'))) + ");\nglobal.zzStarts = [];\nmodule.exports = Object.assign({}, real, { runAsync: function (o) { global.zzStarts.push(String(o && o.command) + ' ' + ((o && o.args) || []).join(' ')); return real.runAsync(o); }, run: function (o) { global.zzStarts.push(String(o && o.command)); return real.run(o); } });\n");
+  const g = function (args) { if (JOB.runSync({ command: 'git', args: ['-c', 'user.name=t', '-c', 'user.email=t@t.invalid'].concat(args), cwd: repo }).exitCode !== 0) throw new Error('git ' + args[0]); };
+  try { g(['init', '-q', '-b', 'main']); g(['add', 'spirit']); g(['commit', '-q', '-m', 'base']); } catch (e) { return false; }
+  const code = 'require(' + JSON.stringify(path.join(run, 'spirit', 'script.js')) + '); const L = spirit.requireScript(' + JSON.stringify(SUBJECT) + ');' +
+    ' L.handOut("node").then(function (a) { a.release(); const before = global.zzStarts.length; return L.handOut("node").then(function (b) { const starts = global.zzStarts.slice(before); b.release();' +
+    ' process.stdout.write(JSON.stringify({ same: a.name === b.name, starts: starts })); process.exit(0); }); });';
+  const r = nodeSays(code, run);
+  if (!r) return false;
+  return (r.same === true && r.starts.length === 1 && / status /.test(r.starts[0])) || false;
+}, test.limit.slow, { why: 'a process of its own takes a snapshot of a planted checkout and hands out its node twice' });
 test.run('a lab node holds the checkout\'s files as they stand: its commit, an edit not committed, a file never committed, the files of its lab/, but neither lab\'s repo nor its nodes', 0.4, function () {
   const repo = path.join(tempFolder(ROUTE), 'checkout');
   const run = path.join(repo, 'spirit', 'run');

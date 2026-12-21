@@ -18,8 +18,20 @@ const BRANCH = 'lab/snapshot';
 const POOLS = { node: ['personal1', 'personal2', 'personal3', 'personal4', 'personal5', 'personal6'], relay: ['relay1', 'relay2'], suite: ['suite1', 'suite2'] };
 
 const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+let gitBinary = '';
+async function gitCommand() {
+  if (gitBinary) return gitBinary;
+  let at = 'git';
+  if (process.platform === 'win32') {
+    const r = await runAsync({ command: 'git', args: ['--exec-path'] });
+    const real = path.join(String(r.stdout).trim(), 'git.exe');
+    if (r.exitCode === 0 && fs.existsSync(real)) at = real;
+  }
+  gitBinary = at;
+  return at;
+}
 async function git(args, opts) {
-  const r = await runAsync({ command: 'git', args: args, cwd: (opts || {}).cwd });
+  const r = await runAsync({ command: await gitCommand(), args: args, cwd: (opts || {}).cwd });
   if (r.exitCode !== 0) throw new Error('git ' + args.join(' ') + ': ' + r.stderr);
   return String(r.stdout).trim();
 }
@@ -237,11 +249,20 @@ async function endInFolder(dir) {
   return roots.size;
 }
 const SERVER_LINE = /spirit[\\/]server[\\/]script\.js --port /;
+async function cleanAt(dir, sha) {
+  let out = '';
+  try { out = await git(['-C', dir, 'status', '--porcelain=v2', '--branch', '--untracked-files=all', '--ignored']); } catch (e) { return false; }
+  const lines = out.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+  const oid = (lines.filter(function (l) { return l.indexOf('# branch.oid ') === 0; })[0] || '').slice('# branch.oid '.length);
+  return oid === sha && lines.every(function (l) { return l.charAt(0) === '#'; });
+}
 async function reset(name, sha) {
+  const noted = fs.existsSync(pidPath(name));
   stopNode(name);
   const dir = path.join(NODES, name);
-  await endInFolder(dir);
+  if (noted) await endInFolder(dir);
   if (!fs.existsSync(path.join(dir, '.git'))) { await withLabLock(function () { return addWorktree(dir, sha); }); return dir; }
+  if (await cleanAt(dir, sha)) return dir;
   return resetTree(name, dir, sha);
 }
 

@@ -30,3 +30,5 @@ Andy, 2026-12-16: the lab nodes are updated once per run, not once per suite. Ev
 - **snapshotNow()** takes a snapshot whatever is kept, and answers `{ sha, head }`, head read before the scan.
 
 - **What a snapshot holds:** the whole checkout, its root files and its `lab/` files too (DESK.md, package.json, .gitattributes, bash/, lab/labMaster.js), but what the checkout's `.gitignore` leaves out, lab's own repo and nodes among it (wsl, goal/G49.75: suites of spirit and mergeRules read those root files, labRules and deadPathRules the `lab/` files).
+
+- **Few processes per hand-out:** git runs as its real binary, not through the Windows launcher that starts a second git and a console; a node already clean at the same snapshot is handed out after one `git status`, with no checkout, no clean and no process list; the process list runs only for a slot that had a node noted on it (goal/G49.75: lab hand-outs were most of the processes testicle started on Andy's machine).
