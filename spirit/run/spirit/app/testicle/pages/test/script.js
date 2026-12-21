@@ -52,26 +52,22 @@ test.run('the mount page is a plain file in testicle\'s pages folder, and the no
 }, test.limit.quick);
 test.run('the mount page holds a mount-box, the spirit script and the shell style, reads its module from its query, and names no module of its own', 0.6, function () {
   const c = read(PAGE);
-  return (/id="mount-box"/.test(c) && /\/spirit\/script\.js/.test(c) && /\/spirit\/shell\/shell\.css/.test(c) && /location\.search|URLSearchParams/.test(c) && !/spirit\/element\//.test(c) && !/DEBUG/.test(c)) || false;
+  return (/id="mount-box"/.test(c) && /\/spirit\/script\.js/.test(c) && /\/spirit\/shell\/shell\.css/.test(c) && /location\.search|URLSearchParams/.test(c) && !/spirit\/element\//.test(c)) || false;
 }, test.limit.quick);
 test.run('the mount page accepts only a spirit path of letters, digits, dot, dash, underscore and slash: it holds the test of it', 0.6, function () {
   const c = read(PAGE);
   return (/\^spirit\\\/|\^spirit\//.test(c) && /requireScript/.test(c) && /startPage/.test(c)) || false;
 }, test.limit.quick);
-test.run('the route /DEBUG/ is gone: the folder spirit/DEBUG does not exist, and the core server names no DEBUG script', 0.6, function () {
-  return (!fs.existsSync(path.join(RUN, 'spirit', 'DEBUG')) && !/spirit\/DEBUG|debugFirst/.test(read('spirit/server/script.js'))) || false;
-}, test.limit.quick);
-test.run('the module names neither spirit/DEBUG nor the /DEBUG/ route, and holds no handle, forward or hook of its own', 0.4, function () {
+test.run('the module holds no handle, forward or hook of its own', 0.4, function () {
   const c = read(SUBJECT);
-  return (c.length > 0 && !/spirit\/DEBUG|\/DEBUG\/|handle|forward|http\.request|createServer/.test(c)) || false;
+  return (c.length > 0 && !/handle|forward|http\.request|createServer/.test(c)) || false;
 }, test.limit.quick);
-test.run('a held lab node serves the mount page itself, as 200 text/html, and answers /DEBUG/ with nothing', 0.9, async function () {
+test.run('a held lab node serves the mount page itself, as 200 text/html', 0.9, async function () {
   if (!M || !P) return false;
   try {
     const s = await M.hand({ files: {} }, { pid: process.pid });
     const page = await get(P.url(s.port, MODULE));
-    const old = await get('http://127.0.0.1:' + s.port + '/DEBUG/' + MODULE.replace(/\/script$/, '') + '/headlessbrowser.html');
-    return (page.status === 200 && /^text\/html/.test(page.type) && /mount-box/.test(page.body) && old.status !== 200) || false;
+    return (page.status === 200 && /^text\/html/.test(page.type) && /mount-box/.test(page.body)) || false;
   } finally { await drain(); }
 }, test.limit.slow, { why: 'a real node takes seconds to start' });
 

@@ -70,7 +70,7 @@ const shownAfter = async function (at) {
   await call(N.base, 'spirit.app.active', { key: NEW_ID, active: true });
   if (!(await until(function () { return call(N.base, NEW_ID + '.pid').then(function (r) { return r.status === 200; }); }, 30000))) return false;
   await make(NEW_ID, at);
-  return until(function () { return view(NEW_ID, at).then(function (v) { return !!v && /DEBUG/.test(v.text); }); }, 10000);
+  return until(function () { return view(NEW_ID, at).then(function (v) { return !!v && v.text.indexOf('DEBUG') !== -1; }); }, 10000);
 };
 
 test.after(function () {

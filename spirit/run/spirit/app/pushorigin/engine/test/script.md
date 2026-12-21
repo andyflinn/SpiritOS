@@ -43,7 +43,7 @@ Andy: *"push/pull Origin may only fail if a file needs actual merging.."*. A sec
 
 ## On a node that is not the repo owner, no test/script.json goes to origin (goal/G49.75)
 
-Andy: *"it is primarily the push to origin (github) that i need to prevent"*, *"the labs repo NEEDS to be unrestricted"*, *"it's the pushOrigin that needs protection (against mistakes), ensuring that there IS a canonical version of script.json"*. Who the owner is, `spirit/git/owner/script.js` answers.
+Andy: *"it is primarily the push to origin (github) that i need to prevent"*, *"the labs repo NEEDS to be unrestricted"*, *"it's the [pushorigin] that needs protection (against mistakes), ensuring that there IS a canonical version of script.json"*. Who the owner is, `spirit/git/owner/script.js` answers.
 
 - On a node that is not the owner, its commit leaves every changed `test/script.json` out: it ends ok, origin master holds the other changes and not the record, and the record stays in the clone, uncommitted.
 - A push from a node that is not the owner carrying a `test/script.json` to GitHub is refused by the repo's pre-push hook, `spirit/git/hook/script.js`, not here.

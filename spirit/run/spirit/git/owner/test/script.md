@@ -1,6 +1,6 @@
 # spirit/git/owner/script.js — its own test
 
-The one owner check (goal/G49.75). Andy: *"git holds the public SpiritOS key of the repo owner (in spirit/repo/owner.json)"* (goal/G49.60), and *"it's the pushOrigin that needs protection (against mistakes), ensuring that there IS a canonical version of script.json"*, while *"the labs repo NEEDS to be unrestricted"*. Publishdata, push origin and the repo's pre-push hook ask it; none holds a check of its own.
+The one owner check (goal/G49.75). Andy: *"git holds the public SpiritOS key of the repo owner (in spirit/repo/owner.json)"* (goal/G49.60), and *"it's the [pushorigin] that needs protection (against mistakes), ensuring that there IS a canonical version of script.json"*, while *"the labs repo NEEDS to be unrestricted"*. Publishdata, push origin and the repo's pre-push hook ask it; none holds a check of its own.
 
 ## Requirements
 
