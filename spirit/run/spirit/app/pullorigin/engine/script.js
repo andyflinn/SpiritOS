@@ -27,6 +27,18 @@ function keepOnBranch(repo, rev) {
   return ok(git(['branch', name, rev], repo)) ? name : '';
 }
 
+function wipeRecords(repo) {
+  const OWNER = spirit.requireScript('spirit/git/owner/script.js');
+  const list = function (args) { return (git(args, repo).stdout || '').split('\n').map(function (f) { return f.trim(); }).filter(OWNER.isRecord); };
+  const changed = list(['diff', '--name-only', '--diff-filter=a', 'HEAD']);
+  const staged = list(['diff', '--name-only', '--diff-filter=A', 'HEAD']);
+  const added = staged.concat(list(['ls-files', '--others', '--exclude-standard']));
+  if (changed.length) git(['checkout', '-q', 'HEAD', '--'].concat(changed), repo);
+  if (staged.length) git(['rm', '-q', '--cached', '--'].concat(staged), repo);
+  added.forEach(function (f) { try { fs.rmSync(path.join(repo, f)); } catch (e) {  } });
+  return changed.length + added.length;
+}
+
 function pullorigin(opts) {
   const repo = opts && opts.repo;
   if (!repo) return Promise.resolve({ ok: false, reason: 'repo is required', did: [] });
@@ -56,6 +68,11 @@ function pullorigin(opts) {
   } else if (head !== BRANCH) {
     if (!ok(git(['checkout', '-q', BRANCH], repo))) return Promise.resolve({ ok: false, reason: 'the clone is on ' + head + ' and could not go to ' + BRANCH, did: did });
     did.push('the clone went from ' + head + ' to ' + BRANCH);
+  }
+
+  if (!spirit.requireScript('spirit/git/owner/script.js').nodeOwnsSpiritRepo(repo)) {
+    const wiped = wipeRecords(repo);
+    if (wiped) did.push(wiped + ' local test/script.json change' + (wiped === 1 ? ' was' : 's were') + ' thrown away: this node is not the repo owner');
   }
 
   git(['add', '-A'], repo);

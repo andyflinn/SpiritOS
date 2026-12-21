@@ -153,3 +153,45 @@ test.run('run with no argument it syncs the clone it lives in, and its line says
   const r = spawnSync(process.execPath, S.requireScript('spirit/path/script.js').startArgs('spirit/app/pullorigin/engine/script.js'), { cwd: path.join(w.clone, 'spirit', 'run'), encoding: 'utf8', timeout: 120000 });
   return (r.status === 0 && /^pullorigin: ok/.test(r.stdout || '') && w.atFront() && (git(['ls-tree', '-r', '--name-only', 'master'], w.origin).stdout || '').indexOf('spirit/run/spirit/app/pullorigin/engine/script.js') !== -1) || false;
 }, test.limit.long, { why: 'it copies the tree and runs pullorigin in it' });
+
+const OWNER = S.requireScript('spirit/git/owner/script.js');
+const REC = 'spirit/run/spirit/zz/test/script.json';
+const REC_NEW = 'spirit/run/spirit/zz/new/test/script.json';
+const REC_STAGED = 'spirit/run/spirit/zz/staged/test/script.json';
+function recordWorld(key) {
+  const w = world();
+  fs.mkdirSync(path.dirname(path.join(w.clone, REC)), { recursive: true });
+  fs.writeFileSync(path.join(w.clone, REC), '{"origin":true}\n');
+  fs.mkdirSync(path.dirname(path.join(w.clone, OWNER.OWNER_AT)), { recursive: true });
+  fs.writeFileSync(path.join(w.clone, OWNER.OWNER_AT), JSON.stringify({ key: key }));
+  git(['add', '-A'], w.clone); git(['commit', '-q', '-m', 'a record and the owner'], w.clone); git(['push', '-q', 'origin', 'master'], w.clone);
+  fs.writeFileSync(path.join(w.clone, REC), '{"local":true}\n');
+  [REC_NEW, REC_STAGED].forEach(function (r) { fs.mkdirSync(path.dirname(path.join(w.clone, r)), { recursive: true }); fs.writeFileSync(path.join(w.clone, r), '{}\n'); });
+  git(['add', REC_STAGED], w.clone);
+  fs.writeFileSync(path.join(w.clone, 'shared.txt'), 'line one, his\n');
+  return w;
+}
+const R = {};
+test.run('on a node that is not the repo owner it throws away every local test/script.json change, edited, staged and new, and ends well', 0.9, async function () {
+  const p = lib(); if (!p) return false;
+  R.w = recordWorld('zzSomeoneElse');
+  try { R.r = await p({ repo: R.w.clone }); } catch (e) { R.r = null; }
+  const w = R.w;
+  return (!!R.r && R.r.ok === true && w.read(w.clone, REC) === '{"origin":true}\n' && w.read(w.clone, REC_NEW) === null && w.read(w.clone, REC_STAGED) === null) || false;
+}, test.limit.slow, { why: 'it makes a git origin and clone and syncs' });
+test.run('on a node that is not the repo owner origin keeps its own test/script.json, and gets the rest of the clone\'s changes', 0.9, function () {
+  const w = R.w; if (!w || !R.r) return false;
+  const rec = git(['show', 'master:' + REC], w.origin).stdout || '';
+  const files = git(['ls-tree', '-r', '--name-only', 'master'], w.origin).stdout || '';
+  return (rec === '{"origin":true}\n' && files.indexOf(REC_NEW) === -1 && files.indexOf(REC_STAGED) === -1 && (git(['show', 'master:shared.txt'], w.origin).stdout || '') === 'line one, his\n' && w.atFront()) || false;
+}, test.limit.quick);
+test.run('on a node that is not the repo owner it says how many local test/script.json changes it threw away', 0.4, function () {
+  return (!!R.r && (R.r.did || []).some(function (d) { return /^3 local test\/script\.json changes were thrown away/.test(d); })) || false;
+}, test.limit.quick);
+test.run('on the repo owner\'s node its local test/script.json changes are committed and pushed like any file', 0.8, async function () {
+  const p = lib(); if (!p) return false;
+  const key = OWNER.nodeKey(); if (!key) return false;
+  const w = recordWorld(key);
+  let r = null; try { r = await p({ repo: w.clone }); } catch (e) { r = null; }
+  return (!!r && r.ok === true && (git(['show', 'master:' + REC], w.origin).stdout || '') === '{"local":true}\n' && (git(['show', 'master:' + REC_NEW], w.origin).stdout || '') === '{}\n') || false;
+}, test.limit.slow, { why: 'it makes a git origin and clone and syncs' });

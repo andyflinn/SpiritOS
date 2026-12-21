@@ -22,3 +22,10 @@ Andy: *"we also need pullorigin, the counterPart of pushorigin, both for dumb Us
 - Origin's line winning over its owner's on the same line.
 - Anything in progress left in progress.
 - A commit of its owner's lost: neither on master nor on a `pullorigin-` branch.
+
+## On a node that is not the repo owner, origin's test/script.json wins (goal/G49.75)
+
+Andy: *"on non-repo-owning nodes, a pull ALWAYS wipes out the local copy of a script.json"*. Who the owner is, `spirit/git/owner/script.js` answers.
+
+- On a node that is not the owner, before it commits the clone's changes, it throws away every local `test/script.json` change: an edited one goes back to the clone's HEAD, a staged or untracked new one is removed. It ends well, the record as origin has it, origin's master holding neither new record and the clone's other changes, and its words say how many it threw away.
+- On the owner's node a local `test/script.json` change is committed and pushed like any other file.
