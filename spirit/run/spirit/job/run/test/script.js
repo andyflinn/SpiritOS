@@ -18,10 +18,10 @@ const gone = async function (pid, ms) {
 };
 const start = function (code, more) { return M.run(Object.assign({ job: 'spirit.job.run.test', command: NODE, args: ['-e', code], limitMs: 10000 }, more || {})); };
 
-test.run('spirit/job/run/script.js exists and loads, and holds the functions run, runSync and runAsync', 0.2, function () {
+test.run('spirit/job/run/script.js exists and loads, and holds the functions run, runSync, runAsync and output', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
   try { M = SPIRIT.requireScript(SUBJECT); } catch (e) { M = null; }
-  return (!!M && typeof M.run === 'function' && typeof M.runSync === 'function' && typeof M.runAsync === 'function') || false;
+  return (!!M && typeof M.run === 'function' && typeof M.runSync === 'function' && typeof M.runAsync === 'function' && typeof M.output === 'function') || false;
 }, test.limit.quick);
 const treeStarts = function () {
   return new Promise(function (r) {
@@ -219,4 +219,18 @@ test.run('runAsync with encoding buffer answers Buffers', 0.6, async function ()
   if (!M || typeof M.runAsync !== 'function') return false;
   const d = await later('process.stdout.write(Buffer.from([0, 255]))', { encoding: 'buffer' });
   return (Buffer.isBuffer(d.stdout) && Buffer.isBuffer(d.stderr) && d.stdout.length === 2 && d.stdout[0] === 0 && d.stdout[1] === 255) || false;
+}, test.limit.quick);
+test.run('output answers what the program wrote on its output, for a program that ends well', 0.4, function () {
+  if (!M || typeof M.output !== 'function') return false;
+  let got = null;
+  try { got = M.output({ command: NODE, args: ['-e', 'process.stdout.write("out"); process.stderr.write("err")'] }); } catch (e) { return false; }
+  return got === 'out' || false;
+}, test.limit.quick);
+test.run('output throws for a program that fails, past its limit or not there: its exit code, output and errors on the error', 0.6, function () {
+  if (!M || typeof M.output !== 'function') return false;
+  const thrown = function (o) { try { M.output(o); return null; } catch (e) { return e; } };
+  const failed = thrown({ command: NODE, args: ['-e', 'process.stdout.write("half"); process.stderr.write("why"); process.exit(2)'] });
+  const late = thrown({ command: NODE, args: ['-e', 'setInterval(function () {}, 1000)'], limitMs: 300 });
+  const none = thrown({ command: 'zz-no-such-command-' + process.pid, args: [] });
+  return (!!failed && failed.exitCode === 2 && failed.stdout === 'half' && failed.stderr === 'why' && /why/.test(failed.message) && !!late && late.exitCode === -1 && !!none && none.exitCode === -1) || false;
 }, test.limit.quick);

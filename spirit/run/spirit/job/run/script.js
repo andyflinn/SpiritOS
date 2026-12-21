@@ -120,4 +120,15 @@ function runAsync(options) {
   });
 }
 
-module.exports = { run, runSync, runAsync, endTree };
+function output(options) {
+  const d = runSync(options);
+  if (d.exitCode === 0 && d.ended === 'exit') return d.stdout;
+  const o = options || {};
+  const e = new Error(String(o.command) + ' ' + (o.args || []).join(' ') + ' failed: ' + (d.ended === 'limit' ? 'past its limit' : 'exit code ' + d.exitCode) + (d.stderr.length ? ': ' + String(d.stderr).trim() : ''));
+  e.exitCode = d.exitCode;
+  e.stdout = d.stdout;
+  e.stderr = d.stderr;
+  throw e;
+}
+
+module.exports = { run, runSync, runAsync, output, endTree };
