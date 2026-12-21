@@ -58,7 +58,6 @@ test.run('a laid page named after no module nor folder is red', 0.4, async funct
   return (await verdict(STRAY, RULE_TITLE)) === false;
 }, test.limit.quick);
 
-const { execSync } = require('child_process');
 const REPO = path.resolve(RUN, '..', '..');
 const TREE_ROUTE = 'spirit/testicle/test/noFuckingGarbage/test/tree';
 test.after(function () { try { fs.rmSync(tempFolder.path(TREE_ROUTE), { recursive: true, force: true }); } catch (e) {  } });
@@ -91,13 +90,13 @@ function lineOf(arg, check, env) {
 
 test.run('a scratch tree is made of the tracked files and the planted scripts, in a git index of its own', 0.2, function () {
   root = tempFolder(TREE_ROUTE);
-  execSync('git ls-files -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
+  jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run'], cwd: REPO }).split('\n').filter(Boolean)
     .filter(function (f) { return fs.existsSync(path.join(REPO, f)); })
     .forEach(function (f) { const d = path.join(root, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(REPO, f), d); });
   run = path.join(root, 'spirit', 'run');
   Object.keys(TREE_PLANT).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(run, f)), { recursive: true }); fs.writeFileSync(path.join(run, f), TREE_PLANT[f]); });
-  execSync('git init -q && git add -A', { cwd: root, stdio: 'ignore' });
-  const listed = execSync('git ls-files -- spirit/run/spirit/zzGarbage', { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+  jobRun.output({ command: 'git', args: ['init', '-q'], cwd: root }); jobRun.output({ command: 'git', args: ['add', '-A'], cwd: root });
+  const listed = jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run/spirit/zzGarbage'], cwd: root }).split('\n').filter(Boolean);
   const planted = Object.keys(TREE_PLANT).filter(function (f) { return f.indexOf('spirit/zzGarbage/') === 0; });
   return (planted.length === 4 && listed.length === planted.length) || false;
 }, test.limit.long, { why: 'it copies every tracked file into a scratch tree' });
@@ -141,15 +140,15 @@ test.run('handed another ./<name>.js, the script.js name check is red under it',
 }, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
 
 test.run('it starts no git for the tree: it reads the files it is handed in tools.files', 0.2, async function () {
-  const cp = require('child_process');
-  const was = cp.execFileSync;
+  const jobs = spirit.requireScript('spirit/job/run/script.js');
+  const was = { run: jobs.run, runSync: jobs.runSync, runAsync: jobs.runAsync, output: jobs.output };
   const S = require(require('path').join(__dirname, '../../../../..', 'script.js'));
   const RULE = S.requireScript('spirit/testicle/test/any/noFuckingGarbage/script.js');
   const RUN_AT = require('path').resolve(require.resolve(require('path').join(__dirname, '../../../../..', 'script.js')), '..', '..');
   const TWO = ['spirit/app/desk/element/deskDetails/script.js', 'spirit/app/file/element/script.js'];
   let asked = 0;
   let listed = 0;
-  cp.execFileSync = function (cmd) { if (cmd === 'git') asked += 1; return was.apply(this, arguments); };
+  Object.keys(was).forEach(function (k) { jobs[k] = function (o) { if (o && o.command === 'git') asked += 1; return was[k].apply(this, arguments); }; });
   const judge = async function (batch) {
     const tools = { files: function () { listed += 1; return S.requireScript('spirit/testicle/run/none/script.js').filesOf(RUN_AT); }, run: RUN_AT, spirit: S, node: { node: null }, batch: batch, forbids: {} };
     for (const one of TWO) {
@@ -162,5 +161,5 @@ test.run('it starts no git for the tree: it reads the files it is handed in tool
   try {
     await judge(true); await judge(false);
     return (asked === 0 && listed > 0) || false;
-  } finally { cp.execFileSync = was; }
+  } finally { Object.assign(jobs, was); }
 }, test.limit.slow, { why: 'it judges two scripts of the checkout four times, reading the tree' });

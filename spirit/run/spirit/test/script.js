@@ -1403,7 +1403,6 @@ test.run('after its node restarts on the same port, the page\'s stream comes bac
   return !!back || false;
 }, test.limit.slow, { why: 'it restarts the node and waits for the stream' });
 
-const { execSync } = require('child_process');
 const REPO = path.resolve(RUN, '../..');
 
 const { scratchFaceRelay } = H;

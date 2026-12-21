@@ -33,7 +33,7 @@ for (const p of [path.resolve(arg), path.join(RUN, arg), path.join(REPO, arg)]) 
   if (arg && fs.existsSync(p) && fs.statSync(p).isFile()) { full = p; break; }
 }
 const rel = full ? path.relative(RUN, full).split(path.sep).join('/') : arg;
-function gitIn(cwd, args) { return require('child_process').execFileSync('git', args, { cwd: cwd, encoding: 'utf8' }).split('\n').filter(Boolean); }
+function gitIn(cwd, args) { return spirit.requireScript('spirit/job/run/script.js').output({ command: 'git', args: args, cwd: cwd }).split('\n').filter(Boolean); }
 function grepped(cwd, args) { try { return new Set(gitIn(cwd, ['grep', '-l', '-I'].concat(args))); } catch (e) { return new Set(); } }
 const OLD_NODE_MODULES = /spirit\/run\/node_modules/;
 const NODE_MODULES_ON_PURPOSE = /^spirit\/run\/spirit\/(job\/engine|fs\/server)\/test\/script\.(js|md|json)$/;

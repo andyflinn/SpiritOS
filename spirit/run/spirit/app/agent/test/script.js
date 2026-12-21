@@ -1,9 +1,9 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
 const RUN = spirit.runRoot;
 const S = spirit;
 const REPO = path.resolve(RUN, '..', '..');
@@ -17,11 +17,11 @@ const VERBS = ['provider', 'model', 'persona', 'job'];
 const X = { tracked: null, verbs: [] };
 
 test.run('before the move, the agent\'s api.js one folder down declared provider, model, persona and job', 0.2, function () {
-  const was = execSync('git show ' + BASE + ':spirit/run/spirit/app/agent/api/api.js', { cwd: REPO, encoding: 'utf8' });
+  const was = jobRun.output({ command: 'git', args: ['show', BASE + ':spirit/run/spirit/app/agent/api/api.js'], cwd: REPO });
   return VERBS.every(function (v) { return new RegExp('\\n\\s+' + v + ':').test(was); }) ? true : false;
 }, test.limit.quick);
 test.run('the tracked files on disk are read', 0.2, function () {
-  X.tracked = execSync('git ls-files', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).filter(function (f) { return fs.existsSync(path.join(REPO, f)); });
+  X.tracked = jobRun.output({ command: 'git', args: ['ls-files'], cwd: REPO }).split('\n').filter(Boolean).filter(function (f) { return fs.existsSync(path.join(REPO, f)); });
   return X.tracked.length > 100 ? true : false;
 }, test.limit.quick);
 
@@ -183,7 +183,7 @@ test.run('providerOp and secret are gone from spirit/type/string/', 0.2, functio
 }, test.limit.quick);
 test.run('no tracked file names spirit/type/string/providerOp or spirit/type/string/secret any more', 0.2, function () {
   let tracked = [];
-  try { tracked = execSync('git ls-files -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean); } catch (e) { return false; }
+  try { tracked = jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run'], cwd: REPO }).split('\n').filter(Boolean); } catch (e) { return false; }
   const old = /spirit\/type\/string\/(providerOp|secret)\//;
   return (tracked.length > 0 && !tracked.filter(function (f) { return /\.(js|json|md)$/.test(f) && !SELF.test(f) && fs.existsSync(path.join(REPO, f)); })
     .some(function (f) { return old.test(fs.readFileSync(path.join(REPO, f), 'utf8')); })) || false;

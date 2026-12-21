@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
@@ -35,9 +36,8 @@ test.run('the chat\'s and the desk\'s own copies are gone: the type stands once,
   return (!fs.existsSync(path.join(RUN, 'spirit', 'app', 'chat', 'type', 'number', 'UTC')) && !fs.existsSync(path.join(RUN, 'spirit', 'app', 'desk', 'type', 'number', 'UTC'))) || false;
 }, test.limit.quick);
 test.run('no production file names the chat\'s or the desk\'s old UTC type path', 0.4, function () {
-  const { execSync } = require('child_process');
   let files = [];
-  try { files = execSync('git ls-files --cached --others --exclude-standard', { cwd: RUN, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean).map(function (x) { return x.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
+  try { files = jobRun.output({ command: 'git', args: ['ls-files', '--cached', '--others', '--exclude-standard'], cwd: RUN }).split('\n').filter(Boolean).map(function (x) { return x.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
   const olds = ['spirit/app/chat/type/number/UTC', 'spirit/app/desk/type/number/UTC'];
   const mine = function (x) { return /\.(js|json|html|md)$/.test(x) && !/(^|\/)test\//.test(x) && fs.existsSync(path.join(RUN, x)); };
   return (files.length > 0 && files.filter(mine).every(function (x) { let t = ''; try { t = fs.readFileSync(path.join(RUN, x), 'utf8'); } catch (e) { return true; } return olds.every(function (o) { return t.indexOf(o) === -1; }); })) || false;

@@ -16,7 +16,6 @@ test.run('it hands out appliesTo, its resource none, own false, its forbids and 
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 }, test.limit.quick);
 
-const { execSync } = require('child_process');
 const RUN = spirit.runRoot;
 const REPO = path.resolve(RUN, '..', '..');
 const TREE_ROUTE = 'spirit/testicle/test/elementCodeRules/test/tree';
@@ -63,13 +62,13 @@ function lineOf(arg, check, env) {
 
 test.run('a scratch tree is made of the tracked files and the planted scripts, in a git index of its own', 0.2, function () {
   root = tempFolder(TREE_ROUTE);
-  execSync('git ls-files -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
+  jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run'], cwd: REPO }).split('\n').filter(Boolean)
     .filter(function (f) { return fs.existsSync(path.join(REPO, f)); })
     .forEach(function (f) { const d = path.join(root, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(REPO, f), d); });
   run = path.join(root, 'spirit', 'run');
   Object.keys(TREE_PLANT).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(run, f)), { recursive: true }); fs.writeFileSync(path.join(run, f), TREE_PLANT[f]); });
-  execSync('git init -q && git add -A', { cwd: root, stdio: 'ignore' });
-  const listed = Object.keys(TREE_PLANT).filter(function (f) { return execSync('git ls-files -- ' + JSON.stringify('spirit/run/' + f), { cwd: root, encoding: 'utf8' }).trim() !== ''; });
+  jobRun.output({ command: 'git', args: ['init', '-q'], cwd: root }); jobRun.output({ command: 'git', args: ['add', '-A'], cwd: root });
+  const listed = Object.keys(TREE_PLANT).filter(function (f) { return jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run/' + f], cwd: root }).trim() !== ''; });
   return listed.length === Object.keys(TREE_PLANT).length || false;
 }, test.limit.long, { why: 'it copies every tracked file into a scratch tree' });
 

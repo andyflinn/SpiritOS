@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const LOADER = spirit;
@@ -469,7 +470,7 @@ function stateCachePart() {
     putBackTheRealSpirit();
     ({ until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js'));
     root = ownTemp('spirit-state-cache-');
-    execSync('git ls-files -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
+    jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run'], cwd: REPO }).split('\n').filter(Boolean)
       .filter(function (f) { return fs.existsSync(path.join(REPO, f)); })
       .forEach(function (f) { const d = path.join(root, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(REPO, f), d); });
     run = path.join(root, 'spirit', 'run');

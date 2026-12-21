@@ -10,7 +10,6 @@ function appliesTo(scriptPath) {
 function checks(scriptPath, tools) {
   const test = tools.test;
   const path = require('path');
-  const { execFileSync } = require('child_process');
   const rel = String(scriptPath || '');
   if (!rel) return;
   test.run('node reads it as a script: node --check passes', 0.2, function () {

@@ -5,7 +5,6 @@ const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const S = spirit;
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
 const RUN = spirit.runRoot;
 const REPO = path.resolve(RUN, '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
@@ -32,7 +31,7 @@ async function scratch() {
   Object.keys(PLANT).forEach(function (f) { P.plant(f, PLANT[f]); });
   P.plant('spirit/state/app/testicle/node.json', JSON.stringify({ active: true }));
   const gen = generalFor(n.run, A);
-  execSync('git ls-files -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
+  jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run'], cwd: REPO }).split('\n').filter(Boolean)
     .filter(function (f) { return /(^|\/)test\/[^/]*-(sibling|child)-[^/]*\.js$/.test(f); })
     .forEach(function (f) { P.plant(f.replace(/^spirit\/run\//, ''), '\'use strict\';\nmodule.exports = {};\n'); });
   const up = await n.start();

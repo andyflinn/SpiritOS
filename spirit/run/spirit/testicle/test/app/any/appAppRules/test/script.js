@@ -73,15 +73,15 @@ test.run('a manifest.json carrying a shell is red', 0.4, async function () {
 }, test.limit.quick);
 
 test.run('it starts no git for the tree: it reads the files it is handed in tools.files', 0.2, async function () {
-  const cp = require('child_process');
-  const was = cp.execFileSync;
+  const jobs = spirit.requireScript('spirit/job/run/script.js');
+  const was = { run: jobs.run, runSync: jobs.runSync, runAsync: jobs.runAsync, output: jobs.output };
   const S = require(require('path').join(__dirname, '../../../../../..', 'script.js'));
   const RULE = S.requireScript('spirit/testicle/test/app/any/appAppRules/script.js');
   const RUN_AT = require('path').resolve(require.resolve(require('path').join(__dirname, '../../../../../..', 'script.js')), '..', '..');
   const TWO = ['spirit/app/desk/element/deskDetails/script.js', 'spirit/app/file/element/script.js'];
   let asked = 0;
   let listed = 0;
-  cp.execFileSync = function (cmd) { if (cmd === 'git') asked += 1; return was.apply(this, arguments); };
+  Object.keys(was).forEach(function (k) { jobs[k] = function (o) { if (o && o.command === 'git') asked += 1; return was[k].apply(this, arguments); }; });
   const judge = async function (batch) {
     const tools = { files: function () { listed += 1; return S.requireScript('spirit/testicle/run/none/script.js').filesOf(RUN_AT); }, run: RUN_AT, spirit: S, node: { node: null }, batch: batch, forbids: {} };
     for (const one of TWO) {
@@ -94,5 +94,5 @@ test.run('it starts no git for the tree: it reads the files it is handed in tool
   try {
     await judge(true); await judge(false);
     return (asked === 0 && listed > 0) || false;
-  } finally { cp.execFileSync = was; }
+  } finally { Object.assign(jobs, was); }
 }, test.limit.slow, { why: 'it judges two scripts of the checkout four times, reading the tree' });

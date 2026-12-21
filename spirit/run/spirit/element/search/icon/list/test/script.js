@@ -1,10 +1,10 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
-const { execSync, spawn } = require('child_process');
 const RUN = spirit.runRoot;
 const LOADER = spirit;
 const REPO = path.resolve(RUN, '..', '..');
@@ -73,7 +73,7 @@ const FINDS = function (word) {
 let tracked = [], set = {}, glyphs = [], PLANTED = '', N, R, chrome, open, made, seen, lastOnly, lastWord, shows, lacks, one, atHome, F, FACE;
 
 test.run('spirit/iconSet.json is in git', 0.2, function () {
-  tracked = execSync('git ls-files -- spirit/run/' + SET, { cwd: REPO, encoding: 'utf8' }).split('\n').filter(Boolean);
+  tracked = jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run/' + SET], cwd: REPO }).split('\n').filter(Boolean);
   return tracked.indexOf('spirit/run/' + SET) !== -1 ? true : false;
 }, test.limit.quick);
 test.run('spirit/iconSet.json is a set of glyphs, each with its keywords', 0.2, function () {

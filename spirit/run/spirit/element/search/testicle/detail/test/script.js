@@ -1,10 +1,10 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const S = spirit;
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
 const RUN = spirit.runRoot;
 const LABH = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
@@ -46,7 +46,7 @@ async function provided() {
   found.filter(function (r) { return !fs.statSync(path.join(n.run, r)).isDirectory(); }).concat(DBS).forEach(function (r) { P.remove(r); });
   Object.keys(PLANT).forEach(function (f) { P.plant(f, PLANT[f]); });
   P.plant(STATE + '/node.json', JSON.stringify({ active: true }));
-  execSync('git ls-files -- spirit/run', { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean)
+  jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run'], cwd: REPO }).split('\n').filter(Boolean)
     .filter(function (f) { return /(^|\/)test\/[^/]*-(sibling|child)-[^/]*\.js$/.test(f); })
     .map(function (f) { return f.slice('spirit/run/'.length); })
     .filter(function (r) { return fs.existsSync(path.join(n.run, r)); })

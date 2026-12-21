@@ -112,14 +112,14 @@ test.run('asked about one file without it, it answers green', 0.4, async functio
 }, test.limit.quick);
 
 test.run('in a batch it asks git for the tree once, however many scripts it judges; outside a batch it asks again for every script', 0.2, async function () {
-  const cp = require('child_process');
-  const was = cp.execFileSync;
+  const jobs = spirit.requireScript('spirit/job/run/script.js');
+  const was = { run: jobs.run, runSync: jobs.runSync, runAsync: jobs.runAsync, output: jobs.output };
   const S = require(require('path').join(__dirname, '../../../../..', 'script.js'));
   const RULE = S.requireScript('spirit/testicle/test/any/branchWordRules/script.js');
   const RUN_AT = require('path').resolve(require.resolve(require('path').join(__dirname, '../../../../..', 'script.js')), '..', '..');
   const TWO = ['spirit/app/desk/element/deskDetails/script.js', 'spirit/app/file/element/script.js'];
   let asked = 0;
-  cp.execFileSync = function (cmd) { if (cmd === 'git') asked += 1; return was.apply(this, arguments); };
+  Object.keys(was).forEach(function (k) { jobs[k] = function (o) { if (o && o.command === 'git') asked += 1; return was[k].apply(this, arguments); }; });
   const judge = async function (batch) {
     const tools = { run: RUN_AT, spirit: S, node: { node: null }, batch: batch, forbids: {} };
     for (const one of TWO) {
@@ -133,5 +133,5 @@ test.run('in a batch it asks git for the tree once, however many scripts it judg
     asked = 0; await judge(true); const inBatch = asked;
     asked = 0; await judge(false); const outside = asked;
     return (inBatch > 0 && outside === inBatch * 2) || false;
-  } finally { cp.execFileSync = was; }
+  } finally { Object.assign(jobs, was); }
 }, test.limit.slow, { why: 'it judges two scripts of the checkout four times, reading the tree' });

@@ -5,7 +5,7 @@ function gitOnce(tools, args, opts) {
   const key = String(opts && opts.cwd) + ' ' + args.join(' ');
   const keep = tools && tools.batch ? (tools.gitKept = tools.gitKept || {}) : null;
   if (keep && Object.prototype.hasOwnProperty.call(keep, key)) return keep[key];
-  const out = require('child_process').execFileSync('git', args, opts);
+  const out = spirit.requireScript('spirit/job/run/script.js').output({ command: 'git', args: args, cwd: opts && opts.cwd });
   if (keep) keep[key] = out;
   return out;
 }

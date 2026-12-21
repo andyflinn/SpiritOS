@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const SPIRIT = spirit;
@@ -15,7 +16,7 @@ const appClient = SPIRIT.requireScript('spirit/app/adapter/script.js');
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1').replace(/<!--[\s\S]*?-->/g, ''); } catch (e) { return ''; } }
-function tracked(dir) { return execSync('git ls-files -- "' + dir + '"', { cwd: REPO, encoding: 'utf8' }).split('\n').filter(Boolean); }
+function tracked(dir) { return jobRun.output({ command: 'git', args: ['ls-files', '--', dir], cwd: REPO }).split('\n').filter(Boolean); }
 const DESK = path.join(RUN, 'spirit', 'app', 'desk');
 const ID = 'spirit.app.desk';
 

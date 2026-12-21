@@ -60,7 +60,6 @@ test.run('code naming elementTable is red', 0.4, async function () {
 }, test.limit.quick);
 const gitRepo = function (side, rel) {
   plant(side, rel, '\'use strict\';\nmodule.exports = {};\n');
-  const cp = require('child_process');
   const at = path.join(ROOT, side);
   jobRun.output({ command: 'git', args: ['init', '-q'], cwd: at });
   jobRun.output({ command: 'git', args: ['add', '--', 'spirit/run/' + rel], cwd: at });

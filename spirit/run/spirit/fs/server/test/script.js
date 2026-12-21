@@ -1,4 +1,5 @@
 'use strict';
+const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const SPIRIT = spirit;
@@ -38,16 +39,16 @@ const BASE = '2fb29140';
 const OLD = 'spirit/run/node_modules/';
 const NEW = 'spirit/run/spirit/fs/';
 const SELF = /spirit\/run\/spirit\/fs\/server\/test\/script\.(js|md)$|spirit\/run\/spirit\/test\/(job|job-vendoredLibraries|fileSystem|fileSystem-vendoredFolders)\.(js|md)$|spirit\/run\/spirit\/app\/deskClient\/test\/(deskClient|deskClient-chokidar)\.(js|md)$/;
-function git(args) { return execSync('git ' + args, { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 26 }); }
+function git(args) { return jobRun.output({ command: 'git', args: args, cwd: REPO }); }
 function code(text) { return String(text).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1'); }
 const VL = { tracked: [] };
 
 test.run('the base commit holds the 12 files of spirit/run/node_modules/, chokidar and readdirp', 0.2, function () {
-  const before = git('ls-tree -r --name-only ' + BASE + ' -- ' + OLD).split('\n').filter(Boolean);
+  const before = git(['ls-tree', '-r', '--name-only', BASE, '--', OLD]).split('\n').filter(Boolean);
   return before.length === 12 && before.indexOf(OLD + 'chokidar/index.js') !== -1 && before.indexOf(OLD + 'readdirp/index.js') !== -1 ? true : false;
 }, test.limit.quick);
 test.run('more than a hundred tracked files on disk are read', 0.2, function () {
-  VL.tracked = git('ls-files').split('\n').filter(Boolean).filter(function (f) { return fs.existsSync(path.join(REPO, f)); });
+  VL.tracked = git(['ls-files']).split('\n').filter(Boolean).filter(function (f) { return fs.existsSync(path.join(REPO, f)); });
   return VL.tracked.length > 100 ? true : false;
 }, test.limit.quick);
 
@@ -57,7 +58,7 @@ const movedWhole = function (rel) {
   const there = fs.existsSync(path.join(REPO, to)) && VL.tracked.indexOf(to) !== -1;
   if (!there) return false;
   if (rel === 'chokidar/index.js') return true;
-  const same = fs.readFileSync(path.join(REPO, to), 'latin1').replace(/\r\n/g, '\n') === execSync('git show ' + BASE + ':' + f, { cwd: REPO, maxBuffer: 1 << 26 }).toString('latin1').replace(/\r\n/g, '\n');
+  const same = fs.readFileSync(path.join(REPO, to), 'latin1').replace(/\r\n/g, '\n') === jobRun.output({ command: 'git', args: ['show', BASE + ':' + f], cwd: REPO, encoding: 'buffer' }).toString('latin1').replace(/\r\n/g, '\n');
   return same ? true : false;
 };
 test.run('spirit/run/spirit/fs/chokidar/LICENSE is there, in git, as it was', 0.2, function () { return movedWhole('chokidar/LICENSE'); }, test.limit.quick);
@@ -83,7 +84,7 @@ test.run('spirit/fs/readdirp/ keeps its package.json and licence', 0.2, function
 const idxNew = path.join(REPO, NEW, 'chokidar', 'index.js');
 test.run('line 6 of chokidar\'s index.js at the base commit imports readdirp by name', 0.2, function () {
   VL.now = fs.existsSync(idxNew) ? fs.readFileSync(idxNew, 'utf8').split(/\r?\n/) : [];
-  VL.was = execSync('git show ' + BASE + ':' + OLD + 'chokidar/index.js', { cwd: REPO, encoding: 'utf8' }).split(/\r?\n/);
+  VL.was = jobRun.output({ command: 'git', args: ['show', BASE + ':' + OLD + 'chokidar/index.js'], cwd: REPO }).split(/\r?\n/);
   return !!/from\s+['"]readdirp['"]/.test(VL.was[5] || '') ? true : false;
 }, test.limit.quick);
 test.run('line 6 of spirit/fs/chokidar/index.js imports from "../readdirp/index.js"', 0.2, function () {

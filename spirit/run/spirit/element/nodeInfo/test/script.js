@@ -581,7 +581,6 @@ function rotatePart() {
   const fs = require('fs');
   const os = require('os');
   const path = require('path');
-  const { spawn } = require('child_process');
   const RUN = spirit.runRoot;
   const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
   const { until, providedNode, providedPage, findChrome } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
