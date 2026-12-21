@@ -23,7 +23,9 @@ async function verdict(side, scriptPath, title) {
   try { return (await one.body()) === true; } catch (e) { return null; }
 }
 function gitTree(side) {
-  try { require('child_process').execFileSync('git', ['init', '-q'], { cwd: path.join(ROOT, side), stdio: 'ignore' }); require('child_process').execFileSync('git', ['add', '-A'], { cwd: path.join(ROOT, side), stdio: 'ignore' }); return true; } catch (e) { return false; }
+  const run = SPIRIT.requireScript('spirit/job/run/script.js').runSync;
+  const at = path.join(ROOT, side);
+  return run({ command: 'git', args: ['init', '-q'], cwd: at }).exitCode === 0 && run({ command: 'git', args: ['add', '-A'], cwd: at }).exitCode === 0;
 }
 
 plant('owned', 'spirit/zzRepo/script.js', "'use strict';\nmodule.exports = {};\n");

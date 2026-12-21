@@ -218,8 +218,12 @@ test.run('pushorigin on a node that is not the repo owner keeps the test/script.
 const O = {};
 test.run('pushorigin on the repo owner\'s node puts a changed test/script.json on origin master', 0.8, async function () {
   const m = lib(); if (!m) return false;
-  const key = OWNER.nodeKey(); if (!key) return false;
+  const key = 'zzThisNodesKey';
   const w = world(''); if (!w) return false;
+  fs.appendFileSync(path.join(w.clone, '.gitignore'), 'spirit/run/spirit/state/\n');
+  git(['add', '.gitignore'], w.clone); git(['commit', '-q', '-m', 'state stays out'], w.clone); git(['push', '-q', 'origin', 'HEAD:master'], w.clone);
+  fs.mkdirSync(path.join(w.clone, 'spirit', 'run', 'spirit', 'state'), { recursive: true });
+  fs.writeFileSync(path.join(w.clone, 'spirit', 'run', 'spirit', 'state', 'identity.json'), JSON.stringify({ publicKey: key }));
   O.w = ownedBy(withRecord(w), key);
   if (!O.w) return false;
   try { O.r = await m.pushorigin({ repo: O.w.clone }); } catch (e) { O.r = null; }

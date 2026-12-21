@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { runSync } = spirit.requireScript('spirit/job/run/script.js');
 const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const HOOK = S.requireScript('spirit/git/hook/script.js');
@@ -14,7 +14,7 @@ Object.keys(process.env).forEach(function (k) { if (/^GIT_/.test(k)) delete proc
 
 const SPIRIT_URL = 'https://github.com/andyflinn/SpiritOS.git';
 const RECORD = 'spirit/run/spirit/zz/test/script.json';
-function git(args, cwd) { return spawnSync('git', args, { cwd: cwd, encoding: 'utf8' }); }
+function git(args, cwd) { const r = runSync({ command: 'git', args: args, cwd: cwd }); return { status: r.exitCode, stdout: r.stdout, stderr: r.stderr }; }
 function clone(name) {
   const at = path.join(ROOT, name);
   const origin = path.join(at, 'origin.git');
@@ -39,7 +39,8 @@ function hookRun(work, url, sha) {
   const line = 'refs/heads/master ' + sha + ' refs/heads/master ' + '0'.repeat(40) + '\n';
   const args = S.requireScript('spirit/path/script.js').startArgs('spirit/git/hook/script.js', ['origin', url]);
   args[0] = path.join(S.runRoot, args[0]);
-  return spawnSync(process.execPath, args, { cwd: work, input: line, encoding: 'utf8', timeout: 60000 });
+  const r = runSync({ command: process.execPath, args: args, cwd: work, input: line, limitMs: 60000 });
+  return { status: r.exitCode, stdout: r.stdout, stderr: r.stderr };
 }
 
 test.run('it hands out aimsAtSpiritRepo, pushedFiles, refused and install, functions, and HOOKS_AT, its own folder in the repository', 0.4, function () {

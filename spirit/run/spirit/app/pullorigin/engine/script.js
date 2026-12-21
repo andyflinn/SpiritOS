@@ -70,7 +70,7 @@ function pullorigin(opts) {
     did.push('the clone went from ' + head + ' to ' + BRANCH);
   }
 
-  if (!spirit.requireScript('spirit/git/owner/script.js').nodeOwnsSpiritRepo(repo)) {
+  if (!spirit.requireScript('spirit/git/owner/script.js').nodeOwnsSpiritRepo(repo, path.join(repo, 'spirit', 'run'))) {
     const wiped = wipeRecords(repo);
     if (wiped) did.push(wiped + ' local test/script.json change' + (wiped === 1 ? ' was' : 's were') + ' thrown away: this node is not the repo owner');
   }

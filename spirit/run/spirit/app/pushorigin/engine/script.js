@@ -21,7 +21,7 @@ function pushorigin(args) {
   const head = function () { return (spawnSync('git', ['rev-parse', 'HEAD'], { cwd: a.repo, encoding: 'utf8' }).stdout || '').trim(); };
   const before = head();
   const staged = (spawnSync('git', ['write-tree'], { cwd: a.repo, encoding: 'utf8' }).stdout || '').trim();
-  const owner = OWNER.nodeOwnsSpiritRepo(a.repo);
+  const owner = OWNER.nodeOwnsSpiritRepo(a.repo, require('path').join(a.repo, 'spirit', 'run'));
   const refused = commitAll(a.repo, owner);
   if (refused) return Promise.resolve({ ok: false, reason: refused });
   const committed = head() !== before;

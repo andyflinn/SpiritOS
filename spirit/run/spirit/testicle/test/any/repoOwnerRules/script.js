@@ -8,10 +8,9 @@ const SELF = 'spirit/testicle/test/any/repoOwnerRules/script.js';
 function appliesTo(scriptPath) { return !scriptPath || String(scriptPath) === SELF; }
 
 function tracked(run) {
-  try {
-    return require('child_process').execFileSync('git', ['ls-files'], { cwd: run, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
-      .split('\n').map(function (f) { return f.trim(); }).filter(Boolean);
-  } catch (e) { return null; }
+  const r = spirit.requireScript('spirit/job/run/script.js').runSync({ command: 'git', args: ['ls-files'], cwd: run });
+  if (r.exitCode !== 0) return null;
+  return String(r.stdout).split('\n').map(function (f) { return f.trim(); }).filter(Boolean);
 }
 
 function owned(files) {

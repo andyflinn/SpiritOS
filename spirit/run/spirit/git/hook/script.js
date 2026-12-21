@@ -1,14 +1,14 @@
 'use strict';
 
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { runSync } = spirit.requireScript('spirit/job/run/script.js');
 const OWNER = spirit.requireScript('spirit/git/owner/script.js');
 
 const HOOKS_AT = 'spirit/run/spirit/git/hook';
 const SPIRIT_REPO = /github\.com[:/]andyflinn\/SpiritOS(\.git)?\/?$/i;
 const NO_OBJECT = /^0+$/;
 
-function git(args, cwd) { return spawnSync('git', args, { cwd: cwd, encoding: 'utf8', windowsHide: true }); }
+function git(args, cwd) { const r = runSync({ command: 'git', args: args, cwd: cwd }); return { status: r.exitCode, stdout: r.stdout, stderr: r.stderr }; }
 
 function aimsAtSpiritRepo(url) { return SPIRIT_REPO.test(String(url || '').trim()); }
 
@@ -43,7 +43,7 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/git/hook/scr
   process.stdin.on('end', function () {
     const cwd = process.cwd();
     const files = pushedFiles(input, remote, cwd).filter(OWNER.isRecord);
-    const bad = files.length ? refused(files, OWNER.nodeOwnsSpiritRepo(cwd)) : [];
+    const bad = files.length ? refused(files, OWNER.nodeOwnsSpiritRepo(cwd, path.join(cwd, 'spirit', 'run'))) : [];
     if (!bad.length) process.exit(0);
     process.stderr.write('Refused: only the repo owner\'s node pushes test/script.json to github.com/andyflinn/SpiritOS. This push carries: ' + bad.join(', ') + '\n');
     process.exit(1);

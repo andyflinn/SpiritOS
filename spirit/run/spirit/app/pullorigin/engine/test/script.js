@@ -190,8 +190,11 @@ test.run('on a node that is not the repo owner it says how many local test/scrip
 }, test.limit.quick);
 test.run('on the repo owner\'s node its local test/script.json changes are committed and pushed like any file', 0.8, async function () {
   const p = lib(); if (!p) return false;
-  const key = OWNER.nodeKey(); if (!key) return false;
+  const key = 'zzThisNodesKey';
   const w = recordWorld(key);
+  fs.writeFileSync(path.join(w.clone, '.gitignore'), 'spirit/run/spirit/state/\n');
+  fs.mkdirSync(path.join(w.clone, 'spirit', 'run', 'spirit', 'state'), { recursive: true });
+  fs.writeFileSync(path.join(w.clone, 'spirit', 'run', 'spirit', 'state', 'identity.json'), JSON.stringify({ publicKey: key }));
   let r = null; try { r = await p({ repo: w.clone }); } catch (e) { r = null; }
   return (!!r && r.ok === true && (git(['show', 'master:' + REC], w.origin).stdout || '') === '{"local":true}\n' && (git(['show', 'master:' + REC_NEW], w.origin).stdout || '') === '{}\n') || false;
 }, test.limit.slow, { why: 'it makes a git origin and clone and syncs' });
