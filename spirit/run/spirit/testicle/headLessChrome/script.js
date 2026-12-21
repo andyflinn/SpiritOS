@@ -558,10 +558,15 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
     const hand = async function (mark) {
       if (mark === holder) return up;
       const after = holder;
-      holder = mark;
-      up = !!out.base && (clean || await reset().then(null, function () { return false; })) && (await REPAIR.repair(env)).alive === true;
+      let ok = false;
+      let why = '';
+      try {
+        ok = !!out.base && (clean || await reset().then(null, function () { return false; })) && (await REPAIR.repair(env)).alive === true;
+      } catch (e) { ok = false; why = String((e && e.message) || e).slice(0, 300); }
       clean = false;
-      if (!up) process.stdout.write('@@BROKEN ' + JSON.stringify({ run: mark, after: after }) + '\n');
+      holder = mark;
+      up = ok;
+      if (!up) process.stdout.write('@@BROKEN ' + JSON.stringify(Object.assign({ run: mark, after: after }, why ? { why: why } : {})) + '\n');
       return up;
     };
     const door = require('http').createServer(function (q, r) {
