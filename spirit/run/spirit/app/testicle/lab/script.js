@@ -56,17 +56,13 @@ function slotOf(id) {
   if (!s) throw refused('no-such-slot');
   return s;
 }
-function gitLab(args) {
-  const said = jobRun.runSync({ command: 'git', args: ['-C', LABNODES.LAB_REPO].concat(args), limitMs: 120000 });
-  if (said.exitCode !== 0) throw new Error('git ' + args[0] + ': ' + said.stderr.trim());
-  return said.stdout.trim();
-}
 let treeTurn = Promise.resolve();
-function addTree(s, sha) {
-  const mine = treeTurn.then(function () { return addTreeNow(s, sha); });
+function turn(fn) {
+  const mine = treeTurn.then(fn);
   treeTurn = mine.then(null, function () {});
   return mine;
 }
+function addTree(s, sha) { return turn(function () { return addTreeNow(s, sha); }); }
 function addTreeNow(s, sha) {
   const kid = jobRun.run({ command: 'git', args: ['-C', LABNODES.LAB_REPO, 'worktree', 'add', '-q', '--detach', s.folder, sha], limitMs: 120000 });
   const said = [];
@@ -74,10 +70,49 @@ function addTreeNow(s, sha) {
   kid.closeInput();
   return kid.done.then(function (d) { if (d.exitCode !== 0) throw new Error('git worktree add: ' + said.join(' ').trim()); });
 }
+function gitIn(dir, args) {
+  return jobRun.runAsync({ command: 'git', args: ['-C', dir].concat(args), limitMs: 120000 }).then(function (d) {
+    if (d.exitCode !== 0) throw new Error('git ' + args[0] + ': ' + String(d.stderr).trim());
+    return String(d.stdout).trim();
+  });
+}
+function keptOf(s) { return s.folder + '-kept'; }
+async function removeTree(dir) {
+  try { await gitIn(LABNODES.LAB_REPO, ['worktree', 'remove', '--force', '--force', dir]); } catch (e) { }
+  await fs.promises.rm(dir, { recursive: true, force: true });
+  try { await gitIn(LABNODES.LAB_REPO, ['worktree', 'prune']); } catch (e) { }
+}
 function dropTree(s) {
-  try { gitLab(['worktree', 'remove', '--force', '--force', s.folder]); } catch (e) { }
-  fs.rmSync(s.folder, { recursive: true, force: true });
-  try { gitLab(['worktree', 'prune']); } catch (e) { }
+  return turn(async function () {
+    if (!fs.existsSync(s.folder)) return;
+    const kept = keptOf(s);
+    if (fs.existsSync(kept)) await removeTree(kept);
+    try { await gitIn(LABNODES.LAB_REPO, ['worktree', 'move', s.folder, kept]); } catch (e) { await removeTree(s.folder); }
+  });
+}
+async function treeAt(s, sha) {
+  const kept = keptOf(s);
+  const moved = await turn(async function () {
+    if (fs.existsSync(s.folder)) await removeTree(s.folder);
+    if (!fs.existsSync(kept)) return false;
+    try { await gitIn(LABNODES.LAB_REPO, ['worktree', 'move', kept, s.folder]); return true; } catch (e) { await removeTree(kept); return false; }
+  });
+  if (moved) {
+    try { await gitIn(s.folder, ['reset', '-q', '--hard', sha]); await gitIn(s.folder, ['clean', '-fdxq']); return; } catch (e) { await turn(function () { return removeTree(s.folder); }); }
+  }
+  fs.mkdirSync(path.dirname(s.folder), { recursive: true });
+  await addTree(s, sha);
+}
+let ahead = false;
+function keepAhead(sha) {
+  if (ahead) return;
+  const x = slots.filter(function (y) { return y.state === 'free' && !fs.existsSync(keptOf(y)) && !fs.existsSync(y.folder); })[0];
+  if (!x) return;
+  ahead = true;
+  turn(function () {
+    if (x.state !== 'free' || fs.existsSync(keptOf(x)) || fs.existsSync(x.folder)) return;
+    return addTreeNow({ folder: keptOf(x) }, sha);
+  }).then(null, function () {}).then(function () { ahead = false; setTimeout(function () { keepAhead(sha); }, 0); });
 }
 async function plant(s, files) {
   const names = Object.keys(files || {});
@@ -86,9 +121,8 @@ async function plant(s, files) {
     if (at !== s.folder && at.indexOf(s.folder + path.sep) !== 0) throw refused('bad-request');
   });
   const sha = await LABNODES.snapshot();
-  dropTree(s);
-  fs.mkdirSync(path.dirname(s.folder), { recursive: true });
-  await addTree(s, sha);
+  await treeAt(s, sha);
+  keepAhead(sha);
   names.forEach(function (rel) {
     const at = path.resolve(s.folder, rel);
     fs.mkdirSync(path.dirname(at), { recursive: true });
@@ -115,7 +149,7 @@ async function release(s) {
   s.holder = '';
   s.port = 0;
   s.since = 0;
-  dropTree(s);
+  await dropTree(s);
 }
 async function restart(a) {
   const s = slotOf(a.id);
