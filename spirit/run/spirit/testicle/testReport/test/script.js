@@ -65,6 +65,17 @@ const TIMED = [
   "test.run('timed, a tiny best time', 0.2, function () { return wait(150); }, test.limit.quick);",
   "test.run('timed, written with 30 s and a reason, past 1.5 times its best time', 0.2, function () { return wait(400); }, 30000, { why: 'it asks 30 s for itself' });",
 ].join('\n');
+const SERIAL = [
+  "'use strict';",
+  "const fs = require('fs');",
+  "const path = require('path');",
+  "const test = " + REPORTER + ";",
+  "const mark = function (name, end) { fs.appendFileSync(path.join(__dirname, 'serial-marks.txt'), name + ' ' + end + ' ' + Date.now() + '\\n'); };",
+  "const held = function (name) { return function () { mark(name, 'start'); return new Promise(function (r) { setTimeout(function () { mark(name, 'end'); r(true); }, 200); }); }; };",
+  "test.run('serial, the first', 0.2, held('first'), test.limit.quick);",
+  "test.run('serial, the second', 0.2, held('second'), test.limit.quick);",
+  "test.run('serial, the third', 0.2, held('third'), test.limit.quick);",
+].join('\n');
 const bodyHash = function (body) { return require('crypto').createHash('sha256').update(body).digest('hex').slice(0, 32); };
 const waits = function (ms) { return 'function () { return wait(' + ms + '); }'; };
 const TIMES = {};
@@ -228,6 +239,7 @@ function probeTree(port) {
   put('spirit/zzprobe/own.js', "'use strict';\n");
   put('spirit/zzprobe/test/own.js', OWN_OVER);
   put('spirit/zzprobe/test/timed.js', TIMED);
+  put('spirit/zzprobe/test/serial.js', SERIAL);
   put('spirit/zzprobe/times.json', JSON.stringify(TIMES));
   put('spirit/zzprobe/test/stepped.js', STEPPED);
   put('spirit/zzprobe/test/waited.js', WAITED);
@@ -649,6 +661,18 @@ test.run('the suite\'s success reaches the node only after every report of its t
   const reports = Object.keys(F.ended).map(function (t) { return F.node.landed[t]; });
   return (reports.every(function (x) { return x !== undefined; }) && F.node.landed.success >= Math.max.apply(null, reports)) || false;
 }, test.limit.quick);
+
+test.run('a suite runs one test at a time: handed three tests that each take 200 ms, each starts only after the one before has ended', 0.8, async function () {
+  if (!W.tree) return false;
+  const marks = path.join(W.tree.run, 'spirit', 'zzprobe', 'test', 'serial-marks.txt');
+  try { fs.rmSync(marks, { force: true }); } catch (e) {  }
+  const r = await runSuite(W.tree.run, 'spirit/zzprobe/test/serial.js');
+  let lines = [];
+  try { lines = fs.readFileSync(marks, 'utf8').trim().split('\n').map(function (l) { return l.split(' '); }); } catch (e) { return false; }
+  if (lines.length !== 6) return false;
+  const expect = ['first start', 'first end', 'second start', 'second end', 'third start', 'third end'];
+  return (/Test completed\./.test(r.out) && lines.every(function (l, i) { return l[0] + ' ' + l[1] === expect[i]; })) || false;
+}, test.limit.slow, { why: 'it runs a planted suite as a process' });
 
 test.run('a suite given its tests best times runs to its end', 0.4, async function () {
   W.timed = await runSuite(W.tree.run, 'spirit/zzprobe/test/timed.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'times.json') });

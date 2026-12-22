@@ -52,6 +52,11 @@ const QUICK = 'spirit/zzclassify/quick.js';
 PLANTED[QUICK] = "'use strict';\nmodule.exports = { quick: 1 };\n";
 const SLOW = ['spirit/zzclassify/slow.js'];
 SLOW.forEach(function (rel) { PLANTED[rel] = "'use strict';\nif (typeof window === 'undefined') { require('fs').mkdirSync(" + JSON.stringify(MARKS) + ", { recursive: true }); require('fs').writeFileSync(require('path').join(" + JSON.stringify(MARKS) + ", " + JSON.stringify(path.posix.basename(rel)) + "), String(Date.now())); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10000); }\nmodule.exports = { slow: 1 };\n"; });
+const ONE_AT_A_TIME = ['spirit/zzclassify/first.js', 'spirit/zzclassify/second.js'];
+ONE_AT_A_TIME.forEach(function (rel) {
+  const mark = function (end) { return "require('fs').writeFileSync(require('path').join(" + JSON.stringify(MARKS) + ", " + JSON.stringify(path.posix.basename(rel, '.js') + end) + "), String(Date.now()));"; };
+  PLANTED[rel] = "'use strict';\nif (typeof window === 'undefined') { require('fs').mkdirSync(" + JSON.stringify(MARKS) + ", { recursive: true }); " + mark('.start') + " Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500); " + mark('.end') + " }\nmodule.exports = { held: 1 };\n";
+});
 const recordOf = function (run, rel) { return path.join(run, path.posix.dirname(rel), 'test', path.posix.basename(rel, '.js') + '.json'); };
 const jsonOf = function (file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return null; } };
 
@@ -265,6 +270,19 @@ test.run('the classifier classifies a script as soon as its own load on the node
   const told = classOf(QUICK)[0];
   return (/Test completed\./.test(r.out) && isFinite(began) && !!told && told.at - began < 2500) || false;
 }, test.limit.long, { why: 'it boots its own scratch node and Chrome and loads two scripts, one of them until the node load limit' });
+
+test.run('the classifier loads one script at a time: handed two scripts that each hold their node load 500 ms, the second load starts only after the first has ended', 0.6, async function () {
+  if (!W.tree || !W.node) return false;
+  try { fs.rmSync(MARKS, { recursive: true, force: true }); } catch (e) {  }
+  const r = await classify(W.tree.run, ONE_AT_A_TIME);
+  const at = {};
+  try { fs.readdirSync(MARKS).forEach(function (f) { at[f] = Number(fs.readFileSync(path.join(MARKS, f), 'utf8')); }); } catch (e) {  }
+  try { fs.rmSync(MARKS, { recursive: true, force: true }); } catch (e) {  }
+  const spans = ['first', 'second'].map(function (n) { return { start: at[n + '.start'], end: at[n + '.end'] }; });
+  if (!spans.every(function (s) { return isFinite(s.start) && isFinite(s.end); })) return false;
+  spans.sort(function (x, y) { return x.start - y.start; });
+  return (/Test completed\./.test(r.out) && spans[1].start >= spans[0].end) || false;
+}, test.limit.long, { why: 'it boots its own scratch node and Chrome and loads two scripts, each held 500 ms on the node' });
 
 const APP_ELEMENTS = ['spirit/app/desk/element/script.js', 'spirit/app/contact/element/script.js'];
 const processRows = function () {

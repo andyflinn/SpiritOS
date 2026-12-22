@@ -85,6 +85,8 @@ node is touched.
 
 ## The timed limit (goal/G49.55)
 
+- A suite runs one test at a time (goal/G49.75, Andy, 2026-12-22: *"YOU FUCKKING ASSERT NOW THAT ONLY ONE FUCKING TEST OR CLASSIFICATION RUNS AT ONCE"*): handed three tests that each take 200 ms and mark their start and end, each starts only after the one before has ended.
+
 Andy: *"the system needs to keep track of single-test-performance, and once a successTime is logged, a limit should be derived from that."* The shape is cw's: the engine writes `{testHash: ms}`, by the hash of each test's own body, of a suite's tests that have a best time into a json file named in `SPIRIT_TEST_TIMES`.
 
 - A test with a best time gets 1.5 times it as its limit, nothing more: no floor, no number or reason it was written with, no limit set by hand (Andy, 2026-12-22, goal/G49.75: *"1.5 x measured-completion is the FIRM MAXIMUM allowed per test. NO EXCEPTION."*).

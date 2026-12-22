@@ -2460,6 +2460,22 @@ test.run('while a publishdata job runs a pressed suite whose script is owed a cl
   await idle(30000);
   return (r.status === 200 && quiet && !!ran && !!first && first.suite === CLS) || false;
 }, test.limit.quick);
+test.run('the engine runs one job at a time: two suites pressed together, each taking 500 ms, run one after the other, neither starting while the other runs', 0.9, async function () {
+  if (!up()) return false;
+  await idle(30000);
+  const both = [NONES, NDS];
+  both.forEach(function (suite) { say(suite, { tests: [{ title: 'script answers', outcome: 'slow', ms: 500 }] }); });
+  const from = runlog().length;
+  await Promise.all([press(NONE, NONES), press(ND, NDS)]);
+  const ran = await until(function () { return Promise.resolve(both.every(function (suite) { return startOf(suite, from).length > 0; })); }, 20000);
+  await idle(30000);
+  both.forEach(function (suite) { say(suite, {}); });
+  let open = 0;
+  let most = 0;
+  runlog().slice(from).forEach(function (l) { if (l.ev === 'start') { open += 1; most = Math.max(most, open); } if (l.ev === 'end') open -= 1; });
+  const alone = starts(from).every(function (l) { return Array.isArray(l.alive) && l.alive.length === 0; });
+  return (!!ran && most === 1 && alone) || false;
+}, test.limit.quick);
 const ENGINE_FILE = path.join(RUN, 'spirit', 'app', 'testicle', 'engine', 'script.js');
 const ownSql = function (table) { let t = ''; try { t = fs.readFileSync(ENGINE_FILE, 'utf8'); } catch (e) { return null; } return new RegExp('(FROM|INTO|UPDATE|TABLE( IF NOT EXISTS)?|JOIN)\\s+' + table + '\\b', 'i').test(t); };
 test.run('the exposed table has a branch of its own: spirit/app/testicle/exposed with a script.js and a test/script.js, and the engine holds no SQL on it (issue 11)', 0.9, function () {

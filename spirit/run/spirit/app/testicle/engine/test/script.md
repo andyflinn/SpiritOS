@@ -83,6 +83,7 @@ test killed at its minute, the lab cleaned before a run.
 
 The box, in Andy's words where he gave them:
 
+- One job at a time, a suite or a classification (goal/G49.75, Andy, 2026-12-22: *"YOU FUCKKING ASSERT NOW THAT ONLY ONE FUCKING TEST OR CLASSIFICATION RUNS AT ONCE"*): two suites pressed together, each taking 500 ms, run one after the other; neither starts while the other runs.
 - *"The server mounts beside the face (testicle.json: node.mount true); testicle.db sits in testicle's state folder"*:
   `node.mount` true, `mount` naming `testicle.js` beside `element.js`; `spirit/state/app/testicle/data/testicle.db`.
 - *"The testicle server will serve one first verb, "busy": it returns true if it is doing any work, false if it is
