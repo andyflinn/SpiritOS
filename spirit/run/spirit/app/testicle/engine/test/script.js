@@ -1283,13 +1283,20 @@ test.run('a green result sent with ms keeps it as the test\'s best time, a quick
   const a = await send(true, 900), b = await send(true, 1400), c = await send(true, 300);
   return (!!a && a.ms === 900 && a.limitMs === 0 && !!b && b.ms === 900 && !!c && c.ms === 300) || false;
 }, test.limit.quick);
-test.run('a red result sent with ms leaves the best time as it was, and a green one that is the test\'s first sets it', 0.6, async function () {
+test.run('a red result sent with ms keeps its own time, and a green after a red starts the best time again from its own', 0.6, async function () {
   if (!up()) return false;
   const send = async function (test2, verified, ms) { return parsed((await ask('testicle.result', { script: NONE, suite: NONES, test: test2, verified: verified, severity: 0.2, ms: ms })).text); };
   const first = await send('none is timed by a red first', false, 50);
   const green = await send('none is timed by a red first', true, 700);
   const red = await send('none is timed by a red first', false, 20);
-  return (!!first && first.ms === 0 && !!green && green.ms === 700 && !!red && red.ms === 700) || false;
+  const again = await send('none is timed by a red first', true, 900);
+  return (!!first && first.ms === 50 && !!green && green.ms === 700 && !!red && red.ms === 20 && !!again && again.ms === 900) || false;
+}, test.limit.quick);
+test.run('a row\'s last time is never erased: a result on changed test code keeps its own time, not the least with the old, and one sent with no time keeps the last', 0.6, async function () {
+  if (!up()) return false;
+  const send = async function (verified, ms, testHash) { return parsed((await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is timed across a change', verified: verified, severity: 0.2, ms: ms, testHash: testHash })).text); };
+  const a = await send(true, 300, 'aa01'), b = await send(true, 800, 'aa02'), c = await send(false, 0, 'aa03'), d = await send(true, 0, 'aa04');
+  return (!!a && a.ms === 300 && !!b && b.ms === 800 && !!c && c.ms === 800 && !!d && d.ms === 800) || false;
 }, test.limit.quick);
 test.run('a result sent with an ms that is a whole number of 0 or more is taken, and one that is none is refused', 0.4, async function () {
   if (!up()) return false;

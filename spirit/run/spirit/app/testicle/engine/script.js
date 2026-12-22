@@ -847,9 +847,10 @@ function setResult(script, suite, name, verified, severity, scriptHash, suiteHas
   const now = Date.now();
   const was = testTable.current(script, suite, name);
   const same = !!was && !!was.verified === !!verified;
-  const had = was && was.judged === scriptHash && was.suiteHash === suiteHash && !(ownHash && was.testHash && was.testHash !== ownHash) ? Number(was.ms) || 0 : 0;
+  const sameCode = !!was && was.judged === scriptHash && was.suiteHash === suiteHash && !(ownHash && was.testHash && was.testHash !== ownHash);
+  const had = sameCode && !!was.verified ? Number(was.ms) || 0 : 0;
   const took = Math.floor(Number(runMs)) || 0;
-  const ms = verified && took > 0 ? (had > 0 ? Math.min(had, took) : took) : had;
+  const ms = took > 0 ? (verified && had > 0 ? Math.min(had, took) : took) : (was ? Number(was.ms) || 0 : 0);
   const limitMs = was ? Number(was.limitMs) || 0 : 0;
   let id = 0;
   db.exec('BEGIN');

@@ -432,6 +432,8 @@ The fakes' slow tests wait in short steps, not on one timer: a test that sleeps 
 
 A test's best time holds only for the script and the suite it was measured on. Kept past a change of either, it cut checks that had since become real work: four checks of the lab that start a node were held to the 2 ms of the day their stand-in started none. A limit set by hand stays. And only a check that passed hands its time on: a check cut at its limit keeps its row's old time while its row takes the new script's hash, and was cut again on every run (wsl's finding, the page rules' suite).
 
+A row's last time is never erased (Andy: "why would the last time-measurement of a testicle row EVER be erased"): the ttl reads it. A run on a changed script, suite or test, and a red run, store their own time; only a green after a green on the same code keeps the least of the two. A red row hands its time to no limit, and no old time is paired with new code, which covers the case above. Until this, every change to a script set the times of its rows to 0 and the ttl fell back to suite averages.
+
 This suite clears the generated notes of the whole tree it is given, so it keeps every test/script.json before and puts them back after: left out of the shared world, they made three checks of the next suite red.
 
 A run that is stopped also ends every process its own folder of process numbers names and that still runs, without waiting for the list of processes: on a busy machine that list came too late, and the grandchild of a stopped suite stood.
