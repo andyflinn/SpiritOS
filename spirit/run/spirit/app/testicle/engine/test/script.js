@@ -293,6 +293,15 @@ test.run('each fake has its own test, the classifier and the general test; -node
   return (sameSet(suitesOf(t, NONE), base(NONE).concat([GNODE, GBR])) && sameSet(suitesOf(t, BR), base(BR).concat([GBR])) &&
     sameSet(suitesOf(t, ND), base(ND).concat([GNODE]))) || false;
 }, test.limit.quick);
+test.run('classify re-selects a script\'s suites at once, both ways: classed for both, the node-only script has its browser suite back when the answer comes; classed node only again, it is gone when that answer comes', 0.8, async function () {
+  if (!classified) return false;
+  const before = suitesOf(tables(), ND).indexOf(GBR) === -1;
+  const widened = await ask('script.set', { script: ND, browserOnly: false, nodeOnly: false });
+  const back = widened.status === 200 && suitesOf(tables(), ND).indexOf(GBR) !== -1;
+  const narrowed = await ask('script.set', { script: ND, browserOnly: false, nodeOnly: true });
+  const gone = narrowed.status === 200 && suitesOf(tables(), ND).indexOf(GBR) === -1;
+  return (before && back && gone) || false;
+}, test.limit.quick);
 test.run('manual, only one job pressed: no fake test runs but the one pressed, and the classifier ran once for it', 0.8, async function () {
   if (!classified || !firstPress) return false;
   await idle(15000);

@@ -227,6 +227,23 @@ function purgeMissing() {
   } catch (e) { db.exec('ROLLBACK'); logError('purgeMissing', e); }
 }
 function pruneUnfit(script) { suiteTable.ofScript(script).forEach(function (r) { if (!r.deleted) unfit(script, r.suite); }); }
+function refit(script) {
+  if (!production(script) || !there(script)) return false;
+  const row = scripts.get(script);
+  if (!row || row.deleted) return false;
+  let added = false;
+  runnersNow().forEach(function (suite) {
+    const w = worldOf(suite);
+    if (w && script.indexOf(w + '/') !== 0) return;
+    if (!fits(script, suite)) return;
+    const was = suiteTable.get(script, suite);
+    if (was && !was.deleted) return;
+    suiteTable.put(script, suite, hashOf(suite), Date.now());
+    tell('suite', serve.suite(suiteTable.get(script, suite)), 'added');
+    added = true;
+  });
+  return added;
+}
 function chooseJob() {
   if (paused()) return null;
   if ((!preferences.get().interactive || front.length > 0 || runAllNow) && there(CLASSIFY) && Date.now() >= classifyAfter) {
@@ -1194,6 +1211,7 @@ function startScan() {
   suiteTable.goneRows().forEach(function (p) { testTable.retireOfPair(p.script, p.suite); });
   purgeMissing();
   purgeGone();
+  scripts.all().forEach(function (r) { if (!r.deleted) refit(r.name); });
   kick();
 }
 whole();
@@ -1519,6 +1537,7 @@ function classify(a) {
   const now = serve.script(scripts.get(name));
   tell('script', now, 'updated');
   pruneUnfit(name);
+  if (refit(name)) soon();
   return now;
 }
 function busy() { return busyNow(); }
