@@ -12,6 +12,8 @@ const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const { providedNode, until, sleep, providedPage, findChrome, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const IOTA_ROUTE = 'spirit/app/testicle/element/test/iota';
+const IOTA_RELEASE = path.join(SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder(IOTA_ROUTE), 'release');
 const { planter } = SPIRIT.requireScript('spirit/testicle/planter/script.js');
 
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
@@ -41,7 +43,7 @@ const PLANT = {
   [Z + 'gone.js']: '\'use strict\';\n// gone, removed as it is clicked\n',
   [Z + 'iota.js']: '\'use strict\';\n// iota\n',
   [Z + 'test/iota.js']: '\'use strict\';\nconst S = require(\'../../../../../../script.js\');\nconst test = S.requireScript(\'spirit/testicle/testReport/script.js\');\n' + [
-    "test.run('iota waits a moment before it answers', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 3000); }); }, test.limit.quick);",
+    "test.run('iota waits until its test lets it go', 0.2, function () { return new Promise(function (r) { (function poll() { if (require('fs').existsSync(" + JSON.stringify(IOTA_RELEASE) + ")) r(true); else setTimeout(poll, 20); }()); }); }, test.limit.slow, { why: 'it holds its suite running until the test that ran it lets it go' });",
     "test.run('iota answers when its suite is run', 0.2, function () { return true; }, test.limit.quick);",
   ].join('\n') + '\n',
 };
@@ -132,6 +134,7 @@ const F4 = Z + 'gone.js';
 const etaOwn = Z + 'test/eta.js';
 const face = function () { return !!(N && N.up && c && !c.error && c.evaluate && made === 'made'); };
 
+test.after(function () { try { fs.rmSync(SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder.path(IOTA_ROUTE), { recursive: true, force: true }); } catch (e) { } });
 test.after(async function () {
   try { if (c && c.sock) c.sock.close(); } catch (e) {  }
   if (!P || !N || !N.stop) return;
@@ -707,11 +710,12 @@ test.run('a press on iota\'s own suite\'s run button is answered at once: the bu
 }, test.limit.slow, { why: 'it presses run and waits for the button' });
 test.run('before any test of the suite reports, the suite running alone shows the walker', 0.2, async function () {
   if (!face()) return false;
-  const ok = await waitFor('monitor() && monitor().icon === "🚶‍➡️"', 2000);
+  const ok = await waitFor('monitor() && monitor().icon === "🚶‍➡️"', 10000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it waits for the walker icon' });
+}, test.limit.slow, { why: 'it waits for the walker icon while iota holds its suite running' });
 test.run('while the suite runs, the permanent testicle search tab shows iota\'s tests by itself', 0.2, async function () {
   if (!face()) return false;
+  fs.writeFileSync(IOTA_RELEASE, '');
   const first = ((await T('tabs()')) || [])[0] || {};
   if (!first.name || !(await T('selectTab(' + JSON.stringify(first.name) + ')'))) return false;
   if (!(await T('filterOn("green")'))) return false;

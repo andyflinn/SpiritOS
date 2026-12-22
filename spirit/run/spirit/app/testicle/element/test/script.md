@@ -87,7 +87,9 @@ suite search is spirit/element/search/suite/script.js and its folder"*.
   flips, every row of it, the newest first.
 - Running a suite (goal/G47.1, the cycle "run a suite from the script tab"): every suite row of a script tab has a 🏃‍♂️ in
   its first column, the busy button (`spirit/element/busyButton/script.js`). A press on iota's own suite is answered at once: the
-  button is no longer busy while the suite, which waits three seconds before its tests, still runs. The suite's tests then
+  button is no longer busy while the suite still runs: iota's planted test waits until the test that ran it lets it go, by a
+  file in its temp folder, never a fixed time (Andy, goal/G49.75: fakes answer fast; no fixed sleeps), so the walker shows
+  however slowly the run starts, and the test lets iota go before it waits for iota's results. The suite's tests then
   show in the permanent testicle search tab by themselves, once its green filter is on: they pass, and the search opens on
   the reds alone (*"The testicle search's default equals testicle.red"*).
 
