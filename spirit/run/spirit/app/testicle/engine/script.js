@@ -1074,7 +1074,20 @@ var OWED_GAP_MS = 1000;
 var owedToldAt = 0;
 var owedLater = null;
 function classifyOwed() { return scripts.owed(function (name) { return thereKeep(name); }); }
-function owedNow() { return { suites: suiteTable.owedRows(), classifications: classifyOwed() }; }
+function owedSuites() {
+  let n = suiteTable.owedRows();
+  const seen = new Set();
+  front.forEach(function (f) {
+    if (f.resume || f.whole) return;
+    const k = f.script + '|' + f.suite;
+    if (seen.has(k)) return;
+    seen.add(k);
+    const row = suiteTable.get(f.script, f.suite);
+    if (!(row && Number(row.test) === 1 && !Number(row.deleted))) n += 1;
+  });
+  return n + WHOLE_RUNNERS.filter(function (r) { return wholeAt[r] !== treeChangedAt && there(r); }).length;
+}
+function owedNow() { return { suites: owedSuites(), classifications: classifyOwed() }; }
 function toldOwed() {
   const since = Date.now() - owedToldAt;
   if (since < OWED_GAP_MS) {

@@ -618,3 +618,5 @@ The engine names no suite. The running suite asking before its first result gets
 ## The classifier and its parts (goal/G49.75)
 
 A classification is judged against the classifier and its parts together: the scripts its code names by a written full path (spirit/path's scriptsNamedIn) and the mount page it loads scripts on. A change to any of them classifies every script again, as a change to the classifier itself does. Judged: the planted fake classifier names a planted part; a change to that part classifies every fake again.
+
+The owed count tells every suite testicle will still run (goal/G49.75, Andy: "my windows testicle says 0 suites owed, and it's still running suites?"): the suite rows flagged, each suite waiting in the queue with no flagged row (pressed, or stopped and put back), and each runner over the whole tree owed since the last change of the tree. It counted only the flagged rows, so after a change it said 0 while it ran the three runners.

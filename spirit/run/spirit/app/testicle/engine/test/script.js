@@ -2203,6 +2203,22 @@ test.run('a write to a script\'s test json, <folder>/test/<name>.json, is no cha
   await idle(30000);
   return (stayed && !!owed) || false;
 }, test.limit.quick);
+test.run('the owed count of the stream counts the runners over the whole tree: in manual, after a change of the tree, the suites it says owed are the flagged suite rows and the three runners', 0.8, async function () {
+  if (!up()) return false;
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  await idle(30000);
+  RUNNERS.forEach(function (r, i) { put(r, RUNNER_FAKE(PATHS(r), ['none', 'node', 'browser'][i], false)); });
+  const heard = listen();
+  await heardOn(heard);
+  touch(NONE);
+  const said = function () { const m = heard.text.match(/"owed":\{"suites":\d+/g); return m ? Number(/(\d+)$/.exec(m[m.length - 1])[1]) : -1; };
+  const flagged = function () { const d = db(); try { return Number(d.prepare('SELECT COUNT(*) AS n FROM suite WHERE test = 1 AND deleted = 0 AND ' + spirit.requireScript('spirit/app/testicle/testicle/script.js').NOT_COGNITIVE).get().n); } finally { d.close(); } };
+  const ok = await until(function () { const n = said(); return Promise.resolve(n >= 0 && n === flagged() + 3); }, 10000);
+  heard.stop();
+  RUNNERS.forEach(unput);
+  await idle(30000);
+  return !!ok || false;
+}, test.limit.quick);
 test.run('script.json.clear.json sits beside runAll.json in testicle\'s folder, names a description and takes no argument', 0.4, function () {
   try {
     const d = VR.shaped(JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'script.json.clear.json'), 'utf8')));
