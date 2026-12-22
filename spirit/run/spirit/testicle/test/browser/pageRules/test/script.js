@@ -27,7 +27,7 @@ function processRows() {
   }
   return [];
 }
-function ownEnv(extra) { const e = Object.assign({}, process.env, extra || {}); delete e.SPIRIT_MOUNT_BASE; delete e.SPIRIT_MOUNT_RUN; return e; }
+function ownEnv(extra) { return Object.assign({}, process.env, extra || {}); }
 function descendants(pid) {
   let rows = [];
   try { rows = processRows(); } catch (e) { return []; }
@@ -73,9 +73,8 @@ async function provided() {
 }
 async function onStub(fn) {
   const stub = SPIRIT.requireScript('spirit/testicle/planter/script.js').planter(SCR.run, test);
-  await SCR.node.stop();
   stub.plant('spirit/state/environment.json', JSON.stringify({ PORT: SCR.server.address().port }));
-  try { return await fn(); } finally { stub.restore(); await SCR.node.start(); }
+  try { return await fn(); } finally { stub.restore(); }
 }
 test.after(async function () {
   try { if (SCR.plants) SCR.plants.restore(); } catch (e) {  }
@@ -129,8 +128,8 @@ test.run('the real tree holds no plant after the run: none of the planted paths 
 test.run('the run ends by itself, within four minutes', 0.4, function () {
   return (!!W.list && !W.hung) || false;
 }, test.limit.quick);
-test.run('the whole run starts one node', 0.4, function () {
-  return W.nodes.size === 1 || false;
+test.run('the whole run starts no node: it takes the one provided', 0.4, function () {
+  return (!!W.list && W.nodes.size === 0) || false;
 }, test.limit.quick);
 test.run('the whole run starts no Chrome: it takes the one provided', 0.4, function () {
   return (!!W.list && W.chromes.size === 0) || false;
