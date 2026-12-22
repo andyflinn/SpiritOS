@@ -12,9 +12,12 @@ function refusal(code, why) { const e = new Error(why); e.code = code; return e;
 function bytesOf(o) { try { return Buffer.byteLength(JSON.stringify(o), 'utf8'); } catch (e) { return -1; } }
 
 const sending = new Set();
+let lastSent = Promise.resolve();
 function report(patch) {
   if (!JOB) return Promise.reject(refusal('no-job', 'this process was not started by a node as a job (SPIRIT_JOB_ID is unset)'));
-  const one = Promise.resolve(spiritAsked).then(function (event) { return event.publish(Object.assign({ id: JOB }, patch)); });
+  const row = Object.assign({ id: JOB }, patch);
+  const one = lastSent.then(function () { return spiritAsked; }).then(function (event) { return event.publish(row); });
+  lastSent = one.then(null, function () {  });
   sending.add(one);
   const over = function () { sending.delete(one); };
   one.then(over, over);
