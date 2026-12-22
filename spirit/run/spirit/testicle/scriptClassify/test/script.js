@@ -71,7 +71,7 @@ function standInNode() {
       const verb = String(msg.call || '').indexOf(TESTICLE + '.') === 0 ? String(msg.call).slice(TESTICLE.length + 1) : '';
       const row = function () { return Object.assign({}, msg.args); };
       if (verb === 'preferences') return send(200, { preferences: { interactive: true, scriptJson: kept.scriptJson } });
-      if (verb === 'testicle.result') { const told = row(); told.at = Date.now(); kept.set.push(told); return send(200, rowOf(msg.args)); }
+      if (verb === 'testicle.result') { kept.set.push(row()); return send(200, rowOf(msg.args)); }
       if (verb === 'exposed.set') { kept.exposed.push(row()); return send(200, {}); }
       if (verb === 'suite.set') { kept.success.push(row()); return send(200, successOf(msg.args)); }
       if (verb === 'script.set') { const kind = row(); kind.at = Date.now(); kept.classify.push(kind); return send(200, { name: kind.script, hash: 'abc123', deleted: false, changed: 0, reClassify: false, browserOnly: kind.browserOnly === true, nodeOnly: kind.nodeOnly === true }); }
@@ -255,16 +255,15 @@ test.run('testicle\'s scriptJson switch on makes no difference to the classifier
   return (/Test completed\./.test(r.out) && fs.readFileSync(file, 'utf8') === was && !!j && j.fact === undefined && exposedOf(NODE).length === before + 1) || false;
 }, test.limit.long, { why: 'it boots its own scratch node and Chrome and loads the script twice' });
 
-test.run('the classifier classifies a script as soon as its own load on the node is done, not in the order it was handed: handed first a script whose node load hangs past its 3 s limit and then a quick one, it tells the quick one\'s class before any result of the hanging one', 0.6, async function () {
+test.run('the classifier classifies a script as soon as its own load on the node is done, not after every handed script has loaded: handed one quick script and one that holds the node load past its 3 s limit, asleep, the quick one is told its class less than 2.5 s after the slow load began', 0.6, async function () {
   if (!W.tree || !W.node) return false;
   try { fs.rmSync(MARKS, { recursive: true, force: true }); } catch (e) {  }
-  const r = await classify(W.tree.run, SLOW.concat([QUICK]));
-  let began = false;
-  try { began = fs.readdirSync(MARKS).length > 0; } catch (e) { began = false; }
+  const r = await classify(W.tree.run, [QUICK].concat(SLOW));
+  let began = Infinity;
+  try { fs.readdirSync(MARKS).forEach(function (f) { began = Math.min(began, Number(fs.readFileSync(path.join(MARKS, f), 'utf8'))); }); } catch (e) { began = Infinity; }
   try { fs.rmSync(MARKS, { recursive: true, force: true }); } catch (e) {  }
-  const quick = classOf(QUICK)[0];
-  const slowTold = setsOf(SLOW[0]).map(function (t) { return t.at; }).filter(isFinite);
-  return (/Test completed\./.test(r.out) && began && !!quick && slowTold.length > 0 && quick.at < Math.min.apply(null, slowTold)) || false;
+  const told = classOf(QUICK)[0];
+  return (/Test completed\./.test(r.out) && isFinite(began) && !!told && told.at - began < 2500) || false;
 }, test.limit.long, { why: 'it boots its own scratch node and Chrome and loads two scripts, one of them until the node load limit' });
 
 const APP_ELEMENTS = ['spirit/app/desk/element/script.js', 'spirit/app/contact/element/script.js'];

@@ -275,16 +275,12 @@ if (toLoad.length) {
     if (w.error) toolDown();
     else return (async function () {
       const run = path.join(w.node.root, 'spirit', 'run');
-      let mounts = Promise.resolve();
-      await Promise.all(toLoad.map(function (rel) {
-        return Promise.resolve(w.nodeR[rel] || loadOnNode(run, rel)).then(function (node) {
-          mounts = mounts.then(function () {
-            return mountLoad(rel).then(function (m) { classify(rel, false, { node: node, page: m.page, k: classOf(node, m.page) }); });
-          });
-          return mounts;
-        });
-      }));
-      await mounts;
+      for (const rel of toLoad) {
+        const node = await (w.nodeR[rel] || loadOnNode(run, rel));
+        const m = await mountLoad(rel);
+        const k = classOf(node, m.page);
+        classify(rel, false, { node: node, page: m.page, k: k });
+      }
     }()).then(function () { test.release(); }, function () { test.release(); });
     test.release();
   }, function () { if (!held) return; held = false; clearTimeout(late); toolDown(); test.release(); });
