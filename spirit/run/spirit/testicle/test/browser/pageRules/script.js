@@ -5,9 +5,10 @@ function underTest(p) { return spirit.requireScript('spirit/type/string/file/scr
 const SPIRIT = spirit;
 const fs = require('fs');
 const path = require('path');
-const RUN = spirit.runRoot;
-const REPO = path.join(RUN, '..', '..');
+let RUN = spirit.runRoot;
+let REPO = path.join(RUN, '..', '..');
 let test = null;
+function rootOf(tools) { RUN = (tools && typeof tools.run === 'string' && tools.run) || spirit.runRoot; REPO = path.join(RUN, '..', '..'); }
 
 function appliesTo(scriptPath) {
   return !!scriptPath;
@@ -17,7 +18,7 @@ let rel = '';
 let ADDRESS = '';
 function useScript(a) {
   full = '';
-  for (const p of [path.resolve(a), path.join(RUN, a), path.join(REPO, a)]) { if (a && fs.existsSync(p) && fs.statSync(p).isFile()) { full = p; break; } }
+  for (const p of [path.join(RUN, a), path.resolve(a), path.join(REPO, a)]) { if (a && fs.existsSync(p) && fs.statSync(p).isFile()) { full = p; break; } }
   rel = full ? path.relative(RUN, full).split(path.sep).join('/') : a;
   ADDRESS = '/spirit/app/testicle/pages/mount.html?module=' + rel.replace(/\.js$/, '');
 }
@@ -58,6 +59,7 @@ function closeOf(P) {
   };
 }
 function opened(one, tools) {
+  rootOf(tools);
   const make = function () { return bounded(open(one, tools)).then(function (P) { if (!P.close) P.close = closeOf(P); return P; }); };
   return tools && typeof tools.shared === 'function' ? tools.shared('page:' + one, make) : make();
 }
@@ -521,6 +523,7 @@ function handedNoPage() { test.run('the file it was handed is a page script of t
 
 function checks(scriptPath, tools) {
   test = tools.test;
+  rootOf(tools);
   const one = String(scriptPath || '');
   if (!tools.batch) {
     useScript(one);

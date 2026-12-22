@@ -58,7 +58,7 @@ async function main(argv, opts) {
   const list = o.list || NONE.found();
   const given = NONE.givenOf(argv);
   const W = { node: null, chrome: null };
-  const tools = { test: test, run: RUN, spirit: SPIRIT, node: W, forbids: NONE.forbidsOf(list), runner: __filename, batch: given.length > 1 };
+  const tools = { test: test, run: o.run || RUN, spirit: SPIRIT, node: W, forbids: NONE.forbidsOf(list), runner: __filename, batch: given.length > 1 };
   test.hold();
   const wantNode = NONE.needed('browser', list, given);
   if (NONE.needed('browser', list, given)) {
