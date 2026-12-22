@@ -12,11 +12,13 @@ const ROUTE = 'spirit/testicle/run/none/test/script';
 const PLANT = tempFolder(ROUTE);
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); return at; }
+const LOG = plant('zzLog.js', "'use strict';\nmodule.exports = {};\n");
+const log = function () { return require(LOG); };
 
 function rule(name, resource, own, applies) {
   return "'use strict';\n" +
     "function appliesTo(p) { return " + (applies || "p !== 'spirit/zzSkip.js'") + "; }\n" +
-    "function checks(p, tools) { (global.zzCalls = global.zzCalls || []).push({ name: '" + name + "', path: p, node: tools.node, forbids: tools.forbids });\n" +
+    "function checks(p, tools) { (require(" + JSON.stringify(LOG) + ").zzCalls = require(" + JSON.stringify(LOG) + ").zzCalls || []).push({ name: '" + name + "', path: p, node: tools.node, forbids: tools.forbids });\n" +
     "  tools.test.run('" + name + " said', 0.2, function () { return true; }, tools.test.limit.quick); }\n" +
     "module.exports = { appliesTo: appliesTo, resource: '" + resource + "', own: " + own + ", forbids: ['zz" + name + "'], checks: checks };\n";
 }
@@ -44,11 +46,11 @@ function keeper() {
 }
 const W = {};
 async function ran(resource, given) {
-  global.zzCalls = [];
+  log().zzCalls = [];
   const K = keeper();
   const list = NONE.found(PLANT, LOAD);
   await NONE.runModules(resource, list, given, { test: K.T, run: PLANT, spirit: SPIRIT, node: { node: 'shared' }, forbids: NONE.forbidsOf(list) });
-  return { kept: K.kept, calls: global.zzCalls };
+  return { kept: K.kept, calls: log().zzCalls };
 }
 
 test.run('it finds every planted rule module by walking spirit/testicle/test/, none in a test folder', 0.4, function () {
@@ -114,13 +116,13 @@ test.run('a setup step that does not come up within its limit is not up', 0.4, a
   return (late === false && refused === false && up === true) || false;
 }, test.limit.quick);
 test.run('handed many scripts it makes the first one\'s checks and returns: the others are made later, so results flow while the rest wait', 0.8, async function () {
-  global.zzCalls = [];
+  log().zzCalls = [];
   const K = keeper();
   const list = NONE.found(PLANT, LOAD);
   const done = NONE.runModules('none', list, ['spirit/zzOne.js', 'spirit/zzTwo.js', 'spirit/zzThree.js'], { test: K.T, run: PLANT, spirit: SPIRIT, node: { node: 'shared' }, forbids: NONE.forbidsOf(list) });
-  const early = global.zzCalls.map(function (c) { return c.path; });
+  const early = log().zzCalls.map(function (c) { return c.path; });
   await done;
-  const all = global.zzCalls.map(function (c) { return c.path; });
+  const all = log().zzCalls.map(function (c) { return c.path; });
   return (early.length > 0 && early.every(function (p) { return p === 'spirit/zzOne.js'; }) && ['spirit/zzTwo.js', 'spirit/zzThree.js'].every(function (p) { return all.indexOf(p) !== -1; })) || false;
 }, test.limit.quick);
 test.run('a module is needed only when one of its resource applies to a script handed', 0.4, function () {
@@ -217,11 +219,11 @@ test.run('readTree reads every tracked file of the repository once and says how 
   return (r.files > 100 && typeof r.ms === 'number' && NONE.TREE_MS === 3000) || false;
 }, test.limit.slow, { why: 'it reads every tracked file of the repository' });
 test.run('a rule run by the runner is handed read and fs, the shared reader', 0.6, async function () {
-  global.zzTools = null;
-  const at = plant('spirit/testicle/test/zzTools/script.js', "'use strict';\nmodule.exports = { appliesTo: function () { return true; }, resource: 'none', own: false, forbids: [], checks: function (p, tools) { global.zzTools = tools; } };\n");
+  log().zzTools = null;
+  const at = plant('spirit/testicle/test/zzTools/script.js', "'use strict';\nmodule.exports = { appliesTo: function () { return true; }, resource: 'none', own: false, forbids: [], checks: function (p, tools) { require(" + JSON.stringify(LOG) + ").zzTools = tools; } };\n");
   const kept = [];
   const T = { limit: test.limit, run: function () {}, over: function () {}, forScript: function (s, fn) { fn(); } };
   await NONE.runModules('none', [{ dir: 'spirit/testicle/test/zzTools', module: require(at) }], [], { test: T, run: PLANT, spirit: SPIRIT, node: { node: null }, forbids: {} });
-  const g = global.zzTools;
+  const g = log().zzTools;
   return (!!g && g.read === NONE.read && g.fs === NONE.readerFs) || false;
 }, test.limit.quick);

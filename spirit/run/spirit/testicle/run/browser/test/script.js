@@ -13,10 +13,12 @@ const ROUTE = 'spirit/testicle/run/browser/test/script';
 const PLANT = tempFolder(ROUTE);
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); return at; }
+const LOG = plant('zzLog.js', "'use strict';\nmodule.exports = {};\n");
+const log = function () { return require(LOG); };
 function rule(name, resource) {
   return "'use strict';\n" +
     "function checks(p, tools) { const c = { name: '" + name + "', path: p, runner: tools.runner, batch: tools.batch, start: Date.now(), end: 0 };\n" +
-    "  (global.zzPageCalls = global.zzPageCalls || []).push(c);\n" +
+    "  (require(" + JSON.stringify(LOG) + ").zzPageCalls = require(" + JSON.stringify(LOG) + ").zzPageCalls || []).push(c);\n" +
     "  return new Promise(function (r) { setTimeout(function () { c.end = Date.now(); r(); }, 50); }); }\n" +
     "module.exports = { appliesTo: function () { return true; }, resource: '" + resource + "', own: false, forbids: [], checks: checks };\n";
 }
@@ -37,7 +39,7 @@ function keeper() {
   return { T: T, kept: kept };
 }
 async function ran(given, chromeFound) {
-  global.zzPageCalls = [];
+  log().zzPageCalls = [];
   const K = keeper();
   const was = { base: process.env.SPIRIT_MOUNT_BASE, run: process.env.SPIRIT_MOUNT_RUN, port: process.env.SPIRIT_CHROME_PORT };
   delete process.env.SPIRIT_MOUNT_BASE; delete process.env.SPIRIT_MOUNT_RUN; delete process.env.SPIRIT_CHROME_PORT;
@@ -50,7 +52,7 @@ async function ran(given, chromeFound) {
     if (was.run !== undefined) process.env.SPIRIT_MOUNT_RUN = was.run;
     if (was.port !== undefined) process.env.SPIRIT_CHROME_PORT = was.port;
   }
-  return { kept: K.kept, calls: global.zzPageCalls };
+  return { kept: K.kept, calls: log().zzPageCalls };
 }
 async function verdict(r, title) { const k = r.kept.filter(function (x) { return x.title === title; }); return k.length === 1 ? (await k[0].body()) === true : null; }
 

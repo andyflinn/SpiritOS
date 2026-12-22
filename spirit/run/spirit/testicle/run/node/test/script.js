@@ -13,9 +13,11 @@ const ROUTE = 'spirit/testicle/run/node/test/script';
 const PLANT = tempFolder(ROUTE);
 test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: true, force: true }); } catch (e) {  } });
 function plant(rel, text) { const at = path.join(PLANT, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); return at; }
+const LOG = plant('zzLog.js', "'use strict';\nmodule.exports = {};\n");
+const log = function () { return require(LOG); };
 function rule(name, resource, own) {
   return "'use strict';\n" +
-    "function checks(p, tools) { (global.zzNodeCalls = global.zzNodeCalls || []).push({ name: '" + name + "', path: p, node: tools.node });\n" +
+    "function checks(p, tools) { (require(" + JSON.stringify(LOG) + ").zzNodeCalls = require(" + JSON.stringify(LOG) + ").zzNodeCalls || []).push({ name: '" + name + "', path: p, node: tools.node });\n" +
     "  tools.test.run('" + name + " said', 0.2, function () { return true; }, tools.test.limit.quick); }\n" +
     "module.exports = { appliesTo: function () { return true; }, resource: '" + resource + "', own: " + own + ", forbids: [], checks: checks };\n";
 }
@@ -37,12 +39,12 @@ function keeper() {
   return { T: T, kept: kept, afters: afters };
 }
 async function ran(up) {
-  global.zzNodeCalls = [];
+  log().zzNodeCalls = [];
   const K = keeper();
   const node = { up: up, released: false, release: function () { node.released = true; return Promise.resolve(); } };
   await NODE.main([], { list: LIST, test: K.T, scratch: function () { return Promise.resolve(node); } });
   for (const fn of K.afters) await fn();
-  return { kept: K.kept, calls: global.zzNodeCalls, node: node };
+  return { kept: K.kept, calls: log().zzNodeCalls, node: node };
 }
 async function verdict(r, title) { const k = r.kept.filter(function (x) { return x.title === title; }); return k.length === 1 ? (await k[0].body()) === true : null; }
 
