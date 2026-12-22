@@ -1,4 +1,5 @@
 'use strict';
+(function () {
 
 const MOST_MS = 1500;
 const POLL_MS = 50;
@@ -40,4 +41,5 @@ async function jobOf(base, id, options) {
   return all.filter(function (j) { return j.id === id; })[0] || null;
 }
 
-module.exports = { jobsOf: jobsOf, jobOf: jobOf };
+if (typeof module !== 'undefined' && module) module.exports = { jobsOf: jobsOf, jobOf: jobOf };
+}());

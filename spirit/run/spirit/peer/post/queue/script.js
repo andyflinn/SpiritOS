@@ -1,4 +1,5 @@
 'use strict';
+(function () {
 
 
 var IN_FLIGHT_PER_RELAY = 1;
@@ -270,7 +271,7 @@ function createQueue(opts) {
   };
 }
 
-module.exports = {
+if (typeof module !== 'undefined' && module) module.exports = {
   createQueue: createQueue,
   IN_FLIGHT_PER_RELAY: IN_FLIGHT_PER_RELAY,
   BACKOFF_START_MS: BACKOFF_START_MS,
@@ -282,3 +283,4 @@ module.exports = {
   QUEUE_BYTES_MAX: QUEUE_BYTES_MAX,
   BACKGROUND_SHARE: BACKGROUND_SHARE,
 };
+}());

@@ -1,4 +1,5 @@
 'use strict';
+(function () {
 
 
 function nameOf(host, faceDomain) {
@@ -69,7 +70,8 @@ function createRouteCache(opts) {
   return { take: take, lookup: lookup, drop: drop };
 }
 
-module.exports = {
+if (typeof module !== 'undefined' && module) module.exports = {
   nameOf: nameOf, faceLabel: faceLabel,
   createRouteCache: createRouteCache, ROUTE_MS: ROUTE_MS, NONE_MS: NONE_MS,
 };
+}());

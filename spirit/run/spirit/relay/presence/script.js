@@ -1,4 +1,5 @@
 'use strict';
+(function () {
 
 
 var DEFAULT_PER_MIN = 6;
@@ -143,7 +144,8 @@ function createRegistry(opts) {
   };
 }
 
-module.exports = {
+if (typeof module !== 'undefined' && module) module.exports = {
   createRegistry: createRegistry,
   DEFAULT_PER_MIN: DEFAULT_PER_MIN,
 };
+}());

@@ -1,4 +1,5 @@
 'use strict';
+(function () {
 
 function verbs(node) {
   const auth = node.apiAuth;
@@ -10,4 +11,5 @@ function verbs(node) {
   };
 }
 
-module.exports = { verbs: verbs };
+if (typeof module !== 'undefined' && module) module.exports = { verbs: verbs };
+}());

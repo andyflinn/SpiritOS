@@ -1,4 +1,5 @@
 'use strict';
+(function () {
 
 
 function isLoopbackHost(hostname) {
@@ -15,7 +16,8 @@ function assertRelayUrl(relayUrl) {
   throw new Error('relay url must be https (loopback http is allowed for lab relays)');
 }
 
-module.exports = {
+if (typeof module !== 'undefined' && module) module.exports = {
   assertRelayUrl: assertRelayUrl,
   isLoopbackHost: isLoopbackHost,
 };
+}());

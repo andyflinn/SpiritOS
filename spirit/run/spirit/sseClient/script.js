@@ -1,4 +1,5 @@
 'use strict';
+(function () {
 
 
 var FIRST_RETRY_MS = 1000;
@@ -172,6 +173,7 @@ function connect(opts) {
   };
 }
 
-module.exports = {
+if (typeof module !== 'undefined' && module) module.exports = {
   connect: connect,
 };
+}());

@@ -1,4 +1,5 @@
 'use strict';
+(function () {
 const spiritTime = spirit.requireScript('spirit/time/script.js');
 
 
@@ -68,7 +69,8 @@ function report(opts) {
   };
 }
 
-module.exports = {
+if (typeof module !== 'undefined' && module) module.exports = {
   report: report,
   liveInvites: liveInvites,
 };
+}());

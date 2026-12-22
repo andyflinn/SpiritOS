@@ -1,4 +1,5 @@
 'use strict';
+(function () {
 
 
 var DEFAULT_MAX = 256;
@@ -202,7 +203,7 @@ function createRouter(opts) {
   };
 }
 
-module.exports = {
+if (typeof module !== 'undefined' && module) module.exports = {
   createRouter: createRouter,
   DEFAULT_MAX: DEFAULT_MAX,
   DEFAULT_PER_REQUESTER: DEFAULT_PER_REQUESTER,
@@ -213,3 +214,4 @@ module.exports = {
   MEMBER: MEMBER,
   KINDS: KINDS,
 };
+}());

@@ -1,4 +1,5 @@
 'use strict';
+(function () {
 
 
 const limits = spirit.requireScript('spirit/limits/script.js');
@@ -25,4 +26,5 @@ function unpack(json) {
   return bundle.filter(isPlain);
 }
 
-module.exports = { pack: pack, unpack: unpack, BUNDLE_ROOM: BUNDLE_ROOM };
+if (typeof module !== 'undefined' && module) module.exports = { pack: pack, unpack: unpack, BUNDLE_ROOM: BUNDLE_ROOM };
+}());

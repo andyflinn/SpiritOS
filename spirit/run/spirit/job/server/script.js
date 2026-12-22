@@ -1,4 +1,5 @@
 'use strict';
+(function () {
 const spiritErrors = spirit.requireScript('spirit/error/script.js');
 
 function verbs(node) {
@@ -61,4 +62,5 @@ function verbs(node) {
   };
 }
 
-module.exports = { verbs: verbs };
+if (typeof module !== 'undefined' && module) module.exports = { verbs: verbs };
+}());

@@ -1,4 +1,5 @@
 'use strict';
+(function () {
 
 const limits = spirit.requireScript('spirit/limits/script.js');
 
@@ -104,4 +105,5 @@ function make(o) {
   });
 }
 
-module.exports = { make: make };
+if (typeof module !== 'undefined' && module) module.exports = { make: make };
+}());

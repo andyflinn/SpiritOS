@@ -1,4 +1,5 @@
 'use strict';
+(function () {
 const SPIRIT = spirit;
 
 const TYPE = /^spirit\/(?:[A-Za-z0-9]+\/)*type\/(?:[A-Za-z0-9]+\/)*script\.js$/;
@@ -28,4 +29,5 @@ function shaped(j) {
   return o;
 }
 
-module.exports = { fieldsOf: fieldsOf, membersOf: membersOf, shapeOf: shapeOf, shaped: shaped };
+if (typeof module !== 'undefined' && module) module.exports = { fieldsOf: fieldsOf, membersOf: membersOf, shapeOf: shapeOf, shaped: shaped };
+}());

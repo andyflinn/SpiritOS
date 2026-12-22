@@ -1,4 +1,5 @@
 'use strict';
+(function () {
 
 
 var probabilityStringObjectMatch = spirit.requireScript('spirit/search/object/script.js').probabilityStringObjectMatch;
@@ -38,4 +39,5 @@ function rank(rows, q, slots) {
   return r.result();
 }
 
-module.exports = { rank: rank, ranker: ranker, SLOTS: SLOTS };
+if (typeof module !== 'undefined' && module) module.exports = { rank: rank, ranker: ranker, SLOTS: SLOTS };
+}());

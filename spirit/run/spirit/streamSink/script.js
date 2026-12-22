@@ -1,4 +1,5 @@
 'use strict';
+(function () {
 
 
 const limits = spirit.requireScript('spirit/limits/script.js');
@@ -53,4 +54,5 @@ function sayGoingAway(sinkList, backInMs) {
   return told;
 }
 
-module.exports = { createStreamSink, sayGoingAway };
+if (typeof module !== 'undefined' && module) module.exports = { createStreamSink, sayGoingAway };
+}());

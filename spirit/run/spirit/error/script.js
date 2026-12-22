@@ -1,4 +1,5 @@
 'use strict';
+(function () {
 
 
 var TRUE = true;
@@ -550,7 +551,7 @@ function classifyAnswer(answer) {
 
 function byCode(code) { return BY_CODE[code] || null; }
 
-module.exports = {
+if (typeof module !== 'undefined' && module) module.exports = {
   define: define,
   classify: classify,
   classifyAnswer: classifyAnswer,
@@ -558,3 +559,4 @@ module.exports = {
   all: function () { return CATALOGUE.slice(); },
   UNKNOWN: UNKNOWN,
 };
+}());
