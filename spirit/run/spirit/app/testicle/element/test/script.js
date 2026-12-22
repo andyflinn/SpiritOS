@@ -1293,12 +1293,12 @@ test.run('a second press within the ten seconds clears: the file keeps only its 
 }, test.limit.slow, { why: 'it presses again and waits for the node to clear' });
 test.run('the first press disarms after ten seconds: a press after them only arms again and clears nothing', 0.6, async function () {
   if (!runPanel) return false;
-  await until(function () { return c.evaluate(CLEARBTN).then(function (r) { return !!r; }); }, 10000);
+  if (!(await until(function () { return c.evaluate(CLEARBTN).then(function (r) { return !!r; }).then(function (r) { return r && c.evaluate('!!window.__zzClear && !window.__zzClear.disabled'); }); }, 10000))) return false;
   plantFile();
   const was = fileNow();
   const before = await c.evaluate(CLEARBTN);
   await c.evaluate(CLEARCLICK);
-  await until(function () { return c.evaluate('(function () { var b = window.__zzClear; return b ? String(b.innerText || b.textContent || "").trim() : null; }())').then(function (t) { return !!t && t !== before; }); }, 5000);
+  if (!(await until(function () { return c.evaluate('(function () { var b = window.__zzClear; return b ? String(b.innerText || b.textContent || "").trim() : null; }())').then(function (t) { return !!t && t !== before; }); }, 5000))) return false;
   await until(function () { return c.evaluate('(function () { var b = window.__zzClear; return b ? String(b.innerText || b.textContent || "").trim() : null; }())').then(function (t) { return t === before; }); }, 15000);
   const back = await c.evaluate('(function () { var b = window.__zzClear; return b ? String(b.innerText || b.textContent || "").trim() : null; }())');
   const hooked = await c.evaluate('(function () { var T = window.spirit.app.testicle; var f = T && T["script.json.clear"]; if (typeof f !== "function") return false; window.__clearAsks = 0; window.__clearWas = f; T["script.json.clear"] = function () { window.__clearAsks += 1; return f.apply(this, arguments); }; return true; }())');
