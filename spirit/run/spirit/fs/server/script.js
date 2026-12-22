@@ -176,6 +176,7 @@ function start(rootDir, jobs) {
     }
     const app = /^(.+)\/manifest\.json$/.exec(rel);
     if (app && op !== 'createDirectory' && op !== 'deleteDirectory') {
+      coreFiles.forget(path.resolve(RUN_ROOT, '..', '..'), app[1]);
       const under = app[1] + '/';
       const files = tree.files();
       Object.keys(files).forEach(function (p) {

@@ -31,6 +31,7 @@ function watched(root) {
   watching.set(root, on);
   return on;
 }
+function forget(root, dir) { factsKept.delete(root + '|' + String(dir || '')); }
 function appFacts(root, dir) {
   const key = root + '|' + String(dir || '');
   if (!factsKept.has(key)) {
@@ -69,4 +70,4 @@ function isCore(repoPath, repoRoot) {
   return FRAME_LOWER.indexOf(p) !== -1;
 }
 
-module.exports = { isCore: isCore, appIntrinsic: appIntrinsic, appFacts: appFacts };
+module.exports = { isCore: isCore, appIntrinsic: appIntrinsic, appFacts: appFacts, forget: forget };
