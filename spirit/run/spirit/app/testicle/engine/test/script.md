@@ -201,7 +201,10 @@ The box, in Andy's words where he gave them:
     ACTIVITY TAKES PLACE, any suite running is waited for, and then AND THE FUCKING scriptClassify runs on ALL
     unclassified scripts IMMEDIATELY."*, *"THIS FUCKING HAPPENS ANDY-FUCKING-TIME a script or the Classifier changes."*:
     the runner never runs the classifier as a suite; in interactive mode as in auto, a change owes a class and the runner
-    takes the classifier next, after the suite running. Its row in the script tab stays (Andy: *"I LIKE SEING THAT TEST
+    takes the classifier next, after the suite running. The one exception is a publishdata job (Andy, 2026-12-22: *"THERE
+    MUST be an exeption to the classify-immediately rule, while puglishdata is running, since publishdata requires that
+    NOTHING moves in the testicle database while it runs."*): while one runs, a change owes its class and the classifier
+    waits; once the job has ended it runs first (*Publishdata and the suite and classify runs never cross*, below). Its row in the script tab stays (Andy: *"I LIKE SEING THAT TEST
     FUCKING LISTED IN THE SCRIPT TAG AND SEEING IT GREEN"*): made or given the classifier's bytes when a result of it
     comes, judged green or still red from it; a `run` of it for a script (its 🏃‍♂️) owes that script a class, and the
     runner classifies it next.
