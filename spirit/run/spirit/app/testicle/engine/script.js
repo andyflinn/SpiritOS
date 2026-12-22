@@ -462,7 +462,7 @@ function nextJob() {
       else handWorld().then(function (w) { launch(Object.assign({}, lab, w.env), cwd); }, function () { launch(lab, cwd); });
     }, function (e) { logError('runner: no suite tree, ' + j.suite + ' not started', e); end(); });
   });
-  armLimit(j, jobLimitMs());
+  armLimit(j, j.classify ? LIMITS.classifyMs(DEBUG) : jobLimitMs());
 }
 const SUITES = { lab: null, door: null, clean: null };
 function nodePort() {
@@ -1656,7 +1656,6 @@ function testSet(a) {
   if (!suite || !name) throw refused('bad-request');
   if (!fits(script, suite)) throw refused('not-applicable');
   const severity = Math.max(0, Math.min(1, Number(a.severity) || 0));
-  if (job && job.classify && suite === CLASSIFY && job.timer && !job.killed && !job.stopped && job.scripts.indexOf(script) !== -1) armLimit(job, silentLimitMs());
   if (job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.whole || job.script === script)) { job.tested = (job.tested || 0) + 1; job.lastRecordAt = Date.now(); recordedAt = job.lastRecordAt; job.last = { script: script, test: name, ok: a.verified === true }; if (job.timer && !job.killed && !job.stopped) armLimit(job, silentLimitMs()); told(); }
   const row = scripts.get(script);
   if (!there(script)) throw refused('no-such-file');
