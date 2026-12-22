@@ -8,8 +8,8 @@ const RUN = spirit.runRoot;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/type/object/testRenamed/script.js';
 const FILE = path.join(RUN, SUBJECT);
-const MEMBERS = {"renamed":"spirit/type/number/integer/script.js"};
-const FULL = {"renamed":0};
+const MEMBERS = {"deleted":"spirit/type/number/integer/script.js"};
+const FULL = {"deleted":0};
 
 let T = null;
 const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };
@@ -38,9 +38,9 @@ test.run('a member it does not name is refused', 0.2, function () {
 test.run('what is no object is refused: null, a list, a string, a number', 0.2, function () {
   return (!!T && throws(null) && throws([]) && throws('x') && throws(7)) || false;
 }, test.limit.quick);
-test.run('a value missing any of renamed is refused', 0.2, function () {
-  return (!!T && ["renamed"].every(function (k) { return throws(without(k)); })) || false;
+test.run('a value missing any of deleted is refused', 0.2, function () {
+  return (!!T && ["deleted"].every(function (k) { return throws(without(k)); })) || false;
 }, test.limit.quick);
-test.run('a renamed its type refuses is refused', 0.2, function () {
-  return (!!T && throws(with_("renamed", {"x":1}))) || false;
+test.run('a deleted its type refuses is refused', 0.2, function () {
+  return (!!T && throws(with_("deleted", {"x":1}))) || false;
 }, test.limit.quick);

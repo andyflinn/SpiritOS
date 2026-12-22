@@ -655,12 +655,9 @@ function renameTitle(script, suite, old, title) {
   }).then(function () {
     const rows = testTable.ofTitle(suite, old);
     db.exec('BEGIN');
-    try { testTable.retitle(suite, old, title); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; }
-    rows.forEach(function (r) {
-      tell('testicle', serve.test(r), 'deleted');
-      tell('testicle', serve.test(testTable.row(Number(r.id))), 'added');
-    });
-    return { renamed: rows.length };
+    try { testTable.eraseTitle(suite, old); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; }
+    rows.forEach(function (r) { tell('testicle', serve.test(r), 'deleted'); });
+    return { deleted: rows.length };
   });
 }
 function eraseUnreported(script, suite, started) {

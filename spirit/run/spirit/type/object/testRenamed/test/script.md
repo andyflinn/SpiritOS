@@ -5,8 +5,8 @@ The type spirit.type.object.testRenamed (goal/G49.70, Andy: *"EVERY REPLY FORMAT
 ## Requirements
 
 - It is a type script.js: `defaultValue()`, `ruleDescription()` and `isValid(v)`, which answers true or throws; its members are judged by the one argument check, spirit.checkArgs.
-- Its members: `renamed` "spirit/type/number/integer/script.js".
-- A value missing any of renamed is refused.
+- Its members: `deleted` "spirit/type/number/integer/script.js".
+- A value missing any of deleted is refused.
 
 - A member it does not name is refused, and so is what is no object.
 - Its defaultValue passes its own check.

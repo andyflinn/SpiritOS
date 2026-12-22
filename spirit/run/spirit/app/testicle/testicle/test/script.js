@@ -12,7 +12,7 @@ const AT = 'spirit/a/test/script.js';
 const BT = 'spirit/b/test/script.js';
 const G1 = 'spirit/test/g1.js';
 const COG = 'spirit/a/cognitive/job/gaps.json';
-const VERBS = ['add', 'tested', 'retire', 'shed', 'shedAll', 'row', 'current', 'history', 'ofSuite', 'currentOf', 'titlesOf', 'rowsOf', 'erase', 'titlesElsewhere', 'titleInSuite', 'ofTitle', 'retitle', 'currents', 'reds', 'redsBySeverity', 'redSuitesOf', 'redCount', 'blueCount', 'topTest', 'topScript', 'timed', 'classifiedBy', 'redScriptsOf', 'testsSince', 'retireOfPair', 'dropPair', 'dropScript', 'dropNamed', 'named'];
+const VERBS = ['add', 'tested', 'retire', 'shed', 'shedAll', 'row', 'current', 'history', 'ofSuite', 'currentOf', 'titlesOf', 'rowsOf', 'erase', 'titlesElsewhere', 'titleInSuite', 'ofTitle', 'eraseTitle', 'currents', 'reds', 'redsBySeverity', 'redSuitesOf', 'redCount', 'blueCount', 'topTest', 'topScript', 'timed', 'classifiedBy', 'redScriptsOf', 'testsSince', 'retireOfPair', 'dropPair', 'dropScript', 'dropNamed', 'named'];
 
 let E = null;
 const fresh = function () { const db = new DatabaseSync(':memory:'); return { db: db, x: E.open(db) }; };
@@ -155,14 +155,14 @@ test.run('titlesElsewhere answers {script, test, last} of the titles the suite h
   const t = f.x.titlesElsewhere(G1, A).sort(function (p, q) { return p.test < q.test ? -1 : 1; });
   return json(t) === json([{ script: B, test: 'one', last: 6 }, { script: B, test: 'two', last: 2 }]);
 }, test.limit.quick);
-test.run('titleInSuite answers whether a suite holds a title under any script; ofTitle answers the rows of that title in the suite, every script, every state; retitle gives them another title', 0.6, function () {
+test.run('titleInSuite answers whether a suite holds a title under any script; ofTitle answers the rows of that title in the suite, every script, every state; eraseTitle deletes them all, completely, and no other title or suite', 0.6, function () {
   if (!E) return false;
   const f = fresh();
   add(f, A, G1, 'old'); add(f, B, G1, 'old'); add(f, A, G1, 'keep'); add(f, A, AT, 'old');
   const there = f.x.titleInSuite(G1, 'old') === true && f.x.titleInSuite(G1, 'nope') === false;
   const rows = f.x.ofTitle(G1, 'old').length === 2;
-  f.x.retitle(G1, 'old', 'new');
-  return (there && rows && f.x.ofTitle(G1, 'old').length === 0 && f.x.ofTitle(G1, 'new').length === 2 && f.x.ofTitle(AT, 'old').length === 1 && f.x.ofTitle(G1, 'keep').length === 1) || false;
+  f.x.eraseTitle(G1, 'old');
+  return (there && rows && f.x.ofTitle(G1, 'old').length === 0 && f.x.titleInSuite(G1, 'old') === false && f.x.ofTitle(AT, 'old').length === 1 && f.x.ofTitle(G1, 'keep').length === 1) || false;
 }, test.limit.quick);
 test.run('erase deletes every row of a script, suite and title, whatever its state, and no other', 0.4, function () {
   if (!E) return false;

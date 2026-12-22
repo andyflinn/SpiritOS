@@ -23,7 +23,7 @@ const SHAPES = {
   'suite.set': ['script suite success reason?', 'script success suite'],
   'testicle.search': ['script? suite? test? result? text? due?', 'items more'],
   'testicle.result': ['script suite test verified severity testHash? ms?', null],
-  'testicle.rename': ['script suite oldTitle title', 'renamed'],
+  'testicle.rename': ['script suite oldTitle title', 'deleted'],
   'script.hold': ['script holder?', 'holder'],
 };
 const TABLE_VERBS = Object.keys(SHAPES);
@@ -89,7 +89,7 @@ test.run('suite.whole.lab.json declares suite, answering started', 0.4, function
 }, test.limit.quick);
 test.run('testicle.search.json declares script?, suite?, test?, result?, text? and due?, answering items and more', 0.4, function () { return declares('testicle.search'); }, test.limit.quick);
 test.run('testicle.result.json declares script, suite, test, verified, severity, testHash? and ms?, and the test row it answers', 0.4, function () { return declares('testicle.result'); }, test.limit.quick);
-test.run('testicle.rename.json declares script, suite, oldTitle and title, answering renamed', 0.4, function () { return declares('testicle.rename'); }, test.limit.quick);
+test.run('testicle.rename.json declares script, suite, oldTitle and title, answering deleted', 0.4, function () { return declares('testicle.rename'); }, test.limit.quick);
 test.run('script.hold.json declares script and holder?, answering holder', 0.4, function () { return declares('script.hold'); }, test.limit.quick);
 test.run('the script verbs take what classify, a reader and a holder hand them', 0.4, function () {
   if (!W.api) return false;
