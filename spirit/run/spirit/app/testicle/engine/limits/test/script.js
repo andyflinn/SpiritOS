@@ -14,9 +14,62 @@ test.run('a suite run gets no more than 5 s for its first result', 0.9, function
 test.run('after a result a suite run gets no more than 1 s for the next', 0.9, function () {
   return (!!E && E.betweenResultsMs(false) === 1000) || false;
 }, test.limit.quick);
-test.run('a classification run gets no limit of its own: the module hands out no classifyMs, so it is held to the 5 s and 1 s of every run', 0.9, function () {
-  return (!!E && !('classifyMs' in E) && Object.keys(E).sort().join(',') === 'betweenResultsMs,firstResultMs') || false;
+test.run('a classification run gets no limit of its own: the module hands out only firstResultMs, betweenResultsMs and the clock every run uses', 0.9, function () {
+  return (!!E && Object.keys(E).sort().join(',') === 'betweenResultsMs,clock,firstResultMs') || false;
 }, test.limit.quick);
-test.run('in debug, the nested testicle of the engine\'s own suite, both are 10 s', 0.4, function () {
-  return (!!E && E.firstResultMs(true) === 10000 && E.betweenResultsMs(true) === 10000) || false;
+test.run('in debug, the nested testicle of the engine\'s own suite, the limits are the same 5 s and 1 s: no exception', 0.9, function () {
+  return (!!E && E.firstResultMs(true) === 5000 && E.betweenResultsMs(true) === 1000) || false;
+}, test.limit.quick);
+const { mock } = require('node:test');
+const onClock = function (body) {
+  mock.timers.enable({ apis: ['setTimeout'] });
+  try { return body(function (ms) { mock.timers.tick(ms); }) || false; } finally { mock.timers.reset(); }
+};
+test.run('the clock of a run started and given no result kills it 5 s after its start, not before', 0.9, function () {
+  if (!E) return false;
+  return onClock(function (tick) {
+    let killed = 0;
+    const c = E.clock(function () { killed += 1; });
+    c.start();
+    tick(4999);
+    const before = killed;
+    tick(1);
+    return before === 0 && killed === 1;
+  });
+}, test.limit.quick);
+test.run('after a result the clock kills the run 1 s later, not before, when no next result comes', 0.9, function () {
+  if (!E) return false;
+  return onClock(function (tick) {
+    let killed = 0;
+    const c = E.clock(function () { killed += 1; });
+    c.start();
+    tick(3000);
+    c.result();
+    tick(999);
+    const before = killed;
+    tick(1);
+    return before === 0 && killed === 1;
+  });
+}, test.limit.quick);
+test.run('a run giving a result every 900 ms for a minute is never killed, and is killed 1 s after its results stop', 0.9, function () {
+  if (!E) return false;
+  return onClock(function (tick) {
+    let killed = 0;
+    const c = E.clock(function () { killed += 1; });
+    c.start();
+    for (let t = 0; t < 60000; t += 900) { tick(900); c.result(); }
+    const alive = killed === 0;
+    tick(1000);
+    return alive && killed === 1;
+  });
+}, test.limit.quick);
+test.run('a stopped clock kills nothing, a killed run is killed once, and a result before the start arms nothing', 0.6, function () {
+  if (!E) return false;
+  return onClock(function (tick) {
+    let a = 0, b = 0, d = 0;
+    const one = E.clock(function () { a += 1; }); one.start(); tick(100); one.stop(); tick(10000);
+    const two = E.clock(function () { b += 1; }); two.start(); tick(5000); two.result(); two.start(); tick(10000);
+    const three = E.clock(function () { d += 1; }); three.result(); tick(10000);
+    return a === 0 && b === 1 && d === 0;
+  });
 }, test.limit.quick);

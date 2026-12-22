@@ -111,9 +111,9 @@ function jobLimitMs() { return LIMITS.firstResultMs(DEBUG); }
 function generalLimitMs() { return LIMITS.betweenResultsMs(DEBUG); }
 function silentLimitMs() { return generalLimitMs(); }
 function armLimit(j, ms) {
-  if (j.timer) clearTimeout(j.timer);
+  if (!j.timer) j.timer = LIMITS.clock(function () { j.timedOut = true; killJob(j); });
   j.limitMs = ms || jobLimitMs();
-  j.timer = setTimeout(function () { j.timedOut = true; killJob(j); }, j.limitMs);
+  if (j.limitMs === generalLimitMs()) j.timer.result(); else j.timer.start();
 }
 let job = null;
 let classifyMs = 0;
@@ -429,7 +429,7 @@ function nextJob() {
     j.endedAt = Date.now();
     if (periodAt && j.started >= periodAt) periodExpect += j.expect > 0 ? j.expect : (j.expectDone || 0);
     if (j.release) j.release();
-    clearTimeout(j.timer);
+    if (j.timer) j.timer.stop();
     if (job === j) job = null;
     ending += 1;
     learnClassify(j);
@@ -945,7 +945,7 @@ function topFix(rel) {
 function stopJob(j, why, later) {
   if (!j || job !== j || j.killed || j.stopped) return;
   j.stopped = true;
-  clearTimeout(j.timer);
+  if (j.timer) j.timer.stop();
   logError('runner: stopped ' + (j.classify ? 'classifying' : j.suite + (j.batch ? ' (' + j.scripts.length + ' scripts)' : ' for ' + j.script)) + ': ' + why, null);
   if (j.kid) killTree(j, 'stopJob');
   if (j.whole) delete wholeAt[j.suite];

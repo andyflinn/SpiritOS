@@ -345,10 +345,10 @@ test.run('after a run that found nothing to end, a stray node with a record in t
   const both = await until(function () { return Promise.resolve(gone(node) && gone(chrome)); }, 3000);
   return (stood && ran && !!both && !fs.existsSync(record)) || false;
 }, test.limit.quick);
-test.run('a suite that goes on reporting is never ended for its length: three checks of four seconds, over the limit of ten together, all green', 0.8, async function () {
+test.run('a suite that goes on reporting is never ended for its length: seven checks of 0.8 s, each inside the 1 s between results, 5.6 s together, past the 5 s first-result limit, all green', 0.8, async function () {
   if (!classified) return false;
-  const titles = ['the first of three', 'the second of three', 'the third of three'];
-  say(NONES, { tests: titles.map(function (x) { return { title: x, outcome: 'slow', ms: 4000 }; }) });
+  const titles = ['the first of seven', 'the second of seven', 'the third of seven', 'the fourth of seven', 'the fifth of seven', 'the sixth of seven', 'the seventh of seven'];
+  say(NONES, { tests: titles.map(function (x) { return { title: x, outcome: 'slow', ms: 800 }; }) });
   const from = runlog().length;
   await press(NONE, NONES);
   const n = await until(function () { return Promise.resolve(endOf(startOf(NONES, from)[0] || {})); }, 25000);
@@ -2477,7 +2477,7 @@ test.run('the engine runs one job at a time: two suites pressed together, each t
   return (!!ran && most === 1 && alone) || false;
 }, test.limit.quick);
 const gone = function (pid) { try { process.kill(pid, 0); return false; } catch (e) { return true; } };
-test.run('a classification run is held like every run: a classifier silent past the first-result limit (10 s in debug) is killed within it, not left to run', 0.9, async function () {
+test.run('a classification run is held like every run: a classifier silent past the first-result limit of 5 s is killed within it, not left to run', 0.9, async function () {
   if (!up()) return false;
   const was = await call('spirit.app.testicle.preferences', {});
   const wasInteractive = !(was.body && was.body.preferences && was.body.preferences.interactive === false);
@@ -2493,15 +2493,15 @@ test.run('a classification run is held like every run: a classifier silent past 
   say(CLS, {});
   await idle(30000);
   await call('spirit.app.testicle.preferences', { preferences: { interactive: wasInteractive } });
-  return (!!killed && took < 13000) || false;
+  return (!!killed && took < 8000) || false;
 }, test.limit.quick);
-test.run('a classification run is held like every run: each result gives its classifier the next limit, so one that classifies three scripts 4 s apart, 12 s in all, past the 10 s first-result limit of debug, runs to its end', 0.9, async function () {
+test.run('a classification run is held like every run: each result gives its classifier the next limit, so one that classifies three scripts 0.8 s apart, each inside the 1 s between results, runs to its end', 0.9, async function () {
   if (!up()) return false;
   const was = await call('spirit.app.testicle.preferences', {});
   const wasInteractive = !(was.body && was.body.preferences && was.body.preferences.interactive === false);
   await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
   await idle(20000);
-  say(CLS, { wait: 4000 });
+  say(CLS, { wait: 800 });
   const from = runlog().length;
   [BR, ND, NONE].forEach(touch);
   const began = await until(function () { return Promise.resolve(startOf(CLS, from).length > 0); }, 15000);
@@ -2511,7 +2511,7 @@ test.run('a classification run is held like every run: each result gives its cla
   say(CLS, {});
   await idle(30000);
   await call('spirit.app.testicle.preferences', { preferences: { interactive: wasInteractive } });
-  return (!!ended && !!e && Array.isArray(k.given) && k.given.length === 3 && e.at - k.at >= 10000) || false;
+  return (!!ended && !!e && Array.isArray(k.given) && k.given.length === 3 && e.at - k.at >= 2400) || false;
 }, test.limit.quick);
 const ENGINE_FILE = path.join(RUN, 'spirit', 'app', 'testicle', 'engine', 'script.js');
 const ownSql = function (table) { let t = ''; try { t = fs.readFileSync(ENGINE_FILE, 'utf8'); } catch (e) { return null; } return new RegExp('(FROM|INTO|UPDATE|TABLE( IF NOT EXISTS)?|JOIN)\\s+' + table + '\\b', 'i').test(t); };
