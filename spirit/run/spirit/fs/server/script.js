@@ -56,7 +56,7 @@ function statOf(full, kind) {
 }
 function heldOf(p, full, kind) {
   const held = statOf(full, kind);
-  if (kind === 'file' && coreFiles.isCore('spirit/run/' + p, path.resolve(RUN_ROOT, '..', '..'))) held.core = true;
+  if (kind === 'file' && coreFiles.isCore('spirit/run/' + p)) held.core = true;
   return held;
 }
 function commandOf(op, p, at, held) { return fsDataset().CommandOf(op, p, at, held); }
@@ -182,7 +182,7 @@ function start(rootDir, jobs) {
       Object.keys(files).forEach(function (p) {
         const h = files[p];
         if (h.kind !== 'file' || p.indexOf(under) !== 0 || p === rel) return;
-        const core = coreFiles.isCore('spirit/run/' + p, path.resolve(RUN_ROOT, '..', '..'));
+        const core = coreFiles.isCore('spirit/run/' + p);
         if (core === (h.core === true)) return;
         send(commandOf('changeFile', p, Date.now(), Object.assign({}, h, { core: core })));
       });

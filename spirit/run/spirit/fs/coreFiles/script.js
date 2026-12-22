@@ -50,7 +50,8 @@ function readFacts(root, dir) {
   try { m = JSON.parse(fsys.readFileSync(path.join(at, 'manifest.json'), 'utf8')); } catch (e) { return null; }
   if (!m || typeof m !== 'object') return null;
   const there = function (rel) { return fsys.existsSync(path.join(at, ...rel.split('/'))); };
-  return { label: m.label, icon: m.icon, intrinsic: m.intrinsic, face: there('element/script.js'), server: there('server/script.js'), cgi: there('cgi/script.js'), remote: m.remote !== false, runArguments: m.runArguments === true };
+  const server = there('server/script.js');
+  return { label: m.label, icon: m.icon, intrinsic: m.intrinsic, alwaysActive: m.intrinsic === true && !server, face: there('element/script.js'), server: server, cgi: there('cgi/script.js'), remote: m.remote !== false, runArguments: m.runArguments === true };
 }
 const FRAME = ['spirit/run/spirit/script.js', 'spirit/run/spirit/shell/elements.css', 'spirit/run/spirit/shell/tokens.css',
   'spirit/run/spirit/shell/shell.css', 'spirit/run/spirit/shell/ghost.svg'];

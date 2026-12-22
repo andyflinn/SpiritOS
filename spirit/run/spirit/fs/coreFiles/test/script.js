@@ -186,6 +186,22 @@ test.run("coreFiles.appIntrinsic reads a new app's intrinsic false from its mani
   if (!G.core || typeof G.core.appIntrinsic !== 'function') return false;
   return G.core.appIntrinsic(newAppRoot(false), 'spirit/app/zznew') === false ? true : false;
 }, test.limit.quick);
+function servedAppRoot() {
+  const root = newAppRoot(true);
+  const dir = path.join(root, 'spirit', 'run', 'spirit', 'app', 'zznew', 'server');
+  require('fs').mkdirSync(dir, { recursive: true });
+  require('fs').writeFileSync(path.join(dir, 'script.js'), '');
+  return root;
+}
+test.run('an intrinsic app with no server is always active', 0.2, function () {
+  return (core.appFacts(newAppRoot(true), 'spirit/app/zznew') || {}).alwaysActive === true;
+}, test.limit.quick);
+test.run('an intrinsic app with a server is not always active', 0.2, function () {
+  return (core.appFacts(servedAppRoot(), 'spirit/app/zznew') || {}).alwaysActive === false;
+}, test.limit.quick);
+test.run('an app that is not intrinsic is not always active', 0.2, function () {
+  return (core.appFacts(newAppRoot(false), 'spirit/app/zznew') || {}).alwaysActive === false;
+}, test.limit.quick);
 const KEPT = { root: '', manifest: '' };
 function keptRoot(intrinsic) {
   if (!KEPT.root) {

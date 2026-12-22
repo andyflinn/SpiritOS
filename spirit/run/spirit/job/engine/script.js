@@ -236,7 +236,7 @@ function installJobs(port) {
   function cgiScriptOf(root, dir) { return dir + '/cgi/script.js'; }
   function appActive(root, dir) {
     const facts = factsOf(root, dir);
-    if (facts && facts.intrinsic === true && facts.server !== true) return true;
+    if (facts && facts.alwaysActive) return true;
     try { return JSON.parse(fs.readFileSync(path.join(appState(root, dir), 'node.json'), 'utf8')).active === true; } catch (e) { return false; }
   }
   function appServes(root, dir) {

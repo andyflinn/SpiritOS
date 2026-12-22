@@ -39,9 +39,8 @@ function createApp(opts) {
   function rowOf(dir) {
     const facts = spirit.requireScript('spirit/fs/coreFiles/script.js').appFacts(path.resolve(o.rootDir, '..', '..'), dir);
     if (!facts) return null;
-    const i = { label: facts.label, icon: facts.icon, intrinsic: facts.intrinsic };
     const s = stateOf(dir);
-    return { key: idOf(dir), label: String(s.label || i.label || baseOf(dir)), icon: String(s.icon || i.icon || ''), active: (i.intrinsic === true && facts.server !== true) || s.active === true, intrinsic: i.intrinsic === true,
+    return { key: idOf(dir), label: String(s.label || facts.label || baseOf(dir)), icon: String(s.icon || facts.icon || ''), active: facts.alwaysActive || s.active === true, intrinsic: facts.intrinsic === true,
       nodeMount: facts.server === true,
       nodeRemote: facts.remote !== false,
       cgi: facts.cgi === true,
@@ -96,7 +95,7 @@ function createApp(opts) {
     const key = String((body && body.key) || '');
     const dir = dirOf(key);
     const facts = dir ? spirit.requireScript('spirit/fs/coreFiles/script.js').appFacts(path.resolve(o.rootDir, '..', '..'), dir) : null;
-    if (facts && facts.intrinsic === true && facts.server !== true) {
+    if (facts && facts.alwaysActive) {
       return { status: 409, code: 'app-intrinsic', error: 'app ' + key + ' is intrinsic: it is always active' };
     }
     const row = on && dir ? rowOf(dir) : null;

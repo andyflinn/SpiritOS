@@ -48,9 +48,6 @@ function statFile(filePath, owner) {
 }
 
 
-function isCoreFile(canonical) {
-  return spirit.requireScript('spirit/fs/coreFiles/script.js').isCore('spirit/run/' + canonical, path.resolve(ROOT_DIR, '..', '..'));
-}
 const SIDECAR_SUFFIX = '.sidecar.json';
 
 
@@ -99,7 +96,7 @@ function fileWritable(filePath, owner) {
   if (canonical.split('/').indexOf('relay-state') !== -1) return false;
   if (canonical.indexOf('/') === -1) return false;
   if (isVendored(canonical)) return false;
-  return !isCoreFile(canonicalPath(filePath));
+  return !spirit.requireScript('spirit/fs/coreFiles/script.js').isCore('spirit/run/' + canonicalPath(filePath));
 }
 
 function fileServable(filePath, owner) {

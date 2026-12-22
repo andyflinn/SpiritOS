@@ -8,6 +8,8 @@ grant on the item. It needs nothing of the desk's.
 - `isCore(repoPath, repoRoot)`: true when the repo-relative, `/`-separated path is core.
 - `appIntrinsic(root, dir)`: what the app's `manifest.json` says of `intrinsic`; nothing for a folder that is no app.
 - `appFacts(root, dir)`: an app's facts from its `manifest.json` and folders; null for a folder that is no app.
+- `alwaysActive`, one of those facts, is the only place that says an app is always active: intrinsic true and no `server/script.js`. The app manager and the job engine ask it and write the rule nowhere themselves (Andy, goal/G49.75: "CLEAN UP THE MOTHERFUCKING HAND-ROLLING OF FUCKING CORE-FILE CHECKS!!!!!!!!!!!!!!!").
+- `isCore` with no `repoRoot` judges the running tree; its callers in the node hand none.
 - An app's facts are read once and kept: asked about every file of an app, coreFiles reads its manifest one time, and reads it again only when a file watcher on the tree tells it a manifest, an element, server or cgi script, or a folder changed; a process with no watcher reads every time. The facts handed out are a copy. `forget(root, dir)` drops one app's kept facts at once: the file server calls it when it sees that app's manifest change, before it marks the app's files again, so it never marks them by the old facts. (Andy, goal/G49.75: "WHY THE FUCK DOES coreFiles not read all manifest files ONCE, and then only if it changes??????"; the reads were 0.9 s of a node's 1.8 s start.)
 - No coded intrinsic list any more (goal/G43.30): it named `shell/` folders, and `shell/` is gone (Andy: *"can we delete
   run://shell/"*). coreFiles.js answers no `INTRINSIC` and no `intrinsic()`.
