@@ -3,9 +3,7 @@
 The testicle list (goal/G47.1, the search cycle): every current test row of testicle's test table, the probability search
 over the testicle branch testicle's cache manager keeps, with a script selector (the file search as a dropdown) and a
 suite selector (`../suite.js`). Owed since the rule *"every production script has its own test"* (goal/G47.1, box v72).
-The world of `../../test/script.js`: the provided node with testicle on, its testicle data set aside through the planter and put back at the end, the
-general suites stubbed, tests set through
-`testicle.testicle.set`, the list mounted alone on `/face.html` in a real Chrome.
+Its world (Andy, goal/G49.75: *"ALL MOTHERUCKING TESTS/SUITES used to test testicle, must be fucking fakes, designed to return red/green FAST"*): the provided node, the planted scripts in its tree for the script selector (the file search) and put back at the end, and testicle on it stood in by headLessChrome's `standInOn`, answering at once: `testicle.search` with the current rows of alpha's pass, beta's failure and alpha's flip in the general suite, and the row that flip replaced; `suite.search` with each script's own test and general suite, and the same suites with no script. The list filters current rows, results, script and suite itself. Rows that come later go out on testicle's stream through `publisher`: a general-suite row of beta, beta answering later, the flip of alpha's pass with the row it replaces, and 150 passes of beta. No real testicle scans or classifies anything, and the node is not restarted. The list is mounted alone on the face page in a real Chrome.
 
 - `create(container, { pick })` loads alone through `spirit.requireScript` and answers `{ destroy }`.
 - Opened, red on and green off, the reds of every script shown, the most severe first (Andy: *"the default setting for
