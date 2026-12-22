@@ -78,10 +78,13 @@ const CLASSIFIER_FAKE = function (paths) {
 
 const RUNNERS = ['none', 'node', 'browser'].map(function (r) { return 'spirit/app/testicle/temp/spirit/testicle/run/' + r + '/script.js'; });
 const WHOLE_TITLE = 'the fakes hold the whole rule';
+const SLOW_TITLE = 'the stand-in waits on it';
+const ENDS = 'it ends on its own, neither hung nor crashed';
 const RUNNER_FAKE = function (paths, name, over) {
   return "'use strict';\nif (require('path').resolve(process.argv[1] || '') === __filename) {\n" + head(paths) +
     'const path = require(\'path\');\nconst RUN = process.cwd();\n' +
     "test.run(" + JSON.stringify('the stand-in ' + name + ' runs') + ", 0.2, function () { return true; }, test.limit.quick);\n" +
+    "Object.keys(C.slowFor || {}).forEach(function (f) { test.run(" + JSON.stringify(SLOW_TITLE) + ", 0.2, body({ outcome: 'slow', ms: C.slowFor[f] }), test.limit.slow, { script: f, why: 'it waits on purpose' }); });\n" +
     (over ? "const judge = function (f) { return !fs.existsSync(path.join(RUN, f) + '.bad'); };\n" +
       "if (given.length) given.forEach(function (f) { test.forScript(f, function () { test.over(" + JSON.stringify(WHOLE_TITLE) + ", 0.4, [f], judge, test.limit.quick); }); });\n" +
       "else test.over(" + JSON.stringify(WHOLE_TITLE) + ", 0.4, " + JSON.stringify(THREE) + ", judge, test.limit.quick);\n" : '') +
@@ -1106,6 +1109,43 @@ test.run('the marker taken away, the runners run over the whole tree again, and 
   RUNNERS.forEach(unput);
   await idle(20000);
   return (!!ok && erased) || false;
+}, test.limit.quick);
+
+let endsRed = false;
+const wholeRunOf = async function (config) {
+  await idle(30000);
+  const from = runlog().length;
+  say(RUNNERS[0], config);
+  RUNNERS.forEach(function (r, i) { put(r, RUNNER_FAKE(PATHS(r), ['none', 'node', 'browser'][i], false) + '// ' + Date.now() + '\n'); });
+  const ran = await until(function () { return Promise.resolve(wholeStarts(from).filter(function (l) { return !l.given.length; }).length >= 3); }, 40000);
+  await idle(30000);
+  return !!ran;
+};
+test.run('a whole-tree run that records under other scripts for longer than its limit, never silent as long, is not ended: its records keep it going', 0.8, async function () {
+  if (!up()) return false;
+  const slow = {}; slow[NONE] = 6000; slow[BR] = 6000;
+  const ran = await wholeRunOf({ slowFor: slow });
+  const t = tables();
+  const both = [NONE, BR].every(function (f) { const c = current(t, f, RUNNERS[0], SLOW_TITLE); return !!c && yes(c.verified); });
+  const own = suiteRow(t, RUNNERS[0], RUNNERS[0]);
+  return (ran && both && !current(t, RUNNERS[0], RUNNERS[0], ENDS) && !(own && own.reason === 'hung')) || false;
+}, test.limit.quick);
+test.run('a whole-tree run silent past its limit is ended and leaves a current red under its runner: it ends on its own, neither hung nor crashed', 0.8, async function () {
+  if (!up()) return false;
+  const slow = {}; slow[NONE] = 12000;
+  const ran = await wholeRunOf({ slowFor: slow });
+  const c = current(tables(), RUNNERS[0], RUNNERS[0], ENDS);
+  endsRed = ran && !!c && !yes(c.verified);
+  return endsRed || false;
+}, test.limit.quick);
+test.run('the next whole-tree run that ends on its own erases that red', 0.8, async function () {
+  if (!up()) return false;
+  const ran = await wholeRunOf({});
+  const gone = rowsOf(tables(), RUNNERS[0], RUNNERS[0], ENDS).length === 0;
+  say(RUNNERS[0], {});
+  RUNNERS.forEach(unput);
+  await idle(20000);
+  return (endsRed && ran && gone) || false;
 }, test.limit.quick);
 
 test.run('testicle.search, result red, answers current reds only, the red set through the verb among them', 0.6, async function () {

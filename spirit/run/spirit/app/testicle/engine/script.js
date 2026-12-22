@@ -670,10 +670,12 @@ function jobEnded(j) {
     if (j.killed) logError('jobEnded: killed ' + j.script + ' ' + j.suite + ' left flagged: ' + (!row ? 'no suite row' : row.deleted ? 'deleted' : !sr ? 'no script row' : 'hashes moved'), null);
     return;
   }
-  if (!row.test && j.gotVerdict) return;
+  if (!j.killed && !row.test && j.gotVerdict) return;
   suiteTable.judge(j.script, j.suite, 'red', Date.now());
   suiteTable.reason(j.script, j.suite, j.timedOut ? 'hung' : 'crashed');
   tell('suite', serve.suite(suiteTable.get(j.script, j.suite)), 'updated');
+  try { setResult(j.script, j.suite, ENDS, false, ENDS_SEVERITY, j.scriptHash, j.suiteHash); }
+  catch (e) { logError('jobEnded: the row ' + ENDS + ' of ' + j.script + ' ' + j.suite, e); }
 }
 function classifierRow(script, suiteHash) {
   const was = suiteTable.get(script, CLASSIFY);
@@ -773,7 +775,9 @@ function dropTimes(j) {
 }
 const LEFTOVER = 'it leaves no process behind';
 const LEFTOVER_SEVERITY = 0.7;
-const OWN_JUDGED = [LITTER, STRAY, LEFTOVER];
+const ENDS = 'it ends on its own, neither hung nor crashed';
+const ENDS_SEVERITY = 0.8;
+const OWN_JUDGED = [LITTER, STRAY, LEFTOVER, ENDS];
 const LEFTOVER_WAIT_MS = 3000;
 function processesOf(j) {
   return new Promise(function (resolve) {
@@ -1607,7 +1611,7 @@ function testSet(a) {
   if (!suite || !name) throw refused('bad-request');
   if (!fits(script, suite)) throw refused('not-applicable');
   const severity = Math.max(0, Math.min(1, Number(a.severity) || 0));
-  if (job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.script === script)) { job.tested = (job.tested || 0) + 1; job.lastRecordAt = Date.now(); recordedAt = job.lastRecordAt; job.last = { script: script, test: name, ok: a.verified === true }; if (!job.batch && job.timer && !job.killed && !job.stopped) armLimit(job, silentLimitMs(job)); told(); }
+  if (job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.whole || job.script === script)) { job.tested = (job.tested || 0) + 1; job.lastRecordAt = Date.now(); recordedAt = job.lastRecordAt; job.last = { script: script, test: name, ok: a.verified === true }; if (!job.batch && job.timer && !job.killed && !job.stopped) armLimit(job, silentLimitMs(job)); told(); }
   const row = scripts.get(script);
   if (!there(script)) throw refused('no-such-file');
   const stale = !row || (there(script) && row.hash !== hashOf(script));
