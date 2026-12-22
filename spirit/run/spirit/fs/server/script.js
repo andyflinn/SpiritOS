@@ -66,6 +66,7 @@ function mapEntry(entry, rootDir) {
 }
 
 function start(rootDir, jobs) {
+  coreFiles.keep(path.resolve(RUN_ROOT, '..', '..'));
   const tree = fsDataset();
   tree.FedHere();
   const own = {};
@@ -147,6 +148,7 @@ function start(rootDir, jobs) {
     const op = FS_OPS[event];
     const rel = full ? relOf(full) : '';
     if (!op || !rel || rel.indexOf('..') === 0 || fsWatching !== own) return;
+    if (!/^spirit\/state(\/|$)/.test(rel) && (op !== 'changeFile' || /\/manifest\.json$/.test(rel))) coreFiles.forget(path.resolve(RUN_ROOT, '..', '..'));
     let held = null;
     if (op === 'createFile' || op === 'createDirectory') {
       const kind = op === 'createDirectory' ? 'folder' : 'file';
@@ -176,7 +178,6 @@ function start(rootDir, jobs) {
     }
     const app = /^(.+)\/manifest\.json$/.exec(rel);
     if (app && op !== 'createDirectory' && op !== 'deleteDirectory') {
-      coreFiles.forget(path.resolve(RUN_ROOT, '..', '..'), app[1]);
       const under = app[1] + '/';
       const files = tree.files();
       Object.keys(files).forEach(function (p) {
