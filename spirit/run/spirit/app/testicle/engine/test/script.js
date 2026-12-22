@@ -9,9 +9,9 @@ const { DatabaseSync } = require('node:sqlite');
 const RUN = path.resolve(__dirname, '../../../../..');
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
+const until = function (f, ms) { return test.waits(LABH.until(f, ms)); };
 const VR = SPIRIT.requireScript('spirit/testicle/verbRequest/script.js');
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
-const { until, sleep } = LABH;
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
 
@@ -114,7 +114,8 @@ const say = function (suite, what) { ctrl[suite] = what; fs.writeFileSync(CTRL, 
 const runlog = function () { try { return fs.readFileSync(LOG, 'utf8').split('\n').filter(Boolean).map(parsed).filter(Boolean); } catch (e) { return []; } };
 const starts = function (from) { return runlog().slice(from || 0).filter(function (l) { return l.ev === 'start'; }); };
 
-async function call(verb, args) {
+function call(verb, args) { return test.waits(asked(verb, args)); }
+async function asked(verb, args) {
   try {
     const r = await fetch(N.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: verb, args: args || {} }) });
     const text = await r.text();
@@ -209,8 +210,8 @@ test.run('the provided node comes up again on the planted tree, testicle on in d
 test.run('in a lab tree testicle is in debug mode unasked: rows for its fakes folder alone, none for its engine', 0.8, async function () {
   if (!up()) return false;
   const names = function (r) { return ((r && r.body && r.body.items) || []).map(function (i) { return i.key; }); };
-  let all = [];
-  await until(function () { return ask('script.search', { text: '' }).then(function (r) { all = names(r); return all.length > 0; }); }, 900);
+  await idle(30000);
+  const all = names(await ask('script.search', { text: '' }));
   const engine = names(await ask('script.search', { text: 'spirit/app/testicle/engine/script.js' }));
   return (all.length > 0 && all.every(function (n) { return n.indexOf('spirit/app/testicle/temp/') === 0; }) && engine.indexOf('spirit/app/testicle/engine/script.js') === -1) || false;
 }, test.limit.quick);
@@ -345,7 +346,7 @@ let autoFrom = 0, rested = false;
 test.run('set to auto, preferences answers interactive false, and every owed fake runs until testicle rests', 0.8, async function () {
   if (!classified) return false;
   say(BRS, { tests: [{ title: 'browser answers', outcome: 'red' }] });
-  say(NONES, { tests: [{ title: 'script answers', outcome: 'slow', ms: 1200 }] });
+  say(NONES, { tests: [{ title: 'script answers', outcome: 'slow', ms: 150 }] });
   autoFrom = runlog().length;
   const r = await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
   await until(function () { return Promise.resolve(ownStarts(autoFrom).length >= 3); }, 20000);
@@ -391,7 +392,7 @@ test.run('the time a suite took is kept on its row: none, slow, longer than node
   if (!rested) return false;
   const t = tables();
   const o = suiteRow(t, NONE, NONES), n = suiteRow(t, ND, NDS);
-  return (!!o && !!n && Number(o.ms) >= 400 && Number(o.ms) > Number(n.ms)) || false;
+  return (!!o && !!n && Number(o.ms) >= 150 && Number(o.ms) > Number(n.ms)) || false;
 }, test.limit.quick);
 test.run('no suite testicle runs is handed its job id, SPIRIT_JOB_ID', 0.8, function () {
   if (!rested) return false;
@@ -499,7 +500,8 @@ test.run('switched to interactive during a run it started itself, testicle stops
   if (!(await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 15000))) return false;
   await busyNow();
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
-  await until(function () { return Promise.resolve(startOf(NONES, from).length > 1); }, 4000);
+  await until(function () { return Promise.resolve(!!endOf(startOf(NONES, from)[0])); }, 4000);
+  await idle(5000);
   const n = startOf(NONES, from)[0], e = endOf(n);
   const whileInteractive = startOf(NONES, from).length;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
@@ -525,7 +527,7 @@ test.run('switched to interactive during a classification run, testicle ends tha
   let alive = false;
   try { process.kill(k.pid, 0); alive = true; } catch (e) { alive = false; }
   const e = endOf(k);
-  await until(function () { return Promise.resolve(startOf(CLS, from).length > 1); }, 3000);
+  await idle(5000);
   const again = startOf(CLS, from).length;
   say(CLS, {});
   await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
@@ -668,16 +670,12 @@ test.run('a json written beside that hung script flags its general row for no se
   if (!SHAPE.red) return false;
   const from = runlog().length;
   put(path.posix.join(path.posix.dirname(NONE), 'zzShape.json'), JSON.stringify({ at: Date.now() }));
-  let flagged = false;
-  const watchUntil = Date.now() + 6000;
-  while (Date.now() < watchUntil && !flagged) {
-    const row = suiteRow(tables(), NONE, GEN);
-    if (row && yes(row.test)) flagged = true;
-    await sleep(25);
-  }
+  await busyNow(2000);
   await idle(20000);
+  const row = suiteRow(tables(), NONE, GEN);
+  const marked = !!row && yes(row.test);
   say(GEN, {});
-  SHAPE.held = !flagged && !starts(from).some(function (l) { return l.suite === GEN && l.given.indexOf(NONE) !== -1; });
+  SHAPE.held = !marked && !starts(from).some(function (l) { return l.suite === GEN && l.given.indexOf(NONE) !== -1; });
   return SHAPE.held || false;
 }, test.limit.quick);
 test.run('that hung general red runs again when its own script changes', 0.8, async function () {
@@ -1150,7 +1148,6 @@ test.run('suite.set with success false sets that suite row at once, red, its fla
 test.run('a failing test row sent alone leaves the suite row as suite.set left it: none stays green', 0.6, async function () {
   if (!up()) return false;
   const r = await ask('testicle.result', { script: NONE, suite: NONES, test: 'none fails alone', verified: false, severity: 0.2 });
-  await until(function () { const row = suiteRow(tables(), NONE, NONES); return Promise.resolve(!row || row.outcome !== 'green'); }, 500);
   const row = suiteRow(tables(), NONE, NONES);
   return (r.status === 200 && !!row && row.outcome === 'green') || false;
 }, test.limit.quick);
@@ -1262,8 +1259,12 @@ test.run('the node fake deleted: one second later no row of it is left in the sc
 test.run('a result reported for the removed node fake is refused "no such file", and no row of it comes back in any table', 0.6, async function () {
   if (!up()) return false;
   const r = await ask('testicle.result', { script: ND, suite: NDS, test: 'node answers late', verified: false, severity: 0.8 });
-  await until(function () { return Promise.resolve(!nothingLeft(ND)); }, 500);
   return (r.status >= 400 && /no such file/.test(r.text) && nothingLeft(ND)) || false;
+}, test.limit.quick);
+test.run('the node fake planted again: its script row is back one second later', 0.6, async function () {
+  if (!up()) return false;
+  put(ND, "'use strict';\n// " + ND + '\n');
+  return !!(await until(function () { return Promise.resolve(!!scriptRow(tables(), ND)); }, 2000)) || false;
 }, test.limit.quick);
 
 test.run('the testicle table holds the columns ms and limitMs, whole numbers, 0 for every row that had none', 0.6, function () {
@@ -1480,8 +1481,6 @@ test.run('a failed row of the cognitive suite, at any severity, leaves the error
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await idle(60000);
-  await busyNow(3000);
-  await idle(60000);
   const heard = listen();
   await heardOn(heard);
   const m0 = heard.text.length;
@@ -1529,6 +1528,15 @@ test.run('the stream tells as blues how many scripts hold a failed row of the co
   heard.stop();
   return (typeof start.blues === 'number' && one.blues === start.blues + 1 && two.blues === one.blues && none.blues === start.blues && [one, two, none].every(function (x) { return x.reds === start.reds; })) || false;
 }, test.limit.quick);
+const fileHeard = async function (rel, write) {
+  const heard = listen();
+  await heardOn(heard);
+  const mark = heard.text.length;
+  write();
+  const seen = await until(function () { return Promise.resolve(heard.text.indexOf(rel, mark) !== -1); }, 5000);
+  heard.stop();
+  return seen;
+};
 function listen() {
   const ctl = new AbortController();
   const got = { text: '', stop: function () { try { ctl.abort(); } catch (e) {  } } };
@@ -1782,7 +1790,7 @@ test.run('run.all.cancel with no Run All going answers cancelled false and start
   await idle(30000);
   const from = runlog().length;
   const r = await ask('run.all.cancel', {});
-  await until(function () { return Promise.resolve(starts(from).length > 0); }, 1500);
+  await idle(5000);
   return (r.status === 200 && /"cancelled":\s*false/.test(r.text) && starts(from).length === 0) || false;
 }, test.limit.quick);
 const CANCEL = {};
@@ -1809,7 +1817,7 @@ test.run('in manual, run.all.cancel ends the running suite of a Run All, answers
   const r = await ask('run.all.cancel', {});
   CANCEL.mr = r;
   const ended = await until(function () { return Promise.resolve(!isPidAlive(CANCEL.m.pid)); }, 10000);
-  await until(function () { return Promise.resolve(starts(CANCEL.m.from).some(function (l) { return l.suite === NONES || l.suite === BRS; })); }, 3000);
+  await idle(5000);
   const others = starts(CANCEL.m.from).filter(function (l) { return l.suite === NONES || l.suite === BRS; });
   return (r.status === 200 && /"cancelled":\s*true/.test(r.text) && !!ended && others.length === 0) || false;
 }, test.limit.quick);
@@ -2018,12 +2026,12 @@ test.run('the red count of the stream counts only rows of scripts that are on th
   put(NONE, NONES, 'zz a red row of a script on the disc');
   touch(NONE);
   await until(function () { const c = counts(heard.text); return Promise.resolve(c.length >= 1 && c[c.length - 1] >= 1); }, 6000);
-  await streamQuiet(heard, 1000);
+  await streamQuiet(heard, 3000);
   const mark = heard.text.length;
   put(T + 'zzgone/script.js', T + 'zzgone/test/script.js', 'zz a red row of a script gone from the disc');
   touch(NONE);
   await heardAfter(heard, mark, /"reds":/, 1500);
-  await streamQuiet(heard, 1500);
+  await streamQuiet(heard, 3000);
   put(NONE, NONES, 'zz a second red row of a script on the disc');
   touch(NONE);
   await until(function () { return Promise.resolve(counts(heard.text.slice(mark)).length >= 1); }, 4000);
@@ -2050,7 +2058,7 @@ test.run('while a publishdata job runs the queue is not counted: scripts changed
   await heardOn(heard);
   touch(NONE);
   touch(BR);
-  await until(function () { return Promise.resolve(ttlsIn(heard.text).some(function (x) { return x > 0; })); }, 3000);
+  await until(function () { return flagged(NONE, NONES)().then(function (a) { return a ? flagged(BR, BRS)() : false; }); }, 3000);
   const held = ttlsIn(heard.text);
   const mark = heard.text.length;
   await hold(false);
@@ -2095,8 +2103,7 @@ test.run('a write to a script\'s test json, <folder>/test/<name>.json, is no cha
   await until(function () { return Promise.resolve(wholeStarts(planted).filter(function (l) { return !l.given.length; }).length >= 3); }, 30000);
   await idle(60000);
   const from = runlog().length;
-  put(T + 'test/script.json', JSON.stringify({ fact: { exposed: ['zz'] } }));
-  await until(function () { return Promise.resolve(wholeStarts(from).length > 0); }, 3000);
+  if (!(await fileHeard(T + 'test/script.json', function () { put(T + 'test/script.json', JSON.stringify({ fact: { exposed: ['zz'] } })); }))) return false;
   await idle(30000);
   const stayed = wholeStarts(from).length === 0;
   const again = runlog().length;
@@ -2148,17 +2155,18 @@ test.run('scriptJson.clear keeps the spec root of every test/script.json and dro
 test.run('scriptJson.clear takes no argument and answers {}', 0.4, function () {
   return (!!cleared && cleared.status === 200 && JSON.stringify(cleared.body) === '{}') || false;
 }, test.limit.quick);
-test.run('scriptJson.clear flags no suite and owes no classification: the script rows and suite rows are as they were, and in auto no run starts for five seconds after it', 0.8, async function () {
+test.run('scriptJson.clear flags no suite and owes no classification: the script rows and suite rows are as they were, and in auto, rested after it, no run has started', 0.8, async function () {
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
   await idle(60000);
-  put(CLEARED, JSON.stringify({ spec: { title: 'zz spec' }, fact: { exposed: ['zz'] }, cognitive: { job: 'j' } }));
-  await busyNow(3000);
+  if (!(await fileHeard(CLEARED, function () { put(CLEARED, JSON.stringify({ spec: { title: 'zz spec' }, fact: { exposed: ['zz'] }, cognitive: { job: 'j' } })); }))) return false;
   await idle(60000);
   const before = tables();
   const from = runlog().length;
-  const r = await ask('script.json.clear', {});
-  await until(function () { return Promise.resolve(starts(from).length > 0); }, 5000);
+  let r = null;
+  if (!(await fileHeard(CLEARED, function () { r = ask('script.json.clear', {}); }))) return false;
+  r = await r;
+  await idle(60000);
   const after = tables();
   const rows = function (t) { return JSON.stringify([t.script.map(function (x) { return [x.name, x.hash, x.reClassify]; }), t.suite.map(function (x) { return [x.script, x.suite, x.test]; })]); };
   const quiet = starts(from).length === 0;

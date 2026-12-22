@@ -177,6 +177,7 @@ The box, in Andy's words where he gave them:
   and answers them all; an unknown name or a value of the wrong type is refused. *"interactive: all actions and runs are
   controlled by the user through the UI or through api calls"*: the runner runs only what testicle.run puts at the head of
   the queue, the flagged suites wait; *"auto"*: it runs every flagged suite by itself, and set to auto the waiting ones run.
+  Set to auto, testicle starts at once, as a press does, not after the quiet second meant for file changes (goal/G49.75).
   *"the server will flag changed suites AND scripts always, in both modes."*
 - **Three fields on the script table** (goal/G47.1, box v79, 3): reClassify, browserOnly and nodeOnly, booleans, served
   on every script row. *"a script seen for the first time starts with reClassify true"*, browserOnly and nodeOnly false;
@@ -422,6 +423,10 @@ A suite is hung when it falls silent, not when it is long (goal/G49.70): from it
 A suite's time is what its own process took, from its start to its verdict: the sweep, the snapshot and the world before it are not counted, as they once were, which mixed up "fastest first" and the ttl.
 
 The queue's part of the ttl, the time of every suite flagged to run, is worked out when a run starts and after that only as often as it costs a twentieth of testicle's time. It was worked out with every single result: 200 ms for 1,338 suites on Andy's machine, while nothing was sent, so the results of a suite reached his screen in bursts, up to 1.4 s late.
+
+The time left is worked out at most every 200 ms, and again whenever a run starts or ends (goal/G49.75). Held 200 ms across the end of a run, the stream told the time left of a run already over: a row written after it carried that figure, the one-second tick corrects only figures it told itself, and testicle rested with its stream saying seconds were left. Set to work, the classifier told nothing, its start reading the figure from before it began.
+
+What a check waits for its world, the lab node and the testicle on it, is not its own time (goal/G49.75): every call to that node and every wait on it go through `test.waits`, as testReport's spec says. Counted against its one second, a check running a pass of six fake suites, about 350 ms each, ran out, and every check needing that pass failed after it. A check that proves nothing happened waits first for what comes: testicle resting, or the file event of its own write heard on the node's stream, as a write to a test json is no change to testicle and turns it busy for nothing.
 
 The fakes' slow tests wait in short steps, not on one timer: a test that sleeps on a fixed timer is red by its own title, and a script with that red jumps the queue.
 

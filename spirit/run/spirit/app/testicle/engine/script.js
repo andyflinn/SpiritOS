@@ -128,6 +128,7 @@ let workPending = false;
 let ceilAt = -1;
 let ttlMemoAt = 0;
 let ttlMemo;
+let ttlMemoJob = null;
 let ttlTold = 0;
 const front = [];
 let quiet = null;
@@ -1090,7 +1091,7 @@ function toldOwed() {
   const s = JSON.stringify([o, reds, blues, top]);
   if (s === owedTold) return;
   owedTold = s;
-  const say = function () { if (owedTold === s) appServer.publish({ testicle: { busy: busyNow(), running: runningNow(), ttl: ttlNow() } }); };
+  const say = function () { const said = owedTold === s ? stateMessage(ttlNow()) : null; if (said) appServer.publish({ testicle: said }); };
   Promise.resolve(spirit.requireScript('spirit/server/app/script.js').job.report({ data: { owed: o, reds: reds, blues: blues, leaders: top } })).then(say, say);
 }
 let busyTold = false;
@@ -1310,8 +1311,9 @@ function rawTtl() {
   return known ? Math.floor(left) : undefined;
 }
 function ttlNow() {
-  if (Date.now() - ttlMemoAt < 200) return ttlMemo;
+  if (Date.now() - ttlMemoAt < 200 && ttlMemoJob === job) return ttlMemo;
   ttlMemoAt = Date.now();
+  ttlMemoJob = job;
   ttlMemo = ttlFigured();
   return ttlMemo;
 }
@@ -1458,7 +1460,7 @@ function setPreferences(a) {
   if (r.changed) {
     appServer.publish({ testicle: { preferences: r.preferences, busy: busyNow() } });
     if (r.preferences.interactive !== r.was.interactive) {
-      if (!r.preferences.interactive) soon();
+      if (!r.preferences.interactive) { if (!job && !quiet) nextJob(); }
       else if (job) stopJob(job, 'switched to interactive', true);
     }
   }
