@@ -113,9 +113,10 @@ When several agents clear reds at once, the hold is how they split the work, so 
 5. **The hold ends by itself** when the script has no red left, or after 60 minutes. To keep it past the hour, let it go
    (ask again without holder) and hold it again. Let it go at once when you give the script up.
 
-Not decided yet: which node's table holds everyone's holds. A hold lives in the script table of the node that answers
-the verb, and testicle answers no remote call (its manifest sets `remote` false), so a hold on your own node is seen by
-you alone. Until Andy decides, step 3 is what the others see.
+Holds are taken on the repo owner's node (Andy, 2026-12-22: *"the repo-owner node is the testicle where scripts are
+held, it's ID is in spirit/repo/owner.json"*): the node whose key is in `spirit/repo/owner.json`. A hold on your own node
+is seen by you alone and shares nothing. Today testicle answers no remote call (its manifest sets `remote` false), so an
+agent off that node cannot hold there yet; until it can, step 3 is what the others see.
 
 ## If your tooling cannot wake you
 
