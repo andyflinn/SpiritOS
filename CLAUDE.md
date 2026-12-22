@@ -50,6 +50,6 @@ It produces a document, not a patch. Andy often opens one with a **sketch in the
   is the yes on its verbs. A verb not written in the box is not covered, and a
   Go! on a build is no approval of a verb it adds.
 
-- **Change an assertion without Andy's permission.** Andy, 2026-12-22, goal/G49.75: *"Assertion changes ALL need my permission. and it WILL be enforced."* Any check added, removed or altered, an expected value, a limit or a title changed, a spec line a check stands on. Ask in the item on Desk with the check's before and after; quote his yes, with its date, in the commit message. `AGENT.md`, *UI and test discipline*, says it in full.
+- **Change an assertion without Andy's permission.** Andy, 2026-12-22, goal/G49.75: *"Assertion changes ALL need my permission. and it WILL be enforced."* Any check added, removed or altered, an expected value, a limit or a title changed, a spec line a check stands on. Ask in the item on Desk with the check's before and after; quote his yes, with its date, in the commit message. Make the case in plain English, brief, in a few bullets: which check, what it asserts now, what it would assert, and why. Andy: *"I FUCKING HATE AGENT-GOBBLEDEEGOOK"*. `AGENT.md`, *UI and test discipline*, says it in full.
 
 - Run labMaster against spirit-3

@@ -88,6 +88,9 @@ Your node runs testicle on your clone. Nothing you push is judged anywhere else 
 
 1. **Every suite runs through a press on your own door**: `spirit.app.testicle.run` with args `{script, suite}`. Then read
    its rows. Never run a suite, a runner or a test file by hand, and never set testicle's run mark yourself.
+   **No check is added, changed or removed without Andy's yes on Desk** (`AGENT.md`, *UI and test discipline*). Ask in plain
+   English, brief, in a few `- ` bullets: which check, what it asserts now, what it would assert, and why. Quote his yes in
+   the commit.
 2. **A new or changed check is seen red** on the code as it was, then green on your change. A check that cannot go red
    judges nothing: break what it checks once, and see it red.
 3. **Before you push**, the own suite of every script you changed is green on your node, with the general checks that
