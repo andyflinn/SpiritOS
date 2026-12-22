@@ -24,7 +24,7 @@ const SHAPES = {
   'testicle.search': ['script? suite? test? result? text? due?', 'items more'],
   'testicle.result': ['script suite test verified severity testHash? ms?', null],
   'testicle.rename': ['script suite oldTitle title', 'renamed'],
-  'testicle.hold': ['script suite test holder?', 'holder'],
+  'script.hold': ['script holder?', 'holder'],
 };
 const TABLE_VERBS = Object.keys(SHAPES);
 const LAB_SLOT = 'id state holder port folder since';
@@ -90,20 +90,20 @@ test.run('suite.whole.lab.json declares suite, answering started', 0.4, function
 test.run('testicle.search.json declares script?, suite?, test?, result?, text? and due?, answering items and more', 0.4, function () { return declares('testicle.search'); }, test.limit.quick);
 test.run('testicle.result.json declares script, suite, test, verified, severity, testHash? and ms?, and the test row it answers', 0.4, function () { return declares('testicle.result'); }, test.limit.quick);
 test.run('testicle.rename.json declares script, suite, oldTitle and title, answering renamed', 0.4, function () { return declares('testicle.rename'); }, test.limit.quick);
-test.run('testicle.hold.json declares script, suite, test and holder?, answering holder', 0.4, function () { return declares('testicle.hold'); }, test.limit.quick);
-test.run('the script verbs take what classify and a reader hand them', 0.4, function () {
+test.run('script.hold.json declares script and holder?, answering holder', 0.4, function () { return declares('script.hold'); }, test.limit.quick);
+test.run('the script verbs take what classify, a reader and a holder hand them', 0.4, function () {
   if (!W.api) return false;
-  return passes('script.get', { script: KEY.script }) && passes('script.set', { script: KEY.script, browserOnly: false, nodeOnly: true }) && passes('script.set', { script: KEY.script }) ? true : false;
+  return passes('script.get', { script: KEY.script }) && passes('script.set', { script: KEY.script, browserOnly: false, nodeOnly: true }) && passes('script.set', { script: KEY.script }) &&
+    passes('script.hold', { script: KEY.script, holder: 'MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=' }) ? true : false;
 }, test.limit.quick);
 test.run('the suite verbs take a search and a success', 0.4, function () {
   if (!W.api) return false;
   return passes('suite.search', { text: '' }) && passes('suite.set', { script: KEY.script, suite: KEY.suite, success: true }) ? true : false;
 }, test.limit.quick);
-test.run('the testicle verbs take a search, a result, a title change and a hold', 0.4, function () {
+test.run('the testicle verbs take a search, a result and a title change', 0.4, function () {
   if (!W.api) return false;
   return passes('testicle.search', { text: '' }) && passes('testicle.result', { script: KEY.script, suite: KEY.suite, test: KEY.test, verified: true, severity: 0.2, testHash: 'a1b2c3' }) &&
-    passes('testicle.rename', { script: KEY.script, suite: KEY.suite, oldTitle: 'a title', title: 'another title' }) &&
-    passes('testicle.hold', { script: KEY.script, suite: KEY.suite, test: KEY.test, holder: 'MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=' }) ? true : false;
+    passes('testicle.rename', { script: KEY.script, suite: KEY.suite, oldTitle: 'a title', title: 'another title' }) ? true : false;
 }, test.limit.quick);
 test.run('no table verb takes an op', 0.4, function () {
   if (!W.api) return false;

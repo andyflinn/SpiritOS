@@ -8,10 +8,11 @@
       'severity REAL NOT NULL DEFAULT 0, suiteHash TEXT NOT NULL DEFAULT \'\')');
     const has = function (name) { return db.prepare('PRAGMA table_info(testicle)').all().some(function (c) { return c.name === name; }); };
     if (!has('testHash')) db.exec("ALTER TABLE testicle ADD COLUMN testHash TEXT NOT NULL DEFAULT ''");
-    if (!has('heldBy')) db.exec("ALTER TABLE testicle ADD COLUMN heldBy TEXT NOT NULL DEFAULT ''");
-    if (!has('heldSince')) db.exec('ALTER TABLE testicle ADD COLUMN heldSince INTEGER NOT NULL DEFAULT 0');
+    const drop = function (name) { if (!has(name)) return; try { db.exec('ALTER TABLE testicle DROP COLUMN ' + name); } catch (e) { if (!/readonly/i.test(String(e && e.message))) throw e; } };
+    drop('heldBy');
+    drop('heldSince');
     if (!has('ms')) db.exec('ALTER TABLE testicle ADD COLUMN ms INTEGER NOT NULL DEFAULT 0');
-    if (has('limitMs')) { try { db.exec('ALTER TABLE testicle DROP COLUMN limitMs'); } catch (e) { if (!/readonly/i.test(String(e && e.message))) throw e; } }
+    drop('limitMs');
     db.exec('CREATE INDEX IF NOT EXISTS testicle_current ON testicle (verified, severity DESC, tested DESC) WHERE current = 1');
     db.exec('CREATE INDEX IF NOT EXISTS testicle_key ON testicle (script, suite, test, id)');
     const p = function (sql) { return db.prepare(sql); };
@@ -26,7 +27,6 @@
       reds: p('SELECT * FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE + ' ORDER BY severity DESC, tested DESC'),
       redsBySeverity: p('SELECT script, suite, severity FROM testicle WHERE current = 1 AND verified = 0 AND ' + NOT_COGNITIVE + ' ORDER BY severity DESC, tested DESC LIMIT ?'),
       row: p('SELECT * FROM testicle WHERE id = ?'),
-      hold: p('UPDATE testicle SET heldBy = ?, heldSince = ? WHERE id = ?'),
       history: p('SELECT * FROM testicle WHERE script = ? AND suite = ? AND test = ? ORDER BY id DESC'),
       ofSuite: p('SELECT * FROM testicle WHERE script = ? AND suite = ? AND current = 1'),
       currentOfSuite: p('SELECT * FROM testicle WHERE suite = ? AND current = 1'),
@@ -57,7 +57,6 @@
       add: function (script, suite, title, o) { return Number(S.add.run(script, suite, title, o.verified, o.tested, o.judged, o.severity, o.suiteHash, o.testHash, o.ms).lastInsertRowid); },
       tested: function (id, o) { S.tested.run(o.tested, o.judged, o.severity, o.suiteHash, o.testHash, o.ms, id); },
       retire: function (id) { S.retire.run(id); },
-      hold: function (id, heldBy, heldSince) { S.hold.run(heldBy, heldSince, id); },
       row: function (id) { return one(S.row.get(id)); },
       current: function (script, suite, title) { return one(S.current.get(script, suite, title)); },
       history: function (script, suite, title) { return S.history.all(script, suite, title); },

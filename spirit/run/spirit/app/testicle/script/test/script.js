@@ -10,7 +10,7 @@ const A = 'spirit/a/script.js';
 const B = 'spirit/b/script.js';
 const C = 'spirit/c/script.js';
 const X = 'spirit/x/script.js';
-const VERBS = ['get', 'all', 'names', 'put', 'gone', 'unclassified', 'owed', 'classify', 'classified', 'reclassify', 'restricted', 'purge', 'drop'];
+const VERBS = ['get', 'all', 'names', 'put', 'gone', 'unclassified', 'owed', 'classify', 'classified', 'reclassify', 'restricted', 'purge', 'drop', 'hold'];
 
 let E = null;
 const fresh = function () { const db = new DatabaseSync(':memory:'); return { db: db, x: E.open(db) }; };
@@ -21,11 +21,11 @@ test.run('spirit/app/testicle/script/script.js exists and loads, handing out ope
   try { E = LOADER.requireScript(SUBJECT); } catch (e) { E = null; }
   return (!!E && typeof E.open === 'function') || false;
 }, test.limit.quick);
-test.run('open makes the table script (name, hash, deleted, changed, reClassify, browserOnly, nodeOnly) when it is not there, and answers get, all, names, put, gone, unclassified, owed, classify, classified, reclassify, restricted, purge and drop', 0.4, function () {
+test.run('open makes the table script (name, hash, deleted, changed, reClassify, browserOnly, nodeOnly, heldBy, heldSince) when it is not there, and answers get, all, names, put, gone, unclassified, owed, classify, classified, reclassify, restricted, purge, drop and hold', 0.4, function () {
   if (!E) return false;
   const f = fresh();
   const cols = f.db.prepare('PRAGMA table_info(script)').all().map(function (c) { return c.name; }).sort().join();
-  return (cols === 'browserOnly,changed,deleted,hash,name,nodeOnly,reClassify' && VERBS.every(function (k) { return typeof f.x[k] === 'function'; })) || false;
+  return (cols === 'browserOnly,changed,deleted,hash,heldBy,heldSince,name,nodeOnly,reClassify' && VERBS.every(function (k) { return typeof f.x[k] === 'function'; })) || false;
 }, test.limit.quick);
 test.run('put files a script as live and owing classification, and get answers its row; get of a script never filed answers null', 0.4, function () {
   if (!E) return false;
@@ -124,6 +124,25 @@ test.run('purge deletes the rows of gone scripts and answers their names, sorted
   f.x.gone(C, 2); f.x.gone(B, 2);
   const names = f.x.purge();
   return (json(names) === json([B, C]) && raw(f.db, B) === null && raw(f.db, C) === null && raw(f.db, A) !== null && json(f.x.purge()) === json([])) || false;
+}, test.limit.quick);
+test.run('hold sets heldBy and heldSince of one script, and nothing else of it or of another; a script filed anew is held by nobody', 0.4, function () {
+  if (!E) return false;
+  const f = fresh();
+  f.x.put(A, 'a', 1); f.x.put(B, 'b', 1);
+  const before = json(raw(f.db, A));
+  f.x.hold(A, 'who', 55);
+  const a = raw(f.db, A); const b = raw(f.db, B);
+  const rest = Object.assign({}, a, { heldBy: '', heldSince: 0 });
+  return (a.heldBy === 'who' && a.heldSince === 55 && json(rest) === before && b.heldBy === '' && b.heldSince === 0) || false;
+}, test.limit.quick);
+test.run('open adds heldBy and heldSince to a script table without them, and keeps its rows', 0.4, function () {
+  if (!E) return false;
+  const db = new DatabaseSync(':memory:');
+  db.exec('CREATE TABLE script (name TEXT PRIMARY KEY, hash TEXT NOT NULL DEFAULT \'\', deleted INTEGER NOT NULL DEFAULT 0, changed INTEGER NOT NULL, reClassify INTEGER NOT NULL DEFAULT 1, browserOnly INTEGER NOT NULL DEFAULT 0, nodeOnly INTEGER NOT NULL DEFAULT 0)');
+  db.prepare('INSERT INTO script (name, hash, changed) VALUES (?, ?, 1)').run(A, 'a');
+  const x = E.open(db);
+  const r = x.get(A);
+  return (!!r && r.hash === 'a' && r.heldBy === '' && r.heldSince === 0) || false;
 }, test.limit.quick);
 test.run('drop deletes the row of a script, live or gone, and no other', 0.4, function () {
   if (!E) return false;

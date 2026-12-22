@@ -1,6 +1,6 @@
 # spirit/type/object/testHolder/script.js
 
-The type spirit.type.object.testHolder (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): who holds a red: its holder. It is the reply of `app/testicle/testicle.hold.json`.
+The type spirit.type.object.testHolder (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): who holds a red script: its holder. It is the reply of `app/testicle/script.hold.json`.
 
 ## Requirements
 

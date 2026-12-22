@@ -12,7 +12,7 @@ const AT = 'spirit/a/test/script.js';
 const BT = 'spirit/b/test/script.js';
 const G1 = 'spirit/test/g1.js';
 const COG = 'spirit/a/cognitive/job/gaps.json';
-const VERBS = ['add', 'tested', 'retire', 'hold', 'row', 'current', 'history', 'ofSuite', 'currentOf', 'titlesOf', 'rowsOf', 'erase', 'titlesElsewhere', 'titleInSuite', 'ofTitle', 'retitle', 'currents', 'reds', 'redsBySeverity', 'redSuitesOf', 'redCount', 'blueCount', 'topTest', 'topScript', 'timed', 'classifiedBy', 'redScriptsOf', 'testsSince', 'retireOfPair', 'dropPair', 'dropScript', 'dropNamed', 'named'];
+const VERBS = ['add', 'tested', 'retire', 'row', 'current', 'history', 'ofSuite', 'currentOf', 'titlesOf', 'rowsOf', 'erase', 'titlesElsewhere', 'titleInSuite', 'ofTitle', 'retitle', 'currents', 'reds', 'redsBySeverity', 'redSuitesOf', 'redCount', 'blueCount', 'topTest', 'topScript', 'timed', 'classifiedBy', 'redScriptsOf', 'testsSince', 'retireOfPair', 'dropPair', 'dropScript', 'dropNamed', 'named'];
 
 let E = null;
 const fresh = function () { const db = new DatabaseSync(':memory:'); return { db: db, x: E.open(db) }; };
@@ -25,28 +25,38 @@ test.run('spirit/app/testicle/testicle/script.js exists and loads, handing out o
   try { E = LOADER.requireScript(SUBJECT); } catch (e) { E = null; }
   return (!!E && typeof E.open === 'function') || false;
 }, test.limit.quick);
-test.run('open makes the table testicle (id, script, suite, test, current, verified, tested, judged, severity, suiteHash, testHash, heldBy, heldSince, ms) with its two indexes when it is not there, and answers every verb of the doc; it holds no hand limit', 0.4, function () {
+test.run('open makes the table testicle (id, script, suite, test, current, verified, tested, judged, severity, suiteHash, testHash, ms) with its two indexes when it is not there, and answers every verb of the doc; it holds no hand limit', 0.4, function () {
   if (!E) return false;
   const f = fresh();
   const cols = f.db.prepare('PRAGMA table_info(testicle)').all().map(function (c) { return c.name; }).sort().join();
   const idx = f.db.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'testicle' AND name LIKE 'testicle_%'").all().map(function (r) { return r.name; }).sort().join();
-  return (cols === 'current,heldBy,heldSince,id,judged,ms,script,severity,suite,suiteHash,test,testHash,tested,verified' && typeof f.x.setLimit === 'undefined' && idx === 'testicle_current,testicle_key' && VERBS.every(function (k) { return typeof f.x[k] === 'function'; })) || false;
+  return (cols === 'current,id,judged,ms,script,severity,suite,suiteHash,test,testHash,tested,verified' && typeof f.x.setLimit === 'undefined' && idx === 'testicle_current,testicle_key' && VERBS.every(function (k) { return typeof f.x[k] === 'function'; })) || false;
 }, test.limit.quick);
-test.run('open adds testHash, heldBy, heldSince and ms to a table of the oldest shape, and keeps its rows; it adds no limitMs', 0.6, function () {
+test.run('open adds testHash and ms to a table of the oldest shape, and keeps its rows; it adds no limitMs', 0.6, function () {
   if (!E) return false;
   const db = new DatabaseSync(':memory:');
   db.exec("CREATE TABLE testicle (id INTEGER PRIMARY KEY, script TEXT NOT NULL, suite TEXT NOT NULL, test TEXT NOT NULL, current INTEGER NOT NULL DEFAULT 1, verified INTEGER NOT NULL, tested INTEGER NOT NULL, judged TEXT NOT NULL DEFAULT '', severity REAL NOT NULL DEFAULT 0, suiteHash TEXT NOT NULL DEFAULT '')");
   db.prepare('INSERT INTO testicle (script, suite, test, verified, tested) VALUES (?, ?, ?, 1, 5)').run(A, AT, 'old');
   const x = E.open(db);
   const r = x.current(A, AT, 'old');
-  return (!!r && r.testHash === '' && r.heldBy === '' && r.heldSince === 0 && r.ms === 0 && !('limitMs' in r)) || false;
+  return (!!r && r.testHash === '' && r.ms === 0 && !('limitMs' in r)) || false;
+}, test.limit.quick);
+test.run('open takes heldBy and heldSince off a table that holds them, and keeps its rows: a hold is on a script, not on a test row', 0.6, function () {
+  if (!E) return false;
+  const db = new DatabaseSync(':memory:');
+  db.exec("CREATE TABLE testicle (id INTEGER PRIMARY KEY, script TEXT NOT NULL, suite TEXT NOT NULL, test TEXT NOT NULL, current INTEGER NOT NULL DEFAULT 1, verified INTEGER NOT NULL, tested INTEGER NOT NULL, judged TEXT NOT NULL DEFAULT '', severity REAL NOT NULL DEFAULT 0, suiteHash TEXT NOT NULL DEFAULT '', heldBy TEXT NOT NULL DEFAULT '', heldSince INTEGER NOT NULL DEFAULT 0)");
+  db.prepare("INSERT INTO testicle (script, suite, test, verified, tested, heldBy, heldSince) VALUES (?, ?, ?, 0, 5, 'who', 55)").run(A, AT, 'held');
+  const x = E.open(db);
+  const cols = db.prepare('PRAGMA table_info(testicle)').all().map(function (c) { return c.name; });
+  const r = x.current(A, AT, 'held');
+  return (!!r && r.test === 'held' && cols.indexOf('heldBy') === -1 && cols.indexOf('heldSince') === -1 && !('heldBy' in r)) || false;
 }, test.limit.quick);
 test.run('add files a current test row and answers its id; row answers it by id, and null for an id never given', 0.4, function () {
   if (!E) return false;
   const f = fresh();
   const id = add(f, A, AT, 'one', { verified: 0, tested: 9, judged: 'j', severity: 0.7, suiteHash: 'sh', testHash: 'th', ms: 12 });
   const r = f.x.row(id);
-  return (typeof id === 'number' && !!r && r.id === id && r.script === A && r.suite === AT && r.test === 'one' && r.current === 1 && r.verified === 0 && r.tested === 9 && r.judged === 'j' && r.severity === 0.7 && r.suiteHash === 'sh' && r.testHash === 'th' && r.ms === 12 && r.heldBy === '' && r.heldSince === 0 && f.x.row(id + 99) === null) || false;
+  return (typeof id === 'number' && !!r && r.id === id && r.script === A && r.suite === AT && r.test === 'one' && r.current === 1 && r.verified === 0 && r.tested === 9 && r.judged === 'j' && r.severity === 0.7 && r.suiteHash === 'sh' && r.testHash === 'th' && r.ms === 12 && !('heldBy' in r) && !('heldSince' in r) && f.x.row(id + 99) === null) || false;
 }, test.limit.quick);
 test.run('open takes the dead column limitMs off a table that has it, and keeps its rows', 0.6, function () {
   if (!E) return false;
@@ -75,14 +85,14 @@ test.run('tested sets tested, judged, severity, suiteHash, testHash and ms of on
   const r = f.x.row(a);
   return (r.tested === 20 && r.judged === 'jj' && r.severity === 0.9 && r.suiteHash === 'S' && r.testHash === 'T' && r.ms === 33 && r.verified === 1 && f.x.row(b).tested === 1) || false;
 }, test.limit.quick);
-test.run('retire makes one row no longer current, hold sets heldBy and heldSince; each touches that row only', 0.4, function () {
+test.run('retire makes one row no longer current and touches that row only', 0.4, function () {
   if (!E) return false;
   const f = fresh();
   const a = add(f, A, AT, 'one');
   const b = add(f, A, AT, 'two');
-  f.x.retire(a); f.x.hold(b, 'who', 55);
+  f.x.retire(a);
   const ra = f.x.row(a); const rb = f.x.row(b);
-  return (ra.current === 0 && ra.heldBy === '' && rb.heldBy === 'who' && rb.heldSince === 55 && rb.current === 1) || false;
+  return (ra.current === 0 && rb.current === 1) || false;
 }, test.limit.quick);
 test.run('history answers every row of a script, suite and title, the newest id first, retired ones too; rowsOf answers the same rows in id order', 0.4, function () {
   if (!E) return false;

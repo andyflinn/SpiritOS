@@ -10,14 +10,14 @@ nothing by itself. Debug testicle sees only its fakes folder, so the scripts the
 ## Requirements
 
 - It serves script.get, script.search, script.set, suite.search, suite.set, testicle.search, testicle.result, testicle.rename,
-  testicle.hold, run, run.red, busy, preferences, subscribe and unsubscribe; none is refused as a verb it has not.
+  script.hold, run, run.red, busy, preferences, subscribe and unsubscribe; none is refused as a verb it has not.
 - An op among a verb's arguments is refused at the door.
 - script.search (goal/G49.58, box v54) reads testicle's script table: with no words it answers a payload of rows, more a boolean; its items are keyed by the script path, the label the row without hash and without deleted; the full path of a
   script the file cache lacks (a planted server script, `zzServed/server/script.js`) or of a servable one is listed first.
 - script.get answers the row of the script it names; script.set sets its class and answers the row.
 - suite.set sets a suite's success; suite.search with result red lists the red suites, result green the green ones.
 - testicle.result sets a result; testicle.search with result red alone is the red search and lists it. testicle.rename of a
-  title no row has: `no-such-test`, 404. testicle.hold without a test is refused; asked without holder, the red unheld.
+  title no row has: `no-such-test`, 404. script.hold without a script is refused; asked without holder, the red script unheld.
 - busy answers a boolean; preferences asked with nothing answers interactive, true by default.
 
 ## What its test must try to break

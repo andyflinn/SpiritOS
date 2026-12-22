@@ -1728,24 +1728,24 @@ function redVerb() {
 }
 function hold(a, caller) {
   const script = posix(String(a.script || '')).replace(/^\.?\//, '');
-  const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');
-  const name = String(a.test || '');
-  if (!script || !suite || !name) throw refused('key-missing');
+  if (!script) throw refused('key-missing');
+  if (!/\.js$/.test(script) || isSuite(script) || script.indexOf('..') !== -1 || ignored(path.join(RUN, script)) || !there(script)) throw refused('not-a-production-script');
   const asker = String((caller && caller.key) || '');
-  const row = testTable.current(script, suite, name);
-  if (!row || row.verified) throw refused('no-current-red');
+  const row = scripts.get(script);
+  const red = testTable.redSuitesOf(script).length > 0;
   const now = Date.now();
-  const by = String(row.heldBy || '');
-  const standing = !!by && now - Number(row.heldSince || 0) < HOLD_MS;
-  if (by && !standing) testTable.hold(Number(row.id), '', 0);
+  const by = String((row && row.heldBy) || '');
+  const standing = !!by && red && now - Number(row.heldSince || 0) < HOLD_MS;
+  if (by && !standing) scripts.hold(script, '', 0);
+  if (!red) throw refused('no-current-red');
   if (a.holder === undefined) {
     if (!standing) return { holder: '' };
-    if (by === asker) { testTable.hold(Number(row.id), '', 0); return { holder: '' }; }
+    if (by === asker) { scripts.hold(script, '', 0); return { holder: '' }; }
     return { holder: by };
   }
   if (String(a.holder) !== asker) throw refused('not-the-asker');
   if (standing) throw Object.assign(refused('held'), { extra: { heldBy: by, heldSince: Number(row.heldSince) } });
-  testTable.hold(Number(row.id), asker, now);
+  scripts.hold(script, asker, now);
   return { holder: asker };
 }
 const CODES = {
@@ -1767,9 +1767,9 @@ const CODES = {
   'suite-has-edits': { status: 409, text: 'the suite file or its spec has edits of its own' },
   'push-failed': { status: 409, text: 'the change could not be pushed, and was put back' },
   'key-missing': { status: 400, text: 'key argument missing' },
-  'no-current-red': { status: 404, text: 'no current red row for that key' },
+  'no-current-red': { status: 404, text: 'the script has no current red' },
   'not-the-asker': { status: 400, text: 'holder must be the asker\'s own ID' },
-  'held': { status: 409, text: 'the red is held, and the hold has not expired' },
+  'held': { status: 409, text: 'the script is held, and the hold has not expired' },
 };
 
 module.exports = { wholeLab: wholeLab, runRed: runRed, exposedSet: exposedSet, exposedGet: exposedGet, clearScriptJson: clearScriptJson, scriptSearch: scriptSearch, redVerb: redVerb, run: run, runAll: runAll, runAllCancel: runAllCancel, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,

@@ -19,6 +19,7 @@ const T = 'spirit/app/testicle/temp/spirit/';
 const NONE = T + 'script.js', NONES = T + 'test/script.js';
 const BR = T + 'browser/script.js', BRS = T + 'browser/test/script.js';
 const ND = T + 'node/script.js', NDS = T + 'node/test/script.js';
+const CALM = T + 'calm/script.js', CALMS = T + 'calm/test/script.js';
 const THREE = [NONE, BR, ND];
 const OWN = {}; OWN[NONE] = NONES; OWN[BR] = BRS; OWN[ND] = NDS;
 const CLS = 'spirit/app/testicle/temp/spirit/testicle/scriptClassify/script.js';
@@ -106,6 +107,7 @@ function scratch() {
   const paths = PATHS;
   THREE.forEach(function (f) { put(f, "'use strict';\n// " + f + '\n'); put(OWN[f], OWN_FAKE(paths(OWN[f]), path.posix.basename(path.posix.dirname(f)))); });
   put(CLS, CLASSIFIER_FAKE(paths(CLS)));
+  put(CALM, "'use strict';\n");
   put(CLS_PART, "'use strict';\nmodule.exports = { part: 1 };\n");
   put(GEN, GENERAL_FAKE(paths(GEN), 'general')); put(GNODE, GENERAL_FAKE(paths(GNODE), 'node')); put(GBR, GENERAL_FAKE(paths(GBR), 'browser'));
   const on = path.join(run, 'spirit', 'state', 'app', 'testicle');
@@ -1257,46 +1259,72 @@ test.run('a title change is refused: no row of it, the same title, not once a li
 }, test.limit.quick);
 
 const HOLD_RED = { script: NONE, suite: NONES, test: 'none is held' };
+const HOLD_SCRIPT = { script: NONE };
 const refusedByHold = function (r) { return r.status >= 400 && !(r.body && /no-such-verb|no-interface/.test(String(r.body.code || ''))) && !/no verb/.test(r.text); };
 const answers = function (r, v) { return r.body === v || (!!r.body && typeof r.body === 'object' && r.body.holder === v) || r.text === JSON.stringify(v); };
-const heldRow = function () { let d = null; try { d = db(); return d.prepare('SELECT heldBy, heldSince FROM testicle WHERE current = 1 AND script = ? AND suite = ? AND test = ?').get(HOLD_RED.script, HOLD_RED.suite, HOLD_RED.test) || null; } catch (e) { return null; } finally { try { if (d) d.close(); } catch (e) {  } } };
+const heldRow = function (name) { let d = null; try { d = db(); return d.prepare('SELECT heldBy, heldSince FROM script WHERE name = ?').get(name || NONE) || null; } catch (e) { return null; } finally { try { if (d) d.close(); } catch (e) {  } } };
 const HOLD = {};
-test.run('a hold without a test is refused; of a green test, refused', 0.4, async function () {
+const holdCode = function (r) { return String((r.body && r.body.code) || ''); };
+const calmReds = function () { let d = null; try { d = db(); return d.prepare('SELECT suite, test FROM testicle WHERE current = 1 AND verified = 0 AND script = ?').all(CALM); } catch (e) { return null; } finally { try { if (d) d.close(); } catch (e) {  } } };
+const calmed = async function () { const reds = calmReds(); if (!reds) return false; for (const r of reds) await ask('testicle.result', { script: CALM, suite: r.suite, test: r.test, verified: true, severity: 0.1 }); const left = calmReds(); return !!left && !left.length; };
+test.run('a hold without a script, of a suite, or of a production script with no red is refused', 0.4, async function () {
+  if (!up()) return false;
+  const a = await ask('script.hold', {});
+  const b = await ask('script.hold', { script: NONES });
+  const calm = await calmed();
+  const c = await ask('script.hold', { script: CALM });
+  return (calm && refusedByHold(a) && refusedByHold(b) && refusedByHold(c) && holdCode(c) === 'no-current-red') || false;
+}, test.limit.quick);
+test.run('testicle.hold is gone: a hold of one testicle row is no verb any more', 0.4, async function () {
+  if (!up()) return false;
+  const r = await ask('testicle.hold', HOLD_RED);
+  return (r.status >= 400 && !answers(r, '')) || false;
+}, test.limit.quick);
+test.run('a red script nobody holds, asked without holder, answers ""; a holder not the asker is refused', 0.6, async function () {
   if (!up()) return false;
   await ask('testicle.result', Object.assign({ verified: false, severity: 0.5 }, HOLD_RED));
-  await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is green', verified: true, severity: 0.5 });
-  const a = await ask('testicle.hold', { script: NONE, suite: NONES });
-  const b = await ask('testicle.hold', { script: NONE, suite: NONES, test: 'none is green' });
-  return (refusedByHold(a) && refusedByHold(b)) || false;
-}, test.limit.quick);
-test.run('a red nobody holds, asked without holder, answers ""; a holder not the asker is refused', 0.6, async function () {
-  if (!up()) return false;
-  const a = await ask('testicle.hold', HOLD_RED);
-  const b = await ask('testicle.hold', Object.assign({ holder: 'MCowBQYDK2VwAyEAnotTheAsker' }, HOLD_RED));
+  const a = await ask('script.hold', HOLD_SCRIPT);
+  const b = await ask('script.hold', Object.assign({ holder: 'MCowBQYDK2VwAyEAnotTheAsker' }, HOLD_SCRIPT));
   return (a.status === 200 && answers(a, '') && refusedByHold(b)) || false;
 }, test.limit.quick);
-test.run('the asker\'s own key holds it, with its time; holding again is refused; asking without holder releases it', 0.8, async function () {
+test.run('the asker\'s own key holds the script, on its row of the script table with its time; holding again is refused; asking without holder releases it', 0.8, async function () {
   if (!up()) return false;
   const card = await call('spirit.card', {});
   HOLD.me = card.body && card.body.publicKey;
   if (!HOLD.me) return false;
   const before = Date.now();
-  const a = await ask('testicle.hold', Object.assign({ holder: HOLD.me }, HOLD_RED));
+  const a = await ask('script.hold', Object.assign({ holder: HOLD.me }, HOLD_SCRIPT));
   const held = heldRow();
-  const b = await ask('testicle.hold', Object.assign({ holder: HOLD.me }, HOLD_RED));
-  const c = await ask('testicle.hold', HOLD_RED);
+  const b = await ask('script.hold', Object.assign({ holder: HOLD.me }, HOLD_SCRIPT));
+  const c = await ask('script.hold', HOLD_SCRIPT);
   const freed = heldRow();
   return (a.status === 200 && answers(a, HOLD.me) && !!held && held.heldBy === HOLD.me && Number(held.heldSince) >= before - 1000 &&
     refusedByHold(b) && c.status === 200 && answers(c, '') && !!freed && !freed.heldBy) || false;
 }, test.limit.quick);
-test.run('a hold older than an hour has expired: holding it again succeeds', 0.6, async function () {
+test.run('a hold older than an hour has expired: holding the script again succeeds', 0.6, async function () {
   if (!up() || !HOLD.me) return false;
-  if ((await ask('testicle.hold', Object.assign({ holder: HOLD.me }, HOLD_RED))).status !== 200) return false;
+  if ((await ask('script.hold', Object.assign({ holder: HOLD.me }, HOLD_SCRIPT))).status !== 200) return false;
   const d = new DatabaseSync(DB, { timeout: 5000 });
-  try { d.prepare('UPDATE testicle SET heldSince = ? WHERE current = 1 AND script = ? AND suite = ? AND test = ?').run(Date.now() - 61 * 60000, HOLD_RED.script, HOLD_RED.suite, HOLD_RED.test); } finally { d.close(); }
-  const r = await ask('testicle.hold', Object.assign({ holder: HOLD.me }, HOLD_RED));
-  await ask('testicle.hold', HOLD_RED);
+  try { d.prepare('UPDATE script SET heldSince = ? WHERE name = ?').run(Date.now() - 61 * 60000, NONE); } finally { d.close(); }
+  const r = await ask('script.hold', Object.assign({ holder: HOLD.me }, HOLD_SCRIPT));
+  await ask('script.hold', HOLD_SCRIPT);
   return (r.status === 200 && answers(r, HOLD.me)) || false;
+}, test.limit.quick);
+test.run('a hold ends when the script has no red left: its red turned green, the hold is cleared from its row and asking is refused', 0.8, async function () {
+  if (!up() || !HOLD.me) return false;
+  const red = { script: CALM, suite: CALMS, test: 'calm is held' };
+  if (!(await calmed())) return false;
+  await ask('testicle.result', Object.assign({ verified: false, severity: 0.5 }, red));
+  const a = await ask('script.hold', { script: CALM, holder: HOLD.me });
+  const held = heldRow(CALM);
+  await ask('testicle.result', Object.assign({ verified: true, severity: 0.5 }, red));
+  const b = await ask('script.hold', { script: CALM });
+  const freed = heldRow(CALM);
+  return (a.status === 200 && !!held && held.heldBy === HOLD.me && holdCode(b) === 'no-current-red' && !!freed && !freed.heldBy) || false;
+}, test.limit.quick);
+test.run('the testicle table holds no hold: its columns heldBy and heldSince are gone', 0.6, function () {
+  let d = null;
+  try { d = db(); const cols = d.prepare('PRAGMA table_info(testicle)').all().map(function (c) { return c.name; }); return (cols.length > 0 && cols.indexOf('heldBy') === -1 && cols.indexOf('heldSince') === -1) || false; } catch (e) { return false; } finally { try { if (d) d.close(); } catch (e) {  } }
 }, test.limit.quick);
 
 const testicleAnswers = function () { return call('spirit.app.testicle.busy', {}).then(function (r) { return r.status === 200; }); };
@@ -2135,8 +2163,8 @@ test.run('in manual the ttl counts only the run in hand: two scripts changed and
 test.run('while a publishdata job runs the queue is not counted: scripts changed in auto during it, no ttl above zero is heard', 0.9, async function () {
   if (!up()) return false;
   await learnTimes();
-  await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
   if ((await hold(true)).status !== 200) return false;
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
   const heard = listen();
   await heardOn(heard);
   touch(NONE);

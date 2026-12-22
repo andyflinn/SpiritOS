@@ -39,7 +39,7 @@ const UNSERVABLE_SCRIPT = FAKES + 'server/script.js';
 const UNSERVABLE_SUITE = FAKES + 'server/test/script.js';
 const FAKE = "'use strict';\nmodule.exports = {};\n";
 const TITLE = 'zz a result the server test sets';
-const SERVED = ['script.get', 'script.search', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'testicle.hold', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.red', 'busy', 'preferences', 'subscribe', 'unsubscribe'];
+const SERVED = ['script.get', 'script.search', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'script.hold', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.red', 'busy', 'preferences', 'subscribe', 'unsubscribe'];
 const W = { node: null, on: '', P: null, base: '', up: false, none: null };
 const ask = function (verb, args) { return call(W.base, 'spirit.app.testicle.' + verb, args || {}); };
 test.after(async function () {
@@ -136,14 +136,14 @@ test.run('testicle.rename of a title no row has is refused no-such-test', 0.2, a
   const r = await ask('testicle.rename', { script: SCRIPT, suite: SUITE, oldTitle: 'zz a title no row has', title: 'zz another title' });
   return (r.status === 404 && codeOf(r) === 'no-such-test') || false;
 }, test.limit.quick);
-test.run('testicle.hold without a test is refused', 0.2, async function () {
+test.run('script.hold without a script is refused', 0.2, async function () {
   if (!W.up) return false;
-  const r = await ask('testicle.hold', { script: SCRIPT, suite: SUITE });
+  const r = await ask('script.hold', {});
   return r.status === 400 ? true : false;
 }, test.limit.quick);
-test.run('testicle.hold of the red result just set, asked without holder, answers it unheld', 0.4, async function () {
+test.run('script.hold of the script whose red result was just set, asked without holder, answers it unheld', 0.4, async function () {
   if (!W.up) return false;
-  const r = await ask('testicle.hold', { script: SCRIPT, suite: SUITE, test: TITLE });
+  const r = await ask('script.hold', { script: SCRIPT });
   return (r.status === 200 && !!r.body && r.body.holder === '') || false;
 }, test.limit.quick);
 

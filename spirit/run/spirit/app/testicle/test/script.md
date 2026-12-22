@@ -9,7 +9,7 @@ every verb it serves, each argument with its rule. Owed since the rule *"every p
 - It exports `{ verbs }` and nothing else, its verbs a list of names (goal/G49.42: the loader puts the table from each
   `<verb>.json` in its place); every rule of that table is one of `spirit.ruleNames` or a type's path.
 - ONE VERB PER ACTION (goal/G49.50, box v2): its verbs are `script.get`, `script.set`, `suite.search`, `suite.set`,
-  `testicle.search`, `testicle.result`, `testicle.rename`, `testicle.hold`, and the app's own `run`, `busy` and `preferences`.
+  `testicle.search`, `testicle.result`, `testicle.rename`, `script.hold`, and the app's own `run`, `busy` and `preferences`.
   None of the old verbs is left: `script`, `suite`, `testicle`, `red`, `hold`,
   `script.classify`, `suite.success`, `testicle.set`, `testicle.title`; the testicle op type is gone.
 - Each is declared field by field in its own `<verb>.json`, request and reply as the box lists them, with no `op`.

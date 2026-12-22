@@ -27,7 +27,7 @@ appServer.serve(module.exports = {
   'run.limit.get': verb(function () { return engine.runLimitGet(); }),
   'run.limit.set': verb(function (a) { return engine.runLimitSet(a); }),
   red: verb(function () { return engine.redVerb(); }),
-  'testicle.hold': { accepts: anObject, handler: function (a, caller) { return engine.hold(a, caller); } },
+  'script.hold': { accepts: anObject, handler: function (a, caller) { return engine.hold(a, caller); } },
   run: {
     accepts: anObject,
     handler: function (a) { return engine.run(a); },

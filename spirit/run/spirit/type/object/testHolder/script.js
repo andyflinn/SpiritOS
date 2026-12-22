@@ -6,7 +6,7 @@
   var T = {
     members: MEMBERS,
     defaultValue: function () { return {"holder":""}; },
-    ruleDescription: function () { return "who holds a red: its holder"; },
+    ruleDescription: function () { return "who holds a red script: its holder"; },
     isValid: function (v) {
       if (v === null || typeof v !== 'object' || Array.isArray(v)) no("a testHolder is an object");
       var sp = spiritOf();

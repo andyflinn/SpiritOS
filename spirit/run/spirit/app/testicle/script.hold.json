@@ -1,0 +1,5 @@
+{
+  "description": "a red production script held by the one fixing it, by its path {script}, holder optional; one hold covers every red of the script, in any suite. The asker is the caller's key, never an argument. Without holder it asks: {holder: \"\"} when the script is not held or its hold has expired (an expired hold is cleared), {holder: <ID>} when someone else holds it, and its holder asking lets it go, answering {holder: \"\"}. With holder, the asker's own ID, it holds a script not held or expired, answering {holder: <the asker's ID>}. A hold stands 60 minutes, or until the script has no red left. Refused: \"key argument missing\", \"not a production script\", \"the script has no current red\", \"holder must be the asker's own ID\", \"the script is held, and the hold has not expired\" (its heldBy and heldSince beside it, the asker's own hold too: to keep a script past the hour, let it go and hold it again).",
+  "request": "spirit/type/object/scriptHoldAsk/script.js",
+  "reply": "spirit/type/object/testHolder/script.js"
+}

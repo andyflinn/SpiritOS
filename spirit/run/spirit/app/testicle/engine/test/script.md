@@ -4,7 +4,7 @@ testicle's engine (goal/G47.1, the server cycle; out of the server since goal/G4
 queue, the runner and the database, moves out to engine/script.js"): it keeps the tables of testicle.db in sync with run:// by itself.
 It runs only inside testicle's server, so its test, `./script.js`, judges it through the verbs that server serves for it: one verb per action on its script,
 suite and testicle tables (goal/G49.50: script.get, script.set, suite.search, suite.set, testicle.search, testicle.result,
-testicle.rename, testicle.hold), and run, busy and preferences. The tables' columns are goal/G45.1's box.
+testicle.rename, script.hold), and run, busy and preferences. The tables' columns are goal/G45.1's box.
 
 ## How its test judges: three fakes, no real runs (goal/G49.41)
 
@@ -634,3 +634,12 @@ Andy, 2026-12-22: *"ASSERT THAT THE ONE NODE AND ONE BROWSER SURVIVE EVERY FUCKI
 ## No hand limits (goal/G49.75)
 
 Andy, 2026-12-22: *"NO HAND-LIMITS ALLOWED. ASSERT THAT!"*. Testicle offers no verb to set a test's limit by hand: testicle.time.limit is gone, with its form on the detail tab and its column in the table's reads and writes. The engine hands a suite only its tests' best times. The check asks testicle.time.limit for a test that has a row: refused, and the row holds no limit.
+
+## A hold is on a script (goal/G49.75)
+
+Andy: *"what th testicle server REALLY is supposed to hold is a MOTHERFUCKING SCRIPT! not one stupid testicle row"*.
+
+- `script.hold {script, holder?}` holds a production script with at least one current red, in any suite; the hold sits on the script's row of the script table, with its time.
+- Refused: no script (`key-missing`), a suite or no production script (`not-a-production-script`), a script with no red (`no-current-red`), a holder that is not the asker (`not-the-asker`), a script another holds (`held`).
+- Asked without holder it says who holds it; the holder asking lets it go. A hold older than an hour has expired, and a hold ends when the script has no red left: it is cleared from the row.
+- `testicle.hold` is no verb any more, and the testicle table holds no `heldBy` or `heldSince`.
