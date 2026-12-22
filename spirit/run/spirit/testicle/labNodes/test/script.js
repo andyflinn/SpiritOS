@@ -94,6 +94,18 @@ test.run('a process left running in a lab node\'s folder, noted nowhere, is ende
   while (up && Date.now() < at) { try { process.kill(left.pid, 0); } catch (e) { up = false; } if (up) await new Promise(function (r) { setTimeout(r, 50); }); }
   return (ended >= 1 && !up) || false;
 }, test.limit.slow, { why: 'it lists the machine\'s processes and waits for one to end' });
+test.run('a slot left dirty by a node noted nowhere is swept before its reset: that node\'s process is ended, the slot clean again', 0.4, async function () {
+  if (!H.lab) return false;
+  fs.writeFileSync(path.join(H.lab.run, 'zz-stray-litter'), 'x');
+  const stray = childNode.start({ args: ['-e', 'setInterval(function () {}, 1000)', path.join(H.lab.root, 'spirit', 'run', 'zz-stray-node')] });
+  let over = false;
+  stray.done.then(function () { over = true; });
+  await LAB.reset(H.lab.name, H.lab.sha);
+  const at = Date.now() + 10000;
+  while (!over && Date.now() < at) await new Promise(function (r) { setTimeout(r, 50); });
+  if (!over) stray.kill();
+  return (over && !fs.existsSync(path.join(H.lab.run, 'zz-stray-litter'))) || false;
+}, test.limit.slow, { why: 'it lists the machine\'s processes and waits for one to end' });
 test.run('release frees the node: its lock is gone', 0.4, function () {
   if (!H.lab) return false;
   H.lab.release();

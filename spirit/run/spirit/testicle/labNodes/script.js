@@ -253,12 +253,11 @@ async function cleanAt(dir, sha) {
   return oid === sha && lines.every(function (l) { return l.charAt(0) === '#'; });
 }
 async function reset(name, sha) {
-  const noted = fs.existsSync(pidPath(name));
   stopNode(name);
   const dir = path.join(NODES, name);
-  if (noted) await endInFolder(dir);
-  if (!fs.existsSync(path.join(dir, '.git'))) { await withLabLock(function () { return addWorktree(dir, sha); }); return dir; }
+  if (!fs.existsSync(path.join(dir, '.git'))) { await endInFolder(dir); await withLabLock(function () { return addWorktree(dir, sha); }); return dir; }
   if (await cleanAt(dir, sha)) return dir;
+  await endInFolder(dir);
   return resetTree(name, dir, sha);
 }
 
