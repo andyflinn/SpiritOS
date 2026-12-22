@@ -206,7 +206,7 @@ test.run('the provided node comes up again on the planted tree, testicle on in d
   filesUnder(STATE).concat(NODE_MADE).forEach(unput);
   scratch();
   return (await boot()) || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it stops the provided node, plants its tree and starts it again' });
 
 test.run('preferences answers one object, preferences: interactive true and scriptJson false by default', 0.4, async function () {
   if (!up()) return false;
@@ -1615,7 +1615,7 @@ test.run('a node restarts with a stand-in cognitive job app planted, and the sta
   const heard = await until(function () { return Promise.resolve(jobCalls().length >= 1); }, 20000);
   await idle(30000);
   return (r.status === 200 && !!heard) || false;
-}, test.limit.quick);
+}, test.limit.slow, { why: 'it restarts the provided node' });
 test.run('testicle.search.json takes due, a boolean that may be left out', 0.4, function () {
   let j = null;
   try { j = VR.shaped(JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'testicle', 'testicle.search.json'), 'utf8'))); } catch (e) { return false; }

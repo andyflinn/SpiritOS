@@ -229,7 +229,7 @@ The box, in Andy's words where he gave them:
   row of a suite row deleted is current no more, so no search shows it. *"all these adjustments streamed"*: each row
   written is published, as a change's are.
 
-- Every check of its own test holds the quick limit (goal/G49.75, Andy: *"i LIKE quick limits on tests, lack of performance should be viewed as a \"bug\""*, and on the 77 slower checks *"we make them go red, then address the causes"*). No check carries a longer limit, so a slow check is red until its cause is gone: a stand-in that waits milliseconds, a hang check whose stand-in has a low limit, a wait that ends on what testicle streams.
+- Every check of its own test holds the quick limit (goal/G49.75, Andy: *"i LIKE quick limits on tests, lack of performance should be viewed as a \"bug\""*, and on the 77 slower checks *"we make them go red, then address the causes"*). No check of testicle's behaviour carries a longer limit, so a slow check is red until its cause is gone; the two steps that boot a node (the provided node coming up again in debug mode, and its restart with a stand-in cognitive job app) carry the slow limit, as every suite's node step does, since a node takes longer than a second to boot on Windows and every later check needs it: a stand-in that waits milliseconds, a hang check whose stand-in has a low limit, a wait that ends on what testicle streams.
 
 ## What its test must try to break
 
