@@ -244,11 +244,11 @@ test.run('once the old feed is cut, the face\'s stream stays open and the newer 
   F.two = feed();
   F.two.write(JSON.stringify({ event: 'zz-second', data: {} }) + '\n');
   await wait(function () { return face.lines.join('').indexOf('zz-second') !== -1; });
-  F.one.destroy();
-  await wait(function () { return face.ended; }, 1500);
+  await new Promise(function (r) { F.one.on('close', r); F.one.destroy(); });
   F.two.write(JSON.stringify({ event: 'zz-third', data: {} }) + '\n');
-  return (!face.ended && !!(await wait(function () { return face.lines.join('').indexOf('zz-third') !== -1; }))) || false;
-}, test.limit.slow, { why: 'it watches the face stream for 1.5 s after the old feed is cut' });
+  const third = await wait(function () { return face.lines.join('').indexOf('zz-third') !== -1; });
+  return (!!third && !face.ended) || false;
+}, test.limit.slow, { why: 'it feeds the face through the relay and waits for the events to arrive' });
 
 test.run('the relay ends the face\'s stream: the face sees it end, and retries', 0.2, async function () {
   if (!F.two) return false;

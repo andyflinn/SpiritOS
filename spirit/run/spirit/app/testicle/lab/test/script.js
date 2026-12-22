@@ -64,12 +64,14 @@ test.run('a hand with every slot held waits, and is answered the slot a give fre
     const asked = [];
     for (let i = 0; i < L.MAX_LAB_NODES; i++) asked.push(M.hand({ files: {} }, { pid: process.pid }));
     const held = await Promise.all(asked);
-    let answered = null;
-    const waiting = M.hand({ files: { 'late.txt': 'x' } }, { pid: process.pid }).then(function (s) { answered = s; return s; });
-    const stillWaiting = !(await until(function () { return answered !== null; }, 600));
+    let answeredAt = 0;
+    const waiting = M.hand({ files: { 'late.txt': 'x' } }, { pid: process.pid }).then(function (s) { answeredAt = Date.now(); return s; });
+    await new Promise(function (r) { setImmediate(r); });
+    const stillWaiting = answeredAt === 0;
+    const gaveAt = Date.now();
     await M.give({ id: held[2].id });
     const s = await waiting;
-    return (stillWaiting && s.id === held[2].id && s.state === 'held' && fs.existsSync(path.join(s.folder, 'late.txt'))) || false;
+    return (stillWaiting && answeredAt >= gaveAt && s.id === held[2].id && s.state === 'held' && fs.existsSync(path.join(s.folder, 'late.txt'))) || false;
   } finally { await drain(); }
 }, test.limit.long, { why: 'it starts one real node per slot, all at once' });
 test.run('give and restart of a slot not in the lab are refused no-such-slot', 0.4, async function () {

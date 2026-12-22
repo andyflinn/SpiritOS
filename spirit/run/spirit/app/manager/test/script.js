@@ -163,9 +163,12 @@ function plantApp(name, label) {
 test.run("a folder named after the branch's verb is no app", 0.2, async function () {
   if (noNode()) return false;
   const verbNamed = plantApp('search', 'Verb Named Label');
-  const stands = await until(function () { return ask(W.node.base, 'spirit.app.search', {}).then(function (r) { return holds(rows(r), 'Verb Named Label'); }); }, 2500);
+  const sign = plantApp('zzverbsign', 'Zz Verb Sign Label');
+  let stands = true;
+  const seen = await until(function () { return ask(W.node.base, 'spirit.app.search', {}).then(function (r) { stands = holds(rows(r), 'Verb Named Label'); return holds(rows(r), 'Zz Verb Sign Label'); }); }, 5000);
   fs.rmSync(verbNamed, { recursive: true, force: true });
-  return !stands || false;
+  fs.rmSync(sign, { recursive: true, force: true });
+  return (!!seen && !stands) || false;
 }, test.limit.slow, { why: 'it plants a folder and waits for the app list' });
 test.run('a second folder with its manifest.json and a face is found: the list follows the tree', 0.2, async function () {
   if (noNode()) return false;
@@ -180,9 +183,12 @@ test.run('a folder of the old format, its own <name>.json beside <name>.js, is n
   fs.writeFileSync(path.join(old, 'zzoldapp.json'), JSON.stringify({ identity: { icon: '🧩', label: 'Zz Old Label', intrinsic: false }, shell: { mount: true }, node: { mount: false } }));
   fs.writeFileSync(path.join(old, 'zzoldapp.js'), "'use strict';\n");
   fs.writeFileSync(path.join(old, 'element.js'), "'use strict';\n");
-  const stands = await until(function () { return ask(W.node.base, 'spirit.app.search', {}).then(function (r) { return holds(rows(r), 'Zz Old Label'); }); }, 2500);
+  const sign = plantApp('zzoldsign', 'Zz Old Sign Label');
+  let stands = true;
+  const seen = await until(function () { return ask(W.node.base, 'spirit.app.search', {}).then(function (r) { stands = holds(rows(r), 'Zz Old Label'); return holds(rows(r), 'Zz Old Sign Label'); }); }, 5000);
   fs.rmSync(old, { recursive: true, force: true });
-  return !stands || false;
+  fs.rmSync(sign, { recursive: true, force: true });
+  return (!!seen && !stands) || false;
 }, test.limit.slow, { why: 'it plants a folder and waits for the app list' });
 test.run('a folder with no manifest is not one', 0.2, async function () {
   if (noNode()) return false;
