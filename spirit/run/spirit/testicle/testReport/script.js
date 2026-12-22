@@ -135,6 +135,7 @@ function setterOf(stack) {
   }
   return '';
 }
+function slept(t, ms, at) { const s = t.script || SCRIPT; (sleptOf[s] = sleptOf[s] || []).push({ test: String(t.title), ms: ms, at: at }); }
 function testCode(rel) { return /(^|\/)test\//.test(rel) || rel.indexOf('spirit/testicle/') === 0; }
 global.setTimeout = function (fn, ms) {
   const n = Number(ms) || 0;
@@ -144,10 +145,17 @@ global.setTimeout = function (fn, ms) {
   if (!at || !testCode(at)) return ownTimeout.apply(this, arguments);
   const args = Array.prototype.slice.call(arguments);
   args[0] = function () {
-    if (current === t && !t.done) { const s = t.script || SCRIPT; (sleptOf[s] = sleptOf[s] || []).push({ test: String(t.title), ms: n, at: at }); }
+    if (current === t && !t.done) slept(t, n, at);
     return fn.apply(this, arguments);
   };
   return ownTimeout.apply(this, args);
+};
+test.ranOut = function (ms) {
+  const t = current;
+  const n = Number(ms) || 0;
+  if (n < SLEEP_MS || !t || t.done) return;
+  const at = setterOf(new Error().stack);
+  if (at && testCode(at)) slept(t, n, at);
 };
 const queue = [];
 const afters = [];

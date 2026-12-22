@@ -90,10 +90,17 @@ const SLEEPY = [
   "const test = " + REPORTER + ";",
   "test.run('sleepy, sleeps 150 ms on a timer', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 150); }); }, test.limit.quick);",
 ].join('\n');
+const WATCHER = [
+  "'use strict';",
+  "const test = " + REPORTER + ";",
+  "const until = spirit.requireScript('spirit/testicle/headLessChrome/script.js').until;",
+  "test.run('watcher, watches 150 ms that nothing comes', 0.2, async function () { return !(await until(function () { return Promise.resolve(false); }, 150)); }, test.limit.quick);",
+].join('\n');
 const AWAKE = [
   "'use strict';",
   "const test = " + REPORTER + ";",
   "test.run('awake, waits for a condition under a cleared limit', 0.2, function () { return new Promise(function (r) { const cap = setTimeout(function () { r(false); }, 2000); setImmediate(function () { clearTimeout(cap); r(true); }); }); }, test.limit.quick);",
+  "test.run('awake, an until whose condition comes', 0.2, async function () { return await spirit.requireScript('spirit/testicle/headLessChrome/script.js').until(function () { return Promise.resolve(true); }, 2000); }, test.limit.quick);",
   "test.run('awake, a short pause of 50 ms', 0.2, function () { return new Promise(function (r) { setTimeout(r, 50); }).then(function () { return true; }); }, test.limit.quick);",
 ].join('\n');
 const BURST = [
@@ -206,6 +213,7 @@ function probeTree(port) {
   put('spirit/zzprobe/test/refused.js', REFUSED);
   put('spirit/zzprobe/test/sleepy.js', SLEEPY);
   put('spirit/zzprobe/test/awake.js', AWAKE);
+  put('spirit/zzprobe/test/watcher.js', WATCHER);
   put('spirit/zzprobe/steppedTimes.json', JSON.stringify({ 'stepped, a timed one takes 1500 ms': 100 }));
   put('spirit/testicle/run/none/script.js', GENERAL);
   put('spirit/testicle/run/node/script.js', GENERAL_TWO);
@@ -778,7 +786,12 @@ test.run('a suite whose test waits out a timer of 150 ms, whatever its callback,
   const rows = sleepRowOf('spirit/zzprobe/test/sleepy.js');
   return (run.code !== 0 && markIn(run.out, SLEEP_ROW) === '❌' && rows.length === 1 && rows[0].verified === false) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
-test.run('a suite that waits only for conditions under limits it clears, and pauses under 100 ms, gets that row green', 0.6, async function () {
+test.run('a suite whose test waits out an until of 150 ms for what never comes gets the no-sleep row red, and fails', 0.6, async function () {
+  const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/watcher.js');
+  const rows = sleepRowOf('spirit/zzprobe/test/watcher.js');
+  return (run.code !== 0 && markIn(run.out, SLEEP_ROW) === '❌' && rows.length === 1 && rows[0].verified === false) || false;
+}, test.limit.slow, { why: 'it runs a planted suite as a process' });
+test.run('a suite that waits only for conditions, an until among them, under limits it clears, and pauses under 100 ms, gets that row green', 0.6, async function () {
   const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/awake.js');
   const rows = sleepRowOf('spirit/zzprobe/test/awake.js');
   return (run.code === 0 && markIn(run.out, SLEEP_ROW) === '✅' && rows.length === 1 && rows[0].verified === true) || false;

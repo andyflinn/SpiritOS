@@ -12,7 +12,8 @@ const RUN = spirit.runRoot;
 const WAIT = 20000;
 
 const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
-async function until(fn, ms) { const end = Date.now() + ms; while (Date.now() < end) { try { if (await fn()) return true; } catch (e) {  } await sleep(50); } return false; }
+function reporter() { const r = require.cache[path.join(RUN, 'spirit/testicle/testReport/script.js')]; return r && r.exports ? r.exports : null; }
+async function until(fn, ms) { const end = Date.now() + ms; while (Date.now() < end) { try { if (await fn()) return true; } catch (e) {  } await sleep(50); } const r = reporter(); if (r && typeof r.ranOut === 'function') r.ranOut(ms); return false; }
 function freePort() { return new Promise(function (resolve) { const s = net.createServer(); s.listen(0, '127.0.0.1', function () { const p = s.address().port; s.close(function () { resolve(p); }); }); }); }
 
 function labCall(port, verb, args) {
@@ -171,8 +172,8 @@ function takeNode() {
   if (!at) return Promise.resolve(true);
   const mark = process.env.SPIRIT_TESTICLE_RUN;
   if (!takenNode) takenNode = fetch(at, { method: 'POST', body: mark }).then(function (r) { return r.json(); }).then(function (a) { return !!(a && a.up); }, function () { return false; });
-  const reporter = require.cache[path.join(RUN, 'spirit/testicle/testReport/script.js')];
-  return reporter && reporter.exports && typeof reporter.exports.waits === 'function' ? reporter.exports.waits(takenNode) : takenNode;
+  const r = reporter();
+  return r && typeof r.waits === 'function' ? r.waits(takenNode) : takenNode;
 }
 async function handed(opts) {
   const ready = await takeNode();
