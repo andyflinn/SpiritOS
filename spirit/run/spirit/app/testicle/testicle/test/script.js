@@ -12,7 +12,7 @@ const AT = 'spirit/a/test/script.js';
 const BT = 'spirit/b/test/script.js';
 const G1 = 'spirit/test/g1.js';
 const COG = 'spirit/a/cognitive/job/gaps.json';
-const VERBS = ['add', 'tested', 'setLimit', 'retire', 'hold', 'row', 'current', 'history', 'ofSuite', 'titlesOf', 'rowsOf', 'erase', 'titlesElsewhere', 'titleInSuite', 'ofTitle', 'retitle', 'currents', 'reds', 'redsBySeverity', 'redSuitesOf', 'redCount', 'blueCount', 'topTest', 'topScript', 'timed', 'classifiedBy', 'redScriptsOf', 'testsSince', 'retireOfPair', 'dropPair', 'dropScript', 'dropNamed', 'named'];
+const VERBS = ['add', 'tested', 'setLimit', 'retire', 'hold', 'row', 'current', 'history', 'ofSuite', 'currentOf', 'titlesOf', 'rowsOf', 'erase', 'titlesElsewhere', 'titleInSuite', 'ofTitle', 'retitle', 'currents', 'reds', 'redsBySeverity', 'redSuitesOf', 'redCount', 'blueCount', 'topTest', 'topScript', 'timed', 'classifiedBy', 'redScriptsOf', 'testsSince', 'retireOfPair', 'dropPair', 'dropScript', 'dropNamed', 'named'];
 
 let E = null;
 const fresh = function () { const db = new DatabaseSync(':memory:'); return { db: db, x: E.open(db) }; };
@@ -88,6 +88,15 @@ test.run('ofSuite answers the current rows of a script and suite, and no retired
   const a = add(f, A, AT, 'one'); const b = add(f, A, AT, 'two'); f.x.retire(b);
   add(f, A, G1, 'three');
   return json(f.x.ofSuite(A, AT).map(function (r) { return r.id; })) === json([a]);
+}, test.limit.quick);
+test.run('currentOf answers the current rows of a script in every suite, and no retired one, no other script\'s, no cognitive job\'s', 0.4, function () {
+  if (!E) return false;
+  const f = fresh();
+  const a = add(f, A, AT, 'one'); const b = add(f, A, AT, 'two'); f.x.retire(b);
+  const c = add(f, A, G1, 'three');
+  add(f, B, AT, 'four');
+  add(f, A, COG, 'five');
+  return json(f.x.currentOf(A).map(function (r) { return r.id; }).sort()) === json([a, c].sort()) || false;
 }, test.limit.quick);
 test.run('titlesOf answers {test, last} of each title of a script and suite, retired rows counted, last the greatest tested, whatever the rows\' state', 0.4, function () {
   if (!E) return false;

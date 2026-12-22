@@ -5,6 +5,7 @@ The repo's pre-push hook (goal/G49.75). Andy: *"a fucking commit-hook that helps
 ## Requirements
 
 - Its folder holds `pre-push`, a shell script git runs before a push, which starts this script through the server script's `--run`, handing on git's arguments and its input.
+- Its folder also holds `pre-commit`, which starts `spirit/git/judged/script.js` (its own spec says what it refuses).
 - Started, it reads the remote's name and address from its arguments and git's lines from its input. A push to any address but github.com/andyflinn/SpiritOS (over https or ssh) passes untouched.
 - A push to that address whose commits the remote does not hold carry a `test/script.json`, from a node that is not the repo owner, is refused: it ends with 1 and names the files. Any other push passes.
 - It hands out `aimsAtSpiritRepo(url)`, `pushedFiles(lines, remote, cwd)`, `refused(files, owner)`, `install(run)` and `HOOKS_AT`, its folder in the repository.
