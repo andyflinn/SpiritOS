@@ -128,14 +128,6 @@ async function world() {
   W.page = await providedPage();
   if (!W.page || W.page.error) { W.error = true; W.page = null; return W; }
   W.nodeR = Object.create(null);
-  const run = path.join(W.node.root, 'spirit', 'run');
-  const todo = SCRIPTS.filter(function (rel) { return !neverLoaded(rel) && fs.existsSync(path.join(RUN, rel)); });
-  const give = Object.create(null);
-  todo.forEach(function (rel) { W.nodeR[rel] = new Promise(function (resolve) { give[rel] = resolve; }); });
-  let next = 0;
-  [0, 1, 2, 3, 4, 5, 6, 7].forEach(async function () {
-    while (next < todo.length) { const rel = todo[next++]; give[rel](await loadOnNode(run, rel)); }
-  });
   return W;
 }
 function freshPage(w) {
