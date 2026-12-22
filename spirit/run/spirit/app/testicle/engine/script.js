@@ -1264,9 +1264,10 @@ function expectedOf(j) {
 function kindOf(suite) { return PATH.isUnderTest(suite) ? '' : suite; }
 function kindAverages() {
   const sums = Object.create(null);
-  try { suiteTable.timed().forEach(function (r) { const k = kindOf(r.suite); const s = sums[k] || (sums[k] = { ms: 0, n: 0 }); s.ms += Number(r.ms) || 0; s.n += 1; }); } catch (e) {  }
+  try { suiteTable.timed().forEach(function (r) { if (r.suite === CLASSIFY) return; const k = kindOf(r.suite); const s = sums[k] || (sums[k] = { ms: 0, n: 0 }); s.ms += Number(r.ms) || 0; s.n += 1; }); } catch (e) {  }
   const all = Object.keys(sums).reduce(function (t, k) { return { ms: t.ms + sums[k].ms, n: t.n + sums[k].n }; }, { ms: 0, n: 0 });
-  return function (suite) { const s = sums[kindOf(suite)]; const by = s && s.n > 0 ? s : all; return by.n > 0 ? Math.round(by.ms / by.n) : 0; };
+  let tests = -1;
+  return function (suite) { const s = sums[kindOf(suite)]; const by = s && s.n > 0 ? s : all; if (by.n > 0) return Math.round(by.ms / by.n); if (tests < 0) tests = testTable.testAverage(CLASSIFY); return tests; };
 }
 let ttlParts = null;
 const QUEUE_REST = 20;
@@ -1336,9 +1337,14 @@ function ttlFigured() {
   ceilAt = v;
   return v;
 }
+let measuredOnce = false;
+function measured() {
+  if (!measuredOnce) measuredOnce = suiteTable.timed().some(function (r) { return r.suite !== CLASSIFY; }) || testTable.testAverage(CLASSIFY) > 0;
+  return measuredOnce;
+}
 function stateMessage(v) {
   const b = busyNow();
-  if (b && !(v > 0)) return null;
+  if (b && !(v > 0)) return measured() ? null : { busy: b, running: runningNow() };
   return Object.assign({ busy: b, running: runningNow() }, { ttl: v || 0 }, ttlParts ? { ttlParts: ttlParts } : {});
 }
 function tellTtl() {

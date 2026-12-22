@@ -210,6 +210,7 @@ test.run('the provided node comes up again on the planted tree, testicle on in d
 test.run('in a lab tree testicle is in debug mode unasked: rows for its fakes folder alone, none for its engine', 0.8, async function () {
   if (!up()) return false;
   const names = function (r) { return ((r && r.body && r.body.items) || []).map(function (i) { return i.key; }); };
+  await until(function () { return ask('script.search', { text: '' }).then(function (r) { return names(r).length > 0; }); }, 30000);
   await idle(30000);
   const all = names(await ask('script.search', { text: '' }));
   const engine = names(await ask('script.search', { text: 'spirit/app/testicle/engine/script.js' }));
@@ -247,6 +248,12 @@ test.run('manual at the start, nothing pressed: once its start is worked off and
   return quietAtStart || false;
 }, test.limit.quick);
 let firstPress = null;
+const FIRST = { heard: null };
+test.run('with nothing measured yet, a listener to the lab node\'s stream hears it', 0.4, async function () {
+  if (!up()) return false;
+  FIRST.heard = listen();
+  return !!(await heardOn(FIRST.heard)) || false;
+}, test.limit.quick);
 test.run('a job started by hand in manual starts the classifier first, which classifies everything outstanding, and the job runs after it', 0.8, async function () {
   if (!up()) return false;
   const from = runlog().length;
@@ -256,6 +263,15 @@ test.run('a job started by hand in manual starts the classifier first, which cla
   firstPress = { r: r, cls: cls, own: own };
   const all = await until(function () { const t = tables(); return Promise.resolve(THREE.every(function (f) { const row = scriptRow(t, f); return !!row && !yes(row.reClassify); })); }, 30000);
   return (r.status === 200 && !!began && !!cls && !!own && cls.at <= own.at && !!all) || false;
+}, test.limit.quick);
+test.run('with nothing measured yet, the first run is told busy with no time left, and no message says busy with a ttl of 0', 0.8, async function () {
+  if (!FIRST.heard) return false;
+  await idle(30000);
+  FIRST.heard.stop();
+  const parts = FIRST.heard.text.split('\n').filter(function (l) { return /"testicle":\{"busy":true/.test(l); }).map(function (l) { return l.split('"testicle":{')[1]; });
+  const unknown = parts.filter(function (x) { return !/"ttl"/.test(x); });
+  const zero = parts.filter(function (x) { return /"ttl":0[,}]/.test(x); });
+  return (unknown.length >= 1 && zero.length === 0) || false;
 }, test.limit.quick);
 test.run('at the start the three are classified: browser browser only, node node only, none neither', 0.8, async function () {
   if (!up()) return false;

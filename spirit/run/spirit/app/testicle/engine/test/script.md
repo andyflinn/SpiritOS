@@ -572,7 +572,7 @@ Andy: *"NO SECOND TRIES"*. A general row judged red with the reason hung or cras
 ## The ETA guesses a suite with no time (goal/G49.70, Andy: "the ETA should guess at unknown time, averaging known times")
 
 - An owed suite counts its last whole run; with none, the average whole run of its kind: of the same general runner for a general suite, of every own suite for an own suite. Never nothing. The averages are worked out each time the ETA is, nothing kept between.
-- With no timed suite of its kind, the average of every timed suite, of any kind (goal/G49.75, cw). The running suite too: with none of its tests timed, its time left is that guess less the time it has run, not 0. A run of a suite never timed said busy with no time at all, and since 137de2118 was not told at all. Only a testicle that has timed nothing knows nothing; what it says then is Q8.
+- With no timed suite of its kind, the average of every timed suite, of any kind (goal/G49.75, cw). The running suite too: with none of its tests timed, its time left is that guess less the time it has run, not 0. A run of a suite never timed said busy with no time at all, and since 137de2118 was not told at all. With no timed suite at all, the average time of every timed test. Classifying is no suite run and counts in none of these. Only a testicle that has measured nothing at all knows nothing: busy, it tells busy and running with no time left, never a ttl of 0 (goal/G49.75 Q8, Andy: *"the moment you have ONE single testicle measured, a guess is already .001% educated"*).
 
 ## Pairing by the two rules, nothing kept (goal/G49.70)
 
