@@ -157,7 +157,7 @@ test.after(unplant);
 test.run('with a git lock left in lab\'s repo and no git running, lab still hands out a node, and the lock is gone', 0.4, async function () {
   const at = path.join(LAB_GIT, 'index.lock');
   if (!plantLock(at)) { unplant(); return false; }
-  const r = await inChild('const t = await H.scratchTree(); console.log("@@" + JSON.stringify({ name: t.name || "" })); setTimeout(function () { process.exit(0); }, 200);', 120000, { SPIRIT_LAB_SHA: '', SPIRIT_LAB_HEAD: '' });
+  const r = await inChild('const t = await H.scratchTree(); console.log("@@" + JSON.stringify({ name: t.name || "" })); setTimeout(function () { process.exit(0); }, 200);', 120000, { SPIRIT_LAB_SHA: '' });
   const gone = !fs.existsSync(at);
   unplant();
   return (!!r && r !== 'waiting' && !r.error && !!r.name && gone) || false;

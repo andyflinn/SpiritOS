@@ -27,7 +27,7 @@ to product rules) or are they tests?!"*), loaded by `spirit.requireScript`, its 
 Andy, 2026-12-16: the lab nodes are updated once per run, not once per suite. Every suite process used to scan the whole checkout for its first hand-out (about 0.37 s each on Windows).
 
 - **headNow()** answers the checkout's commit, read from its git files (HEAD, the ref, packed-refs), no process started.
-- **A handed sha:** with `SPIRIT_LAB_SHA` and `SPIRIT_LAB_HEAD` in its environment, `snapshot()` and `handOut` take that sha and scan nothing, as long as `SPIRIT_LAB_HEAD` is the checkout's commit now; once the commit moved on, they take their own.
+- **A handed sha:** with `SPIRIT_LAB_SHA` in its environment, `snapshot()` and `handOut` take that sha and scan nothing, whatever the checkout's commit is now: the run's own tree is that snapshot, and its hand-outs match it. A hand-out that took its own once the commit moved scanned Andy's whole Windows checkout after every pull, past a 15 s limit (goal/G49.75).
 - **snapshotNow()** takes a snapshot whatever is kept, and answers `{ sha, head }`, head read before the scan.
 
 - **What a snapshot holds:** the whole checkout, its root files and its `lab/` files too (DESK.md, package.json, .gitattributes, bash/, lab/labMaster.js), but what the checkout's `.gitignore` leaves out, lab's own repo and nodes among it (wsl, goal/G49.75: suites of spirit and mergeRules read those root files, labRules and deadPathRules the `lab/` files).

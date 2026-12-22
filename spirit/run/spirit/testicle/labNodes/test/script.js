@@ -20,7 +20,7 @@ const plant = function (run) {
   fs.writeFileSync(path.join(run, 'spirit', 'script.js'), STAND_IN_CORE);
 };
 const nodeSays = function (code, run) {
-  const d = childNode.run({ args: ['-e', code], cwd: run, limitMs: 60000 });
+  const d = childNode.run({ args: ['-e', code], cwd: run, limitMs: 60000, env: Object.assign({}, process.env, { SPIRIT_LAB_SHA: '' }) });
   if (d.exitCode !== 0) return null;
   try { return JSON.parse(d.stdout); } catch (e) { return null; }
 };
@@ -150,21 +150,16 @@ test.run('headNow answers the checkout\'s commit, read from its git files', 0.4,
   return (/^[0-9a-f]{40,64}$/.test(head) && LAB.headNow() === head) || false;
 }, test.limit.quick);
 const HANDED = 'f'.repeat(40);
-function withHanded(head, fn) {
-  const was = { sha: process.env.SPIRIT_LAB_SHA, head: process.env.SPIRIT_LAB_HEAD };
+function withHanded(fn) {
+  const was = process.env.SPIRIT_LAB_SHA;
   process.env.SPIRIT_LAB_SHA = HANDED;
-  process.env.SPIRIT_LAB_HEAD = head;
-  const back = function () { ['sha', 'head'].forEach(function (k) { const name = k === 'sha' ? 'SPIRIT_LAB_SHA' : 'SPIRIT_LAB_HEAD'; if (was[k] === undefined) delete process.env[name]; else process.env[name] = was[k]; }); };
+  const back = function () { if (was === undefined) delete process.env.SPIRIT_LAB_SHA; else process.env.SPIRIT_LAB_SHA = was; };
   return Promise.resolve().then(fn).then(function (v) { back(); return v; }, function (e) { back(); throw e; });
 }
-test.run('snapshot takes the sha testicle handed it, with no scan of its own, while the checkout\'s commit is the one it was taken at', 0.4, async function () {
-  const got = await withHanded(LAB.headNow(), function () { return LAB.snapshot(); });
+test.run('snapshot takes the sha testicle handed it, whatever the checkout\'s commit is now, with no scan of its own', 0.4, async function () {
+  const got = await withHanded(function () { return LAB.snapshot(); });
   return got === HANDED || false;
 }, test.limit.quick);
-test.run('a handed sha is not taken once the checkout\'s commit has moved on: snapshot takes its own', 0.4, async function () {
-  const got = await withHanded('0'.repeat(40), function () { return LAB.snapshot(); });
-  return (got !== HANDED && /^[0-9a-f]{40,64}$/.test(String(got))) || false;
-}, test.limit.slow, { why: 'it may take a snapshot of the whole checkout' });
 test.run('snapshotNow takes a snapshot now and answers its sha with the commit it was taken at', 0.4, async function () {
   const s = await LAB.snapshotNow();
   return (!!s && /^[0-9a-f]{40,64}$/.test(String(s.sha)) && s.head === LAB.headNow()) || false;

@@ -33,7 +33,7 @@ const head = function (paths) {
     'const ME = ' + JSON.stringify(paths.me) + ';\n' +
     "const C = (function () { try { return JSON.parse(fs.readFileSync(CTRL, 'utf8'))[ME] || {}; } catch (e) { return {}; } }());\n" +
     "const given = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; });\n" +
-    "function log(ev, more) { fs.appendFileSync(LOG, JSON.stringify(Object.assign({ suite: ME, ev: ev, at: Date.now(), pid: process.pid, cwd: process.cwd(), preload: process.env.NODE_OPTIONS || '', given: given, job: !!process.env.SPIRIT_JOB_ID, lab: process.env.SPIRIT_LAB_SHA || '', labHead: process.env.SPIRIT_LAB_HEAD || '', timed: !!process.env.SPIRIT_TEST_TIMES, listed: (function () { try { return JSON.parse(fs.readFileSync(process.env.SPIRIT_SCRIPT_LIST, 'utf8')).length; } catch (e) { return -1; } }()) }, more || {})) + '\\n'); }\n" +
+    "function log(ev, more) { fs.appendFileSync(LOG, JSON.stringify(Object.assign({ suite: ME, ev: ev, at: Date.now(), pid: process.pid, cwd: process.cwd(), preload: process.env.NODE_OPTIONS || '', given: given, job: !!process.env.SPIRIT_JOB_ID, lab: process.env.SPIRIT_LAB_SHA || '', timed: !!process.env.SPIRIT_TEST_TIMES, listed: (function () { try { return JSON.parse(fs.readFileSync(process.env.SPIRIT_SCRIPT_LIST, 'utf8')).length; } catch (e) { return -1; } }()) }, more || {})) + '\\n'); }\n" +
     "function alive() { let ls = []; try { ls = fs.readFileSync(LOG, 'utf8').split('\\n').filter(Boolean).map(function (l) { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean); } catch (e) { return []; }\n" +
     "  const ended = {}; ls.forEach(function (l) { if (l.ev === 'end') ended[l.pid] = true; });\n" +
     "  return ls.filter(function (l) { if (l.ev !== 'start' || l.pid === process.pid || ended[l.pid]) return false; try { process.kill(l.pid, 0); return true; } catch (e) { return false; } }).map(function (l) { return l.suite; }); }\n" +
@@ -682,10 +682,9 @@ test.run('that hung general red runs again when its own script changes', 0.8, as
   await idle(15000);
   return (!!again && !!green) || false;
 }, test.limit.quick);
-test.run('every run testicle starts is handed the lab snapshot it took and the commit it took it at, so no run takes one of its own', 0.6, function () {
+test.run('every run testicle starts is handed the lab snapshot it took, and nothing more, so no run takes one of its own', 0.6, function () {
   const runs = starts(SHAPE.from || 0);
-  const LABN = SPIRIT.requireScript('spirit/testicle/labNodes/script.js');
-  return (runs.length > 0 && runs.every(function (l) { return /^[0-9a-f]{40,64}$/.test(String(l.lab)) && l.labHead === LABN.headNow(); })) || false;
+  return (runs.length > 0 && runs.every(function (l) { return /^[0-9a-f]{40,64}$/.test(String(l.lab)) && !l.labHead; })) || false;
 }, test.limit.quick);
 test.run('no run testicle starts works in the tree of the node that launched it: its folder lies outside that node\'s run folder, and it preloads nothing from there', 0.9, function () {
   const runs = starts(SHAPE.from || 0);

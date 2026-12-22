@@ -111,11 +111,7 @@ function headNow() {
     return line ? line.slice(0, line.indexOf(' ')) : '';
   } catch (e) { return ''; }
 }
-function handedSha() {
-  const sha = process.env.SPIRIT_LAB_SHA || '';
-  const head = process.env.SPIRIT_LAB_HEAD || '';
-  return sha && head && head === headNow() ? sha : '';
-}
+function handedSha() { return process.env.SPIRIT_LAB_SHA || ''; }
 function snapshot() {
   const handed = handedSha();
   if (handed) return Promise.resolve(handed);

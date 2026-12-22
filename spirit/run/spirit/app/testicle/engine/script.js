@@ -524,7 +524,7 @@ function labEnv() {
   if (labShot && labShot.at > treeChangedAt && labShot.head === head) return Promise.resolve(labShot.env);
   const at = Date.now();
   return Promise.resolve().then(function () { return LAB.snapshotNow(); }).then(function (s) {
-    labShot = { at: at, head: s.head, env: s.head ? { SPIRIT_LAB_SHA: s.sha, SPIRIT_LAB_HEAD: s.head } : {} };
+    labShot = { at: at, head: s.head, env: s.head ? { SPIRIT_LAB_SHA: s.sha } : {} };
     return labShot.env;
   }, function () { return {}; });
 }
