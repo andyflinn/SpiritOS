@@ -68,7 +68,6 @@ const standIn = function (answer, plant) {
       if (name === 'spirit/job/script.js') return { get: function () { return { body: { job: { status: 'running', log: [] } } }; } };
       if (name === 'spirit/path/script.js') return SPIRIT.requireScript('spirit/path/script.js');
       if (name === 'spirit/type/object/scriptJson/script.js') return { isValid: function () { return true; } };
-      if (name === 'spirit/app/testicle/cognitive/job/gaps/judgedHash/script.js') return { judgedHash: function () { return 'h'; } };
       if (name === 'spirit/tempFolder/script.js') { const f = function (route) { const p = path.join(home, route); fs.rmSync(p, { recursive: true, force: true }); fs.mkdirSync(p, { recursive: true }); return p; }; f.tempFolder = f; f.path = function (route) { return path.join(home, route); }; return f; }
       return {};
     },

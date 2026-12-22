@@ -85,29 +85,28 @@ function exposedStale(db, script, hash) {
 }
 
 function factOf(db, script, run) {
-  const row = db.prepare('SELECT hash, browserOnly, nodeOnly FROM script WHERE name = ?').get(script) || { hash: '', browserOnly: 0, nodeOnly: 0 };
+  const row = db.prepare('SELECT browserOnly, nodeOnly FROM script WHERE name = ?').get(script) || { browserOnly: 0, nodeOnly: 0 };
   const own = PATH.ownTestOf(script);
   const current = db.prepare('SELECT suite, test, verified, severity FROM testicle WHERE script = ? AND current = 1 AND ' + NOT_COGNITIVE + ' ORDER BY id').all(script);
-  const hashes = {};
-  db.prepare('SELECT suite, hash FROM suite WHERE script = ? AND deleted = 0').all(script).forEach(function (s) { hashes[s.suite] = s.hash; });
+  const suites = db.prepare('SELECT suite FROM suite WHERE script = ? AND deleted = 0').all(script).map(function (s) { return s.suite; });
   const general = [];
   const seen = {};
   current.filter(function (r) { return r.suite !== own; }).forEach(function (r) {
     if (!seen[r.suite]) { seen[r.suite] = []; general.push(r.suite); }
     seen[r.suite].push(r);
   });
-  Object.keys(hashes).filter(function (s) { return s !== own && !seen[s] && s.slice(-5) !== '.json'; }).forEach(function (s) { seen[s] = []; general.push(s); });
+  suites.filter(function (s) { return s !== own && !seen[s] && s.slice(-5) !== '.json'; }).forEach(function (s) { seen[s] = []; general.push(s); });
   return {
-    scriptFile: { name: script, hash: row.hash, size: sizeOf(run, script) },
+    scriptFile: { name: script, size: sizeOf(run, script) },
     reds: current.filter(function (r) { return r.verified !== 1; }).length,
     browser: row.nodeOnly !== 1,
     node: row.browserOnly !== 1,
     exposed: exposedOf(db, script),
     requires: db.prepare('SELECT requires AS name FROM dependency WHERE script = ? ORDER BY requires').all(script).map(function (d) { return d.name; }).filter(function (n) { return standsAsWritten(run, n); }),
     requiredBy: db.prepare('SELECT script AS name FROM dependency WHERE requires = ? ORDER BY script').all(script).map(function (d) { return d.name; }).filter(function (n) { return standsAsWritten(run, n); }),
-    testFile: { hash: hashes[own] || '', size: sizeOf(run, own) },
+    testFile: { size: sizeOf(run, own) },
     tests: testsOf(current.filter(function (r) { return r.suite === own; })),
-    generalTests: general.sort().map(function (s) { return { name: s, hash: hashes[s] || '', size: sizeOf(run, s), tests: testsOf(seen[s]) }; }),
+    generalTests: general.sort().map(function (s) { return { name: s, size: sizeOf(run, s), tests: testsOf(seen[s]) }; }),
   };
 }
 

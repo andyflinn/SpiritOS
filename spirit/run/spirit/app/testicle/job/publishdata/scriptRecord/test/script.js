@@ -82,9 +82,9 @@ test.run('factOf holds scriptFile, reds, browser, node, requires, requiredBy, te
   const f = await factFor(X);
   return !!f && ['scriptFile', 'reds', 'browser', 'node', 'requires', 'requiredBy', 'testFile', 'tests', 'generalTests'].every(function (k) { return k in f; });
 }, test.limit.quick);
-test.run('factOf: scriptFile names the script, carries the hash testicle holds and its size in bytes', 0.2, async function () {
+test.run('factOf: scriptFile names the script and carries its size in bytes, and nothing else', 0.2, async function () {
   const f = await factFor(X);
-  return !!f && !!f.scriptFile && f.scriptFile.name === X && f.scriptFile.hash === 'hx' && f.scriptFile.size === SIZES[X];
+  return !!f && !!f.scriptFile && f.scriptFile.name === X && f.scriptFile.size === SIZES[X] && same(Object.keys(f.scriptFile), ['name', 'size']);
 }, test.limit.quick);
 test.run('factOf: reds is the number of its current red tests, whichever suite holds them', 0.2, async function () {
   const f = await factFor(X);
@@ -118,9 +118,9 @@ test.run('factOf: a script nothing requires and requiring nothing has both lists
   const f = await factFor(LONE);
   return !!f && same(f.requires, []) && same(f.requiredBy, []);
 }, test.limit.quick);
-test.run('factOf: testFile carries the hash testicle holds for the script\'s own test and its size in bytes', 0.2, async function () {
+test.run('factOf: testFile carries the size in bytes of the script\'s own test, and nothing else', 0.2, async function () {
   const f = await factFor(X);
-  return !!f && !!f.testFile && f.testFile.hash === 'hxt' && f.testFile.size === SIZES[XT];
+  return !!f && !!f.testFile && f.testFile.size === SIZES[XT] && same(Object.keys(f.testFile), ['size']);
 }, test.limit.quick);
 test.run('factOf: tests holds the own suite\'s current tests, each with title, green and severity', 0.2, async function () {
   const f = await factFor(X);
@@ -137,11 +137,11 @@ test.run('factOf: generalTests holds one entry per general suite, never the own 
   const names = ((f && f.generalTests) || []).map(function (g) { return g.name; }).sort();
   return !!f && same(names, [GA, GB].sort());
 }, test.limit.quick);
-test.run('factOf: each general suite carries its hash, its size and its tests in the same form', 0.2, async function () {
+test.run('factOf: each general suite carries its name, its size and its tests in the same form, and nothing else', 0.2, async function () {
   const f = await factFor(X);
   const b = ((f && f.generalTests) || []).filter(function (g) { return g.name === GB; })[0];
   const red = byTitle(b && b.tests, 'gb red');
-  return !!b && b.hash === 'hgb' && b.size === SIZES[GB] && b.tests.length === 2 && !!red && red.green === false && red.severity === 0.9;
+  return !!b && same(Object.keys(b), ['name', 'size', 'tests']) && b.size === SIZES[GB] && b.tests.length === 2 && !!red && red.green === false && red.severity === 0.9;
 }, test.limit.quick);
 test.run('factOf: a script with no general suite has an empty generalTests', 0.2, async function () {
   const f = await factFor(LONE);
@@ -149,8 +149,8 @@ test.run('factOf: a script with no general suite has an empty generalTests', 0.2
 }, test.limit.quick);
 
 const SPEC = { segment: 'x', title: 'x', paragraph: 'what x is', detail: [{ segment: 'y', title: 'y', paragraph: 'a part' }] };
-const FACT = { scriptFile: { name: X, hash: 'hx', size: 11 }, reds: 2, browser: true, node: true, exposed: [], requires: [], requiredBy: [], testFile: { hash: 'hxt', size: 22 }, tests: [], generalTests: [] };
-const GAPS = { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'hx', head: { job: 'spirit/app/testicle/cognitive/job/gaps/cognitive/job/gaps.json', model: 'm', provider: 'p', mode: 'answered', startTime: 5, executionTime: 7 }, gaps: [] };
+const FACT = { scriptFile: { name: X, size: 11 }, reds: 2, browser: true, node: true, exposed: [], requires: [], requiredBy: [], testFile: { size: 22 }, tests: [], generalTests: [] };
+const GAPS = { job: 'spirit.app.testicle.cognitive.job.gaps', head: { job: 'spirit/app/testicle/cognitive/job/gaps/cognitive/job/gaps.json', model: 'm', provider: 'p', mode: 'answered', startTime: 5, executionTime: 7 }, gaps: [] };
 const write = async function (script, parts) { return W0.mod.writeRecord(W0.root, script, parts); };
 test.run('writeRecord writes spec, fact and cognitive as the three roots of the script\'s test json', 0.2, async function () {
   if (!W0.mod) return false;
@@ -160,9 +160,9 @@ test.run('writeRecord writes spec, fact and cognitive as the three roots of the 
 }, test.limit.quick);
 test.run('writeRecord given only fact leaves the spec and cognitive already there as they are', 0.2, async function () {
   if (!W0.mod) return false;
-  await write(X, { fact: { scriptFile: { name: X, hash: 'hx2', size: 11 }, reds: 0 } });
+  await write(X, { fact: { scriptFile: { name: X, size: 12 }, reds: 0 } });
   const r = readRecord(W0.root, X);
-  return r.fact.scriptFile.hash === 'hx2' && same(r.spec, SPEC) && same(r.cognitive, GAPS);
+  return r.fact.scriptFile.size === 12 && same(r.spec, SPEC) && same(r.cognitive, GAPS);
 }, test.limit.quick);
 test.run('writeRecord given a fact with one key, exposed, keeps the other keys of the fact already there', 0.2, async function () {
   if (!W0.mod) return false;
@@ -183,7 +183,7 @@ test.run('writeRecord refuses a file that would hold a root scriptJson does not 
   const p = recordPath(W0.root, X);
   const held = JSON.parse(fs.readFileSync(p, 'utf8'));
   const clean = JSON.stringify(held, null, 2) + '\n';
-  held.documentationJudged = { runs: [{ hash: 'old' }] };
+  held.documentationJudged = { runs: [{ at: 1 }] };
   const dirty = JSON.stringify(held, null, 2) + '\n';
   fs.writeFileSync(p, dirty);
   await attempt(function () { return write(X, { fact: Object.assign({}, FACT, { reds: 7 }) }); });
@@ -212,7 +212,7 @@ test.run('writeRecord writes again when a part has changed', 0.2, async function
   const old = new Date(Date.now() - 3600000);
   fs.utimesSync(p, old, old);
   const before = fs.statSync(p).mtimeMs;
-  await write(X, { fact: { scriptFile: { name: X, hash: 'hx3', size: 11 }, reds: 1 } });
+  await write(X, { fact: { scriptFile: { name: X, size: 13 }, reds: 1 } });
   return fs.statSync(p).mtimeMs !== before && readRecord(W0.root, X).fact.reds === 1;
 }, test.limit.quick);
 const W1 = {};

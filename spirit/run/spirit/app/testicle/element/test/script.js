@@ -375,7 +375,7 @@ test.run('the Cognitive tab is a file search panel showing scripts\' records, te
   P.plant(COG_DIR + 'script.js', "'use strict';\nmodule.exports = {};\n");
   P.plant(COG_DIR + 'test/script.js', "'use strict';\n");
   P.plant(COG_DIR + 'test/script.md', '# it\n');
-  P.plant(COG_STATE, JSON.stringify({ cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'a'.repeat(64), head: {}, gaps: [cogGap('cogtab gap high', 0.9, 0.7, 'cogquote high'), cogGap('cogtab gap low', 0.2, 0.3, 'cogquote low')] } }));
+  P.plant(COG_STATE, JSON.stringify({ cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', head: {}, gaps: [cogGap('cogtab gap high', 0.9, 0.7, 'cogquote high'), cogGap('cogtab gap low', 0.2, 0.3, 'cogquote low')] } }));
   cogWas = (((await T('tabs()')) || []).filter(function (t) { return t.selected; })[0] || {}).name;
   if (!(await T('selectTab("cognitive")'))) return false;
   if (!(await waitFor('typeCenter("cogfolder")', 10000))) return false;
@@ -403,7 +403,7 @@ test.run('the 🧠 folder tab fills its pane: what it shows reaches the pane\'s 
 }, test.limit.slow, { why: 'it selects the tab and measures it' });
 const gapRows = async function () { return (await T('table()')) || []; };
 const rowOf = function (rows, sentence) { return rows.filter(function (r) { return String(r[2] || '').indexOf('gap: ' + sentence) !== -1; })[0] || []; };
-const judged = function (gaps) { P.plant(COG_STATE, JSON.stringify({ cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'c'.repeat(64), head: {}, gaps: gaps } })); };
+const judged = function (gaps) { P.plant(COG_STATE, JSON.stringify({ cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', head: {}, gaps: gaps } })); };
 const GAPS = '(function () { var c = window.__t.center(); var t = c ? Array.prototype.slice.call(c.querySelectorAll(".tab-content")).filter(function (e) { return e.offsetParent !== null; })[0] : null; return t ? Array.prototype.filter.call(t.querySelectorAll("table"), function (x) { return x.getClientRects().length > 0; })[0] || null : null; }())';
 const press = function (word) { return c.evaluate('(function () { var t = ' + GAPS + '; if (!t) return false; var h = Array.prototype.filter.call(t.querySelectorAll("th"), function (x) { return String(x.innerText || "").indexOf(' + JSON.stringify(word) + ') !== -1; })[0]; if (!h) return false; (h.querySelector("button") || h).click(); return true; }())'); };
 const column = async function (i) { return (await gapRows()).map(function (r) { return Number(r[i]); }); };
@@ -457,7 +457,7 @@ test.run('the rows sort by confidence at a press of its header, and the other wa
 test.run('above the table, outside it, stands the last run: model, provider, mode, when, how long, tokens in and out, and the job', 0.8, async function () {
   if (!face() || !cogTab) return false;
   const head = { job: 'zzjudging', model: 'zz-model-9', provider: 'zzprovider', mode: 'answered', startTime: Date.UTC(2031, 4, 17, 12, 0), executionTime: 118780, tokensIn: 69266, tokensOut: 16717 };
-  P.plant(COG_STATE, JSON.stringify({ cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'd'.repeat(64), head: head, gaps: [cogGap('cogtab gap one', 0.5, 0.5, 'q one')] } }));
+  P.plant(COG_STATE, JSON.stringify({ cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', head: head, gaps: [cogGap('cogtab gap one', 0.5, 0.5, 'q one')] } }));
   const read = function () { return c.evaluate('(function () { var t = ' + GAPS + '; var r = t && t.parentElement.querySelector(".cognitive-run"); if (!r) return null; return { text: String(r.innerText || ""), above: r.getBoundingClientRect().bottom <= t.getBoundingClientRect().top + 1, inside: !!r.closest("table") }; }())'); };
   const there = await until(async function () { const x = await read(); return !!x && x.text.indexOf('zz-model-9') !== -1; }, 15000);
   const x = await read();

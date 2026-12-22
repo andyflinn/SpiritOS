@@ -19,11 +19,11 @@
     if (typeof a.by !== 'string' || !a.by) no('an attempt says who refused');
     if ('why' in a && typeof a.why !== 'string') no('the why of an attempt is text');
   }
-  var JUDGED = ['job', 'hash', 'head', 'gaps'];
+  var JUDGED = ['job', 'head', 'gaps'];
   var T = {
-    members: { job: 'spirit/type/string/ID/script.js', hash: 'spirit/type/string/hex/script.js', head: 'the head of an agentReply', gaps: 'a list of gaps', attempt: 'the note of a failed try, optional' },
-    defaultValue: function () { return { job: 'spirit.app.testicle.cognitive.job.gaps', hash: '', head: { job: '', model: '', provider: '', mode: 'not answered', startTime: 0, executionTime: 0 }, gaps: [] }; },
-    ruleDescription: function () { return 'a cognitive judgement: job, hash, head and gaps (sentence, severity, confidence, quote); attempt notes a failed try'; },
+    members: { job: 'spirit/type/string/ID/script.js', head: 'the head of an agentReply', gaps: 'a list of gaps', attempt: 'the note of a failed try, optional' },
+    defaultValue: function () { return { job: 'spirit.app.testicle.cognitive.job.gaps', head: { job: '', model: '', provider: '', mode: 'not answered', startTime: 0, executionTime: 0 }, gaps: [] }; },
+    ruleDescription: function () { return 'a cognitive judgement: job, head and gaps (sentence, severity, confidence, quote); attempt notes a failed try'; },
     isValid: function (v) {
       if (!plain(v)) no('a judgement is an object');
       Object.keys(v).forEach(function (k) { if (JUDGED.indexOf(k) === -1 && k !== 'attempt') no('a judgement holds no member ' + k); });
@@ -32,7 +32,6 @@
       if (held.length === 0 && 'attempt' in v) return true;
       JUDGED.forEach(function (k) { if (!(k in v)) no('a judgement lacks ' + k); });
       if (typeof v.job !== 'string' || !v.job) no('job is the id of the job');
-      if (typeof v.hash !== 'string') no('hash is a string');
       headOk(v.head);
       if (!Array.isArray(v.gaps)) no('gaps is a list');
       v.gaps.forEach(function (g) {

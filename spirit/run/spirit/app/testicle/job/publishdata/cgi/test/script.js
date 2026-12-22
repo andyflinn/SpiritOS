@@ -103,7 +103,7 @@ function plantTree() {
   PLANTED_GAPS.forEach(function (g) {
     const file = path.join(TREE_RUN, path.dirname(g[0]), 'test', 'script.json');
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'h', head: {}, gaps: g[1][0] } }));
+    fs.writeFileSync(file, JSON.stringify({ cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', head: {}, gaps: g[1][0] } }));
   });
   fs.mkdirSync(path.dirname(PD_FILE), { recursive: true });
   fs.copyFileSync(FILE, PD_FILE);

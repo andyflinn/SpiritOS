@@ -5,13 +5,13 @@ The record of one script, test/script.json (goal/G49.60, issue 2; Andy: *"./test
 ## factOf
 
 - Given an open database and the run root, it gives the fact of one script: scriptFile, reds, browser, node, requires, requiredBy, testFile, tests and generalTests (exposed is written by the classifier, never built here: Andy, *"the classifier can write that into script.json"*).
-- scriptFile names the script, carries the hash testicle holds for it and its size in bytes.
+- scriptFile names the script and carries its size in bytes, and nothing else (Andy, goal/G49.75: *"hashes in script.json go. COMPLETELY"*).
 - reds is the number of its current red tests, whichever suite holds them.
 - A script that loads on node only has node true and browser false, one that loads in a page only the reverse, one that loads in both has both true.
 - requires lists what the script requires, requiredBy the scripts that require it; a script with neither has both lists empty.
-- testFile carries the hash testicle holds for the script's own test and its size in bytes.
+- testFile carries the size in bytes of the script's own test, and nothing else.
 - tests holds the own suite's current tests, each with title, green and severity; a test no longer current is left out.
-- generalTests holds one entry per general suite that judges the script, never the own one; each carries its name, hash and size, and its tests in the same form; a script with none has an empty list.
+- generalTests holds one entry per general suite that judges the script, never the own one; each carries its name and size, and its tests in the same form, and nothing else; a script with none has an empty list.
 
 ## writeRecord
 

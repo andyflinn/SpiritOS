@@ -101,7 +101,7 @@
     var value = null;
     try { value = JSON.parse(text); } catch (e) { return null; }
     var said = value && typeof value === 'object' ? value.cognitive : null;
-    return said && typeof said === 'object' && !Array.isArray(said) && typeof said.hash === 'string' && Array.isArray(said.gaps) ? said : null;
+    return said && typeof said === 'object' && !Array.isArray(said) && typeof said.job === 'string' && Array.isArray(said.gaps) ? said : null;
   }
 
   function runLines(head) {

@@ -10,17 +10,16 @@ const FILE = path.join(RUN, SUBJECT);
 let T = null;
 const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };
 const valid = function (v) { try { return T.isValid(v) === true; } catch (e) { return false; } };
-const HASH = 'a'.repeat(64);
 const spec = function () { return { segment: 'ascript', title: 'a script', paragraph: 'what it does', detail: [{ segment: 'one', title: 'one part', paragraph: 'p' }] }; };
 const fact = function () {
   return {
-    scriptFile: { name: 'spirit/fs/script.js', hash: HASH, size: 120 }, reds: 0, browser: true, node: true, exposed: [], requires: [], requiredBy: [],
-    testFile: { hash: HASH, size: 300 }, tests: [{ title: 'it loads', green: true, severity: 0.2 }], generalTests: []
+    scriptFile: { name: 'spirit/fs/script.js', size: 120 }, reds: 0, browser: true, node: true, exposed: [], requires: [], requiredBy: [],
+    testFile: { size: 300 }, tests: [{ title: 'it loads', green: true, severity: 0.2 }], generalTests: []
   };
 };
 const cognitive = function () {
   const head = Object.assign(LOADER.requireScript('spirit/type/object/agentReply/script.js').defaultValue().head, { model: 'm', provider: 'p', mode: 'answered', startTime: 5, executionTime: 7 });
-  return { job: 'spirit.app.testicle.cognitive.job.gaps', hash: HASH, head: head, gaps: [{ sentence: 's', severity: 0.5, confidence: 0.5, quote: 'q' }] };
+  return { job: 'spirit.app.testicle.cognitive.job.gaps', head: head, gaps: [{ sentence: 's', severity: 0.5, confidence: 0.5, quote: 'q' }] };
 };
 
 test.run('spirit/type/object/scriptJson/script.js exists and loads', 0.2, function () {

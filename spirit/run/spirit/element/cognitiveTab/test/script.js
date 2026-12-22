@@ -58,20 +58,20 @@ async function gapsOf(text) {
   made.destroy();
   return said;
 }
-const COGNITIVE = { cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'h', head: { model: 'm-zz', mode: 'answered' }, gaps: [{ sentence: 'gapword zz one', severity: 0.9, confidence: 0.8, quote: 'quoteword zz' }, { sentence: 'gapword zz two', severity: 0.1, confidence: 0.4, quote: 'q2' }] } };
+const COGNITIVE = { cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', head: { model: 'm-zz', mode: 'answered' }, gaps: [{ sentence: 'gapword zz one', severity: 0.9, confidence: 0.8, quote: 'quoteword zz' }, { sentence: 'gapword zz two', severity: 0.1, confidence: 0.4, quote: 'q2' }] } };
 test.run('the gaps tab draws the gaps of the cognitive object of the file: the sentence and the quote of each, and the model that answered', 0.8, async function () {
   const said = await gapsOf(JSON.stringify(COGNITIVE));
   return (said.indexOf('gapword zz one') !== -1 && said.indexOf('gapword zz two') !== -1 && said.indexOf('quoteword zz') !== -1 && said.indexOf('m-zz') !== -1) || false;
 }, test.limit.quick);
 test.run('the gaps tab says "nothing wrong" for a cognitive object whose gaps are empty', 0.6, async function () {
-  const said = await gapsOf(JSON.stringify({ cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'h', head: {}, gaps: [] } }));
+  const said = await gapsOf(JSON.stringify({ cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', head: {}, gaps: [] } }));
   return (said.indexOf('nothing wrong') !== -1) || false;
 }, test.limit.quick);
 test.run('the gaps tab says "not judged" for a file with no cognitive object, an old gaps root with its runs not being read', 0.6, async function () {
-  const said = await gapsOf(JSON.stringify({ gaps: { documentationJudged: { runs: [{ hash: 'old', head: {}, gaps: [{ sentence: 'gapword old', severity: 0.5, confidence: 0.5, quote: 'q' }] }] } } }));
+  const said = await gapsOf(JSON.stringify({ gaps: { documentationJudged: { runs: [{ head: {}, gaps: [{ sentence: 'gapword old', severity: 0.5, confidence: 0.5, quote: 'q' }] }] } } }));
   return (said.indexOf('not judged') !== -1 && said.indexOf('gapword old') === -1) || false;
 }, test.limit.quick);
-test.run('the gaps tab says "not judged" for a cognitive object that holds only an attempt, no hash', 0.6, async function () {
+test.run('the gaps tab says "not judged" for a cognitive object that holds only an attempt, no judgement', 0.6, async function () {
   const said = await gapsOf(JSON.stringify({ cognitive: { attempt: { script: 'spirit/zz/script.js', at: 1, state: 'failed', why: 'whyword' } } }));
   return (said.indexOf('not judged') !== -1) || false;
 }, test.limit.quick);

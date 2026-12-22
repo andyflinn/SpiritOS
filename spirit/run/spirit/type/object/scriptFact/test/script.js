@@ -10,19 +10,18 @@ const FILE = path.join(RUN, SUBJECT);
 let T = null;
 const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };
 const valid = function (v) { try { return T.isValid(v) === true; } catch (e) { return false; } };
-const HASH = 'a'.repeat(64);
 const fact = function () {
   return {
-    scriptFile: { name: 'spirit/fs/script.js', hash: HASH, size: 120 },
+    scriptFile: { name: 'spirit/fs/script.js', size: 120 },
     reds: 1,
     browser: true,
     node: false,
     exposed: ['spirit.fs.loadFile'],
     requires: ['spirit/script.js'],
     requiredBy: ['spirit/fs/fileSystem/script.js'],
-    testFile: { hash: HASH, size: 300 },
+    testFile: { size: 300 },
     tests: [{ title: 'it loads', green: true, severity: 0.2 }, { title: 'it refuses', green: false, severity: 0.9 }],
-    generalTests: [{ name: 'spirit/testicle/test/any/typeRules/script.js', hash: HASH, size: 90, tests: [{ title: 'a type is named', green: true, severity: 0.5 }] }]
+    generalTests: [{ name: 'spirit/testicle/test/any/typeRules/script.js', size: 90, tests: [{ title: 'a type is named', green: true, severity: 0.5 }] }]
   };
 };
 const without = function (key) { const f = fact(); delete f[key]; return f; };
@@ -49,9 +48,9 @@ test.run('a member of the wrong type is refused: reds a string, browser a number
   if (!T) return false;
   return (throws(with_('reds', 'one')) && throws(with_('browser', 1)) && throws(with_('exposed', 'spirit.fs.loadFile')) && throws(with_('requires', [1, 2]))) || false;
 }, test.limit.quick);
-test.run('a scriptFile with a wrong member and a testFile with no hash are refused', 0.2, function () {
+test.run('a scriptFile with no size or with a member it does not hold, and a testFile with no size, are refused', 0.2, function () {
   if (!T) return false;
-  return (throws(with_('scriptFile', { name: 'spirit/fs/script.js', hash: HASH })) && throws(with_('testFile', { size: 3 }))) || false;
+  return (throws(with_('scriptFile', { name: 'spirit/fs/script.js' })) && throws(with_('scriptFile', { name: 'spirit/fs/script.js', size: 1, extra: 1 })) && throws(with_('testFile', {}))) || false;
 }, test.limit.quick);
 test.run('a test entry with no green or a severity above 1 is refused, in tests and inside a general test', 0.2, function () {
   if (!T) return false;
@@ -61,7 +60,7 @@ test.run('a test entry with no green or a severity above 1 is refused, in tests 
 }, test.limit.quick);
 test.run('a general test with no name or no tests list is refused', 0.2, function () {
   if (!T) return false;
-  return (throws(with_('generalTests', [{ hash: HASH, size: 1, tests: [] }])) && throws(with_('generalTests', [{ name: 'spirit/x/script.js', hash: HASH, size: 1 }]))) || false;
+  return (throws(with_('generalTests', [{ size: 1, tests: [] }])) && throws(with_('generalTests', [{ name: 'spirit/x/script.js', size: 1 }]))) || false;
 }, test.limit.quick);
 test.run('a member the fact does not hold and what is no object are refused', 0.2, function () {
   if (!T) return false;

@@ -14,7 +14,6 @@ const head = function () { return Object.assign(LOADER.requireScript('spirit/typ
 const said = function () {
   return {
     job: 'spirit.app.testicle.cognitive.job.gaps',
-    hash: 'a'.repeat(64),
     head: head(),
     gaps: [{ sentence: 'the md says nothing of the refusal', severity: 0.7, confidence: 0.8, quote: 'refuses' }, { sentence: 'a second gap', severity: 0, confidence: 1, quote: '' }]
   };
@@ -31,9 +30,9 @@ test.run('a judgement as the gaps job files it passes, with gaps or with none, a
   if (!T) return false;
   return (valid(said()) && valid(Object.assign(said(), { gaps: [] })) && valid(T.defaultValue())) || false;
 }, test.limit.quick);
-test.run('a job, a hash, a head and a gaps list are each required', 0.2, function () {
+test.run('a job, a head and a gaps list are each required', 0.2, function () {
   if (!T) return false;
-  return ['job', 'hash', 'head', 'gaps'].every(function (k) { return throws(without(k)); }) || false;
+  return ['job', 'head', 'gaps'].every(function (k) { return throws(without(k)); }) || false;
 }, test.limit.quick);
 test.run('a gap with no sentence, an empty sentence, a severity or a confidence outside 0 to 1, or no quote member is refused', 0.2, function () {
   if (!T) return false;

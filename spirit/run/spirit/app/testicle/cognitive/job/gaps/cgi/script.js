@@ -32,7 +32,6 @@ function tell(state, text, heardScript) {
   spirit.requireScript('spirit/server/app/script.js').publish({ job: job });
 }
 function why(e) { return String((e && e.body && e.body.extra && e.body.extra.why) || (e && e.message) || e); }
-function hashOf(script) { return spirit.requireScript('spirit/app/testicle/cognitive/job/gaps/judgedHash/script.js').judgedHash(script, RUN); }
 const STATE = 'test/script.json';
 function stateFile(script) { return path.join(RUN, path.dirname(script), STATE); }
 
@@ -312,7 +311,7 @@ function complained(args) {
   try {
     const gaps = gapsOf(answer.reply);
     const here = fileObject(args.script);
-    here.value[FIELD] = { job: APP, hash: hashOf(args.script), head: answer.head, gaps: gaps };
+    here.value[FIELD] = { job: APP, head: answer.head, gaps: gaps };
     keep(here);
     const head = answer.head || {};
     tell('progress', args.script + ' answered by ' + String(head.model || 'a model') + (head.tokensIn !== undefined ? ', ' + head.tokensIn + ' tokens in, ' + head.tokensOut + ' out' : ''));

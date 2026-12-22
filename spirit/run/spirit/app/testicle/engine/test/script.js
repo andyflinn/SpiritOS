@@ -2250,7 +2250,7 @@ test.run('scriptJson.clear keeps the spec root of every test/script.json and dro
   keepNotes();
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
   await idle(30000);
-  put(CLEARED, JSON.stringify({ spec: { segment: 'zz', title: 'zz spec', paragraph: 'kept' }, fact: { exposed: ['spirit.fs.loadFile'] }, cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', hash: 'h', head: {}, gaps: [] }, gaps: { documentationJudged: { hash: 'old' } }, other: 'zz' }));
+  put(CLEARED, JSON.stringify({ spec: { segment: 'zz', title: 'zz spec', paragraph: 'kept' }, fact: { exposed: ['spirit.fs.loadFile'] }, cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', head: {}, gaps: [] }, gaps: { documentationJudged: { at: 1 } }, other: 'zz' }));
   put(CLEAREDBR, JSON.stringify({ fact: { exposed: ['zz'] }, cognitive: { job: 'j' } }));
   const r = await ask('script.json.clear', {});
   cleared = r;

@@ -19,7 +19,7 @@ goal/G49.65 (Andy: the meta information of the last run, above the table): the g
 
 ## It reads the cognitive object (goal/G49.60, box v46)
 
-The gaps tab reads the root `cognitive` of the script's `test/script.json`, one object of `job`, `hash`, `head` and `gaps` (Andy: *"ONE FUCKING object cognitive, that contains one gaps array"*), not the old runs of `gaps.documentationJudged`:
+The gaps tab reads the root `cognitive` of the script's `test/script.json`, one object of `job`, `head` and `gaps` (Andy: *"ONE FUCKING object cognitive, that contains one gaps array"*), not the old runs of `gaps.documentationJudged`:
 
 - it draws each gap's sentence and quote and the model that answered (the object's `head`);
 - an object whose `gaps` is empty says "nothing wrong";
