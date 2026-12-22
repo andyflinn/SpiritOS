@@ -19,7 +19,7 @@ fake stream in their own tests, and its production scripts by every general test
   paths (`temp/spirit/testicle/scriptClassify/script.js`, `temp/spirit/test/script-sibling-{general,node,browser}.js`); no node and
   Chrome are handed; a run's limit is 10 s (cw, d20aa40a4), above a test's own 1 s.
 - **Debug mode is the lab tree's** (goal/G49.75, Andy: *"assert this, and fix it"*, on suites booting a full testicle): testicle is in debug mode exactly when its tree is a lab node (labNodes' `NESTED`), and there is no other switch; no suite plants it, so no suite can boot a full testicle. Judged: the provided node, nothing about debug planted, holds rows for the fakes folder alone, none for the engine.
-- **Debug mode sees only the fakes folder** (goal/G49.75, Andy: *"ALL MOTHERUCKING TESTS/SUITES used to test testicle, must be fucking fakes, designed to return red/green FAST"*): its scope is `spirit/app/testicle/temp/`, not testicle's whole folder, so a debug start scans and writes rows for the stand-ins and fakes alone, and no real script of the tree, testicle's own among them, gets a row, a class or a run. Every plant of this suite, the cognitive stand-in job app `temp/zzjob/` among them, lives in that folder.
+- **Debug mode sees only the fakes folder** (goal/G49.75, Andy: *"ALL MOTHERUCKING TESTS/SUITES used to test testicle, must be fucking fakes, designed to return red/green FAST"*): its scope is testicle's git-ignored `temp/` folder, not testicle's whole folder, so a debug start scans and writes rows for the stand-ins and fakes alone, and no real script of the tree, testicle's own among them, gets a row, a class or a run. Every plant of this suite, the cognitive stand-in job app `temp/zzjob/` among them, lives in that folder.
 - **The three fakes:** `temp/spirit/script.js` (none: neither browser nor node only; the module the general stand-ins stand
   beside, so all three are in their reach), `temp/spirit/browser/script.js`, `temp/spirit/node/script.js`, each with its own fake
   test. The fake classifier classifies them browser only, node only and neither.
@@ -329,11 +329,11 @@ Andy: *"the testicle tests set the testicle server to \"debug\". in debug mode, 
 
 - Since goal/G49.75 no test sets it: testicle in a lab tree is in debug mode, and Andy's own testicle, in no lab tree, sees
   the whole tree as before. No verb and no preference sets it.
-- In debug mode, once the start is worked off, testicle's scripts are only those under `spirit/app/testicle/temp/`, and the
+- In debug mode, once the start is worked off, testicle's scripts are only those under testicle's git-ignored `temp/` folder, and the
   classifier judged only those (goal/G49.75: testicle's own real scripts are not its tests' fakes).
 - Every planted world lives under that git-ignored `temp/` (`.gitignore` keeps it out, git holds nothing there); no
   `spirit/zz...` or `aa...` folder is in the tree.
-- The suites that concern a file, in the checks, are only those under `spirit/app/testicle/temp/` (and the classifier's).
+- The suites that concern a file, in the checks, are only those under testicle's git-ignored `temp/` folder (and the classifier's).
 
 ## A run killed at its time limit (goal/G47.1, box v154)
 
