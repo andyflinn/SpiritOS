@@ -326,7 +326,7 @@ async function scratchFaceRelay(o) {
       child.onMessage(hear);
       return until(function () { return ready ? fetch(base + '/').then(function (r) { return r.status > 0; }) : false; }, 30000);
     },
-    stop: function () { child.kill(); lab.release(); } };
+    stop: async function () { await stopChild(child); lab.release(); } };
 }
 
 const browserJob = SPIRIT.requireScript('spirit/app/testicle/job/headlessbrowser/script.js');
