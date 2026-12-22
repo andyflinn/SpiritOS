@@ -1,7 +1,6 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "32fc538a210245dc196fdd67d185ce3a2a60a96a485c6979015a53543b12fc96",
     "head": {
       "job": "gaps",
       "model": "claude-opus-5-5",
@@ -138,7 +137,6 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/test/any/climbRules/script.js",
-      "hash": "ec7956f690b22fb9be74b9015fedd3915d3e38bcb0c5c578400743c80d34e792",
       "size": 3866
     },
     "reds": 0,
@@ -160,7 +158,6 @@
     ],
     "requiredBy": [],
     "testFile": {
-      "hash": "be73cc5a86f8624fcbd8f35893fd93cf9bb8c09773fe7f86b2a58230e3576767",
       "size": 7609
     },
     "tests": [
@@ -253,7 +250,6 @@
     "generalTests": [
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

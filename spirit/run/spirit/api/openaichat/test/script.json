@@ -2,7 +2,6 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/api/openaichat/script.js",
-      "hash": "6cd6dd7273210bec2410236e79b52124d7957b02d6c01643313acfe66d178ec8",
       "size": 138
     },
     "reds": 0,
@@ -30,7 +29,6 @@
       "spirit/element/chatPane/script.js"
     ],
     "testFile": {
-      "hash": "dbbfac960270e26ac06f61d11d904ab16464973e78d58e05fec7b272afd367c5",
       "size": 17582
     },
     "tests": [
@@ -208,7 +206,6 @@
     "generalTests": [
       {
         "name": "spirit/testicle/run/browser/script.js",
-        "hash": "b70603f1b7a45b3a567cf574c097571f8cced3c1f3b9694a6eaf589dceb53ad3",
         "size": 4244,
         "tests": [
           {
@@ -260,13 +257,11 @@
       },
       {
         "name": "spirit/testicle/run/node/script.js",
-        "hash": "49f59e7d0801d8708addc8d3b341e3c6b3d33ca8209166b54e72f58fdf8962d5",
         "size": 1538,
         "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "8308ef0b3b76d768da45f29c4a6a2d6faf616de7026e3da2ac5c15d98c2f6598",
         "size": 10384,
         "tests": [
           {
@@ -678,7 +673,6 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {
@@ -702,7 +696,6 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "b465289bae3c78f934b2d11ca31970c3a805e5c483e83a8ae88c7e71ee8e7757",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",

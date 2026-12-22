@@ -2,7 +2,6 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/testReport/script.js",
-      "hash": "400498af90fca1e699812265c408a7e33b3ad39bc21e5db9bf45e23649478f29",
       "size": 19300
     },
     "reds": 0,
@@ -41,7 +40,6 @@
       "spirit/testicle/test/any/titleRules/script.js"
     ],
     "testFile": {
-      "hash": "6691ea8a788314391544b649fde8f3e2f47d9f55999925629402fc953aef497a",
       "size": 54949
     },
     "tests": [
@@ -504,7 +502,6 @@
     "generalTests": [
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {
@@ -528,7 +525,6 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "dbc4c37e80771a74adc6e8a455bf714a53b167ca513715a45f57a676fce29bd8",
     "head": {
       "job": "gaps",
       "model": "claude-opus-5-5",

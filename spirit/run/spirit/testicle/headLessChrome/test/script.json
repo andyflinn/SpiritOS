@@ -2,7 +2,6 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/headLessChrome/script.js",
-      "hash": "c64b66880eab6d54fca1bd834311a42d2205bef9f108cddd584babe052a9f952",
       "size": 33666
     },
     "reds": 0,
@@ -68,7 +67,6 @@
       "spirit/testicle/test/node/placeRules/script.js"
     ],
     "testFile": {
-      "hash": "68498d8ab2a6ee29e09dc8e75a2295d78c0b5c2cc44c5eeb12154e664dcd5712",
       "size": 40173
     },
     "tests": [
@@ -296,7 +294,6 @@
     "generalTests": [
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "1dcd77691ddc1f08be2ce0564840d009655f2e83a19cf1f0dd871fe1e124c2da",
         "size": 10384,
         "tests": [
           {
@@ -663,7 +660,6 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {
@@ -687,7 +683,6 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "31fb13176696b6b44c6d557025a48529bacedee39252bc723653d35580a391fb",
     "head": {
       "job": "gaps",
       "model": "deepseek-flash",

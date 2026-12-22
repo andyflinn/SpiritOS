@@ -1,7 +1,6 @@
 {
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "9e65efe5d7f153971b07e3d8cf20c0dabb342af363f27c595bd5d91bb9dc531f",
     "head": {
       "job": "gaps",
       "model": "unsloth/gemma-4-26B-A4B-it-GGUF",
@@ -102,7 +101,6 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/contact/faceHome/script.js",
-      "hash": "686e33ce05acd6476040412a81944e817e5a8ff57bb6e35e8a8c56e2ac82c51a",
       "size": 18611
     },
     "reds": 0,
@@ -128,7 +126,6 @@
       "spirit/server/script.js"
     ],
     "testFile": {
-      "hash": "68de31a7b32eecc9b256b44d06fe25b20f9a15dc0a228db9acf5c07b1426ab3e",
       "size": 55257
     },
     "tests": [
@@ -696,13 +693,11 @@
     "generalTests": [
       {
         "name": "spirit/testicle/run/node/script.js",
-        "hash": "7261db9928dade75e022cd57b9c1151ba61f885c45082dc81c89917243c5d5c5",
         "size": 1538,
         "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "8308ef0b3b76d768da45f29c4a6a2d6faf616de7026e3da2ac5c15d98c2f6598",
         "size": 10384,
         "tests": [
           {
@@ -1099,7 +1094,6 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {

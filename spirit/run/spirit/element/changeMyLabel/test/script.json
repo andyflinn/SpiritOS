@@ -2,7 +2,6 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/element/changeMyLabel/script.js",
-      "hash": "a91d53569b35fce38841258ba9e1c78c19a2a08fe9ab52126db8811f1b97e74a",
       "size": 4109
     },
     "reds": 0,
@@ -21,7 +20,6 @@
       "spirit/element/nodeInfo/script.js"
     ],
     "testFile": {
-      "hash": "73b728a9904690a095f27296eb5a3bbb17e78e2daab3f51fe3d5a2f673671fa2",
       "size": 12214
     },
     "tests": [
@@ -154,7 +152,6 @@
     "generalTests": [
       {
         "name": "spirit/testicle/run/browser/script.js",
-        "hash": "b70603f1b7a45b3a567cf574c097571f8cced3c1f3b9694a6eaf589dceb53ad3",
         "size": 4244,
         "tests": [
           {
@@ -261,7 +258,6 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "hash": "8308ef0b3b76d768da45f29c4a6a2d6faf616de7026e3da2ac5c15d98c2f6598",
         "size": 10384,
         "tests": [
           {
@@ -708,7 +704,6 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "hash": "4e24426f9a0f255178415eeb193be1254282cb41891fe4f23a5f9077c9802a73",
         "size": 16479,
         "tests": [
           {
@@ -732,7 +727,6 @@
   },
   "cognitive": {
     "job": "spirit.app.testicle.cognitive.job.gaps",
-    "hash": "e50f03189d55553da64ed595c7a34aa9da843e97d34a0416bf3cec1aa5cf9fbf",
     "head": {
       "job": "gaps",
       "model": "claude-sonnet-5-5",
