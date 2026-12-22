@@ -37,6 +37,9 @@ if (!String(ARGS[0] || '')) {
     const held = trackedAll().filter(function (f) { return /^lab\/node\//.test(f); });
     return (ignored && !held.length) || false;
   }, test.limit.quick);
+  test.run('repo://README/ holds no tracked file', 0.4, function () {
+    return !trackedAll().some(function (f) { return /^README\//.test(f); }) || false;
+  }, test.limit.quick);
   const root = top();
   test.over('no test starts spirit/server/script.js itself: every node a test uses comes from scratchNode', 0.4, function () {
     return trackedAll().filter(function (f) { return /^spirit\/run\/.*\/test\/[^/]+\.js$/.test(f) && !/\/test\/headLessChrome\.js$/.test(f) && !/\/test\/test\/headLessChrome\.js$/.test(f); })

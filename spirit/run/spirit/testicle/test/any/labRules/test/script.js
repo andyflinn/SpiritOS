@@ -15,6 +15,7 @@ test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: tr
 function runOf(side) { return path.join(ROOT, side, 'spirit', 'run'); }
 function write(at, text) { fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, text); return at; }
 function plant(side, rel, text) { return write(path.join(runOf(side), rel), text); }
+function plantRepo(side, rel, text) { return write(path.join(ROOT, side, rel), text); }
 async function verdict(side, scriptPath, title) {
   const kept = [];
   const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
@@ -29,6 +30,8 @@ function gitTree(side) {
 
 plant('keeps', 'spirit/zzLab/script.js', "'use strict';\nmodule.exports = {};\n");
 plant('breaks', 'spirit/zzLab/script.js', "'use strict';\nmodule.exports = {};\n");
+plantRepo('keeps', 'README.md', '# SpiritOS\n');
+plantRepo('breaks', 'README/HARNESS/HUMAN_TOOLS.md', '# The human tools\n');
 plant('keeps', 'spirit/testicle/test/zz/zzRules/script.js', "'use strict';\nfunction checks(p, tools) { const n = tools.node.node; return n; }\nmodule.exports = { checks: checks };\n");
 plant('keeps', 'spirit/testicle/test/zz/zzRules/test/script.js', "'use strict';\nconst H = {};\nif (H.scratchNode) H.scratchNode({});\n");
 plant('breaks', 'spirit/testicle/test/zz/zzRules/script.js', "'use strict';\nfunction checks(p, tools) { if (!tools.node.node) return H.sharedChrome(); return tools.node.node; }\nmodule.exports = { checks: checks };\n");
@@ -42,6 +45,13 @@ test.run('it hands out appliesTo, its resource none, own false, its forbids and 
 }, test.limit.quick);
 test.run('the planted repositories are git trees', 0.2, function () {
   return (MADE.keeps && MADE.breaks && MADE.suites) || false;
+}, test.limit.quick);
+const RULE_TITLE = 'repo://README/ holds no tracked file';
+test.run('a planted repository with a README.md and no README folder keeps the rule', 0.4, async function () {
+  return (await verdict('keeps', '', RULE_TITLE)) === true;
+}, test.limit.quick);
+test.run('a planted repository tracking a file under README/ is red', 0.4, async function () {
+  return (await verdict('breaks', '', RULE_TITLE)) === false;
 }, test.limit.quick);
 const STARTER_TITLE = 'no general test names a function that starts a lab node, a lab tree or a browser: no file under spirit/testicle/test/ holds scratchNode, scratchTree, startNodeOn, scratchRelay, scratchFaceRelay, sharedChrome, renewChrome, chromePage, handOut or ensure, anywhere in it';
 test.run('a planted general rule that only takes the node it is handed keeps the starter rule, and its own test folder naming scratchNode is not judged', 0.6, async function () {

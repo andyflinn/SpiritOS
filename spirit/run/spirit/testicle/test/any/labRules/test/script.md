@@ -7,6 +7,7 @@ The box: *"Each module has its own test ... planting a tiny script breaking a ru
 ## Requirements
 
 - It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `none`, own `false`.
+- Given no file, on a planted git repository with a `README.md` and no `README/` folder, *"repo://README/ holds no tracked file"* is green; tracking `README/HARNESS/HUMAN_TOOLS.md`, red. Andy, 2026-12-22 (goal/G49.75): *"get rid of all off repo://README/"*.
 
 ## No general test can start a node or a browser (goal/G49.70)
 
