@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const S = spirit;
@@ -7,61 +6,33 @@ const fs = require('fs');
 const path = require('path');
 const RUN = spirit.runRoot;
 const LABH = S.requireScript('spirit/testicle/headLessChrome/script.js');
-const REPO = path.resolve(RUN, '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { until, providedPage, providedNode, findChrome } = LABH;
-const { planter } = S.requireScript('spirit/testicle/planter/script.js');
+const { until, providedPage, providedNode, findChrome, standInOn, publisher } = LABH;
 
 
 const MODULE = path.join(RUN, 'spirit', 'element', 'search', 'testicle', 'detail', 'script.js');
 const Z = 'spirit/zzTdetail/';
 const A = Z + 'alpha.js';
 const AS = Z + 'test/alpha.js';
-const PLANT = {};
-PLANT[A] = '\'use strict\';\n// alpha\n';
-PLANT[AS] = '\'use strict\';\n// the test of alpha\n';
 const FLIPS = 'alpha flips between passing and failing, and this long title of it is shown in full above its history';
 const OTHER = 'alpha does something else';
-
-const STATE = 'spirit/state/app/testicle';
-const DBS = ['testicle.db', 'testicle.db-wal', 'testicle.db-shm'].map(function (f) { return STATE + '/data/' + f; });
-const STUB = '\'use strict\';\n';
-function pathsIn(dir) {
-  const out = [];
-  (function walk(d) {
-    let l = [];
-    try { l = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
-    l.forEach(function (e) { const f = path.join(d, e.name); out.push(f); if (e.isDirectory()) walk(f); });
-  }(dir));
-  return out;
-}
-let P = null, found = [], zHad = true;
-async function provided() {
-  const n = await providedNode({});
-  if (!n.up || !n.run || !(await n.stop())) return n;
-  P = planter(n.run, test);
-  zHad = fs.existsSync(path.join(n.run, Z));
-  found = pathsIn(path.join(n.run, STATE)).map(function (f) { return path.relative(n.run, f); });
-  found.filter(function (r) { return !fs.statSync(path.join(n.run, r)).isDirectory(); }).concat(DBS).forEach(function (r) { P.remove(r); });
-  Object.keys(PLANT).forEach(function (f) { P.plant(f, PLANT[f]); });
-  P.plant(STATE + '/node.json', JSON.stringify({ active: true }));
-  jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run'], cwd: REPO }).split('\n').filter(Boolean)
-    .filter(function (f) { return /(^|\/)test\/[^/]*-(sibling|child)-[^/]*\.js$/.test(f); })
-    .map(function (f) { return f.slice('spirit/run/'.length); })
-    .filter(function (r) { return fs.existsSync(path.join(n.run, r)); })
-    .forEach(function (r) { P.plant(r, STUB); });
-  if (!(await n.start())) return n;
-  n.up = !!(await until(function () { return call(n.base, 'spirit.app.testicle.busy', {}).then(function (r) { return r.status === 200; }); }, 60000));
-  return n;
-}
-async function call(base, verb, args) {
-  return LABH.labCall(new URL(base).port, verb, args);
-}
+const APP = 'spirit.app.testicle';
+const T0 = Date.UTC(2026, 11, 1, 9, 0, 0);
+const testRow = function (id, title, verified, current, severity) { return { key: A + '|' + AS + '|' + title + '|' + id, id: id, script: A, suite: AS, test: title, current: current, verified: verified, tested: T0 + id * 60000, judged: 'zz', suiteHash: 'zz', severity: severity, ms: 0, limitMs: 0 }; };
+const FLIP_ROWS = [testRow(1, FLIPS, true, false, 0.3), testRow(2, FLIPS, false, false, 0.3), testRow(3, FLIPS, true, true, 0.3)];
+const ANSWERS = { 'testicle.search': { items: FLIP_ROWS.concat([testRow(4, OTHER, false, true, 0.5)]).map(function (r) { return { key: r.key, label: JSON.stringify(r) }; }), more: false } };
+const pushFlip = async function (id, verified, was) {
+  const pub = publisher(N, APP);
+  const row = testRow(id, FLIPS, verified, true, 0.3);
+  const old = Object.assign({}, was, { current: false });
+  const ok = (await pub.send({ testicle: { table: 'testicle', row: old, change: 'updated' } })) && (await pub.send({ testicle: { table: 'testicle', row: row, change: 'added' } }));
+  return ok ? row : null;
+};
 function base(p) { return p.slice(p.lastIndexOf('/') + 1); }
 
-let N = null, c = null, made = '', planted = false;
-const keys = [];
-const mounted = function () { return !N || !N.up || !c || !!c.error || !c.evaluate || made !== 'made' || !planted; };
+let N = null, faked = null, c = null, made = '';
+const keys = FLIP_ROWS.map(function (r) { return r.key; });
+const mounted = function () { return !N || !N.up || !faked || !faked.up || !c || !!c.error || !c.evaluate || made !== 'made'; };
 const view = function (id) {
   return c.evaluate('(function () { var b = document.getElementById(' + JSON.stringify(id) + '); if (!b) return null; var t = b.querySelector("[data-history=\\"title\\"]");' +
     ' return { html: b.innerHTML, title: t ? t.textContent : null, heads: Array.prototype.map.call(b.querySelectorAll("th"), function (h) { return String(h.textContent || "").trim(); }),' +
@@ -75,33 +46,17 @@ const mount = function (id, opts) {
 
 test.after(async function () {
   try { if (c && c.kid) c.kid.kill(); } catch (e) {  }
-  if (!P || !N || !N.stop) return;
-  await N.stop();
-  if (!zHad) fs.rmSync(path.join(N.run, Z), { recursive: true, force: true });
-  pathsIn(path.join(N.run, STATE)).reverse().filter(function (f) { return found.indexOf(path.relative(N.run, f)) === -1; }).forEach(function (f) { fs.rmSync(f, { recursive: true, force: true }); });
-  P.restore();
-  await N.start();
 });
 
 test.run('spirit/element/search/testicle/detail/script.js is there', 0.2, function () {
   return fs.existsSync(MODULE) || false;
 }, test.limit.quick);
-test.run('the provided node comes up again with testicle on and its data set aside', 0.2, async function () {
-  N = await provided();
-  return N.up || false;
-}, test.limit.long, { why: 'it restarts the provided node and waits for testicle' });
-const nextSecond = function () { const now = Math.floor(Date.now() / 1000); return until(function () { return Promise.resolve(Math.floor(Date.now() / 1000) > now); }, 5000); };
-const settle = async function (script, suite, success) { return call(N.base, 'spirit.app.testicle.suite.set', { script: script, suite: suite, success: success }); };
-test.run('the test flips three times, passing, failing and passing, and another test of its suite is set', 0.2, async function () {
+test.run('the provided node is up, and testicle on it is a stand-in answering the test\'s three flips and another test of its suite at once', 0.2, async function () {
+  N = await providedNode({});
   if (!N || !N.up) return false;
-  const out = [];
-  for (const v of [true, false, true]) { out.push(await call(N.base, 'spirit.app.testicle.testicle.result', { script: A, suite: AS, test: FLIPS, verified: v, severity: 0.3 })); await nextSecond(); }
-  out.push(await call(N.base, 'spirit.app.testicle.testicle.result', { script: A, suite: AS, test: OTHER, verified: false, severity: 0.5 }));
-  out.push(await settle(A, AS, false));
-  planted = out.every(function (r) { return r.status === 200; });
-  out.slice(0, 3).forEach(function (r) { if (r.body && r.body.key) keys.push(r.body.key); });
-  return (planted && keys.length === 3 && new Set(keys).size === 3) || false;
-}, test.limit.slow, { why: 'it sets four rows, waiting for the next second between flips' });
+  faked = await standInOn(N, APP, ANSWERS, test);
+  return faked.up || false;
+}, test.limit.slow, { why: 'it stands testicle in on the provided node and waits for its answer' });
 test.run('the face page has its spirit', 0.2, async function () {
   if (!N || !N.up) return false;
   const where = findChrome();
@@ -112,8 +67,7 @@ test.run('the face page has its spirit', 0.2, async function () {
   return !!(await until(function () { return c.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000)) || false;
 }, test.limit.long, { why: 'it opens the face page in Chrome' });
 test.run('the test detail loads on its own and mounts for a given script, suite and test, answering destroy', 0.2, async function () {
-  if (!N || !N.up) return false;
-  if (!c || c.error || !c.evaluate) return false;
+  if (!faked || !faked.up || !c || c.error || !c.evaluate) return false;
   const loaded = await c.evaluate('window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/element/search/testicle/detail/script.js"); }).then(function () { return "loaded"; }, function () { return false; })');
   if (loaded !== 'loaded') return false;
   made = await mount('zzBox', { script: A, suite: AS, test: FLIPS });
@@ -168,19 +122,19 @@ test.run('each row is drawn by the test row, with its result as an icon and its 
 test.run('each row shows the date it last ran', 0.2, async function () {
   if (mounted()) return false;
   const v = await view('zzBox');
-  const got = await call(N.base, 'spirit.app.testicle.testicle.search', { script: A, suite: AS, test: FLIPS, text: '' });
   const ran = {};
-  ((got.body && got.body.items) || []).forEach(function (it) { let row = null; try { row = JSON.parse(it.label); } catch (e) { row = null; } if (row && row.tested) ran[it.key] = Number(row.tested); });
+  FLIP_ROWS.forEach(function (r) { ran[r.key] = r.tested; });
   const bad = (v && v.rows || []).filter(function (r) { return !ran[r.key] || r.cells[0] !== S.requireScript('spirit/time/script.js').local(ran[r.key]); });
   return (!!v && v.rows.length === 3 && !bad.length) || false;
 }, test.limit.quick);
-test.run('a flip set on the node shows at the top with no press', 0.2, async function () {
+let FLIPPED = null;
+test.run('a flip testicle pushes shows at the top with no press', 0.2, async function () {
   if (mounted()) return false;
-  const r = await call(N.base, 'spirit.app.testicle.testicle.result', { script: A, suite: AS, test: FLIPS, verified: false, severity: 0.3 });
-  if (r.status !== 200 || !r.body || !r.body.key) return false;
-  const ok = await until(function () { return view('zzBox').then(function (v) { return !!v && v.rows.length === 4 && v.rows[0].key === r.body.key && v.rows[0].cells[1] === '❌'; }); }, 10000);
+  FLIPPED = await pushFlip(5, false, FLIP_ROWS[2]);
+  if (!FLIPPED) return false;
+  const ok = await until(function () { return view('zzBox').then(function (v) { return !!v && v.rows.length === 4 && v.rows[0].key === FLIPPED.key && v.rows[0].cells[1] === '❌'; }); }, 10000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it sets a flip on the node and waits for the draw' });
+}, test.limit.slow, { why: 'it pushes a flip on testicle\'s stream and waits for the draw' });
 test.run('after that flip, its row is the bold one, and the row it replaced is no longer bold', 0.4, async function () {
   if (mounted()) return false;
   const ok = await until(function () { return c.evaluate(BOLDS).then(function (b) { return Array.isArray(b) && b.length === 4 && b[0] === 'bold' && b.slice(1).every(function (x) { return x === 'plain'; }); }); }, 10000);
@@ -257,12 +211,12 @@ test.run('destroy leaves its container empty', 0.2, async function () {
   const after = await c.evaluate('(function () { window.zzBox.destroy(); var b = document.getElementById("zzBox"); return b ? b.innerHTML : null; }())');
   return after === '' || false;
 }, test.limit.quick);
-test.run('once the detail is destroyed, a flip set on the node draws nothing in its container', 0.2, async function () {
-  if (mounted()) return false;
-  const r = await call(N.base, 'spirit.app.testicle.testicle.result', { script: A, suite: AS, test: FLIPS, verified: true, severity: 0.3 });
-  if (r.status !== 200 || !r.body || !r.body.key) return false;
+test.run('once the detail is destroyed, a flip testicle pushes draws nothing in its container', 0.2, async function () {
+  if (mounted() || !FLIPPED) return false;
+  const r = { body: await pushFlip(6, true, FLIPPED) };
+  if (!r.body) return false;
   if ((await mount('zzLater', { script: A, suite: AS, test: FLIPS })) !== 'made') return false;
   const drawn = await until(function () { return view('zzLater').then(function (v) { return !!v && v.rows.length > 0 && v.rows[0].key === r.body.key; }); }, 10000);
   const after = await c.evaluate('(function () { var b = document.getElementById("zzBox"); return b ? b.innerHTML : null; }())');
   return (!!drawn && after === '') || false;
-}, test.limit.slow, { why: 'it sets a flip on the node and waits until a new detail draws it' });
+}, test.limit.slow, { why: 'it pushes a flip and waits until a new detail draws it' });

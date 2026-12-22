@@ -1,10 +1,7 @@
 # spirit/element/search/testicle/detail/script.js — its own test
 
 One test's detail (goal/G47.1, the search cycle): its history of flips, what testicle's face shows in a closable tab when a
-test row is clicked. Owed since the rule *"every production script has its own test"* (goal/G47.1, box v72). The world
-of `../../test/script.js`: the provided node with testicle on, its testicle data set aside through the planter and put back at the end, a test
-flipped three times through `testicle.testicle.set`, a second apart,
-the detail mounted alone on `/face.html` in a real Chrome.
+test row is clicked. Owed since the rule *"every production script has its own test"* (goal/G47.1, box v72). Its world (Andy, goal/G49.75: *"ALL MOTHERUCKING TESTS/SUITES used to test testicle, must be fucking fakes, designed to return red/green FAST"*): the provided node, testicle on it stood in by headLessChrome's `standInOn`, answering `testicle.search` at once with the test's three flips, passing, failing and passing, the newest current, and a row of another test of the same suite. A new flip goes out on testicle's stream through `publisher`, the replaced row with it, no longer current, as testicle sends both. The stand-in answers neither `run` nor `testicle.rename`, so a press of run reaches no classifier, and a rename is refused, as the refusal check needs. No real testicle scans or classifies anything, no file is planted, and the node is not restarted. The detail is mounted alone on the face page in a real Chrome.
 
 - `create(container, { script, suite, test })` loads alone through `spirit.requireScript` and answers `{ destroy }`.
 - The title line is the test's title in full, in row 1: a row form with the 🏃 as its icon and its run button on the right,
