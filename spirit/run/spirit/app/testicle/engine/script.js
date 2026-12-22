@@ -940,6 +940,7 @@ function pairsFresh() {
   });
 }
 
+let shapedOwed = false;
 function apply(changed, P) {
   const now = Date.now();
   const hashes = Object.create(null);
@@ -1008,8 +1009,10 @@ function apply(changed, P) {
       scriptUp(rel);
       if (rel !== 'spirit/script.js') dependency.dependents(rel).forEach(function (d) { const own = ownTestOf(d); if (d !== rel && there(d) && there(own)) suiteUp(d, own); });
     });
-    if (shaped) suiteTable.reds().forEach(function (r) { const why = (suiteTable.get(r.script, r.suite) || {}).reason; if (isGeneral(r.suite) && there(r.script) && there(r.suite) && why !== 'hung' && why !== 'crashed') suiteUp(r.script, r.suite); });
-    if (shaped) dropStale();
+    shapedOwed = shapedOwed || shaped;
+    const last = pending.size === 0;
+    if (last && shapedOwed) suiteTable.reds().forEach(function (r) { const why = (suiteTable.get(r.script, r.suite) || {}).reason; if (isGeneral(r.suite) && there(r.script) && there(r.suite) && why !== 'hung' && why !== 'crashed') suiteUp(r.script, r.suite); });
+    if (last && shapedOwed) { dropStale(); shapedOwed = false; }
     written.forEach(function (p) {
       const r = suiteTable.get(p[0], p[1]);
       if (!r || !r.deleted) return;
@@ -1023,7 +1026,7 @@ function apply(changed, P) {
   files.forEach(function (file) { const r = scripts.get(file); if (r) tell('script', serve.script(r), r.deleted ? 'deleted' : had['script|' + file] ? 'updated' : 'added'); });
   written.forEach(function (p) { const r = suiteTable.get(p[0], p[1]); if (r) tell('suite', serve.suite(r), r.deleted ? 'deleted' : had['suite|' + p[0] + '|' + p[1]] ? 'updated' : 'added'); });
   retired.forEach(function (id) { tell('testicle', serve.test(testTable.row(id)), 'updated'); });
-  purgeGone();
+  if (pending.size === 0) purgeGone();
   if (written.size || wake) soon();
 }
 
