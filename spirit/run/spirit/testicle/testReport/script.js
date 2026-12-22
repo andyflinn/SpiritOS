@@ -126,11 +126,17 @@ const SLEEP_TITLE = 'no test sleeps on a fixed timer: every wait ends when what 
 const sleptOf = Object.create(null);
 const GLOBALS_TITLE = 'the suite adds no name to the global object or to process but spirit';
 const namesNow = function () { return { g: Object.getOwnPropertyNames(globalThis), p: Object.getOwnPropertyNames(process) }; };
-const namesHad = (function () {
-  const had = namesNow();
-  try { had.g = JSON.parse(String(SPIRIT.requireScript('spirit/job/run/script.js').runSync({ command: process.execPath, args: ['--input-type=module', '-e', 'process.stdout.write(JSON.stringify(Object.getOwnPropertyNames(globalThis)))'], limitMs: 10000 }).stdout)); } catch (e) { had.g = null; }
-  return had;
-}());
+const namesHad = namesNow();
+namesHad.g = null;
+const namesReady = new Promise(function (resolve) {
+  try {
+    const bare = new (require('worker_threads').Worker)(new URL('data:text/javascript,' + encodeURIComponent('import { parentPort } from "node:worker_threads"; parentPort.postMessage(Object.getOwnPropertyNames(globalThis));')));
+    bare.unref();
+    bare.once('message', function (names) { if (Array.isArray(names)) namesHad.g = names; bare.terminate(); resolve(); });
+    bare.once('error', function () { resolve(); });
+    bare.once('exit', function () { resolve(); });
+  } catch (e) { resolve(); }
+});
 function freshNames() {
   if (!namesHad.g) return ['the names of a bare node could not be read'];
   const now = namesNow();
@@ -334,6 +340,7 @@ function cutTitle(title) {
   return out;
 }
 async function runAll() {
+  await namesReady;
   await askWholeLab();
   test.startTest(SUITE_FILE);
   const seen = Object.create(null);
