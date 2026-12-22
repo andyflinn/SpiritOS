@@ -8,6 +8,7 @@ grant on the item. It needs nothing of the desk's.
 - `isCore(repoPath, repoRoot)`: true when the repo-relative, `/`-separated path is core.
 - `appIntrinsic(root, dir)`: what the app's `manifest.json` says of `intrinsic`; nothing for a folder that is no app.
 - `appFacts(root, dir)`: an app's facts from its `manifest.json` and folders; null for a folder that is no app.
+- An app's facts are read once and kept: asked about every file of an app, coreFiles reads its manifest one time, and reads it again only when a file watcher on the tree tells it a manifest, an element, server or cgi script, or a folder changed; a process with no watcher reads every time. The facts handed out are a copy. (Andy, goal/G49.75: "WHY THE FUCK DOES coreFiles not read all manifest files ONCE, and then only if it changes??????"; the reads were 0.9 s of a node's 1.8 s start.)
 - No coded intrinsic list any more (goal/G43.30): it named `shell/` folders, and `shell/` is gone (Andy: *"can we delete
   run://shell/"*). coreFiles.js answers no `INTRINSIC` and no `intrinsic()`.
 

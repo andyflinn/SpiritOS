@@ -77,10 +77,11 @@ test.run('spirit/run/spirit/app/free/data.json is not core while its app says in
 test.run('spirit/run/spirit/app/free/element/test/script.js is not core while its app says intrinsic false', 0.2, function () { return (is(at('free', 'element/test/script.js')) === false) ? true : false; }, test.limit.quick);
 test.run('spirit/run/spirit/app/bare/bare.js is core, in a folder that is no app', 0.2, function () { return (is(at('bare', 'bare.js')) === true) ? true : false; }, test.limit.quick);
 test.run('spirit/run/spirit/app/bare/test/bare.js is core, in a folder that is no app', 0.2, function () { return (is(at('bare', 'test/bare.js')) === true) ? true : false; }, test.limit.quick);
-test.run('the manifest is read as it is on disc, so once it is turned to intrinsic true the code is core', 0.2, function () {
+test.run('the manifest is read again once it changes on disc, so once it is turned to intrinsic true the code is core', 0.2, async function () {
   fsx.writeFileSync(path.join(W.root, 'spirit', 'run', 'spirit', 'app', 'free', 'manifest.json'), JSON.stringify({ icon: 'Z', label: 'free', intrinsic: true }));
-  return is(at('free', 'element/script.js')) === true ? true : false;
-}, test.limit.quick);
+  const until = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').until;
+  return !!(await until(function () { return is(at('free', 'element/script.js')) === true; }, 5000)) || false;
+}, test.limit.slow, { why: 'it waits for the file watcher to tell coreFiles the manifest changed' });
 test.run('appFacts answers null for a folder of the old format: its <name>.json is read as no app', 0.2, function () {
   return core.appFacts(W.root, 'spirit/app/zzold') === null || false;
 }, test.limit.quick);
@@ -184,4 +185,40 @@ test.run("coreFiles.appIntrinsic reads a new app's intrinsic true from its manif
 test.run("coreFiles.appIntrinsic reads a new app's intrinsic false from its manifest.json", 0.2, function () {
   if (!G.core || typeof G.core.appIntrinsic !== 'function') return false;
   return G.core.appIntrinsic(newAppRoot(false), 'spirit/app/zznew') === false ? true : false;
+}, test.limit.quick);
+const KEPT = { root: '', manifest: '' };
+function keptRoot(intrinsic) {
+  if (!KEPT.root) {
+    KEPT.root = ownTemp('kept');
+    KEPT.manifest = path.join(KEPT.root, 'spirit', 'run', 'spirit', 'app', 'zzkept', 'manifest.json');
+    require('fs').mkdirSync(path.dirname(KEPT.manifest), { recursive: true });
+  }
+  require('fs').writeFileSync(KEPT.manifest, JSON.stringify({ label: 'zz', icon: 'zz', intrinsic: intrinsic }));
+  return KEPT.root;
+}
+test.run('an app\'s manifest is read once: asked about 200 files of that app, coreFiles reads it one time', 0.8, function () {
+  const fs = require('fs');
+  const root = keptRoot(true);
+  const own = fs.readFileSync;
+  let reads = 0;
+  fs.readFileSync = function (p) { if (path.resolve(String(p)) === path.resolve(KEPT.manifest)) reads += 1; return own.apply(this, arguments); };
+  let all = true;
+  try { for (let i = 0; i < 200; i++) { if (core.isCore('spirit/run/spirit/app/zzkept/f' + i + '.js', root) !== true) all = false; } }
+  finally { fs.readFileSync = own; }
+  return (all && reads === 1) || false;
+}, test.limit.quick);
+test.run('a changed manifest is read again: its new intrinsic answers, without a restart', 0.8, async function () {
+  const root = keptRoot(true);
+  if (core.appIntrinsic(root, 'spirit/app/zzkept') !== true) return false;
+  keptRoot(false);
+  const until = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').until;
+  return !!(await until(function () { return core.appIntrinsic(root, 'spirit/app/zzkept') === false; }, 5000)) || false;
+}, test.limit.slow, { why: 'it waits for the file watcher to tell coreFiles the manifest changed' });
+test.run('the facts handed out are a copy: changing one changes no later answer', 0.4, function () {
+  const root = keptRoot(true);
+  const a = core.appFacts(root, 'spirit/app/zzkept');
+  if (!a) return false;
+  a.intrinsic = 'changed';
+  const b = core.appFacts(root, 'spirit/app/zzkept');
+  return (!!b && b.intrinsic !== 'changed') || false;
 }, test.limit.quick);
