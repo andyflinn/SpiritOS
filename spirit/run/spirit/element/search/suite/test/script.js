@@ -1,16 +1,12 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const S = spirit;
 const fs = require('fs');
 const path = require('path');
 const RUN = spirit.runRoot;
-const REPO = path.resolve(RUN, '..', '..');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, until, providedPage, findChrome, labCall } = S.requireScript('spirit/testicle/headLessChrome/script.js');
-const { planter } = S.requireScript('spirit/testicle/planter/script.js');
-const childNode = spirit.requireScript('spirit/testicle/child/script.js');
+const { providedNode, until, providedPage, findChrome, standInOn, publisher } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 
 const MODULE = path.join(RUN, 'spirit', 'element', 'search', 'suite', 'script.js');
@@ -19,39 +15,13 @@ const A = Z + 'alpha.js';
 const B = Z + 'beta.js';
 const AS = Z + 'test/alpha.js';
 const BS = Z + 'test/beta.js';
-const PLANT = {};
-[A, B].forEach(function (f) { PLANT[f] = '\'use strict\';\n// ' + f + '\n'; });
-[AS, BS].forEach(function (f) { PLANT[f] = '\'use strict\';\n// the test of ' + f + '\n'; });
+const APP = 'spirit.app.testicle';
+const suiteRow = function (script, suite) { return { key: script + '|' + suite, script: script, suite: suite, test: true, status: 'green', deleted: false, outcome: 'green', reason: '', changed: 1, ms: 0 }; };
+const item = function (row) { return { key: row.key, label: JSON.stringify(row) }; };
+const ANSWERS = { 'suite.search': { items: [item(suiteRow(A, AS)), item(suiteRow(B, BS))], more: false } };
 
-async function scratch() {
-  const n = await providedNode({});
-  if (!n.up || !n.run) return { up: false };
-  const P = planter(n.run, test);
-  await n.stop();
-  Object.keys(PLANT).forEach(function (f) { P.plant(f, PLANT[f]); });
-  P.plant('spirit/state/app/testicle/node.json', JSON.stringify({ active: true }));
-  const gen = generalFor(n.run, A);
-  jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run'], cwd: REPO }).split('\n').filter(Boolean)
-    .filter(function (f) { return /(^|\/)test\/[^/]*-(sibling|child)-[^/]*\.js$/.test(f); })
-    .forEach(function (f) { P.plant(f.replace(/^spirit\/run\//, ''), '\'use strict\';\nmodule.exports = {};\n'); });
-  const up = await n.start();
-  return { n: n, P: P, run: n.run, gen: gen, up: up };
-}
-async function call(base, verb, args) {
-  for (let left = 200; ; left -= 1) {
-    const out = await labCall(new URL(base).port, verb, args);
-    if (!(out.status === 503 && out.body && out.body.code === 'app-not-running') || left <= 0) return out;
-    await new Promise(function (res) { setTimeout(res, 50); });
-  }
-}
-function generalFor(run, name) {
-  return childNode.output({ args: S.requireScript('spirit/path/script.js').startArgs('spirit/testicle/testModule/script.js'), cwd: run }).split('\n').filter(Boolean)
-    .map(function (l) { return l.split(' '); }).filter(function (p) { return p[1] === name && /^spirit\/testicle\/run\//.test(p[0]); }).map(function (p) { return p[0]; })[0] || '';
-}
-function base(p) { return p.slice(p.lastIndexOf('/') + 1); }
-
-let s = null, N = null, c = null, made = '', planted = false;
-const notMounted = function () { return !N || !N.up || !c || !!c.error || !c.evaluate || made !== 'made' || !planted; };
+let N = null, faked = null, c = null, made = '';
+const notMounted = function () { return !N || !N.up || !faked || !faked.up || !c || !!c.error || !c.evaluate || made !== 'made'; };
 const view = function (id) {
   return c.evaluate('(function () { var b = document.getElementById(' + JSON.stringify(id) + '); if (!b) return null; var root = b.firstElementChild;' +
     ' return { children: b.children.length, isRoot: !!root && root === window[' + JSON.stringify(id) + '], className: root ? root.className : "",' +
@@ -67,33 +37,17 @@ const mount = function (id, opts) {
 
 test.after(async function () {
   try { if (c && c.sock) c.sock.close(); } catch (e) {  }
-  if (!s || !s.P) return;
-  await s.n.stop();
-  s.P.restore();
-  await s.n.start();
 });
 
 test.run('spirit/element/search/suite/script.js is there', 0.2, function () {
   return fs.existsSync(MODULE) || false;
 }, test.limit.quick);
-test.run('the provided node comes up again with testicle on, the scripts planted in its tree', 0.2, async function () {
-  s = await scratch();
-  N = { up: !!s.up, base: s.n ? s.n.base : '' };
-  if (!N.up) return false;
-  N.up = !!(await until(function () { return call(N.base, 'spirit.app.testicle.busy').then(function (r) { return r.status === 200; }); }, 30000));
-  return N.up || false;
-}, test.limit.long, { why: 'it restarts the provided node and waits for testicle' });
-test.run('tests of alpha and beta are set, each in its own suite', 0.2, async function () {
+test.run('the provided node is up, and testicle on it is a stand-in answering fixed suites of alpha and beta at once', 0.2, async function () {
+  N = await providedNode({});
   if (!N || !N.up) return false;
-  const out = [];
-  for (const a of [{ script: A, suite: AS }, { script: B, suite: BS }]) {
-    let last = null;
-    await until(function () { return call(N.base, 'spirit.app.testicle.testicle.result', Object.assign({ test: 'a test of ' + a.script, verified: true, severity: 0.2 }, a)).then(function (r) { last = r; return r.status === 200; }); }, 10000);
-    out.push(last || { status: 0 });
-  }
-  planted = out.every(function (r) { return r.status === 200; });
-  return planted || false;
-}, test.limit.slow, { why: 'it sets two test rows on the node, once testicle knows the planted files' });
+  faked = await standInOn(N, APP, ANSWERS, test);
+  return faked.up || false;
+}, test.limit.slow, { why: 'it stands testicle in on the provided node and waits for its answer' });
 test.run('the face page has its spirit', 0.2, async function () {
   if (!N || !N.up) return false;
   const where = findChrome();
@@ -104,8 +58,7 @@ test.run('the face page has its spirit', 0.2, async function () {
   return !!(await until(function () { return c.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000)) || false;
 }, test.limit.long, { why: 'it opens the face page in Chrome' });
 test.run('it loads alone through spirit.requireScript and mounts with create, handed a container, a script and a pick, answering destroy', 0.2, async function () {
-  if (!N || !N.up) return false;
-  if (!c || c.error || !c.evaluate) return false;
+  if (!faked || !faked.up || !c || c.error || !c.evaluate) return false;
   const loaded = await c.evaluate('window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/element/search/suite/script.js"); }).then(function () { return "loaded"; }, function () { return false; })');
   if (loaded !== 'loaded') return false;
   made = await mount('zzBox', { script: A });
@@ -122,7 +75,7 @@ test.run('it loads its own list, spirit/element/search/suite/list/script.js', 0.
   const ok = await until(function () { return c.evaluate('!!((((((window.spirit || {}).element || {}).search || {}).suite || {}).list || {}).create)'); }, 10000);
   return !!ok || false;
 }, test.limit.slow, { why: 'it waits for its list to load' });
-test.run('its list in its root shows the suites of the script it is given, and of no other', 0.2, async function () {
+test.run('its list in its root shows the suites of the script it is given, and of no other, though testicle answers both', 0.2, async function () {
   if (notMounted()) return false;
   const ok = await until(function () { return view('zzBox').then(function (v) { return !!v && v.keys.indexOf(A + '|' + AS) !== -1; }); }, 15000);
   const k = ((await view('zzBox')) || {}).keys || [];
@@ -157,11 +110,11 @@ test.run('destroy takes its root out of the container', 0.2, async function () {
   const after = await c.evaluate('(function () { window.zzBox.destroy(); var b = document.getElementById("zzBox"); return b ? b.innerHTML : null; }())');
   return after === '' || false;
 }, test.limit.quick);
-test.run('destroy lets its list go: a suite row written after draws nothing', 0.2, async function () {
+test.run('destroy lets its list go: a suite row testicle pushes after draws nothing', 0.2, async function () {
   if (notMounted()) return false;
   const before = await c.evaluate('(function () { var r = window.zzBox; return r.innerHTML; }())');
-  const r = await call(N.base, 'spirit.app.testicle.testicle.result', { script: A, suite: AS, test: 'alpha later', verified: false, severity: 0.2 });
-  if (r.status !== 200) return false;
+  const sent = await publisher(N, APP).send({ testicle: { table: 'suite', row: suiteRow(A, Z + 'test/later.js'), change: 'added' } });
+  if (!sent) return false;
   const drew = await until(function () { return c.evaluate('(function () { var r = window.zzBox; return r.innerHTML !== ""; }())'); }, 1500);
   return (before === '' && !drew) || false;
-}, test.limit.slow, { why: 'it sets a row on the node and watches 1.5 s for a draw' });
+}, test.limit.slow, { why: 'it pushes a row on testicle\'s stream and watches 1.5 s for a draw' });
