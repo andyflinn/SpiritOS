@@ -91,22 +91,22 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
     var below = container.querySelector('.testicle-below');
     var ownLine = container.querySelector('.testicle-own-missing');
     if (file) {
-      var loaded = false;
       var own = '';
-      paths.then(function (P) { own = P.ownTestOf(file); drawOwn(); }, function () {  });
       var drawOwn = function () {
-        var T = keptRows('spirit/app/testicle/script.js');
-        if (gone || !T || !loaded || !own) return;
-        var rows = T.rows('suite') || {};
-        var has = Object.keys(rows).some(function (k) { var r = rows[k]; return r && r.script === file && r.suite === own && !r.deleted; });
-        ownLine.textContent = has ? '' : own;
+        if (gone || !own) return;
+        Promise.resolve(window.spirit.requireScript('spirit/fs/script.js').statFile(own)).then(function (st) { if (!gone) ownLine.textContent = st ? '' : own; }, function () {  });
       };
+      Promise.all([paths, window.spirit.requireScript('spirit/fs/script.js')]).then(function (m) {
+        own = m[0].ownTestOf(file);
+        if (gone) return;
+        var F = keptRows('spirit/fs/script.js');
+        if (F) release = F.watch(own, drawOwn);
+        drawOwn();
+      }, function () {  });
       var asked = function () {
         return Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')['suite.search']({ script: file, text: '' })).then(function (b) {
           var T = keptRows('spirit/app/testicle/script.js');
           if (T) T.keep('suite', ((b && b.items) || []).map(function (i) { try { return JSON.parse(i.label); } catch (e) { return null; } }).filter(Boolean));
-          loaded = true;
-          drawOwn();
         });
       };
       parts.then(function () {
@@ -114,7 +114,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
       }).then(function () {
         if (gone) return;
         made = window.spirit.requireScript('spirit/element/search/suite/script.js').create(below, { script: file });
-        asked().then(function () { var T = keptRows('spirit/app/testicle/script.js'); if (!gone && T && T.suite) release = T.suite.watch(function () { drawOwn(); }); }, function () {  });
+        asked().then(null, function () {  });
       }, function (e) {
         if (gone) return;
         below.textContent = String((e && e.message) || e || 'script get failed');
