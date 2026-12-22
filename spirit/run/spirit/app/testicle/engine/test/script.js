@@ -239,9 +239,10 @@ test.run('preferences refuses a name the object does not hold and a value of the
 }, test.limit.quick);
 let classified = false;
 let quietAtStart = false;
-test.run('manual at the start, nothing pressed: no run of any kind starts, the classifier included, for five seconds', 0.8, async function () {
+test.run('manual at the start, nothing pressed: once its start is worked off and it rests, no run of any kind has started, the classifier included', 0.8, async function () {
   if (!up()) return false;
-  quietAtStart = !(await until(function () { return Promise.resolve(starts().length > 0); }, 5000));
+  const read = await until(function () { return ask('script.search', { text: '' }).then(function (r) { return ((r.body && r.body.items) || []).length > 0; }); }, 5000);
+  quietAtStart = read && (await idle(5000)) && starts().length === 0;
   return quietAtStart || false;
 }, test.limit.quick);
 let firstPress = null;
@@ -2271,7 +2272,7 @@ test.run('while a publishdata job runs a suite pressed by hand does not start, a
   if (h.status !== 200) return false;
   const from = runlog().length;
   const r = await press(NONE, NONES);
-  const quiet = !(await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 3000));
+  const quiet = (await idle(3000)) && startOf(NONES, from).length === 0;
   await hold(false);
   const ran = await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 40000);
   return (r.status === 200 && quiet && !!ran) || false;
@@ -2283,7 +2284,7 @@ test.run('while a publishdata job runs testicle in auto starts nothing by itself
   if ((await hold(true)).status !== 200) return false;
   const from = runlog().length;
   touch(ND);
-  const quiet = !(await until(function () { return Promise.resolve(starts(from).length > 0); }, 3000));
+  const quiet = (await busyNow(3000)) && (await idle(3000)) && starts(from).length === 0;
   await hold(false);
   const ran = await until(function () { return Promise.resolve(starts(from).length > 0); }, 40000);
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
@@ -2303,7 +2304,7 @@ test.run('a suite running when a publishdata job starts is stopped at once, not 
   const e = endOf(n);
   const stopped = !!ended && !!e && e.at - n.at < 6000;
   const was = starts(from).length;
-  const quiet = !(await until(function () { return Promise.resolve(starts(from).length > was); }, 2000));
+  const quiet = (await idle(2000)) && starts(from).length === was;
   say(NONES, {});
   await hold(false);
   await idle(30000);
@@ -2317,7 +2318,7 @@ test.run('while a publishdata job runs a pressed suite whose script is owed a cl
   const from = runlog().length;
   touch(NONE);
   const r = await press(NONE, NONES);
-  const quiet = !(await until(function () { return Promise.resolve(starts(from).length > 0); }, 3000));
+  const quiet = (await idle(3000)) && starts(from).length === 0;
   await hold(false);
   const ran = await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 40000);
   const first = starts(from)[0];
@@ -2347,7 +2348,7 @@ test.run('a publishdata run cancelled and a second one started: each run pauses 
   if ((await hold(true)).status !== 200) return false;
   const from = runlog().length;
   const r = await press(NONE, NONES);
-  const quiet = !(await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 3000));
+  const quiet = (await idle(3000)) && startOf(NONES, from).length === 0;
   await hold(false);
   const ran = await until(function () { return Promise.resolve(startOf(NONES, from).length > 0); }, 40000);
   await idle(30000);

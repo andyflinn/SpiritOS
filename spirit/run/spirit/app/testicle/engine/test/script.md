@@ -254,7 +254,7 @@ The box, in Andy's words where he gave them:
   or a wrong type is refused and sets nothing; `{interactive: false}` sets it, answers them all, and is kept in
   `spirit/state/app/testicle/data/preferences.json`.
 - **Interactive** (2), the default: a changed script gets its row and its suite is flagged "needs running", and nothing
-  runs by itself (five seconds idle, no test rows); a press (`testicle.run`) runs that suite and only it.
+  runs by itself (once its start is worked off and it rests, no run has started); a press (`testicle.run`) runs that suite and only it.
 - **Auto**: set by the verb, the server processes everything by itself: a suite flagged while interactive is run.
 - Its test must try to break: a run started by itself while interactive; a changed hash leaving `reClassify` false; an
   unknown preference or a wrong type taken; the preference not kept in its file; auto that leaves a flagged suite unrun.
@@ -525,7 +525,7 @@ Andy: *"the exposed side table needs a second verb spirit.app.testicle.exposed.s
 
 - Lab nodes (goal/G49.60, box v50, Andy: *"testicle has to make sure that publishdata and the test processes do not compete for lab nodes"*): while a publishdata job runs (goal/G49.75, box v40: read from that job's row, no preference), testicle starts no run, a press by hand waits and runs once the job has ended, and in auto the flagged suite starts then; none is refused. A publishdata run cancelled leaves no pause: a second run pauses again and its cancel frees again. The tests run a stand-in publishdata cgi that only stays alive, and cancel it.
 
-- Publishdata and the suite and classify runs never cross (goal/G49.75, Andy: *"is it asserted that publishdata and classify/suite runs CANNOT cross each other?"*): a suite running when a publishdata job starts is stopped at once and nothing starts while the hold lasts; a pressed suite whose script is owed a class starts neither the classifier nor the suite while held, and once let go the classifier runs first. A classification already running when the hold comes is let finish; publishdata waits until testicle is not busy before it measures.
+- Publishdata and the suite and classify runs never cross (goal/G49.75, Andy: *"is it asserted that publishdata and classify/suite runs CANNOT cross each other?"*): a suite running when a publishdata job starts is stopped at once and nothing starts while the hold lasts; a pressed suite whose script is owed a class starts neither the classifier nor the suite while held, and once let go the classifier runs first. A classification already running when the hold comes is let finish; publishdata waits until testicle is not busy before it measures. Nothing started is judged once testicle rests, busy false, after the press or change: a check never watches a window for nothing to happen (goal/G49.75, an until that runs out is a sleep).
 
 - Issue 11, the split, exposed first: `spirit/app/testicle/exposed/` with its own `script.js` and `test/script.js`, and the engine's source holds no SQL on the `exposed` table (the table's create, reads and writes live in the branch); the engine's own tests stay green around it.
 
