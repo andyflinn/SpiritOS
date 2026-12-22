@@ -217,11 +217,20 @@ test.run('a running Run job shows one large icon, the manifest icon of Run, with
 }, test.limit.slow, { why: 'it feeds a job row and waits for the icon' });
 test.run('a running classify job shows 🧮 titled classify, a running gaps job 🔎 titled gaps, a running publishdata job 📝 titled publish, each once, beside the Run icon', 0.8, async function () {
   if (!W.ok) return false;
-  for (const n of ['classify', 'gaps', 'publishdata']) if (!(await feedJob(n))) return false;
-  if (!(await jobIconsAre(['run', 'classify', 'gaps', 'publishdata']))) return false;
-  const l = await jobIcons();
-  return Object.keys(JOBS).every(function (n) { const x = l.filter(function (y) { return y.job === JOBS[n][0]; }); return x.length === 1 && x[0].text === JOBS[n][1] && JOBS[n][2].test(x[0].title); }) || false;
-}, test.limit.slow, { why: 'it feeds three job rows and waits for the icons' });
+  const shows = async function (names) {
+    if (!(await jobIconsAre(names))) return false;
+    const l = await jobIcons();
+    return names.every(function (n) { const x = l.filter(function (y) { return y.job === JOBS[n][0]; }); return x.length === 1 && x[0].text === JOBS[n][1] && JOBS[n][2].test(x[0].title); });
+  };
+  if (!(await feedJob('run')) || !(await feedJob('gaps'))) return false;
+  if (!(await shows(['run', 'gaps']))) return false;
+  if (!(await feedJob('run', 'completed'))) return false;
+  for (const n of ['classify', 'gaps']) if (!(await feedJob(n))) return false;
+  if (!(await shows(['classify', 'gaps']))) return false;
+  for (const n of ['classify', 'gaps']) if (!(await feedJob(n, 'completed'))) return false;
+  if (!(await feedJob('publishdata'))) return false;
+  return !!(await shows(['publishdata'])) || false;
+}, test.limit.slow, { why: 'it feeds the job rows in the states that occur, testicle\'s one job beside gaps, then publishdata alone, and waits for the icons each time' });
 test.run('the job icons are drawn at 2em, vertically centred in the bar, right of the mode and the busy icons', 0.8, async function () {
   if (!W.ok) return false;
   const r = await ev('(function () { var b = document.getElementById("zzA"), f = parseFloat(getComputedStyle(b).fontSize), m = b.querySelector(".testicle-mode").getBoundingClientRect(), i = b.querySelector(".testicle-busy").getBoundingClientRect(), s = b.querySelector(".testicle-status").getBoundingClientRect(); var js = Array.prototype.slice.call(b.querySelectorAll("[data-job]")); if (!js.length) return false; return js.every(function (e) { var q = e.getBoundingClientRect(); return Math.abs(parseFloat(getComputedStyle(e).fontSize) - 2 * f) < 0.5 && q.left >= m.right - 1 && q.left >= i.right - 1 && Math.abs((q.top + q.bottom) / 2 - (s.top + s.bottom) / 2) <= 4; }); }())');
@@ -229,10 +238,12 @@ test.run('the job icons are drawn at 2em, vertically centred in the bar, right o
 }, test.limit.quick);
 test.run('a job that ends takes its icon away, the others stay', 0.8, async function () {
   if (!W.ok) return false;
-  for (const n of ['run', 'classify', 'publishdata']) if (!(await feedJob(n))) return false;
-  if (!(await feedJob('gaps', 'completed'))) return false;
-  if (!(await jobIconsAre(['run', 'classify', 'publishdata']))) return false;
-  for (const n of ['run', 'classify', 'publishdata']) if (!(await feedJob(n, 'completed'))) return false;
+  if (!(await feedJob('publishdata', 'completed'))) return false;
+  for (const n of ['run', 'gaps']) if (!(await feedJob(n))) return false;
+  if (!(await jobIconsAre(['run', 'gaps']))) return false;
+  if (!(await feedJob('gaps', 'completed')) || !(await feedJob('run'))) return false;
+  if (!(await jobIconsAre(['run']))) return false;
+  if (!(await feedJob('run', 'completed'))) return false;
   return !!(await jobIconsAre([])) || false;
 }, test.limit.slow, { why: 'it feeds ended job rows and waits for the icons to go' });
 const COUNT_AT = function (sel) { return ev('(function () { var e = document.querySelector("#zzA ' + sel + '"); if (!e) return null; var q = e.getBoundingClientRect(); return JSON.stringify({ text: String(e.textContent || "").trim(), title: String(e.title || ""), left: q.left, right: q.right, shown: q.width > 0 && getComputedStyle(e).visibility !== "hidden" }); }())').then(function (s) { return s ? JSON.parse(s) : null; }); };
