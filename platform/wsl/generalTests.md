@@ -1,12 +1,12 @@
 # The general tests
 
-**Written Sunday, December 20, 2026, 18:38 UTC on andy-wsl by publishdata at `d7998fa6f`.**
+**Written Tuesday, December 22, 2026, 14:24 UTC on andy-wsl by publishdata at `137de2118`.**
 
 | test | reach | slowest | fastest | average | green | red | probability of failure |
 |---|---|---|---|---|---|---|---|
-| ✅ `spirit/testicle/run/browser/script.js` | 464 | 32 s | 0.2 s | 1.9 s | 5955 | 0 | 0 |
-| ✅ `spirit/testicle/run/node/script.js` | 1 | 25 s | 25 s | 25 s | 39 | 0 | 0 |
-| ❌ `spirit/testicle/run/none/script.js` | 1 | 12 s | 12 s | 12 s | 248 | ❌ 2 | 0.008 |
+| ✅ `spirit/testicle/run/browser/script.js` | 464 | 32 s | 0.2 s | 1.9 s | 5970 | 0 | 0 |
+| ❌ `spirit/testicle/run/node/script.js` | 1 | 9 s | 9 s | 9 s | 37 | ❌ 2 | 0.051 |
+| ❌ `spirit/testicle/run/none/script.js` | 1 | 11 s | 11 s | 11 s | 252 | ❌ 2 | 0.008 |
 
 <sub>test: the general test; ✅ when none of its checks is red.</sub><br>
 <sub>reach: how many script files it tested.</sub><br>
