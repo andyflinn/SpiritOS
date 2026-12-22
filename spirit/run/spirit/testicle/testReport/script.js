@@ -237,6 +237,7 @@ test.over = function (title, severity, files, judge, limitMs, opts) {
 const WAIT_MAX_MS = 50000;
 test.waits = function (p) { const t = current; const w = Promise.resolve(p); if (t && !t.done && t.waits) t.waits(w); return w; };
 test.after = function (fn) { afters.push(fn); start(); };
+test.limitFor = function (body) { return limitOf({ body: body }); };
 
 let current = null;
 function settle(t, verdict) { if (current === t && !t.done) { t.done = true; t.verdict = verdict; t.resolve(); } }

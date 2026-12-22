@@ -95,6 +95,7 @@ Andy: *"the system needs to keep track of single-test-performance, and once a su
 - What a test waits for testicle's world is not its own time: `test.waits(promise)` stops its clock until the promise settles, 50 s at most. The world's node is reset when the first test of a run asks for it, about 2 s, and that test would be cut by a best time from a run that found the node clean.
 - A test whose body changed has no best time, whatever its title had.
 - Judged: past 1.5 times the best time is red, a changed body gets 1 s and not its title's old time, 1.3 times passes, a tiny best time has no floor, a written 30 s and a reason buy nothing over 1.5 times the best, and a test with no best time is red past 1 s whatever it was written with.
+- The suite itself gives a result at least every second, as every suite must (Andy, 2026-12-22: *"at least one test completed every second"*, *"WHY THE FUCK CAN A PLANTED HANG NOT BE 100ms???"*): every planted hang, slow body and busy loop takes 300 ms or less, against a limit of 30 ms or 60 ms that its planted suite is handed as a best time. That a test with no best time gets 1 s, whatever it was written with, is judged on the limit the reporter computes for a body it never timed (`test.limitFor(body)`), not by waiting a second. The planted node answers each report of the five-script suite after 30 ms.
 
 ## A row filed under a suite of its own has its own verdict (goal/G49.70)
 

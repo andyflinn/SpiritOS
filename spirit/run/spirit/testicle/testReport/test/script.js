@@ -15,6 +15,9 @@ const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 
 const REPORTER = "spirit.requireScript('spirit/testicle/testReport/script.js')";
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
+const NEVER = 'function () { return new Promise(function () {}); }';
+const PAST = 'async function () { await new Promise(function (r) { setTimeout(r, 100); }); return true; }';
+const BUSY = 'function () { const end = Date.now() + 100; while (Date.now() < end) {} return true; }';
 const PROBE = [
   "'use strict';",
   "const fs = require('fs');",
@@ -24,13 +27,13 @@ const PROBE = [
   "test.run('it fails with false', 0.2, function () { return false; }, 1000);",
   "test.run('it throws', 0.2, function () { throw new Error(); }, 1000);",
   "test.run('it rejects', 0.2, async function () { await null; throw new Error(); }, 1000);",
-  "test.run('it never answers', 0.2, function () { return new Promise(function () {}); }, 300);",
+  "test.run('it never answers', 0.2, " + NEVER + ", 300);",
   "test.run('a security check', 0.8, function () { return false; }, 1000);",
   "test.run('it passes after a hang', 0.2, async function () { await new Promise(function (r) { setTimeout(r, 10); }); return true; }, 1000);",
   "test.run('a longer limit with no why', 0.2, function () { return true; }, 5000);",
   "test.run('a longer limit that says why', 0.2, function () { return true; }, 5000, { why: 'it waits on a planted node' });",
-  "test.run('no limit given and past a second', 0.2, async function () { await new Promise(function (r) { setTimeout(r, 2600); }); return true; }, undefined, { why: 'only its time decides it' });",
-  "test.run('a body that never yields and runs past its limit', 0.2, function () { const end = Date.now() + 2600; while (Date.now() < end) { /* busy */ } return true; }, 1000);",
+  "test.run('past its handed limit', 0.2, " + PAST + ", undefined, { why: 'only its time decides it' });",
+  "test.run('a body that never yields and runs past its limit', 0.2, " + BUSY + ", 1000);",
   "test.after(function () { fs.writeFileSync(require('path').join(__dirname, 'after.txt'), 'after ran'); });",
 ].join('\n');
 const TWICE = [
@@ -56,14 +59,13 @@ const TIMED = [
   "'use strict';",
   "const test = " + REPORTER + ";",
   "const wait = function (ms) { return new Promise(function (r) { setTimeout(function () { r(true); }, ms); }); };",
-  "test.run('timed, as long as its best time', 0.2, function () { return wait(100); }, test.limit.quick);",
-  "test.run('timed, past 1.5 times its best time', 0.2, function () { return wait(200); }, test.limit.quick);",
-  "test.run('timed, 1.3 times a longer best time', 0.2, function () { return wait(1300); }, test.limit.quick);",
-  "test.run('timed, with no time yet, inside 1 s', 0.2, function () { return wait(300); }, test.limit.quick);",
-  "test.run('timed, its body changed since its time was measured', 0.2, function () { return wait(500); }, test.limit.quick);",
-  "test.run('timed, with no time yet, written with 5 s and a reason', 0.2, function () { return wait(1500); }, 5000, { why: 'it asks 5 s for itself' });",
-  "test.run('timed, a tiny best time', 0.2, function () { return wait(150); }, test.limit.quick);",
-  "test.run('timed, written with 30 s and a reason, past 1.5 times its best time', 0.2, function () { return wait(400); }, 30000, { why: 'it asks 30 s for itself' });",
+  "test.run('timed, as long as its best time', 0.2, function () { return wait(40); }, test.limit.quick);",
+  "test.run('timed, past 1.5 times its best time', 0.2, function () { return wait(70); }, test.limit.quick);",
+  "test.run('timed, 1.3 times a longer best time', 0.2, function () { return wait(130); }, test.limit.quick);",
+  "test.run('timed, with no time yet, inside 1 s', 0.2, function () { return wait(50); }, test.limit.quick);",
+  "test.run('timed, its body changed since its time was measured', 0.2, function () { return wait(80); }, test.limit.quick);",
+  "test.run('timed, a tiny best time', 0.2, function () { return wait(30); }, test.limit.quick);",
+  "test.run('timed, written with 30 s and a reason, past 1.5 times its best time', 0.2, function () { return wait(60); }, 30000, { why: 'it asks 30 s for itself' });",
 ].join('\n');
 const SERIAL = [
   "'use strict';",
@@ -79,30 +81,33 @@ const SERIAL = [
 const bodyHash = function (body) { return require('crypto').createHash('sha256').update(body).digest('hex').slice(0, 32); };
 const waits = function (ms) { return 'function () { return wait(' + ms + '); }'; };
 const TIMES = {};
-TIMES[bodyHash(waits(100))] = 100;
-TIMES[bodyHash(waits(200))] = 100;
-TIMES[bodyHash(waits(1300))] = 1000;
-TIMES[bodyHash(waits(150))] = 5;
-TIMES[bodyHash(waits(400))] = 200;
-TIMES[bodyHash(waits(9))] = 100;
-TIMES['timed, its body changed since its time was measured'] = 100;
+TIMES[bodyHash(waits(40))] = 40;
+TIMES[bodyHash(waits(70))] = 40;
+TIMES[bodyHash(waits(130))] = 100;
+TIMES[bodyHash(waits(30))] = 5;
+TIMES[bodyHash(waits(60))] = 20;
+TIMES['timed, its body changed since its time was measured'] = 40;
+const PROBE_TIMES = { [bodyHash(NEVER)]: 20, [bodyHash(PAST)]: 20, [bodyHash(BUSY)]: 20 };
+const WALK = 'function () { const end = Date.now() + 100; while (Date.now() < end) {} return true; }';
+const OVER_TIMES = { [bodyHash(WALK)]: 20 };
+const WAITED_WORLD = 'function () { return test.waits(wait(100)); }';
+const WAITED_PAST = 'function () { return test.waits(wait(30)).then(function () { return wait(100); }); }';
 const WAITED = [
   "'use strict';",
   "const test = " + REPORTER + ";",
   "const wait = function (ms) { return new Promise(function (r) { setTimeout(function () { r(true); }, ms); }); };",
-  "test.run('waited, on the world longer than its limit', 0.2, function () { return test.waits(wait(1500)); }, test.limit.quick);",
-  "test.run('waited, and then past its limit itself', 0.2, function () { return test.waits(wait(300)).then(function () { return wait(1400); }); }, test.limit.quick);",
+  "test.run('waited, on the world longer than its limit', 0.2, " + WAITED_WORLD + ", test.limit.quick);",
+  "test.run('waited, and then past its limit itself', 0.2, " + WAITED_PAST + ", test.limit.quick);",
 ].join('\n');
 const STEPPED = [
   "'use strict';",
   "const test = " + REPORTER + ";",
   "const wait = function (ms) { return new Promise(function (r) { setTimeout(function () { r(true); }, ms); }); };",
   "test.run('stepped, a fast one', 0.2, function () { return wait(50); }, test.limit.quick);",
-  "test.run('stepped, takes 1500 ms', 0.2, function () { return wait(1500); }, test.limit.quick);",
-  "test.run('stepped, takes 2500 ms', 0.2, function () { return wait(2500); }, test.limit.quick);",
-  "test.run('stepped, takes 3600 ms', 0.2, function () { return wait(3600); }, test.limit.quick);",
+  "test.run('stepped, takes three times its limit', 0.2, function () { return wait(90); }, test.limit.quick);",
+  "test.run('stepped, takes five times its limit', 0.2, function () { return wait(150); }, test.limit.quick);",
+  "test.run('stepped, takes ten times its limit', 0.2, function () { return wait(300); }, test.limit.quick);",
   "test.run('stepped, never answers', 0.2, function () { return new Promise(function () {}); }, test.limit.quick);",
-  "test.run('stepped, a timed one takes 1500 ms', 0.2, function () { return wait(1500); }, test.limit.quick);",
 ].join('\n');
 const SLEEPY = [
   "'use strict';",
@@ -142,7 +147,7 @@ const BURST = [
   "'use strict';",
   "const test = " + REPORTER + ";",
   "test.run('burst, a quick one', 0.2, function () { return true; }, test.limit.quick);",
-  "test.run('burst, blocks three seconds', 0.2, function () { const t = Date.now() + 3000; while (Date.now() < t) {} process.stdout.write('zzBlockEnded ' + Date.now() + '\\n'); return true; }, test.limit.slow, { why: 'it blocks the process for three seconds' });",
+  "test.run('burst, blocks 300 ms', 0.2, function () { const t = Date.now() + 300; while (Date.now() < t) {} process.stdout.write('zzBlockEnded ' + Date.now() + '\\n'); return true; }, test.limit.slow, { why: 'it blocks the process for 300 ms' });",
 ].join('\n');
 const STANDIN = [
   "'use strict';",
@@ -198,7 +203,7 @@ const OVER = [
   "test.over('over, a longer limit that says why', 0.4, ['spirit/zzprobe/probe.js'], function () { return true; }, test.limit.slow, { why: 'it walks a planted list' });",
   "test.over('over, a list that is no list', 0.4, function () { return null; }, function () { return true; }, test.limit.quick);",
   "test.over('over, a file testicle refuses fails', 0.4, ['spirit/zzprobe/notes.md', 'spirit/zzprobe/test/probe.js', 'spirit/zzprobe/probe.js'], function (f) { return false; }, test.limit.quick);",
-  "test.over('over, a walk past its limit', 0.4, ['spirit/zzprobe/probe.js', 'spirit/zzprobe/twice.js'], function () { const end = Date.now() + 1300; while (Date.now() < end) { /* busy */ } return true; }, test.limit.quick);",
+  "test.over('over, a walk past its limit', 0.4, ['spirit/zzprobe/probe.js', 'spirit/zzprobe/twice.js'], " + WALK + ", test.limit.quick);",
 ].join('\n');
 
 const OWN_OVER = [
@@ -253,7 +258,10 @@ function probeTree(port) {
   put('spirit/zzprobe/test/bare.js', BARE);
   put('spirit/zzprobe/test/awake.js', AWAKE);
   put('spirit/zzprobe/test/watcher.js', WATCHER);
-  put('spirit/zzprobe/steppedTimes.json', JSON.stringify({ [bodyHash(waits(1500))]: 100 }));
+  put('spirit/zzprobe/steppedTimes.json', JSON.stringify({ [bodyHash(waits(90))]: 20, [bodyHash(waits(150))]: 20, [bodyHash(waits(300))]: 20, [bodyHash(NEVER)]: 20 }));
+  put('spirit/zzprobe/probeTimes.json', JSON.stringify(PROBE_TIMES));
+  put('spirit/zzprobe/overTimes.json', JSON.stringify(OVER_TIMES));
+  put('spirit/zzprobe/waitedTimes.json', JSON.stringify({ [bodyHash(WAITED_WORLD)]: 20, [bodyHash(WAITED_PAST)]: 20 }));
   put('spirit/testicle/run/none/script.js', GENERAL);
   put('spirit/testicle/run/node/script.js', GENERAL_TWO);
   put('spirit/test/zzProbeOwn.js', OWN_SUITE);
@@ -261,7 +269,7 @@ function probeTree(port) {
 }
 
 const TESTICLE = 'spirit.app.testicle';
-const rowOf = function (a) { return { key: a.script + '|' + a.suite + '|' + a.test, id: 1, script: a.script, suite: a.suite, test: a.test, current: true, verified: a.verified === true, tested: 1, judged: 'zzhash', suiteHash: 'abc123', severity: a.severity, ms: Number.isInteger(a.ms) && a.verified === true ? a.ms : 0, limitMs: 0 }; };
+const rowOf = function (a) { return { key: a.script + '|' + a.suite + '|' + a.test, id: 1, script: a.script, suite: a.suite, test: a.test, current: true, verified: a.verified === true, tested: 1, judged: 'zzhash', suiteHash: 'abc123', severity: a.severity, ms: Number.isInteger(a.ms) && a.verified === true ? a.ms : 0 }; };
 const successReply = function (a) { return { script: a.script, suite: a.suite, success: a.success === true }; };
 function fakeNode() {
   const sets = [];
@@ -322,7 +330,7 @@ test.run('a fake node and a scratch tree with planted suites stand up', 0.2, asy
 }, test.limit.slow, { why: 'it copies the tree and starts a fake node' });
 
 test.run('the probe suite runs to its end', 0.2, async function () {
-  W.probe = await runSuite(W.tree.run, 'spirit/zzprobe/test/probe.js');
+  W.probe = await runSuite(W.tree.run, 'spirit/zzprobe/test/probe.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'probeTimes.json') });
   return /Test completed\./.test(W.probe.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 
@@ -382,8 +390,11 @@ test.run('a check given a longer limit and its why passes by its body', 0.4, fun
 test.run('a body that never yields and answers past its limit fails as a hang', 0.4, function () {
   return failed('a body that never yields and runs past its limit');
 }, test.limit.quick);
-test.run('a check given no limit is held to one second', 0.4, function () {
-  return failed('no limit given and past a second');
+test.run('a check with no measured time is held to one second, whatever limit it was written with', 0.6, function () {
+  return (test.limitFor('function () { return zzNeverTimed(); }') === 1000 && test.limitFor('async function () { return zzNeverTimedEither(); }') === 1000) || false;
+}, test.limit.quick);
+test.run('a check past the limit handed to it as 1.5 times its best time fails as a hang: 100 ms against 30', 0.6, function () {
+  return failed('past its handed limit');
 }, test.limit.quick);
 
 const NOTHING = ["'use strict';", "const test = " + REPORTER + ";", "// no test.run: it asks for nothing"];
@@ -530,7 +541,7 @@ const rowsSay = function (title, want) {
   return JSON.stringify(got) === JSON.stringify(want.slice().sort());
 };
 test.run('a suite of whole-tree checks over lists of files runs', 0.2, async function () {
-  W.over = await runSuite(W.tree.run, 'spirit/zzprobe/test/over.js');
+  W.over = await runSuite(W.tree.run, 'spirit/zzprobe/test/over.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'overTimes.json') });
   return /Test completed\./.test(W.over.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('test.over reports one red row under each file its judge answers false for, and none for a file it holds', 0.4, function () {
@@ -563,7 +574,7 @@ test.run('test.over prints each failing file\'s row under that file, and counts 
 
 test.run('the probe suite runs with one test named', 0.2, async function () {
   const before = W.node.sets.length;
-  W.alone = await runSuite(W.tree.run, 'spirit/zzprobe/test/probe.js', ['--test', 'it fails with false']);
+  W.alone = await runSuite(W.tree.run, 'spirit/zzprobe/test/probe.js', ['--test', 'it fails with false'], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'probeTimes.json') });
   W.alone.sets = W.node.sets.slice(before);
   return /Test completed\./.test(W.alone.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
@@ -600,7 +611,7 @@ test.run('an empty title fails its test', 0.2, function () {
 
 test.run('a checkout with no node runs the probe suite', 0.2, async function () {
   W.quietTree = probeTree(0);
-  W.quiet = await runSuite(W.quietTree.run, 'spirit/zzprobe/test/probe.js');
+  W.quiet = await runSuite(W.quietTree.run, 'spirit/zzprobe/test/probe.js', [], { SPIRIT_TEST_TIMES: path.join(W.quietTree.run, 'spirit', 'zzprobe', 'probeTimes.json') });
   return true;
 }, test.limit.slow, { why: 'it copies a second tree and runs a planted suite in it' });
 test.run('with no node a suite still prints its lines, counts its reports lost and exits 1', 0.2, function () {
@@ -681,43 +692,43 @@ test.run('a suite given its tests best times runs to its end', 0.4, async functi
 test.run('a test that takes as long as its best time passes', 0.4, function () {
   return !!W.timed && markIn(W.timed.out, 'timed, as long as its best time') === '✅';
 }, test.limit.quick);
-test.run('a test that runs past 1.5 times its best time is red, as a hang: 200 ms against a best of 100 ms', 0.4, function () {
+test.run('a test that runs past 1.5 times its best time is red, as a hang: 70 ms against a best of 40 ms', 0.4, function () {
   return !!W.timed && markIn(W.timed.out, 'timed, past 1.5 times its best time') === '❌';
 }, test.limit.quick);
-test.run('a test inside 1.5 times its best time passes: 1300 ms against a best of 1000 ms', 0.4, function () {
+test.run('a test inside 1.5 times its best time passes: 130 ms against a best of 100 ms', 0.4, function () {
   return !!W.timed && markIn(W.timed.out, 'timed, 1.3 times a longer best time') === '✅';
 }, test.limit.quick);
 test.run('a test with no best time gets 1 s and passes inside it', 0.4, function () {
   return !!W.timed && markIn(W.timed.out, 'timed, with no time yet, inside 1 s') === '✅';
 }, test.limit.quick);
-test.run('a test with no best time gets 1 s whatever number and reason it was written with: 1500 ms against a written 5 s is red', 0.6, function () {
-  return !!W.timed && markIn(W.timed.out, 'timed, with no time yet, written with 5 s and a reason') === '❌';
+test.run('a test with no best time gets 1 s whatever number and reason it was written with: written 5 s, its limit is 1000 ms', 0.6, function () {
+  return test.limitFor('function () { return zzWrittenWithFiveSeconds(); }') === 1000 || false;
 }, test.limit.quick);
-test.run('a test whose body changed since its time was measured gets no time but 1 s: 500 ms passes, though its title had a time of 100 ms', 0.6, function () {
+test.run('a test whose body changed since its time was measured gets no time but 1 s: 80 ms passes, though its title had a time of 40 ms', 0.6, function () {
   return !!W.timed && markIn(W.timed.out, 'timed, its body changed since its time was measured') === '✅';
 }, test.limit.quick);
-test.run('a tiny best time has no floor: 150 ms against a best of 5 ms is red', 0.4, function () {
+test.run('a tiny best time has no floor: 30 ms against a best of 5 ms is red', 0.4, function () {
   return !!W.timed && markIn(W.timed.out, 'timed, a tiny best time') === '❌';
 }, test.limit.quick);
-test.run('a test written with 30 s and a reason gets no more than 1.5 times its best time: 400 ms against a best of 200 ms is red', 0.6, function () {
+test.run('a test written with 30 s and a reason gets no more than 1.5 times its best time: 60 ms against a best of 20 ms is red', 0.6, function () {
   return !!W.timed && markIn(W.timed.out, 'timed, written with 30 s and a reason, past 1.5 times its best time') === '❌';
 }, test.limit.quick);
 
 test.run('a suite whose tests have no time, or a long one, runs to its end', 0.4, async function () {
   W.stepped = await runSuite(W.tree.run, 'spirit/zzprobe/test/stepped.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'steppedTimes.json') });
   return /Test completed\./.test(W.stepped.out) || false;
-}, test.limit.slow, { why: 'it runs a planted suite whose tests wait seconds, as a process' });
-test.run('a test with no time that takes 1500 ms against its fixed 1000 is red at once: one try, no doubled limit', 0.4, function () {
-  const l = lineOf(W.stepped && W.stepped.out, 'stepped, takes 1500 ms');
+}, test.limit.slow, { why: 'it runs a planted suite as a process' });
+test.run('a test that takes three times its limit is red at once: one try, no doubled limit: 90 ms against 30', 0.4, function () {
+  const l = lineOf(W.stepped && W.stepped.out, 'stepped, takes three times its limit');
   return /❌/.test(l) || false;
 }, test.limit.quick);
-test.run('a test with no time that takes 2500 ms is red, a hang', 0.4, function () {
-  return /❌/.test(lineOf(W.stepped && W.stepped.out, 'stepped, takes 2500 ms'));
+test.run('a test that takes five times its limit is red, a hang: 150 ms against 30', 0.4, function () {
+  return /❌/.test(lineOf(W.stepped && W.stepped.out, 'stepped, takes five times its limit'));
 }, test.limit.quick);
-test.run('a test with no time that takes 3600 ms is red, a hang, as at 2500 ms', 0.4, function () {
-  return /❌/.test(lineOf(W.stepped && W.stepped.out, 'stepped, takes 3600 ms'));
+test.run('a test that takes ten times its limit is red, a hang, as at five times: 300 ms against 30', 0.4, function () {
+  return /❌/.test(lineOf(W.stepped && W.stepped.out, 'stepped, takes ten times its limit'));
 }, test.limit.quick);
-test.run('a test with no time that never answers is red, a hang', 0.4, function () {
+test.run('a test that never answers is red, a hang, at its limit of 30 ms', 0.4, function () {
   return /❌/.test(lineOf(W.stepped && W.stepped.out, 'stepped, never answers'));
 }, test.limit.quick);
 test.run('a test inside its fixed limit passes and says nothing of needing more', 0.4, function () {
@@ -725,26 +736,26 @@ test.run('a test inside its fixed limit passes and says nothing of needing more'
   return (/✅/.test(l) && !/needed/.test(l)) || false;
 }, test.limit.quick);
 test.run('a suite whose tests wait for the world runs to its end', 0.4, async function () {
-  W.waited = await runSuite(W.tree.run, 'spirit/zzprobe/test/waited.js', []);
+  W.waited = await runSuite(W.tree.run, 'spirit/zzprobe/test/waited.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'waitedTimes.json') });
   return /Test completed\./.test(W.waited.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite whose tests wait, as a process' });
-test.run('what a test waits for the world is not its own time: 1500 ms of it against a limit of 1000 is green', 0.6, function () {
+test.run('what a test waits for the world is not its own time: 100 ms of it against a limit of 30 is green', 0.6, function () {
   return /✅/.test(lineOf(W.waited && W.waited.out, 'waited, on the world longer than its limit'));
 }, test.limit.quick);
-test.run('after the world came, the limit counts on: 1400 ms of its own against 1000 is red', 0.6, function () {
+test.run('after the world came, the limit counts on: 100 ms of its own against 30 is red', 0.6, function () {
   return /❌/.test(lineOf(W.waited && W.waited.out, 'waited, and then past its limit itself'));
 }, test.limit.quick);
-test.run('a test with a best time gets no step: 1500 ms against a best of 100 ms is red', 0.4, function () {
-  const l = lineOf(W.stepped && W.stepped.out, 'stepped, a timed one takes 1500 ms');
+test.run('a test with a best time gets no step: 150 ms against a best of 20 ms is red, and says nothing of needing more', 0.4, function () {
+  const l = lineOf(W.stepped && W.stepped.out, 'stepped, takes five times its limit');
   return (/❌/.test(l) && !/needed/.test(l)) || false;
 }, test.limit.quick);
 
-test.run('a test\'s result reaches the node before the next test, blocking the process for three seconds, ends', 0.6, async function () {
+test.run('a test\'s result reaches the node before the next test, blocking the process for 300 ms, ends', 0.6, async function () {
   const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/burst.js');
   const m = /zzBlockEnded (\d+)/.exec(run.out);
   const at = W.node.landed['spirit/zzprobe/test/burst.js|burst, a quick one'];
-  return (!!m && Number(at) > 0 && Number(at) < Number(m[1]) - 1000) || false;
-}, test.limit.slow, { why: 'it runs a planted suite whose second test blocks the process for three seconds' });
+  return (!!m && Number(at) > 0 && Number(at) < Number(m[1]) - 200) || false;
+}, test.limit.slow, { why: 'it runs a planted suite whose second test blocks the process for 300 ms' });
 
 test.run('a suite that sets a stand-in global spirit object still gets its results recorded on the node', 0.6, async function () {
   const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/standin.js');
@@ -789,8 +800,8 @@ function heldNode(ms) {
   });
 }
 const M = {};
-test.run('a planted suite of five scripts, ten quick tests each, runs against a node that takes 90 ms to answer each report, under the bar for a sleep', 0.2, async function () {
-  M.node = await heldNode(90);
+test.run('a planted suite of five scripts, ten quick tests each, runs against a node that takes 30 ms to answer each report, under the bar for a sleep', 0.2, async function () {
+  M.node = await heldNode(30);
   M.tree = probeTree(M.node.port);
   fs.mkdirSync(path.join(M.tree.run, 'spirit', 'zzmany', 'test'), { recursive: true });
   for (let k = 0; k < 5; k++) fs.writeFileSync(path.join(M.tree.run, 'spirit', 'zzmany', 's' + k + '.js'), "'use strict';\n");
@@ -799,11 +810,11 @@ test.run('a planted suite of five scripts, ten quick tests each, runs against a 
   M.ended = {};
   String(r.out).split('\n').forEach(function (l) { const m = /^ENDED (\d) (\d+)$/.exec(l.trim()); if (m) { const k = Number(m[1]); M.ended[k] = M.ended[k] || []; M.ended[k].push(Number(m[2])); } });
   return [0, 1, 2, 3, 4].every(function (k) { return (M.ended[k] || []).length === 10; }) || false;
-}, test.limit.long, { why: 'it copies the tree and runs a planted suite of five scripts against a node that answers each report after 90 ms' });
-test.run('the next script does not wait for the reports of the one before it: the 50 tests of five scripts end within 2 s though each report takes 90 ms, which waited for would be 5 s', 0.6, function () {
+}, test.limit.long, { why: 'it copies the tree and runs a planted suite of five scripts against a node that answers each report after 30 ms' });
+test.run('the next script does not wait for the reports of the one before it: the 50 tests of five scripts end within 700 ms though each report takes 30 ms, which waited for would be 1.5 s', 0.6, function () {
   if (!M.ended || Object.keys(M.ended).length !== 5) return false;
   const at = [].concat.apply([], Object.keys(M.ended).map(function (k) { return M.ended[k]; }));
-  return (Math.max.apply(null, at) - Math.min.apply(null, at) < 2000) || false;
+  return (Math.max.apply(null, at) - Math.min.apply(null, at) < 700) || false;
 }, test.limit.quick);
 test.run('each script\'s suite.set reaches the node after every result of that script, and once', 0.6, function () {
   if (!M.node) return false;
