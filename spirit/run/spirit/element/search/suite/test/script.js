@@ -110,11 +110,14 @@ test.run('destroy takes its root out of the container', 0.2, async function () {
   const after = await c.evaluate('(function () { window.zzBox.destroy(); var b = document.getElementById("zzBox"); return b ? b.innerHTML : null; }())');
   return after === '' || false;
 }, test.limit.quick);
-test.run('destroy lets its list go: a suite row testicle pushes after draws nothing', 0.2, async function () {
+test.run('destroy lets its list go: a suite row testicle pushes after, which a live selector draws, draws nothing in it', 0.2, async function () {
   if (notMounted()) return false;
+  if ((await mount('zzLive', { script: A })) !== 'made') return false;
   const before = await c.evaluate('(function () { var r = window.zzBox; return r.innerHTML; }())');
-  const sent = await publisher(N, APP).send({ testicle: { table: 'suite', row: suiteRow(A, Z + 'test/later.js'), change: 'added' } });
+  const later = suiteRow(A, Z + 'test/later.js');
+  const sent = await publisher(N, APP).send({ testicle: { table: 'suite', row: later, change: 'added' } });
   if (!sent) return false;
-  const drew = await until(function () { return c.evaluate('(function () { var r = window.zzBox; return r.innerHTML !== ""; }())'); }, 1500);
-  return (before === '' && !drew) || false;
-}, test.limit.slow, { why: 'it pushes a row on testicle\'s stream and watches 1.5 s for a draw' });
+  const live = await until(function () { return view('zzLive').then(function (v) { return !!v && v.keys.indexOf(later.key) !== -1; }); }, 10000);
+  const after = await c.evaluate('(function () { var r = window.zzBox; return r.innerHTML; }())');
+  return (before === '' && !!live && after === '') || false;
+}, test.limit.slow, { why: 'it pushes a row on testicle\'s stream and waits until a live selector draws it' });
