@@ -455,7 +455,7 @@ function nextJob() {
     const env = suiteEnv(Object.assign({}, process.env, extra || {}, { [RUN_MARK]: j.mark }, pidFolder(j), timesEnv(j), listEnv()));
     j.kid = kidOf(j.classify ? classifyJob.start({ classifier: n.suite, scripts: j.scripts, cwd: cwd, env: env }) : suiteJob.start({ suite: n.suite, args: args.slice(1), cwd: cwd, env: env }));
     j.kid.on('exit', function (code) { j.exitCode = code; end(); });
-    armLimit(j, j.classify ? LIMITS.classifyMs(DEBUG) : jobLimitMs());
+    armLimit(j, jobLimitMs());
   };
   held.then(function () { return lastSurvival; }).then(function () { return sweep('before the run'); }).then(labEnv).then(function (lab) {
     return suiteRun(lab.SPIRIT_LAB_SHA).then(function (cwd) {
@@ -466,7 +466,7 @@ function nextJob() {
       }, function () { launch(lab, cwd); });
     }, function (e) { logError('runner: no suite tree, ' + j.suite + ' not started', e); end(); });
   });
-  armLimit(j, LIMITS.classifyMs(DEBUG));
+  armLimit(j, jobLimitMs());
 }
 const SUITES = { lab: null, door: null, clean: null };
 function nodePort() {
@@ -1665,6 +1665,7 @@ function testSet(a) {
   if (!suite || !name) throw refused('bad-request');
   if (!fits(script, suite)) throw refused('not-applicable');
   const severity = Math.max(0, Math.min(1, Number(a.severity) || 0));
+  if (job && job.classify && suite === CLASSIFY && job.timer && !job.killed && !job.stopped && job.scripts.indexOf(script) !== -1) armLimit(job, silentLimitMs());
   if (job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.whole || job.script === script)) { job.tested = (job.tested || 0) + 1; job.lastRecordAt = Date.now(); recordedAt = job.lastRecordAt; job.last = { script: script, test: name, ok: a.verified === true }; if (job.timer && !job.killed && !job.stopped) armLimit(job, silentLimitMs()); told(); }
   const row = scripts.get(script);
   if (!there(script)) throw refused('no-such-file');

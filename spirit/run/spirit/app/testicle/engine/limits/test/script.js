@@ -14,8 +14,8 @@ test.run('a suite run gets no more than 5 s for its first result', 0.9, function
 test.run('after a result a suite run gets no more than 1 s for the next', 0.9, function () {
   return (!!E && E.betweenResultsMs(false) === 1000) || false;
 }, test.limit.quick);
-test.run('a classification run, which is no test suite, keeps its 5 minutes as a whole, as before these limits', 0.6, function () {
-  return (!!E && E.classifyMs(false) === 300000) || false;
+test.run('a classification run gets no limit of its own: the module hands out no classifyMs, so it is held to the 5 s and 1 s of every run', 0.9, function () {
+  return (!!E && !('classifyMs' in E) && Object.keys(E).sort().join(',') === 'betweenResultsMs,firstResultMs') || false;
 }, test.limit.quick);
 test.run('in debug, the nested testicle of the engine\'s own suite, both are 10 s', 0.4, function () {
   return (!!E && E.firstResultMs(true) === 10000 && E.betweenResultsMs(true) === 10000) || false;
