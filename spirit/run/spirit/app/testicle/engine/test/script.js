@@ -2476,6 +2476,43 @@ test.run('the engine runs one job at a time: two suites pressed together, each t
   const alone = starts(from).every(function (l) { return Array.isArray(l.alive) && l.alive.length === 0; });
   return (!!ran && most === 1 && alone) || false;
 }, test.limit.quick);
+const gone = function (pid) { try { process.kill(pid, 0); return false; } catch (e) { return true; } };
+test.run('a classification run is held like every run: a classifier silent past the first-result limit (10 s in debug) is killed within it, not left to run', 0.9, async function () {
+  if (!up()) return false;
+  const was = await call('spirit.app.testicle.preferences', {});
+  const wasInteractive = !(was.body && was.body.preferences && was.body.preferences.interactive === false);
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
+  await idle(20000);
+  say(CLS, { wait: 40000 });
+  const from = runlog().length;
+  touch(BR);
+  const began = await until(function () { return Promise.resolve(startOf(CLS, from).length > 0); }, 15000);
+  const k = startOf(CLS, from)[0];
+  const killed = !!began && !!k && await until(function () { return Promise.resolve(gone(k.pid)); }, 14000);
+  const took = Date.now() - (k ? k.at : Date.now());
+  say(CLS, {});
+  await idle(30000);
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: wasInteractive } });
+  return (!!killed && took < 13000) || false;
+}, test.limit.quick);
+test.run('a classification run is held like every run: each result gives its classifier the next limit, so one that classifies three scripts 4 s apart, 12 s in all, past the 10 s first-result limit of debug, runs to its end', 0.9, async function () {
+  if (!up()) return false;
+  const was = await call('spirit.app.testicle.preferences', {});
+  const wasInteractive = !(was.body && was.body.preferences && was.body.preferences.interactive === false);
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: false } });
+  await idle(20000);
+  say(CLS, { wait: 4000 });
+  const from = runlog().length;
+  [BR, ND, NONE].forEach(touch);
+  const began = await until(function () { return Promise.resolve(startOf(CLS, from).length > 0); }, 15000);
+  const k = startOf(CLS, from)[0];
+  const ended = !!began && !!k && await until(function () { return Promise.resolve(!!endOf(k)); }, 25000);
+  const e = k ? endOf(k) : null;
+  say(CLS, {});
+  await idle(30000);
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: wasInteractive } });
+  return (!!ended && !!e && Array.isArray(k.given) && k.given.length === 3 && e.at - k.at >= 10000) || false;
+}, test.limit.quick);
 const ENGINE_FILE = path.join(RUN, 'spirit', 'app', 'testicle', 'engine', 'script.js');
 const ownSql = function (table) { let t = ''; try { t = fs.readFileSync(ENGINE_FILE, 'utf8'); } catch (e) { return null; } return new RegExp('(FROM|INTO|UPDATE|TABLE( IF NOT EXISTS)?|JOIN)\\s+' + table + '\\b', 'i').test(t); };
 test.run('the exposed table has a branch of its own: spirit/app/testicle/exposed with a script.js and a test/script.js, and the engine holds no SQL on it (issue 11)', 0.9, function () {
