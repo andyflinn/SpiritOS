@@ -24,7 +24,6 @@ for (const p of [path.resolve(arg), path.join(RUN, arg), path.join(REPO, arg)]) 
   if (arg && fs.existsSync(p) && fs.statSync(p).isFile()) { full = p; break; }
 }
 const rel = full ? path.relative(RUN, full).split(path.sep).join('/') : arg;
-function moduleRules(full) { return MODULE.moduleRulesAt(RUN, full); }
 const NODE_NEVER_LOADED = ['spirit/server/script.js', 'spirit/server/relay/script.js'];
 const TEMP_DOOR = ['spirit/tempFolder/script.js', 'spirit/tempFolder/test/script.js', 'spirit/testicle/headLessChrome/test/script.js'];
 const LOAD = SPIRIT.requireScript('spirit/testicle/loadProbe/script.js');
@@ -44,22 +43,13 @@ async function nodeGlobalsIn(run, rel, full) {
   } catch (e) { return null; }
   const r = (await LOAD.spawned(NG.run, LOAD.askOf(RUN, rel))).names;
   if (!r) return null;
-  let src = '';
-  try { src = fs.readFileSync(full, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1'); } catch (e) { src = ''; }
-  const esc = function (n) { return n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
-  const assigns = function (on, n) {
-    const e = esc(n);
-    return new RegExp('(^|[^.\\w$])(' + on + ')\\s*(\\.\\s*' + e + '(?![\\w$])|\\[\\s*[\'"]' + e + '[\'"]\\s*\\])\\s*=(?!=)').test(src) ||
-      new RegExp('defineProperty\\s*\\(\\s*(' + on + ')\\s*,\\s*[\'"]' + e + '[\'"]').test(src);
-  };
-  const leaks = (r.g || []).filter(function (n) { return n !== 'spirit' && assigns('global|globalThis', n); }).map(function (n) { return 'globalThis.' + n; })
-    .concat((r.p || []).filter(function (n) { return assigns('process', n); }).map(function (n) { return 'process.' + n; }));
+  const leaks = (r.g || []).filter(function (n) { return n !== 'spirit'; }).map(function (n) { return 'globalThis.' + n; })
+    .concat((r.p || []).map(function (n) { return 'process.' + n; }));
   return { err: r.errText, leaks: leaks };
 }
 
 function oneFile() {
-  const mr = moduleRules(full);
-  if (!mr.page && /^spirit\/.+\.js$/.test(rel) && !underTest(rel) && NODE_NEVER_LOADED.indexOf(rel) === -1 && !isVendored(rel)) {
+  if (/^spirit\/.+\.js$/.test(rel) && !underTest(rel) && NODE_NEVER_LOADED.indexOf(rel) === -1 && !isVendored(rel)) {
     test.run('loaded in a node, it adds nothing to the global object or to process but spirit', 0.7, async function () {
       const g = await nodeGlobalsOf(rel, full);
       return !!g && Array.isArray(g.leaks) && !g.leaks.length || false;

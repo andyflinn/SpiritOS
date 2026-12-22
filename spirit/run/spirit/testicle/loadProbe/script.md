@@ -10,11 +10,11 @@ their facts from it, so a script is measured one way only; the classifier's node
   global object and on `process` taken before spirit was loaded (`g0`, `p0`), the spirit object and the error its load
   threw (`errText`); a caller with no `g0` or `p0` has them taken at the call. `write` gets each line (stdout if none). Writes
   `@@start`, then `@@names{ errText, g, p }` right after the load (the names it added), then waits for an interface's
-  promise and 200 ms and writes `@@{ err, errText, g, p, promise, placed, timers, wire }`: `placed` the value standing at
+  promise and 200 ms, writes `@@names{ errText, g, p }` again, so a name put there later, in a timer or after a promise, is told too (goal/G49.75, Andy: *"no global name littering, not in broser NOT in node, NOT in run://"*), and writes `@@{ err, errText, g, p, promise, placed, timers, wire }`, its `g` and `p` from that later read: `placed` the value standing at
   `spirit.<path minus spirit>`, `timers` the timers left, `wire` the connections opened not through spirit.
 - `spawned(run, ask)`: `measure` in a node of its own in `run`, its text handed with `-e` behind a prelude that takes the
   names and loads `run`'s `spirit/script.js`, killed after 20 s. Answers its
-  facts with `names`, `printed` (what the load wrote between `@@start` and its facts) and `runNew` (entries new beside
+  facts with `names` (the last `@@names` it told), `printed` (what the load wrote between `@@start` and its facts) and `runNew` (entries new beside
   `spirit/` in `run`); a load that never told its facts is `{ program: true }`, its `names` told as its
   process ended when the script ends the process itself (an app server started without its state folder), a hung one `{ err: true }`.
 - `placeKeys(rel)`: the keys under `spirit` a script stands at.

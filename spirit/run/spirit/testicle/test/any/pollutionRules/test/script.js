@@ -20,6 +20,12 @@ const CLEAN = 'spirit/zzglobal/clean.js';
 const GLOBALS = 'loaded in a node, it adds nothing to the global object or to process but spirit';
 TREE_PLANT[LEAKY] = ["'use strict';", "require('../script.js');", 'global.zzLeaked = 1;', 'module.exports = {};', ''].join('\n');
 TREE_PLANT[CLEAN] = ["'use strict';", "require('../script.js');", 'const zzKept = 1;', 'module.exports = { zzKept: zzKept };', ''].join('\n');
+const ASSIGNED = 'spirit/zzglobal/assigned.js';
+const LATE = 'spirit/zzglobal/late.js';
+const PAGED = 'spirit/zzglobal/paged.js';
+TREE_PLANT[ASSIGNED] = ["'use strict';", "require('../script.js');", 'Object.assign(globalThis, { zzAssigned: 1 });', 'module.exports = {};', ''].join('\n');
+TREE_PLANT[LATE] = ["'use strict';", "require('../script.js');", 'setTimeout(function () { globalThis.zzLate = 1; }, 20);', 'module.exports = {};', ''].join('\n');
+TREE_PLANT[PAGED] = ["'use strict';", "if (typeof window !== 'undefined') window.zzPaged = 1;", 'globalThis.zzPaged = 1;', ''].join('\n');
 const OWN_TEMP = 'spirit/zzglobal/ownTemp.js';
 const TEMP_CHECK = 'it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js';
 TREE_PLANT[OWN_TEMP] = ["'use strict';", "require('../script.js');", "const os = require('os');", "module.exports = { where: os.tmpdir() };", ''].join('\n');
@@ -51,7 +57,7 @@ test.after(function () {
 function plantAll(at) {
   Object.keys(TREE_PLANT).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(at, f)), { recursive: true }); fs.writeFileSync(path.join(at, f), TREE_PLANT[f]); });
 }
-test.run('the provided node comes up with the three scripts planted in its tree', 0.2, async function () {
+test.run('the provided node comes up with the scripts planted in its tree', 0.2, async function () {
   node = await providedNode({ before: PLANTER.planted(plantAll, test) });
   if (!node || !node.up || !node.run) return false;
   run = node.run;
@@ -62,6 +68,21 @@ test.run('a node script that assigns a name onto global is red on the global obj
   if (!run) return false;
   const l = await lineOf(LEAKY, GLOBALS);
   return (!!l && l.red && l.script.indexOf(LEAKY) !== -1) || false;
+}, test.limit.slow, { why: 'it runs the node runner on the provided node' });
+test.run('a node script that puts a name on the global object by Object.assign, without writing global.x =, is red on the global object check', 0.4, async function () {
+  if (!run) return false;
+  const l = await lineOf(ASSIGNED, GLOBALS);
+  return (!!l && l.red && l.script.indexOf(ASSIGNED) !== -1) || false;
+}, test.limit.slow, { why: 'it runs the node runner on the provided node' });
+test.run('a node script that puts a name on the global object only after it has loaded, in a timer, is red on the global object check', 0.4, async function () {
+  if (!run) return false;
+  const l = await lineOf(LATE, GLOBALS);
+  return (!!l && l.red && l.script.indexOf(LATE) !== -1) || false;
+}, test.limit.slow, { why: 'it runs the node runner on the provided node' });
+test.run('a page script, loaded in a node, that puts a name on the global object is red on the global object check', 0.4, async function () {
+  if (!run) return false;
+  const l = await lineOf(PAGED, GLOBALS);
+  return (!!l && l.red && l.script.indexOf(PAGED) !== -1) || false;
 }, test.limit.slow, { why: 'it runs the node runner on the provided node' });
 test.run('a node script that hands out its value through module.exports alone is green on the global object check', 0.4, async function () {
   if (!run) return false;

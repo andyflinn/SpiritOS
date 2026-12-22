@@ -23,6 +23,7 @@ const WIRES = 'spirit/zz/wires/script.js';
 const WRITES = 'spirit/zz/writes/script.js';
 const PROMISES = 'spirit/zz/promises/script.js';
 const ENDS = 'spirit/zz/ends/script.js';
+const LATE = 'spirit/zz/late/script.js';
 const HEAD = "'use strict';\nrequire('../../script.js');\n";
 const FILES = {};
 FILES[KEEPS] = HEAD + 'module.exports = { kept: true };\n';
@@ -34,6 +35,7 @@ FILES[WIRES] = HEAD + "const s = require('net').connect(9, '127.0.0.1'); s.on('e
 FILES[WRITES] = HEAD + "require('fs').writeFileSync(require('path').join(__dirname, '..', '..', '..', 'zzWritten.txt'), 'x');\nmodule.exports = {};\n";
 FILES[PROMISES] = HEAD + 'module.exports = Promise.resolve({});\n';
 FILES[ENDS] = HEAD + 'globalThis.zzEnd = 1;\nprocess.exit(2);\n';
+FILES[LATE] = HEAD + 'setTimeout(function () { globalThis.zzLate = 1; }, 20);\nmodule.exports = {};\n';
 
 const R = {};
 async function probed(rel) {
@@ -63,6 +65,10 @@ test.run('a script that throws is told as an error, with its message', 0.4, asyn
 test.run('a script that puts a name on the global object and on process is told those names', 0.4, async function () {
   const r = await probed(LEAKS);
   return (!!r.names && r.names.g.indexOf('zzLeak') !== -1 && r.names.p.indexOf('zzLeak') !== -1) || false;
+}, test.limit.slow, { why: 'it starts node on a planted script' });
+test.run('a script that puts a name on the global object only after it has loaded, in a timer, is told that name', 0.4, async function () {
+  const r = await probed(LATE);
+  return (!!r.names && r.names.g.indexOf('zzLate') !== -1) || false;
 }, test.limit.slow, { why: 'it starts node on a planted script' });
 test.run('a script that ends the process while it loads is told the names it put on the global object until then', 0.4, async function () {
   const r = await probed(ENDS);

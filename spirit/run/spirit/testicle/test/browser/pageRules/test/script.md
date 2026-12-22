@@ -208,7 +208,10 @@ box is its own check, named by the element's path and the box's id chain."*
     and before the probe frame adds an index of its own, are held against the probe frame's after `spirit.js` alone. Also
     for a file that installs no element. The rules' own watch keeps to the page's document, under
     `document["spirit/testicle/test/browser/pageRules"]`, never on the window or in the spirit object.
-    Its test must try to break it with a top-level `var`, a top-level `const`, and a clean file wrapped in one function.
+    The probe frame loads `spirit.js` alone, never the page's head scripts: those would carry their own names into what
+    the page is held against (goal/G49.75, Andy: *"no global name littering, not in broser NOT in node, NOT in run://"*).
+    Its test must try to break it with a top-level `var`, a top-level `const`, a name put on the window in a timer after
+    the file loaded, and a clean file wrapped in one function.
 - **Every box inside it bounded, tall and wide** (rule/16; Andy: *"any container that mounts unknown stuff inside it
   should be bounded in vertically and horizontally"*):
   - every tool and tab button it draws (`[data-tool]`, `[data-tab]`) is pressed in turn, and its boxes judged after

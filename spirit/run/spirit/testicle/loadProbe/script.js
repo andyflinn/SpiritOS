@@ -47,9 +47,10 @@ async function measure(o, write, before) {
   const names = tellNames(say);
   if (!errText && iface && promise) { try { at = await at; } catch (e) { errText = String(e && e.message || e); } }
   await new Promise(function (r) { setTimeout(r, 200); });
+  const settled = tellNames(say);
   const place = keys.slice(1).reduce(function (x, k) { return x == null ? undefined : x[k]; }, s || {});
   const facts = {
-    err: !!errText, errText: errText, g: names.g, p: names.p,
+    err: !!errText, errText: errText, g: settled.g, p: settled.p,
     promise: iface ? false : promise,
     placed: iface ? place !== undefined : place !== undefined && place === at,
     timers: timers() - timersBefore, wire: wire
@@ -75,7 +76,9 @@ function spawned(run, o) {
       const hung = d.ended === 'limit';
       const read = function (re) { const m = re.exec(out); try { return m ? JSON.parse(m[1]) : null; } catch (e) { return null; } };
       const r = read(/\n@@(\{.*)\n/);
-      const names = read(/\n@@names(\{.*)\n/);
+      const told = out.match(/\n@@names\{.*\n/g) || [];
+      let names = null;
+      try { names = told.length ? JSON.parse(told[told.length - 1].slice('\n@@names'.length).trim()) : null; } catch (e) { names = null; }
       const runAfter = beside();
       const said = /\n@@start\n([\s\S]*?)(\n@@names\{|\n@@\{|$)/.exec(out);
       const facts = r || (hung ? { err: true, promise: false, placed: false } : { err: false, program: true, promise: false, placed: false });

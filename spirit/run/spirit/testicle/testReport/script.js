@@ -124,6 +124,22 @@ const ownImmediate = setImmediate;
 const SLEEP_MS = 100;
 const SLEEP_TITLE = 'no test sleeps on a fixed timer: every wait ends when what it waits for comes';
 const sleptOf = Object.create(null);
+const GLOBALS_TITLE = 'the suite adds no name to the global object or to process but spirit';
+const namesNow = function () { return { g: Object.getOwnPropertyNames(globalThis), p: Object.getOwnPropertyNames(process) }; };
+const namesHad = (function () {
+  const had = namesNow();
+  try { had.g = JSON.parse(String(SPIRIT.requireScript('spirit/job/run/script.js').runSync({ command: process.execPath, args: ['--input-type=module', '-e', 'process.stdout.write(JSON.stringify(Object.getOwnPropertyNames(globalThis)))'], limitMs: 10000 }).stdout)); } catch (e) { had.g = null; }
+  return had;
+}());
+function freshNames() {
+  if (!namesHad.g) return ['the names of a bare node could not be read'];
+  const now = namesNow();
+  const fresh = now.g.filter(function (k) { return k !== 'spirit' && namesHad.g.indexOf(k) === -1; }).map(function (k) { return 'globalThis.' + k; })
+    .concat(now.p.filter(function (k) { return namesHad.p.indexOf(k) === -1; }).map(function (k) { return 'process.' + k; }));
+  now.g.forEach(function (k) { if (namesHad.g.indexOf(k) === -1) namesHad.g.push(k); });
+  now.p.forEach(function (k) { if (namesHad.p.indexOf(k) === -1) namesHad.p.push(k); });
+  return fresh;
+}
 function setterOf(stack) {
   const lines = String(stack || '').split('\n').slice(1);
   for (const l of lines) {
@@ -369,8 +385,24 @@ async function runAll() {
     const testHash = require('crypto').createHash('sha256').update(SLEEP_TITLE).digest('hex').slice(0, 32);
     reportToTesticle({ script: script, suite: SUITE_FILE, test: cutTitle(SLEEP_TITLE), verified: pass, severity: 0.5, testHash: testHash }, undefined, reportGate);
   };
+  const globalsTold = Object.create(null);
+  const globalsRow = function (script) {
+    if (ONLY !== null || !ranHere[script] || globalsTold[script]) return;
+    globalsTold[script] = true;
+    const fresh = freshNames();
+    const pass = fresh.length === 0;
+    if (pass) { test.successCount++; line(GLOBALS_TITLE + ' ' + ICON.SUCCESS); }
+    else {
+      test.failureCount++; line(GLOBALS_TITLE + ' ' + ICON.ERROR);
+      held[script] = false;
+      process.stderr.write(ICON.ERROR + ' ' + script + ' | names added: ' + fresh.join(', ') + '\n');
+    }
+    const testHash = require('crypto').createHash('sha256').update(GLOBALS_TITLE).digest('hex').slice(0, 32);
+    reportToTesticle({ script: script, suite: SUITE_FILE, test: cutTitle(GLOBALS_TITLE), verified: pass, severity: 0.7, testHash: testHash }, undefined, reportGate);
+  };
   const succeeded = function (script) {
     sleepRow(script);
+    globalsRow(script);
     if (ONLY === null) foreignVerdicts(script);
     if (ONLY !== null || (reported[script] && !since[script])) return;
     reported[script] = true;

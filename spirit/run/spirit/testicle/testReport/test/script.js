@@ -90,6 +90,22 @@ const SLEEPY = [
   "const test = " + REPORTER + ";",
   "test.run('sleepy, sleeps 150 ms on a timer', 0.2, function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 150); }); }, test.limit.quick);",
 ].join('\n');
+const LEAKER = [
+  "'use strict';",
+  "const test = " + REPORTER + ";",
+  "test.run('leaker, puts a name on the global object', 0.2, function () { globalThis.zzSuiteLeak = 1; return true; }, test.limit.quick);",
+].join('\n');
+const BARE = [
+  "'use strict';",
+  "const test = " + REPORTER + ";",
+  "test.run('bare, it passes and puts no name anywhere', 0.2, function () { return true; }, test.limit.quick);",
+].join('\n');
+const EARLY = [
+  "'use strict';",
+  "Object.assign(globalThis, { zzEarlyLeak: 1 });",
+  "const test = " + REPORTER + ";",
+  "test.run('early, its name was put before the reporter loaded', 0.2, function () { return true; }, test.limit.quick);",
+].join('\n');
 const WATCHER = [
   "'use strict';",
   "const test = " + REPORTER + ";",
@@ -120,7 +136,7 @@ const WINDOWED = [
   "const test = " + REPORTER + ";",
   "global.window = { spirit: { zzStandIn: true, requireScript: function () { return Promise.resolve(null); } } };",
   "globalThis.spirit = window.spirit;",
-  "test.run('windowed, it passes', 0.2, function () { return window.spirit.zzStandIn === true; }, test.limit.quick);",
+  "test.run('windowed, it passes', 0.2, function () { const ok = window.spirit.zzStandIn === true; delete global.window; return ok; }, test.limit.quick);",
 ].join('\n');
 const REFUSED = [
   "'use strict';",
@@ -212,6 +228,9 @@ function probeTree(port) {
   put('spirit/zzprobe/test/windowed.js', WINDOWED);
   put('spirit/zzprobe/test/refused.js', REFUSED);
   put('spirit/zzprobe/test/sleepy.js', SLEEPY);
+  put('spirit/zzprobe/test/leaker.js', LEAKER);
+  put('spirit/zzprobe/test/early.js', EARLY);
+  put('spirit/zzprobe/test/bare.js', BARE);
   put('spirit/zzprobe/test/awake.js', AWAKE);
   put('spirit/zzprobe/test/watcher.js', WATCHER);
   put('spirit/zzprobe/steppedTimes.json', JSON.stringify({ 'stepped, a timed one takes 1500 ms': 100 }));
@@ -398,8 +417,8 @@ if (process.platform !== 'win32') {
     return (await stopProbe(function (kid) { process.kill(kid.pid, 'SIGTERM'); }, 'stopped.js')) || false;
   }, test.limit.slow, { why: 'it waits up to 10 s for a stopped suite to end' });
 }
-test.run('the completion line counts every test, the reporter\'s own no-sleep row too, and the exit code says a test failed', 0.2, function () {
-  return (/✅:5\s+❌:8/.test(W.probe.out) && W.probe.code === 1) || false;
+test.run('the completion line counts every test, the reporter\'s own no-sleep and no-global-name rows too, and the exit code says a test failed', 0.2, function () {
+  return (/✅:6\s+❌:8/.test(W.probe.out) && W.probe.code === 1) || false;
 }, test.limit.quick);
 
 test.run('each test is reported to spirit.app.testicle.testicle.result of the node of its checkout, once', 0.2, function () {
@@ -440,7 +459,7 @@ test.run('a general test runs with the file it judges', 0.2, async function () {
   return /Test completed\./.test(W.general.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('a general test reports the file it judges as its script', 0.4, function () {
-  const g = ((W.node && W.node.sets) || []).filter(function (s) { return s && s.suite === 'spirit/testicle/run/none/script.js' && s.test !== SLEEP_ROW; });
+  const g = ((W.node && W.node.sets) || []).filter(function (s) { return s && s.suite === 'spirit/testicle/run/none/script.js' && s.test !== SLEEP_ROW && s.test !== GLOBALS_ROW; });
   return (g.length === 1 && g[0].script === 'spirit/zzprobe/probe.js' && g[0].test === 'a general rule holds' && g[0].severity === 0.4) || false;
 }, test.limit.quick);
 
@@ -519,7 +538,7 @@ test.run('test.over times its whole walk under its one limit: a walk past it is 
 test.run('test.over prints each failing file\'s row under that file, and counts each red row', 0.4, function () {
   const out = String((W.over && W.over.out) || '').split('\n').map(function (l) { return l.replace(/^\*+\s*/, '').trim(); });
   const at = out.indexOf('spirit/zzprobe/third.js');
-  return (at !== -1 && out[at + 1] === 'over, two of three files fail ❌' && /✅:3\s+❌:8/.test(W.over.out)) || false;
+  return (at !== -1 && out[at + 1] === 'over, two of three files fail ❌' && /✅:4\s+❌:8/.test(W.over.out)) || false;
 }, test.limit.quick);
 
 test.run('the probe suite runs with one test named', 0.2, async function () {
@@ -761,7 +780,7 @@ test.run('each script\'s suite.set reaches the node after every result of that s
     const got = M.node.results[script] || {};
     const at = Object.keys(got).map(function (t) { return got[t]; });
     const set = M.node.sets[script] || [];
-    return at.length === 11 && set.length === 1 && set[0] >= Math.max.apply(null, at);
+    return at.length === 12 && set.length === 1 && set[0] >= Math.max.apply(null, at);
   }) || false;
 }, test.limit.quick);
 test.after(function () {
@@ -790,6 +809,23 @@ test.run('a suite whose test waits out an until of 150 ms for what never comes g
   const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/watcher.js');
   const rows = sleepRowOf('spirit/zzprobe/test/watcher.js');
   return (run.code !== 0 && markIn(run.out, SLEEP_ROW) === '❌' && rows.length === 1 && rows[0].verified === false) || false;
+}, test.limit.slow, { why: 'it runs a planted suite as a process' });
+const GLOBALS_ROW = 'the suite adds no name to the global object or to process but spirit';
+const globalsRowOf = function (suite) { return ((W.node && W.node.sets) || []).filter(function (a) { return a && a.suite === suite && a.test === GLOBALS_ROW; }); };
+test.run('a suite whose test puts a name on the global object gets the reporter\'s own test row, the suite adds no name to the global object, red, and fails', 0.6, async function () {
+  const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/leaker.js');
+  const rows = globalsRowOf('spirit/zzprobe/test/leaker.js');
+  return (run.code !== 0 && markIn(run.out, GLOBALS_ROW) === '❌' && rows.length === 1 && rows[0].verified === false) || false;
+}, test.limit.slow, { why: 'it runs a planted suite as a process' });
+test.run('a suite that puts a name on the global object before it loads the reporter gets that row red too, and fails', 0.6, async function () {
+  const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/early.js');
+  const rows = globalsRowOf('spirit/zzprobe/test/early.js');
+  return (run.code !== 0 && markIn(run.out, GLOBALS_ROW) === '❌' && rows.length === 1 && rows[0].verified === false) || false;
+}, test.limit.slow, { why: 'it runs a planted suite as a process' });
+test.run('a suite that puts no name on the global object gets that row green', 0.6, async function () {
+  const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/bare.js');
+  const rows = globalsRowOf('spirit/zzprobe/test/bare.js');
+  return (run.code === 0 && markIn(run.out, GLOBALS_ROW) === '✅' && rows.length === 1 && rows[0].verified === true) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('a suite that waits only for conditions, an until among them, under limits it clears, and pauses under 100 ms, gets that row green', 0.6, async function () {
   const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/awake.js');

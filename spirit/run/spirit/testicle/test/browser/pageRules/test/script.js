@@ -218,17 +218,21 @@ function planted(top, wrapped) {
   return ['\'use strict\';', '// planted by spirit/testicle/test/browser/pageRules/test/script.js: what it leaves on the window', top]
     .concat(wrapped ? ['(function () {'].concat(body, ['}());']) : ['(function () {'].concat(body, ['}());'])).concat(['']).join('\n');
 }
-async function judged(src) {
+const PAGE_HOLDS = 'the page it is mounted on holds no name on the window but spirit';
+async function judged(src, title) {
   if (!(await provided())) return '';
   plant(LEAK, src);
   const out = await ranOn(LEAK);
-  return out.split('\n').filter(function (l) { return l.indexOf(POLLUTE) !== -1; }).map(function (l) { return /✅\s*$/.test(l) ? 'green' : /❌\s*$/.test(l) ? 'red' : ''; })[0] || '';
+  return out.split('\n').filter(function (l) { return l.indexOf(title || POLLUTE) !== -1; }).map(function (l) { return /✅\s*$/.test(l) ? 'green' : /❌\s*$/.test(l) ? 'red' : ''; })[0] || '';
 }
 test.run('an element that declares a var outside any function is judged red for polluting the window', 0.4, async function () {
   return (await judged(planted('var zzLeakVar = 1;', false))) === 'red' || false;
 }, test.limit.long, { why: 'it runs the browser runner on a planted element' });
 test.run('an element that declares a const outside any function is judged red for polluting the window', 0.4, async function () {
   return (await judged(planted('const zzLeakConst = 1;', false))) === 'red' || false;
+}, test.limit.long, { why: 'it runs the browser runner on a planted element' });
+test.run('an element that puts a name on the window only after it has loaded, in a timer, leaves the page it is mounted on red', 0.4, async function () {
+  return (await judged(planted('setTimeout(function () { window.zzLateLeak = 1; }, 0);', false), PAGE_HOLDS)) === 'red' || false;
 }, test.limit.long, { why: 'it runs the browser runner on a planted element' });
 test.run('the same element with every name inside its one function is judged green', 0.4, async function () {
   return (await judged(planted('', true))) === 'green' || false;
