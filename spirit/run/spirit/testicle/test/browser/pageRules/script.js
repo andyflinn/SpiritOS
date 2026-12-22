@@ -61,10 +61,12 @@ function opened(one, tools) {
   const make = function () { return bounded(open(one, tools)).then(function (P) { if (!P.close) P.close = closeOf(P); return P; }); };
   return tools && typeof tools.shared === 'function' ? tools.shared('page:' + one, make) : make();
 }
-async function session(tools) {
+async function session(tools, batched) {
   const P = await opened(rel, tools);
-  if (P.stage !== 'mounted') return P;
-  return bounded(probes(P));
+  const R = reporter(P, batched);
+  R.tell('mount', true);
+  if (P.stage === 'mounted') await bounded(probes(P, R.tell));
+  return R;
 }
 async function open(rel, tools) {
   const P = { stage: 'chrome', fail: false };
@@ -104,7 +106,7 @@ async function open(rel, tools) {
   if (P.hung) { try { page.kid.kill(); } catch (e) {  } P.fail = true; return P; }
   return staged(P);
 }
-async function probes(P) {
+async function probes(P, tell) {
   const page = P.page;
   const quiet = quietOf(page);
 
@@ -132,6 +134,7 @@ async function probes(P) {
   const SPACING = '/(^|;)\\s*(margin|padding|gap|row-gap|column-gap)(-[a-z-]+)?\\s*:/i';
   P.spacedNodes = JSON.parse(await page.evaluate('JSON.stringify(Array.prototype.filter.call(document.getElementById("mount-box").report.box.querySelectorAll("*"), function (el) { return !el.closest(".CodeMirror-sizer") && ' + SPACING + '.test(el.getAttribute("style") || ""); }).map(function () { return true; }))'));
   P.spacedRules = JSON.parse(await page.evaluate('JSON.stringify([].concat.apply([], Array.prototype.filter.call(document.styleSheets, function (s) { var o = s.ownerNode; return o && o.tagName === "STYLE" && !/^\\s*html, body \\{ height: 100%; margin: 0; \\}/.test(o.textContent); }).map(function (s) { var out = []; try { Array.prototype.forEach.call(s.cssRules, function (r) { if (r.style && !/(^|[\s,>+~])\.(CodeMirror|cm-)/.test(r.selectorText || "") && ' + SPACING + '.test(r.style.cssText)) out.push(true); }); } catch (e) { out.push(true); } return out; })))'));
+  tell('layout', true);
 
   const PROBE = '(function () { var box = document.getElementById("mount-box").report.box; var out = [];' +
     ' function seen(el) { var r = el.getBoundingClientRect(); var v = { top: r.top, left: r.left, bottom: r.bottom, right: r.right };' +
@@ -171,6 +174,7 @@ async function probes(P) {
   }
   P.loose = Object.keys(loose);
   P.spills = await page.evaluate('(function () { var b = document.getElementById("mount-box").report.box; return b.scrollHeight > b.clientHeight + 1 || document.documentElement.scrollWidth > document.documentElement.clientWidth + 1; }())');
+  tell('sizes', true);
 
   if (/^spirit\/app\/[^/]+\/element\.js$/.test(rel)) {
     const ROWS = 'Array.prototype.filter.call(document.getElementById("mount-box").report.box.querySelectorAll("[data-key]"), function (x) { return x.getClientRects().length && !x.closest(".app-container"); })';
@@ -198,6 +202,7 @@ async function probes(P) {
       }
     }
   }
+  tell('rows', true);
   const typed = 'x'.repeat(MOST_BYTES * 2);
   const FIELDS = 'Array.prototype.filter.call(document.getElementById("mount-box").report.box.querySelectorAll("textarea, input"), function (el) { return (el.tagName === "TEXTAREA" || /^(|text|email|search|url|tel|password)$/.test(el.type || "")) && el.getClientRects().length && !el.disabled && !el.readOnly; })';
   const fieldCount = await page.evaluate(FIELDS + '.length');
@@ -210,6 +215,7 @@ async function probes(P) {
     const kept = await page.evaluate('(function () { var el = ' + FIELDS + '[' + i + ']; var n = el ? new TextEncoder().encode(el.value).length : 0; if (el) el.value = ""; return n; }())');
     fields.push({ at: at, kept: kept });
   }
+  tell('fields', true);
 
   let pressed = 0;
   for (let i = 0; i < 60; i++) {
@@ -241,6 +247,8 @@ async function probes(P) {
   P.unjudged = P.unrequired.filter(function (b) { return before(b, W.unjudged || []); });
   P.unrequired = P.unrequired.filter(function (b) { return P.unjudged.indexOf(b) === -1; });
   P.unloaded = JSON.parse(await page.evaluate('JSON.stringify(' + JSON.stringify(P.usedBranches) + '.filter(function (f) { var at = f.split(".").slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, window.spirit || {}); return !(at && (at.api || at.verbs)); }))'));
+  tell('wire', true);
+  tell('branches', true);
 
   await until(function () {
     return page.evaluate('(function () { var D = window.spirit && window.spirit.client; var paths = []; ((document["spirit/testicle/test/browser/pageRules"].watch || {}).subs || []).forEach(function (x) { if (x.mine && x.live && x.kind === "data.watch" && x.path && /^[^/]+\\/[^/]+\\/[^/]+/.test(x.path)) paths.push(x.path); }); return !D || typeof D.getPath !== "function" || paths.every(function (p) { return D.getPath(p) !== undefined; }); }())').then(function (held) { return !!held; }, function () { return true; });
@@ -258,7 +266,9 @@ async function probes(P) {
     await quiet();
   }
   P.probed = probed;
+  tell('watch', true);
   P.outside = JSON.parse(await page.evaluate('JSON.stringify(document["spirit/testicle/test/browser/pageRules"].watch && document["spirit/testicle/test/browser/pageRules"].watch.drawnOutside ? document["spirit/testicle/test/browser/pageRules"].watch.drawnOutside() : [])'));
+  tell('outside', true);
   P.destroyed = await page.evaluate('(function () { var m = document.getElementById("mount-box").report; if (typeof m.destroy !== "function") return "none"; m.destroy(); return m.box.childElementCount === 0 ? "empty" : "left"; }())');
   if (P.destroyed !== 'none') {
     await quiet();
@@ -273,6 +283,7 @@ async function probes(P) {
       '   .then(function () { var after = W.held(); return JSON.stringify({ before: before, after: after, emptied: box.childElementCount === 0 }); }, function (e) { return JSON.stringify({ error: String(e && e.message || e) }); }); }())'));
   }
   P.stage = 'done';
+  tell('destroy', true);
   return P;
 }
 const HELD_LIMIT_MS = 10000;
@@ -293,180 +304,213 @@ function bounded(work) {
   return Promise.race([done, late]).then(function (P) { clearTimeout(timer); drawing = null; return P; });
 }
 
-function oneFile(P) {
-  const ownRel = rel, ownFull = full;
-  test.run('a scratch node with its DEBUG on and a Chrome page are ready', 0.2, function () {
-    return !P.fail || false;
-  }, test.limit.quick);
+function reporter(P, batched) {
+  const ownRel = rel;
   const before = function () { return !!P.fail; };
-  test.run('the node answers its DEBUG page for it', 0.4, function () {
-    return !before() && P.debugStatus === 200;
-  }, test.limit.quick);
   const noMount = function () { return before() || P.debugStatus !== 200; };
-  if (P.noElement) {
-    test.run('with no element installed, nothing it runs throws', 0.8, function () { return !noMount() && !P.thrown.length; }, test.limit.quick);
-    test.run('with no element installed, every file it asks for is there', 0.4, function () { return !noMount() && !P.missing.length; }, test.limit.quick);
-    test.run('with no element installed, it says no error on the console', 0.4, function () { return !noMount() && !P.errors.length; }, test.limit.quick);
-    test.run('with no element installed, it does not pollute the window namespace: no name of its own lands on the window', 0.7, function () { return Array.isArray(P.leaked) && !P.leaked.length; }, test.limit.quick);
-    test.run('with no element installed, the page it is loaded on holds no name on the window but spirit', 0.7, function () { return Array.isArray(P.pageLeaked) && !P.pageLeaked.length; }, test.limit.quick);
-    pageAfter(P);
-    return;
-  }
-  const ownCode = fs.readFileSync(ownFull, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
-  test.run('it mounts by itself on a bare page that loads spirit.js and then this file alone', 0.8, function () {
-    return !noMount() && !!P.report && P.report.state === 'mounted';
-  }, test.limit.quick);
-  test.run('nothing it runs throws', 0.8, function () { return !noMount() && !P.thrown.length; }, test.limit.quick);
-  test.run('every file it asks for is there', 0.4, function () { return !noMount() && !P.missing.length; }, test.limit.quick);
-  test.run('it says no error on the console', 0.4, function () { return !noMount() && !P.errors.length; }, test.limit.quick);
-  test.run('it does not pollute the window namespace: no name of its own lands on the window', 0.7, function () { return Array.isArray(P.leaked) && !P.leaked.length; }, test.limit.quick);
-  test.run('the page it is mounted on holds no name on the window but spirit', 0.7, function () { return Array.isArray(P.pageLeaked) && !P.pageLeaked.length; }, test.limit.quick);
-  const mounted = P.stage === 'done';
-  const notDrawn = function () { return noMount() || !mounted; };
-  if (mounted && !P.boxCount) {}
-  else test.run('mounted empty, the box it puts into its container declares a constraint: overflow not visible', 0.4, function () {
-    if (notDrawn()) return false;
-    return !P.unbounded.length || false;
-  }, test.limit.quick);
-  if (mounted && !P.inputCount) {}
-  else {
-    test.run('mounted empty, every input it draws has a maxlength', 0.4, function () {
-      if (notDrawn()) return false;
-      return !P.noMax.length || false;
+  const G = {};
+  const told = {};
+  G.mount = function () {
+    test.run('a scratch node with its DEBUG on and a Chrome page are ready', 0.2, function () {
+      return !P.fail || false;
     }, test.limit.quick);
-  }
-  if (mounted && !P.pressableCount) {}
-  else {
-    test.run('mounted empty, every input and button it draws has a listener on itself or on a node between it and its box', 0.6, function () {
-      if (notDrawn()) return false;
-      return !P.deaf.length || false;
+    test.run('the node answers its DEBUG page for it', 0.4, function () {
+      return !before() && P.debugStatus === 200;
     }, test.limit.quick);
-  }
-  test.run('mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them', 0.4, function () {
-    if (notDrawn()) return false;
-    const bad = (P.spacedNodes || []).concat(P.spacedRules || []);
-    return !bad.length || false;
-  }, test.limit.quick);
-  if (!mounted || Object.keys(P.boxes).length) {
-    test.run('it keeps its height and its width when given far more than it holds', 0.4, function () {
-      if (notDrawn()) return false;
-      return listed(Object.keys(P.boxes).filter(function (k) {
-        const p = P.boxes[k];
-        return !p.tall.kept || !p.wide.kept || !p.tall.inside || !p.wide.inside || p.tall.spilt || p.wide.spilt;
-      }));
+    if (P.noElement) {
+      test.run('with no element installed, nothing it runs throws', 0.8, function () { return !noMount() && !P.thrown.length; }, test.limit.quick);
+      test.run('with no element installed, every file it asks for is there', 0.4, function () { return !noMount() && !P.missing.length; }, test.limit.quick);
+      test.run('with no element installed, it says no error on the console', 0.4, function () { return !noMount() && !P.errors.length; }, test.limit.quick);
+      test.run('with no element installed, it does not pollute the window namespace: no name of its own lands on the window', 0.7, function () { return Array.isArray(P.leaked) && !P.leaked.length; }, test.limit.quick);
+      test.run('with no element installed, the page it is loaded on holds no name on the window but spirit', 0.7, function () { return Array.isArray(P.pageLeaked) && !P.pageLeaked.length; }, test.limit.quick);
+      Object.keys(G).forEach(function (n) { told[n] = true; });
+      return;
+    }
+    test.run('it mounts by itself on a bare page that loads spirit.js and then this file alone', 0.8, function () {
+      return !noMount() && !!P.report && P.report.state === 'mounted';
     }, test.limit.quick);
-  }
-  test.run('every pictograph it draws lies inside the icon element', 0.4, function () {
-    if (notDrawn()) return false;
-    return (!!P.iconMark && !P.loose.length) || false;
-  }, test.limit.quick);
-  test.run('it never grows its box, and the page never scrolls sideways', 0.4, function () {
-    if (notDrawn()) return false;
-    return P.spills === false || false;
-  }, test.limit.quick);
-  if (mounted && !P.fields.length) {}
-  else {
-    test.run('every field it draws stops at its limit, typed past it', 0.4, function () {
+    test.run('nothing it runs throws', 0.8, function () { return !noMount() && !P.thrown.length; }, test.limit.quick);
+    test.run('every file it asks for is there', 0.4, function () { return !noMount() && !P.missing.length; }, test.limit.quick);
+    test.run('it says no error on the console', 0.4, function () { return !noMount() && !P.errors.length; }, test.limit.quick);
+    test.run('it does not pollute the window namespace: no name of its own lands on the window', 0.7, function () { return Array.isArray(P.leaked) && !P.leaked.length; }, test.limit.quick);
+    test.run('the page it is mounted on holds no name on the window but spirit', 0.7, function () { return Array.isArray(P.pageLeaked) && !P.pageLeaked.length; }, test.limit.quick);
+  };
+  G.layout = function (mounted) {
+    const notDrawn = function () { return noMount() || !mounted; };
+    if (mounted && !P.boxCount) {}
+    else test.run('mounted empty, the box it puts into its container declares a constraint: overflow not visible', 0.4, function () {
       if (notDrawn()) return false;
-      const free = P.fields.filter(function (f) { return f.kept > MOST_BYTES; });
-      return !free.length || false;
+      return !P.unbounded.length || false;
     }, test.limit.quick);
-  }
-  const W = (P.W) || { net: [], subs: [], writes: [], moved: [], searches: [] };
-  test.run('every call it puts on the wire goes through spirit', 0.4, function () {
-    if (notDrawn()) return false;
-    const own = W.net.filter(function (c) { return !c.spirit; });
-    return !own.length || false;
-  }, test.limit.quick);
-
-  const probed = P.probed || [];
-  const seenProbe = probed.filter(function (x) { return !x.hidden; });
-  if (mounted && !probed.length) {}
-  else if (mounted && !seenProbe.length) {}
-  else if (mounted && OWN_PROOF[ownRel] && !seenProbe.some(function (x) { return x.redrew; })) {
-    test.run('what it watches redraws it, proved in its own test', 0.4, function () {
-      const p = OWN_PROOF[ownRel];
-      const said = jobRun.runSync({ command: process.execPath, args: [path.join(RUN, p.test)], cwd: RUN, limitMs: 120000 }).stdout || '';
-      return said.split('\n').some(function (l) { return l.indexOf(p.check + ' \u2705') !== -1; }) || false;
-    }, test.limit.long, { why: 'it runs its own test in a child process' });
-  }
-  else {
-    test.run('a change written into what it watches redraws it', 0.4, function () {
-      if (notDrawn()) return false;
-      return seenProbe.some(function (x) { return x.redrew; }) || false;
-    }, test.limit.quick);
-  }
-  if (mounted && !(P.usedBranches || []).length) {}
-  else {
-    test.run('every BRANCH it calls or watches, it required that BRANCH\'s interface itself, before the call or the watch', 0.8, function () {
-      if (notDrawn()) return false;
-      return (!P.unloaded.length && !(P.unrequired || []).length) || false;
-    }, test.limit.quick);
-    test.run('every BRANCH it calls or watches could be judged: no BRANCH\'s interface was asked by other scripts past the watch\'s count before it asked itself', 0.4, function () {
-      if (notDrawn()) return false;
-      return !(P.unjudged || []).length || false;
-    }, test.limit.quick);
-  }
-  if (mounted && !W.writes.length) {}
-  else {
-    test.run('it sent writes and watches the store\'s paths for them', 0.4, function () {
-      if (notDrawn()) return false;
-      const watching = W.subs.filter(function (x) { return x.mine && x.live && x.kind === 'data.watch'; }).length;
-      return watching > 0 || false;
-    }, test.limit.quick);
-  }
-  if (mounted && !W.writes.length) {}
-  else {
-    test.run('while its writes were out it changed only busy marks, disabled buttons and fine print', 0.4, function () {
-      if (notDrawn()) return false;
-      return !W.moved.length || false;
-    }, test.limit.quick);
-  }
-  const made = (W.searches || []).filter(function (x) { return !x.mount; });
-  if (mounted && !made.length) {}
-  else {
-    test.run('its searches are each made with a branch of the store, no rows of their own', 0.4, function () {
-      if (notDrawn()) return false;
-      const off = made.filter(function (x) { return !x.data || x.rows; });
-      return !off.length || false;
-    }, test.limit.quick);
-  }
-  const outside = P.outside || [];
-  const drew = outside.reduce(function (n, x) { return n + x.drawn; }, 0);
-  if (mounted && !drew) {}
-  else {
-    test.run('every row its searches draw is a row their branch of the store holds', 0.4, function () {
-      if (notDrawn()) return false;
-      const strays = outside.filter(function (x) { return x.outside.length; });
-      return !strays.length || false;
-    }, test.limit.quick);
-  }
-  if (P.rowPanels && P.rowPanels.judged) {
-    test.run('a row pressed in it opens its detail in a panel of its own, not in another row\'s', 0.4, function () { return P.rowPanels.own === true || false; }, test.limit.quick);
-    test.run('a row pressed again shows its own panel as it was left, not a new one', 0.4, function () { return P.rowPanels.left === true || false; }, test.limit.quick);
-  }
-  if (mounted && P.destroyed === 'none') test.run('it has no destroy of its own (an app is closed by the face)', 0.4, function () { return P.destroyed === 'none' || false; }, test.limit.quick);
-  else {
-    test.run('destroyed, its box is empty', 0.4, function () {
-      if (notDrawn()) return false;
-      return P.destroyed === 'empty' || false;
-    }, test.limit.quick);
-    const mine = (P.after || []).filter(function (x) { return x.mine; });
-    if (mounted && !mine.length) {}
+    if (mounted && !P.inputCount) {}
     else {
-      test.run('destroyed, it lets every subscription it made go', 0.4, function () {
+      test.run('mounted empty, every input it draws has a maxlength', 0.4, function () {
         if (notDrawn()) return false;
-        const held = mine.filter(function (x) { return x.live; });
-        return !held.length || false;
+        return !P.noMax.length || false;
       }, test.limit.quick);
     }
-    test.run('created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page', 0.4, function () {
+    if (mounted && !P.pressableCount) {}
+    else {
+      test.run('mounted empty, every input and button it draws has a listener on itself or on a node between it and its box', 0.6, function () {
+        if (notDrawn()) return false;
+        return !P.deaf.length || false;
+      }, test.limit.quick);
+    }
+    test.run('mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them', 0.4, function () {
       if (notDrawn()) return false;
-      const c = P.cycle;
-      return (!!c && !c.error && c.emptied && c.after.listeners <= c.before.listeners && c.after.intervals <= c.before.intervals && c.after.nodes <= c.before.nodes) || false;
+      const bad = (P.spacedNodes || []).concat(P.spacedRules || []);
+      return !bad.length || false;
     }, test.limit.quick);
-  }
-  pageAfter(P);
+  };
+  G.sizes = function (mounted) {
+    const notDrawn = function () { return noMount() || !mounted; };
+    if (!mounted || Object.keys(P.boxes).length) {
+      test.run('it keeps its height and its width when given far more than it holds', 0.4, function () {
+        if (notDrawn()) return false;
+        return listed(Object.keys(P.boxes).filter(function (k) {
+          const p = P.boxes[k];
+          return !p.tall.kept || !p.wide.kept || !p.tall.inside || !p.wide.inside || p.tall.spilt || p.wide.spilt;
+        }));
+      }, test.limit.quick);
+    }
+    test.run('every pictograph it draws lies inside the icon element', 0.4, function () {
+      if (notDrawn()) return false;
+      return (!!P.iconMark && !P.loose.length) || false;
+    }, test.limit.quick);
+    test.run('it never grows its box, and the page never scrolls sideways', 0.4, function () {
+      if (notDrawn()) return false;
+      return P.spills === false || false;
+    }, test.limit.quick);
+  };
+  G.fields = function (mounted) {
+    const notDrawn = function () { return noMount() || !mounted; };
+    if (mounted && !P.fields.length) {}
+    else {
+      test.run('every field it draws stops at its limit, typed past it', 0.4, function () {
+        if (notDrawn()) return false;
+        const free = P.fields.filter(function (f) { return f.kept > MOST_BYTES; });
+        return !free.length || false;
+      }, test.limit.quick);
+    }
+  };
+  G.wire = function (mounted) {
+    const notDrawn = function () { return noMount() || !mounted; };
+    const W = (P.W) || { net: [], subs: [], writes: [], moved: [], searches: [] };
+    test.run('every call it puts on the wire goes through spirit', 0.4, function () {
+      if (notDrawn()) return false;
+      const own = W.net.filter(function (c) { return !c.spirit; });
+      return !own.length || false;
+    }, test.limit.quick);
+    if (mounted && !W.writes.length) {}
+    else {
+      test.run('it sent writes and watches the store\'s paths for them', 0.4, function () {
+        if (notDrawn()) return false;
+        const watching = W.subs.filter(function (x) { return x.mine && x.live && x.kind === 'data.watch'; }).length;
+        return watching > 0 || false;
+      }, test.limit.quick);
+    }
+    if (mounted && !W.writes.length) {}
+    else {
+      test.run('while its writes were out it changed only busy marks, disabled buttons and fine print', 0.4, function () {
+        if (notDrawn()) return false;
+        return !W.moved.length || false;
+      }, test.limit.quick);
+    }
+    const made = (W.searches || []).filter(function (x) { return !x.mount; });
+    if (mounted && !made.length) {}
+    else {
+      test.run('its searches are each made with a branch of the store, no rows of their own', 0.4, function () {
+        if (notDrawn()) return false;
+        const off = made.filter(function (x) { return !x.data || x.rows; });
+        return !off.length || false;
+      }, test.limit.quick);
+    }
+  };
+  G.watch = function (mounted) {
+    const notDrawn = function () { return noMount() || !mounted; };
+    const probed = P.probed || [];
+    const seenProbe = probed.filter(function (x) { return !x.hidden; });
+    if (mounted && !probed.length) {}
+    else if (mounted && !seenProbe.length) {}
+    else if (mounted && OWN_PROOF[ownRel] && !seenProbe.some(function (x) { return x.redrew; })) {
+      test.run('what it watches redraws it, proved in its own test', 0.4, function () {
+        const p = OWN_PROOF[ownRel];
+        const said = jobRun.runSync({ command: process.execPath, args: [path.join(RUN, p.test)], cwd: RUN, limitMs: 120000 }).stdout || '';
+        return said.split('\n').some(function (l) { return l.indexOf(p.check + ' \u2705') !== -1; }) || false;
+      }, test.limit.long, { why: 'it runs its own test in a child process' });
+    }
+    else {
+      test.run('a change written into what it watches redraws it', 0.4, function () {
+        if (notDrawn()) return false;
+        return seenProbe.some(function (x) { return x.redrew; }) || false;
+      }, test.limit.quick);
+    }
+  };
+  G.branches = function (mounted) {
+    const notDrawn = function () { return noMount() || !mounted; };
+    if (mounted && !(P.usedBranches || []).length) {}
+    else {
+      test.run('every BRANCH it calls or watches, it required that BRANCH\'s interface itself, before the call or the watch', 0.8, function () {
+        if (notDrawn()) return false;
+        return (!P.unloaded.length && !(P.unrequired || []).length) || false;
+      }, test.limit.quick);
+      test.run('every BRANCH it calls or watches could be judged: no BRANCH\'s interface was asked by other scripts past the watch\'s count before it asked itself', 0.4, function () {
+        if (notDrawn()) return false;
+        return !(P.unjudged || []).length || false;
+      }, test.limit.quick);
+    }
+  };
+  G.outside = function (mounted) {
+    const notDrawn = function () { return noMount() || !mounted; };
+    const outside = P.outside || [];
+    const drew = outside.reduce(function (n, x) { return n + x.drawn; }, 0);
+    if (mounted && !drew) {}
+    else {
+      test.run('every row its searches draw is a row their branch of the store holds', 0.4, function () {
+        if (notDrawn()) return false;
+        const strays = outside.filter(function (x) { return x.outside.length; });
+        return !strays.length || false;
+      }, test.limit.quick);
+    }
+  };
+  G.rows = function (mounted) {
+    const notDrawn = function () { return noMount() || !mounted; };
+    if (P.rowPanels && P.rowPanels.judged) {
+      test.run('a row pressed in it opens its detail in a panel of its own, not in another row\'s', 0.4, function () { return P.rowPanels.own === true || false; }, test.limit.quick);
+      test.run('a row pressed again shows its own panel as it was left, not a new one', 0.4, function () { return P.rowPanels.left === true || false; }, test.limit.quick);
+    }
+  };
+  G.destroy = function (mounted) {
+    const notDrawn = function () { return noMount() || !mounted; };
+    if (mounted && P.destroyed === 'none') test.run('it has no destroy of its own (an app is closed by the face)', 0.4, function () { return P.destroyed === 'none' || false; }, test.limit.quick);
+    else {
+      test.run('destroyed, its box is empty', 0.4, function () {
+        if (notDrawn()) return false;
+        return P.destroyed === 'empty' || false;
+      }, test.limit.quick);
+      const mine = (P.after || []).filter(function (x) { return x.mine; });
+      if (mounted && !mine.length) {}
+      else {
+        test.run('destroyed, it lets every subscription it made go', 0.4, function () {
+          if (notDrawn()) return false;
+          const held = mine.filter(function (x) { return x.live; });
+          return !held.length || false;
+        }, test.limit.quick);
+      }
+      test.run('created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page', 0.4, function () {
+        if (notDrawn()) return false;
+        const c = P.cycle;
+        return (!!c && !c.error && c.emptied && c.after.listeners <= c.before.listeners && c.after.intervals <= c.before.intervals && c.after.nodes <= c.before.nodes) || false;
+      }, test.limit.quick);
+    }
+  };
+  const tell = function (name, m) {
+    if (told[name] || !G[name]) return;
+    told[name] = true;
+    if (batched) test.forScript(ownRel, function () { G[name](m); });
+    else G[name](m);
+  };
+  return { P: P, tell: tell, rest: function () { Object.keys(G).forEach(function (n) { tell(n, false); }); pageAfter(P); } };
 }
 function pageAfter(P) {
   test.after(closeOf(P));
@@ -482,21 +526,22 @@ function checks(scriptPath, tools) {
     useScript(one);
     if (!full) { handedMissing(); return Promise.resolve(); }
     if (!pageScript(rel)) { handedNoPage(); return Promise.resolve(); }
-    return session(tools).then(oneFile);
+    return session(tools, false).then(function (R) { R.rest(); });
   }
   return (async function () {
     useScript(one);
     const d = { rel: rel, full: full };
-    d.P = d.full && pageScript(d.rel) ? await session(tools) : null;
-    OPENED.splice(0).concat(d.P && d.P.page && !d.P.keep ? [d.P.page] : []).forEach(function (pg) {
+    d.R = d.full && pageScript(d.rel) ? await session(tools, true) : null;
+    const P = d.R && d.R.P;
+    OPENED.splice(0).concat(P && P.page && !P.keep ? [P.page] : []).forEach(function (pg) {
       try { if (pg.sock) pg.sock.close(); } catch (e) {  }
       try { if (pg.kid) pg.kid.kill(); } catch (e) {  }
     });
     useScript(d.full || d.rel);
     test.forScript(d.rel, function () {
       if (!d.full) handedMissing();
-      else if (!d.P) handedNoPage();
-      else oneFile(d.P);
+      else if (!d.R) handedNoPage();
+      else d.R.rest();
     });
   }());
 }
