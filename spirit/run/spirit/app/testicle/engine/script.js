@@ -128,7 +128,6 @@ let workPending = false;
 let ceilAt = -1;
 let ttlMemoAt = 0;
 let ttlMemo;
-let ttlDirty = true;
 let ttlTold = 0;
 const front = [];
 let quiet = null;
@@ -1071,6 +1070,12 @@ var owedLater = null;
 function classifyOwed() { return scripts.owed(function (name) { return thereKeep(name); }); }
 function owedNow() { return { suites: suiteTable.owedRows(), classifications: classifyOwed() }; }
 function toldOwed() {
+  const since = Date.now() - owedToldAt;
+  if (since < OWED_GAP_MS) {
+    if (!owedLater) owedLater = setTimeout(function () { owedLater = null; toldOwed(); }, OWED_GAP_MS - since + 5);
+    return;
+  }
+  owedToldAt = Date.now();
   let o = null;
   let reds = 0;
   let blues = 0;
@@ -1084,20 +1089,13 @@ function toldOwed() {
   const top = leaders;
   const s = JSON.stringify([o, reds, blues, top]);
   if (s === owedTold) return;
-  const since = Date.now() - owedToldAt;
-  if (since < OWED_GAP_MS) {
-    if (!owedLater) owedLater = setTimeout(function () { owedLater = null; toldOwed(); }, OWED_GAP_MS - since + 5);
-    return;
-  }
   owedTold = s;
-  owedToldAt = Date.now();
   const say = function () { if (owedTold === s) appServer.publish({ testicle: { busy: busyNow(), running: runningNow(), ttl: ttlNow() } }); };
   Promise.resolve(spirit.requireScript('spirit/server/app/script.js').job.report({ data: { owed: o, reds: reds, blues: blues, leaders: top } })).then(say, say);
 }
 let busyTold = false;
 let runningTold = '';
 function told() {
-  ttlDirty = true;
   const b = busyNow();
   const r = runningNow();
   if (b !== busyTold || r !== runningTold) {
@@ -1109,7 +1107,7 @@ function told() {
   }
   toldOwed();
 }
-function tell(table, row, change) { ttlDirty = true; if (table === 'testicle') countsDirty = true; appServer.publish({ testicle: { table: table, row: row, change: change, busy: busyNow(), running: runningNow(), ttl: ttlNow() } }); toldOwed(); }
+function tell(table, row, change) { if (table === 'testicle') countsDirty = true; appServer.publish({ testicle: { table: table, row: row, change: change, busy: busyNow(), running: runningNow(), ttl: ttlNow() } }); toldOwed(); }
 
 const pending = new Set();
 let working = false;
@@ -1312,8 +1310,7 @@ function rawTtl() {
   return known ? Math.floor(left) : undefined;
 }
 function ttlNow() {
-  if (!ttlDirty && Date.now() - ttlMemoAt < 200) return ttlMemo;
-  ttlDirty = false;
+  if (Date.now() - ttlMemoAt < 200) return ttlMemo;
   ttlMemoAt = Date.now();
   ttlMemo = ttlFigured();
   return ttlMemo;
