@@ -1265,7 +1265,8 @@ function kindOf(suite) { return PATH.isUnderTest(suite) ? '' : suite; }
 function kindAverages() {
   const sums = Object.create(null);
   try { suiteTable.timed().forEach(function (r) { const k = kindOf(r.suite); const s = sums[k] || (sums[k] = { ms: 0, n: 0 }); s.ms += Number(r.ms) || 0; s.n += 1; }); } catch (e) {  }
-  return function (suite) { const s = sums[kindOf(suite)]; return s && s.n > 0 ? Math.round(s.ms / s.n) : 0; };
+  const all = Object.keys(sums).reduce(function (t, k) { return { ms: t.ms + sums[k].ms, n: t.n + sums[k].n }; }, { ms: 0, n: 0 });
+  return function (suite) { const s = sums[kindOf(suite)]; const by = s && s.n > 0 ? s : all; return by.n > 0 ? Math.round(by.ms / by.n) : 0; };
 }
 let ttlParts = null;
 const QUEUE_REST = 20;
@@ -1297,7 +1298,7 @@ function rawTtl() {
   const mine = function (r) { return !!job && !job.classify && r.suite === job.suite && (job.batch || r.script === job.script); };
   const fits = function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && thereKeep(r.script) && thereKeep(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); };
   if (job && !job.classify) {
-    const ms = jobLeftMs(job);
+    const ms = jobLeftMs(job) || (job.plan && job.plan.size === 0 && job.expect > 0 ? Math.max(0, job.expect - (Date.now() - (job.started || Date.now()))) : 0);
     if (ms > 0) { known = true; left += ms; parts.job = ms; }
   }
   if (classifyMs > 0 && ((job && job.classify) || (auto && !isHeld && Date.now() >= classifyAfter))) {

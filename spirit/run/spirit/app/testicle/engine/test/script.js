@@ -1922,6 +1922,31 @@ test.run('a run slower than its stored times streams a ttl above what those time
   const all = ttlsIn(heard.text);
   return (all.length > 0 && Math.max.apply(null, all) > 4500 && all[all.length - 1] === 0) || false;
 }, test.limit.quick);
+test.run('a suite never timed, pressed while others have times, streams a time left of its own job above 0, guessed from their average', 0.9, async function () {
+  if (!up()) return false;
+  const FRESH = T + 'zzfresh/script.js', FRESHS = T + 'zzfresh/test/script.js';
+  await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
+  await idle(30000);
+  say(FRESHS, { startDelay: 2500 });
+  put(FRESH, "'use strict';\n// " + FRESH + '\n');
+  put(FRESHS, OWN_FAKE(PATHS(FRESHS), 'zzfresh'));
+  await until(function () { return Promise.resolve(!!scriptRow(tables(), FRESH)); }, 5000);
+  await idle(30000);
+  const heard = listen();
+  await heardOn(heard);
+  await press(FRESH, FRESHS);
+  await heardEnd(heard, 30000);
+  heard.stop();
+  say(FRESHS, {});
+  unput(FRESHS);
+  unput(FRESH);
+  await idle(30000);
+  const jobs = [];
+  const re = /"ttlParts":\{"job":(\d+)/g;
+  let m;
+  while ((m = re.exec(heard.text))) jobs.push(Number(m[1]));
+  return jobs.some(function (x) { return x > 0; }) || false;
+}, test.limit.quick);
 test.run('a run on its stored times, most of each suite its start, streams no ttl far above what is left: a suite of a three-second start and twelve tests of 200 ms, timed, then run again the same, never shows a ttl above one and a half times its parts', 0.9, async function () {
   if (!up()) return false;
   const twelve = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (n) { return { title: 'zz quick test ' + n, outcome: 'slow', ms: 200 }; });
