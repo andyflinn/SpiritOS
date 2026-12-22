@@ -58,7 +58,7 @@ function slotOf(id) {
 }
 let treeTurn = Promise.resolve();
 function turn(fn) {
-  const mine = treeTurn.then(fn);
+  const mine = treeTurn.then(function () { return LABNODES.withLabLock(fn); });
   treeTurn = mine.then(null, function () {});
   return mine;
 }

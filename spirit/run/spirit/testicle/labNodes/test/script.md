@@ -13,6 +13,7 @@ to product rules) or are they tests?!"*), loaded by `spirit.requireScript`, its 
   lab there.
 - **A hand-out:** `handOut('node')` answers, and every git step it takes runs async, so the event loop of the process asking stays free all the while (a 100 ms timer keeps ticking; a hand-out that froze it ran past a check's limit on Andy's node, goal/G49.75); a node of `POOLS.node` under `NODES`, its tree `<root>/spirit/run`, its lock
   holding this process's pid; `release()` removes the lock.
+- **The lab lock:** `withLabLock(fn)` runs fn while no other process holds the lab (`.lab.lock` in the node folder) and answers what fn answers; every git step on the lab repository's worktrees, in labNodes and in the testicle lab app, runs under it, as git refuses two worktree adds at once.
 - **Stopping a node:** `stopNode(name)` ends the whole process tree of the pid `noteNode(name, pid)` wrote, a process the
   node started included, as its app servers are (goal/G49.70: app servers outlived their node in wsl's labs). It ends them
   with `endTree` of spirit/job/run, whose own check holds the case of a process started detached; this test starts its
