@@ -448,21 +448,25 @@ function nextJob() {
     j.cwd = cwd;
     j.worldAsk = (extra && extra.SPIRIT_WORLD_ASK) || '';
     if (!j.classify) j.runNames = runNames(cwd);
-    j.mark = String(process.pid) + '-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+    j.mark = j.mark || String(process.pid) + '-' + Date.now() + '-' + Math.random().toString(36).slice(2);
     ranAs.push({ mark: j.mark, suite: j.suite });
     while (ranAs.length > 200) ranAs.shift();
     j.launchedAt = Date.now();
     const env = suiteEnv(Object.assign({}, process.env, extra || {}, { [RUN_MARK]: j.mark }, pidFolder(j), timesEnv(j), listEnv()));
     j.kid = kidOf(j.classify ? classifyJob.start({ classifier: n.suite, scripts: j.scripts, cwd: cwd, env: env }) : suiteJob.start({ suite: n.suite, args: args.slice(1), cwd: cwd, env: env }));
     j.kid.on('exit', function (code) { j.exitCode = code; end(); });
+    armLimit(j, j.classify ? LIMITS.classifyMs(DEBUG) : jobLimitMs());
   };
   held.then(function () { return lastSurvival; }).then(function () { return sweep('before the run'); }).then(labEnv).then(function (lab) {
     return suiteRun(lab.SPIRIT_LAB_SHA).then(function (cwd) {
       if (DEBUG) launch(lab, cwd);
-      else handWorld().then(function (w) { launch(Object.assign({}, lab, w.env), cwd); }, function () { launch(lab, cwd); });
+      else handWorld().then(function (w) {
+        j.mark = String(process.pid) + '-' + Date.now() + '-' + Math.random().toString(36).slice(2);
+        return handNode(w, j.mark).then(function () { launch(Object.assign({}, lab, w.env), cwd); });
+      }, function () { launch(lab, cwd); });
     }, function (e) { logError('runner: no suite tree, ' + j.suite + ' not started', e); end(); });
   });
-  armLimit(j, j.classify ? LIMITS.classifyMs(DEBUG) : jobLimitMs());
+  armLimit(j, LIMITS.classifyMs(DEBUG));
 }
 const SUITES = { lab: null, door: null, clean: null };
 function nodePort() {
@@ -541,6 +545,11 @@ function labEnv() {
   }, function () { return {}; });
 }
 const WORLD_TOOL = 'spirit/testicle/headLessChrome/script.js';
+function handNode(w, mark) {
+  const at = w && w.env && w.env.SPIRIT_WORLD_ASK;
+  if (!at) return Promise.resolve();
+  return fetch(at, { method: 'POST', body: mark }).then(function (r) { return r.text(); }).then(function () {}, function () {});
+}
 function handWorld() {
   if (world && treeChangedAt >= world.since) dropWorld();
   if (world) return Promise.resolve(world);
