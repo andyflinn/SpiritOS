@@ -756,14 +756,14 @@ test.run('and that crash shows as a red row of its own: \'it ends on its own, ne
   const e = current(tables(), ND, NDS, 'it ends on its own, neither hung nor crashed');
   return (!!e && !yes(e.verified) && Number(e.tested) > endsAt) || false;
 }, test.limit.quick);
-test.run('a run that completes without the hang\'s title erases it: no longer current, the new title is', 0.8, async function () {
+test.run('a run that completes without the hang\'s title erases it completely: no row of it is left, current or retired, and the new title is current', 0.8, async function () {
   if (!hung) return false;
   say(NDS, {});
   await press(ND, NDS);
   await until(function () { return Promise.resolve(!!current(tables(), ND, NDS, 'node answers') && yes(current(tables(), ND, NDS, 'node answers').verified)); }, 10000);
   await idle(15000);
   const t = tables();
-  return (!current(t, ND, NDS, 'node hangs') && !!current(t, ND, NDS, 'node answers')) || false;
+  return (rowsOf(t, ND, NDS, 'node hangs').length === 0 && !!current(t, ND, NDS, 'node answers')) || false;
 }, test.limit.quick);
 
 test.run('a test that throws is red under its own title, and its suite red with the reason crashed', 0.8, async function () {

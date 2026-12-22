@@ -803,6 +803,7 @@ const SURVIVE_NODE = 'the run node survives it: the same process from before, st
 const SURVIVE_BROWSER = 'the run browser survives it: the same process from before, still answering';
 const SURVIVE_APPS = 'the app servers of the run node survive it: each the same process from before';
 const SURVIVE_SEVERITY = 0.8;
+const FLIPS_KEPT = 10;
 const OWN_JUDGED = [LITTER, STRAY, LEFTOVER, ENDS, SURVIVE_NODE, SURVIVE_BROWSER, SURVIVE_APPS];
 let lastSurvival = Promise.resolve();
 function judgeSurvival(j) {
@@ -902,15 +903,18 @@ function setResult(script, suite, name, verified, severity, scriptHash, suiteHas
   const took = Math.floor(Number(runMs)) || 0;
   const ms = took > 0 ? (verified && had > 0 ? Math.min(had, took) : took) : (was ? Number(was.ms) || 0 : 0);
   let id = 0;
+  let shedRows = [];
   db.exec('BEGIN');
   try {
     if (same) { id = Number(was.id); testTable.tested(id, { tested: now, judged: scriptHash, severity: severity, suiteHash: suiteHash, testHash: ownHash, ms: ms }); }
     else {
       if (was) testTable.retire(Number(was.id));
+      shedRows = testTable.shed(script, suite, name, FLIPS_KEPT);
       id = testTable.add(script, suite, name, { verified: verified ? 1 : 0, tested: now, judged: scriptHash, severity: severity, suiteHash: suiteHash, testHash: ownHash, ms: ms });
     }
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
+  shedRows.forEach(function (r) { tell('testicle', serve.test(r), 'deleted'); });
   if (was && !same) tell('testicle', serve.test(testTable.row(Number(was.id))), 'updated');
   const out = serve.test(testTable.row(id));
   tell('testicle', out, same ? 'updated' : 'added');

@@ -645,3 +645,7 @@ Andy: *"what th testicle server REALLY is supposed to hold is a MOTHERFUCKING SC
 - Refused: no script (`key-missing`), a suite or no production script (`not-a-production-script`), a script with no red (`no-current-red`), a holder that is not the asker (`not-the-asker`), a script another holds (`held`).
 - Asked without holder it says who holds it; the holder asking lets it go. A hold older than an hour has expired, and a hold ends when the script has no red left: it is cleared from the row.
 - `testicle.hold` is no verb any more, and the testicle table holds no `heldBy` or `heldSince`.
+
+## No history beyond its shed point (goal/G49.75)
+
+Andy, 2026-12-22: *"NO EVER-GROWING MOTHERFUCKING LOGS!!!!"*, *"NO FUCKING KEPT MOTHERFUCKING HISTORY BEYOND ANY SHED-POINT"*, *"IS THE FUCKING DELETION OF DECREPID testicle.db rows ASSERTED??????"*. A check's row is retired only when its result flips; each check keeps its ten latest flips, and when a new flip comes every older retired row of that check is deleted, completely (the table's shed, checked in its own suite). A run that ends on its own without a title deletes every row of that title, current or retired: the check says no row of it is left.

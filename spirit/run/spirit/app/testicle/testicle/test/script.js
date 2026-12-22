@@ -12,7 +12,7 @@ const AT = 'spirit/a/test/script.js';
 const BT = 'spirit/b/test/script.js';
 const G1 = 'spirit/test/g1.js';
 const COG = 'spirit/a/cognitive/job/gaps.json';
-const VERBS = ['add', 'tested', 'retire', 'row', 'current', 'history', 'ofSuite', 'currentOf', 'titlesOf', 'rowsOf', 'erase', 'titlesElsewhere', 'titleInSuite', 'ofTitle', 'retitle', 'currents', 'reds', 'redsBySeverity', 'redSuitesOf', 'redCount', 'blueCount', 'topTest', 'topScript', 'timed', 'classifiedBy', 'redScriptsOf', 'testsSince', 'retireOfPair', 'dropPair', 'dropScript', 'dropNamed', 'named'];
+const VERBS = ['add', 'tested', 'retire', 'shed', 'row', 'current', 'history', 'ofSuite', 'currentOf', 'titlesOf', 'rowsOf', 'erase', 'titlesElsewhere', 'titleInSuite', 'ofTitle', 'retitle', 'currents', 'reds', 'redsBySeverity', 'redSuitesOf', 'redCount', 'blueCount', 'topTest', 'topScript', 'timed', 'classifiedBy', 'redScriptsOf', 'testsSince', 'retireOfPair', 'dropPair', 'dropScript', 'dropNamed', 'named'];
 
 let E = null;
 const fresh = function () { const db = new DatabaseSync(':memory:'); return { db: db, x: E.open(db) }; };
@@ -93,6 +93,17 @@ test.run('retire makes one row no longer current and touches that row only', 0.4
   f.x.retire(a);
   const ra = f.x.row(a); const rb = f.x.row(b);
   return (ra.current === 0 && rb.current === 1) || false;
+}, test.limit.quick);
+test.run('shed keeps the ten newest retired rows of a title and deletes every older one completely; the current row and every other title are untouched', 0.8, function () {
+  if (!E) return false;
+  const f = fresh();
+  const flips = [];
+  for (let i = 0; i < 14; i++) { const id = add(f, A, AT, 'flipping', { verified: i % 2 }); flips.push(id); if (i < 13) f.x.retire(id); }
+  const other = add(f, A, AT, 'other'); f.x.retire(other);
+  const gone = f.x.shed(A, AT, 'flipping', 10);
+  const left = f.x.history(A, AT, 'flipping').map(function (r) { return r.id; });
+  const want = [flips[13]].concat(flips.slice(3, 13).reverse());
+  return (gone.length === 3 && gone.every(function (r) { return f.x.row(r.id) === null; }) && json(left) === json(want) && !!f.x.row(other)) || false;
 }, test.limit.quick);
 test.run('history answers every row of a script, suite and title, the newest id first, retired ones too; rowsOf answers the same rows in id order', 0.4, function () {
   if (!E) return false;
