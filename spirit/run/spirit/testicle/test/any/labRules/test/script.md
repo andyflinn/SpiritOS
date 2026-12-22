@@ -7,7 +7,6 @@ The box: *"Each module has its own test ... planting a tiny script breaking a ru
 ## Requirements
 
 - It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `none`, own `false`.
-- Given no file, on a planted git repository whose `README/HARNESS/HUMAN_TOOLS.md` names neither, *"README/HARNESS/HUMAN_TOOLS.md names neither visualScenarios.js nor presenceShow.js"* is green; naming `presenceShow.js`, red.
 
 ## No general test can start a node or a browser (goal/G49.70)
 

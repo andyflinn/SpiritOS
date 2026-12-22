@@ -62,4 +62,4 @@ A personal node has api calls to launch and observe background processes and job
 
 This repository comes with a suite of test scripts that verify the promises made above, plus a shell (local web app) hosting intrinsic system/node management apps and sample user apps. These demonstrates these claims in usable practice.
 
-Lab relays and lab peers belong here too. They are harness tools, not product code — loopback stand-ins for the real thing, used to build a world you can look at. The commands for running any of this by hand are in [README/HARNESS/HUMAN_TOOLS.md](README/HARNESS/HUMAN_TOOLS.md).
+The tests are part of the node. Start the node first: tests run only through testicle, an app built into the node, reachable from its shell, where you press one suite or run them all and watch the results come in. A first run over the whole tree also classifies every script, and takes about two to three hours (Andy's machines, December 2026: 90 minutes of measured suite time on WSL and 127 on Windows, with a quarter to a third of the suites not yet timed).

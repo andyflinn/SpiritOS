@@ -37,11 +37,6 @@ if (!String(ARGS[0] || '')) {
     const held = trackedAll().filter(function (f) { return /^lab\/node\//.test(f); });
     return (ignored && !held.length) || false;
   }, test.limit.quick);
-  test.run('README/HARNESS/HUMAN_TOOLS.md names neither visualScenarios.js nor presenceShow.js', 0.4, function () {
-    let t = ''; try { t = fs.readFileSync(path.join(top(), 'README', 'HARNESS', 'HUMAN_TOOLS.md'), 'utf8'); } catch (e) { return false; }
-    const named = ['visualScenarios.js', 'presenceShow.js'].filter(function (n) { return t.indexOf(n) !== -1; });
-    return !named.length || false;
-  }, test.limit.quick);
   const root = top();
   test.over('no test starts spirit/server/script.js itself: every node a test uses comes from scratchNode', 0.4, function () {
     return trackedAll().filter(function (f) { return /^spirit\/run\/.*\/test\/[^/]+\.js$/.test(f) && !/\/test\/headLessChrome\.js$/.test(f) && !/\/test\/test\/headLessChrome\.js$/.test(f); })
