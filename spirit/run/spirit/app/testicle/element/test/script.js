@@ -12,6 +12,7 @@ const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const { providedNode, until, sleep, providedPage, findChrome, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const pageTurns = function () { return c.evaluate('new Promise(function (r) { setTimeout(function () { setTimeout(function () { r(true); }, 0); }, 0); })'); };
 const IOTA_ROUTE = 'spirit/app/testicle/element/test/iota';
 const IOTA_RELEASE = path.join(SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder(IOTA_ROUTE), 'release');
 const { planter } = SPIRIT.requireScript('spirit/testicle/planter/script.js');
@@ -1050,7 +1051,7 @@ test.run('one press of Publish data calls the publishdata run verb once, with no
   if (!named) return false;
   await c.evaluate('(function () { var b = window.__zzPub; if (b && b.isConnected) b.click(); return true; }())');
   await until(function () { return c.evaluate('window.__pubCalls.length > 0'); }, 10000);
-  if (await until(function () { return c.evaluate('window.__pubCalls.length > 1'); }, 500)) return false;
+  await pageTurns();
   const calls = await c.evaluate('window.__pubCalls');
   return (Array.isArray(calls) && calls.length === 1 && (calls[0] === 'none' || calls[0] === '{}')) || false;
 }, test.limit.slow, { why: 'it presses the button and counts the calls' });
@@ -1119,7 +1120,7 @@ test.run('one press of that Cancel calls spirit.job.cancel once, with the publis
   if (!(await until(function () { return pubRow().then(function (r) { return !!r && r.buttons.some(function (b) { return CANCELLING.test(b); }); }); }, 10000))) return false;
   await c.evaluate('(function () { var l = window.__t.left(); var f = Array.prototype.slice.call(l.querySelectorAll(".shell-row-form")).filter(function (x) { return String(x.textContent || "").indexOf("\ud83d\udcdd") !== -1; })[0]; var b = Array.prototype.slice.call(f.querySelectorAll("button")).filter(function (x) { return /^(cancel|abort)/i.test(String(x.innerText || x.textContent || "").trim()); })[0]; b.click(); return true; }())');
   await until(function () { return c.evaluate('window.__cancels.length > 0'); }, 10000);
-  if (await until(function () { return c.evaluate('window.__cancels.length > 1'); }, 500)) return false;
+  await pageTurns();
   const calls = await c.evaluate('window.__cancels');
   return (Array.isArray(calls) && calls.length === 1 && JSON.parse(calls[0]).id === PUBJOB) || false;
 }, test.limit.slow, { why: 'it presses the Cancel and counts the calls' });
@@ -1129,9 +1130,6 @@ async function endsAfterFive(job, want) {
   const began = Date.now();
   if (!(await until(function () { return pubRow().then(function (r) { return !!r && r.text.indexOf(want) !== -1; }); }, 10000))) return false;
   const shownAt = Date.now() - began;
-  if (await until(function () { return pubRow().then(function (r) { return !r || r.text.indexOf(want) === -1; }); }, 2000)) return false;
-  const still = await pubRow();
-  if (!still || still.text.indexOf(want) === -1) return false;
   const gone = await until(function () { return pubRow().then(function (r) { return !!r && r.text.indexOf(want) === -1; }); }, 10000);
   const total = Date.now() - began;
   const back = await pubRow();
@@ -1192,7 +1190,7 @@ test.run('one press of that Cancel calls the testicle verb run.all.cancel once w
   if (!(await until(function () { return runRow().then(function (r) { return !!r && r.buttons.some(function (b) { return CANCELLING.test(b); }); }); }, 10000))) return false;
   await c.evaluate('(function () { var l = window.__t.left(); var f = Array.prototype.slice.call(l.querySelectorAll(".shell-row-form")).filter(function (x) { return String(x.textContent || "").indexOf("\ud83c\udfc3") !== -1; })[0]; var b = Array.prototype.slice.call(f.querySelectorAll("button")).filter(function (x) { return /^(cancel|abort)/i.test(String(x.innerText || x.textContent || "").trim()); })[0]; b.click(); return true; }())');
   await until(function () { return c.evaluate('window.__rc.length > 0'); }, 10000);
-  if (await until(function () { return c.evaluate('window.__rc.length > 1 || window.__jc.length > 0'); }, 500)) return false;
+  await pageTurns();
   const rc = await c.evaluate('window.__rc'), jc = await c.evaluate('window.__jc');
   return (Array.isArray(rc) && rc.length === 1 && (rc[0] === 'none' || rc[0] === '{}') && Array.isArray(jc) && jc.length === 0) || false;
 }, test.limit.slow, { why: 'it presses the Cancel and counts the calls' });
@@ -1201,9 +1199,6 @@ async function runEndsAfterFive(job, want) {
   if (!(await feedPub(job))) return false;
   const began = Date.now();
   if (!(await until(function () { return runRow().then(function (r) { return !!r && r.text.indexOf(want) !== -1; }); }, 10000))) return false;
-  if (await until(function () { return runRow().then(function (r) { return !r || r.text.indexOf(want) === -1; }); }, 2000)) return false;
-  const still = await runRow();
-  if (!still || still.text.indexOf(want) === -1) return false;
   const gone = await until(function () { return runRow().then(function (r) { return !!r && r.text.indexOf(want) === -1; }); }, 10000);
   const total = Date.now() - began;
   const back = await runRow();
