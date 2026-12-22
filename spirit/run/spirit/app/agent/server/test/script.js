@@ -77,7 +77,7 @@ function filesUnder(dir) {
     open = async function () {
       await c.evaluate('window.__gone = true');
       await c.send('Page.navigate', { url: N.base + '/' });
-      const up = await until(function () { return c.evaluate('!window.__gone && !!(window.spirit && window.spirit.readyPromise)'); }, 20000);
+      const up = await until(function () { return c.evaluate('!window.__gone && document.readyState === "complete" && !!document.body && !!(window.spirit && window.spirit.readyPromise)'); }, 20000);
       if (up) await settled(function () { return c.evaluate('document.readyState + document.documentElement.outerHTML.length + document.scripts.length'); });
       return up;
     };
