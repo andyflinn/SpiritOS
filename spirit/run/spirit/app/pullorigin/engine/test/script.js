@@ -145,7 +145,16 @@ test.run('run with no argument it syncs the clone it lives in, and its line says
   if (!fs.existsSync(FILE)) return false;
   const w = world();
   const repo = path.resolve(RUN, '..', '..');
+  const P = S.requireScript('spirit/path/script.js');
+  const needed = [P.startArgs('spirit/app/pullorigin/engine/script.js')[0], 'spirit/app/pullorigin/engine/script.js'];
+  for (let i = 0; i < needed.length; i += 1) {
+    let text = '';
+    try { text = fs.readFileSync(path.join(RUN, needed[i]), 'utf8'); } catch (e) { continue; }
+    P.scriptsNamedIn(text, needed[i]).forEach(function (n) { if (needed.indexOf(n) === -1) needed.push(n); });
+  }
+  const wanted = new Set(needed.map(function (n) { return 'spirit/run/' + n; }));
   (jobRun.runSync({ command: 'git', args: ['ls-files', '--', 'spirit/run/spirit'], cwd: repo }).stdout || '').split('\n').filter(Boolean)
+    .filter(function (f) { return wanted.has(f) || (/\.json$/.test(f) && f.split('/').indexOf('test') === -1); })
     .filter(function (f) { return fs.existsSync(path.join(repo, f)); })
     .forEach(function (f) { const d = path.join(w.clone, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(repo, f), d); });
   const copy = path.join(w.clone, 'spirit', 'run', 'spirit', 'app', 'pullorigin', 'engine', 'script.js');
@@ -153,7 +162,7 @@ test.run('run with no argument it syncs the clone it lives in, and its line says
   fs.copyFileSync(FILE, copy);
   const r = childNode.run({ args: S.requireScript('spirit/path/script.js').startArgs('spirit/app/pullorigin/engine/script.js'), cwd: path.join(w.clone, 'spirit', 'run'), limitMs: 120000 });
   return (r.exitCode === 0 && /^pullorigin: ok/.test(r.stdout || '') && w.atFront() && (git(['ls-tree', '-r', '--name-only', 'master'], w.origin).stdout || '').indexOf('spirit/run/spirit/app/pullorigin/engine/script.js') !== -1) || false;
-}, test.limit.long, { why: 'it copies the tree and runs pullorigin in it' });
+}, test.limit.long, { why: 'it copies the scripts pullorigin loads and the verb files, and runs it in the clone' });
 
 const OWNER = S.requireScript('spirit/git/owner/script.js');
 const REC = 'spirit/run/spirit/zz/test/script.json';
