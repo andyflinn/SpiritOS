@@ -866,7 +866,10 @@ function serve(verbs, opts) {
   }
   const s = createAppServer(verbs, { fallback: opts && typeof opts.fallback === 'function' ? opts.fallback : null, gate: gateRemote });
   remote.server = s;
+  let door = null;
+  process.on('exit', function () { try { if (door !== null && fs.statSync(pipe).ino === door) fs.unlinkSync(pipe); } catch (e) {  } });
   const srv = s.listen(pipe, function () {
+    if (process.platform !== 'win32') { try { door = fs.statSync(pipe).ino; } catch (e) { door = null; } }
     spirit.eventStream.publish({ announce: { name: name, verbs: Object.keys(verbs).sort().map(function (n) {
       return { verb: n, request: shape(BUILT_IN.verbs[n]), reply: shape((BUILT_IN.replies || {})[n]) };
     }) } });

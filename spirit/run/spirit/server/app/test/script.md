@@ -243,3 +243,11 @@ A planted cgi runs beside a stand-in node that answers slowly:
 
 - asked a verb that publishes twice, it exits with code 0 on its own, after both have been taken by the node;
 - remembering a chosen sibling and pushed a row by it through `listener`, it hands that row to its node before it exits.
+
+## A killed node leaves nothing of its app servers (goal/G49.75)
+
+Andy: *"ASSERT that a killed node leaves no orphaned app server garbage lying around. and do it efficiently"*.
+
+- An app server ends when its node's channel closes, and on its way out it removes the socket file of its door, only if the file is still the one it listens on (same inode), so a newer server's door is never taken.
+- The check starts a scratch node with chat switched on, reads each app server's door from its command line, kills the node outright (SIGKILL, nothing of the node runs after), and waits until no process names the scratch tree; then no door file of those servers is left. It waits on what it waits for, never a fixed time.
+- Not covered: an app server killed outright itself (SIGKILL on the app server, as a lab's whole-tree stop does) runs no exit step, so its door file stays.

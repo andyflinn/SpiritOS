@@ -1367,4 +1367,29 @@ if (CHILD) {
   sharedVerbsPart();
   cgiLeavesPart();
   interfacePart();
+  killedNodePart();
+}
+
+function killedNodePart() {
+  const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+  const K = { node: null };
+  test.after(function () { if (K.node) return K.node.release(); });
+  const inRun = async function (run) {
+    const PL = LOADER.requireScript('spirit/app/testicle/engine/processes/script.js');
+    const rows = await PL.list();
+    PL.close();
+    const inside = path.resolve(run).split(path.sep).join('/') + '/';
+    return (rows || []).filter(function (r) { return r.pid !== process.pid && String(r.line).split('\\').join('/').indexOf(inside) !== -1; });
+  };
+  const doorsOf = function (rows) { return rows.map(function (r) { const m = / --pipe (\S+)/.exec(r.line); return m ? m[1] : ''; }).filter(Boolean); };
+  test.run('a node killed outright leaves nothing of its app servers behind: each one ends, and no socket file of its door is left', 0.9, async function () {
+    const n = K.node = await H.scratchNode({ servers: ['spirit.app.chat'] });
+    if (!n.up || !n.child) return false;
+    let doors = [];
+    await H.until(function () { return inRun(n.run).then(function (rows) { doors = doorsOf(rows); return doors.length > 0; }); }, 20000);
+    if (!doors.length) return false;
+    process.kill(n.child.pid, 'SIGKILL');
+    const ended = await H.until(function () { return inRun(n.run).then(function (rows) { return rows.length === 0; }); }, 10000);
+    return (ended && doors.every(function (d) { return !fs.existsSync(d); })) || false;
+  }, test.limit.slow, { why: 'it starts a scratch node, kills it and waits for its app servers to end' });
 }
