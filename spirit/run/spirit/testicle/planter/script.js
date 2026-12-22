@@ -40,6 +40,7 @@ function planter(run, test) {
     return plant(rel, Buffer.concat([old, Buffer.isBuffer(text) ? text : Buffer.from(String(text))]));
   };
   const folder = function (rel) { dirs(at(rel)); };
+  const keepAsIs = function (rel) { keep(at(rel)); };
   const link = function (target, rel, type) {
     const abs = at(rel);
     keep(abs);
@@ -77,7 +78,7 @@ function planter(run, test) {
   };
   if (test && typeof test.after === 'function') test.after(restore);
   process.on('exit', restore);
-  return { plant: plant, add: add, folder: folder, link: link, hardLink: hardLink, remove: remove, restore: restore, root: root, inside: function (f) { const abs = path.resolve(String(f)); return abs === root || abs.indexOf(root + path.sep) === 0 ? path.relative(root, abs) : null; } };
+  return { plant: plant, add: add, keep: keepAsIs, folder: folder, link: link, hardLink: hardLink, remove: remove, restore: restore, root: root, inside: function (f) { const abs = path.resolve(String(f)); return abs === root || abs.indexOf(root + path.sep) === 0 ? path.relative(root, abs) : null; } };
 }
 
 const ROUTED = ['writeFileSync', 'appendFileSync', 'copyFileSync', 'mkdirSync', 'unlinkSync', 'rmSync', 'symlinkSync', 'linkSync'];

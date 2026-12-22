@@ -38,6 +38,17 @@ test.run('a file planted twice is put back to what stood before the first plant'
   p.restore();
   return fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' || false;
 }, test.limit.quick);
+test.run('keep writes nothing, and a file kept and then changed by another hand is put back as it was kept', 0.4, function () {
+  seed();
+  const file = path.join(TREE, 'kept', 'old.js');
+  const before = fs.statSync(file).mtimeMs;
+  const p = P.planter(TREE);
+  p.keep('kept/old.js');
+  const untouched = fs.statSync(file).mtimeMs === before && fs.readFileSync(file, 'utf8') === 'old';
+  fs.writeFileSync(file, 'changed elsewhere');
+  p.restore();
+  return (untouched && fs.readFileSync(file, 'utf8') === 'old') || false;
+}, test.limit.quick);
 test.run('it plants nothing outside the tree it is given', 0.4, function () {
   seed();
   const p = P.planter(TREE);

@@ -138,7 +138,7 @@ const items = function (r) {
   });
 };
 async function boot() {
-  N.up = !!(await N.start()) && !!(await until(function () { return call('spirit.app.testicle.preferences', {}).then(function (r) { return r.status === 200; }); }, 60000));
+  N.up = !!(await test.waits(Promise.resolve(N.start()))) && !!(await until(function () { return call('spirit.app.testicle.preferences', {}).then(function (r) { return r.status === 200; }); }, 60000));
   return N.up;
 }
 const notBusy = function () { return call('spirit.app.testicle.busy', {}).then(function (r) { return r.status === 200 && (r.body === false || (!!r.body && r.body.busy === false)); }); };
@@ -205,7 +205,7 @@ test.run('the provided node comes up again on the planted tree, testicle on in d
   if (!N || !N.up || !N.run) return false;
   s = { root: N.root, run: N.run };
   P = planter(N.run, test);
-  if (!(await N.stop())) return false;
+  if (!(await test.waits(Promise.resolve(N.stop())))) return false;
   filesUnder(STATE).concat(NODE_MADE).forEach(unput);
   scratch();
   return (await boot()) || false;
@@ -965,7 +965,7 @@ test.run('a vendored script whose rows another testicle wrote into the database 
 test.run('a database already holding a vendored script\'s rows, testicle restarted on it: no row of it is left once testicle is idle after its start, and none comes back', 0.8, async function () {
   if (!up()) return false;
   await idle(15000);
-  await N.stop();
+  await test.waits(Promise.resolve(N.stop()));
   let d = null;
   try {
     d = new DatabaseSync(DB, { timeout: 5000 });
@@ -1682,7 +1682,7 @@ const dueFor = async function (title, script) {
 };
 test.run('a node restarts with a stand-in cognitive job app planted, and the stand-in answers run', 0.2, async function () {
   if (!s) return false;
-  await N.stop();
+  await test.waits(Promise.resolve(N.stop()));
   ctrl = {}; fs.writeFileSync(CTRL, '{}');
   plantJob();
   const ok = await boot();
@@ -2241,7 +2241,7 @@ const keepNotes = function () {
     fs.readdirSync(abs(rel), { withFileTypes: true }).forEach(function (d) {
       const at = path.posix.join(rel, d.name);
       if (d.isDirectory()) { if (d.name !== 'state' && !isVendored(at)) walk(at); }
-      else if (d.name === 'script.json' && path.posix.basename(rel) === 'test') P.plant(at, fs.readFileSync(abs(at)));
+      else if (d.name === 'script.json' && path.posix.basename(rel) === 'test') P.keep(at);
     });
   }('spirit'));
 };
