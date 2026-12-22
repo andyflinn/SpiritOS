@@ -36,6 +36,7 @@ See [design/cleanup/2026-09-11-labmaster.md](../../../design/cleanup/2026-09-11-
 |---|---|---|---|
 | **a lab node** (this panel) | `lab/<name>` beside the checkout (`labPaths.LAB_ROOT`) | a **git clone**, updated `git fetch origin` and `git reset --hard origin/master` | never |
 | **a test fixture** (`labWorld`, `setupRelayFakes`, `labPersistence`) | `<os tmpdir>/spiritos-relay-fakes/<id>` (`labPaths.FIXTURE_ROOT`) | a copy of the **working tree** (`git ls-files`) | deliberately |
+| **labMaster's own rows** (`nodes.json`) | `repo/lab/master/` (`labPaths.STATE_DIR`), gitignored | written by labMaster as rows change | never: a reboot keeps them (they were in the OS temp folder until goal/G49.75, which Linux empties at boot) |
 
 > **Andy:** *"i want all my nodes on labMaster page to only be updated via
 > github, jazz's binding to spirit-3 keeps getting trashed."*

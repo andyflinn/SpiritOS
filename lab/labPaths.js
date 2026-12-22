@@ -71,7 +71,7 @@ module.exports = {
   // A harness labMaster: no work row, its own folders.
   HARNESS: HARNESS,
   REPO_ROOT: REPO_ROOT,
-  STATE_DIR: path.join(os.tmpdir(), 'spiritos-lab-master' + SUFFIX),
+  STATE_DIR: path.join(REPO_ROOT, 'lab', 'master' + SUFFIX),
   FIXTURE_ROOT: path.join(os.tmpdir(), 'spiritos-relay-fakes' + SUFFIX),
   LAB_ROOT: path.join(REPO_ROOT, '..', 'lab' + SUFFIX),
 };

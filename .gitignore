@@ -87,8 +87,11 @@ node.err
 # THE LAB (goal/G47.3, the box: "repo://lab/node/ is .gitignored"; "lab has its own local repo, inside a .gitignored
 # repo://lab/<name>/"): lab's own repo, lab/repo/, and its nodes and relays, lab/node/, made on this machine by
 # spirit/run/spirit/testicle/labNodes/script.js and never shared. Their lock and pid files live there too.
+# labMaster's own table of rows, lab/master/ (lab/labPaths.js STATE_DIR; ubi, goal/G49.75: it was in the OS temp folder,
+# which Linux empties at every boot, so a reboot forgot every agent row).
 /lab/node/
 /lab/repo/
+/lab/master*/
 
 # TESTICLE'S PLANTED WORLDS (goal/G47.1, box v143: "no spirit/zzTesticle/ or other zz folder in the tree: the planted scripts
 # go to a .gitignored run://spirit/app/testicle/temp/"): what testicle's own test plants on its scratch node.
