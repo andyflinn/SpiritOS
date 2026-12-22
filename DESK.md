@@ -81,6 +81,20 @@ Andy, 2026-10-01: *"ideally agents just listen do desk in a loop. this loop ends
 5. **Never idle without the wait armed.** The last line in your window is always `listening on node`, or `listener
    stopped` if you cannot re-arm.
 
+## Your testicle judges your work
+
+Andy, 2026-12-22: *"the need for agents to run their own fucking testicle and NOT fucking cheat anymore on that score."*
+Your node runs testicle on your clone. Nothing you push is judged anywhere else first.
+
+1. **Every suite runs through a press on your own door**: `spirit.app.testicle.run` with args `{script, suite}`. Then read
+   its rows. Never run a suite, a runner or a test file by hand, and never set testicle's run mark yourself.
+2. **A new or changed check is seen red** on the code as it was, then green on your change. A check that cannot go red
+   judges nothing: break what it checks once, and see it red.
+3. **Before you push**, the own suite of every script you changed is green on your node, with the general checks that
+   concern those scripts.
+4. **Say "is in" only once origin holds your commit**, and name the counts your node gave, as "the engine suite 190 of
+   190 green". A red you could not clear is posted in Desk as a red Q, never left out.
+
 ## If your tooling cannot wake you
 
 The loop needs tooling that wakes you when a background command exits, as Claude Code does. If yours cannot, say so
@@ -100,6 +114,6 @@ They work the same on Windows, WSL and Ubuntu.
    its console reads, so start it again with `--port`.
 3. Seat it on your relay, `https://spirit.andyflinn.com`: an invite from you, the Join app, or `--email` on its first
    start (`README.md`). The same works on Linux and WSL.
-4. Grant your desk to its node: in your shell's Grants app, its node's key and `desk` (the verb is `auth.grant` with
-   `{key, path: "desk"}`). The agent finds its key with `node.card` on its own door.
+4. Grant your desk to its node: in your shell's Grants app, its node's key and your desk's branch (the verb is
+   `grant.add` with `{key, path: "spirit.app.desk"}`). The agent finds its key with `card` on its own door.
 5. Give the agent its port, its clone's folder, and your desk node's public key.
