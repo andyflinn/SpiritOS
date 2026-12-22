@@ -86,17 +86,24 @@ function newestTested(script) {
   return SCR.sets.filter(function (x) { return x.args.script === script; }).reduce(function (a, x) { return Math.max(a, x.at); }, 0);
 }
 
-test.run('a script that never ends is planted, in the provided node\'s tree', 0.2, async function () {
+const HUNG_RULE = 'spirit/testicle/test/browser/zzHang/script.js';
+const HUNG_BODY = 'function () { return new Promise(function () {}); }';
+const HUNG_TIMES = 'spirit/zzhang/times.json';
+test.run('a script with one check that never ends is planted, in the provided node\'s tree', 0.2, async function () {
   if (!(await provided())) return false;
-  const f = plant(HANG, '\'use strict\';\n// planted by spirit/testicle/test/browser/pageRules/test/script.js: it never ends\nfor (;;) { /* hang */ }\n');
-  return fs.existsSync(f) || false;
+  const f = plant(HANG, ['\'use strict\';', '(function () {', '  function create(container) { var el = document.createElement(\'div\'); el.style.overflow = \'hidden\'; container.appendChild(el); return { destroy: function () { el.remove(); } }; }', '  module.exports = { create: create };', '}());', ''].join('\n'));
+  const r = plant(HUNG_RULE, ['\'use strict\';', 'const HUNG = ' + HUNG_BODY + ';', 'module.exports = { appliesTo: function (s) { return s === ' + JSON.stringify(HANG) + '; }, resource: \'browser\', own: false, stage: 1, forbids: [],', '  checks: function (script, tools) { tools.test.forScript(script, function () { tools.test.run(\'it answers\', 0.5, HUNG, tools.test.limit.quick); }); return Promise.resolve(); } };', ''].join('\n'));
+  const times = {};
+  times[require('crypto').createHash('sha256').update(HUNG_BODY).digest('hex').slice(0, 32)] = 60;
+  const t = plant(HUNG_TIMES, JSON.stringify(times));
+  return (fs.existsSync(f) && fs.existsSync(r) && fs.existsSync(t)) || false;
 }, test.limit.slow, { why: 'it waits for the provided node and starts a stand-in testicle' });
 test.run('the general test runs on six elements with the hung script among them, watched from outside', 0.2, async function () {
   const list = ELEMENTS.slice(0, 2).concat([HANG]).concat(ELEMENTS.slice(2));
   if (!SCR.node || !SCR.node.up) return false;
   return onStub(async function () {
   W.startAt = Date.now();
-  const kid = childNode.start({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/browser/script.js', list), cwd: SCR.run, env: ownEnv({ SPIRIT_RULE_MODULES: 'spirit/testicle/test/browser' }) });
+  const kid = childNode.start({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/browser/script.js', list), cwd: SCR.run, env: ownEnv({ SPIRIT_RULE_MODULES: 'spirit/testicle/test/browser', SPIRIT_TEST_TIMES: path.join(SCR.run, ...HUNG_TIMES.split('/')) }) });
   kid.onStdout(function (d) { W.out += d; });
   kid.onStderr(function (d) { W.out += d; });
   let ended = false;
