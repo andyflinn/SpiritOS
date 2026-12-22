@@ -272,6 +272,7 @@ process.on('message', function (m) { if (m && m.stop === true) stopAsked(); });
 if (process.channel) process.channel.unref();
 
 const TIMED_FACTOR = 1.5;
+const LEAST_MS = 50;
 let timesHeld = null;
 function bestTimes() {
   if (timesHeld) return timesHeld;
@@ -287,7 +288,7 @@ function bestTimes() {
 function bodyHash(t) { return require('crypto').createHash('sha256').update(String(t.over ? t.judge : t.body)).digest('hex').slice(0, 32); }
 function limitOf(t) {
   const best = Number(bestTimes()[bodyHash(t)]);
-  return best > 0 ? Math.ceil(best * TIMED_FACTOR) : test.limit.quick;
+  return best > 0 ? Math.max(LEAST_MS, Math.ceil(best * TIMED_FACTOR)) : test.limit.quick;
 }
 
 function one(t) {
