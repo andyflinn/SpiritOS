@@ -31,13 +31,7 @@ opens).
 
 ## What its test does
 
-The world: the provided node, stopped, its testicle data set aside and testicle switched on through the planter, the general suites stubbed, started again; at the end its own data and switch are put back and it is restarted, as found; two planted scripts with their own tests; through `testicle.testicle.set` a passing test
-of alpha at severity 1 with a long title, a failing test of beta at 1, and a test of alpha in a general suite set passing,
-then failing at 0, so two of its rows are kept; and 2 failing tests of gamma, a third planted script in a folder of its
-own, so all of them fit one answer however long a title is. The search mounted alone in Chrome on `/face.html`, after all
-of them were set. The node's own classifier passes every script of its tree at 0.8 while the test runs, so a
-planted pass that must show with nothing narrowed is set at 1, above those; a pass at 0 is a quiet pass, which one
-unnarrowed answer does not hold.
+The world (Andy, goal/G49.75: *"ALL MOTHERUCKING TESTS/SUITES used to test testicle, must be fucking fakes, designed to return red/green FAST"*): the provided node, the planted scripts in its tree for the script selector (the file search) and put back at the end, and testicle on it stood in by headLessChrome's `standInOn`, answering at once: `testicle.search` with a passing test of alpha at severity 1 with a long title, a failing test of beta at 1, a test of alpha in a general suite failing at 0 with the passing row it replaced, and 2 failing tests of gamma, a third planted script in a folder of its own; `suite.search` with each script's suites, and the same suites with no script. The search filters current rows, results, script and suite itself. Rows that come later go out on testicle's stream through `publisher`. No real testicle scans or classifies anything, and the node is not restarted. The search is mounted alone on the face page in a real Chrome.
 
 - The module and its folder's two parts are there; it loads the file search.
 - It lists each test once, by its current row.
@@ -51,12 +45,12 @@ unnarrowed answer does not hold.
 - Two dropdown selectors, script first. With no script chosen every script's tests show and the suite selector offers every
   suite. The script selector lists production scripts only; a script chosen narrows the rows; its suites are listed in the
   suite selector, and a suite chosen narrows them; None unselects each again.
-- A test set on the node shows in the list with no press (a failure, at 0.4: a full page cache drops green rows first, so a pass could be dropped before the list draws it, as in the list's own suite).
+- A test testicle pushes shows in the list with no press (a failure, at 0.4: a full page cache drops green rows first, so a pass could be dropped before the list draws it, as in the list's own suite).
 - destroy leaves its container empty.
 - The search fix (goal/G47.1, the box: *"Every test search answers its failed tests first, then by severity"*, *"Opened
   with no words and no selector, the page shows the reds first; typed words show the tests they find"*; Q17, one answer):
-  110 passing tests of beta at 1, 25 failing tests of alpha at 0.3 and alpha's quiet pass (quokka) at 0 are set, and a
-  fresh page opens the search. Opened, the reds one answer holds, no success, the most severe first (the default equals
+  testicle is stood in again with one bounded answer, about 60 rows: 25 failing tests of alpha at 0.3, gamma's 2, 30 of beta's loud passes at 1 and alpha's quiet pass (quokka) at 0, and a
+  fresh page opens the search. What testicle answers for a search, a bucket of one answer, is the engine suite's to check; here the page's side is checked, and choosing a script is seen to ask testicle again with that script. Opened, the reds one answer holds, no success, the most severe first (the default equals
   testicle.red); green pressed, the reds first, one answer, far fewer than all, and no further ask. Green off shows
   failures alone; red off shows successes alone; alpha chosen, or alpha's suite chosen with no script, green alone, shows
   the quiet pass; typed "quokka" shows it, typed "fails" shows failures; the words cleared, the reds show first again.
