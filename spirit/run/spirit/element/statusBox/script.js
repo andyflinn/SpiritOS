@@ -14,6 +14,7 @@
     var release = null;
     var releaseMode = null;
     var releaseJobs = null;
+    var releaseHear = null;
     var shown = null;
     var shownMode = null;
     var faces = {};
@@ -79,7 +80,7 @@
       JOBS.forEach(function (id) {
         var j = J && typeof J.job === 'function' ? J.job(id) : null;
         var left = !!J && typeof J.aliveFor === 'function' ? J.aliveFor(id) : 0;
-        var running = left > 0;
+        var running = left > 0 && typeof J.running === 'function' && J.running(id);
         if (running) { if (aliveTimer) clearTimeout(aliveTimer); aliveTimer = setTimeout(function () { aliveTimer = null; drawJobs(); }, left + 50); }
         var span = jobsBox.querySelector('[data-job="' + id + '"]');
         if (!running || !faces[id]) { if (span) span.remove(); return; }
@@ -121,13 +122,14 @@
       releaseMode = D.preferences.watch(drawMode);
       var J = window.spirit.requireScript('spirit/job/script.js') && window.spirit.requireScript('spirit/job/script.js').client;
       if (J && typeof J.watch === 'function') releaseJobs = J.watch(function () { drawJobs(); });
+      if (J && typeof J.hear === 'function') releaseHear = J.hear(function () { drawJobs(); });
       readFaces();
     }, function () {});
     return {
       destroy: function () {
         gone = true;
-        [release, releaseMode, releaseJobs].forEach(function (r) { if (typeof r === 'function') r(); });
-        release = releaseMode = releaseJobs = null;
+        [release, releaseMode, releaseJobs, releaseHear].forEach(function (r) { if (typeof r === 'function') r(); });
+        release = releaseMode = releaseJobs = releaseHear = null;
         container.innerHTML = '';
       },
     };
