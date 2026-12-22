@@ -566,15 +566,19 @@ test.run('spirit.job.cancel of the job ends its loop: after the cancel the model
   await quiet();
   const marks = ['DOCchanged', 'DOColdshape', 'DOCfiled', 'DOCzzlast'];
   const before = marks.map(function (m) { return askedAbout(m).length; });
+  const heard = listen();
+  await until(function () { return Promise.resolve(heard.text.length > 0); }, 5000);
   await runApp('');
   const begun = await until(function () { return marks.some(function (m, i) { return askedAbout(m).length > before[i]; }); }, 60000);
-  if (!begun) return false;
+  if (!begun) { heard.stop(); return false; }
+  const mark = heard.text.length;
   await door('spirit.job.cancel', { id: APP });
   const seen = function () { return marks.filter(function (m, i) { return askedAbout(m).length > before[i]; }).length; };
   const atCancel = seen();
-  const more = await until(function () { return Promise.resolve(seen() > atCancel + 1 || seen() >= 4); }, 20000);
-  return (atCancel >= 1 && !more && seen() <= atCancel + 1 && seen() < 4) || false;
-}, test.limit.long, { why: 'it starts a batch, cancels it after the first request and waits to see whether more are asked' });
+  const ended = await until(function () { return Promise.resolve(/"id":"spirit\.app\.testicle\.cognitive\.job\.gaps"[^\n]*"job":\{"state":"end"/.test(heard.text.slice(mark))); }, 20000);
+  heard.stop();
+  return (!!ended && atCancel >= 1 && seen() <= atCancel + 1 && seen() < 4) || false;
+}, test.limit.long, { why: 'it starts a batch, cancels it after the first request and waits for the job to tell its end' });
 test.run('on a node where testicle runs and nobody switched the gaps job on, pressing its Run is answered, not refused as an app that runs no server (Andy: the Run button answered "no app by that name runs a server here")', 0.9, async function () {
   const rel = SPIRIT.statePath(SPIRIT.slashedPath(APP)) + '/node.json';
   const abs = path.join(N.node.run, ...rel.split('/'));
