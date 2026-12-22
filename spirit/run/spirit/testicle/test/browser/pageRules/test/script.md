@@ -5,7 +5,7 @@ goal/G47.1, box v144, *"this cycle, first: the browser tests on one page"*; goal
 ## Requirements
 
 - The run ends by itself, within four minutes, the hung script among its scripts.
-- The whole run starts one node (box: *"run on one node and one Chrome for the whole run"*).
+- The whole run starts no node: it takes the one provided, and the provided node is never stopped (box: *"run on one node and one Chrome for the whole run"*; Andy, 2026-12-22: *"EVERY TEST USES THE FUCKING PROVIDED NODE AND BROWSER???"*).
 - The whole run starts no Chrome: it takes the one its runner provides (goal/G49.70, Andy: *"how could more than one browser be possibly required?"*).
 - The runner is run in the tree of the node its runner provides (goal/G49.70, Andy: *"a suite may start stop the common node. a suite also may fucking cleanup after itself"*): that node is stopped while a stand-in testicle's port stands in its `spirit/state/environment.json`, every plant and that file are put back by `spirit/testicle/planter/script.js` right after, and the node is started again: after the run it answers, its `environment.json` as it was.
 - Every element after the hung script is judged: its results stand in testicle from this run (box: *"only a hung page is reloaded"*).
