@@ -264,8 +264,8 @@ process.on('SIGTERM', stopAsked);
 process.on('message', function (m) { if (m && m.stop === true) stopAsked(); });
 if (process.channel) process.channel.unref();
 
-const TIMED_FLOOR_MS = 2000;
-const TIMED_FACTOR = 5;
+const TIMED_FLOOR_MS = 100;
+const TIMED_FACTOR = 1.5;
 let timesHeld = null;
 function bestTimes() {
   if (timesHeld) return timesHeld;
@@ -292,11 +292,11 @@ function handLimits() {
 }
 function limitOf(t) {
   const byHand = Number(handLimits()[t.title]);
-  if (byHand > 0) return byHand;
   const fixed = Number(t.limit) > 0 ? Number(t.limit) : test.limit.quick;
+  const base = byHand > 0 ? byHand : fixed;
   const best = Number(bestTimes()[t.title]);
-  if (!(best > 0)) return fixed;
-  return Math.min(fixed, Math.max(TIMED_FLOOR_MS, Math.ceil(best * TIMED_FACTOR), Math.ceil(fixed / 2)));
+  if (!(best > 0)) return base;
+  return Math.min(base, Math.max(TIMED_FLOOR_MS, Math.ceil(best * TIMED_FACTOR)));
 }
 
 function one(t) {
