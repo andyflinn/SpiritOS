@@ -401,7 +401,7 @@ function nextJob() {
   if (job || quiet) { waits(job ? 'a job runs' : 'the quiet second'); return; }
   if (working || timer || pending.size) { waits(working ? 'a write runs' : timer ? 'a write is due' : pending.size + ' changes pending'); return; }
   const n = chooseJob();
-  if (!n) { waits('nothing chosen'); dropWorld(); if (!idle) { idle = true; wholeRunEnds(); runAllEnds(); sweep('after the run').then(function () { if (idle) PROCESSES.close(); }); } told(); return; }
+  if (!n) { waits('nothing chosen'); lastSurvival.then(function () { if (!job) dropWorld(); }); if (!idle) { idle = true; wholeRunEnds(); runAllEnds(); sweep('after the run').then(function () { if (idle) PROCESSES.close(); }); } told(); return; }
   if (idle) wholeRunStarts();
   idle = false;
   if (n.classify) logError('runner: classifying ' + n.scripts.length + ' scripts (' + (preferences.get().interactive ? 'interactive' : 'auto') + ')', null);
