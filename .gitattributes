@@ -1,2 +1,3 @@
 **/test/script.json merge=theirs
 spirit/run/spirit/git/hook/pre-push text eol=lf
+spirit/run/spirit/git/hook/pre-commit text eol=lf
