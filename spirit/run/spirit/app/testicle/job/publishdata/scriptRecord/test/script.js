@@ -451,3 +451,10 @@ test.run('writeAll: a spec in out that is no valid doc (no segment) is made agai
   await writeAllAt(W2.db, W0.root, W2.out);
   return same(readRecord(W2.out, X).spec, spec(MDX, X));
 }, test.limit.quick);
+test.run('orphans names a test/<name>.json whose own <name>.js is not in the tree, and only that: a record with its script stays, as does a json outside a test folder or under another root', 0.8, function () {
+  const out = S.requireScript(SUBJECT).orphans([
+    'spirit/run/spirit/zz/x.js', 'spirit/run/spirit/zz/test/x.json', 'spirit/run/spirit/zz/test/script.json',
+    'spirit/run/spirit/zz/data.json', 'spirit/run/spirit/zzGone/test/Old.json', 'platform/windows/test/a.json',
+  ], 'spirit/run/');
+  return (out.length === 2 && out[0] === 'spirit/run/spirit/zz/test/script.json' && out[1] === 'spirit/run/spirit/zzGone/test/Old.json') || false;
+}, test.limit.quick);

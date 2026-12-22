@@ -59,3 +59,5 @@ Andy: *"first we want the titles and the outline of the doc and the rest of the 
 - Mutations it must catch: a valid spec overwritten; no letter for a same segment; a title not cut; every heading flat under the root.
 
 A name in requires or requiredBy is listed only while its file stands on the disc as written: a dependency row of a script since gone or renamed, such as the push-origin app's folder under its old mixed-case name, is left out of both lists (goal/G49.73, 2026-12-18: old names in the Windows records turned the tree-wide name rules red).
+
+A record whose own script is gone leaves the tree with the next publish (goal/G49.75, wsl: spirit/testicle/hidden/test/script.json stayed after its module was deleted, red as garbage on every node): the publish removes every test/<name>.json under spirit/run whose <name>.js is not in the tree it builds on. Only the owner's node publishes, so only it removes. On master at the time this was one file of 653.

@@ -156,4 +156,13 @@ function writeAll(db, run, out) {
   return told;
 }
 
-module.exports = { specOf: specOf, factOf: factOf, writeRecord: writeRecord, writeAll: writeAll, mergeText: mergeText, recordFile: recordFile };
+function orphans(repoPaths, prefix) {
+  const at = String(prefix || '');
+  const have = new Set(repoPaths);
+  return repoPaths.filter(function (p) {
+    if (p.indexOf(at) !== 0 || !/\/test\/[^/]+\.json$/.test(p)) return false;
+    return !have.has(at + PATH.fileOfOwnRecord(p.slice(at.length)));
+  });
+}
+
+module.exports = { specOf: specOf, factOf: factOf, writeRecord: writeRecord, writeAll: writeAll, mergeText: mergeText, recordFile: recordFile, orphans: orphans };

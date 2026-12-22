@@ -466,6 +466,7 @@ async function main() {
       if (text !== was) put(repoPath, text);
     }
     if (records.files.length) filedPerFile = Math.round((Date.now() - loopFrom) / records.files.length * 1000) / 1000;
+    if (!records.notOwner) RECORD.orphans((git(['ls-tree', '-r', '--name-only', base, 'spirit/run/'], clone).stdout || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean), 'spirit/run/').forEach(function (p) { git(['update-index', '--force-remove', p], clone, withIndex); });
     const listed = (git(['ls-tree', '--name-only', base, path.posix.dirname(rel) + '/'], clone).stdout || '').split('\n')
       .map(function (l) { return l.trim().split('/').pop(); })
       .filter(function (p) { return p && git(['cat-file', '-e', base + ':' + path.posix.dirname(rel) + '/' + p + '/README.md'], clone).exitCode === 0; });
