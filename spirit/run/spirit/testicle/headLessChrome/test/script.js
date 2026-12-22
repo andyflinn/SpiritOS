@@ -267,7 +267,7 @@ test.run('asked from inside a lab node\'s tree, scratchNode hands out another no
   if (fs.existsSync(path.join(n.run, 'spirit', 'word', 'script.js'))) return false;
   return true;
 }, test.limit.long, { why: 'it asks lab for a node, then one inside it' });
-test.run('scratchRelay hands out one of lab\'s two relays, under the node folder of labNodes; two asked at once are two different relays', 0.4, async function () {
+test.run('two relays asked for at the same moment are two different relays, both from the lab\'s own folder', 0.4, async function () {
   const a = ask('relay', 3000), b = ask('relay', 3000);
   const ra = await within(a.got, 120000), rb = await within(b.got, 120000);
   await Promise.all([a.ended, b.ended]);
