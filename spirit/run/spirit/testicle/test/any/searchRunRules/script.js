@@ -34,7 +34,7 @@ async function plant(call) {
   const model = offer && await did('agent model', 'spirit.app.agent.model.add', { label: 'zz plant', offer: offer.id, useProbability: 1 });
   if (model) await did('agent persona', 'spirit.app.agent.persona.add', { icon: '🧙', label: 'zz plant', persona: 'zz', model: model.id });
   await did('grant', 'spirit.grant.add', { key: PEER, path: 'spirit.app.testicle' });
-  await did('testicle row', 'spirit.app.testicle.testicle.result', { script: 'spirit/app/testicle/script.js', suite: 'spirit/app/testicle/test/script.js', test: 'zz plant', verified: false, severity: 0.5 });
+  await did('testicle row', 'spirit.app.testicle.testicle.result', { script: TESTICLE_PLANT.script, suite: TESTICLE_PLANT.suite, test: 'zz plant', verified: false, severity: 0.5 });
   await did('chat line', 'spirit.app.chat.line.write', { to: state.peer, text: 'zz plant' });
   const goal = await did('desk goal', 'spirit.app.desk.goal.add', { title: 'zz plant' });
   const item = goal && await did('desk item', 'spirit.app.desk.item.add', { goal: goal.id, title: 'zz plant' });
@@ -55,6 +55,7 @@ function noWords(verb) {
 
 return { servers: servers, plant: plant, args: args, noWords: noWords };
 }());
+const TESTICLE_PLANT = { script: 'spirit/app/testicle/temp/zzPlant/script.js', suite: 'spirit/app/testicle/temp/zzPlant/test/script.js' };
 const SKIP_FOLDERS = /^(node_modules|state|\.git|vendor)$/;
 
 function searchVerbs() {
@@ -96,6 +97,9 @@ test.run('the node its runner hands it is up, its search apps on and its rows pl
     await H.until(function () { return raw(call, args).then(function (r) { last = r; return r.status !== 503; }); }, ASK_MS);
     return last;
   };
+  const P = SPIRIT.requireScript('spirit/testicle/planter/script.js').planter(N.node.run, test);
+  P.plant(TESTICLE_PLANT.script, "'use strict';\n");
+  P.plant(TESTICLE_PLANT.suite, "'use strict';\n");
   N.planted = await PLANTS.plant(served);
   if (N.planted.failed.length) process.stderr.write('searchRunRules, not planted: ' + N.planted.failed.join('; ') + '\n');
   N.node.planted = !N.planted.failed.length;
