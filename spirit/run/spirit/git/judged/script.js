@@ -20,7 +20,7 @@ function staged(top) {
   return git(['diff', '--cached', '--name-only', '--diff-filter=ACMR', '-z'], top).stdout.split('\0').filter(Boolean)
     .filter(function (f) { return f.indexOf(RUN_IN_REPO) === 0; })
     .map(function (f) { return f.slice(RUN_IN_REPO.length); })
-    .filter(PATH.isScript);
+    .filter(function (f) { return /\.js$/.test(f) && !PATH.isVendored(f) && !f.split('/').some(PATH.isStateFolder); });
 }
 
 function verdict(rel, hash, tests, suites) {
@@ -32,6 +32,18 @@ function verdict(rel, hash, tests, suites) {
   if (other.length) return 'judged on other code by ' + other.map(function (r) { return r.suite + ': ' + r.test; }).slice(0, 5).join('; ');
   const red = rows.filter(function (r) { return !r.verified; });
   if (red.length) return 'red in ' + red.map(function (r) { return r.suite + ': ' + r.test; }).slice(0, 5).join('; ');
+  return '';
+}
+
+function suiteVerdict(rel, hash, tests, suites) {
+  const owed = suites.ofSuite(rel).filter(function (r) { return !r.deleted && r.test; });
+  if (owed.length) return 'owes a run for ' + owed.map(function (r) { return r.script; }).slice(0, 5).join(', ');
+  const rows = tests.currentOfSuite(rel);
+  if (!rows.length) return 'no run of it has judged anything';
+  const other = rows.filter(function (r) { return r.suiteHash !== hash; });
+  if (other.length) return 'judged as other code in ' + other.map(function (r) { return r.script + ': ' + r.test; }).slice(0, 5).join('; ');
+  const red = rows.filter(function (r) { return !r.verified; });
+  if (red.length) return 'red in ' + red.map(function (r) { return r.script + ': ' + r.test; }).slice(0, 5).join('; ');
   return '';
 }
 
@@ -47,19 +59,19 @@ function refusals(top) {
     const suites = SUITES.open(db);
     return files.map(function (f) {
       if (git(['diff', '--quiet', '--', RUN_IN_REPO + f], top).status !== 0) return f + ': changed since it was staged';
-      const why = verdict(f, hashOf(path.join(run, f)), tests, suites);
+      const why = (PATH.isSuite(f) ? suiteVerdict : verdict)(f, hashOf(path.join(run, f)), tests, suites);
       return why ? f + ': ' + why : '';
     }).filter(Boolean);
   } finally { db.close(); }
 }
 
-module.exports = { refusals: refusals, verdict: verdict, staged: staged };
+module.exports = { refusals: refusals, verdict: verdict, suiteVerdict: suiteVerdict, staged: staged };
 
 if (PATH.isStarted('spirit/git/judged/script.js')) {
   const top = git(['rev-parse', '--show-toplevel'], process.cwd()).stdout.trim();
   const bad = top ? refusals(top) : [];
   if (bad.length) {
-    process.stderr.write('Refused: a production script is committed only as testicle judged it, all green, on this very content.\n' + bad.join('\n') + '\n');
+    process.stderr.write('Refused: a script is committed only as testicle judged it, all green, on this very content.\n' + bad.join('\n') + '\n');
     process.exit(1);
   }
   process.exit(0);
