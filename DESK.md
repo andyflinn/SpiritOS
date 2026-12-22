@@ -115,8 +115,7 @@ When several agents clear reds at once, the hold is how they split the work, so 
 
 Holds are taken on the repo owner's node (Andy, 2026-12-22: *"the repo-owner node is the testicle where scripts are
 held, it's ID is in spirit/repo/owner.json"*): the node whose key is in `spirit/repo/owner.json`. A hold on your own node
-is seen by you alone and shares nothing. Today testicle answers no remote call (its manifest sets `remote` false), so an
-agent off that node cannot hold there yet; until it can, step 3 is what the others see.
+is seen by you alone and shares nothing.
 
 ## If your tooling cannot wake you
 
