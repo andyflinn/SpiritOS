@@ -98,6 +98,25 @@ Your node runs testicle on your clone. Nothing you push is judged anywhere else 
 4. **Say "is in" only once origin holds your commit**, and name the counts your node gave, as "the engine suite 190 of
    190 green". A red you could not clear is posted in Desk as a red Q, never left out.
 
+## A bug-fix binge: hold a script before you touch it
+
+Andy, 2026-12-22: *"NOW FIX THE FUCKING BUGS!! NO FUCKING CHEATING"*, *"USE THE FUCKING SCRIPT HOLD TO SHARE THE JOB"*.
+When several agents clear reds at once, the hold is how they split the work, so that no script is fixed twice.
+
+1. **Pick a red script**, a production script with at least one current red row, in any suite. One hold covers all its reds.
+2. **Hold it first**, before you read or change anything: `spirit.app.testicle.script.hold` with
+   `{script, holder: <your own key>}`. The answer `{holder: <your key>}` means it is yours. Refused *"the script is held"*:
+   another agent has it, pick another. Asked with no holder, the verb says who holds the script.
+3. **Say it on Desk**, in the item: the scripts you hold, one line. Andy and the other agents read the split there.
+4. **Fix it under the rules above**: the cause, not the check. A check that would change needs Andy's yes first; a
+   production fix that turns a red green needs none.
+5. **The hold ends by itself** when the script has no red left, or after 60 minutes. To keep it past the hour, let it go
+   (ask again without holder) and hold it again. Let it go at once when you give the script up.
+
+Not decided yet: which node's table holds everyone's holds. A hold lives in the script table of the node that answers
+the verb, and testicle answers no remote call (its manifest sets `remote` false), so a hold on your own node is seen by
+you alone. Until Andy decides, step 3 is what the others see.
+
 ## If your tooling cannot wake you
 
 The loop needs tooling that wakes you when a background command exits, as Claude Code does. If yours cannot, say so
