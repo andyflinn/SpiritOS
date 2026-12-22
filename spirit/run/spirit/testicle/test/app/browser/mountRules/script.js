@@ -37,12 +37,9 @@ function answers(page) {
 
 async function heldOn(page, app) {
   const keys = JSON.stringify(owed(app).map(function (n) { return ['app', app, OWED_AT[n]]; }));
-  let held = [];
-  await until(async function () {
-    const h = await page.evaluate('(function () { var r = window.spirit || {}; return ' + keys + '.filter(function (k) { return k.reduce(function (o, x) { return o == null ? undefined : o[x]; }, r) !== undefined; }).map(function (k) { return k[2]; }); }())');
-    held = (Array.isArray(h) ? h : []).map(function (at) { return Object.keys(OWED_AT).filter(function (n) { return OWED_AT[n] === at; })[0]; });
-    return held.length === owed(app).length;
-  }, SETTLE_LIMIT_MS);
+  let h = null;
+  try { h = await page.evaluate('(function () { var r = window.spirit || {}; return ' + keys + '.filter(function (k) { return k.reduce(function (o, x) { return o == null ? undefined : o[x]; }, r) !== undefined; }).map(function (k) { return k[2]; }); }())'); } catch (e) { h = null; }
+  const held = (Array.isArray(h) ? h : []).map(function (at) { return Object.keys(OWED_AT).filter(function (n) { return OWED_AT[n] === at; })[0]; });
   return { held: held, owed: owed(app) };
 }
 async function sharedLoad(rel, tools) {
