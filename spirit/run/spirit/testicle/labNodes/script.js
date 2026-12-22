@@ -211,8 +211,6 @@ async function dropRecasedFolders(dir, sha) {
   });
 }
 async function resetTree(name, dir, sha) {
-  const own = nodeGitDir(dir);
-  if (own) clearGitLocks(own, ['index.lock', 'HEAD.lock']);
   let last = null;
   for (let i = 0; i < 20; i++) {
     try {
@@ -256,6 +254,8 @@ async function reset(name, sha) {
   stopNode(name);
   const dir = path.join(NODES, name);
   if (!fs.existsSync(path.join(dir, '.git'))) { await endInFolder(dir); await withLabLock(function () { return addWorktree(dir, sha); }); return dir; }
+  const own = nodeGitDir(dir);
+  if (own) clearGitLocks(own, ['index.lock', 'HEAD.lock']);
   if (await cleanAt(dir, sha)) return dir;
   await endInFolder(dir);
   return resetTree(name, dir, sha);
