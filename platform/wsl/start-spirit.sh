@@ -33,10 +33,12 @@ set -u
 
 # WSL only (goal/G49.75): the editor's folder-open task runs this on any Linux,
 # and on Andy's Ubuntu box it started a second node from his checkout on his
-# own node's state. A plain Linux starts its node through its labMaster.
+# own node's state. A plain Linux hands over to lab/start.js, which starts
+# labMaster outside the editor's lifetime and every row it holds through it
+# (ubi, goal/G49.75: with nothing here, a reboot left Ubuntu with no node).
 if ! grep -qi microsoft /proc/version 2>/dev/null; then
-  echo "start-spirit.sh: not WSL, nothing started"
-  exit 0
+  ROOT_PLAIN="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+  exec "$(command -v node || echo /usr/bin/node)" "$ROOT_PLAIN/lab/start.js"
 fi
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
