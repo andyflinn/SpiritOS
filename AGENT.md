@@ -87,6 +87,8 @@ Andy looks at the spirit-shell whenever a cycle changes what a human sees. That 
 
 **Comments are forbidden** in every `.js` under `spirit/`, production and test scripts alike, the path line too (Andy, 2026-12-09, goal/G49.65: *"every single comment goes"*). A decision lives in the script's spec, `test/script.md`, or in the item's box; the general test `commentRules` makes a comment in a script or its `test/script.js` red on the production script.
 
+**Every change to an assertion needs Andy's permission first.** Andy, 2026-12-22, goal/G49.75: *"Assertion changes ALL need my permission. and it WILL be enforced."* An assertion change is any change to what a test checks: a check added, removed or altered in a `test/script.js` or a general rule; an expected value, a limit or a title changed; a spec line in `test/script.md` that a check stands on. Ask in the item on Desk, naming the check and what it asserts before and after. His yes, quoted with its date in the commit message, is the permission; nothing else is, not a Go on the build, not another agent's green. A production fix that turns a red check green needs no permission; changing the check to turn it green does. Until the enforcement is built (out of scope for now), this rule is the only control.
+
 ## What you do not do unless asked
 
 - Kamatera cutover
