@@ -26,7 +26,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
     var gone = false;
     var release = null;
     container.innerHTML = '<div class="testicle-history fill" style="overflow:auto"><div data-history="runForm"></div>' +
-      '<div data-history="titleForm"></div><div data-history="limitForm"></div><div class="testicle-path shell-bubble" data-history="script"></div>' +
+      '<div data-history="titleForm"></div><div class="testicle-path shell-bubble" data-history="script"></div>' +
       '<div class="testicle-path shell-bubble" data-history="suite"></div><div class="testicle-said" data-history="said"></div>' +
       '<table class="testicle-flips" data-history="rows"><thead><tr><th style="text-align:left">Last run</th><th style="text-align:left">Result</th><th style="text-align:left">Severity</th></tr></thead><tbody></tbody></table></div>';
     container.querySelector('[data-history="script"]').textContent = script;
@@ -78,20 +78,6 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
       named.span.appendChild(document.createTextNode('Title '));
       named.span.appendChild(input);
       window.spirit.requireScript('spirit/element/fieldInput/script.js').attach(input, 'spirit/type/string/description/script.js');
-      var limited = RF.create(container.querySelector('[data-history="limitForm"]'), { icon: '⏱️', button: 'Set', press: limit });
-      var limitInput = document.createElement('input');
-      limitInput.type = 'text';
-      limitInput.setAttribute('data-history', 'newLimit');
-      var current = fromBranch().filter(function (r) { return r.current; })[0] || {};
-      limitInput.value = String(Number(current.limitMs) || 0);
-      limited.span.appendChild(document.createTextNode('Limit ms (best ' + (Number(current.ms) || 0) + ') '));
-      limited.span.appendChild(limitInput);
-      window.spirit.requireScript('spirit/element/fieldInput/script.js').attach(limitInput, 'spirit/type/number/count/script.js');
-      function limit() {
-        said('');
-        return Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js')['testicle.time.limit']({ script: script, suite: suite, test: test, ms: Number(limitInput.value) }))
-          .then(function () { if (!gone) ask(); }, function (e) { if (!gone) said((e && e.message) || String(e)); });
-      }
       function rename() {
         var to = input.value;
         said('');

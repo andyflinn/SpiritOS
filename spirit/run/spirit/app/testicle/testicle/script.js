@@ -11,16 +11,15 @@
     if (!has('heldBy')) db.exec("ALTER TABLE testicle ADD COLUMN heldBy TEXT NOT NULL DEFAULT ''");
     if (!has('heldSince')) db.exec('ALTER TABLE testicle ADD COLUMN heldSince INTEGER NOT NULL DEFAULT 0');
     if (!has('ms')) db.exec('ALTER TABLE testicle ADD COLUMN ms INTEGER NOT NULL DEFAULT 0');
-    if (!has('limitMs')) db.exec('ALTER TABLE testicle ADD COLUMN limitMs INTEGER NOT NULL DEFAULT 0');
+    if (has('limitMs')) { try { db.exec('ALTER TABLE testicle DROP COLUMN limitMs'); } catch (e) { if (!/readonly/i.test(String(e && e.message))) throw e; } }
     db.exec('CREATE INDEX IF NOT EXISTS testicle_current ON testicle (verified, severity DESC, tested DESC) WHERE current = 1');
     db.exec('CREATE INDEX IF NOT EXISTS testicle_key ON testicle (script, suite, test, id)');
     const p = function (sql) { return db.prepare(sql); };
     const S = {
       current: p('SELECT * FROM testicle WHERE script = ? AND suite = ? AND test = ? AND current = 1'),
-      add: p('INSERT INTO testicle (script, suite, test, current, verified, tested, judged, severity, suiteHash, testHash, ms, limitMs) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)'),
+      add: p('INSERT INTO testicle (script, suite, test, current, verified, tested, judged, severity, suiteHash, testHash, ms) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?)'),
       tested: p('UPDATE testicle SET tested = ?, judged = ?, severity = ?, suiteHash = ?, testHash = ?, ms = ? WHERE id = ?'),
-      limit: p('UPDATE testicle SET limitMs = ? WHERE id = ?'),
-      timed: p('SELECT script, test, ms, limitMs, judged, suiteHash, verified FROM testicle WHERE suite = ? AND current = 1 AND (ms > 0 OR limitMs > 0)'),
+      timed: p('SELECT script, test, ms, judged, suiteHash, verified FROM testicle WHERE suite = ? AND current = 1 AND ms > 0'),
       testMs: p('SELECT AVG(ms) AS a, COUNT(*) AS n FROM testicle WHERE current = 1 AND ms > 0 AND suite != ?'),
       retire: p('UPDATE testicle SET current = 0 WHERE id = ?'),
       currents: p('SELECT * FROM testicle WHERE current = 1 ORDER BY verified, severity DESC, tested DESC'),
@@ -55,9 +54,8 @@
     };
     const one = function (r) { return r || null; };
     return {
-      add: function (script, suite, title, o) { return Number(S.add.run(script, suite, title, o.verified, o.tested, o.judged, o.severity, o.suiteHash, o.testHash, o.ms, o.limitMs).lastInsertRowid); },
+      add: function (script, suite, title, o) { return Number(S.add.run(script, suite, title, o.verified, o.tested, o.judged, o.severity, o.suiteHash, o.testHash, o.ms).lastInsertRowid); },
       tested: function (id, o) { S.tested.run(o.tested, o.judged, o.severity, o.suiteHash, o.testHash, o.ms, id); },
-      setLimit: function (id, ms) { S.limit.run(ms, id); },
       retire: function (id) { S.retire.run(id); },
       hold: function (id, heldBy, heldSince) { S.hold.run(heldBy, heldSince, id); },
       row: function (id) { return one(S.row.get(id)); },
@@ -71,7 +69,7 @@
       currents: function () { return S.currents.all(); },
       reds: function () { return S.reds.all(); },
       redsBySeverity: function (n) { return S.redsBySeverity.all(n).map(function (r) { return { script: r.script, suite: r.suite, severity: r.severity }; }); },
-      timed: function (suite) { return S.timed.all(suite).map(function (r) { return { script: r.script, test: r.test, ms: r.ms, limitMs: r.limitMs, judged: r.judged, suiteHash: r.suiteHash, verified: r.verified }; }); },
+      timed: function (suite) { return S.timed.all(suite).map(function (r) { return { script: r.script, test: r.test, ms: r.ms, judged: r.judged, suiteHash: r.suiteHash, verified: r.verified }; }); },
       testAverage: function (besides) { const r = S.testMs.get(String(besides || '')); return r && r.n > 0 ? Math.round(r.a) : 0; },
       testsSince: function (ms) { return S.testsSince.all(ms).map(function (r) { return { verified: r.verified }; }); },
       titlesOf: function (script, suite) { return S.titlesOf.all(script, suite).map(function (r) { return { test: r.test, last: r.last }; }); },

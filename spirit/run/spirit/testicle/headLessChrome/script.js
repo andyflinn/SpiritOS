@@ -519,7 +519,29 @@ function publisher(node, appId) {
   return { send: send, play: play };
 }
 
-module.exports = { labCall: labCall, standInOn: standInOn, takeNode: takeNode, providedNode: providedNode, providedPage: providedPage, standIn: standIn, publisher: publisher, runAsPage: runAsPage, pageSpirit: pageSpirit, sleep: sleep, until: until, freePort: freePort, appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome, scratchNode: scratchNode, scratchTree: scratchTree, startNodeOn: startNodeOn, freeTree: freeTree, scratchRelay: scratchRelay, scratchFaceRelay: scratchFaceRelay, WAIT: WAIT };
+function lifeVerdict(before, seen) {
+  const broke = [];
+  const parts = { node: true, browser: true, apps: true };
+  const n = seen.node;
+  if (!n) broke.push('the run has no node');
+  else if (!n.pid || !n.alive) broke.push('the run node died');
+  else if (n.pid !== before.node) broke.push('the run node was started again');
+  else if (!n.answers) broke.push('the run node does not answer');
+  if (broke.length) parts.node = false;
+  const b = seen.browser;
+  if (b && !b.alive) { parts.browser = false; broke.push('the run browser died'); }
+  else if (b && !b.answers) { parts.browser = false; broke.push('the run browser does not answer'); }
+  if (!seen.apps) { parts.apps = false; broke.push('the processes of the run node could not be listed'); }
+  else if (before.apps && n && n.pid === before.node) {
+    Object.keys(before.apps).forEach(function (k) {
+      if (!seen.apps[k]) { parts.apps = false; broke.push('the app server ' + k + ' died'); }
+      else if (seen.apps[k] !== before.apps[k]) { parts.apps = false; broke.push('the app server ' + k + ' was started again'); }
+    });
+  }
+  return { node: parts.node, browser: parts.browser, apps: parts.apps, broke: broke };
+}
+
+module.exports = { lifeVerdict: lifeVerdict, labCall: labCall, standInOn: standInOn, takeNode: takeNode, providedNode: providedNode, providedPage: providedPage, standIn: standIn, publisher: publisher, runAsPage: runAsPage, pageSpirit: pageSpirit, sleep: sleep, until: until, freePort: freePort, appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome, scratchNode: scratchNode, scratchTree: scratchTree, startNodeOn: startNodeOn, freeTree: freeTree, scratchRelay: scratchRelay, scratchFaceRelay: scratchFaceRelay, WAIT: WAIT };
 
 if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/headLessChrome/script.js') && process.argv.indexOf('--world') !== -1) {
   (async function () {
@@ -548,10 +570,42 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
       try { fs.rmSync(state, { recursive: true, force: true }); } catch (e) {  }
       fs.mkdirSync(state, { recursive: true });
       KEEP.forEach(function (n, i) { if (kept[i] !== null) fs.writeFileSync(path.join(state, n), kept[i]); });
-      return node.start();
+      const back = await node.start();
+      if (back) await baseline();
+      return back;
     };
     let heard = '';
     let resetting = Promise.resolve();
+    const PROC = SPIRIT.requireScript('spirit/app/testicle/engine/processes/script.js');
+    const APP_LINE = /--app (\S+)/;
+    const LIFE_ASK_MS = 3000;
+    const living = function (pid) { if (!pid) return false; try { process.kill(Number(pid), 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+    const within = function (p) { return Promise.race([p, new Promise(function (r) { const t = setTimeout(function () { r(false); }, LIFE_ASK_MS); if (t.unref) t.unref(); })]); };
+    const nodePid = function () { try { return Number(fs.readFileSync(path.join(LAB.get().NODES, node.name + '.pid'), 'utf8').trim()) || 0; } catch (e) { return 0; } };
+    const appsOf = async function (pid) {
+      const rows = await PROC.list();
+      if (!rows) return null;
+      const apps = Object.create(null);
+      rows.forEach(function (r) { const m = APP_LINE.exec(r.line); if (m && r.parent === pid) apps[m[1]] = r.pid; });
+      return apps;
+    };
+    const life = { node: node && node.up ? nodePid() : 0, browser: chrome && chrome.pid ? chrome.pid : 0, apps: null };
+    const baseline = async function () {
+      const pid = nodePid();
+      life.node = pid;
+      life.apps = pid ? await appsOf(pid) : null;
+    };
+    const survived = async function () {
+      const pid = nodePid();
+      const seen = { node: null, browser: null, apps: null };
+      if (out.base) seen.node = { pid: pid, alive: living(pid), answers: !!pid && living(pid) && await within(labCall(new URL(out.base).port, 'spirit.branch').then(function (r) { return r.status === 200; })) };
+      if (out.chromePort) seen.browser = { alive: !life.browser || living(life.browser), answers: await within(fetch('http://127.0.0.1:' + out.chromePort + '/json/version').then(function (r) { return r.ok; }, function () { return false; })) };
+      seen.apps = pid ? await appsOf(pid) : Object.create(null);
+      const said = lifeVerdict(life, seen);
+      life.node = pid;
+      if (seen.apps) life.apps = seen.apps;
+      return said;
+    };
     const REPAIR = SPIRIT.requireScript('spirit/app/testicle/engine/repair/script.js');
     const env = { SPIRIT_MOUNT_BASE: out.base, SPIRIT_MOUNT_RUN: out.run, SPIRIT_CHROME_PORT: out.chromePort };
     let holder = '';
@@ -572,6 +626,10 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
       return up;
     };
     const door = require('http').createServer(function (q, r) {
+      if (q.method === 'GET') {
+        resetting = resetting.then(survived).then(function (a) { r.end(JSON.stringify(a)); return true; }, function (e) { r.end(JSON.stringify({ node: false, browser: false, apps: false, broke: ['the check itself failed: ' + String((e && e.message) || e).slice(0, 200)] })); return true; });
+        return;
+      }
       let mark = '';
       q.on('data', function (d) { mark += String(d); });
       q.on('end', function () {

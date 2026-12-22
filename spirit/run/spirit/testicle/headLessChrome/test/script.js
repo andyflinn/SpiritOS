@@ -47,6 +47,50 @@ const within = function (p, ms) { return Promise.race([p, sleep(ms).then(functio
 const W = { first: null, head: gitSays(['rev-parse', 'HEAD'], REPO).trim(), branch: gitSays(['rev-parse', '--abbrev-ref', 'HEAD'], REPO).trim() };
 
 const PS = { world: null, ran: 0, got: undefined, again: undefined, other: null };
+const LIFE = function () { return spirit.requireScript('spirit/testicle/headLessChrome/script.js').lifeVerdict; };
+const BEFORE = { node: 100, apps: { 'spirit/app/desk/server/script.js': 200, 'spirit/app/chat/server/script.js': 201 } };
+const SEEN = function (o) { return Object.assign({ node: { pid: 100, alive: true, answers: true }, browser: { alive: true, answers: true }, apps: { 'spirit/app/desk/server/script.js': 200, 'spirit/app/chat/server/script.js': 201 } }, o || {}); };
+test.run('lifeVerdict: the run node, browser and app servers seen as the same processes, answering, survive: node, browser and apps true, nothing broke', 0.8, function () {
+  const v = LIFE()(BEFORE, SEEN());
+  return (v.node === true && v.browser === true && v.apps === true && v.broke.length === 0) || false;
+}, test.limit.quick);
+test.run('lifeVerdict: the run node seen as another process, alive and answering, did not survive: node false, said started again', 0.8, function () {
+  const v = LIFE()(BEFORE, SEEN({ node: { pid: 101, alive: true, answers: true } }));
+  return (v.node === false && v.broke.indexOf('the run node was started again') !== -1) || false;
+}, test.limit.quick);
+test.run('lifeVerdict: the run node no longer alive did not survive: node false, said died', 0.8, function () {
+  const v = LIFE()(BEFORE, SEEN({ node: { pid: 100, alive: false, answers: false } }));
+  return (v.node === false && v.broke.indexOf('the run node died') !== -1) || false;
+}, test.limit.quick);
+test.run('lifeVerdict: the run node alive but not answering is hung: node false, said does not answer', 0.8, function () {
+  const v = LIFE()(BEFORE, SEEN({ node: { pid: 100, alive: true, answers: false } }));
+  return (v.node === false && v.broke.indexOf('the run node does not answer') !== -1) || false;
+}, test.limit.quick);
+test.run('lifeVerdict: a run with no node at all is red on the node', 0.8, function () {
+  const v = LIFE()(BEFORE, SEEN({ node: null }));
+  return (v.node === false && v.broke.indexOf('the run has no node') !== -1) || false;
+}, test.limit.quick);
+test.run('lifeVerdict: the run browser no longer alive is red on the browser, said died; alive but not answering is red, said does not answer', 0.8, function () {
+  const dead = LIFE()(BEFORE, SEEN({ browser: { alive: false, answers: false } }));
+  const hung = LIFE()(BEFORE, SEEN({ browser: { alive: true, answers: false } }));
+  return (dead.browser === false && dead.broke.indexOf('the run browser died') !== -1 && dead.node === true && hung.browser === false && hung.broke.indexOf('the run browser does not answer') !== -1) || false;
+}, test.limit.quick);
+test.run('lifeVerdict: an app server of the run node seen as another process is red on the app servers, naming it started again', 0.8, function () {
+  const v = LIFE()(BEFORE, SEEN({ apps: { 'spirit/app/desk/server/script.js': 200, 'spirit/app/chat/server/script.js': 301 } }));
+  return (v.apps === false && v.node === true && v.broke.indexOf('the app server spirit/app/chat/server/script.js was started again') !== -1) || false;
+}, test.limit.quick);
+test.run('lifeVerdict: an app server of the run node gone is red on the app servers, naming it died', 0.8, function () {
+  const v = LIFE()(BEFORE, SEEN({ apps: { 'spirit/app/desk/server/script.js': 200 } }));
+  return (v.apps === false && v.broke.indexOf('the app server spirit/app/chat/server/script.js died') !== -1) || false;
+}, test.limit.quick);
+test.run('lifeVerdict: an app server new since before breaks nothing: apps true', 0.6, function () {
+  const v = LIFE()(BEFORE, SEEN({ apps: { 'spirit/app/desk/server/script.js': 200, 'spirit/app/chat/server/script.js': 201, 'spirit/app/agent/server/script.js': 202 } }));
+  return (v.apps === true && v.broke.length === 0) || false;
+}, test.limit.quick);
+test.run('lifeVerdict: app servers that could not be listed are red on the app servers', 0.6, function () {
+  const v = LIFE()(BEFORE, SEEN({ apps: null }));
+  return (v.apps === false && v.broke.indexOf('the processes of the run node could not be listed') !== -1) || false;
+}, test.limit.quick);
 test.run('pageSpirit runs a path it was told to load in the world, at once, and answers what the script placed: fstat\'s factory', 0.4, function () {
   PS.world = { console: { log: function () {}, error: function () {} }, Promise: Promise, JSON: JSON, Object: Object, Array: Array, String: String };
   PS.world.window = PS.world;

@@ -106,15 +106,13 @@ function ownTestOf(file) { return PATH.ownTestOf(file); }
 function fileOfOwnTest(suite) { return PATH.fileOfOwnTest(suite); }
 
 const QUIET_MS = 1000;
-const JOB_LIMIT_MS = 5 * 60 * 1000;
-const SILENT_LIMIT_MS = 60 * 1000;
-const DEBUG_LIMIT_MS = 10000;
-function jobLimitMs() { return DEBUG ? DEBUG_LIMIT_MS : JOB_LIMIT_MS; }
-function generalLimitMs() { return DEBUG ? DEBUG_LIMIT_MS : SILENT_LIMIT_MS; }
-function silentLimitMs(j) { return j.wholeLab ? jobLimitMs() : generalLimitMs(); }
+const LIMITS = spirit.requireScript('spirit/app/testicle/engine/limits/script.js');
+function jobLimitMs() { return LIMITS.firstResultMs(DEBUG); }
+function generalLimitMs() { return LIMITS.betweenResultsMs(DEBUG); }
+function silentLimitMs() { return generalLimitMs(); }
 function armLimit(j, ms) {
   if (j.timer) clearTimeout(j.timer);
-  j.limitMs = ms || (j.batch ? generalLimitMs() : jobLimitMs());
+  j.limitMs = ms || jobLimitMs();
   j.timer = setTimeout(function () { j.timedOut = true; killJob(j); }, j.limitMs);
 }
 let job = null;
@@ -438,6 +436,7 @@ function nextJob() {
     dropTimes(j);
     judgeStray(j);
     judgeLeftovers(j);
+    judgeSurvival(j);
     try { jobEnded(j); } catch (e) { logError('jobEnded ' + j.script + ' ' + j.suite, e); }
     ending -= 1;
     try { nextJob(); } catch (e) { logError('nextJob', e); }
@@ -447,6 +446,7 @@ function nextJob() {
     if (done) return;
     if (j.killed || j.stopped) { end(); return; }
     j.cwd = cwd;
+    j.worldAsk = (extra && extra.SPIRIT_WORLD_ASK) || '';
     if (!j.classify) j.runNames = runNames(cwd);
     j.mark = String(process.pid) + '-' + Date.now() + '-' + Math.random().toString(36).slice(2);
     ranAs.push({ mark: j.mark, suite: j.suite });
@@ -456,7 +456,7 @@ function nextJob() {
     j.kid = kidOf(j.classify ? classifyJob.start({ classifier: n.suite, scripts: j.scripts, cwd: cwd, env: env }) : suiteJob.start({ suite: n.suite, args: args.slice(1), cwd: cwd, env: env }));
     j.kid.on('exit', function (code) { j.exitCode = code; end(); });
   };
-  held.then(function () { return sweep('before the run'); }).then(labEnv).then(function (lab) {
+  held.then(function () { return lastSurvival; }).then(function () { return sweep('before the run'); }).then(labEnv).then(function (lab) {
     return suiteRun(lab.SPIRIT_LAB_SHA).then(function (cwd) {
       if (DEBUG) launch(lab, cwd);
       else handWorld().then(function (w) { launch(Object.assign({}, lab, w.env), cwd); }, function () { launch(lab, cwd); });
@@ -768,20 +768,17 @@ function timesEnv(j) {
   if (j.classify || j.whole) return {};
   const scripts = j.batch ? j.scripts : [j.script];
   const times = Object.create(null);
-  const limits = Object.create(null);
   testTable.timed(j.suite).forEach(function (r) {
     if (scripts.indexOf(r.script) === -1) return;
     const same = !!r.verified && r.suiteHash === j.suiteHash && r.judged === (j.batch ? j.hashes[r.script] : j.scriptHash);
     if (same && Number(r.ms) > 0) times[r.test] = Math.max(Number(times[r.test]) || 0, Number(r.ms));
-    if (Number(r.limitMs) > 0) limits[r.test] = Math.max(Number(limits[r.test]) || 0, Number(r.limitMs));
   });
-  if (!Object.keys(times).length && !Object.keys(limits).length) return {};
+  if (!Object.keys(times).length) return {};
   try {
     const run = ++timesRuns;
     const env = {};
     j.timesFiles = [];
-    if (Object.keys(times).length) { env.SPIRIT_TEST_TIMES = path.join(timesFolder(), 'times-' + run + '.json'); fs.writeFileSync(env.SPIRIT_TEST_TIMES, JSON.stringify(times)); j.timesFiles.push(env.SPIRIT_TEST_TIMES); }
-    if (Object.keys(limits).length) { env.SPIRIT_TEST_LIMITS = path.join(timesFolder(), 'limits-' + run + '.json'); fs.writeFileSync(env.SPIRIT_TEST_LIMITS, JSON.stringify(limits)); j.timesFiles.push(env.SPIRIT_TEST_LIMITS); }
+    { env.SPIRIT_TEST_TIMES = path.join(timesFolder(), 'times-' + run + '.json'); fs.writeFileSync(env.SPIRIT_TEST_TIMES, JSON.stringify(times)); j.timesFiles.push(env.SPIRIT_TEST_TIMES); }
     return env;
   } catch (e) { logError('timesEnv ' + j.script + ' ' + j.suite, e); dropTimes(j); return {}; }
 }
@@ -794,7 +791,31 @@ const LEFTOVER = 'it leaves no process behind';
 const LEFTOVER_SEVERITY = 0.7;
 const ENDS = 'it ends on its own, neither hung nor crashed';
 const ENDS_SEVERITY = 0.8;
-const OWN_JUDGED = [LITTER, STRAY, LEFTOVER, ENDS];
+const SURVIVE_NODE = 'the run node survives it: the same process from before, still answering';
+const SURVIVE_BROWSER = 'the run browser survives it: the same process from before, still answering';
+const SURVIVE_APPS = 'the app servers of the run node survive it: each the same process from before';
+const SURVIVE_SEVERITY = 0.8;
+const OWN_JUDGED = [LITTER, STRAY, LEFTOVER, ENDS, SURVIVE_NODE, SURVIVE_BROWSER, SURVIVE_APPS];
+let lastSurvival = Promise.resolve();
+function judgeSurvival(j) {
+  if (!j || j.classify || j.stopped || !j.worldAsk) return;
+  const at = j.worldAsk;
+  lastSurvival = lastSurvival.then(function () {
+    return fetch(at).then(function (r) { return r.json(); }).then(null, function () { return { node: false, browser: false, apps: false, broke: ['the run world did not answer'] }; });
+  }).then(function (a) {
+    const said = a || {};
+    if (Array.isArray(said.broke) && said.broke.length) logError('runner: during ' + j.suite + (j.script ? ' for ' + j.script : '') + ': ' + said.broke.join('; '), null);
+    const on = j.batch ? j.scripts.map(function (s) { return [s, j.hashes[s]]; }) : j.script ? [[j.script, j.scriptHash]] : [];
+    on.forEach(function (p) {
+      const row = suiteTable.get(p[0], j.suite);
+      if (!row || row.deleted) return;
+      [[SURVIVE_NODE, said.node], [SURVIVE_BROWSER, said.browser], [SURVIVE_APPS, said.apps]].forEach(function (t) {
+        try { setResult(p[0], j.suite, t[0], t[1] === true, SURVIVE_SEVERITY, p[1], j.suiteHash); }
+        catch (e) { logError('judgeSurvival ' + p[0] + ' ' + j.suite, e); }
+      });
+    });
+  }, function (e) { logError('judgeSurvival ' + j.suite, e); });
+}
 const LEFTOVER_WAIT_MS = 3000;
 function processesOf(j) {
   return new Promise(function (resolve) {
@@ -872,14 +893,13 @@ function setResult(script, suite, name, verified, severity, scriptHash, suiteHas
   const had = sameCode && !!was.verified ? Number(was.ms) || 0 : 0;
   const took = Math.floor(Number(runMs)) || 0;
   const ms = took > 0 ? (verified && had > 0 ? Math.min(had, took) : took) : (was ? Number(was.ms) || 0 : 0);
-  const limitMs = was ? Number(was.limitMs) || 0 : 0;
   let id = 0;
   db.exec('BEGIN');
   try {
     if (same) { id = Number(was.id); testTable.tested(id, { tested: now, judged: scriptHash, severity: severity, suiteHash: suiteHash, testHash: ownHash, ms: ms }); }
     else {
       if (was) testTable.retire(Number(was.id));
-      id = testTable.add(script, suite, name, { verified: verified ? 1 : 0, tested: now, judged: scriptHash, severity: severity, suiteHash: suiteHash, testHash: ownHash, ms: ms, limitMs: limitMs });
+      id = testTable.add(script, suite, name, { verified: verified ? 1 : 0, tested: now, judged: scriptHash, severity: severity, suiteHash: suiteHash, testHash: ownHash, ms: ms });
     }
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
@@ -1487,17 +1507,6 @@ function runAll() {
   }, function () {  }).then(startRunAll).then(null, function (e) { logError('run.all', e); }).then(function () { runAllAsked -= 1; told(); });
   return { started: true };
 }
-function timeLimit(a) {
-  const script = posix(String(a.script || '')).replace(/^\.?\//, '');
-  const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');
-  const row = testTable.current(script, suite, String(a.test || ''));
-  if (!row) throw refused('no-such-test');
-  testTable.setLimit(Number(row.id), Math.floor(Number(a.ms)) || 0);
-  const out = serve.test(testTable.row(Number(row.id)));
-  tell('testicle', out, 'updated');
-  if (there(script) && there(suite) && isSuite(suite) && suite !== CLASSIFY) press(script, suite, '');
-  return out;
-}
 function setPreferences(a) {
   const r = preferences.set(a && a.preferences);
   if (r.changed) {
@@ -1603,7 +1612,7 @@ function suiteSuccess(a) {
   if (suite === CLASSIFY) classifierRow(script, job && job.classify ? job.suiteHash : classifierHash());
   else if (there(suite) && !suiteTable.get(script, suite)) suiteTable.put(script, suite, hashOf(suite), Date.now());
   if (!suiteTable.get(script, suite)) throw refused('no-such-file');
-  if (ran && job && job.suite === suite && job.reported) { job.reported[script] = true; if (job.batch && job.timer) armLimit(job); }
+  if (ran && job && job.suite === suite && job.reported) { job.reported[script] = true; if (job.batch && job.timer) armLimit(job, generalLimitMs()); }
   if (ran && job && job.suite === suite) judgeLitter(job, script, ran);
   suiteTable.judge(script, suite, a.success ? 'green' : 'red', Date.now());
   if (ran && job && job.suite === suite) {
@@ -1614,6 +1623,11 @@ function suiteSuccess(a) {
   }
   const broke = !a.success && (a.reason === 'crashed' || a.reason === 'hung');
   if (broke) suiteTable.reason(script, suite, a.reason);
+  if (broke && suite !== CLASSIFY) {
+    const scriptHash = ran || (sr && sr.hash) || hashOf(script);
+    const suiteHash = (job && job.suite === suite && job.suiteHash) || (suiteTable.get(script, suite) || {}).hash || hashOf(suite);
+    try { setResult(script, suite, ENDS, false, ENDS_SEVERITY, scriptHash, suiteHash); } catch (e) { logError('suiteSuccess: the row ' + ENDS + ' of ' + script + ' ' + suite, e); }
+  }
   if (!a.success && a.reason === 'duplicate') suiteTable.reason(script, suite, 'duplicate titles');
   if (ran && job && job.suite === suite && job.started && !job.killed && !broke && suite !== CLASSIFY) eraseUnreported(script, suite, job.started);
   if (job && job.whole && job.suite === suite && script === suite) { if (broke) job.wholeBroke = true; else job.wholeSuccess = true; }
@@ -1643,7 +1657,8 @@ function testSet(a) {
   if (!suite || !name) throw refused('bad-request');
   if (!fits(script, suite)) throw refused('not-applicable');
   const severity = Math.max(0, Math.min(1, Number(a.severity) || 0));
-  if (job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.whole || job.script === script)) { job.tested = (job.tested || 0) + 1; job.lastRecordAt = Date.now(); recordedAt = job.lastRecordAt; job.last = { script: script, test: name, ok: a.verified === true }; if (!job.batch && job.timer && !job.killed && !job.stopped) armLimit(job, silentLimitMs(job)); told(); }
+  if (job && job.classify && suite === CLASSIFY && job.timer && !job.killed && !job.stopped && job.scripts.indexOf(script) !== -1) armLimit(job, silentLimitMs());
+  if (job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.whole || job.script === script)) { job.tested = (job.tested || 0) + 1; job.lastRecordAt = Date.now(); recordedAt = job.lastRecordAt; job.last = { script: script, test: name, ok: a.verified === true }; if (job.timer && !job.killed && !job.stopped) armLimit(job, silentLimitMs()); told(); }
   const row = scripts.get(script);
   if (!there(script)) throw refused('no-such-file');
   const stale = !row || (there(script) && row.hash !== hashOf(script));
@@ -1759,5 +1774,5 @@ const CODES = {
   'held': { status: 409, text: 'the red is held, and the hold has not expired' },
 };
 
-module.exports = { wholeLab: wholeLab, runRed: runRed, exposedSet: exposedSet, exposedGet: exposedGet, clearScriptJson: clearScriptJson, scriptSearch: scriptSearch, redVerb: redVerb, run: run, runAll: runAll, runAllCancel: runAllCancel, timeLimit: timeLimit, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
+module.exports = { wholeLab: wholeLab, runRed: runRed, exposedSet: exposedSet, exposedGet: exposedGet, clearScriptJson: clearScriptJson, scriptSearch: scriptSearch, redVerb: redVerb, run: run, runAll: runAll, runAllCancel: runAllCancel, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
   suiteSuccess: suiteSuccess, testTitle: testTitle, testSet: testSet, testSearch: testSearch, reds: reds, hold: hold, refused: refused, CODES: CODES };

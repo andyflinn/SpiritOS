@@ -24,7 +24,6 @@ appServer.serve(module.exports = {
   }),
   'testicle.result': verb(function (a) { return engine.testSet(a); }),
   'testicle.rename': verb(function (a) { return engine.testTitle(a); }),
-  'testicle.time.limit': verb(function (a) { return engine.timeLimit(a); }),
   'run.limit.get': verb(function () { return engine.runLimitGet(); }),
   'run.limit.set': verb(function (a) { return engine.runLimitSet(a); }),
   red: verb(function () { return engine.redVerb(); }),

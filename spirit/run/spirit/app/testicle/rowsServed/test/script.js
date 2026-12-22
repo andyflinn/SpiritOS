@@ -25,16 +25,16 @@ test.run('status(test, outcome) is "needs running" for a test row of any outcome
     E.status(false, 'red') === 'still red' && E.status(0, 'green') === 'green' && E.status(null, 'green') === 'green' &&
     E.status(false, '') === 'needs running' && E.status(false, null) === 'needs running' && E.status(undefined, undefined) === 'needs running' && E.status(false, 'crashed') === 'needs running') || false;
 }, test.limit.quick);
-test.run('test(row) serves the key script|suite|test|id and exactly the columns id, script, suite, test, current, verified, tested, judged, suiteHash, severity, ms and limitMs', 0.8, function () {
+test.run('test(row) serves the key script|suite|test|id and exactly the columns id, script, suite, test, current, verified, tested, judged, suiteHash, severity and ms, no limitMs', 0.8, function () {
   if (!E) return false;
   const row = { id: 7, script: 's.js', suite: 'x/test/s.js', test: 'a title', current: 1, verified: 0, tested: 1700000000000, judged: 3, suiteHash: 'h', severity: 0.4, ms: 12, limitMs: 500, other: 'dropped', created: 5 };
   const got = E.test(row);
-  return (same(got, { key: 's.js|x/test/s.js|a title|7', id: 7, script: 's.js', suite: 'x/test/s.js', test: 'a title', current: true, verified: false, tested: 1700000000000, judged: 3, suiteHash: 'h', severity: 0.4, ms: 12, limitMs: 500 }) && keys(got).indexOf('other') === -1) || false;
+  return (same(got, { key: 's.js|x/test/s.js|a title|7', id: 7, script: 's.js', suite: 'x/test/s.js', test: 'a title', current: true, verified: false, tested: 1700000000000, judged: 3, suiteHash: 'h', severity: 0.4, ms: 12 }) && keys(got).indexOf('other') === -1) || false;
 }, test.limit.quick);
 test.run('test(row) turns the numbers stored as text into numbers and a missing hash, ms or limit into "" or 0, and current and verified into booleans', 0.8, function () {
   if (!E) return false;
-  const got = E.test({ id: '12', script: 's.js', suite: 'u.js', test: 't', current: 0, verified: 1, tested: '5', judged: null, suiteHash: null, severity: '1', ms: undefined, limitMs: undefined });
-  return (got.id === 12 && got.key === 's.js|u.js|t|12' && got.current === false && got.verified === true && got.tested === 5 && got.severity === 1 && got.suiteHash === '' && got.ms === 0 && got.limitMs === 0 && got.judged === null) || false;
+  const got = E.test({ id: '12', script: 's.js', suite: 'u.js', test: 't', current: 0, verified: 1, tested: '5', judged: null, suiteHash: null, severity: '1', ms: undefined });
+  return (got.id === 12 && got.key === 's.js|u.js|t|12' && got.current === false && got.verified === true && got.tested === 5 && got.severity === 1 && got.suiteHash === '' && got.ms === 0 && got.judged === null) || false;
 }, test.limit.quick);
 test.run('script(row) serves exactly name, hash, deleted, changed, reClassify, browserOnly and nodeOnly, the flags as booleans and changed as a number', 0.8, function () {
   if (!E) return false;

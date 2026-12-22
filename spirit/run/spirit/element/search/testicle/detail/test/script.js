@@ -145,10 +145,10 @@ test.run('the detail shows its full script path and its full suite path', 0.4, a
   const text = await c.evaluate('String((document.getElementById("zzBox") || {}).innerText || "")');
   return (text.indexOf(A) !== -1 && text.indexOf(AS) !== -1) || false;
 }, test.limit.quick);
-test.run('the full script path and then the full suite path come under the limit form that follows the rename form', 0.4, async function () {
+test.run('the full script path and then the full suite path come right under the rename form, and the detail has no limit form', 0.4, async function () {
   if (mounted()) return false;
-  const v = await c.evaluate('(function () { var b = document.getElementById("zzBox"); var f = b.querySelector("[data-history=limitForm]"); var s = f && f.nextElementSibling; var u = s && s.nextElementSibling; return JSON.stringify([s ? s.getAttribute("data-history") + "=" + s.textContent : "", u ? u.getAttribute("data-history") + "=" + u.textContent : ""]); }())');
-  return v === JSON.stringify(['script=' + A, 'suite=' + AS]) || false;
+  const v = await c.evaluate('(function () { var b = document.getElementById("zzBox"); var f = b.querySelector("[data-history=titleForm]"); var s = f && f.nextElementSibling; var u = s && s.nextElementSibling; return JSON.stringify([!!b.querySelector("[data-history=limitForm]"), !!b.querySelector("[data-history=newLimit]"), s ? s.getAttribute("data-history") + "=" + s.textContent : "", u ? u.getAttribute("data-history") + "=" + u.textContent : ""]); }())');
+  return v === JSON.stringify([false, false, 'script=' + A, 'suite=' + AS]) || false;
 }, test.limit.quick);
 test.run('the detail has a 🏃 run form with a run button for its script and suite', 0.4, async function () {
   if (mounted()) return false;
@@ -165,12 +165,12 @@ test.run('a press of the detail\'s run button asks spirit.app.testicle.run for i
   let body = null; try { body = JSON.parse(JSON.parse(asked)[0]); } catch (e) { body = null; }
   return (!!ok && !!body && body.args && body.args.script === A && body.args.suite === AS) || false;
 }, test.limit.slow, { why: 'it presses run and waits for the ask' });
-test.run('row 2, right under the title\'s run form, is the row form holding the title input', 0.4, async function () {
+test.run('row 2, right under the title\'s run form, is the row form holding the title input, and it is the last row form: there is no limit form', 0.4, async function () {
   if (mounted()) return false;
   const f = await c.evaluate('(function () { var b = document.getElementById("zzBox"); var r = b.querySelector("[data-history=runForm]"); var fs = b.querySelectorAll(".shell-row-form"); return JSON.stringify({ next: !!(r && r.nextElementSibling && r.nextElementSibling.querySelector("input[data-history=newTitle]")), forms: Array.prototype.map.call(fs, function (x) { return { run: /🏃/.test(x.textContent || "") && Array.prototype.some.call(x.querySelectorAll("button"), function (b) { return b.textContent === "run"; }), input: !!x.querySelector("input[data-history=newTitle]") }; }) }); }())');
   let o = null; try { o = JSON.parse(f); } catch (e) { o = null; }
   const forms = (o && o.forms) || [];
-  return (!!o && o.next && forms.length === 3 && forms[0].run && !forms[0].input && forms[1].input && !forms[1].run && !forms[2].run && !forms[2].input) || false;
+  return (!!o && o.next && forms.length === 2 && forms[0].run && !forms[0].input && forms[1].input && !forms[1].run) || false;
 }, test.limit.quick);
 test.run('row 2 reads ✏️, the word Title, the input, then its Change button', 0.4, async function () {
   if (mounted()) return false;

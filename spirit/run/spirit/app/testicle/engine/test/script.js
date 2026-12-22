@@ -677,6 +677,13 @@ test.run('a suite whose test never answered within its limit is red with the rea
   const r = suiteRow(tables(), ND, NDS);
   return (!!r && r.outcome === 'red' && r.reason === 'hung') || false;
 }, test.limit.quick);
+let endsAt = 0;
+test.run('and that hang shows as a red row of its own: \'it ends on its own, neither hung nor crashed\' is current and red for the script, so the red count holds it', 0.9, function () {
+  if (!hung) return false;
+  const e = current(tables(), ND, NDS, 'it ends on its own, neither hung nor crashed');
+  endsAt = e ? Number(e.tested) || 0 : 0;
+  return (!!e && !yes(e.verified)) || false;
+}, test.limit.quick);
 const SHAPE = {};
 test.run('a general batch that hangs is killed past its limit, its script red with the reason hung', 0.8, async function () {
   if (!hung) return false;
@@ -741,6 +748,11 @@ test.run('a suite whose run ended before it said anything is red with the reason
   if (!hung) return false;
   const r = suiteRow(tables(), ND, NDS);
   return (!!r && r.outcome === 'red' && r.reason === 'crashed') || false;
+}, test.limit.quick);
+test.run('and that crash shows as a red row of its own: \'it ends on its own, neither hung nor crashed\' is current and red for the script, written again by the crashed run, so the red count holds it', 0.9, function () {
+  if (!hung || !endsAt) return false;
+  const e = current(tables(), ND, NDS, 'it ends on its own, neither hung nor crashed');
+  return (!!e && !yes(e.verified) && Number(e.tested) > endsAt) || false;
 }, test.limit.quick);
 test.run('a run that completes without the hang\'s title erases it: no longer current, the new title is', 0.8, async function () {
   if (!hung) return false;
@@ -1185,10 +1197,17 @@ const VARIATIONS = [{}, { script: ND }, { suite: BRS }, { script: NONE, suite: N
 test.run('every variation of the test search, by script, suite, result and words, answers every current row it matches', 0.8, async function () {
   if (!up()) return false;
   await idle(15000);
-  const t = tables();
   const key = function (r) { return r.script + '|' + r.suite + '|' + r.test; };
+  const currentKeys = function (tt) { return tt.test.filter(function (x) { return yes(x.current); }).map(function (x) { return key(x) + '|' + x.verified; }).sort().join('\n'); };
   for (const v of VARIATIONS) {
-    const r = await ask('testicle.search', Object.assign({ text: '' }, v));
+    let t = null, r = null;
+    for (let n = 0; n < 5; n += 1) {
+      const before = tables();
+      r = await ask('testicle.search', Object.assign({ text: '' }, v));
+      const after = tables();
+      if (currentKeys(before) === currentKeys(after)) { t = after; break; }
+    }
+    if (!t) return false;
     if (r.status !== 200 || !r.body || !Array.isArray(r.body.items)) return false;
     const narrowed = t.test.filter(function (x) { return yes(x.current) && (v.script === undefined || x.script === v.script) && (v.suite === undefined || x.suite === v.suite) && (v.result === undefined || (v.result === 'red' ? !yes(x.verified) : yes(x.verified))); });
     const words = String(v.text || '').toLowerCase().split(/\s+/).filter(Boolean);
@@ -1332,21 +1351,21 @@ test.run('the node fake planted again: its script row is back one second later',
   return !!(await until(function () { return Promise.resolve(!!scriptRow(tables(), ND)); }, 2000)) || false;
 }, test.limit.quick);
 
-test.run('the testicle table holds the columns ms and limitMs, whole numbers, 0 for every row that had none', 0.6, function () {
+test.run('the testicle table holds the column ms, a whole number, 0 for every row that had none', 0.6, function () {
   if (!up()) return false;
   let d = null;
   try {
     d = db();
     const cols = d.prepare('PRAGMA table_info(testicle)').all();
     const ok = function (n) { const c = cols.filter(function (x) { return x.name === n; })[0]; return !!c && /INT/i.test(c.type) && String(c.dflt_value) === '0' && Number(c.notnull) === 1; };
-    return (ok('ms') && ok('limitMs')) || false;
+    return ok('ms') || false;
   } catch (e) { return false; } finally { try { if (d) d.close(); } catch (e) {  } }
 }, test.limit.quick);
-test.run('a green result sent with ms keeps it as the test\'s best time, a quicker green lowers it and a slower one does not; the answer says ms and limitMs 0', 0.6, async function () {
+test.run('a green result sent with ms keeps it as the test\'s best time, a quicker green lowers it and a slower one does not; the answer says ms and holds no limitMs', 0.6, async function () {
   if (!up()) return false;
   const send = async function (verified, ms) { return parsed((await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is timed', verified: verified, severity: 0.2, ms: ms })).text); };
   const a = await send(true, 900), b = await send(true, 1400), c = await send(true, 300);
-  return (!!a && a.ms === 900 && a.limitMs === 0 && !!b && b.ms === 900 && !!c && c.ms === 300) || false;
+  return (!!a && a.ms === 900 && !('limitMs' in a) && !!b && b.ms === 900 && !!c && c.ms === 300) || false;
 }, test.limit.quick);
 test.run('a red result sent with ms keeps its own time, and a green after a red starts the best time again from its own', 0.6, async function () {
   if (!up()) return false;
@@ -1375,50 +1394,12 @@ test.run('a result sent with an ms that is a whole number of 0 or more is taken,
   return true;
 }, test.limit.quick);
 
-test.run('testicle.timeLimit sets the limit of a test with a row by hand and answers its row holding it; ms 0 takes it off', 0.6, async function () {
+test.run('testicle offers no verb to set a test\'s limit by hand: testicle.time.limit, asked for a test that has a row, is refused, and the row holds no limit', 0.8, async function () {
   if (!up()) return false;
-  const put = parsed((await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is limited by hand', verified: true, severity: 0.2, ms: 400 })).text);
-  const set = await ask('testicle.time.limit', { script: NONE, suite: NONES, test: 'none is limited by hand', ms: 5000 });
-  const a = parsed(set.text);
-  const off = await ask('testicle.time.limit', { script: NONE, suite: NONES, test: 'none is limited by hand', ms: 0 });
-  const b = parsed(off.text);
-  return (!!put && set.status === 200 && !!a && a.limitMs === 5000 && a.ms === 400 && a.test === 'none is limited by hand' && off.status === 200 && !!b && b.limitMs === 0) || false;
-}, test.limit.quick);
-test.run('the limit set by hand is kept on the test\'s row in the table', 0.6, async function () {
-  if (!up()) return false;
-  await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is limited and kept', verified: true, severity: 0.2, ms: 300 });
-  const set = await ask('testicle.time.limit', { script: NONE, suite: NONES, test: 'none is limited and kept', ms: 2500 });
-  let d = null;
-  try {
-    d = db();
-    const row = d.prepare('SELECT limitMs FROM testicle WHERE script = ? AND suite = ? AND test = ? AND current = 1').get(NONE, NONES, 'none is limited and kept');
-    return (set.status === 200 && !!row && Number(row.limitMs) === 2500) || false;
-  } catch (e) { return false; } finally { try { if (d) d.close(); } catch (e) {  } }
-}, test.limit.quick);
-test.run('testicle.timeLimit of a test with no current row is refused "no row of that script, suite and title"', 0.4, async function () {
-  if (!up()) return false;
-  const r = await ask('testicle.time.limit', { script: NONE, suite: NONES, test: 'none has no such test', ms: 1000 });
-  return (r.status >= 400 && /no row of that script, suite and title/.test(r.text)) || false;
-}, test.limit.quick);
-test.run('testicle.timeLimit with an ms that is no count, a fraction or a negative, is refused, and a whole ms is taken', 0.4, async function () {
-  if (!up()) return false;
-  await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is limited badly', verified: true, severity: 0.2, ms: 10 });
-  const good = await ask('testicle.time.limit', { script: NONE, suite: NONES, test: 'none is limited badly', ms: 1500 });
-  if (good.status !== 200) return false;
-  for (const ms of [-1, 1.5, 'x']) {
-    const r = await ask('testicle.time.limit', { script: NONE, suite: NONES, test: 'none is limited badly', ms: ms });
-    if (!(r.status >= 400)) return false;
-  }
-  return true;
-}, test.limit.quick);
-test.run('testicle.timeLimit has the suite run again for that script', 0.6, async function () {
-  if (!up()) return false;
-  await ask('testicle.result', { script: NONE, suite: NONES, test: 'none is limited then run', verified: true, severity: 0.2, ms: 20 });
-  const starts = function () { return runlog().filter(function (e) { return e.suite === NONES && e.ev === 'start'; }).length; };
-  const before = starts();
-  const r = await ask('testicle.time.limit', { script: NONE, suite: NONES, test: 'none is limited then run', ms: 3000 });
-  if (r.status !== 200) return false;
-  return !!(await until(function () { const row = suiteRow(tables(), NONE, NONES); return Promise.resolve(starts() > before || (!!row && yes(row.test))); }, 8000));
+  const put = parsed((await ask('testicle.result', { script: NONE, suite: NONES, test: 'none may not be limited by hand', verified: true, severity: 0.2, ms: 400 })).text);
+  const r = await ask('testicle.time.limit', { script: NONE, suite: NONES, test: 'none may not be limited by hand', ms: 5000 });
+  const row = parsed((await ask('testicle.result', { script: NONE, suite: NONES, test: 'none may not be limited by hand', verified: true, severity: 0.2, ms: 400 })).text);
+  return (!!put && r.status >= 400 && !!row && !('limitMs' in row) && row.ms === 400) || false;
 }, test.limit.quick);
 
 test.run('a failed row whose suite is flagged to run again is still in the red answer of testicle.search, which holds no pending word', 0.8, async function () {
@@ -1795,11 +1776,16 @@ test.run('runAll marks every suite as needing running: each of the three own sui
 }, test.limit.quick);
 test.run('runAll runs the own suites fastest first: the quickest of last time first, the slowest last', 0.8, async function () {
   if (!up()) return false;
-  say(NONES, { tests: [{ title: 'none takes longest', outcome: 'slow', ms: 600 }] });
-  say(BRS, { tests: [{ title: 'browser takes a while', outcome: 'slow', ms: 300 }] });
+  say(NONES, { tests: [{ title: 'none takes longest', outcome: 'green' }] });
+  say(BRS, { tests: [{ title: 'browser takes a while', outcome: 'green' }] });
   say(NDS, { tests: [{ title: 'node is quick', outcome: 'green' }] });
   await idle(30000);
-  for (const o of [[NONE, NONES], [BR, BRS], [ND, NDS]]) { await press(o[0], o[1]); await idle(30000); }
+  let d = null;
+  try {
+    d = new DatabaseSync(DB, { timeout: 5000 });
+    const setMs = d.prepare('UPDATE suite SET ms = ? WHERE script = ? AND suite = ?');
+    [[ND, NDS, 1000], [BR, BRS, 2000], [NONE, NONES, 3000]].forEach(function (o) { setMs.run(o[2], o[0], o[1]); });
+  } catch (e) { return false; } finally { try { if (d) d.close(); } catch (e) {  } }
   const from = runlog().length;
   await ask('run.all', {});
   await until(function () { return Promise.resolve(OWNS.every(function (o) { return starts(from).some(function (l) { return l.suite === o; }); })); }, 60000);
@@ -2115,7 +2101,7 @@ test.run('the red count of the stream counts only rows of scripts that are on th
   await idle(30000);
   const put = function (script, suite, name) {
     const w = new DatabaseSync(DB, { timeout: 5000 });
-    try { w.prepare('INSERT INTO testicle (script, suite, test, current, verified, tested, judged, severity, suiteHash, testHash, ms, limitMs) VALUES (?, ?, ?, 1, 0, ?, ?, 0.5, ?, ?, 5, 1000)').run(script, suite, name, Date.now(), 'zz', 'zz', 'zz'); } finally { w.close(); }
+    try { w.prepare('INSERT INTO testicle (script, suite, test, current, verified, tested, judged, severity, suiteHash, testHash, ms) VALUES (?, ?, ?, 1, 0, ?, ?, 0.5, ?, ?, 5)').run(script, suite, name, Date.now(), 'zz', 'zz', 'zz'); } finally { w.close(); }
   };
   const heard = listen();
   await heardOn(heard);
