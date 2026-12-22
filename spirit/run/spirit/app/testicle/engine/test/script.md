@@ -435,7 +435,7 @@ What a check waits for its world, the lab node and the testicle on it, is not it
 
 The fakes' slow tests wait in short steps, not on one timer: a test that sleeps on a fixed timer is red by its own title, and a script with that red jumps the queue.
 
-A test's best time holds only for the script and the suite it was measured on. Kept past a change of either, it cut checks that had since become real work: four checks of the lab that start a node were held to the 2 ms of the day their stand-in started none. And only a check that passed hands its time on: a check cut at its limit keeps its row's old time while its row takes the new script's hash, and was cut again on every run (wsl's finding, the page rules' suite).
+A test's best time holds for the test it was measured on, by the hash of its own body, whatever changed in the script or the suite around it (Andy, 2026-12-22, goal/G49.75: *"the limit is 1.5 of a successful RUN, measured"*). A script that got slower is red: that is the point. Only a check that passed hands its time on: after a red the check gets no time, so 1 s, and its next green measures it anew.
 
 A row's last time is never erased (Andy: "why would the last time-measurement of a testicle row EVER be erased"): the ttl reads it. A run on a changed script, suite or test, and a red run, store their own time; only a green after a green on the same code keeps the least of the two. A red row hands its time to no limit, and no old time is paired with new code, which covers the case above. Until this, every change to a script set the times of its rows to 0 and the ttl fell back to suite averages.
 

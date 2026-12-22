@@ -770,8 +770,7 @@ function timesEnv(j) {
   const times = Object.create(null);
   testTable.timed(j.suite).forEach(function (r) {
     if (scripts.indexOf(r.script) === -1) return;
-    const same = !!r.verified && r.suiteHash === j.suiteHash && r.judged === (j.batch ? j.hashes[r.script] : j.scriptHash);
-    if (same && Number(r.ms) > 0) times[r.test] = Math.max(Number(times[r.test]) || 0, Number(r.ms));
+    if (!!r.verified && r.testHash && Number(r.ms) > 0) times[r.testHash] = Math.max(Number(times[r.testHash]) || 0, Number(r.ms));
   });
   if (!Object.keys(times).length) return {};
   try {

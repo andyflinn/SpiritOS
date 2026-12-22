@@ -85,14 +85,14 @@ node is touched.
 
 ## The timed limit (goal/G49.55)
 
-Andy: *"the system needs to keep track of single-test-performance, and once a successTime is logged, a limit should be derived from that."* The shape is cw's: the engine writes `{title: ms}` of a suite's tests that have a best time into a json file named in `SPIRIT_TEST_TIMES`.
+Andy: *"the system needs to keep track of single-test-performance, and once a successTime is logged, a limit should be derived from that."* The shape is cw's: the engine writes `{testHash: ms}`, by the hash of each test's own body, of a suite's tests that have a best time into a json file named in `SPIRIT_TEST_TIMES`.
 
-- A test with a best time gets one and a half times it as its limit, never below 100 ms, and never more than the number it was written with or the limit set for it by hand (Andy, 2026-12-22, goal/G49.75: *"1.5 x measured-completion is the FIRM MAXIMUM allowed per test. NO EXCEPTION."*). This was the rule as first built (4a1cd31bb, goal/G49.55); a837e3a42 (goal/G49.70) made it five times and at least 2 s, and a later line kept half the written number, so that checks on a machine running two testicles would not go red. Those were loosenings without Andy's yes, and they are gone: a busy machine is fixed by one run per host, not by a looser limit.
-- A limit set by hand (`SPIRIT_TEST_LIMITS`) is capped the same way: once a best time is known, no limit is above one and a half times it.
-- A test with no best time keeps its fixed number.
+- A test with a best time gets 1.5 times it as its limit, nothing more: no floor, no number or reason it was written with, no limit set by hand (Andy, 2026-12-22, goal/G49.75: *"1.5 x measured-completion is the FIRM MAXIMUM allowed per test. NO EXCEPTION."*).
+- A test with no best time gets 1 s; never the number or reason it was written with, never a limit set by hand (Andy: *"NO HAND-LIMITS ALLOWED."*) (Andy, 2026-12-22: *"START WITH A ONE SECOND LIMIT, GET AUTHORIZATION BY ME FOR ANYTHING LONGER"*).
 - A run past the limit is red, as a hang.
 - What a test waits for testicle's world is not its own time: `test.waits(promise)` stops its clock until the promise settles, 50 s at most. The world's node is reset when the first test of a run asks for it, about 2 s, and that test would be cut by a best time from a run that found the node clean.
-- Judged: twice the best time is red, 1.25 times it passes; a tiny best time gives 100 ms (300 ms red, 50 ms green); a written 6000 ms gives nothing once a best time of 5 ms is known (300 ms red); a hand limit of 5000 ms is capped at one and a half times a best time of 100 ms (400 ms red).
+- A test whose body changed has no best time, whatever its title had.
+- Judged: past 1.5 times the best time is red, a changed body gets 1 s and not its title's old time, 1.3 times passes, a tiny best time has no floor, a written 30 s and a reason buy nothing over 1.5 times the best, and a test with no best time is red past 1 s whatever it was written with.
 
 ## A row filed under a suite of its own has its own verdict (goal/G49.70)
 

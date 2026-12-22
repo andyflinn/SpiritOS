@@ -56,19 +56,25 @@ const TIMED = [
   "'use strict';",
   "const test = " + REPORTER + ";",
   "const wait = function (ms) { return new Promise(function (r) { setTimeout(function () { r(true); }, ms); }); };",
-  "test.run('timed, as long as its best time', 0.2, function () { return wait(100); }, 5000, { why: 'it waits as long as its best time' });",
-  "test.run('timed, twice its best time', 0.2, function () { return wait(400); }, 5000, { why: 'it waits twice its best time' });",
-  "test.run('timed, inside one and a half times its best time', 0.2, function () { return wait(500); }, 5000, { why: 'it waits 1.25 times its best time' });",
-  "test.run('timed, with no time yet', 0.2, function () { return wait(400); }, 5000, { why: 'it has no best time and keeps its fixed number' });",
-  "test.run('timed, past the floor of a tiny best time', 0.2, function () { return wait(300); }, 4000, { why: 'its best time is 5 ms, whose limit is 100 ms' });",
-  "test.run('timed, inside the floor of a tiny best time', 0.2, function () { return wait(50); }, 4000, { why: 'its best time is 5 ms, whose limit is 100 ms' });",
-  "test.run('timed, a long written limit and a tiny best time', 0.2, function () { return wait(300); }, 6000, { why: 'its best time is 5 ms, its written 6000 ms give it nothing' });",
-  "test.run('timed, a best time above its fixed number', 0.2, function () { return wait(1500); }, 1000);",
-  "test.run('timed, a hand limit above one and a half times its best time', 0.2, function () { return wait(400); }, 5000, { why: 'its hand limit is 5000 ms, its best time 100 ms' });",
+  "test.run('timed, as long as its best time', 0.2, function () { return wait(100); }, test.limit.quick);",
+  "test.run('timed, past 1.5 times its best time', 0.2, function () { return wait(200); }, test.limit.quick);",
+  "test.run('timed, 1.3 times a longer best time', 0.2, function () { return wait(1300); }, test.limit.quick);",
+  "test.run('timed, with no time yet, inside 1 s', 0.2, function () { return wait(300); }, test.limit.quick);",
+  "test.run('timed, its body changed since its time was measured', 0.2, function () { return wait(500); }, test.limit.quick);",
+  "test.run('timed, with no time yet, written with 5 s and a reason', 0.2, function () { return wait(1500); }, 5000, { why: 'it asks 5 s for itself' });",
+  "test.run('timed, a tiny best time', 0.2, function () { return wait(150); }, test.limit.quick);",
+  "test.run('timed, written with 30 s and a reason, past 1.5 times its best time', 0.2, function () { return wait(400); }, 30000, { why: 'it asks 30 s for itself' });",
 ].join('\n');
-const TIMES = { 'timed, as long as its best time': 100, 'timed, twice its best time': 200, 'timed, inside one and a half times its best time': 400, 'timed, past the floor of a tiny best time': 5,
-  'timed, inside the floor of a tiny best time': 5, 'timed, a long written limit and a tiny best time': 5, 'timed, a best time above its fixed number': 4000, 'timed, a hand limit above one and a half times its best time': 100 };
-const HAND = { 'timed, a hand limit above one and a half times its best time': 5000 };
+const bodyHash = function (body) { return require('crypto').createHash('sha256').update(body).digest('hex').slice(0, 32); };
+const waits = function (ms) { return 'function () { return wait(' + ms + '); }'; };
+const TIMES = {};
+TIMES[bodyHash(waits(100))] = 100;
+TIMES[bodyHash(waits(200))] = 100;
+TIMES[bodyHash(waits(1300))] = 1000;
+TIMES[bodyHash(waits(150))] = 5;
+TIMES[bodyHash(waits(400))] = 200;
+TIMES[bodyHash(waits(9))] = 100;
+TIMES['timed, its body changed since its time was measured'] = 100;
 const WAITED = [
   "'use strict';",
   "const test = " + REPORTER + ";",
@@ -223,7 +229,6 @@ function probeTree(port) {
   put('spirit/zzprobe/test/own.js', OWN_OVER);
   put('spirit/zzprobe/test/timed.js', TIMED);
   put('spirit/zzprobe/times.json', JSON.stringify(TIMES));
-  put('spirit/zzprobe/limits.json', JSON.stringify(HAND));
   put('spirit/zzprobe/test/stepped.js', STEPPED);
   put('spirit/zzprobe/test/waited.js', WAITED);
   put('spirit/zzprobe/test/burst.js', BURST);
@@ -236,7 +241,7 @@ function probeTree(port) {
   put('spirit/zzprobe/test/bare.js', BARE);
   put('spirit/zzprobe/test/awake.js', AWAKE);
   put('spirit/zzprobe/test/watcher.js', WATCHER);
-  put('spirit/zzprobe/steppedTimes.json', JSON.stringify({ 'stepped, a timed one takes 1500 ms': 100 }));
+  put('spirit/zzprobe/steppedTimes.json', JSON.stringify({ [bodyHash(waits(1500))]: 100 }));
   put('spirit/testicle/run/none/script.js', GENERAL);
   put('spirit/testicle/run/node/script.js', GENERAL_TWO);
   put('spirit/test/zzProbeOwn.js', OWN_SUITE);
@@ -646,35 +651,32 @@ test.run('the suite\'s success reaches the node only after every report of its t
 }, test.limit.quick);
 
 test.run('a suite given its tests best times runs to its end', 0.4, async function () {
-  W.timed = await runSuite(W.tree.run, 'spirit/zzprobe/test/timed.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'times.json'), SPIRIT_TEST_LIMITS: path.join(W.tree.run, 'spirit', 'zzprobe', 'limits.json') });
+  W.timed = await runSuite(W.tree.run, 'spirit/zzprobe/test/timed.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'times.json') });
   return /Test completed\./.test(W.timed.out) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
 test.run('a test that takes as long as its best time passes', 0.4, function () {
   return !!W.timed && markIn(W.timed.out, 'timed, as long as its best time') === '✅';
 }, test.limit.quick);
-test.run('a test that takes twice its best time is red: its limit is one and a half times its best time, no more', 0.8, function () {
-  return !!W.timed && markIn(W.timed.out, 'timed, twice its best time') === '❌';
+test.run('a test that runs past 1.5 times its best time is red, as a hang: 200 ms against a best of 100 ms', 0.4, function () {
+  return !!W.timed && markIn(W.timed.out, 'timed, past 1.5 times its best time') === '❌';
 }, test.limit.quick);
-test.run('a test inside one and a half times its best time passes', 0.6, function () {
-  return !!W.timed && markIn(W.timed.out, 'timed, inside one and a half times its best time') === '✅';
+test.run('a test inside 1.5 times its best time passes: 1300 ms against a best of 1000 ms', 0.4, function () {
+  return !!W.timed && markIn(W.timed.out, 'timed, 1.3 times a longer best time') === '✅';
 }, test.limit.quick);
-test.run('a test with no best time keeps its fixed number and passes', 0.4, function () {
-  return !!W.timed && markIn(W.timed.out, 'timed, with no time yet') === '✅';
+test.run('a test with no best time gets 1 s and passes inside it', 0.4, function () {
+  return !!W.timed && markIn(W.timed.out, 'timed, with no time yet, inside 1 s') === '✅';
 }, test.limit.quick);
-test.run('a tiny best time gives a limit of 100 ms: 300 ms is red', 0.8, function () {
-  return !!W.timed && markIn(W.timed.out, 'timed, past the floor of a tiny best time') === '❌';
+test.run('a test with no best time gets 1 s whatever number and reason it was written with: 1500 ms against a written 5 s is red', 0.6, function () {
+  return !!W.timed && markIn(W.timed.out, 'timed, with no time yet, written with 5 s and a reason') === '❌';
 }, test.limit.quick);
-test.run('a tiny best time passes inside 100 ms: 50 ms is green', 0.4, function () {
-  return !!W.timed && markIn(W.timed.out, 'timed, inside the floor of a tiny best time') === '✅';
+test.run('a test whose body changed since its time was measured gets no time but 1 s: 500 ms passes, though its title had a time of 100 ms', 0.6, function () {
+  return !!W.timed && markIn(W.timed.out, 'timed, its body changed since its time was measured') === '✅';
 }, test.limit.quick);
-test.run('a long written limit gives nothing once a best time is known: 300 ms against a best time of 5 ms and a written 6000 is red', 0.8, function () {
-  return !!W.timed && markIn(W.timed.out, 'timed, a long written limit and a tiny best time') === '❌';
+test.run('a tiny best time has no floor: 150 ms against a best of 5 ms is red', 0.4, function () {
+  return !!W.timed && markIn(W.timed.out, 'timed, a tiny best time') === '❌';
 }, test.limit.quick);
-test.run('a best time above the fixed number never loosens it: 1500 ms past a 1000 ms fixed limit is red', 0.4, function () {
-  return !!W.timed && markIn(W.timed.out, 'timed, a best time above its fixed number') === '❌';
-}, test.limit.quick);
-test.run('a limit set by hand is capped at one and a half times the best time too: 400 ms against a hand 5000 and a best time of 100 is red', 0.8, function () {
-  return !!W.timed && markIn(W.timed.out, 'timed, a hand limit above one and a half times its best time') === '❌';
+test.run('a test written with 30 s and a reason gets no more than 1.5 times its best time: 400 ms against a best of 200 ms is red', 0.6, function () {
+  return !!W.timed && markIn(W.timed.out, 'timed, written with 30 s and a reason, past 1.5 times its best time') === '❌';
 }, test.limit.quick);
 
 test.run('a suite whose tests have no time, or a long one, runs to its end', 0.4, async function () {

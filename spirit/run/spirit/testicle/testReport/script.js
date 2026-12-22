@@ -264,7 +264,6 @@ process.on('SIGTERM', stopAsked);
 process.on('message', function (m) { if (m && m.stop === true) stopAsked(); });
 if (process.channel) process.channel.unref();
 
-const TIMED_FLOOR_MS = 100;
 const TIMED_FACTOR = 1.5;
 let timesHeld = null;
 function bestTimes() {
@@ -278,25 +277,10 @@ function bestTimes() {
   } catch (e) { timesHeld = {}; }
   return timesHeld;
 }
-let limitsHeld = null;
-function handLimits() {
-  if (limitsHeld) return limitsHeld;
-  limitsHeld = {};
-  const file = process.env.SPIRIT_TEST_LIMITS;
-  if (!file) return limitsHeld;
-  try {
-    const v = JSON.parse(require('fs').readFileSync(file, 'utf8'));
-    if (v && typeof v === 'object' && !Array.isArray(v)) limitsHeld = v;
-  } catch (e) { limitsHeld = {}; }
-  return limitsHeld;
-}
+function bodyHash(t) { return require('crypto').createHash('sha256').update(String(t.over ? t.judge : t.body)).digest('hex').slice(0, 32); }
 function limitOf(t) {
-  const byHand = Number(handLimits()[t.title]);
-  const fixed = Number(t.limit) > 0 ? Number(t.limit) : test.limit.quick;
-  const base = byHand > 0 ? byHand : fixed;
-  const best = Number(bestTimes()[t.title]);
-  if (!(best > 0)) return base;
-  return Math.min(base, Math.max(TIMED_FLOOR_MS, Math.ceil(best * TIMED_FACTOR)));
+  const best = Number(bestTimes()[bodyHash(t)]);
+  return best > 0 ? Math.ceil(best * TIMED_FACTOR) : test.limit.quick;
 }
 
 function one(t) {
@@ -434,7 +418,7 @@ async function runAll() {
     seen[once] = true;
     const v = t.verdict || { pass: false };
     const severity = v.crash ? 0.7 : (sev >= 0 && sev <= 1 ? sev : 0.7);
-    const testHash = require('crypto').createHash('sha256').update(String(t.over ? t.judge : t.body)).digest('hex').slice(0, 32);
+    const testHash = bodyHash(t);
     const row = function (rowScript, pass, rowSeverity) {
       if (pass) { test.successCount++; line(title + ' ' + ICON.SUCCESS + (t.needed ? ' (' + t.needed + ')' : '')); }
       else {

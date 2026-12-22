@@ -822,7 +822,7 @@ test.run('however many timed runs testicle starts, it keeps one temp folder for 
   return (timed >= 2 && forTimes.length === 1) || false;
 }, test.limit.quick);
 
-test.run('a best time holds for the script it was measured on: run again unchanged a suite is handed its times, once its script changed it is handed none, and none of a check whose last result was red', 0.8, async function () {
+test.run('a best time holds for the test it was measured on: run again unchanged a suite is handed its times, still once its script changed, and none of a check whose last result was red', 0.8, async function () {
   if (!rested) return false;
   const timedNow = async function (start) {
     const from = runlog().length;
@@ -838,7 +838,7 @@ test.run('a best time holds for the script it was measured on: run again unchang
   await timedNow(function () { return press(ND, NDS); });
   await ask('testicle.result', { script: ND, suite: NDS, test: 'node answers', verified: false, severity: 0.5, ms: 5 });
   const afterRed = await timedNow(function () { return press(ND, NDS); });
-  return again === true && changed === false && afterRed === false;
+  return again === true && changed === true && afterRed === false;
 }, test.limit.quick);
 
 const LITTER = 'it leaves nothing new in the run folder', STRAY = 'it leaves no temp folder behind';
