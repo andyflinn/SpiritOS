@@ -54,6 +54,7 @@ const dependency = spirit.requireScript('spirit/app/testicle/dependency/script.j
 const exposed = spirit.requireScript('spirit/app/testicle/exposed/script.js').open(db);
 
 const testTable = spirit.requireScript('spirit/app/testicle/testicle/script.js').open(db);
+testTable.shedAll(10);
 const HOLD_MS = 60 * 60000;
 function isCognitive(suite) { return spirit.requireScript('spirit/type/object/cognitiveJob/script.js').isPlace(suite); }
 function titleProblem(v) { try { spirit.requireScript('spirit/type/string/description/script.js').isValid(v); return ''; } catch (e) { return (e && e.message) || 'not a valid title'; } }

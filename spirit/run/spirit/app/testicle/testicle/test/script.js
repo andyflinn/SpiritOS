@@ -12,7 +12,7 @@ const AT = 'spirit/a/test/script.js';
 const BT = 'spirit/b/test/script.js';
 const G1 = 'spirit/test/g1.js';
 const COG = 'spirit/a/cognitive/job/gaps.json';
-const VERBS = ['add', 'tested', 'retire', 'shed', 'row', 'current', 'history', 'ofSuite', 'currentOf', 'titlesOf', 'rowsOf', 'erase', 'titlesElsewhere', 'titleInSuite', 'ofTitle', 'retitle', 'currents', 'reds', 'redsBySeverity', 'redSuitesOf', 'redCount', 'blueCount', 'topTest', 'topScript', 'timed', 'classifiedBy', 'redScriptsOf', 'testsSince', 'retireOfPair', 'dropPair', 'dropScript', 'dropNamed', 'named'];
+const VERBS = ['add', 'tested', 'retire', 'shed', 'shedAll', 'row', 'current', 'history', 'ofSuite', 'currentOf', 'titlesOf', 'rowsOf', 'erase', 'titlesElsewhere', 'titleInSuite', 'ofTitle', 'retitle', 'currents', 'reds', 'redsBySeverity', 'redSuitesOf', 'redCount', 'blueCount', 'topTest', 'topScript', 'timed', 'classifiedBy', 'redScriptsOf', 'testsSince', 'retireOfPair', 'dropPair', 'dropScript', 'dropNamed', 'named'];
 
 let E = null;
 const fresh = function () { const db = new DatabaseSync(':memory:'); return { db: db, x: E.open(db) }; };
@@ -104,6 +104,15 @@ test.run('shed keeps the ten newest retired rows of a title and deletes every ol
   const left = f.x.history(A, AT, 'flipping').map(function (r) { return r.id; });
   const want = [flips[13]].concat(flips.slice(3, 13).reverse());
   return (gone.length === 3 && gone.every(function (r) { return f.x.row(r.id) === null; }) && json(left) === json(want) && !!f.x.row(other)) || false;
+}, test.limit.quick);
+test.run('shedAll keeps the ten newest retired rows of every title and deletes every older one completely, and answers how many it deleted', 0.8, function () {
+  if (!E) return false;
+  const f = fresh();
+  const many = function (title, n) { const ids = []; for (let i = 0; i < n; i++) { const id = add(f, A, AT, title); ids.push(id); f.x.retire(id); } return ids; };
+  const a = many('fourteen', 14), b = many('three', 3), c = add(f, A, AT, 'current');
+  const n = f.x.shedAll(10);
+  const ids = function (t) { return f.x.history(A, AT, t).map(function (r) { return r.id; }); };
+  return (n === 4 && json(ids('fourteen')) === json(a.slice(4).reverse()) && json(ids('three')) === json(b.slice().reverse()) && !!f.x.row(c)) || false;
 }, test.limit.quick);
 test.run('history answers every row of a script, suite and title, the newest id first, retired ones too; rowsOf answers the same rows in id order', 0.4, function () {
   if (!E) return false;
