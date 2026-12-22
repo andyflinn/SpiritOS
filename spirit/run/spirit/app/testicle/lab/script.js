@@ -76,7 +76,7 @@ function gitIn(dir, args) {
     return String(d.stdout).trim();
   });
 }
-function keptOf(s) { return s.folder + '-kept'; }
+function keptOf(s) { return TEMP.path('spirit/app/testicle/lab/kept' + s.id, { run: path.join(LABNODES.REPO, 'spirit', 'run') }); }
 async function removeTree(dir) {
   try { await gitIn(LABNODES.LAB_REPO, ['worktree', 'remove', '--force', '--force', dir]); } catch (e) { }
   await fs.promises.rm(dir, { recursive: true, force: true });
