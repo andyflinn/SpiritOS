@@ -93,7 +93,7 @@ function dropTree(s) {
 async function treeAt(s, sha) {
   const kept = keptOf(s);
   const moved = await turn(async function () {
-    if (fs.existsSync(s.folder)) await removeTree(s.folder);
+    if (fs.existsSync(s.folder)) return true;
     if (!fs.existsSync(kept)) return false;
     try { await gitIn(LABNODES.LAB_REPO, ['worktree', 'move', kept, s.folder]); return true; } catch (e) { await removeTree(kept); return false; }
   });
