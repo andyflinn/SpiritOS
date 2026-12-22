@@ -407,13 +407,15 @@ const judged = function (gaps) { P.plant(COG_STATE, JSON.stringify({ cognitive: 
 const GAPS = '(function () { var c = window.__t.center(); var t = c ? Array.prototype.slice.call(c.querySelectorAll(".tab-content")).filter(function (e) { return e.offsetParent !== null; })[0] : null; return t ? Array.prototype.filter.call(t.querySelectorAll("table"), function (x) { return x.getClientRects().length > 0; })[0] || null : null; }())';
 const press = function (word) { return c.evaluate('(function () { var t = ' + GAPS + '; if (!t) return false; var h = Array.prototype.filter.call(t.querySelectorAll("th"), function (x) { return String(x.innerText || "").indexOf(' + JSON.stringify(word) + ') !== -1; })[0]; if (!h) return false; (h.querySelector("button") || h).click(); return true; }())'); };
 const column = async function (i) { return (await gapRows()).map(function (r) { return Number(r[i]); }); };
+const arrowOf = function (word) { return c.evaluate('(function () { var t = ' + GAPS + '; if (!t) return ""; var h = Array.prototype.filter.call(t.querySelectorAll("th"), function (x) { return String(x.innerText || "").indexOf(' + JSON.stringify(word) + ') !== -1; })[0]; var m = h ? /[▲▼]/.exec(String(h.innerText || "")) : null; return m ? m[0] : ""; }())'); };
 const sortsBy = async function (word, i) {
-  const was = JSON.stringify(await column(i));
+  const was = await arrowOf(word);
   if (!(await press(word))) return false;
-  await until(function () { return column(i).then(function (c0) { return JSON.stringify(c0) !== was; }); }, 3000);
+  if (!(await until(function () { return arrowOf(word).then(function (a) { return !!a && a !== was; }); }, 3000))) return false;
+  const turned = await arrowOf(word);
   const first = await column(i);
   if (!(await press(word))) return false;
-  await until(function () { return column(i).then(function (c0) { return JSON.stringify(c0) !== JSON.stringify(first); }); }, 3000);
+  if (!(await until(function () { return arrowOf(word).then(function (a) { return !!a && a !== turned; }); }, 3000))) return false;
   const second = await column(i);
   const up = first.slice().sort(function (a, b) { return a - b; });
   const down = up.slice().reverse();
@@ -1299,10 +1301,13 @@ test.run('the first press disarms after ten seconds: a press after them only arm
   await until(function () { return c.evaluate('(function () { var b = window.__zzClear; return b ? String(b.innerText || b.textContent || "").trim() : null; }())').then(function (t) { return !!t && t !== before; }); }, 5000);
   await until(function () { return c.evaluate('(function () { var b = window.__zzClear; return b ? String(b.innerText || b.textContent || "").trim() : null; }())').then(function (t) { return t === before; }); }, 15000);
   const back = await c.evaluate('(function () { var b = window.__zzClear; return b ? String(b.innerText || b.textContent || "").trim() : null; }())');
+  const hooked = await c.evaluate('(function () { var T = window.spirit.app.testicle; var f = T && T["script.json.clear"]; if (typeof f !== "function") return false; window.__clearAsks = 0; window.__clearWas = f; T["script.json.clear"] = function () { window.__clearAsks += 1; return f.apply(this, arguments); }; return true; }())');
+  if (!hooked) return false;
   await c.evaluate(CLEARCLICK);
-  await until(function () { return c.evaluate('(function () { var b = window.__zzClear; return b ? String(b.innerText || b.textContent || "").trim() : null; }())').then(function (t) { return !!t && t !== before; }); }, 5000);
-  if (await until(function () { return Promise.resolve(fileNow() !== was); }, 1000)) return false;
-  return (!!before && back === before && fileNow() === was) || false;
+  const armed = await until(function () { return c.evaluate('(function () { var b = window.__zzClear; return b ? String(b.innerText || b.textContent || "").trim() : null; }())').then(function (t) { return !!t && t !== before; }); }, 5000);
+  await pageTurns();
+  const asks = await c.evaluate('(function () { var n = window.__clearAsks; window.spirit.app.testicle["script.json.clear"] = window.__clearWas; return n; }())');
+  return (!!before && back === before && !!armed && asks === 0 && fileNow() === was) || false;
 }, test.limit.long, { why: 'it arms, waits out the ten seconds and presses once more' });
 test.run('in auto the run panel shows no Erase All Data button, and in manual it is back', 0.6, async function () {
   if (!runPanel) return false;
