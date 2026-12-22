@@ -3,6 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { DatabaseSync } = require('node:sqlite');
 const RUN = spirit.runRoot;
 const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
@@ -142,26 +143,33 @@ test.run('chat.read before a line\'s UTC time answers the line before it, and af
   return (before.length === 1 && before[0].seq === 1 && after.length === 1 && after[0].seq === 2) || false;
 }, test.limit.quick);
 
-const fill = async function (from, to) {
-  const write = function (text) { return X.call(ID + '.line.write', { to: X.K, text: text, re: { writer: '', seq: 0 } }); };
-  for (let i = from; i < to; i += 25) {
-    const batch = [];
-    for (let k = i; k < i + 25; k++) batch.push(write('zz filler ' + k));
-    if ((await Promise.all(batch)).some(function (r) { return r.status !== 200; })) return false;
-  }
-  return true;
+const FILLED = 1000;
+const fill = function () {
+  let d = null;
+  try {
+    d = new DatabaseSync(path.join(X.state, 'chat.db'), { timeout: 5000 });
+    const peer = d.prepare('SELECT highestSent FROM peers WHERE peer = ?').get(X.K);
+    if (!peer) return false;
+    const add = d.prepare("INSERT INTO lines (peer, sent, seq, created, text, received, reWriter, reSeq, refused, refusedMs) VALUES (?, 1, ?, ?, ?, 0, '', 0, '', 0)");
+    const first = Number(peer.highestSent) + 1;
+    d.exec('BEGIN');
+    for (let k = 0; k < FILLED; k++) add.run(X.K, first + k, Date.now(), 'zz filler ' + k);
+    d.prepare('UPDATE peers SET highestSent = ? WHERE peer = ?').run(first + FILLED - 1, X.K);
+    d.exec('COMMIT');
+    return true;
+  } catch (e) { return false; } finally { try { if (d) d.close(); } catch (e) {  } }
 };
-test.run('a line with the needle is written, then the first 500 lines after it', 0.2, async function () {
+test.run('a line with the needle is written, then a thousand lines after it are put straight into the chat database', 0.2, async function () {
   if (!X.K) return false;
   if ((await X.call(ID + '.line.write', { to: X.K, text: 'zz needle oldest', re: { writer: '', seq: 0 } })).status !== 200) return false;
-  X.half = await fill(0, 500);
-  return X.half || false;
-}, test.limit.long, { why: 'it writes 500 lines' });
+  X.filled = fill();
+  return X.filled || false;
+}, test.limit.quick);
 test.run('past a thousand lines, chat.search finds the newest needle, never the oldest, and says more', 0.6, async function () {
-  if (!X.half || !(await fill(500, 1000))) return false;
+  if (!X.filled) return false;
   if ((await X.call(ID + '.line.write', { to: X.K, text: 'zz needle newest', re: { writer: '', seq: 0 } })).status !== 200) return false;
   const r = await X.call(ID + '.chat.search', { peer: X.K, text: 'needle', who: '' });
   const texts = labels(r.body).map(function (l) { return l.text; });
   return (r.status === 200 && texts.indexOf('zz needle newest') !== -1 && texts.indexOf('zz needle oldest') === -1 && !!r.body && r.body.more === true) || false;
-}, test.limit.long, { why: 'it writes the other 500 lines' });
+}, test.limit.quick);
 

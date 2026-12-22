@@ -14,6 +14,7 @@ A scratch node of its own; the app switched on (`app.active {key: chat}`); every
 - **A line written is kept**: `line.write` to a key nobody answers answers `seq` 1, `refused` or `pending`; `chat.read` holds it (written here, its text, marked unsent); `chats.search` then has that chat; the next line is `seq` 2.
 - **A line is the grant to answer** (G4.6): after it, `auth.query` says the key may `chat.line.receive`, and never `chatClerver.line.receive`.
 - **chat.search** finds the written line by its text with who `me`, and none with who `them`.
+- **chat.search scans the newest thousand lines** (MAX_SCANNED_LINES): a needle written, a thousand lines after it, a needle written again: it finds the newest, never the oldest, and says more. The thousand lines are put straight into the scratch node's chat.db in one transaction; written one by one through `line.write`, they took 21 s on Andy's Windows node (goal/G49.75, Andy: "FUCKING RIDICULOUS"). Both needles still go through `line.write`.
 
 ## What its test must try to break
 
