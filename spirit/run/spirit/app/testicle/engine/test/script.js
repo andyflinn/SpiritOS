@@ -107,7 +107,6 @@ function scratch() {
   put(GEN, GENERAL_FAKE(paths(GEN), 'general')); put(GNODE, GENERAL_FAKE(paths(GNODE), 'node')); put(GBR, GENERAL_FAKE(paths(GBR), 'browser'));
   const on = path.join(run, 'spirit', 'state', 'app', 'testicle');
   put(path.relative(run, path.join(on, 'node.json')), JSON.stringify({ active: true }));
-  put(path.relative(run, path.join(on, 'data', 'preferences.json')), JSON.stringify({ debug: true }));
   DB = path.join(on, 'data', 'testicle.db');
 }
 let ctrl = {};
@@ -207,6 +206,14 @@ test.run('the provided node comes up again on the planted tree, testicle on in d
   scratch();
   return (await boot()) || false;
 }, test.limit.slow, { why: 'it stops the provided node, plants its tree and starts it again' });
+test.run('in a lab tree testicle is in debug mode unasked: rows for its fakes folder alone, none for its engine', 0.8, async function () {
+  if (!up()) return false;
+  const names = function (r) { return ((r && r.body && r.body.items) || []).map(function (i) { return i.key; }); };
+  let all = [];
+  await until(function () { return ask('script.search', { text: '' }).then(function (r) { all = names(r); return all.length > 0; }); }, 900);
+  const engine = names(await ask('script.search', { text: 'spirit/app/testicle/engine/script.js' }));
+  return (all.length > 0 && all.every(function (n) { return n.indexOf('spirit/app/testicle/temp/') === 0; }) && engine.indexOf('spirit/app/testicle/engine/script.js') === -1) || false;
+}, test.limit.quick);
 
 test.run('preferences answers one object, preferences: interactive true and scriptJson false by default', 0.4, async function () {
   if (!up()) return false;
@@ -1413,21 +1420,20 @@ test.run('a row of suite.search holds its key and the fields the suite list draw
 }, test.limit.quick);
 
 const SCRIPT_DRAWN = ['name', 'changed', 'reClassify', 'browserOnly', 'nodeOnly'];
-const ITS_ENGINE = 'spirit/app/testicle/engine/script.js';
-test.run('script.search answers the script rows of the table as items and more, the engine of testicle among them', 0.8, async function () {
+test.run('script.search answers the script rows of the table as items and more, the node fake among them', 0.8, async function () {
   if (!up()) return false;
   const r = await ask('script.search', { text: '' });
   const keys = ((r.body && r.body.items) || []).map(function (i) { return i.key; });
-  return (r.status === 200 && typeof r.body.more === 'boolean' && keys.indexOf(ITS_ENGINE) !== -1) || false;
+  return (r.status === 200 && typeof r.body.more === 'boolean' && keys.indexOf(ND) !== -1) || false;
 }, test.limit.quick);
 test.run('script.search with the full path of a script answers that script first', 0.8, async function () {
   if (!up()) return false;
-  const r = await ask('script.search', { text: ITS_ENGINE });
-  return (r.status === 200 && ((r.body.items || [])[0] || {}).key === ITS_ENGINE) || false;
+  const r = await ask('script.search', { text: ND });
+  return (r.status === 200 && ((r.body.items || [])[0] || {}).key === ND) || false;
 }, test.limit.quick);
 test.run('a row of script.search holds its key and the fields the script list draws, no hash and no deleted', 0.8, async function () {
   if (!up()) return false;
-  const rows = rawItems(await ask('script.search', { text: ITS_ENGINE }));
+  const rows = rawItems(await ask('script.search', { text: ND }));
   return (rows.length > 0 && rows.every(function (row) { return Object.keys(row).every(function (k) { return SCRIPT_DRAWN.indexOf(k) !== -1; }); })) || false;
 }, test.limit.quick);
 
@@ -1468,7 +1474,7 @@ test.run('flagging the suite of a failed row to run again leaves the error count
   heard.stop();
   return (stands && before.length > 0 && before[before.length - 1] >= 1 && all[all.length - 1] === before[before.length - 1]) || false;
 }, test.limit.quick);
-const COGNITIVE = 'spirit/app/testicle/zzjob/cognitive/job/zzjob.json';
+const COGNITIVE = 'spirit/app/testicle/temp/zzjob/cognitive/job/zzjob.json';
 test.run('a failed row of the cognitive suite, at any severity, leaves the error count the stream tells and the red search as they were, and a failed row of a code suite raises the count by one', 0.8, async function () {
   if (!up()) return false;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
@@ -1498,7 +1504,7 @@ test.run('a failed row of the cognitive suite, at any severity, leaves the error
 }, test.limit.quick);
 test.run('the red verb leaves out the rows of the cognitive suite, however severe, and keeps those of a test folder under cognitive/job', 0.8, async function () {
   if (!up()) return false;
-  const OWNJOB = 'spirit/app/testicle/zz/cognitive/job/zz/test/script.js';
+  const OWNJOB = 'spirit/app/testicle/temp/zz/cognitive/job/zz/test/script.js';
   await ask('testicle.result', { script: NONE, suite: OWNJOB, test: 'a job app\'s own test fails', verified: false, severity: 1 });
   await ask('testicle.result', { script: NONE, suite: COGNITIVE, test: 'cognitive: the most severe gap', verified: false, severity: 1 });
   const r = await ask('red', {});
@@ -1579,23 +1585,23 @@ test.run("testicle's manifest.json sets remote false, and its remote refuses eve
   const r = await call('spirit.app.testicle.remote', {});
   return (!!m && m.remote === false && r.status >= 400 && /no remote support/.test(r.text)) || false;
 }, test.limit.quick);
-const ZJ = 'spirit/app/testicle/zzjob/';
+const ZJ = 'spirit/app/testicle/temp/zzjob/';
 const JOB = COGNITIVE;
 const JUDGES = 'zz judges the documentation';
 let CALLS = '';
 const jobCalls = function () { try { return fs.readFileSync(CALLS, 'utf8').split('\n').filter(Boolean).map(parsed); } catch (e) { return []; } };
 function plantJob() {
   CALLS = path.join(s.root, 'jobcalls.txt');
-  put(ZJ + 'script.js', "'use strict';\nif (typeof require === 'function') require('../../../script.js').requireScript('" + ZJ + "client/script.js'); else window.spirit.requireScript('" + ZJ + "client/script.js');\nmodule.exports = {\n  verbs: ['run'],\n};\n");
-  put(ZJ + 'client/script.js', "'use strict';\n(function client(given, out) {\n  var OUT = out || {};\n  if (!out && typeof module !== 'undefined' && module) module.exports = OUT;\n  var D = typeof require === 'function' ? require('../../../../script.js').requireScript('spirit/client/script.js') : given;\n  if (!D) { var got = window.spirit.requireScript('spirit/client/script.js'); if (got && typeof got.then === 'function') got.then(function (g) { if (g && typeof g.getPath === 'function') client(g, OUT); }); else if (got && typeof got.getPath === 'function') client(got, OUT); return; }\n  D.makeStore(OUT, 'spirit.app.testicle.zzjob', function () { return {}; });\n}());\n");
+  put(ZJ + 'script.js', "'use strict';\nif (typeof require === 'function') require('../../../../script.js').requireScript('" + ZJ + "client/script.js'); else window.spirit.requireScript('" + ZJ + "client/script.js');\nmodule.exports = {\n  verbs: ['run'],\n};\n");
+  put(ZJ + 'client/script.js', "'use strict';\n(function client(given, out) {\n  var OUT = out || {};\n  if (!out && typeof module !== 'undefined' && module) module.exports = OUT;\n  var D = typeof require === 'function' ? require('../../../../script.js').requireScript('spirit/client/script.js') : given;\n  if (!D) { var got = window.spirit.requireScript('spirit/client/script.js'); if (got && typeof got.then === 'function') got.then(function (g) { if (g && typeof g.getPath === 'function') client(g, OUT); }); else if (got && typeof got.getPath === 'function') client(got, OUT); return; }\n  D.makeStore(OUT, 'spirit.app.testicle.temp.zzjob', function () { return {}; });\n}());\n");
   put(ZJ + 'manifest.json', JSON.stringify({ icon: 'z', label: 'zz job', intrinsic: false, runArguments: true }));
   put(ZJ + 'run.json', JSON.stringify({ description: 'A stand-in cognitive job: notes the call and reports one script passed.', request: { script: 'spirit/type/string/file/scriptSelect/script.js?' }, reply: {} }));
-  put(ZJ + 'cgi/script.js', "'use strict';\nrequire('../../../../script.js');\nconst fs = require('fs');\nconst appServer = spirit.requireScript('spirit/server/app/script.js');\n" +
+  put(ZJ + 'cgi/script.js', "'use strict';\nrequire('../../../../../script.js');\nconst fs = require('fs');\nconst appServer = spirit.requireScript('spirit/server/app/script.js');\n" +
     "appServer.serve({ run: { handler: function (args) { fs.appendFileSync(" + JSON.stringify(CALLS) + ", JSON.stringify({ script: (args && args.script) || '' }) + '\\n');\n" +
     "  setImmediate(function () { Promise.resolve(spirit.requireScript('spirit/app/testicle/script.js')).then(function (t) { return t['testicle.result']({ script: " + JSON.stringify(NONE) + ", suite: " + JSON.stringify(JOB) + ", test: " + JSON.stringify(JUDGES) + ", verified: true, severity: 0 }); }).then(null, function () {}).then(function () { setTimeout(function () { process.exit(0); }, 250); }); });\n" +
     "  return {}; } } });\n");
   put(JOB, JSON.stringify({ prompt: 'zz' }));
-  const on = path.join(s.run, ...SPIRIT.statePath(SPIRIT.slashedPath('spirit.app.testicle.zzjob')).split('/'));
+  const on = path.join(s.run, ...SPIRIT.statePath(SPIRIT.slashedPath('spirit.app.testicle.temp.zzjob')).split('/'));
   put(path.relative(s.run, path.join(on, 'node.json')), JSON.stringify({ active: true }));
 }
 const dueFor = async function (title, script) {
@@ -1610,7 +1616,7 @@ test.run('a node restarts with a stand-in cognitive job app planted, and the sta
   const ok = await boot();
   if (!ok) return false;
   await call('spirit.app.testicle.preferences', { preferences: { interactive: true } });
-  const r = await call('spirit.app.testicle.zzjob.run', {});
+  const r = await call('spirit.app.testicle.temp.zzjob.run', {});
   const heard = await until(function () { return Promise.resolve(jobCalls().length >= 1); }, 20000);
   await idle(30000);
   return (r.status === 200 && !!heard) || false;
@@ -1631,7 +1637,7 @@ test.run('a script with a current row of that suite and title, red or green, is 
   await ask('testicle.result', { script: NONE, suite: JOB, test: title, verified: false, severity: 0.5 });
   await ask('testicle.result', { script: BR, suite: JOB, test: title, verified: true, severity: 0 });
   const keys = await dueFor(title);
-  return (!!keys && keys.indexOf(NONE) === -1 && keys.indexOf(BR) === -1 && keys.indexOf('spirit/app/testicle/client/script.js') !== -1) || false;
+  return (!!keys && keys.indexOf(NONE) === -1 && keys.indexOf(BR) === -1 && keys.indexOf(CLS_PART) !== -1) || false;
 }, test.limit.quick);
 test.run('a judged script is due again once its script changes, and one that did not change is not', 0.8, async function () {
   if (!up()) return false;
@@ -1659,8 +1665,8 @@ test.run('a change of a judged script never starts the job\'s run, interactive o
 }, test.limit.quick);
 test.run('due answers a script deeper under a test folder, a rule module, and never a file directly in one', 0.8, async function () {
   if (!up()) return false;
-  const deep = 'spirit/app/testicle/zz/test/any/zzRule/script.js';
-  const own = 'spirit/app/testicle/zz/test/any/zzRule/test/script.js';
+  const deep = 'spirit/app/testicle/temp/zz/test/any/zzRule/script.js';
+  const own = 'spirit/app/testicle/temp/zz/test/any/zzRule/test/script.js';
   put(deep, "'use strict';\nmodule.exports = {};\n");
   put(own, "'use strict';\n");
   let keys = null;

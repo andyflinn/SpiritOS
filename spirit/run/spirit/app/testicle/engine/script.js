@@ -144,18 +144,14 @@ function runLimitSet(a) {
   appServer.publish({ testicle: { runLimit: n } });
   return { runLimit: n };
 }
-const DEBUG_SCOPE = 'spirit/app/testicle/';
-const DEBUG = preferences.debug;
-function inScope(rel) { return !DEBUG || rel === CLASSIFY || String(rel).indexOf(DEBUG_SCOPE) === 0; }
-function ownSuite(suite) {
-  const s = String(suite || '');
-  return DEBUG && s.indexOf(DEBUG_SCOPE) === 0 && s.indexOf(DEBUG_SCOPE + 'temp/') !== 0 && PATH.isUnderTest(s);
-}
+const DEBUG_SCOPE = STAND_IN + '/';
+const DEBUG = spirit.requireScript('spirit/testicle/labNodes/script.js').NESTED;
+function inScope(rel) { return !DEBUG || String(rel).indexOf(DEBUG_SCOPE) === 0; }
 function onTheWay(rel) {
-  return !DEBUG || !rel || DEBUG_SCOPE.indexOf(rel + '/') === 0 || String(rel).indexOf(DEBUG_SCOPE) === 0 || rel === CLASSIFY || CLASSIFY.indexOf(rel + '/') === 0;
+  return !DEBUG || !rel || DEBUG_SCOPE.indexOf(rel + '/') === 0 || String(rel).indexOf(DEBUG_SCOPE) === 0;
 }
 if (DEBUG) console.error('testicle: debug mode, its scope ' + DEBUG_SCOPE);
-const WHOLE_RUNNERS = ['spirit/testicle/run/none/script.js', 'spirit/testicle/run/node/script.js', 'spirit/testicle/run/browser/script.js'].map(function (p) { return (DEBUG ? DEBUG_SCOPE + 'temp/' : '') + p; });
+const WHOLE_RUNNERS = ['spirit/testicle/run/none/script.js', 'spirit/testicle/run/node/script.js', 'spirit/testicle/run/browser/script.js'].map(function (p) { return (DEBUG ? DEBUG_SCOPE : '') + p; });
 const wholeAt = Object.create(null);
 function wholeOwed() {
   for (const r of WHOLE_RUNNERS) if (wholeAt[r] !== treeChangedAt && there(r)) return { whole: true, script: r, suite: r, title: '' };
@@ -165,7 +161,7 @@ function soon() {
   if (quiet) clearTimeout(quiet);
   quiet = setTimeout(function () { quiet = null; nextJob(); }, QUIET_MS);
 }
-const CLASSIFY = (DEBUG ? DEBUG_SCOPE + 'temp/' : '') + 'spirit/testicle/scriptClassify/script.js';
+const CLASSIFY = (DEBUG ? DEBUG_SCOPE : '') + 'spirit/testicle/scriptClassify/script.js';
 const CLASSIFYABLE = 'it loads, so it can be classified';
 const MOUNT_PAGE = 'spirit/app/testicle/pages/mount.html';
 function classifierParts() {
@@ -180,7 +176,6 @@ const CLASSIFY_SEVERITY = 0.8;
 const TOOL_DOWN = 3;
 const CLASSIFY_RETRY_MS = 60000;
 let classifyAfter = 0;
-function classifiable(name) { return !DEBUG || String(name).indexOf(DEBUG_SCOPE + 'temp/') === 0; }
 function blocked(script) { const r = testTable.current(script, CLASSIFY, CLASSIFYABLE); return !!r && !r.verified; }
 function fits(script, suite) {
   const kind = PATH.runnerKind(suite);
@@ -237,7 +232,7 @@ function chooseJob() {
   if ((!preferences.get().interactive || front.length > 0 || runAllNow) && there(CLASSIFY) && Date.now() >= classifyAfter) {
     const unclassified = scripts.unclassified();
     if (unclassified.some(function (r) { return PATH.isVendored(r.name); })) purgeMissing();
-    const owed = unclassified.filter(function (r) { return classifiable(r.name) && there(r.name); });
+    const owed = unclassified.filter(function (r) { return there(r.name); });
     if (owed.length) {
       const hashes = Object.create(null);
       owed.forEach(function (r) { hashes[r.name] = r.hash; });
@@ -247,10 +242,10 @@ function chooseJob() {
   while (front.length) {
     const f = front.shift();
     if (f.resume) { const again = batchOf(f.suite); if (again) return again; continue; }
-    if (there(f.script) && there(f.suite) && !ownSuite(f.suite) && !blocked(f.script) && !unfit(f.script, f.suite)) return f;
+    if (there(f.script) && there(f.suite) && !blocked(f.script) && !unfit(f.script, f.suite)) return f;
   }
   if (preferences.get().interactive && !runAllNow) return null;
-  const rows = suiteTable.flagged().filter(function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); });
+  const rows = suiteTable.flagged().filter(function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); });
   const red = function (r) { return r.outcome === 'red' ? 1 : 0; };
   rows.sort(function (a, b) { return (isGeneral(b.suite) - isGeneral(a.suite)) || (runnerRank(a.suite) - runnerRank(b.suite)) || (red(b) - red(a)) || ((Number(a.ms) || 0) - (Number(b.ms) || 0)) || (a.suite < b.suite ? -1 : a.suite > b.suite ? 1 : 0) || (a.script < b.script ? -1 : a.script > b.script ? 1 : 0); });
   if (!rows.length) return wholeOwed();
@@ -258,7 +253,7 @@ function chooseJob() {
   return { script: rows[0].script, suite: rows[0].suite, title: '' };
 }
 function batchOf(suite) {
-  const mine = suiteTable.flagged().filter(function (r) { return r.suite === suite && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); })
+  const mine = suiteTable.flagged().filter(function (r) { return r.suite === suite && there(r.script) && there(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); })
     .sort(function (a, b) { return a.script < b.script ? -1 : a.script > b.script ? 1 : 0; });
   if (!mine.length) return null;
   const hashes = Object.create(null);
@@ -501,8 +496,8 @@ async function suiteRun(sha) {
     fs.mkdirSync(states, { recursive: true });
     fs.writeFileSync(path.join(states, 'environment.json'), JSON.stringify({ PORT: await testicleDoor() }));
     if (DEBUG) {
-      fs.rmSync(path.join(lab.run, DEBUG_SCOPE, 'temp'), { recursive: true, force: true });
-      fs.cpSync(path.join(RUN, DEBUG_SCOPE, 'temp'), path.join(lab.run, DEBUG_SCOPE, 'temp'), { recursive: true, force: true });
+      fs.rmSync(path.join(lab.run, STAND_IN), { recursive: true, force: true });
+      fs.cpSync(path.join(RUN, STAND_IN), path.join(lab.run, STAND_IN), { recursive: true, force: true });
     }
     return treeState(lab.root);
   };
@@ -920,7 +915,7 @@ function pairs() { return pairsFresh(); }
 function runnersNow() {
   const files = Object.keys(tree.files());
   const at = function (base) {
-    return files.filter(function (r) { return PATH.isRunner(r) && (base ? r.indexOf(base + '/') === 0 : r.indexOf(STAND_IN + '/') !== 0); }).sort().filter(function (r) { return there(r) && inScope(r) && !(DEBUG && ownSuite(r)); });
+    return files.filter(function (r) { return PATH.isRunner(r) && (base ? r.indexOf(base + '/') === 0 : r.indexOf(STAND_IN + '/') !== 0); }).sort().filter(function (r) { return there(r) && inScope(r); });
   };
   return at('').concat(DEBUG ? at(STAND_IN) : []);
 }
@@ -1073,7 +1068,7 @@ function countsNow() {
 var OWED_GAP_MS = 1000;
 var owedToldAt = 0;
 var owedLater = null;
-function classifyOwed() { return scripts.owed(function (name) { return classifiable(name) && thereKeep(name); }); }
+function classifyOwed() { return scripts.owed(function (name) { return thereKeep(name); }); }
 function owedNow() { return { suites: suiteTable.owedRows(), classifications: classifyOwed() }; }
 function toldOwed() {
   let o = null;
@@ -1300,13 +1295,13 @@ function rawTtl() {
   const isHeld = paused();
   const auto = !preferences.get().interactive || !!runAllNow;
   const mine = function (r) { return !!job && !job.classify && r.suite === job.suite && (job.batch || r.script === job.script); };
-  const fits = function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && thereKeep(r.script) && thereKeep(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); };
+  const fits = function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && thereKeep(r.script) && thereKeep(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); };
   if (job && !job.classify) {
     const ms = jobLeftMs(job);
     if (ms > 0) { known = true; left += ms; parts.job = ms; }
   }
   if (classifyMs > 0 && ((job && job.classify) || (auto && !isHeld && Date.now() >= classifyAfter))) {
-    const owed = scripts.unclassified().filter(function (r) { return classifiable(r.name) && thereKeep(r.name); }).length;
+    const owed = scripts.unclassified().filter(function (r) { return thereKeep(r.name); }).length;
     if (owed > 0) { known = true; workPending = true; left += owed * classifyMs; parts.classify = owed * classifyMs; }
   }
   if (!isHeld) {
@@ -1389,7 +1384,7 @@ function clearScriptJson() {
   scriptJsonClear.clear();
   return {};
 }
-function runnable(r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !ownSuite(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); }
+function runnable(r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); }
 function startRunAll() {
   const now = Date.now();
   const rows = suiteTable.live().filter(runnable);

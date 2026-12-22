@@ -32,8 +32,12 @@ const itemsOf = function (r) {
   });
 };
 
-const SCRIPT = 'spirit/app/testicle/job/analyze/script.js';
-const SUITE = 'spirit/app/testicle/job/analyze/test/script.js';
+const FAKES = 'spirit/app/testicle/temp/zzServed/';
+const SCRIPT = FAKES + 'script.js';
+const SUITE = FAKES + 'test/script.js';
+const UNSERVABLE_SCRIPT = FAKES + 'server/script.js';
+const UNSERVABLE_SUITE = FAKES + 'server/test/script.js';
+const FAKE = "'use strict';\nmodule.exports = {};\n";
 const TITLE = 'zz a result the server test sets';
 const SERVED = ['script.get', 'script.search', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'testicle.hold', 'testicle.time.limit', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.red', 'busy', 'preferences', 'subscribe', 'unsubscribe'];
 const W = { node: null, on: '', P: null, base: '', up: false, none: null };
@@ -53,7 +57,7 @@ test.run('the provided node comes up again with testicle switched on over its ow
   W.P = planter(W.node.run, test);
   filesIn(W.on).forEach(function (f) { W.P.remove(path.relative(W.node.run, f)); });
   W.P.plant('spirit/state/app/testicle/node.json', JSON.stringify({ active: true }));
-  W.P.plant('spirit/state/app/testicle/data/preferences.json', JSON.stringify({ debug: true }));
+  [SCRIPT, SUITE, UNSERVABLE_SCRIPT, UNSERVABLE_SUITE].forEach(function (f) { W.P.plant(f, FAKE); });
   if (!(await W.node.start())) return false;
   W.base = W.node.base;
   W.up = !!(await until(function () { return call(W.base, 'spirit.app.testicle.preferences', {}).then(function (r) { return r.status === 200; }); }, 90000));
@@ -82,7 +86,6 @@ test.run('script.get answers the row of the script it names', 0.2, async functio
   await until(function () { return ask('script.get', { script: SCRIPT }).then(function (a) { r = a; return a.status === 200; }); }, 60000);
   return (!!r && r.status === 200 && !!r.body && r.body.name === SCRIPT) || false;
 }, test.limit.slow, { why: 'it waits for testicle to have read its tree at start' });
-const UNSERVABLE_SCRIPT = 'spirit/app/testicle/server/script.js';
 const namesOf = function (r) { return itemsOf(r).map(function (i) { return i.row.name; }); };
 test.run('script.search asked with no words answers a payload of rows, with more a boolean', 0.4, async function () {
   if (!W.up) return false;

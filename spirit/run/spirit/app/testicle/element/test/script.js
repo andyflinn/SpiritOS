@@ -65,7 +65,6 @@ async function provided() {
   filesIn(path.join(n.run, 'spirit', 'state', 'app', 'testicle')).forEach(function (f) { P.remove(path.relative(n.run, f)); });
   Object.keys(PLANT).forEach(function (f) { P.plant(f, PLANT[f]); });
   P.plant('spirit/state/app/testicle/node.json', JSON.stringify({ active: true }));
-  P.plant('spirit/state/app/testicle/data/preferences.json', JSON.stringify({ debug: true }));
   P.plant(T_SPIRIT + 'script.js', '\'use strict\';\n// the module the general stand-ins stand beside\n');
   P.plant(CLASSIFIER_STANDIN, FAKE_CLASSIFIER);
   GENERALS.forEach(function (g) { P.plant(g, MICRO_GENERAL); });

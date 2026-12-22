@@ -114,8 +114,8 @@ function standIn(q, s) {
   });
 }
 const askedAbout = function (mark) { return STAND.asked.filter(function (x) { return x.said.indexOf(mark) !== -1; }); };
-const Z = 'spirit/app/testicle/zz/doc/';
-const ZRUN = function (run) { return path.join(run, 'spirit', 'app', 'testicle', 'zz', 'doc'); };
+const Z = 'spirit/app/testicle/temp/zz/doc/';
+const ZRUN = function (run) { return path.join(run, 'spirit', 'app', 'testicle', 'temp', 'zz', 'doc'); };
 let P = null;
 const filesIn = function (dir, keep) {
   const out = [];
@@ -140,7 +140,7 @@ const plant = function (run) {
   said.request = 'spirit/type/object/zzPickyAsk/script.js';
   plantAt(run, verb, JSON.stringify(said, null, 2) + '\n');
   const on = path.join(run, 'spirit', 'state', 'app', 'testicle', 'data');
-  plantAt(run, path.join(on, 'preferences.json'), JSON.stringify({ debug: true, scriptJson: true }));
+  plantAt(run, path.join(on, 'preferences.json'), JSON.stringify({ scriptJson: true }));
   const one = function (name, md, json0, code) {
     const dir = path.join(ZRUN(run), name);
     plantAt(run, path.join(dir, 'script.js'), "'use strict';\nvar marker = '" + (code || 'CODE' + name) + "';\nmodule.exports = {};\n");

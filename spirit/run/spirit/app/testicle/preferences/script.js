@@ -10,16 +10,13 @@ function refuse() {
 
 function open(file) {
   let held = Object.assign({}, DEFAULTS);
-  let debug = false;
   try {
     const p = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (p && typeof p === 'object') {
       KEPT.forEach(function (k) { if (typeof p[k] === 'boolean') held[k] = p[k]; });
-      debug = p.debug === true;
     }
   } catch (e) { held = Object.assign({}, DEFAULTS); }
   return {
-    debug: debug,
     get: function () { return Object.assign({}, held); },
     set: function (given) {
       if (given !== undefined) {
@@ -30,7 +27,7 @@ function open(file) {
       const next = Object.assign({}, held, given || {});
       const changed = next.interactive !== held.interactive || next.scriptJson !== held.scriptJson;
       if (changed) {
-        const text = JSON.stringify(Object.assign(debug ? { debug: true } : {}, { interactive: next.interactive, scriptJson: next.scriptJson }), null, 2) + '\n';
+        const text = JSON.stringify({ interactive: next.interactive, scriptJson: next.scriptJson }, null, 2) + '\n';
         fs.writeFileSync(file, text);
         held = next;
       }

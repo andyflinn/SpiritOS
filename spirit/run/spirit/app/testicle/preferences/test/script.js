@@ -73,23 +73,14 @@ test.run('set refuses with no-such-argument a name the preferences do not hold, 
   const codes = [{ nope: true }, { interactive: 'false' }, { interactive: 1 }, { scriptJson: null }, { interactive: false, nope: true }, 'text', 7, null, [true]].map(function (g) { return code(function () { o.p.set(g); }); });
   return (codes.every(function (c) { return c === 'no-such-argument'; }) && json(o.p.get()) === json(DEFAULTS) && !fs.existsSync(o.f)) || false;
 }, test.limit.quick);
-test.run('a file that holds debug true keeps it when set writes the file; a file without it never gains it', 0.6, function () {
+test.run('it knows no debug: opened on a file holding debug true it hands out no debug, and set writes the file without it', 0.6, function () {
   if (!E) return false;
   const a = open(JSON.stringify({ debug: true, interactive: true, scriptJson: false }));
   a.p.set({ scriptJson: true });
-  const b = open(JSON.stringify({ interactive: true, scriptJson: false }));
-  b.p.set({ scriptJson: true });
   const ta = JSON.parse(fs.readFileSync(a.f, 'utf8'));
-  const tb = JSON.parse(fs.readFileSync(b.f, 'utf8'));
-  return (ta.debug === true && ta.scriptJson === true && !('debug' in tb) && tb.scriptJson === true) || false;
+  return (!('debug' in a.p) && !('debug' in ta) && ta.scriptJson === true) || false;
 }, test.limit.quick);
 test.run('the module knows nothing of the engine: its script requires no app server, no database and no engine', 0.4, function () {
   let c = ''; try { c = fs.readFileSync(path.join(RUN, SUBJECT), 'utf8'); } catch (e) { return false; }
   return (c.length > 0 && !/appServer|node:sqlite|testicle\/engine/.test(c)) || false;
-}, test.limit.quick);
-test.run('debug is true when the file holds debug true, and false for a file without it, a file where it is not true, and a file that is not there', 0.4, function () {
-  if (!E) return false;
-  const yes = open(JSON.stringify({ debug: true }));
-  const no = [open(JSON.stringify({ interactive: true })), open(JSON.stringify({ debug: 'true' })), open(JSON.stringify({ debug: 1 })), open()];
-  return (yes.p.debug === true && no.every(function (o) { return o.p.debug === false; })) || false;
 }, test.limit.quick);

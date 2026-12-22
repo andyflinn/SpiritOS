@@ -16,13 +16,6 @@ const WORDS = '#####';
 const PLANTS = (function () {
 const servers = ['spirit.app.agent', 'spirit.app.chat', 'spirit.app.desk', 'spirit.app.icons', 'spirit.app.testicle'];
 
-function before(run) {
-  const fs = require('fs');
-  const path = require('path');
-  const dir = path.join(run, 'spirit', 'state', 'app', 'testicle', 'data');
-  fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'preferences.json'), JSON.stringify({ debug: true }));
-}
 
 const PEER = 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=';
 const state = { item: '', peer: PEER };
@@ -60,7 +53,7 @@ function noWords(verb) {
   return /^spirit\.app\.desk\.(chat|items)\.search$/.test(verb) ? '' : undefined;
 }
 
-return { servers: servers, before: before, plant: plant, args: args, noWords: noWords };
+return { servers: servers, plant: plant, args: args, noWords: noWords };
 }());
 const SKIP_FOLDERS = /^(node_modules|state|\.git|vendor)$/;
 
@@ -94,8 +87,6 @@ test.run('the node its runner hands it is up, its search apps on and its rows pl
   if (!N.node) N.node = (tools.node && tools.node.node) || null;
   if (!N.node || !N.node.up) return false;
   if (N.node.planted) return true;
-  const run = N.node.run || (N.node.root ? path.join(N.node.root, 'spirit', 'run') : '');
-  if (run) PLANTS.before(run);
   for (const name of PLANTS.servers) {
     await raw('spirit.app.active', { key: name, active: true });
     await H.until(function () { return raw('spirit.verb', { branch: name, which: '' }).then(function (r) { return !!r.body && Array.isArray(r.body.verbs) && r.body.verbs.length > 0; }); }, ASK_MS);
