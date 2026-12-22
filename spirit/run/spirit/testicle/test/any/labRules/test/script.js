@@ -38,13 +38,14 @@ plant('breaks', 'spirit/testicle/test/zz/zzRules/script.js', "'use strict';\nfun
 plant('suites', 'spirit/relay/test/script.js', "'use strict';\nconst H = {};\nH.scratchRelay({});\n");
 plant('suites', 'spirit/zzSuite/test/script.js', "'use strict';\nconst page = {};\nmodule.exports = page;\n");
 plant('breaks', 'spirit/zzSuite/test/script.js', "'use strict';\nconst H = {};\nif (!process.env.SPIRIT_MOUNT_BASE) H.scratchNode({});\n");
-const MADE = { keeps: gitTree('keeps'), breaks: gitTree('breaks'), suites: gitTree('suites') };
+plant('top', 'spirit/test/script.js', "'use strict';\nconst H = {};\nH.scratchNode({});\n");
+const MADE = { keeps: gitTree('keeps'), breaks: gitTree('breaks'), suites: gitTree('suites'), top: gitTree('top') };
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 }, test.limit.quick);
 test.run('the planted repositories are git trees', 0.2, function () {
-  return (MADE.keeps && MADE.breaks && MADE.suites) || false;
+  return (MADE.keeps && MADE.breaks && MADE.suites && MADE.top) || false;
 }, test.limit.quick);
 const RULE_TITLE = 'repo://README/ holds no tracked file';
 test.run('a planted repository with a README.md and no README folder keeps the rule', 0.4, async function () {
@@ -66,4 +67,7 @@ test.run('a planted relay suite starting a relay, and a suite naming none of the
 }, test.limit.quick);
 test.run('a planted suite that starts its own node only inside an if, when none is handed, is red on the suite rule', 0.6, async function () {
   return (await verdict('breaks', '', SUITE_TITLE)) === false;
+}, test.limit.quick);
+test.run('the top-level suite, spirit/test/script.js, starting a node of its own is red on the suite rule: it is read like every other suite', 0.6, async function () {
+  return (await verdict('top', '', SUITE_TITLE)) === false;
 }, test.limit.quick);

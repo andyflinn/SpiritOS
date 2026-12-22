@@ -65,7 +65,7 @@ if (!String(ARGS[0] || '')) {
     'spirit/testicle/test/any/labRules/test/',
   ];
   test.over('no suite names a function that starts a lab node, a lab tree or a browser, but the relay suites, publishdata and the lab tool\'s own suites: no file in a test folder holds one of those words, anywhere in it', 0.8, function () {
-    return trackedAll().filter(function (f) { return /^spirit\/run\/spirit\/.*\/test\/[^/]+\.js$/.test(f); })
+    return trackedAll().filter(function (f) { return /^spirit\/run\/spirit\/(.*\/)?test\/[^/]+\.js$/.test(f); })
       .map(function (f) { return f.slice('spirit/run/'.length); })
       .filter(function (f) { return !LEFT_OUT.some(function (o) { return f.indexOf(o) === 0; }); });
   }, function (f) {

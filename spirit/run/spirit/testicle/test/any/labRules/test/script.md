@@ -27,3 +27,4 @@ Andy, 2026-12-16: *"and all suites except the relay suites are scanned for forbi
   - this rule's own suite, which plants the words.
 - Red on the day it came in for 139 suites: the work list, split between wsl (`spirit/app/`, `spirit/testicle/`) and cw (the rest).
 - The test plants, in a tree of its own, a relay suite that starts a relay and a suite naming none of the words (green), and a suite that starts its own node only inside an if (red).
+- The top-level suite, `spirit/test/script.js`, is read like every other: the file pattern required a folder before `test/` and so skipped it (goal/G49.75; Andy, 2026-12-22: *"ALL suites must use the one browser, one node, EXCEPTIONS ALREADY NAMED ... ASSERTED NOW!!!!!!"*). The test plants that suite starting a node of its own: red.
