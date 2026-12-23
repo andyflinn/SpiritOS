@@ -138,6 +138,7 @@ const TTL = spirit.requireScript('spirit/app/testicle/engine/ttl/script.js');
 const STARTS = spirit.requireScript('spirit/app/testicle/engine/starts/script.js');
 const HOLD = spirit.requireScript('spirit/app/testicle/engine/hold/script.js');
 const CHOOSE = spirit.requireScript('spirit/app/testicle/engine/choose/script.js');
+const VERDICT = spirit.requireScript('spirit/app/testicle/engine/verdict/script.js');
 const isGeneral = ORDER.isGeneral;
 const preferences = spirit.requireScript('spirit/app/testicle/preferences/script.js').open(path.join(STATE, 'preferences.json'));
 const runLimits = spirit.requireScript('spirit/app/testicle/runLimit/script.js').open(path.join(STATE, 'runLimit.json'), function (text) { appServer.publish({ testicle: { alarm: text } }); });
@@ -717,7 +718,7 @@ function classifyEnded(j) {
     if (scripts.classified(name, j.hashes[name], now)) tell('script', serve.script(scripts.get(name)), 'updated');
   });
 }
-const LITTER = 'it leaves nothing new in the run folder';
+const LITTER = VERDICT.TITLES.LITTER;
 const LITTER_SEVERITY = 0.7;
 function runNames(dir) {
   let top = [];
@@ -735,7 +736,7 @@ function judgeLitter(j, script, scriptHash) {
   try { setResult(script, j.suite, LITTER, !fresh.length, LITTER_SEVERITY, scriptHash, j.suiteHash); }
   catch (e) { logError('judgeLitter ' + script + ' ' + j.suite, e); }
 }
-const STRAY = 'it leaves no temp folder behind';
+const STRAY = VERDICT.TITLES.STRAY;
 const STRAY_SEVERITY = 0.7;
 function judgeStray(j) {
   if (!j || j.classify || j.batch || j.stopped || !j.script || !/\.js$/.test(j.suite)) return;
@@ -782,18 +783,17 @@ function dropTimes(j) {
   j.timesFiles.forEach(function (file) { try { fs.rmSync(file, { force: true }); } catch (e) { logError('dropTimes ' + j.script + ' ' + j.suite, e); } });
   j.timesFiles = null;
 }
-const LEFTOVER = 'it leaves no process behind';
+const LEFTOVER = VERDICT.TITLES.LEFTOVER;
 const LEFTOVER_SEVERITY = 0.7;
-const ENDS = 'it ends on its own, neither hung nor crashed';
+const ENDS = VERDICT.TITLES.ENDS;
 const ENDS_SEVERITY = 0.8;
-const SURVIVE_NODE = 'the run node survives it: the same process from before, still answering';
-const SURVIVE_BROWSER = 'the run browser survives it: the same process from before, still answering';
-const SURVIVE_APPS = 'the app servers of the run node survive it: each the same process from before';
+const SURVIVE_NODE = VERDICT.TITLES.SURVIVE_NODE;
+const SURVIVE_BROWSER = VERDICT.TITLES.SURVIVE_BROWSER;
+const SURVIVE_APPS = VERDICT.TITLES.SURVIVE_APPS;
 const SURVIVE_SEVERITY = 0.8;
-const STARTS_NOTHING = 'it starts no node, browser or relay';
+const STARTS_NOTHING = VERDICT.TITLES.STARTS_NOTHING;
 const STARTS_SEVERITY = 0.8;
 const FLIPS_KEPT = 10;
-const OWN_JUDGED = [LITTER, STRAY, LEFTOVER, ENDS, SURVIVE_NODE, SURVIVE_BROWSER, SURVIVE_APPS, STARTS_NOTHING];
 let lastSurvival = Promise.resolve();
 function judgeSurvival(j) {
   if (!j || j.classify || j.stopped || j.wholeLab || !j.worldAsk) return;
@@ -920,7 +920,7 @@ function setResult(script, suite, name, verified, severity, scriptHash, suiteHas
   if (was && !same) tell('testicle', serve.test(testTable.row(Number(was.id))), 'updated');
   const out = serve.test(testTable.row(id));
   tell('testicle', out, same ? 'updated' : 'added');
-  if (!verified && OWN_JUDGED.indexOf(name) !== -1) {
+  if (VERDICT.turnsRed(name, verified)) {
     const row = suiteTable.get(script, suite);
     if (row && !row.deleted && row.outcome !== 'red') { suiteTable.judge(script, suite, 'red', now); tell('suite', serve.suite(suiteTable.get(script, suite)), 'updated'); }
   }
@@ -1627,11 +1627,10 @@ function scriptSearch(a) {
 }
 function dropUnheard(script, suite, since) {
   if (!since) return;
-  testTable.ofSuite(script, suite).forEach(function (r) {
-    if (OWN_JUDGED.indexOf(r.test) !== -1 || Number(r.tested) >= since) return;
-    const gone = testTable.rowsOf(script, suite, r.test);
+  VERDICT.unheard(testTable.ofSuite(script, suite), since).forEach(function (title) {
+    const gone = testTable.rowsOf(script, suite, title);
     db.exec('BEGIN');
-    try { testTable.eraseTitle(suite, r.test); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); logError('dropUnheard ' + suite + ' ' + r.test, e); return; }
+    try { testTable.eraseTitle(suite, title); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); logError('dropUnheard ' + suite + ' ' + title, e); return; }
     gone.forEach(function (g) { tell('testicle', serve.test(g), 'deleted'); });
   });
 }
@@ -1657,7 +1656,7 @@ function suiteSuccess(a) {
     suiteTable.ms(script, suite, Math.max(0, now - (job.lastVerdict || job.launchedAt || job.started || now)));
     job.lastVerdict = now;
     if (job.script === script) job.gotVerdict = true;
-    if (!job.batch && !job.whole && !job.killed && job.script === script && a.reason !== 'crashed' && a.reason !== 'hung' && ownTestOf(script) === suite) dropUnheard(script, suite, Number(job.launchedAt || job.started) || 0);
+    if (job.script === script && VERDICT.cleansUnheard({ batch: job.batch, whole: job.whole, killed: job.killed, reason: a.reason, ownSuite: ownTestOf(script) === suite })) dropUnheard(script, suite, Number(job.launchedAt || job.started) || 0);
   }
   const broke = !a.success && (a.reason === 'crashed' || a.reason === 'hung');
   if (broke) suiteTable.reason(script, suite, a.reason);
