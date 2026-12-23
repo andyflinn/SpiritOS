@@ -8,14 +8,6 @@ const { spawn, execSync, spawnSync } = require('child_process');
 const RUN = spirit.runRoot;
 const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-test.run('spirit/job/engine/script.js exposes an object holding installJobs, never a bare function', 0.2, function () {
-  const P = require('path');
-  let run = __dirname;
-  while (run !== P.dirname(run) && !require('fs').existsSync(P.join(run, 'spirit', 'script.js'))) run = P.dirname(run);
-  const r = require('child_process').spawnSync(process.execPath, ['-e', "require('./spirit/script.js'); let m = null; try { m = spirit.requireScript('spirit/job/engine/script.js'); } catch (e) { m = null; } process.stdout.write(JSON.stringify({ t: typeof m, k: ['installJobs'].map(function (k) { return m ? typeof m[k] : ''; }) }));"], { cwd: run, encoding: 'utf8', timeout: 20000 });
-  let o = null; try { o = JSON.parse(r.stdout); } catch (e) { o = null; }
-  return (!!o && o.t === 'object' && o.k.length === 1 && o.k.every(function (k) { return k === 'function'; })) || false;
-}, test.limit.quick);
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/job/' + name + tempAsked); }
@@ -60,6 +52,21 @@ async function reapMarked() {
 }
 
 const J = {};
+test.run('the testicle-provided node is handed to this suite as it stands, the chat app server switched on', 0.2, async function () {
+  J.marks = ownTemp('spirit-jobs-marks-');
+  J.node = await test.waits(H.providedNode({ servers: ['spirit.app.chat'] }));
+  if (!J.node.up) return false;
+  J.run = J.node.run;
+  return true;
+}, test.limit.quick);
+test.run('spirit/job/engine/script.js exposes an object holding installJobs, never a bare function', 0.2, function () {
+  const P = require('path');
+  let run = __dirname;
+  while (run !== P.dirname(run) && !require('fs').existsSync(P.join(run, 'spirit', 'script.js'))) run = P.dirname(run);
+  const r = require('child_process').spawnSync(process.execPath, ['-e', "require('./spirit/script.js'); let m = null; try { m = spirit.requireScript('spirit/job/engine/script.js'); } catch (e) { m = null; } process.stdout.write(JSON.stringify({ t: typeof m, k: ['installJobs'].map(function (k) { return m ? typeof m[k] : ''; }) }));"], { cwd: run, encoding: 'utf8', timeout: 20000 });
+  let o = null; try { o = JSON.parse(r.stdout); } catch (e) { o = null; }
+  return (!!o && o.t === 'object' && o.k.length === 1 && o.k.every(function (k) { return k === 'function'; })) || false;
+}, test.limit.quick);
 function asSent(verb, args) { const a = Object.assign({}, args || {}); if (verb === 'spirit.job.create' && Array.isArray(a.args)) a.args = JSON.stringify(a.args); return a; }
 const call = async function (args) {
   const a = Object.assign({}, args);
@@ -96,13 +103,6 @@ const beats = async function (n, base) {
   return ok ? got : null;
 };
 
-test.run('the testicle-provided node is handed to this suite as it stands, the chat app server switched on', 0.2, async function () {
-  J.marks = ownTemp('spirit-jobs-marks-');
-  J.node = await test.waits(H.providedNode({ servers: ['spirit.app.chat'] }));
-  if (!J.node.up) return false;
-  J.run = J.node.run;
-  return true;
-}, test.limit.quick);
 const listenTicks = function (base) {
   const ctl = new AbortController();
   const got = { text: '', stop: function () { try { ctl.abort(); } catch (e) { } } };
