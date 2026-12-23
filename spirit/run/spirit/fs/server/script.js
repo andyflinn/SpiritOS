@@ -107,12 +107,7 @@ function start(rootDir, jobs) {
   };
   const job = jobs ? jobs.ownJob('spirit.fs') : { id: 'spirit.fs' };
   const relOf = function (full) { return path.relative(rootDir, full).split(path.sep).join('/'); };
-  const ignored = function (full) {
-    const rel = path.relative(RUN_ROOT, path.resolve(full)).split(path.sep).join('/');
-    if (!rel || rel.indexOf('..') === 0) return false;
-    return rel.split('/').some(function (part) { return part === '.git'; });
-  };
-  const watcher = chokidar.watch(rootDir, { ignored: ignored, ignoreInitial: spirit.IS_RELAY, persistent: true });
+  const watcher = chokidar.watch(rootDir, { ignoreInitial: spirit.IS_RELAY, persistent: true });
   const send = function (command) { fsWrite(command); if (jobs) jobs.updateJob(job.id, { data: { command: command } }); };
   const reflag = function (dir) {
     const row = tree.file(dir);
