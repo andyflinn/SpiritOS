@@ -11,8 +11,7 @@ const RUN = spirit.runRoot;
 const SUBJECT = 'spirit/server/app/script.js';
 const FILE = path.join(RUN, SUBJECT);
 const SELF_FILE = __filename;
-const CHILD = process.argv[2] === '--child' ? String(process.argv[3] || '') : '';
-const TREE = CHILD ? String(process.argv[7] || '') : path.resolve(process.env.SPIRIT_MOUNT_RUN || '');
+const TREE = path.resolve(process.env.SPIRIT_MOUNT_RUN || '');
 const subject = function () { return require(path.join(TREE, SUBJECT)); };
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const BRANCH = 'zzstream';
@@ -44,13 +43,13 @@ function plantBranches() {
     "} } };",
   ].join('\n') + '\n');
 }
-const test = CHILD ? null : LOADER.requireScript('spirit/testicle/testReport/script.js');
-const P = CHILD ? null : LOADER.requireScript('spirit/testicle/planter/script.js').planter(TREE, test);
+const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
+const P = LOADER.requireScript('spirit/testicle/planter/script.js').planter(TREE, test);
 const plantAt = function (f, text) { return P.plant(path.relative(TREE, f), text); };
 const tempFolder = LOADER.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/test/appServer/' + name + tempAsked); }
-if (test) test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/appServer'), { recursive: true, force: true }); } catch (e) {  } });
+test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/appServer'), { recursive: true, force: true }); } catch (e) {  } });
 
 const tick = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 20); }); };
 const pollUntil = async function (fn, ms) { const end = Date.now() + ms; while (Date.now() < end) { if (await fn()) return true; await tick(20); } return !!(await fn()); };
@@ -58,11 +57,12 @@ const pollUntil = async function (fn, ms) { const end = Date.now() + ms; while (
 const PUBLISHER = 'MCowBQYDK2VwAyEA' + ('KEYDESK+/+/' + 'A'.repeat(43)).slice(0, 43) + '=';
 const SELF = 'MCowBQYDK2VwAyEAKEYCLIENTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
 
-const TMP = CHILD ? String(process.argv[4]) : ownTemp('appServer-test-');
-const NAME = CHILD ? String(process.argv[5]) : 'streamprobe';
+const TMP = ownTemp('appServer-test-');
+let NAME = 'streamprobe';
 const ID = idOf(NAME);
 const stateOf = function (name) { return path.join(TMP, 'state', 'app', name); };
-let PIPE = path.join(TMP, NAME + '.sock');
+const pipeOf = function (name) { return process.platform === 'win32' ? LOADER.requireScript('spirit/app/adapter/script.js').pipePathFor(TMP, 'spirit/app/' + name, 'win32') : path.join(TMP, name + '.sock'); };
+let PIPE = pipeOf(NAME);
 function post(verb, args, callerKey) {
   return new Promise(function (resolve) {
     const body = JSON.stringify({ [verb]: args });
@@ -153,10 +153,10 @@ Module._load = function (request, parent) {
   }
   return realLoad.apply(this, arguments);
 };
-if (process.platform === 'win32') PIPE = LOADER.requireScript('spirit/app/adapter/script.js').pipePathFor(TMP, 'spirit/app/' + NAME, 'win32');
 globalThis.spirit = fake;
-const childArgv = process.argv.slice();
-process.argv = [process.argv[0], path.join(TREE, 'spirit', 'app', NAME, NAME + '.js'), '--pipe', PIPE, '--state', path.join(stateOf(NAME), 'data')];
+const realArgv = process.argv.slice();
+const argvOf = function (name) { return [realArgv[0], path.join(TREE, 'spirit', 'app', name, name + '.js'), '--pipe', pipeOf(name), '--state', path.join(stateOf(name), 'data')]; };
+process.argv = argvOf(NAME);
 
 let bootstrap = [];
 let bootstraps = 0;
@@ -188,150 +188,148 @@ const hasIn = function (D, n, group) { return !!itemOf((group || 'a') + n); };
 async function selfSubscribe() {
   const publishedAt = fake.eventStream.published.length;
   const postsAt = posts.length;
-  const status = (await post('subscribe', { branch: ID }, SELF)).status;
-  await tick(800);
+  const status = (await post('subscribe', { branch: idOf(NAME) }, SELF)).status;
   const ids = function (list) { const out = []; list.forEach(function (e) { (Array.isArray(e) ? e : [e]).forEach(function (x) { const r = x && (x.row || x); if (r && r.item && r.item.id) out.push(r.item.id); }); }); return out; };
+  await pollUntil(function () { return allOf(ids(fake.eventStream.published.slice(publishedAt))); }, 1500);
   return { selfStatus: status, toPages: ids(fake.eventStream.published.slice(publishedAt)), byPost: ids(posts.slice(postsAt)) };
 }
 const allOf = function (list) { return Array.isArray(list) && ['head', 'a1', 'a2'].every(function (id) { return list.indexOf(id) !== -1; }); };
 
-async function child(mode) {
+async function scenario(mode, FAM, opened) {
   const out = {};
-  const FAM = idOf(childArgv[6] || BRANCH);
+  const ready = function () { return pollUntil(function () { return post('ping', {}, SELF).then(function (r) { return r.status === 200; }); }, 2000); };
+  const served = function (s) { opened.push(s); return s; };
+  const owner = function (body) {
+    return new Promise(function (resolve) {
+      const req = http.request({ socketPath: PIPE, path: '/', method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Spirit-Caller': SELF, 'X-Spirit-Owner': '1', 'X-Spirit-Loopback': '1' } }, function (res) {
+        res.resume(); res.on('end', function () { resolve(res.statusCode); });
+      });
+      req.on('error', function () { resolve(0); });
+      req.end(JSON.stringify(body));
+    });
+  };
+  const fileIds = function (file) { return file && Array.isArray(file.rows) ? file.rows.map(function (r) { return r && r.item ? r.item.id : ''; }) : []; };
+  const readCache = function () { try { return JSON.parse(fs.readFileSync(cacheFile(NAME), 'utf8')); } catch (e) { return null; } };
+  const cacheHolds = function (ids) { return function () { const got = fileIds(readCache()); return ids.every(function (id) { return got.indexOf(id) !== -1; }); }; };
   if (mode === 'first') {
     const { s, D } = start({ cache: true });
-    await tick(100);
+    served(s);
+    await ready();
     bootstrap = [row(GOAL), row(item(1)), row(item(2))];
     out.subscribed = await s.subscribe(PUBLISHER, FAM);
-    await tick(400);
+    await pollUntil(function () { return hasIn(D, 1) && hasIn(D, 2); }, 1500);
     out.one = hasIn(D, 1); out.two = hasIn(D, 2);
+    await pollUntil(cacheHolds(['a1', 'a2']), 1500);
   } else if (mode === 'restart') {
     const { s, D } = start({ cache: true });
-    await tick(300);
+    served(s);
+    await ready();
+    await pollUntil(function () { return hasIn(D, 1) && hasIn(D, 2); }, 500);
     out.readOne = hasIn(D, 1); out.readTwo = hasIn(D, 2);
     bootstrap = [row(GOAL), row(item(1, { title: 'item 1, renamed', version: 2 }))];
     out.subscribed = await s.subscribe(PUBLISHER, FAM);
-    await tick(400);
+    await pollUntil(function () { return !!itemOf('a1') && itemOf('a1').title === 'item 1, renamed'; }, 1500);
     out.title = itemOf('a1') && itemOf('a1').title;
     out.two = hasIn(D, 2);
   } else if (mode === 'off' || mode === 'nobranch') {
     const { s } = start(mode === 'off' ? {} : { cache: true, module: FAM });
-    await tick(100);
+    served(s);
+    await ready();
     bootstrap = [row(GOAL), row(item(1))];
     out.subscribed = await s.subscribe(PUBLISHER, FAM);
-    await tick(400);
+    await pollUntil(function () { return delivered.some(function (d) { return d.json.indexOf('"a1"') !== -1; }); }, 1500);
+    await pollUntil(function () { return fs.existsSync(cacheFile(NAME)); }, 100);
   } else if (mode === 'every') {
     const { A, s } = start({ cache: true });
-    await tick(100);
+    served(s);
+    await ready();
     bootstrap = [row(GOAL)];
     out.subscribed = await s.subscribe(PUBLISHER, FAM);
-    await tick(200);
+    await pollUntil(function () { return !!itemOf('head'); }, 1500);
     for (let i = 1; i <= 3; i++) A.publish(row(item(i)));
-    await tick(200);
+    await pollUntil(function () { return [1, 2, 3].every(function (i) { return !!itemOf('a' + i); }); }, 1500);
     for (let i = 1; i <= 3; i++) A.publish(row(item(i, {}, 'b')));
-    await tick(800);
+    await pollUntil(function () { return [1, 2, 3].every(function (i) { return !!itemOf('b' + i); }); }, 1500);
     out.a = []; out.b = [];
     for (let i = 1; i <= 3; i++) { if (itemOf('a' + i)) out.a.push(i); if (itemOf('b' + i)) out.b.push(i); }
   } else if (mode === 'limit') {
     const { A, s } = start({ cache: true, module: FAM });
-    await tick(100);
+    served(s);
+    await ready();
     bootstrap = [row(GOAL)];
     out.subscribed = await s.subscribe(PUBLISHER, FAM);
-    await tick(200);
+    await pollUntil(function () { return delivered.some(function (d) { return d.json.indexOf('"head"') !== -1; }); }, 1500);
     const long = function (n) { return 'a row long enough to fill the cache, number ' + n + ' '.repeat(12000) + '.'; };
     for (let i = 1; i <= 700; i++) { await new Promise(setImmediate); A.publish(row(item(i, { title: long(i) }))); }
-    await tick(300);
     for (let i = 1; i <= 700; i++) { await new Promise(setImmediate); A.publish(row(item(i, { title: long(i) }, 'b'))); }
-    const end = Date.now() + 25000;
     const last = function () { return delivered.filter(function (d) { return d.json.indexOf('"b700"') !== -1; })[0]; };
-    while (!last() && Date.now() < end) await tick(20);
+    await pollUntil(function () { return !!last(); }, 25000);
     const landed = last() ? last().at : Infinity;
-    const saved = function () { try { return fs.statSync(cacheFile(NAME)).mtimeMs >= landed; } catch (e) { return false; } };
-    while (!saved() && Date.now() < end) await tick(20);
-    let file = null;
-    try { file = JSON.parse(fs.readFileSync(cacheFile(NAME), 'utf8')); } catch (e) { file = null; }
-    out.kept = file && Array.isArray(file.rows) ? file.rows.map(function (r) { return r && r.item ? r.item.id : ''; }) : [];
-  }
-  if (mode === 'clientCache') {
-    globalThis.spirit.nodeFacts = Object.assign({}, globalThis.spirit.nodeFacts || {}, { key: SELF, label: 'this node' });
+    await pollUntil(function () { try { return fs.statSync(cacheFile(NAME)).mtimeMs >= landed; } catch (e) { return false; } }, 25000);
+    out.kept = fileIds(readCache());
+  } else if (mode === 'clientCache') {
+    fake.nodeFacts = Object.assign({}, fake.nodeFacts || {}, { key: SELF, label: 'this node' });
     const A = subject();
-    A.serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } }, { publisher: { bootstrap: function () { return []; }, waitMs: 5000 } });
-    await tick(300);
-    const owner = function (body) {
-      return new Promise(function (resolve) {
-        const req = http.request({ socketPath: PIPE, path: '/', method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Spirit-Caller': SELF, 'X-Spirit-Owner': '1', 'X-Spirit-Loopback': '1' } }, function (res) {
-          res.resume(); res.on('end', function () { resolve(res.statusCode); });
-        });
-        req.on('error', function () { resolve(0); });
-        req.end(JSON.stringify(body));
-      });
-    };
+    served(A.serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } }, { publisher: { bootstrap: function () { return []; }, waitMs: 5000 } }));
+    await ready();
     out.switched = await owner({ remote: { id: PUBLISHER } });
-    await tick(300);
     const push = [{ run: 'r1', n: 1, full: true, row: row(GOAL) }, { run: 'r1', n: 2, full: true, row: row(item(1)) }, { run: 'r1', n: 2, end: true }];
     out.pushed = (await post('listener', { json: JSON.stringify(push) }, PUBLISHER)).status;
     out.streamed = (await post('listener', { json: JSON.stringify([{ run: 'r1', n: 3, row: row(item(2)) }]) }, PUBLISHER)).status;
-    await tick(800);
-    let file = null;
-    try { file = JSON.parse(fs.readFileSync(cacheFile(NAME), 'utf8')); } catch (e) { file = null; }
-    out.file = file ? { key: file.key, run: file.run, n: file.n, ids: Array.isArray(file.rows) ? file.rows.map(function (r) { return r && r.item ? r.item.id : ''; }) : [] } : null;
+    await pollUntil(function () { const f = readCache(); return !!f && f.n === 3 && cacheHolds(['head', 'a1', 'a2'])(); }, 1500);
+    const file = readCache();
+    out.file = file ? { key: file.key, run: file.run, n: file.n, ids: fileIds(file) } : null;
     Object.assign(out, await selfSubscribe());
-  }
-  if (mode === 'remoteSwitch') {
-    globalThis.spirit.nodeFacts = Object.assign({}, globalThis.spirit.nodeFacts || {}, { key: SELF, label: 'this node' });
-    const { A } = start({ cache: true });
-    await tick(300);
-    const owner = function (body) {
-      return new Promise(function (resolve) {
-        const req = http.request({ socketPath: PIPE, path: '/', method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Spirit-Caller': SELF, 'X-Spirit-Owner': '1', 'X-Spirit-Loopback': '1' } }, function (res) {
-          res.resume(); res.on('end', function () { resolve(res.statusCode); });
-        });
-        req.on('error', function () { resolve(0); });
-        req.end(JSON.stringify(body));
-      });
-    };
+  } else if (mode === 'remoteSwitch') {
+    fake.nodeFacts = Object.assign({}, fake.nodeFacts || {}, { key: SELF, label: 'this node' });
+    const { s } = start({ cache: true });
+    served(s);
+    await ready();
+    const PEER = 'MCowBQYDK2VwAyEAKEYPEERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
     const pushFrom = function (key, run, rows) {
       const list = rows.map(function (r, i) { return { run: run, n: i + 1, full: true, row: r }; }).concat([{ run: run, n: rows.length, end: true }]);
       return post('listener', { json: JSON.stringify(list) }, key).then(function (r) { return r.status; });
     };
+    const now = function () { return { a1: !!itemOf('a1'), p7: !!itemOf('p7') }; };
     out.toFirst = await owner({ remote: { id: PUBLISHER } });
-    await tick(300);
     out.firstPush = await pushFrom(PUBLISHER, 'r1', [row(item(1))]);
-    await tick(800);
-    out.first = { a1: !!itemOf('a1'), p7: !!itemOf('p7') };
-    out.toSecond = await owner({ remote: { id: 'MCowBQYDK2VwAyEAKEYPEERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' } });
-    await tick(300);
-    out.secondPush = await pushFrom('MCowBQYDK2VwAyEAKEYPEERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', 'q1', [row(item(7, {}, 'p'))]);
-    await tick(800);
-    out.second = { a1: !!itemOf('a1'), p7: !!itemOf('p7') };
+    await pollUntil(function () { return now().a1; }, 1500);
+    out.first = now();
+    out.toSecond = await owner({ remote: { id: PEER } });
+    out.secondPush = await pushFrom(PEER, 'q1', [row(item(7, {}, 'p'))]);
+    await pollUntil(function () { return now().p7 && !now().a1; }, 1500);
+    out.second = now();
     out.toBack = await owner({ remote: { id: PUBLISHER } });
-    await tick(800);
-    out.back = { a1: !!itemOf('a1'), p7: !!itemOf('p7') };
+    await pollUntil(function () { return now().a1 && !now().p7; }, 1500);
+    out.back = now();
     const dir = path.join(stateOf(NAME), 'cache');
-    const byKey = {};
-    let names = [];
-    try { names = fs.readdirSync(dir).filter(function (n) { return /\.json$/.test(n); }); } catch (e) { names = []; }
-    names.forEach(function (n) { let j = null; try { j = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')); } catch (e) { j = null; } if (j && typeof j.key === 'string') { byKey[j.key] = j; if (j.key === PUBLISHER) out.publisherFile = n; } });
-    const ids = function (file) { return file && Array.isArray(file.rows) ? file.rows.map(function (r) { return r && r.item ? r.item.id : ''; }) : null; };
-    const pub = byKey[PUBLISHER] || null;
-    const peer = byKey['MCowBQYDK2VwAyEAKEYPEERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='] || null;
-    out.files = { publisher: ids(pub), peer: ids(peer), fields: pub ? Object.keys(pub).sort() : null };
-  }
-  if (mode === 'selfServer') {
-    globalThis.spirit.nodeFacts = Object.assign({}, globalThis.spirit.nodeFacts || {}, { key: SELF, label: 'this node' });
+    const files = function () {
+      const byKey = {};
+      let names = [];
+      try { names = fs.readdirSync(dir).filter(function (n) { return /\.json$/.test(n); }); } catch (e) { names = []; }
+      names.forEach(function (n) { let j = null; try { j = JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')); } catch (e) { j = null; } if (j && typeof j.key === 'string') byKey[j.key] = { name: n, file: j }; });
+      return byKey;
+    };
+    await pollUntil(function () { const f = files(); return !!f[PUBLISHER] && !!f[PEER]; }, 1500);
+    const byKey = files();
+    const pub = byKey[PUBLISHER] ? byKey[PUBLISHER].file : null;
+    const peer = byKey[PEER] ? byKey[PEER].file : null;
+    if (byKey[PUBLISHER]) out.publisherFile = byKey[PUBLISHER].name;
+    out.files = { publisher: pub ? fileIds(pub) : null, peer: peer ? fileIds(peer) : null, fields: pub ? Object.keys(pub).sort() : null };
+  } else if (mode === 'selfServer') {
+    fake.nodeFacts = Object.assign({}, fake.nodeFacts || {}, { key: SELF, label: 'this node' });
     const A = subject();
-    A.serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } }, { publisher: { bootstrap: function () { return [row(GOAL), row(item(1)), row(item(2))]; }, waitMs: 5000 } });
-    await tick(300);
+    served(A.serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } }, { publisher: { bootstrap: function () { return [row(GOAL), row(item(1)), row(item(2))]; }, waitMs: 5000 } }));
+    await ready();
     Object.assign(out, await selfSubscribe());
-  }
-  if (mode === 'publisherOnly' || mode === 'streamOnly') {
+  } else if (mode === 'publisherOnly' || mode === 'streamOnly') {
     const A = subject();
     const one = mode === 'publisherOnly'
       ? { publisher: { bootstrap: function () { return []; }, waitMs: 5000 } }
       : { stream: { module: FAM, translator: TRANSLATOR } };
-    A.serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } }, one);
-    await tick(300);
-    const served = function (verb) {
+    served(A.serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } }, one));
+    await ready();
+    const asks = function (verb) {
       return new Promise(function (resolve) {
         const req = http.request({ socketPath: PIPE, path: '/', method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Spirit-Caller': SELF, 'X-Spirit-Owner': '1', 'X-Spirit-Loopback': '1' } }, function (res) {
           const chunks = [];
@@ -343,15 +341,40 @@ async function child(mode) {
       });
     };
     out.verbs = [];
-    for (const v of ['listener', 'ping', 'remote', 'streamListener', 'subscribe', 'unsubscribe']) { if (await served(v)) out.verbs.push(v); }
+    for (const v of ['listener', 'ping', 'remote', 'streamListener', 'subscribe', 'unsubscribe']) { if (await asks(v)) out.verbs.push(v); }
   }
-  process.stdout.write('RESULT ' + JSON.stringify(out) + '\n');
-  process.exit(0);
+  return out;
 }
-function runChild(mode, name, fam) {
-  const r = childNode.run({ args: ['spirit/server/script.js', '--run', path.relative(RUN, SELF_FILE).split(path.sep).join('/'), '--child', mode, TMP, name, fam || BRANCH, TREE], cwd: RUN, limitMs: 30000 });
-  const line = String(r.stdout || '').split('\n').filter(function (l) { return l.indexOf('RESULT ') === 0; })[0];
-  try { return JSON.parse(line.slice(7)); } catch (e) { return {}; }
+async function runScenario(mode, name, fam) {
+  const held = { name: NAME, pipe: PIPE, argv: process.argv, facts: fake.nodeFacts, bootstrap: bootstrap, bootstraps: bootstraps, modules: {}, lists: {} };
+  const lists = { posts: posts, delivered: delivered, asked: asked, flaky: flaky, published: fake.eventStream.published };
+  Object.keys(lists).forEach(function (k) { held.lists[k] = lists[k].splice(0); });
+  Object.keys(require.cache).forEach(function (k) { if (k.indexOf(TREE) === 0) { held.modules[k] = require.cache[k]; delete require.cache[k]; } });
+  const flags = { gate: { held: gate.held, refuse: gate.refuse }, search: search.refuse, sibling: sibling.hold, debug: fake.debugLog() };
+  gate.held = false; gate.refuse = false; search.refuse = false; sibling.hold = false; fake.debugLog(false);
+  delete fake.nodeFacts;
+  NAME = name;
+  PIPE = pipeOf(name);
+  process.argv = argvOf(name);
+  bootstrap = [];
+  const opened = [];
+  try {
+    return await scenario(mode, idOf(fam || BRANCH), opened);
+  } catch (e) {
+    return {};
+  } finally {
+    await Promise.all(opened.map(function (s) { return new Promise(function (r) { try { s.close(function () { r(); }); } catch (e) { r(); } }); }));
+    Object.keys(require.cache).forEach(function (k) { if (k.indexOf(TREE) === 0) delete require.cache[k]; });
+    Object.assign(require.cache, held.modules);
+    Object.keys(lists).forEach(function (k) { lists[k].splice(0, lists[k].length, ...held.lists[k]); });
+    NAME = held.name;
+    PIPE = held.pipe;
+    process.argv = held.argv;
+    if (held.facts === undefined) delete fake.nodeFacts; else fake.nodeFacts = held.facts;
+    gate.held = flags.gate.held; gate.refuse = flags.gate.refuse; search.refuse = flags.search; sibling.hold = flags.sibling; fake.debugLog(flags.debug);
+    bootstrap = held.bootstrap;
+    bootstraps = held.bootstraps;
+  }
 }
 function clearCache(name) { [stateOf(name)].forEach(function (d) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) {  } }); }
 
@@ -424,7 +447,7 @@ function putBackTheRealSpirit() {
   realPutBack = true;
   Module._load = realLoad;
   globalThis.spirit = LOADER;
-  process.argv = childArgv;
+  process.argv = realArgv;
 }
 
 
@@ -999,33 +1022,33 @@ function ownPart() {
 
   const SIDES = ['listener', 'remote', 'subscribe', 'unsubscribe'];
   const sided = function (r) { return Array.isArray(r.verbs) && SIDES.every(function (v) { return r.verbs.indexOf(v) !== -1; }) && r.verbs.indexOf('streamListener') === -1; };
-  test.run('a server with a publisher only, as the desk is, names listener, subscribe, unsubscribe and remote, and no streamListener', 0.2, function () {
-    const r = runChild('publisherOnly', 'zzpubonly');
+  test.run('a server with a publisher only, as the desk is, names listener, subscribe, unsubscribe and remote, and no streamListener', 0.2, async function () {
+    const r = await runScenario('publisherOnly', 'zzpubonly');
     clearCache('zzpubonly');
     return sided(r) || false;
-  }, test.limit.slow, { why: 'it runs the server in a child process' });
-  test.run('a server with a stream only, as deskClient is, names listener, subscribe, unsubscribe and remote, and no streamListener', 0.2, function () {
-    const r = runChild('streamOnly', 'zzstreamonly');
+  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
+  test.run('a server with a stream only, as deskClient is, names listener, subscribe, unsubscribe and remote, and no streamListener', 0.2, async function () {
+    const r = await runScenario('streamOnly', 'zzstreamonly');
     clearCache('zzstreamonly');
     return sided(r) || false;
-  }, test.limit.slow, { why: 'it runs the server in a child process' });
+  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
   const SELFSUB = {};
-  test.run('a desk-shaped server in client mode keeps the sibling\'s rows as spirit/state/<server>/cache/<sibling>.json', 0.2, function () {
+  test.run('a desk-shaped server in client mode keeps the sibling\'s rows as spirit/state/<server>/cache/<sibling>.json', 0.2, async function () {
     clearCache(BRANCH);
-    const r = SELFSUB.client = runChild('clientCache', BRANCH);
+    const r = SELFSUB.client = await runScenario('clientCache', BRANCH);
     clearCache(BRANCH);
     const f = r.file || {};
     return (r.switched === 200 && r.pushed === 200 && r.streamed === 200 && f.key === PUBLISHER && f.run === 'r1' && f.n === 3
       && Array.isArray(f.ids) && ['head', 'a1', 'a2'].every(function (id) { return f.ids.indexOf(id) !== -1; })) || false;
-  }, test.limit.slow, { why: 'it runs the server in a child process' });
+  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
   const SW = {};
-  test.run("switched to a remote and sent a row, the server holds that row in its branch's client", 0.2, function () {
+  test.run("switched to a remote and sent a row, the server holds that row in its branch's client", 0.2, async function () {
     clearCache('zzswitchprobe');
-    SW.r = runChild('remoteSwitch', 'zzswitchprobe', BRANCH);
+    SW.r = await runScenario('remoteSwitch', 'zzswitchprobe', BRANCH);
     clearCache('zzswitchprobe');
     const r = SW.r || {};
     return (r.toFirst === 200 && r.firstPush === 200 && !!r.first && r.first.a1 === true) || false;
-  }, test.limit.slow, { why: 'it runs the server in a child process' });
+  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
   test.run("switched to a second remote, the server holds only that remote's rows: the first remote's row is gone from memory", 0.2, function () {
     const r = SW.r || {};
     return (r.toSecond === 200 && r.secondPush === 200 && !!r.second && r.second.p7 === true && r.second.a1 === false) || false;
@@ -1048,71 +1071,71 @@ function ownPart() {
     const r = SELFSUB.client || {};
     return (r.selfStatus === 200 && allOf(r.toPages) && Array.isArray(r.byPost) && r.byPost.length === 0) || false;
   }, test.limit.quick);
-  test.run('in server mode a subscribe under this node\'s own key publishes its bootstrap to its pages, none by peerPost', 0.2, function () {
+  test.run('in server mode a subscribe under this node\'s own key publishes its bootstrap to its pages, none by peerPost', 0.2, async function () {
     clearCache('zzselfserver');
-    const r = runChild('selfServer', 'zzselfserver');
+    const r = await runScenario('selfServer', 'zzselfserver');
     clearCache('zzselfserver');
     return (r.selfStatus === 200 && allOf(r.toPages) && Array.isArray(r.byPost) && r.byPost.length === 0) || false;
-  }, test.limit.slow, { why: 'it runs the server in a child process' });
+  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
 
   const C = {};
-  test.run('a client with the cache switch on takes the push', 0.2, function () {
+  test.run('a client with the cache switch on takes the push', 0.2, async function () {
     clearCache('cacheprobe');
-    C.one = runChild('first', 'cacheprobe');
+    C.one = await runScenario('first', 'cacheprobe');
     return (C.one.subscribed === true && !!C.one.one && !!C.one.two) || false;
-  }, test.limit.slow, { why: 'it runs the server in a child process' });
+  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
   test.run('it saves the cache as spirit/state/<client>/<sender key>.json', 0.2, function () {
     const file = cacheFile('cacheprobe');
     let text = '';
     try { text = fs.readFileSync(file, 'utf8'); } catch (e) { text = ''; }
     return text.indexOf('item 2') !== -1 || false;
   }, test.limit.quick);
-  test.run('started again, it reads its cache back before it subscribes', 0.2, function () {
-    C.two = runChild('restart', 'cacheprobe');
+  test.run('started again, it reads its cache back before it subscribes', 0.2, async function () {
+    C.two = await runScenario('restart', 'cacheprobe');
     return (!!C.two.readOne && !!C.two.readTwo) || false;
-  }, test.limit.slow, { why: 'it runs the server in a child process' });
+  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
   test.run('a sender of a new run pushes in full, its rows take precedence, and a kept row it does not carry stays', 0.2, function () {
     const two = C.two || {};
     return (two.subscribed === true && two.title === 'item 1, renamed' && !!two.two) || false;
   }, test.limit.quick);
-  test.run('without the switch no cache file is kept', 0.2, function () {
+  test.run('without the switch no cache file is kept', 0.2, async function () {
     clearCache('cacheoff');
-    runChild('off', 'cacheoff');
+    await runScenario('off', 'cacheoff');
     return !fs.existsSync(cacheFile('cacheoff')) || false;
-  }, test.limit.slow, { why: 'it runs the server in a child process' });
-  test.run('a sender whose branch has no folder on this node is not cached', 0.2, function () {
+  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
+  test.run('a sender whose branch has no folder on this node is not cached', 0.2, async function () {
     clearCache('cachenofam');
-    runChild('nobranch', 'cachenofam', 'noSuchServer');
+    await runScenario('nobranch', 'cachenofam', 'noSuchServer');
     return !fs.existsSync(cacheFile('cachenofam')) || false;
-  }, test.limit.slow, { why: 'it runs the server in a child process' });
-  test.run('within the limit the cache keeps every row the sender sends, no filtering on the client side', 0.2, function () {
+  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
+  test.run('within the limit the cache keeps every row the sender sends, no filtering on the client side', 0.2, async function () {
     clearCache('cacheevery');
-    const every = runChild('every', 'cacheevery');
+    const every = await runScenario('every', 'cacheevery');
     return (Array.isArray(every.a) && every.a.length === 3 && Array.isArray(every.b) && every.b.length === 3) || false;
-  }, test.limit.slow, { why: 'it runs the server in a child process' });
-  test.run('the cache keeps to the node cap, 16 MB and never below 4 MB, past it rows go', 0.2, function () {
+  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
+  test.run('the cache keeps to the node cap, 16 MB and never below 4 MB, past it rows go', 0.2, async function () {
     clearCache('cachelimit');
-    C.full = runChild('limit', 'cachelimit');
+    C.full = await runScenario('limit', 'cachelimit');
     let size = -1;
     try { size = fs.statSync(cacheFile('cachelimit')).size; } catch (e) { size = -1; }
     const kept = Array.isArray(C.full.kept) ? C.full.kept : [];
     return (size > 4 * 1024 * 1024 && size <= 16 * 1024 * 1024 && kept.length > 1 && kept.length < 1401) || false;
-  }, test.limit.slow, { why: 'it runs the server in a child process' });
+  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
   const tail = function (kept, last) { return kept.length > 1 && kept.length < 1401 && kept[kept.length - 1] === last && kept.indexOf('head') === -1; };
   test.run('past the limit, a branch with no cache rules of its own loses its oldest rows first, and the newest stay', 0.2, function () {
     const kept = Array.isArray((C.full || {}).kept) ? C.full.kept : [];
     return (tail(kept, 'b700') && kept.indexOf('b1') !== -1) || false;
   }, test.limit.quick);
-  test.run('past the limit, a branch with a shed of its own is shed by it, never by the app server\'s default', 0.2, function () {
+  test.run('past the limit, a branch with a shed of its own is shed by it, never by the app server\'s default', 0.2, async function () {
     clearCache('cacheshed');
-    const shed = runChild('limit', 'cacheshed', SHED_BRANCH);
+    const shed = await runScenario('limit', 'cacheshed', SHED_BRANCH);
     const kept = Array.isArray(shed.kept) ? shed.kept : [];
     const sent = ['head'];
     for (let i = 1; i <= 700; i++) sent.push('a' + i);
     for (let i = 1; i <= 700; i++) sent.push('b' + i);
     const prefix = kept.length > 1 && kept.length < sent.length && kept.every(function (id, i) { return id === sent[i]; });
     return (prefix && kept.indexOf('b700') === -1) || false;
-  }, test.limit.slow, { why: 'it runs the server in a child process' });
+  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
 }
 
 function sharedVerbsPart() {
@@ -1353,22 +1376,18 @@ function cgiLeavesPart() {
   }, test.limit.long, { why: 'it starts two planted cgis beside a stand-in node' });
 }
 
-if (CHILD) {
-  child(CHILD).catch(function () { process.stdout.write('RESULT ' + JSON.stringify({}) + '\n'); process.exit(1); });
-} else {
-  plantBranches();
-  test.after(function () {
-    ['cacheprobe', 'cacheoff', 'cachenofam', 'cacheevery', 'cachelimit', 'cacheshed'].forEach(clearCache);
-    try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {  }
-  });
-  gateSection();
-  ownPart();
-  stateCachePart();
-  sharedVerbsPart();
-  cgiLeavesPart();
-  interfacePart();
-  killedNodePart();
-}
+plantBranches();
+test.after(function () {
+  ['cacheprobe', 'cacheoff', 'cachenofam', 'cacheevery', 'cachelimit', 'cacheshed'].forEach(clearCache);
+  try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {  }
+});
+gateSection();
+ownPart();
+stateCachePart();
+sharedVerbsPart();
+cgiLeavesPart();
+interfacePart();
+killedNodePart();
 
 function killedNodePart() {
   const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
