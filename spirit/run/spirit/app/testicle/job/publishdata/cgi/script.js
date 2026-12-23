@@ -369,7 +369,6 @@ async function main() {
   await step(2, 'timing ' + asks + ' asks of this node');
   const since = Date.now() - 1000;
   for (let i = 0; i < asks; i++) await ask('testicle.busy', {});
-  await new Promise(function (r) { setTimeout(r, 1500); });
   const rows = closingRows(clone, since);
   const waits = rows.filter(function (r) { return typeof r.waitMs === 'number'; });
   const refusals = {};
