@@ -253,11 +253,11 @@ function setup() {
   fs.rmSync(TMP, { recursive: true, force: true });
   fs.mkdirSync(TMP, { recursive: true });
   git(TMP, ['init', '-q', '--bare', '-b', 'master', ORIGIN]);
-  [CLONE, BARE_CLONE].forEach(function (c) {
-    git(TMP, ['clone', '-q', ORIGIN, c]);
+  const cloneTo = function (c) {
+    git(TMP, ['clone', '-q', '-c', 'user.name=publishdata test', '-c', 'user.email=publishdata@test.invalid', '-c', 'commit.gpgsign=false', ORIGIN, c]);
     if (!fs.existsSync(path.join(c, '.git'))) throw new Error('the scratch clone was not made: ' + c);
-    git(c, ['config', 'user.name', 'publishdata test']); git(c, ['config', 'user.email', 'publishdata@test.invalid']); git(c, ['config', 'commit.gpgsign', 'false']);
-  });
+  };
+  cloneTo(CLONE);
   fs.writeFileSync(path.join(CLONE, 'README.md'), 'scratch\n');
   fs.mkdirSync(path.dirname(path.join(CLONE, LIMITS_REL)), { recursive: true });
   fs.writeFileSync(path.join(CLONE, LIMITS_REL), REAL_LIMITS);
@@ -267,7 +267,7 @@ function setup() {
   git(CLONE, ['add', 'README.md', '.gitignore', LIMITS_REL, OWNER_REL]);
   git(CLONE, ['commit', '-q', '-m', 'the first']);
   git(CLONE, ['push', '-q', '-u', 'origin', 'master']);
-  git(BARE_CLONE, ['pull', '-q', 'origin', 'master']);
+  cloneTo(BARE_CLONE);
   trafficLog(CLONE, ROWS);
   plantTree();
 }
