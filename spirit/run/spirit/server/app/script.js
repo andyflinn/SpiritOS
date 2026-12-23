@@ -194,13 +194,6 @@ function createAppServer(verbs, opts) {
   };
 }
 
-function shape(v) {
-  if (Array.isArray(v)) return '[' + (v.length ? shape(v[0]) : '') + ']';
-  if (isPlain(v)) return '{' + Object.keys(v).map(function (k) { return k + ': ' + shape(v[k]); }).join(', ') + '}';
-  return typeof v === 'string' ? "'" + v + "'" : String(v);
-}
-
-
 function withDebug(verbs) {
   if (Object.prototype.hasOwnProperty.call(verbs, 'debug')) return verbs;
   const all = Object.assign({}, verbs);
@@ -476,6 +469,7 @@ function sendTo(key, entry) {
 }
 function toSubscribers(row) {
   if (!publisher) return;
+  if (cgiRun && !granted.asked) granted.asked = subscribersFromGrants(listenersName);
   published += 1;
   const entry = { run: RUN_ID, n: published, row: row };
   log.push(entry);
@@ -712,6 +706,7 @@ const SIBLING_RETRY_MS = 15000;
 const SIBLING_EVERY_MS = 60000;
 const sibling = { timer: null, asking: null };
 let cgiRun = false;
+const granted = { asked: null };
 function siblingAgain(taken) {
   if (sibling.timer) clearTimeout(sibling.timer);
   sibling.timer = null;
@@ -808,7 +803,7 @@ function leave(code) {
   };
   setTimeout(go, LEAVE_LIMIT_MS);
   const look = function () {
-    Promise.all([sibling.asking, searching.asked]).then(function () { return processJob.settled(); }).then(function () {
+    Promise.all([sibling.asking, searching.asked, granted.asked]).then(function () { return processJob.settled(); }).then(function () {
       if (undelivered()) setTimeout(look, LEAVE_LOOK_MS); else go();
     });
   };
@@ -870,12 +865,9 @@ function serve(verbs, opts) {
   process.on('exit', function () { try { if (door !== null && fs.statSync(pipe).ino === door) fs.unlinkSync(pipe); } catch (e) {  } });
   const srv = s.listen(pipe, function () {
     if (process.platform !== 'win32') { try { door = fs.statSync(pipe).ino; } catch (e) { door = null; } }
-    spirit.eventStream.publish({ announce: { name: name, verbs: Object.keys(verbs).sort().map(function (n) {
-      return { verb: n, request: shape(BUILT_IN.verbs[n]), reply: shape((BUILT_IN.replies || {})[n]) };
-    }) } });
-    subscribersFromGrants(name);
+    if (!isCgi) subscribersFromGrants(name);
     if (clientMode() && !isCgi) sibling.asking = Promise.resolve(listenToSibling()).then(null, function () {  });
-    reportDebug();
+    if (!isCgi) reportDebug();
   });
   if (isCgi) srv.on('request', function (req, res) {
     res.on('finish', function () {

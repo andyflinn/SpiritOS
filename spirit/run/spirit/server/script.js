@@ -13,7 +13,6 @@ const Readable = require('stream').Readable;
 const limits = spirit.requireScript('spirit/limits/script.js');
 const fileSystem = spirit.requireScript('spirit/fs/fileSystem/script.js');
 const relayAuth = spirit.requireScript('spirit/relayAuth/script.js');
-const fsWatcher = spirit.requireScript('spirit/fs/server/script.js');
 
 const MIME_TYPES = spirit.MIME_TYPES;
 
@@ -273,7 +272,7 @@ function writeEnvironment(rootDir, port) {
 
 
 function loadFs(rootDir, jobs) {
-  return fsWatcher.start(rootDir, jobs || null);
+  return spirit.requireScript('spirit/fs/server/script.js').start(rootDir, jobs || null);
 }
 function trunkBranches() {
   const files = spirit.requireScript('spirit/fs/dataset/script.js').files();
