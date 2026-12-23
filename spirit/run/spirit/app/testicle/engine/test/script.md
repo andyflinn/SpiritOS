@@ -649,3 +649,7 @@ Andy: *"what th testicle server REALLY is supposed to hold is a MOTHERFUCKING SC
 ## No history beyond its shed point (goal/G49.75)
 
 Andy, 2026-12-22: *"NO EVER-GROWING MOTHERFUCKING LOGS!!!!"*, *"NO FUCKING KEPT MOTHERFUCKING HISTORY BEYOND ANY SHED-POINT"*, *"IS THE FUCKING DELETION OF DECREPID testicle.db rows ASSERTED??????"*. A check's row is retired only when its result flips; each check keeps its ten latest flips, and when a new flip comes every older retired row of that check is deleted, completely (the table's shed, checked in its own suite). A run that ends on its own without a title deletes every row of that title, current or retired: the check says no row of it is left.
+
+## A killed run reddens only itself (goal/G49.75)
+
+Andy, 2026-12-23: *"DID i EVER FUCKING RULE THAT ONE FAILED TEST (takes too long) is supposed to make all other tests in a suite red???"*, *"a test that takes too long goes red. no stop of the suite."* A run the engine kills at its limit is red on 'it ends on its own, neither hung nor crashed' and on the test it stalled on, as its reporter says; the tests it never reached keep their rows as they were and are judged on the next run that reaches them. The engine no longer marks every row it did not hear from red: that turned one stall into a red for every test after it, and for titles the suite no longer has.

@@ -627,10 +627,6 @@ function killJob(j) {
   if (at && there(at)) {
     const scriptHash = j.batch ? j.hashes[at] : j.scriptHash;
     killed.set(at + '|' + j.suite, { scriptHash: scriptHash, suiteHash: j.suiteHash });
-    try {
-      testTable.ofSuite(at, j.suite).filter(function (r) { return !(Number(r.tested) >= j.started) && OWN_JUDGED.indexOf(r.test) === -1; })
-        .forEach(function (r) { setResult(at, j.suite, r.test, false, Number(r.severity) || 0, scriptHash, j.suiteHash); });
-    } catch (e) { logError('killJob: failing ' + at + ' ' + j.suite, e); }
     judgeLitter(j, at, scriptHash);
   }
   logError('runner: killed ' + j.suite + (j.batch ? ' (' + j.scripts.length + ' scripts) at ' + (at || 'no script') : ' for ' + j.script) + ' past ' + (j.limitMs || jobLimitMs()) + ' ms', null);
