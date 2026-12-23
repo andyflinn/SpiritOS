@@ -56,11 +56,19 @@ async function withLabLock(fn) {
   try { return await fn(); } finally { try { fs.unlinkSync(at); } catch (e) {  } }
 }
 
+const IGNORECASE = /^\s*ignorecase\s*=.*$/gim;
+const LAB_CONFIG = '[core]\n\tignorecase = false\n\tautocrlf = false\n\tsafecrlf = false\n[user]\n\tname = lab\n\temail = lab@lab.invalid\n[commit]\n\tgpgsign = false\n';
 async function ensureRepo() {
-  if (fs.existsSync(path.join(LAB_REPO, '.git'))) { await git(['-C', LAB_REPO, 'config', 'core.ignorecase', 'false']); return; }
+  const config = path.join(LAB_REPO, '.git', 'config');
+  if (fs.existsSync(path.join(LAB_REPO, '.git'))) {
+    let text = ''; try { text = fs.readFileSync(config, 'utf8'); } catch (e) { text = ''; }
+    const set = text.match(IGNORECASE) || [];
+    if (set.length !== 1 || !/=\s*false\s*$/i.test(set[0])) await git(['-C', LAB_REPO, 'config', '--replace-all', 'core.ignorecase', 'false']);
+    return;
+  }
   fs.mkdirSync(LAB_REPO, { recursive: true });
   await git(['init', '-q', '-b', 'lab/base', LAB_REPO]);
-  for (const c of [['core.ignorecase', 'false'], ['core.autocrlf', 'false'], ['core.safecrlf', 'false'], ['user.name', 'lab'], ['user.email', 'lab@lab.invalid'], ['commit.gpgsign', 'false']]) await git(['-C', LAB_REPO, 'config'].concat(c));
+  fs.writeFileSync(config, fs.readFileSync(config, 'utf8').replace(IGNORECASE, '').replace(/\n{2,}/g, '\n') + LAB_CONFIG);
 }
 
 function clearGitLocks(gitDir, names) {
@@ -89,9 +97,10 @@ async function snapshotUnlocked() {
   }
   const tree = await labGit(['write-tree']);
   let parent = '';
-  try { parent = await labGit(['rev-parse', '-q', '--verify', 'refs/heads/' + BRANCH]); } catch (e) { parent = ''; }
-  if (parent && (await labGit(['rev-parse', parent + '^{tree}'])) === tree) return parent;
-  let head = ''; try { head = await git(['-C', REPO, 'rev-parse', 'HEAD']); } catch (e) { head = 'unknown'; }
+  let had = '';
+  try { [parent, had] = (await labGit(['rev-parse', 'refs/heads/' + BRANCH, 'refs/heads/' + BRANCH + '^{tree}'])).split('\n'); } catch (e) { parent = ''; }
+  if (parent && had === tree) return parent;
+  const head = headNow() || 'unknown';
   const sha = await labGit(['commit-tree', tree, '-m', 'lab snapshot of the checkout at ' + head].concat(parent ? ['-p', parent] : []));
   await labGit(['update-ref', 'refs/heads/' + BRANCH, sha]);
   return sha;
@@ -170,6 +179,7 @@ function stopNode(name) {
 }
 
 async function addWorktree(dir, sha) {
+  if (!fs.existsSync(dir) && !fs.existsSync(path.join(LAB_REPO, '.git', 'worktrees', path.basename(dir)))) { try { await git(['-C', LAB_REPO, 'worktree', 'add', '-q', '--detach', dir, sha]); return; } catch (e) {  } }
   const registered = async function () { try { return (await git(['-C', LAB_REPO, 'worktree', 'list', '--porcelain'])).split('\n').some(function (l) { return /^worktree /.test(l) && path.resolve(l.replace(/^worktree /, '')) === path.resolve(dir); }); } catch (e) { return false; } };
   try { await git(['-C', LAB_REPO, 'worktree', 'prune']); } catch (e) {  }
   if (await registered()) {
@@ -264,7 +274,7 @@ function dropLeft(dir, left) {
 async function reset(name, sha) {
   stopNode(name);
   const dir = path.join(NODES, name);
-  if (!fs.existsSync(path.join(dir, '.git'))) { await endInFolder(dir); await withLabLock(function () { return addWorktree(dir, sha); }); return dir; }
+  if (!fs.existsSync(path.join(dir, '.git'))) { if (fs.existsSync(dir)) await endInFolder(dir); await withLabLock(function () { return addWorktree(dir, sha); }); return dir; }
   const own = nodeGitDir(dir);
   if (own) clearGitLocks(own, ['index.lock', 'HEAD.lock']);
   const left = await leftAt(dir, sha);
