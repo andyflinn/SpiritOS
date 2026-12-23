@@ -68,10 +68,15 @@ async function provided() {
   P.plant(T_SPIRIT + 'script.js', '\'use strict\';\n// the module the general stand-ins stand beside\n');
   P.plant(CLASSIFIER_STANDIN, FAKE_CLASSIFIER);
   GENERALS.forEach(function (g) { P.plant(g, MICRO_GENERAL); });
+  const last = GENERALS[GENERALS.length - 1];
   const seen = await until(function () {
-    return call(n.base, 'spirit.app.testicle.script.search', { text: SHOWN[0] }).then(function (r) { return !!(r.body && Array.isArray(r.body.items) && r.body.items.some(function (i) { return i.key === SHOWN[0]; })); });
-  }, 10000);
-  return seen ? n : { up: false };
+    return call(n.base, 'spirit.fs.stat', { path: last }).then(function (r) { return !!(r.body && Number(r.body.size) > 0); });
+  }, 4000);
+  const quick = seen && await until(function () {
+    const t = Date.now();
+    return call(n.base, 'spirit.branch', {}).then(function (r) { return r.status === 200 && Date.now() - t < 100; });
+  }, 4000);
+  return quick ? n : { up: false };
 }
 async function call(base, verb, args) {
   return labCall(new URL(base).port, verb, args);
