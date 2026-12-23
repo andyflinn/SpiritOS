@@ -210,11 +210,6 @@ async function dropRecasedFolders(dir, sha) {
     });
   });
 }
-async function resetOnce(dir, sha) {
-  await dropRecasedFolders(dir, sha);
-  await git(['-C', dir, '-c', 'core.longpaths=true', 'checkout', '-q', '-f', '--detach', sha]);
-  await cleanTree(dir);
-}
 async function resetTree(name, dir, sha) {
   let last = null;
   for (let i = 0; i < 20; i++) {
@@ -248,12 +243,23 @@ async function endInFolder(dir) {
   return roots.size;
 }
 const SERVER_LINE = /spirit[\\/]server[\\/]script\.js --port /;
-async function cleanAt(dir, sha) {
+async function leftAt(dir, sha) {
   let out = '';
-  try { out = await git(['-C', dir, 'status', '--porcelain=v2', '--branch', '--untracked-files=all', '--ignored']); } catch (e) { return false; }
-  const lines = out.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+  try { out = await git(['-C', dir, '-c', 'core.quotepath=false', 'status', '--porcelain=v2', '--branch', '--untracked-files=all', '--ignored']); } catch (e) { return null; }
+  const lines = out.split('\n').filter(Boolean);
   const oid = (lines.filter(function (l) { return l.indexOf('# branch.oid ') === 0; })[0] || '').slice('# branch.oid '.length);
-  return oid === sha && lines.every(function (l) { return l.charAt(0) === '#'; });
+  if (oid !== sha) return null;
+  const rest = lines.filter(function (l) { return l.charAt(0) !== '#'; });
+  if (!rest.every(function (l) { return (l.charAt(0) === '!' || l.charAt(0) === '?') && l.charAt(2) !== '"'; })) return null;
+  return rest.map(function (l) { return l.slice(2); });
+}
+function dropLeft(dir, left) {
+  const root = path.resolve(dir) + path.sep;
+  left.forEach(function (rel) {
+    const at = path.resolve(dir, rel);
+    if (at.indexOf(root) !== 0) throw new Error('outside the tree: ' + rel);
+    fs.rmSync(at, { recursive: true, force: true, maxRetries: 0 });
+  });
 }
 async function reset(name, sha) {
   stopNode(name);
@@ -261,9 +267,10 @@ async function reset(name, sha) {
   if (!fs.existsSync(path.join(dir, '.git'))) { await endInFolder(dir); await withLabLock(function () { return addWorktree(dir, sha); }); return dir; }
   const own = nodeGitDir(dir);
   if (own) clearGitLocks(own, ['index.lock', 'HEAD.lock']);
-  if (await cleanAt(dir, sha)) return dir;
-  try { await resetOnce(dir, sha); return dir; } catch (e) {  }
+  const left = await leftAt(dir, sha);
+  if (left && !left.length) return dir;
   await endInFolder(dir);
+  if (left) { try { dropLeft(dir, left); return dir; } catch (e) {  } }
   return resetTree(name, dir, sha);
 }
 
