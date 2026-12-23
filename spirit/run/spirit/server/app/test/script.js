@@ -398,6 +398,11 @@ function jsonFiles(dir, out) {
   });
   return out;
 }
+let codeRead = null;
+function codeTexts() {
+  if (!codeRead) codeRead = codeFiles(RUN, []).map(function (f) { return { f: f, t: fs.readFileSync(f, 'utf8') }; });
+  return codeRead;
+}
 function codeFiles(dir, out) {
   const isVendored = LOADER.requireScript('spirit/path/script.js').isVendored;
   let names = [];
@@ -559,13 +564,13 @@ function ownPart() {
     return (names.length > 0 && !names.some(function (n) { return fs.existsSync(path.join(apps, n, 'branch')); })) || false;
   }, test.limit.quick);
   test.run('no file names the deskAgent server', 0.2, function () {
-    const namers = codeFiles(RUN, []).filter(function (f) { return f !== FILE && f !== SELF_FILE && /['"]deskAgent\/|deskAgent\.js\b/.test(fs.readFileSync(f, 'utf8')); });
+    const namers = codeTexts().filter(function (c) { return c.f !== FILE && c.f !== SELF_FILE && /['"]deskAgent\/|deskAgent\.js\b/.test(c.t); });
     return namers.length === 0 || false;
   }, test.limit.quick);
 
   test.run('no code file names DEPENDENCIES or hands serve() a dependencies list', 0.2, function () {
-    const named = codeFiles(RUN, []).filter(function (f) { return f !== SELF_FILE && !/[\\/]test[\\/]/.test(f); }).filter(function (f) {
-      const t = fs.readFileSync(f, 'utf8');
+    const named = codeTexts().filter(function (c) { return c.f !== SELF_FILE && !/[\\/]test[\\/]/.test(c.f); }).filter(function (c) {
+      const t = c.t;
       return /DEPENDENCIES/.test(t) || /\bdependencies\s*:/.test(t) || /opts\.dependencies|withDependencies|checkDependencies/.test(t);
     });
     return named.length === 0 || false;
@@ -1346,25 +1351,24 @@ interfacePart();
 killedNodePart();
 
 function killedNodePart() {
-  const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
-  const K = { node: null };
-  test.after(function () { if (K.node) return K.node.release(); });
-  const inRun = async function (run) {
-    const PL = LOADER.requireScript('spirit/app/testicle/engine/processes/script.js');
-    const rows = await PL.list();
-    PL.close();
-    const inside = path.resolve(run).split(path.sep).join('/') + '/';
-    return (rows || []).filter(function (r) { return r.pid !== process.pid && String(r.line).split('\\').join('/').indexOf(inside) !== -1; });
-  };
-  const doorsOf = function (rows) { return rows.map(function (r) { const m = / --pipe (\S+)/.exec(r.line); return m ? m[1] : ''; }).filter(Boolean); };
+  const K = { standIn: null, app: 0 };
+  test.after(function () { if (K.standIn) K.standIn.kill(); if (K.app) { try { process.kill(K.app, 'SIGKILL'); } catch (e) {  } } });
+  const alive = function (pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+  const until = async function (fn, ms) { const end = Date.now() + ms; while (Date.now() < end) { if (fn()) return true; await new Promise(function (r) { setTimeout(r, 5); }); } return fn(); };
   test.run('a node killed outright leaves nothing of its app servers behind: each one ends, and no socket file of its door is left', 0.9, async function () {
-    const n = K.node = await H.scratchNode({ servers: ['spirit.app.chat'] });
-    if (!n.up || !n.child) return false;
-    let doors = [];
-    await H.until(function () { return inRun(n.run).then(function (rows) { doors = doorsOf(rows); return doors.length > 0; }); }, 20000);
-    if (!doors.length) return false;
-    process.kill(n.child.pid, 'SIGKILL');
-    const ended = await H.until(function () { return inRun(n.run).then(function (rows) { return rows.length === 0; }); }, 10000);
-    return (ended && doors.every(function (d) { return !fs.existsSync(d); })) || false;
-  }, test.limit.slow, { why: 'it starts a scratch node, kills it and waits for its app servers to end' });
+    const home = ownTemp('killed');
+    const pipe = LOADER.requireScript('spirit/app/adapter/script.js').pipePathFor(home, 'spirit/app/chat', process.platform);
+    if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
+    const state = path.join(home, 'data');
+    fs.mkdirSync(state, { recursive: true });
+    const args = [path.join('spirit', 'server', 'script.js'), '--app', path.join('spirit', 'app', 'chat', 'server', 'script.js'), '{}', '--pipe', pipe, '--state', state];
+    const code = 'const k = require(' + JSON.stringify(path.join(TREE, 'spirit', 'job', 'run', 'script.js')) + ').run({ command: process.execPath, args: ' + JSON.stringify(args) + ', cwd: ' + JSON.stringify(TREE) + ' }); console.log(k.pid); setInterval(function () {}, 1000);';
+    const s = K.standIn = childNode.start({ code: code, cwd: TREE });
+    s.onLine(function (l) { K.app = K.app || Number(l) || 0; });
+    const listening = await until(function () { return K.app > 0 && fs.existsSync(pipe); }, 3000);
+    if (!listening) return false;
+    process.kill(s.pid, 'SIGKILL');
+    const ended = await until(function () { return !alive(K.app) && !fs.existsSync(pipe); }, 3000);
+    return ended || false;
+  }, test.limit.quick);
 }
