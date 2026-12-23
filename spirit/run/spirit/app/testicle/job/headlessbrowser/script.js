@@ -52,10 +52,13 @@ async function start() {
   fs.mkdirSync(profile, { recursive: true });
   const h = JOB.run({ job: 'spirit.app.testicle.job.headlessbrowser', command: chrome, args: ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + profile, '--no-first-run', '--no-default-browser-check', '--disable-features=BackForwardCache', '--disable-breakpad', '--disable-crash-reporter', '--window-size=1280,800', 'about:blank'], watch: { remove: [profile] } });
   const b = { handle: h, profile: profile, ws: '', port: 0, pid: h.pid, control: null, dead: false };
-  h.done.then(function () { b.dead = true; if (browser === b) browser = null; });
-  h.onLine(function (l) { const m = /DevTools listening on (ws:\/\/\S+)/.exec(l); if (m && !b.ws) b.ws = m[1]; });
-  const until = Date.now() + UP_MS;
-  while (!b.ws && !b.dead && Date.now() < until) await new Promise(function (r) { setTimeout(r, 50); });
+  let told = null;
+  const heard = new Promise(function (r) { told = r; });
+  h.done.then(function () { b.dead = true; if (browser === b) browser = null; told(); });
+  h.onLine(function (l) { const m = /DevTools listening on (ws:\/\/\S+)/.exec(l); if (m && !b.ws) { b.ws = m[1]; told(); } });
+  const late = setTimeout(told, UP_MS);
+  await heard;
+  clearTimeout(late);
   if (!b.ws) { h.kill(); await h.done; fs.rmSync(profile, { recursive: true, force: true }); throw new Error('Chrome gave no debugging address'); }
   b.port = Number(new URL(b.ws).port);
   b.control = await socketOf(b.ws);
