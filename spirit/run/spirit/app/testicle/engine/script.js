@@ -1295,7 +1295,19 @@ function jobLeftMs(j) {
     j.left = 0;
     j.expectDone = 0;
     (j.batch ? j.scripts : [j.script]).forEach(function (s) {
-      try { testTable.ofSuite(s, j.suite).forEach(function (r) { if (Number(r.tested) >= (j.started || 0)) return; const ms = Number(r.ms) || 0; if (!ms) return; j.plan.set(s + '\n' + r.test, ms); j.left += ms; }); } catch (e) {  }
+      let rows = [];
+      try { rows = testTable.ofSuite(s, j.suite); } catch (e) { rows = []; }
+      if (!rows.length) return;
+      const own = rows.reduce(function (t, r) { return t + (Number(r.ms) || 0); }, 0);
+      const whole = Number((suiteTable.get(s, j.suite) || {}).ms) || 0;
+      const share = Math.max(0, whole - own) / rows.length;
+      rows.forEach(function (r) {
+        if (Number(r.tested) >= (j.started || 0)) return;
+        const ms = (Number(r.ms) || 0) + share;
+        if (!(ms > 0)) return;
+        j.plan.set(s + '\n' + r.test, ms);
+        j.left += ms;
+      });
     });
     j.overhead = j.expect > j.left ? j.expect - j.left : 0;
   }
