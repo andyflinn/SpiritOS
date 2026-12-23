@@ -118,12 +118,12 @@ test.run('kill ends the whole tree: a program that started another, and that one
 test.run('limitMs ends the whole tree as kill does', 0.8, async function () {
   if (!M) return false;
   const child = 'setInterval(function () {}, 1000)';
-  const h = start('var c = require("child_process").spawn(process.execPath, ["-e", ' + JSON.stringify(child) + '], { stdio: "ignore" }); console.log(c.pid); setInterval(function () {}, 1000)', { limitMs: 1200 });
+  const h = start('var c = require("child_process").spawn(process.execPath, ["-e", ' + JSON.stringify(child) + '], { stdio: "ignore" }); console.log(c.pid); setInterval(function () {}, 1000)', { limitMs: 200 });
   let grand = 0;
   h.onLine(function (l) { grand = Number(l); });
   const d = await h.done;
   return (grand > 0 && d.ended === 'limit' && (await gone(grand, 3000))) || false;
-}, test.limit.slow, { why: 'its limit of 1200 ms ends the tree, then the grandchild is waited for' });
+}, test.limit.slow, { why: 'its limit of 200 ms ends the tree, then the grandchild is waited for' });
 test.run('a process that ends while a grandchild of its own still holds its output is done when the process ends, not when the grandchild lets go', 0.9, async function () {
   if (!M) return false;
   const began = Date.now();
@@ -259,6 +259,7 @@ test.run('handed a folder in SPIRIT_RUN_PIDS, run leaves there the number of the
   await h.done;
   const two = await settle(function () { return fs.readdirSync(dir).length === 2; }, 5000);
   const left = fs.readdirSync(dir);
+  left.forEach(function (n) { if (Number(n)) M.endTree(Number(n)); });
   fs.rmSync(path.dirname(dir), { recursive: true, force: true });
   return (two && left.indexOf(String(h.pid)) !== -1 && left.every(function (n) { return /^\d+$/.test(n); })) || false;
 }, test.limit.slow, { why: 'it starts a program that starts another and ends' });
