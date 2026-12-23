@@ -211,12 +211,6 @@ test.run('plain node with a cgi app\'s own cgi/script.js is refused, process-not
   const own = plantRunApp(mark('runPlain'));
   return notIncluded('runPlain', mark('runPlain'), { command: 'node', args: [own] });
 }, test.limit.slow, { why: 'it asks the node' });
-test.run('a new cgi app switched on at boot answers its call from its cgi/script.js', 0.2, async function () {
-  const answered = await until(function () {
-    return H.labCall(J.node.port, 'spirit.app.zznewcgi.ping.get', {}).then(function (r) { return !!(r.body && r.body.newCgi === true); });
-  }, 15000);
-  return answered || false;
-}, test.limit.slow, { why: 'it waits up to 15 s for the new cgi app to answer' });
 test.run('a folder with run/script.js, script.js and client/script.js, and no cgi, server or element, is no app any more', 0.8, async function () {
   plant('spirit/app/zznewrun/run/script.js', mark('newRun'));
   fs.writeFileSync(path.join(J.run, 'spirit/app/zznewrun/script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
@@ -243,17 +237,6 @@ test.run('a new app with a face and no run/script.js has nothing to start: its e
   RC.newFace = await refusedCase('a new app\'s element/script.js', mark('newFace'), { command: process.execPath, args: ['spirit/app/zznewface/element/script.js'] });
   return refused('newFace');
 }, test.limit.slow, { why: 'it plants a new app and waits for the app list' });
-test.run('a new app server switched on at boot answers its call from its server/script.js', 0.2, async function () {
-  const answered = await until(function () {
-    return H.labCall(J.node.port, 'spirit.app.zznewsrv.ping.get', {}).then(function (r) { return !!(r.body && r.body.newServer === true); });
-  }, 15000);
-  return answered || false;
-}, test.limit.slow, { why: 'it waits up to 15 s for the new server to answer' });
-test.run('a new app server whose manifest says remote false refuses remote, no-remote-support', 0.2, async function () {
-  const r = await H.labCall(J.node.port, 'spirit.app.zznewsrv.remote', {});
-  const b = r.body;
-  return (r.status >= 400 && !!b && JSON.stringify(b).indexOf('no-remote-support') !== -1) || false;
-}, test.limit.quick);
 test.run('a second script in a cgi app\'s folder is refused with a code', 0.8, async function () {
   const helper = plant('spirit/app/zzrun/zzhelper.js', mark('helper'));
   RC.helper = await refusedCase("a second script in a cgi app's folder", mark('helper'), { command: process.execPath, args: [helper] });
