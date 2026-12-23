@@ -1,7 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
-
-
 const LOADER = spirit;
 const fs = require('fs');
 const path = require('path');
@@ -322,6 +319,12 @@ async function scenario(mode, FAM, opened) {
     served(A.serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } }, { publisher: { bootstrap: function () { return [row(GOAL), row(item(1)), row(item(2))]; }, waitMs: 5000 } }));
     await ready();
     Object.assign(out, await selfSubscribe());
+  } else if (mode === 'follower') {
+    const A = subject();
+    served(A.serve({}, { stream: { translator: 'spirit/app/' + NAME + '/rows.js', cache: true, module: FAM } }));
+    out.up = true;
+    out.rowSeen = (fake.requireScript('spirit/app/' + NAME + '/rows.js').seen || [])[0] || null;
+    out.saved = A.saveCaches();
   } else if (mode === 'publisherOnly' || mode === 'streamOnly') {
     const A = subject();
     const one = mode === 'publisherOnly'
@@ -452,82 +455,42 @@ function putBackTheRealSpirit() {
 
 
 function stateCachePart() {
-
-  const fs = require('fs');
-  const os = require('os');
-  const path = require('path');
-  const RUN = LOADER.runRoot;
-  const REPO = path.resolve(RUN, '..', '..');
-  let until, sleep;
-
-  function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
-  const NAME = 'follower';
-  const SENDER = 'MCowBQYDK2VwAyEAgrEcBu0FkTzmGKs+oBS+OllzvZh+d/0Rr6fO/fXD+0c=';
-  const BRANCH = 'zzkept';
-  const KEPT_ID = LOADER.dottedPath('spirit/app/' + BRANCH);
-
-  let root = '', run = '', id = '', state = '', cache = '';
-  const kids = [];
-  test.after(async function () {
-    kids.forEach(function (k) { try { k.kill(); } catch (e) {  } });
-    await Promise.race([Promise.all(kids.map(function (k) { return k.done; })), new Promise(function (r) { setTimeout(r, 5000); })]);
-    if (root) { try { fs.rmSync(root, { recursive: true, force: true }); } catch (e) {  } }
-  });
-  const startWith = async function (where) {
+  const FOLLOWER = 'follower';
+  const SENDER_F = 'MCowBQYDK2VwAyEAgrEcBu0FkTzmGKs+oBS+OllzvZh+d/0Rr6fO/fXD+0c=';
+  const KEPT = 'zzkept';
+  const state = stateOf(FOLLOWER);
+  const cache = path.join(state, 'cache');
+  let id = '';
+  const runFollower = function (prepare) {
     fs.rmSync(state, { recursive: true, force: true });
-    fs.mkdirSync(where, { recursive: true });
-    fs.writeFileSync(path.join(where, id + '.json'), JSON.stringify({ key: SENDER, run: 'r', n: 1, rows: [{ kept: where }] }));
-    const seen = path.join(root, 'seen-' + kids.length + '.json');
-    const saved = path.join(root, 'saved-' + kids.length + '.json');
-    const pipe = process.platform === 'win32' ? require(path.join(run, 'spirit', 'app', 'adapter', 'script.js')).pipePathFor(root, 'spirit/app/' + NAME, process.platform) : path.join(ownTemp('f'), 'door.sock');
-    if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
-    const kid = childNode.start({ args: [path.join('spirit', 'app', NAME, NAME + '.js'), '--pipe', pipe, '--state', path.join(state, 'data')], cwd: run, env: Object.assign({}, process.env, { ROW_SEEN: seen, SAVED: saved }) });
-    kids.push(kid);
-    await until(function () { return Promise.resolve(readJson(saved) !== null); }, 8000);
-    try { kid.kill(); } catch (e) {  }
-    return { rowSeen: readJson(seen), saved: readJson(saved) };
+    fs.mkdirSync(cache, { recursive: true });
+    prepare();
+    return runScenario('follower', FOLLOWER, KEPT);
   };
   const noTree = function () { return !id; };
   test.run('the sender\'s file name is its node id', 0.2, function () {
-    putBackTheRealSpirit();
-    ({ until, sleep } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js'));
-    root = ownTemp('spirit-state-cache-');
-    jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run'], cwd: REPO }).split('\n').filter(Boolean)
-      .filter(function (f) { return fs.existsSync(path.join(REPO, f)); })
-      .forEach(function (f) { const d = path.join(root, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(REPO, f), d); });
-    run = path.join(root, 'spirit', 'run');
-    const app = path.join(run, 'spirit', 'app', NAME);
-    fs.mkdirSync(app, { recursive: true });
-    const fam = path.join(run, 'spirit', 'app', BRANCH);
-    fs.mkdirSync(fam, { recursive: true });
-    fs.mkdirSync(path.join(fam, 'client'), { recursive: true });
-    fs.writeFileSync(path.join(fam, 'manifest.json'), JSON.stringify({ icon: '🧪', label: 'Zz Kept', intrinsic: false }));
-    fs.writeFileSync(path.join(fam, 'script.js'), 'module.exports = { verbs: {} };\n');
-    fs.writeFileSync(path.join(fam, 'client', 'script.js'), 'module.exports = {};\n');
-    fs.writeFileSync(path.join(app, 'rows.js'), [
+    const fam = path.join(TREE, 'spirit', 'app', KEPT);
+    plantAt(path.join(fam, 'manifest.json'), JSON.stringify({ icon: '🧪', label: 'Zz Kept', intrinsic: false }));
+    plantAt(path.join(fam, 'script.js'), "'use strict';\nmodule.exports = { verbs: {} };\n");
+    plantAt(path.join(fam, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+    plantAt(path.join(TREE, 'spirit', 'app', FOLLOWER, 'rows.js'), [
+      "'use strict';",
       "const D = require('../../script.js').requireScript('spirit/client/script.js');",
-      "D.addTranslator({ onJob: function (job) { if (job && job.app) require('fs').writeFileSync(process.env.ROW_SEEN, JSON.stringify(job.app)); } });",
+      "const seen = [];",
+      "D.addTranslator({ onJob: function (job) { if (job && job.app) seen.push(job.app); } });",
+      "module.exports = { seen: seen };",
     ].join('\n') + '\n');
-    fs.writeFileSync(path.join(app, NAME + '.js'), [
-      "require('../../script.js');",
-      "const path = require('path');",
-      "const S = require('../../server/app/script.js');",
-      "S.serve({}, { stream: { translator: 'spirit/app/" + NAME + "/rows.js', cache: true, module: '" + KEPT_ID + "' } });",
-      "setTimeout(function () { require('fs').writeFileSync(process.env.SAVED, JSON.stringify(S.saveCaches())); }, 1500);",
-    ].join('\n') + '\n');
-    const nodeId = LOADER.requireScript('spirit/client/script.js').nodeId(SENDER);
-    state = path.join(run, 'spirit', 'state', 'app', NAME);
-    cache = path.join(state, 'cache');
+    const nodeId = LOADER.requireScript('spirit/client/script.js').nodeId(SENDER_F);
     if (nodeId.length > 10) id = nodeId;
     return nodeId.length > 10 || false;
-  }, test.limit.slow, { why: 'it copies the whole tracked tree into a temp folder' });
+  }, test.limit.slow, { why: 'it plants the follower and the branch it keeps in the lab tree' });
 
   let inCache = null;
   test.run('what it kept in spirit/state/follower/cache/ comes back at its start', 0.2, async function () {
     if (noTree()) return false;
-    inCache = await startWith(cache);
+    inCache = await runFollower(function () { fs.writeFileSync(path.join(cache, id + '.json'), JSON.stringify({ key: SENDER_F, run: 'r', n: 1, rows: [{ kept: cache }] })); });
     return (!!inCache.rowSeen && inCache.rowSeen.kept === cache) || false;
-  }, test.limit.slow, { why: 'it starts the follower process and waits for its save' });
+  }, test.limit.slow, { why: 'it starts the follower in the suite\'s own process and saves its cache' });
   test.run('its cache.dump writes the cache there again, as spirit/state/follower/cache/<id>.json', 0.2, function () {
     if (!inCache) return false;
     const wrote = Array.isArray(inCache.saved) ? inCache.saved.map(function (f) { return f.file; }) : [];
@@ -539,42 +502,27 @@ function stateCachePart() {
     return !top.length || false;
   }, test.limit.quick);
 
-
-  const spoiled = async function (spoil) {
-    fs.rmSync(state, { recursive: true, force: true });
-    fs.mkdirSync(cache, { recursive: true });
-    spoil();
-    const seen = path.join(root, 'seen-x' + kids.length + '.json');
-    const saved = path.join(root, 'saved-x' + kids.length + '.json');
-    const pipe = process.platform === 'win32' ? require(path.join(run, 'spirit', 'app', 'adapter', 'script.js')).pipePathFor(root, 'spirit/app/' + NAME, process.platform) : path.join(ownTemp('f'), 'door.sock');
-    if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
-    const kid = childNode.start({ args: [path.join('spirit', 'app', NAME, NAME + '.js'), '--pipe', pipe, '--state', path.join(state, 'data')], cwd: run, env: Object.assign({}, process.env, { ROW_SEEN: seen, SAVED: saved }) });
-    kids.push(kid);
-    const up = await until(function () { return Promise.resolve(readJson(saved) !== null); }, 8000);
-    try { kid.kill(); } catch (e) {  }
-    return { up: !!up, rowSeen: readJson(seen), saved: readJson(saved) };
-  };
   const OTHER = 'MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=';
   test.run('a cache file named for one sender but holding another\'s key is not read, because a file is read only under its own sender\'s name', 0.8, async function () {
     if (noTree()) return false;
-    const swapped = await spoiled(function () { fs.writeFileSync(path.join(cache, id + '.json'), JSON.stringify({ key: OTHER, run: 'r', n: 1, rows: [{ kept: 'swapped' }] })); });
+    const swapped = await runFollower(function () { fs.writeFileSync(path.join(cache, id + '.json'), JSON.stringify({ key: OTHER, run: 'r', n: 1, rows: [{ kept: 'swapped' }] })); });
     return (swapped.up && !swapped.rowSeen) || false;
-  }, test.limit.slow, { why: 'it starts the follower process and waits for its save' });
+  }, test.limit.slow, { why: 'it starts the follower in the suite\'s own process and saves its cache' });
   test.run('a .tmp is never read back', 0.2, async function () {
     if (noTree()) return false;
-    const half = await spoiled(function () { fs.writeFileSync(path.join(cache, id + '.json.tmp'), JSON.stringify({ key: SENDER, run: 'r', n: 1, rows: [{ kept: 'half' }] })); });
+    const half = await runFollower(function () { fs.writeFileSync(path.join(cache, id + '.json.tmp'), JSON.stringify({ key: SENDER_F, run: 'r', n: 1, rows: [{ kept: 'half' }] })); });
     return (half.up && !half.rowSeen) || false;
-  }, test.limit.slow, { why: 'it starts the follower process and waits for its save' });
+  }, test.limit.slow, { why: 'it starts the follower in the suite\'s own process and saves its cache' });
   test.run('with a broken cache file the server still starts, reads nothing back, and saves', 0.2, async function () {
     if (noTree()) return false;
-    const broken = await spoiled(function () { fs.writeFileSync(path.join(cache, id + '.json'), '{"key": "' + SENDER + '", "rows": [ {"kept": '); });
+    const broken = await runFollower(function () { fs.writeFileSync(path.join(cache, id + '.json'), '{"key": "' + SENDER_F + '", "rows": [ {"kept": '); });
     return (broken.up && !broken.rowSeen && Array.isArray(broken.saved)) || false;
-  }, test.limit.slow, { why: 'it starts the follower process and waits for its save' });
+  }, test.limit.slow, { why: 'it starts the follower in the suite\'s own process and saves its cache' });
   test.run('with cached rows that are no list, nothing is read back and the server saves on', 0.2, async function () {
     if (noTree()) return false;
-    const shape = await spoiled(function () { fs.writeFileSync(path.join(cache, id + '.json'), JSON.stringify({ key: SENDER, run: 7, n: -3, rows: 'not a list' })); });
+    const shape = await runFollower(function () { fs.writeFileSync(path.join(cache, id + '.json'), JSON.stringify({ key: SENDER_F, run: 7, n: -3, rows: 'not a list' })); });
     return (shape.up && !shape.rowSeen && Array.isArray(shape.saved)) || false;
-  }, test.limit.slow, { why: 'it starts the follower process and waits for its save' });
+  }, test.limit.slow, { why: 'it starts the follower in the suite\'s own process and saves its cache' });
   test.run('after all of it spirit/state/follower/ holds nothing beside cache/ and its socket', 0.2, function () {
     if (noTree()) return false;
     const strays = fs.existsSync(state) ? fs.readdirSync(state).filter(function (f) { return ['cache', 'data', 'node.json', 'door.sock'].indexOf(f) === -1; }) : [];
@@ -1192,6 +1140,7 @@ function sharedVerbsPart() {
     return run.code !== null && run.code !== 0 && run.said.indexOf(word) !== -1;
   };
   test.run('an app that declares one of the five built-in verbs does not start, and its error names the verb', 0.6, async function () {
+    putBackTheRealSpirit();
     let ok = true;
     for (let i = 0; i < FIVE.length; i += 1) {
       plantApp('zzfive' + i, [FIVE[i]], {}, '({})');
