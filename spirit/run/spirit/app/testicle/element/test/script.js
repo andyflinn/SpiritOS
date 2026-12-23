@@ -140,6 +140,11 @@ test.after(async function () {
   if (P) P.restore();
 });
 
+test.run('the provided node is handed to this suite as it stands, its plants written into its tree', 0.2, async function () {
+  N = await test.waits(provided());
+  s = { run: N.run };
+  return N.up || false;
+}, test.limit.quick);
 test.run('spirit/app/testicle/manifest.json is there and is JSON', 0.2, function () {
   own = readJson(path.join(APP, 'manifest.json'));
   id = own || {};
@@ -182,11 +187,6 @@ test.run('it draws the script search in its left pane, by create', 0.2, function
   return (/spirit\.requireScript\('spirit\/element\/search\/script\/script\.js'\)\.create\(/).test(src) || false;
 }, test.limit.quick);
 
-test.run('the provided node is handed to this suite as it stands, its plants written into its tree', 0.2, async function () {
-  N = await test.waits(provided());
-  s = { run: N.run };
-  return N.up || false;
-}, test.limit.quick);
 test.run('the node\'s face page opens in Chrome and has its spirit', 0.2, async function () {
   if (!N || !N.up) return false;
   const where = findChrome();
