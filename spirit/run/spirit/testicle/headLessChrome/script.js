@@ -203,7 +203,10 @@ async function handed(opts) {
   };
   n.restart = async function () { await n.stop(); return n.start(); };
   if (!ready) { n.up = false; n.error = 'the world could not hand out its node clean'; return n; }
-  if (run && typeof opts.before === 'function') { await opts.before(run); await n.restart(); }
+  if (run && typeof opts.before === 'function') {
+    await opts.before(run);
+    await until(function () { const t = Date.now(); return answers().then(function (a) { return a && Date.now() - t < 100; }); }, 4000);
+  }
   for (const app of opts.servers || []) {
     await post('spirit.app.active', { key: app, active: true });
     await until(function () { return post('spirit.verb', { branch: app, which: '' }).then(function (r) { return !!r.body && Array.isArray(r.body.verbs) && r.body.verbs.length > 0; }); }, 30000);
