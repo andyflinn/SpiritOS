@@ -304,7 +304,7 @@ async function setup(lab, tell) {
   const say = typeof tell === 'function' ? tell : function () {};
   const packet = spirit.requireScript('spirit/peer/packet/script.js');
   const held = [];
-  const release = async function () { for (const h of held.slice().reverse()) { try { await h.release(); } catch (e) {  } } held.length = 0; };
+  const release = async function () { const all = held.splice(0); await Promise.all(all.map(function (h) { return Promise.resolve().then(function () { return h.release(); }).then(null, function () {}); })); };
   try {
     const starting = [];
     for (let i = 0; i < LAB_SIZE; i++) starting.push(labNode(lab).then(function (n) { held.push(n); return n; }));
