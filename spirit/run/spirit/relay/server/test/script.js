@@ -8,7 +8,7 @@ const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const http = require('http');
 const net = require('net');
-const { sleep, until: when, scratchRelay, scratchFaceRelay, scratchNode, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { sleep, until: when, scratchRelay, scratchFaceRelay, scratchNode, providedNode, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const limits = LOADER.requireScript('spirit/limits/script.js');
 const jobRun = LOADER.requireScript('spirit/job/run/script.js');
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
@@ -18,19 +18,30 @@ const FILES = [path.join(spirit.runRoot, 'spirit/relay/server/script.js'), path.
 
 const src = FILES.map(function (f) { return fs.readFileSync(f, 'utf8'); }).join('\n');
 
+const FACE_DOMAIN = 'relay.example';
+const BOTH = { F: null, P: null, let: false };
+const bothUp = Promise.all([scratchFaceRelay({ members: ['harbour', 'quay'], faceDomain: FACE_DOMAIN }), scratchRelay({ debug: true, faceDomain: FACE_DOMAIN })])
+  .then(function (r) { BOTH.F = r[0]; BOTH.P = r[1]; return !!r[0].up && !!r[1].up; }, function () { return false; });
+async function letBothGo() {
+  if (BOTH.let) return true;
+  BOTH.let = true;
+  await bothUp;
+  let ok = true;
+  try { if (BOTH.F) await BOTH.F.stop(); } catch (e) { ok = false; }
+  try { if (BOTH.P) await BOTH.P.release(); } catch (e) { ok = false; }
+  return ok;
+}
+test.after(letBothGo);
+const SAME = { R: null, N: null };
+test.run('a scratch relay with a face and the provided node come up', 0.2, async function () {
+  const up = await test.waits(bothUp);
+  SAME.R = BOTH.F;
+  SAME.N = await test.waits(providedNode());
+  return (up && !!SAME.R && SAME.R.up && !!SAME.N && SAME.N.up) || false;
+}, test.limit.quick);
 test.run('the relay keeps no list of the files it serves: no FACE_FILES', 0.2, function () {
   return (src.length > 0 && !/\bFACE_FILES\b/.test(src)) || false;
 }, test.limit.quick);
-const SAME = { R: null, N: null };
-test.run('a scratch relay with a face and a scratch node come up', 0.2, async function () {
-  SAME.R = await scratchFaceRelay({ members: ['harbour'] });
-  SAME.N = await scratchNode();
-  return (!!SAME.R && SAME.R.up && !!SAME.N && SAME.N.up) || false;
-}, test.limit.long, { why: 'it starts a scratch relay with a face and a scratch node' });
-test.after(async function () {
-  try { if (SAME.R && SAME.R.stop) await SAME.R.stop(); else if (SAME.R && SAME.R.release) await SAME.R.release(); } catch (e) {  }
-  try { if (SAME.N && SAME.N.release) await SAME.N.release(); } catch (e) {  }
-});
 function getOf(port, host, p) {
   return new Promise(function (resolve) {
     const q = http.request({ host: '127.0.0.1', port: port, path: p, method: 'GET', headers: { Host: host } }, function (r) {
@@ -161,12 +172,6 @@ test.run('the reply route the one door replaced, /spirit/relay/reply, is no rout
   const s = (await postTo(OLD_ROUTE('reply'))).status;
   return (s === 404 || s === 405) || false;
 }, test.limit.quick);
-test.run('the scratch relay and node are let go', 0.2, async function () {
-  try { if (SAME.R && SAME.R.stop) await SAME.R.stop(); else if (SAME.R && SAME.R.release) await SAME.R.release(); } catch (e) { return false; }
-  try { if (SAME.N && SAME.N.release) await SAME.N.release(); } catch (e) { return false; }
-  SAME.R = null; SAME.N = null;
-  return true;
-}, test.limit.slow, { why: 'it stops the scratch relay and the scratch node' });
 
 const FP = { R: null };
 function faceEvents(from) { return FP.R.lines.slice(from).filter(function (l) { return /^event: face\n/.test(l.line); }); }
@@ -198,9 +203,9 @@ async function faceRefused(o) {
   return (r.status >= 400 && r.status < 500 && !ev.length) || false;
 }
 test.run('a scratch relay comes up with two faces, present and logged in', 0.2, async function () {
-  FP.R = await scratchFaceRelay();
-  return (FP.R.up && !!FP.R.members.harbour && !!FP.R.members.quay) || false;
-}, test.limit.slow, { why: 'it starts a scratch relay with two faces logged in' });
+  FP.R = BOTH.F;
+  return (!!FP.R && FP.R.up && !!FP.R.members.harbour && !!FP.R.members.quay) || false;
+}, test.limit.quick);
 test.run('a spirit.relay.face.call with an Origin of another face is refused with a 4xx and no face event', 0.8, function () {
   if (!FP.R || !FP.R.up) return false;
   return faceRefused({ origin: 'https://' + FP.R.members.quay.host, type: JSONT });
@@ -236,7 +241,6 @@ test.run('the face\'s own page still reaches spirit.relay.face.state', 0.2, asyn
 const ASK_MS = 10000;
 const PLAIN_MS = 3000;
 const BATCH = 20;
-const FACE_DOMAIN = 'relay.example';
 let HOST = '';
 
 function raw(base, head, body, opts) {
@@ -292,8 +296,7 @@ function asked(id, e) {
   return { verb: verb, args: packet };
 }
 test.run('a scratch relay comes up and hands its garbage list', 0.2, async function () {
-  if (FP.R) { FP.R.stop(); FP.R = null; }
-  const relay = G.relay = await scratchRelay({ debug: true, faceDomain: FACE_DOMAIN });
+  const relay = G.relay = BOTH.P;
   if (!relay.up) return false;
   const base = G.base = relay.base;
   HOST = new URL(base).host;
@@ -625,7 +628,7 @@ test.run('the scratch relay is still running and answers', 0.2, async function (
 }, test.limit.slow, { why: 'it asks the scratch relay a plain request' });
 
 const BA = { R: null, got: {} };
-async function fresh() { if (BA.R) BA.R.stop(); BA.R = await scratchFaceRelay({ members: ['harbour'] }); return BA.R.up; }
+async function fresh() { BA.R = BOTH.F; return !!BA.R && !!BA.R.up && running(BA.R.child); }
 async function answered(headers) {
   const R = BA.R;
   const m = R.members.harbour;
@@ -648,7 +651,7 @@ async function answered(headers) {
   await raw(R.base, head, 'x', { ms: 3000 });
   return { viewer: await viewer };
 }
-async function ready() { return !!BA.R && !!BA.R.up && (running(BA.R.child) || await fresh()); }
+async function ready() { return !!BA.R && !!BA.R.up && running(BA.R.child); }
 async function badStatus(status) {
   if (!BA.R || !BA.R.up) return false;
   if (!(await ready())) return false;
@@ -661,9 +664,8 @@ function viewerGot(status) {
   return got.viewer === 502 || false;
 }
 test.run('a scratch relay comes up with one face, present and logged in', 0.2, async function () {
-  if (G.relay && !G.released) { G.released = true; try { await G.relay.release(); } catch (e) {  } }
   return (await fresh()) || false;
-}, test.limit.slow, { why: 'it stops one scratch relay and starts one with a face' });
+}, test.limit.quick);
 test.run('an answer with x-spirit-status 99 leaves the relay still running', 0.2, function () { return badStatus('99'); }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
 test.run('an answer with x-spirit-status 99 gets the viewer a 502', 0.2, function () { return viewerGot('99'); }, test.limit.quick);
 test.run('an answer with x-spirit-status 1000 leaves the relay still running', 0.2, function () { return badStatus('1000'); }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
@@ -699,10 +701,8 @@ const cardAsk = function (relay) {
   return { A: A, who: who, body: { from: who.publicKey, text: text, sig: A.sign(who.privateKey, A.postMessage(who.publicKey, '', text)) } };
 };
 test.run('two scratch relays come up, and a signed card ask is posted to one as it is and to the other with hints beside it', 0.2, async function () {
-  if (G.relay && !G.released && typeof G.relay.release === 'function') { G.released = true; try { await G.relay.release(); } catch (e) {  } }
-  if (BA.R) { try { BA.R.stop(); } catch (e) {  } BA.R = null; }
-  HN.R = await scratchRelay({});
-  HN.R2 = await scratchRelay({});
+  HN.R = BOTH.P;
+  HN.R2 = BOTH.F;
   if (!HN.R.up || !HN.R2.up) return false;
   HOST = new URL(HN.R.base).host;
   HN.plain = await post(HN.R.base, 'card', cardAsk(HN.R).body);
@@ -712,7 +712,7 @@ test.run('two scratch relays come up, and a signed card ask is posted to one as 
   const hintSig = typeof c.A.hintMessage === 'function' ? c.A.sign(c.who.privateKey, c.A.hintMessage(c.body.sig, hints)) : 'AAAA';
   HN.hinted = await post(HN.R2.base, 'card', Object.assign({}, c.body, { hints: hints, hintSig: hintSig }));
   return (!!HN.plain && !!HN.hinted && !!HN.plain.status && !!HN.hinted.status) || false;
-}, test.limit.slow, { why: 'it starts two scratch relays and posts a card ask to each' });
+}, test.limit.slow, { why: 'it posts a card ask to each of two scratch relays' });
 test.run('a post with no hints is taken', 0.2, function () {
   if (!HN.plain) return false;
   return HN.plain.status === 200 || false;
@@ -724,8 +724,7 @@ test.run('a post with hints is taken no more: refused as a bad request', 0.2, fu
 
 const BAN = { R: null, last: null, sent: 0 };
 test.run('a stranger that posts too early a thousand and more times is told to wait a finite time, an hour at most', 0.4, async function () {
-  for (const k of ['R', 'R2']) { const r = HN[k]; HN[k] = null; try { if (r && r.release) await r.release(); else if (r && r.stop) await r.stop(); } catch (e) {  } }
-  BAN.R = await scratchRelay({});
+  BAN.R = BOTH.P;
   if (!BAN.R.up) return false;
   HOST = new URL(BAN.R.base).host;
   for (let i = 0; i < 1100; i += 1) {
@@ -735,19 +734,11 @@ test.run('a stranger that posts too early a thousand and more times is told to w
   }
   let wait = NaN;
   try { const o = JSON.parse(/\{[\s\S]*\}/.exec(BAN.last.text)[0]); wait = o.retryAfterMs === null ? Infinity : Number(o.retryAfterMs); } catch (e) { wait = NaN; }
-  const mine = BAN.R; BAN.R = null; try { if (mine.release) await mine.release(); else mine.stop(); } catch (e) {  }
   return (BAN.sent === 1100 && Number.isFinite(wait) && wait > 0 && wait <= 3600000) || false;
 }, test.limit.slow, { why: 'it posts over a thousand times to a scratch relay' });
-test.after(function () {
-  if (BAN.R) { try { BAN.R.stop(); } catch (e) {  } }
-  [HN.R, HN.R2].forEach(function (r) { if (r) { try { r.stop(); } catch (e) {  } } });
-  if (FP.R) { try { FP.R.stop(); } catch (e) {  } }
-  if (G.relay) {
-    try { if (G.relay.child) G.relay.child.kill(); } catch (e) {  }
-    if (G.relay.root) try { LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(G.relay); } catch (e) {  }
-  }
-  if (BA.R) { try { BA.R.stop(); } catch (e) {  } }
-});
+test.run('the two scratch relays are let go', 0.2, async function () {
+  return (await letBothGo()) || false;
+}, test.limit.slow, { why: 'it stops the two scratch relays' });
 
 const NA = { a: null, relay: null, ka: '', rk: '', stream: null, card: null, own: null, relayTree: null };
 test.after(async function () {
