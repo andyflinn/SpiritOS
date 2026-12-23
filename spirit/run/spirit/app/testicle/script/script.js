@@ -5,8 +5,9 @@ function open(db) {
   db.exec('CREATE TABLE IF NOT EXISTS script (name TEXT PRIMARY KEY, hash TEXT NOT NULL DEFAULT \'\', deleted INTEGER NOT NULL DEFAULT 0, changed INTEGER NOT NULL, ' +
     'reClassify INTEGER NOT NULL DEFAULT 1, browserOnly INTEGER NOT NULL DEFAULT 0, nodeOnly INTEGER NOT NULL DEFAULT 0, heldBy TEXT NOT NULL DEFAULT \'\', heldSince INTEGER NOT NULL DEFAULT 0)');
   const has = function (name) { return db.prepare('PRAGMA table_info(script)').all().some(function (c) { return c.name === name; }); };
-  if (!has('heldBy')) db.exec("ALTER TABLE script ADD COLUMN heldBy TEXT NOT NULL DEFAULT ''");
-  if (!has('heldSince')) db.exec('ALTER TABLE script ADD COLUMN heldSince INTEGER NOT NULL DEFAULT 0');
+  const add = function (sql) { try { db.exec(sql); } catch (e) { if (!/readonly/i.test(String(e && e.message))) throw e; } };
+  if (!has('heldBy')) add("ALTER TABLE script ADD COLUMN heldBy TEXT NOT NULL DEFAULT ''");
+  if (!has('heldSince')) add('ALTER TABLE script ADD COLUMN heldSince INTEGER NOT NULL DEFAULT 0');
   const one = db.prepare('SELECT * FROM script WHERE name = ?');
   const live = db.prepare('SELECT * FROM script WHERE deleted = 0 ORDER BY name');
   const every = db.prepare('SELECT name FROM script ORDER BY name');
@@ -21,7 +22,7 @@ function open(db) {
   const deadNames = db.prepare('SELECT name FROM script WHERE deleted = 1 ORDER BY name');
   const deadDelete = db.prepare('DELETE FROM script WHERE deleted = 1');
   const dropOne = db.prepare('DELETE FROM script WHERE name = ?');
-  const holdOne = db.prepare('UPDATE script SET heldBy = ?, heldSince = ? WHERE name = ?');
+  let holdOne = null;
   return {
     get: function (name) { return one.get(name) || null; },
     all: function () { return live.all(); },
@@ -36,7 +37,7 @@ function open(db) {
     restricted: function () { return one_place.all().map(function (r) { return r.name; }); },
     purge: function () { const names = deadNames.all().map(function (r) { return r.name; }); deadDelete.run(); return names; },
     drop: function (name) { dropOne.run(name); },
-    hold: function (name, heldBy, heldSince) { holdOne.run(heldBy, heldSince, name); },
+    hold: function (name, heldBy, heldSince) { if (!holdOne) holdOne = db.prepare('UPDATE script SET heldBy = ?, heldSince = ? WHERE name = ?'); holdOne.run(heldBy, heldSince, name); },
   };
 }
 
