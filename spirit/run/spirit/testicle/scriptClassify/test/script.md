@@ -5,19 +5,11 @@ The test of `spirit/testicle/scriptClassify/script.js`, the classifier, and of n
 
 ## How it is tried
 
-As testicle runs it (`spirit/app/testicle/server/script.js`, launch): a process of its own, its file and the scripts as
-arguments, the run folder its working folder, a message channel, nothing handed, so it boots its own scratch node and
-Chrome. It runs in a lab tree (headLessChrome's `scratchTree`) holding this tree's classifier and four planted scripts
-(`spirit/zzclassify/`): one that needs the node (`require`, `process`), one that needs a page (`window`), one that throws as
-it loads anywhere, and one it is not handed. The tree's `spirit/state/environment.json` names a stand-in node this test
-stands up, as `../../testReport/test/script.js` does: it keeps every `testicle.result`, `suite.set`
-and `script.classify`; testicle's interface is read from disc, never asked of the node (goal/G49.41, goal/G49.45). No live node is touched.
+Inside the test, on the provided node and browser (Andy, 2026-12-22: *"EVERY TEST USES THE FUCKING PROVIDED NODE AND BROWSER"*; *"WHY THE FUCK WOULD A FUCKING ELEMENT TEST NEED TO START ANY MOTHERFUCKING PROCESS??????"*): the suite calls the classifier's `main(scripts, { test, run, testicle })` through `spirit/testicle/called`, which judges its checks one at a time and keeps each verdict. The scripts are planted in the provided node's tree (`spirit/zzclassify/`, through the planter), handed to it as `run`; a stand-in object handed as `testicle` keeps every `script.set` and `exposed.set` and answers `script.set` with the hash `abc123`. No process is started, no lab tree taken, no live testicle told. A new run of the classifier starts only once the one before it has ended, and each check waits for one verdict, so the suite gives a result well within every second.
 
 ## The checks
 
-- The stand-in node and the lab tree stand up (slow: a lab tree is reset).
-- The classifier handed the three scripts runs to its end (long: it boots its own scratch node and Chrome and loads each
-  script twice).
+- The scripts are planted in the provided node's tree, and the classifier called on them gives its first verdict; it ends by itself.
 - The node script: its one test, *"it loads, so it can be classified"*, reported once under it, at 0.8, passed; told
   `script.classify` once, node-only and not browser-only.
 - The page script: the same, told browser-only and not node-only.
@@ -27,7 +19,7 @@ and `script.classify`; testicle's interface is read from disc, never asked of th
 - The members a script exposes are read from the object the script loads to, as `spirit.requireScript` hands it back, never from its text: a script that builds its names in code, `alpha` and `beta` written nowhere in its source, has `spirit.zzclassify.builtName.alpha` and `spirit.zzclassify.builtName.beta` handed to testicle by `exposed.set`.
 - The classifier writes no file, whatever the `scriptJson` switch says: the node script's `test/script.json` stays as it was planted, byte for byte. The script that fails to load gets no file and no `exposed.set`, and the page script no `exposed.set`.
 - Nothing is reported, and no class told, for any script it was not handed.
-- The stand-in answers `preferences` with `{preferences: {interactive, scriptJson}}`; with the switch off or on the classifier leaves the script's test json byte for byte as it was, and `exposed.set` is told the list each time it classifies (Andy, goal/G49.60: the classifier hands exposed to the database and nothing else; only publish writes the file).
+- The node script classified a second time leaves its test json byte for byte as it was, and `exposed.set` is told the list again (Andy, goal/G49.60: the classifier hands exposed to the database and nothing else; only publish writes the file). The classifier never reads testicle's `scriptJson` switch.
 
 ## What it must catch
 
@@ -61,15 +53,12 @@ Andy: *"i'm missing the move of tests into the classifier, elimination of unnece
 - It runs no browser rules (Andy, 2026-12-17: *"the classifier then should classify, update dependency and exposed tables and then be done"*, *"it's generic checks move back to the general browser suite, where the same rules (provided browser and node only) apply"*; this takes back his *"the move of tests into the classifier"* of 2026-12-16). They held each element script 15 s on Windows and reported in one clump; the browser general suite runs them now, check by check.
 - Its scratch node is the shared node of those rules, named to them as the mount node.
 
-- Each script is classified as soon as its own load on the node is done (goal/G49.70, Andy: *"yes shorten the classify"*): the node loads run one at a time, each just before its script is classified, never ahead and never side by side (goal/G49.75; Andy, 2026-12-22: *"ONE. MOTHERFUCKING. CLASSIFICATATION. AT. ONCE."*), so the first script never waits for every handed script to load. The test hands one quick script and one that holds the node load until its limit (3 s), asleep (Atomics.wait), not spinning; the quick one must be told its class less than 2.5 s after the slow load began, where waiting for every load took at least 3 s (wsl measured 650 ms on the fix). Nine slow scripts made the classify run outlast its time limit, so it never said Test completed.
+- Each script is classified as soon as its own load on the node is done (goal/G49.70, Andy: *"yes shorten the classify"*): the node loads run one at a time, each just before its script is classified, never ahead and never side by side (goal/G49.75; Andy, 2026-12-22: *"ONE. MOTHERFUCKING. CLASSIFICATATION. AT. ONCE."*), so the first script never waits for every handed script to load. The test hands one quick script and then one that holds its node load 400 ms, asleep (Atomics.wait), not spinning; the quick one must be told its class before the slow load ends. Nine slow scripts made the classify run outlast its time limit, so it never said Test completed.
 
-- The classifier loads one script at a time (goal/G49.75, Andy, 2026-12-22: *"YOU FUCKKING ASSERT NOW THAT ONLY ONE FUCKING TEST OR CLASSIFICATION RUNS AT ONCE"*). The test hands two scripts that each hold their node load 500 ms and mark its start and end; the second starts only after the first has ended.
+- The classifier loads one script at a time (goal/G49.75, Andy, 2026-12-22: *"YOU FUCKKING ASSERT NOW THAT ONLY ONE FUCKING TEST OR CLASSIFICATION RUNS AT ONCE"*). The test hands two scripts that each hold their node load 300 ms and mark its start and end; each is told its class, and the second starts only after the first has ended.
 
-- One headless Chrome and one node, started before classifying, and nothing the classifier runs starts another (goal/G49.70, Andy: *"before classifying, make sure one headless browser runs, make sure a node runs with every app enabled, then run the classifier"*; *"a fucking element-test fucking starting a fucking node?????"*). Its test classifies two app elements, desk and contact, and watches every process the classifier's run starts: one Chrome (one user data folder) and one node (spirit/server/script.js without --app; the app servers that node starts are its own) are seen. Red with the form rules of before 20b133f0c, which started a node per app element (three seen). That node with every app on is not checked here: the classifier leaves testicle's server off on its node, which waits on Andy.
+- No run of the classifier in this suite starts a node or a Chrome: every start asked of the job system while it runs is written down (`spirit/testicle/called`'s watchStarts), and none starts `spirit/server/script.js` or a headless Chrome. It classifies two app elements, desk and contact, and each is told a class.
 
-## Leaving its lab tree as found (goal/G49.74)
+## Leaving the provided node's tree as found (goal/G49.74)
 
-Andy: *"my checkouts must be left alone by their testicle runs."* Every file the suite writes into its lab tree goes
-through the planter (`spirit/testicle/planter`): its copies of the classifier, the planted scripts, the kept record and
-`spirit/state/environment.json`. At its end `spirit/zzclassify/` is gone and every other file it wrote is back as it was,
-or gone if it was not there; the last check asserts it.
+Andy: *"my checkouts must be left alone by their testicle runs."* Every file the suite writes into the provided node's tree goes through the planter (`spirit/testicle/planter`): the planted scripts and the kept record. At its end `spirit/zzclassify/` is gone; the last check asserts it.

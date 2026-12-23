@@ -5,11 +5,11 @@ const path = require('path');
 const { runSync } = spirit.requireScript('spirit/job/run/script.js');
 const { Worker } = require('worker_threads');
 const AS_COMMAND = spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/scriptClassify/script.js');
-const test = AS_COMMAND ? SPIRIT.requireScript('spirit/testicle/testReport/script.js') : null;
+let test = null;
 const { until, freePort, findChrome, providedPage, WAIT } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const BROWSER_JOB = SPIRIT.requireScript('spirit/app/testicle/job/headlessbrowser/script.js');
 
-const RUN = spirit.runRoot;
+let RUN = spirit.runRoot;
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const LOAD_MS = 3000;
 const NODE_ONLY = ['spirit/server/script.js'];
@@ -23,9 +23,7 @@ function productScripts() {
   return runSync({ command: 'git', args: ['ls-files'], cwd: RUN }).stdout.split('\n')
     .filter(function (f) { return /^spirit\//.test(f) && PATH.isScript(f) && fs.existsSync(path.join(RUN, f)); });
 }
-const given = process.argv.slice(2).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; })
-  .map(function (a) { return posix(a).replace(/^\.?\//, ''); });
-const SCRIPTS = given.length ? given : productScripts();
+let SCRIPTS = [];
 
 const NODE_LOAD = 'spirit/testicle/scriptClassify/nodeLoad/script.js';
 function loadOnNode(run, rel) {
@@ -65,7 +63,9 @@ function serverApps(run) {
     const rel = posix(path.relative(run, full));
     if (!IS_APP(rel, has, read)) return false;
     return has(SPIRIT.appParts(rel).server);
-  }).map(function (full) { return posix(path.relative(run, full)); });
+  }).map(function (full) { return posix(path.relative(run, full)); }).filter(function (app) {
+    return SCRIPTS.some(function (rel) { return rel.indexOf(app + '/') === 0; });
+  });
 }
 
 async function ownScratch() {
@@ -98,13 +98,13 @@ async function handedScratch() {
   if (!(await LABH.takeNode())) return { root: path.dirname(path.dirname(run)), base: base, child: null, up: false, handed: true };
   SCRIPTS.forEach(function (rel) {
     const from = path.join(RUN, rel);
-    if (!fs.existsSync(from)) return;
     const to = path.join(run, rel);
+    if (!fs.existsSync(from) || path.resolve(from) === path.resolve(to)) return;
     fs.mkdirSync(path.dirname(to), { recursive: true });
     fs.copyFileSync(from, to);
   });
   const post = function (call, args) { return LABH.labCall(new URL(base).port, call, args); };
-  const up = await until(function () { return post('spirit.branch', {}).then(function (r) { return r.status === 200; }); }, 30000);
+  const up = !!process.env.SPIRIT_WORLD_ASK || await until(function () { return post('spirit.branch', {}).then(function (r) { return r.status === 200; }); }, 30000);
   if (!up) return { root: path.dirname(path.dirname(run)), base: base, child: null, up: false, handed: true };
   const apps = serverApps(run).map(function (app) { return 'spirit.app.' + path.basename(app); });
   await Promise.all(apps.map(async function (name) {
@@ -251,7 +251,15 @@ function classify(rel, broken, loaded) {
     return true;
   }, test.limit.long, { script: rel, why: 'it loads the script on a scratch node and a page' });
 }
-if (AS_COMMAND) {
+function main(argv, opts) {
+const o = opts || {};
+test = o.test || SPIRIT.requireScript('spirit/testicle/testReport/script.js');
+RUN = typeof o.run === 'string' && o.run ? o.run : spirit.runRoot;
+testicle = o.testicle || null;
+W = null;
+const given = (argv || []).filter(function (a, i, all) { return a.indexOf('--') !== 0 && all[i - 1] !== '--test'; })
+  .map(function (a) { return posix(a).replace(/^\.?\//, ''); });
+SCRIPTS = given.length ? given : productScripts();
 const broken = SCRIPTS.filter(function (rel) { return !neverLoaded(rel) && fs.existsSync(path.join(RUN, rel)) && !compiles(rel); });
 const toLoad = SCRIPTS.filter(function (rel) { return broken.indexOf(rel) === -1 && !neverLoaded(rel) && fs.existsSync(path.join(RUN, rel)); });
 broken.forEach(function (rel) { classify(rel, true); });
@@ -259,7 +267,7 @@ SCRIPTS.filter(function (rel) { return neverLoaded(rel) || !fs.existsSync(path.j
 if (toLoad.length) {
   test.hold();
   let held = true;
-  const toolDown = function () { process.on('exit', function () { process.exitCode = TOOL_DOWN; }); };
+  const toolDown = function () { if (AS_COMMAND) process.on('exit', function () { process.exitCode = TOOL_DOWN; }); };
   const late = setTimeout(function () { if (!held) return; held = false; toolDown(); test.release(); }, test.limit.long);
   world().then(function (w) {
     if (!held) return;
@@ -286,3 +294,5 @@ test.after(function () {
   try { if (W.node && W.node.root && !W.node.handed) setTimeout(function () { try { LABH.freeTree(W.node); } catch (e) {  } }, 1000); } catch (e) {  }
 });
 }
+if (AS_COMMAND) main(process.argv.slice(2));
+module.exports = { main: main };

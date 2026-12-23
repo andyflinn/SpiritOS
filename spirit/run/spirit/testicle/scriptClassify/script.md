@@ -15,7 +15,7 @@ and this file.
   its own scratch node (*"it ... runs where all tests run, in its own scratch node (booted once per run)"*), in headless
   Chrome. Run by testicle, it takes the node and Chrome testicle hands every run in place of its own (goal/G49.8; wsl:
   "handed testicle's world instead (as suites already are)"; Andy: "do it."): its scripts and bare page planted in that
-  node's tree, every app's server switched on there by app.active, testicle's left off. That node runs on a copy of the tree as it stands, every file under spirit/run but the state folders and
+  node's tree, the server of each app a handed script belongs to switched on there by app.active, no other, testicle's left off. That node runs on a copy of the tree as it stands, every file under spirit/run but the state folders and
   .git: a script not yet committed is classified too, and a test's scratch tree, with no git, classifies as well.
 - The class from the two answers:
   - a crash on the node for lack of a browser function (`window`, `document`, ...), none in the page: browser-only;
@@ -23,11 +23,12 @@ and this file.
     will not serve to a page at all (it answers 404), none on the node: node-only;
   - no crash in either: it runs on both, neither flag;
   - anything else, a crash in both among it: not classifyable.
-- Its scratch node has every app's server on (an app with a `server/script.js`), testicle's left off (it would
+- Its scratch node has on the server of each app a handed script belongs to (an app with a `server/script.js`), no other, testicle's left off (it would
   classify again inside this one): an app's `client/script.js` asks its branch's interface on a page, which a node answers only
   while that server is on. A page refused a branch's interface (*no interface for the branch …*, testicle's own) ran the
   script and has loaded it: the node refused, the script did not crash.
 - No argument: every tracked product script, vendored code left out, as testicle never watches it.
+- Started as a command it classifies the scripts of its arguments. A suite calls it inside itself with `main(scripts, { test, run, testicle })`: `test` the reporter its checks go to, `run` the tree the scripts are read from (the provided node's), `testicle` the object it tells `script.set` and `exposed.set`. Called so, it sets no exit code of the process that calls it. A node the test world hands out (SPIRIT_WORLD_ASK set) is up when handed, so it is not asked again whether it answers.
 - A file in a test folder (a tool of the test system with a test of its own, `testReport.js`, `testModule.js`, or a
   general test) is never loaded: loading a test runs it. Tests and their tools run on the node: node-only, as
   `server.js` is.
