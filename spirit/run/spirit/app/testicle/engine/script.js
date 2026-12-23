@@ -136,6 +136,7 @@ let quiet = null;
 const ORDER = spirit.requireScript('spirit/app/testicle/engine/order/script.js');
 const RESULT = spirit.requireScript('spirit/app/testicle/engine/result/script.js');
 const TTL = spirit.requireScript('spirit/app/testicle/engine/ttl/script.js');
+const STARTS = spirit.requireScript('spirit/app/testicle/engine/starts/script.js');
 const isGeneral = ORDER.isGeneral;
 const preferences = spirit.requireScript('spirit/app/testicle/preferences/script.js').open(path.join(STATE, 'preferences.json'));
 const runLimits = spirit.requireScript('spirit/app/testicle/runLimit/script.js').open(path.join(STATE, 'runLimit.json'), function (text) { appServer.publish({ testicle: { alarm: text } }); });
@@ -826,17 +827,13 @@ function judgeSurvival(j) {
   }, function (e) { logError('judgeSurvival ' + j.suite, e); });
 }
 function startsIn(j) {
-  return foldersIn(j.pids).map(function (f) {
-    let line = null;
-    try { line = JSON.parse(fs.readFileSync(path.join(j.pids, f), 'utf8')); } catch (e) { line = null; }
-    return Array.isArray(line) ? line.map(String) : [];
-  }).filter(function (line) {
-    return PATH.startsNode(line.join(' ')) || line.some(function (a) { return a.indexOf('--remote-debugging-port') === 0; });
-  });
+  return STARTS.startsOf(foldersIn(j.pids).map(function (f) {
+    try { return JSON.parse(fs.readFileSync(path.join(j.pids, f), 'utf8')); } catch (e) { return null; }
+  }));
 }
 function judgeStarts(j) {
   if (!j || j.classify || j.stopped || !j.pids || !/\.js$/.test(j.suite)) return;
-  if (LAB.STARTS_ALLOWED.some(function (o) { return j.suite.indexOf(o) === 0; })) return;
+  if (STARTS.allowed(j.suite)) return;
   const starts = startsIn(j);
   if (starts.length) logError('runner: ' + j.suite + (j.script ? ' for ' + j.script : '') + ' started ' + starts.length + ' node(s), browser(s) or relay(s): ' + starts.map(function (l) { return l.join(' '); }).join('; '), null);
   const on = j.batch ? j.scripts.map(function (s) { return [s, j.hashes[s]]; }) : j.script ? [[j.script, j.scriptHash]] : [];
