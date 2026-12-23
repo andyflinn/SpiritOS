@@ -20,7 +20,7 @@ Andy, 2026-12-16: *"general tests are not allowed to start lab nodes or browsers
 
 Andy, 2026-12-16: *"and all suites except the relay suites are scanned for forbidden labFunctions."*; on the exceptions cw named (relay suites, publishdata, the lab tool's own suites): *"agreed to set of excptions."*
 
-- No `.js` file in a `test/` folder holds one of the same words, anywhere in it, but these, left out by path:
+- No `.js` file in a `test/` folder holds one of the same words, anywhere in it, but these, left out by path (the list is `STARTS_ALLOWED` of spirit/testicle/labNodes, which testicle's engine reads too, plus this rule's own suite):
   - the relay suites, which need two ends: `spirit/contact/faceHome`, `spirit/contact/server`, `spirit/element/search/contact/detail`, `spirit/element/search/contact/row`, `spirit/element/search/icon/list`, `spirit/peer/server`, `spirit/relay/processor`, `spirit/relay/server`, `spirit/relay`;
   - publishdata, which needs all lab nodes: `spirit/app/testicle/job/publishdata/`;
   - the lab tool's own suites, which test the starting itself: `spirit/testicle/headLessChrome`, `spirit/app/testicle/job/headlessbrowser`, `spirit/testicle/labNodes`, the runners `spirit/testicle/run/`, and the classifier `spirit/testicle/scriptClassify`, which starts the one node and browser of its run;

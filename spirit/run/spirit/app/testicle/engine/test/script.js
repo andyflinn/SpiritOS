@@ -48,6 +48,7 @@ const OWN_FAKE = function (paths, name) {
     "if (C.crash) process.exit(1);\n" +
     "if (C.startDelay) { const until = Date.now() + C.startDelay; while (Date.now() < until) {} }\n" +
     "if (C.orphan) { const k = require(require('path').resolve('spirit/job/run/script.js')).run({ command: process.execPath, args: ['-e', 'setTimeout(function () {}, 30000)'], detached: true }); log('orphan', { orphan: k.pid }); }\n" +
+    "if (C.starts) require(require('path').resolve('spirit/job/run/script.js')).runSync({ command: process.execPath, args: ['-e', '', 'spirit/server/script.js', '--relay'] });\n" +
     "if (C.grandchild) { const k = require(require('path').resolve('spirit/job/run/script.js')).run({ command: process.execPath, args: ['-e', " + JSON.stringify(GRANDCHILD) + "] }); k.onLine(function (l) { const n = Number(l.trim()); if (n) log('grandchild', { grandchild: n }); }); }\n" +
     "if (C.litter) fs.mkdirSync(require('path').join(process.cwd(), 'zzLitter'), { recursive: true });\n" +
     "if (C.deep) fs.writeFileSync(require('path').join(process.cwd(), 'spirit', 'zzDeep.js'), 'left by a test\\n');\n" +
@@ -801,6 +802,17 @@ test.run('a run leaving a process behind is red on "it leaves no process behind"
   say(NDS, {});
   await idle(15000);
   return (!!red && gone) || false;
+}, test.limit.quick);
+
+const STARTS = 'it starts no node, browser or relay';
+test.run('a run that starts a relay, even one that ends at once, is red on "it starts no node, browser or relay"', 0.8, async function () {
+  if (!hung) return false;
+  say(NDS, { starts: true });
+  await press(ND, NDS);
+  const red = await until(function () { const c = current(tables(), ND, NDS, STARTS); return Promise.resolve(!!c && !yes(c.verified)); }, 15000);
+  say(NDS, {});
+  await idle(15000);
+  return !!red || false;
 }, test.limit.quick);
 
 test.run('every suite the engine starts is handed SPIRIT_SCRIPT_LIST, a file listing the scripts of testicle\'s table', 0.6, function () {

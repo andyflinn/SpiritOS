@@ -15,6 +15,11 @@ function needLab() { if (!FOUND) throw new Error('no lab: neither ' + path.join(
 const LAB_REPO = path.join(LAB, 'repo');
 const NODES = path.join(LAB, 'node');
 const BRANCH = 'lab/snapshot';
+const STARTS_ALLOWED = [
+  'spirit/contact/faceHome/test/', 'spirit/contact/server/test/', 'spirit/element/search/contact/detail/test/', 'spirit/element/search/contact/row/test/', 'spirit/element/search/icon/list/test/', 'spirit/peer/server/test/', 'spirit/relay/processor/test/', 'spirit/relay/server/test/', 'spirit/relay/test/',
+  'spirit/app/testicle/job/publishdata/',
+  'spirit/testicle/headLessChrome/test/', 'spirit/app/testicle/job/headlessbrowser/test/', 'spirit/testicle/labNodes/test/', 'spirit/testicle/run/', 'spirit/testicle/scriptClassify/test/',
+];
 const POOLS = { node: ['personal1', 'personal2', 'personal3', 'personal4', 'personal5', 'personal6'], relay: ['relay1', 'relay2'], suite: ['suite1', 'suite2'] };
 
 const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
@@ -313,4 +318,4 @@ function seatMembers(run, rows) {
   (rows || []).forEach(function (r) { store.members.put({ publicKey: r.publicKey, publicLabel: r.publicLabel || '', claimedAt: at }); });
   return (rows || []).length;
 }
-module.exports = { withLabLock: withLabLock, endInFolder: endInFolder, reset: reset, handOut: handOut, noteNode: noteNode, stopNode: stopNode, snapshot: snapshot, snapshotNow: snapshotNow, headNow: headNow, seatMembers: seatMembers, POOLS: POOLS, LAB: LAB, NODES: NODES, LAB_REPO: LAB_REPO, BRANCH: BRANCH, REPO: REPO, NESTED: NESTED, FOUND: FOUND };
+module.exports = { withLabLock: withLabLock, endInFolder: endInFolder, reset: reset, handOut: handOut, noteNode: noteNode, stopNode: stopNode, snapshot: snapshot, snapshotNow: snapshotNow, headNow: headNow, seatMembers: seatMembers, POOLS: POOLS, STARTS_ALLOWED: STARTS_ALLOWED, LAB: LAB, NODES: NODES, LAB_REPO: LAB_REPO, BRANCH: BRANCH, REPO: REPO, NESTED: NESTED, FOUND: FOUND };

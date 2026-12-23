@@ -438,6 +438,7 @@ function nextJob() {
     learnClassify(j);
     dropTimes(j);
     judgeStray(j);
+    judgeStarts(j);
     judgeLeftovers(j);
     judgeSurvival(j);
     try { jobEnded(j); } catch (e) { logError('jobEnded ' + j.script + ' ' + j.suite, e); }
@@ -799,8 +800,10 @@ const SURVIVE_NODE = 'the run node survives it: the same process from before, st
 const SURVIVE_BROWSER = 'the run browser survives it: the same process from before, still answering';
 const SURVIVE_APPS = 'the app servers of the run node survive it: each the same process from before';
 const SURVIVE_SEVERITY = 0.8;
+const STARTS_NOTHING = 'it starts no node, browser or relay';
+const STARTS_SEVERITY = 0.8;
 const FLIPS_KEPT = 10;
-const OWN_JUDGED = [LITTER, STRAY, LEFTOVER, ENDS, SURVIVE_NODE, SURVIVE_BROWSER, SURVIVE_APPS];
+const OWN_JUDGED = [LITTER, STRAY, LEFTOVER, ENDS, SURVIVE_NODE, SURVIVE_BROWSER, SURVIVE_APPS, STARTS_NOTHING];
 let lastSurvival = Promise.resolve();
 function judgeSurvival(j) {
   if (!j || j.classify || j.stopped || j.wholeLab || !j.worldAsk) return;
@@ -820,6 +823,28 @@ function judgeSurvival(j) {
       });
     });
   }, function (e) { logError('judgeSurvival ' + j.suite, e); });
+}
+function startsIn(j) {
+  return foldersIn(j.pids).map(function (f) {
+    let line = null;
+    try { line = JSON.parse(fs.readFileSync(path.join(j.pids, f), 'utf8')); } catch (e) { line = null; }
+    return Array.isArray(line) ? line.map(String) : [];
+  }).filter(function (line) {
+    return PATH.startsNode(line.join(' ')) || line.some(function (a) { return a.indexOf('--remote-debugging-port') === 0; });
+  });
+}
+function judgeStarts(j) {
+  if (!j || j.classify || j.stopped || !j.pids || !/\.js$/.test(j.suite)) return;
+  if (LAB.STARTS_ALLOWED.some(function (o) { return j.suite.indexOf(o) === 0; })) return;
+  const starts = startsIn(j);
+  if (starts.length) logError('runner: ' + j.suite + (j.script ? ' for ' + j.script : '') + ' started ' + starts.length + ' node(s), browser(s) or relay(s): ' + starts.map(function (l) { return l.join(' '); }).join('; '), null);
+  const on = j.batch ? j.scripts.map(function (s) { return [s, j.hashes[s]]; }) : j.script ? [[j.script, j.scriptHash]] : [];
+  on.forEach(function (p) {
+    const row = suiteTable.get(p[0], j.suite);
+    if (!row || row.deleted) return;
+    try { setResult(p[0], j.suite, STARTS_NOTHING, !starts.length, STARTS_SEVERITY, p[1], j.suiteHash); }
+    catch (e) { logError('judgeStarts ' + p[0] + ' ' + j.suite, e); }
+  });
 }
 function processesOf(j) {
   return new Promise(function (resolve) {

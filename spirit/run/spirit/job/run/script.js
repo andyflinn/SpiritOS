@@ -22,10 +22,10 @@ function guard(parent, child, remove) {
 
 const EXIT_FLUSH_MS = 300;
 
-function note(env, pid) {
+function note(env, pid, o) {
   const dir = env && env.SPIRIT_RUN_PIDS;
   if (!dir || !pid) return;
-  try { fs.writeFileSync(path.join(dir, String(pid)), ''); } catch (e) { }
+  try { fs.writeFileSync(path.join(dir, String(pid)), JSON.stringify([String(o.command)].concat((o.args || []).map(String)))); } catch (e) { }
 }
 
 function run(options) {
@@ -40,7 +40,7 @@ function run(options) {
   const done = new Promise(function (r) { resolveDone = r; });
   const child = cp.spawn(o.command, o.args || [], { cwd: o.cwd, env: o.env || process.env, windowsHide: true, detached: !!o.detached, stdio: o.detached ? 'ignore' : ['pipe', 'pipe', 'pipe', 'ipc'] });
   if (o.detached) child.unref();
-  note(o.env || process.env, child.pid);
+  note(o.env || process.env, child.pid, o);
   if (o.watch && child.pid) guard(process.pid, child.pid, o.watch.remove);
   const finish = function (code) {
     if (finished) return;
@@ -101,6 +101,7 @@ function runSync(options) {
   } catch (e) {
     r = { error: e, status: null };
   }
+  note(o.env || process.env, r.pid, o);
   const empty = encoding === 'buffer' ? Buffer.alloc(0) : '';
   const limited = !!(r.error && r.error.code === 'ETIMEDOUT');
   return { exitCode: typeof r.status === 'number' ? r.status : -1, pid: r.pid || 0, stdout: r.stdout == null ? empty : r.stdout, stderr: r.stderr == null ? empty : r.stderr, ended: limited ? 'limit' : 'exit', ms: Date.now() - began };
@@ -122,7 +123,7 @@ function runAsync(options) {
     };
     let child = null;
     try { child = cp.spawn(o.command, o.args || [], { cwd: o.cwd, env: o.env || process.env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] }); } catch (e) { finish(-1); return; }
-    note(o.env || process.env, child.pid);
+    note(o.env || process.env, child.pid, o);
     const keep = function (parts) { return function (d) { size += d.length; if (size <= SYNC_MAX_BUFFER) parts.push(d); else if (ended === 'exit') { ended = 'limit'; if (child.pid) endTree(child.pid); } }; };
     child.stdout.on('data', keep(out));
     child.stderr.on('data', keep(err));

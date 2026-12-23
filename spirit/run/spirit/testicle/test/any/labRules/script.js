@@ -58,12 +58,7 @@ if (!String(ARGS[0] || '')) {
     let c = ''; try { c = fs.readFileSync(path.join(root, 'spirit', 'run', f), 'utf8'); } catch (e) { return false; }
     return !STARTERS.some(function (w) { return new RegExp('\\b' + w + '\\b').test(c); });
   }, test.limit.slow, { why: 'it reads every tracked general test file' });
-  const LEFT_OUT = [
-    'spirit/contact/faceHome/test/', 'spirit/contact/server/test/', 'spirit/element/search/contact/detail/test/', 'spirit/element/search/contact/row/test/', 'spirit/element/search/icon/list/test/', 'spirit/peer/server/test/', 'spirit/relay/processor/test/', 'spirit/relay/server/test/', 'spirit/relay/test/',
-    'spirit/app/testicle/job/publishdata/',
-    'spirit/testicle/headLessChrome/test/', 'spirit/app/testicle/job/headlessbrowser/test/', 'spirit/testicle/labNodes/test/', 'spirit/testicle/run/', 'spirit/testicle/scriptClassify/test/',
-    'spirit/testicle/test/any/labRules/test/',
-  ];
+  const LEFT_OUT = SPIRIT.requireScript('spirit/testicle/labNodes/script.js').STARTS_ALLOWED.concat(['spirit/testicle/test/any/labRules/test/']);
   test.over('no suite names a function that starts a lab node, a lab tree or a browser, but the relay suites, publishdata and the lab tool\'s own suites: no file in a test folder holds one of those words, anywhere in it', 0.8, function () {
     return trackedAll().filter(function (f) { return /^spirit\/run\/spirit\/(.*\/)?test\/[^/]+\.js$/.test(f); })
       .map(function (f) { return f.slice('spirit/run/'.length); })

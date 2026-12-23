@@ -271,3 +271,16 @@ test.run('runAsync leaves the number of its program in SPIRIT_RUN_PIDS too', 0.6
   fs.rmSync(path.dirname(dir), { recursive: true, force: true });
   return (d.exitCode === 0 && noted.length === 1 && noted[0] === d.stdout) || false;
 }, test.limit.quick);
+test.run('run, runAsync and runSync each write the command line of the program they start into its file in SPIRIT_RUN_PIDS', 0.6, async function () {
+  if (!M) return false;
+  const dir = pidsDir('lines');
+  const env = Object.assign({}, process.env, { SPIRIT_RUN_PIDS: dir });
+  const args = ['-e', '', 'spirit/server/script.js', '--relay'];
+  await M.run({ command: NODE, args: args, env: env, limitMs: 10000 }).done;
+  await M.runAsync({ command: NODE, args: args, env: env, limitMs: 10000 });
+  M.runSync({ command: NODE, args: args, env: env, limitMs: 10000 });
+  const lines = fs.readdirSync(dir).map(function (n) { return fs.readFileSync(path.join(dir, n), 'utf8'); });
+  fs.rmSync(path.dirname(dir), { recursive: true, force: true });
+  const want = JSON.stringify([String(NODE)].concat(args));
+  return (lines.length === 3 && lines.every(function (l) { return l === want; })) || false;
+}, test.limit.quick);
