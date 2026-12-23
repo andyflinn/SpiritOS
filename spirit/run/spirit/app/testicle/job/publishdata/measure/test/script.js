@@ -20,12 +20,19 @@ function reaches(words) {
 }
 test.after(async function () { if (M.got && !M.released) { try { await M.got.release(); } catch (e) {  } } });
 
-test.run('measure\'s setup starts six lab nodes and a lab relay, and all are up', 0.2, async function () {
+test.run('measure\'s setup starts its lab nodes, and lab node a is up', 0.2, async function () {
   try { M.mod = require(FILE); } catch (e) { return false; }
   if (typeof M.mod.setup !== 'function') return false;
   M.run = M.mod.setup(LAB, tell).then(function (got) { M.got = got; tell(''); }, function () { M.threw = true; tell(''); });
-  return (await reaches('six lab nodes and the lab relay are up')) || false;
-}, test.limit.long, { why: 'it starts six lab nodes and a lab relay at once' });
+  return (await reaches('lab node a is up')) || false;
+}, test.limit.long, { why: 'it starts six lab nodes at once and waits for the first' });
+test.run('lab node b is up', 0.2, function () { return reaches('lab node b is up'); }, test.limit.quick);
+test.run('lab node c is up', 0.2, function () { return reaches('lab node c is up'); }, test.limit.quick);
+test.run('lab node d is up', 0.2, function () { return reaches('lab node d is up'); }, test.limit.quick);
+test.run('lab node e is up', 0.2, function () { return reaches('lab node e is up'); }, test.limit.quick);
+test.run('lab node f is up', 0.2, function () { return reaches('lab node f is up'); }, test.limit.quick);
+test.run('the lab relay is up', 0.2, function () { return reaches('the lab relay is up'); }, test.limit.quick);
+test.run('measure\'s setup starts six lab nodes and a lab relay, and all are up', 0.2, function () { return reaches('six lab nodes and the lab relay are up'); }, test.limit.quick);
 test.run('lab node a takes its seat on the relay, as its owner', 0.2, function () { return reaches('lab node a takes its seat, as the relay\'s owner'); }, test.limit.quick);
 test.run('lab node b takes its seat on the relay, invited by a', 0.2, function () { return reaches('lab node b takes its seat'); }, test.limit.quick);
 test.run('lab node c takes its seat on the relay, invited by a', 0.2, function () { return reaches('lab node c takes its seat'); }, test.limit.quick);

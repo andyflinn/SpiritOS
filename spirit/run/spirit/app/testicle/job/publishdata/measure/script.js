@@ -307,9 +307,9 @@ async function setup(lab, tell) {
   const release = async function () { const all = held.splice(0); await Promise.all(all.map(function (h) { return Promise.resolve().then(function () { return h.release(); }).then(null, function () {}); })); };
   try {
     const starting = [];
-    for (let i = 0; i < LAB_SIZE; i++) starting.push(labNode(lab).then(function (n) { held.push(n); return n; }));
+    for (let i = 0; i < LAB_SIZE; i++) starting.push(labNode(lab).then(function (n) { held.push(n); say('lab node ' + NAMES[i] + ' is up'); return n; }));
     const a = await starting[0];
-    const relayStarting = labRelay(lab, a.key).then(function (x) { held.push(x); return x; });
+    const relayStarting = labRelay(lab, a.key).then(function (x) { held.push(x); say('the lab relay is up'); return x; });
     const nodes = await Promise.all(starting);
     const r = await relayStarting;
     say('six lab nodes and the lab relay are up');
