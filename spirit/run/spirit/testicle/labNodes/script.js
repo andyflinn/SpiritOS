@@ -210,6 +210,11 @@ async function dropRecasedFolders(dir, sha) {
     });
   });
 }
+async function resetOnce(dir, sha) {
+  await dropRecasedFolders(dir, sha);
+  await git(['-C', dir, '-c', 'core.longpaths=true', 'checkout', '-q', '-f', '--detach', sha]);
+  await cleanTree(dir);
+}
 async function resetTree(name, dir, sha) {
   let last = null;
   for (let i = 0; i < 20; i++) {
@@ -257,6 +262,7 @@ async function reset(name, sha) {
   const own = nodeGitDir(dir);
   if (own) clearGitLocks(own, ['index.lock', 'HEAD.lock']);
   if (await cleanAt(dir, sha)) return dir;
+  try { await resetOnce(dir, sha); return dir; } catch (e) {  }
   await endInFolder(dir);
   return resetTree(name, dir, sha);
 }
