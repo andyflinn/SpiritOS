@@ -244,6 +244,13 @@ function quietOf(page) {
     await page.evaluate('new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(function () { r(true); }); }); })');
   };
 }
+function vendoredFaceScripts() {
+  let html = '';
+  try { html = require('fs').readFileSync(require('path').join(SPIRIT.runRoot, 'spirit', 'shell', 'face.html'), 'utf8'); } catch (e) { html = ''; }
+  const head = html.split('</head>')[0];
+  const PATH = SPIRIT.requireScript('spirit/path/script.js');
+  return (head.match(/<script[^>]*\ssrc="[^"]+"/g) || []).map(function (t) { return /\ssrc="([^"]+)"/.exec(t)[1]; }).filter(function (src) { return PATH.isVendored(src.replace(/^\//, '')); });
+}
 async function loadMount(P, page, node, rel, answerMs) {
   const quiet = quietOf(page);
   P.stage = 'debug page';
@@ -281,7 +288,7 @@ async function loadMount(P, page, node, rel, answerMs) {
   P.leaked = await (async function () {
     const FRAME = 'zz-window-probe';
     await page.evaluate('new Promise(function (r) { var f = document.createElement("iframe"); f.id = ' + JSON.stringify(FRAME) + '; f.style.display = "none"; f.src = "about:blank"; f.onload = function () { r(true); }; document.body.appendChild(f); })');
-    const loaded = await page.evaluate('new Promise(function (r) { var w = document.getElementById(' + JSON.stringify(FRAME) + ').contentWindow; var tags = ["/spirit/script.js"]; (function next(i) { if (i >= tags.length) { r(true); return; } var s = w.document.createElement("script"); s.src = tags[i]; s.onload = function () { next(i + 1); }; s.onerror = function () { r(false); }; w.document.head.appendChild(s); }(0)); })');
+    const loaded = await page.evaluate('new Promise(function (r) { var w = document.getElementById(' + JSON.stringify(FRAME) + ').contentWindow; var tags = ' + JSON.stringify(['/spirit/script.js'].concat(vendoredFaceScripts())) + '; var left = tags.length; var failed = false; tags.forEach(function (src) { var s = w.document.createElement("script"); s.async = false; s.src = src; s.onload = function () { left -= 1; if (!left) r(!failed); }; s.onerror = function () { failed = true; left -= 1; if (!left) r(false); }; w.document.head.appendChild(s); }); })');
     if (loaded !== true) return null;
     const tree = await page.send('Page.getFrameTree');
     const kids = ((tree.result && tree.result.frameTree && tree.result.frameTree.childFrames) || []).map(function (c) { return c.frame; });

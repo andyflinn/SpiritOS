@@ -206,8 +206,13 @@ box is its own check, named by the element's path and the box's id chain."*
     and before the probe frame adds an index of its own, are held against the probe frame's after `spirit.js` alone. Also
     for a file that installs no element. The rules' own watch keeps to the page's document, under
     `document["spirit/testicle/test/browser/pageRules"]`, never on the window or in the spirit object.
-    The probe frame loads `spirit.js` alone, never the page's head scripts: those would carry their own names into what
-    the page is held against (goal/G49.75, Andy: *"no global name littering, not in broser NOT in node, NOT in run://"*).
+    The probe frame loads `spirit.js` and, of the face's head scripts, only the vendored ones (spirit/path's isVendored:
+    CodeMirror, markdown-it), never another: ours would carry their own names into what the page is held against
+    (goal/G49.75, Andy: *"no global name littering, not in broser NOT in node, NOT in run://"*), while what a vendored
+    script puts on the window is the page's starting state, not the script's (Andy, 2026-12-23: *"vendored scripts
+    polluting the windows name space on the browser is NOT our problem."*, *"our goal is: NOT modify vendored scripts to
+    comply with our rules"*). The mount page loads the same vendored scripts from the face, so before this every script
+    was red for CodeMirror and markdownit.
     Its test must try to break it with a top-level `var`, a top-level `const`, a name put on the window in a timer after
     the file loaded, and a clean file wrapped in one function.
 - **Every box inside it bounded, tall and wide** (rule/16; Andy: *"any container that mounts unknown stuff inside it
