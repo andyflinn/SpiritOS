@@ -1141,7 +1141,9 @@ async function endsAfterFive(job, want) {
   if (!(await startedPub())) return false;
   return onFakeClock(async function (advance) {
     if (!(await feedPub(job))) return false;
-    if (!(await until(function () { return advance(0).then(function () { return pubRow(); }).then(function (r) { return !!r && r.text.indexOf(want) !== -1; }); }, 3000))) return false;
+    let shown = false;
+    for (let i = 0; i < 100 && !shown; i++) { await advance(100); const r = await pubRow(); shown = !!r && r.text.indexOf(want) !== -1; }
+    if (!shown) return false;
     await advance(4900);
     const still = await pubRow();
     await advance(100);
@@ -1213,7 +1215,9 @@ async function runEndsAfterFive(job, want) {
   if (!(await startedRun())) return false;
   return onFakeClock(async function (advance) {
     if (!(await feedPub(job))) return false;
-    if (!(await until(function () { return advance(0).then(function () { return runRow(); }).then(function (r) { return !!r && r.text.indexOf(want) !== -1; }); }, 3000))) return false;
+    let shown = false;
+    for (let i = 0; i < 100 && !shown; i++) { await advance(100); const r = await runRow(); shown = !!r && r.text.indexOf(want) !== -1; }
+    if (!shown) return false;
     await advance(4900);
     const still = await runRow();
     await advance(100);
