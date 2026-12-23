@@ -1,20 +1,18 @@
 # The app browser rule module, the browser tests on one page
 
-goal/G47.1, box v144, *"this cycle, first: the browser tests on one page"*; goal/G49.27, step 2b: the module is `../script.js`, the whole of the old app -browser runner of spirit/test/, its runner now `spirit/testicle/run/browser/script.js`, and this the runner's test moved here with it. Its test is `./script.js`: the general test run as testicle runs it, handed six real elements of testicle's face and one planted script under `spirit/app/testicle/` that never ends (a file of its own for the run, removed after), watched from outside: the processes it starts, its time, and what reaches the testicle of the node this checkout reports to.
+goal/G47.1, box v144, *"this cycle, first: the browser tests on one page"*; goal/G49.27, step 2b: the module is `../script.js`, the whole of the old app -browser runner of spirit/test/, its runner now `spirit/testicle/run/browser/script.js`, and this the runner's test moved here with it. Its test is `./script.js`: the browser runner called inside the test with `spirit/testicle/called/script.js`, its `main()` handed a recording reporter, the provided node's tree and the mount rules beside one planted rule module, on the provided node and browser (Andy, 2026-12-22: *"WHY THE FUCK WOULD A FUCKING ELEMENT TEST NEED TO START ANY MOTHERFUCKING PROCESS??????"*), on six real elements of testicle's and desk's faces and one planted script under `spirit/app/testicle/` with one check that never ends (planted in the provided node's tree, removed after): the processes the run asks to start, its time, and the verdicts as they come. One result per element keeps every gap between results under the run's 1 s.
 
 ## Requirements
 
 - The run ends by itself, within four minutes, the hung script among its scripts.
-- The whole run starts no node: it takes the one provided, and the provided node is never stopped (box: *"run on one node and one Chrome for the whole run"*; Andy, 2026-12-22: *"EVERY TEST USES THE FUCKING PROVIDED NODE AND BROWSER???"*).
-- The whole run starts no Chrome: it takes the one its runner provides (goal/G49.70, Andy: *"how could more than one browser be possibly required?"*).
-- The runner is run in the tree of the node its runner provides (goal/G49.70, Andy: *"a suite may start stop the common node. a suite also may fucking cleanup after itself"*): that node is stopped while a stand-in testicle's port stands in its `spirit/state/environment.json`, every plant and that file are put back by `spirit/testicle/planter/script.js` right after, and the node is started again: after the run it answers, its `environment.json` as it was.
-- Every element after the hung script is judged, its results standing in testicle from this run (box: *"only a hung page is reloaded"*).
-- The hung script is judged red.
-- The first element's result stands in testicle while the run still goes (box: *"every result reaches testicle the moment the page knows it"*).
-- It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `browser`, own `true`.
+- The whole run starts no node: it takes the one provided, and the provided node is never stopped (box: *"run on one node and one Chrome for the whole run"*; Andy, 2026-12-22: *"EVERY TEST USES THE FUCKING PROVIDED NODE AND BROWSER???"*). Counted on every platform: every process the run asks the job system to start, while it runs.
+- The whole run starts no Chrome: it takes the one provided (goal/G49.70, Andy: *"how could more than one browser be possibly required?"*). Counted the same way.
+- After the run the provided node answers, its `spirit/state/environment.json` as it was: nothing of it is touched.
+- Each element is judged in its turn: the first while the run still goes, the second, and each of the four after the hung script (box: *"only a hung page is reloaded"*, *"every result reaches testicle the moment the page knows it"*).
+- The hung script is judged red: its one check that never ends is cut at 1.5 times the 60 ms the run is handed for it, and the run goes on.
+- It hands out `{ appliesTo, resource, own, forbids, checks }`: resource `browser`, own `false` (it takes the node its runner hands it).
 - No fixed sleep in the old app -browser runner of spirit/test/ or its rule module `spirit/testicle/test/app/browser/mountRules/script.js` (box: *"no fixed sleeps in the checks: each wait ends the moment the page has settled"*).
 
-The processes are counted on Linux only.
 
 ## Its contract, as the old runner's spec said it (moved here, goal/G49.27, step 3: the runners of spirit/testicle/run/ have no part of their own)
 

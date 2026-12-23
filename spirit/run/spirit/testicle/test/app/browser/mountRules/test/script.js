@@ -5,16 +5,12 @@ const fs = require('fs');
 const path = require('path');
 const RUN = spirit.runRoot;
 const S = spirit;
-const SUITE = 'spirit/testicle/run/browser/script.js';
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 
 const RULE = S.requireScript('spirit/testicle/test/app/browser/mountRules/script.js');
-const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 test.run('it hands out appliesTo, its resource browser, own false (it takes the node its runner hands it), its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'browser' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 }, test.limit.quick);
-
-function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
 const HANDED = 'spirit/app/desk/element/desk/script.js';
 async function judgedOnHanded(holds) {
@@ -56,127 +52,106 @@ const ELEMENTS = ['spirit/app/testicle/element/script.js', 'spirit/app/desk/elem
   'spirit/app/desk/element/desk/script.js', 'spirit/app/desk/element/deskDetails/script.js', 'spirit/app/chat/element/contactLabel/script.js'];
 const HANG = 'spirit/app/testicle/zzBrowserHang.js';
 
-function ownEnv(extra) { return Object.assign({}, process.env, extra || {}); }
-function descendants(pid) {
-  if (process.platform !== 'linux') return null;
-  let rows = [];
-  try { rows = jobRun.output({ command: 'ps', args: ['-eo', 'pid=,ppid=,args='] }).split('\n'); } catch (e) { return []; }
-  const kids = {};
-  const args = {};
-  rows.forEach(function (l) { const m = /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(l); if (!m) return; (kids[m[2]] = kids[m[2]] || []).push(m[1]); args[m[1]] = m[3]; });
-  const out = [];
-  const walk = function (p) { (kids[p] || []).forEach(function (k) { out.push({ pid: k, args: args[k] }); if (!/spirit\/server\/script\.js --port/.test(args[k])) walk(k); }); };
-  walk(String(pid));
-  return out;
-}
-
-const W = { nodes: new Set(), chromes: new Set(), out: '', firstAt: 0, endAt: 0, startAt: 0 };
+const RUNNER = S.requireScript('spirit/testicle/run/browser/script.js');
+const CALLED = S.requireScript('spirit/testicle/called/script.js');
+const startedNodes = function (R) { return R.started.filter(function (l) { return /spirit\/server\/script\.js/.test(l) && /--port/.test(l); }); };
+const startedChromes = function (R) { return R.started.filter(function (l) { return /chrom/i.test(l) && /--headless/.test(l); }); };
+const W = { firstAt: 0, endAt: 0, startAt: 0, R: null };
 const LABH = S.requireScript('spirit/testicle/headLessChrome/script.js');
-const http = require('http');
-const SCR = { node: null, plants: null, run: '', subject: '', env: '', kept: null, server: null, sets: [] };
+const SCR = { node: null, plants: null, run: '', env: '', kept: null };
 function gitStatus() { try { return jobRun.output({ command: 'git', args: ['status', '--porcelain', '--untracked-files=all', '--ignored'], cwd: RUN }).split('\n').filter(function (l) { return l && !/spirit\/run\/spirit\/state\/|\/temp\/|node_modules\/|^.. lab\//.test(l); }).sort().join('\n'); } catch (e) { return null; } }
 const STATUS_BEFORE = gitStatus();
 async function provided() {
   if (SCR.node) return SCR.node.up;
-  SCR.server = http.createServer(function (req, res) {
-    let body = '';
-    req.on('data', function (d) { body += d; });
-    req.on('end', function () {
-      let j = null; try { j = JSON.parse(body); } catch (e) { j = null; }
-      if (j && /\.testicle\.result$|\.suite\.set$/.test(String(j.call || '')) && j.args) SCR.sets.push({ at: Date.now(), args: j.args });
-      const a = (j && j.args) || {};
-      res.writeHead(200, { 'content-type': 'application/json' });
-      if (j && /\.suite\.set$/.test(String(j.call || ''))) { res.end(JSON.stringify({ script: String(a.script || ''), suite: String(a.suite || ''), success: a.success === true })); return; }
-      res.end(JSON.stringify({ key: String(a.script) + '|' + String(a.suite) + '|' + String(a.test), id: SCR.sets.length, script: String(a.script || ''), suite: String(a.suite || ''), test: String(a.test || ''), current: true, verified: a.verified === true, tested: Date.now(), judged: '', suiteHash: '00', severity: Number(a.severity) || 0, ms: Math.max(0, Math.floor(Number(a.ms) || 0)), limitMs: 0 }));
-    });
-  });
-  await new Promise(function (r) { SCR.server.listen(0, '127.0.0.1', r); });
   SCR.node = await LABH.providedNode();
   if (!SCR.node.up || !SCR.node.run) return false;
   SCR.run = SCR.node.run;
-  SCR.subject = path.join(SCR.run, 'spirit', 'testicle', 'run', 'browser', 'script.js');
   SCR.env = path.join(SCR.run, 'spirit', 'state', 'environment.json');
   SCR.kept = fs.readFileSync(SCR.env, 'utf8');
   SCR.plants = S.requireScript('spirit/testicle/planter/script.js').planter(SCR.run, test);
-  return fs.existsSync(SCR.subject);
-}
-async function onStub(fn) {
-  SCR.plants.plant('spirit/state/environment.json', JSON.stringify({ PORT: SCR.server.address().port }));
-  try { return await fn(); } finally { SCR.plants.restore(); }
+  return true;
 }
 test.after(async function () {
-  try { if (SCR.node && SCR.node.run && !SCR.node.up) await SCR.node.start(); } catch (e) {  }
-  try { if (SCR.server) SCR.server.close(); } catch (e) {  }
+  try { if (SCR.plants) SCR.plants.restore(); } catch (e) {  }
 });
-function newestTested(script) {
-  return SCR.sets.filter(function (x) { return x.args.script === script; }).reduce(function (a, x) { return Math.max(a, x.at); }, 0);
-}
 
-test.run('a script that never ends is planted, in the provided node\'s tree', 0.2, async function () {
+const HUNG_RULE = 'spirit/testicle/test/app/browser/zzHang/script.js';
+const HUNG_BODY = 'function () { return new Promise(function () {}); }';
+test.run('a script with one check that never ends is planted, in the provided node\'s tree', 0.2, async function () {
   if (!(await provided())) return false;
-  const f = SCR.plants.plant(HANG, '\'use strict\';\nfor (;;) {  }\n');
-  return fs.existsSync(f) || false;
-}, test.limit.slow, { why: 'it waits for the provided node and starts a stand-in testicle' });
-test.run('the general test is run on six elements, the hang among them, and watched from outside', 0.2, async function () {
-  const list = ELEMENTS.slice(0, 2).concat([HANG]).concat(ELEMENTS.slice(2));
+  const f = SCR.plants.plant(HANG, ['\'use strict\';', '(function () {', '  function create(container) { var el = document.createElement(\'div\'); el.style.overflow = \'hidden\'; container.appendChild(el); return { destroy: function () { el.remove(); } }; }', '  module.exports = { create: create };', '}());', ''].join('\n'));
+  const r = SCR.plants.plant(HUNG_RULE, ['\'use strict\';', 'const HUNG = ' + HUNG_BODY + ';', 'module.exports = { appliesTo: function (s) { return s === ' + JSON.stringify(HANG) + '; }, resource: \'browser\', own: false, stage: 1, forbids: [],', '  checks: function (script, tools) { tools.test.forScript(script, function () { tools.test.run(\'it answers\', 0.5, HUNG, tools.test.limit.quick); }); return Promise.resolve(); } };', ''].join('\n'));
+  return (fs.existsSync(f) && fs.existsSync(r)) || false;
+}, test.limit.slow, { why: 'it waits for the provided node' });
+const SIX = ELEMENTS.slice(0, 2).concat([HANG]).concat(ELEMENTS.slice(2));
+function rules() {
+  const abs = path.join(SCR.run, ...HUNG_RULE.split('/'));
+  delete require.cache[abs];
+  return [{ dir: 'spirit/testicle/test/app/browser/mountRules', module: RULE }, { dir: 'spirit/testicle/test/app/browser/zzHang', module: require(abs) }];
+}
+test.run('the browser runner is called inside this test on six elements with the hung script among them, on the provided node and browser', 0.2, async function () {
   if (!SCR.node || !SCR.node.up) return false;
-  return onStub(async function () {
+  const times = {};
+  times[require('crypto').createHash('sha256').update(HUNG_BODY).digest('hex').slice(0, 32)] = 60;
   W.startAt = Date.now();
-  const kid = childNode.start({ args: S.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/browser/script.js', list), cwd: SCR.run, env: ownEnv({ SPIRIT_RULE_MODULES: 'spirit/testicle/test/app/browser/mountRules' }) });
-  kid.onStdout(function (d) { W.out += d; });
-  kid.onStderr(function (d) { W.out += d; });
-  let ended = false;
-  const done = new Promise(function (r) { kid.done.then(function () { ended = true; W.endAt = Date.now(); r(); }); });
-  while (!ended && Date.now() - W.startAt < 240000) {
-    (descendants(kid.pid) || []).forEach(function (p) {
-      if (/spirit\/server\/script\.js --port/.test(p.args)) W.nodes.add(p.pid);
-      if (/chrome/.test(p.args) && /--headless/.test(p.args) && /--user-data-dir=/.test(p.args) && !/--type=/.test(p.args)) W.chromes.add(p.pid);
-    });
-    if (!W.firstAt && newestTested(ELEMENTS[0]) > W.startAt) W.firstAt = Date.now();
-    await Promise.race([done, pause(90)]);
-  }
-  if (!ended) {
-    W.hung = true;
-    (descendants(kid.pid) || []).forEach(function (p) { try { process.kill(Number(p.pid), 'SIGKILL'); } catch (e) {  } });
-    try { kid.kill(); } catch (e) {  }
-    await done;
-  }
-  W.list = list;
-  W.tested = {};
-  for (const f of ELEMENTS) W.tested[f] = newestTested(f);
-  return true;
+  W.R = CALLED.called(RUNNER.main, SIX, { limit: test.limit, times: times, list: rules(), run: SCR.run });
+  W.R.done.then(function () { W.endAt = Date.now(); });
+  W.list = SIX;
+  const up = ['the shared scratch node comes up', 'the shared Chrome comes up'];
+  const said = function () { return W.R.verdicts.filter(function (v) { return up.indexOf(v.title) !== -1; }); };
+  await test.waits(W.R.until(function () { return W.R.ended || said().length === up.length; }));
+  return (said().length === up.length && said().every(function (v) { return v.pass; })) || false;
+}, test.limit.quick);
+function judgedInTurn(script) {
+  const R = W.R;
+  if (!R) return Promise.resolve(false);
+  return test.waits(R.until(function () { return R.ended || R.of(script).length > 0; })).then(function () {
+    if (script === ELEMENTS[0] && R.of(script).length && !R.ended) W.firstAt = Date.now();
+    return R.of(script).length > 0;
   });
-}, test.limit.long, { why: 'it runs the browser runner on six elements' });
-
+}
+test.run('the first element is judged while the run still goes', 0.4, async function () {
+  return ((await judgedInTurn(ELEMENTS[0])) && W.firstAt > 0) || false;
+}, test.limit.quick);
+test.run('the second element is judged in its turn', 0.4, async function () {
+  return (await judgedInTurn(ELEMENTS[1])) || false;
+}, test.limit.quick);
+test.run('the hung script is judged red', 0.4, async function () {
+  const R = W.R;
+  if (!R) return false;
+  const red = function () { return R.of(HANG).some(function (v) { return v.cut && !v.pass; }); };
+  await test.waits(R.until(function () { return R.ended || red() || R.of(ELEMENTS[2]).length > 0; }));
+  return red() || false;
+}, test.limit.quick);
+test.run('the first of the four elements after the hung script is judged in its turn', 0.4, async function () {
+  return (await judgedInTurn(ELEMENTS[2])) || false;
+}, test.limit.quick);
+test.run('the second of the four elements after the hung script is judged in its turn', 0.4, async function () {
+  return (await judgedInTurn(ELEMENTS[3])) || false;
+}, test.limit.quick);
+test.run('the third of the four elements after the hung script is judged in its turn', 0.4, async function () {
+  return (await judgedInTurn(ELEMENTS[4])) || false;
+}, test.limit.quick);
+test.run('the fourth of the four elements after the hung script is judged in its turn', 0.4, async function () {
+  return (await judgedInTurn(ELEMENTS[5])) || false;
+}, test.limit.quick);
 test.run('the real tree holds no plant after the run: the planted path is not there', 0.4, function () {
   return (!!W.list && !fs.existsSync(path.join(RUN, ...HANG.split('/')))) || false;
 }, test.limit.quick);
-test.run('the run ends by itself, within four minutes', 0.4, function () {
-  return (!!W.list && !W.hung) || false;
+test.run('the run ends by itself, within four minutes', 0.4, async function () {
+  if (!W.R) return false;
+  await test.waits(W.R.until(function () { return W.R.ended; }));
+  return (W.endAt - W.startAt < 240000) || false;
 }, test.limit.quick);
 test.run('the whole run starts no node: it takes the one provided', 0.4, function () {
-  if (process.platform !== 'linux') return false;
-  return (!!W.list && W.nodes.size === 0) || false;
+  return (!!W.list && W.R.ended && startedNodes(W.R).length === 0) || false;
 }, test.limit.quick);
 test.run('the whole run starts no Chrome: it takes the one provided', 0.4, function () {
-  if (process.platform !== 'linux') return false;
-  return (!!W.list && W.chromes.size === 0) || false;
+  return (!!W.list && W.R.ended && startedChromes(W.R).length === 0) || false;
 }, test.limit.quick);
 test.run('after the run the provided node answers again, its environment.json as it was', 0.4, async function () {
   if (!W.list) return false;
   return (SCR.node.up && fs.readFileSync(SCR.env, 'utf8') === SCR.kept) || false;
-}, test.limit.quick);
-test.run('every element after the hung script is judged, its results standing in testicle from this run', 0.4, function () {
-  if (!W.tested) return false;
-  const after = ELEMENTS.slice(2).filter(function (f) { return !(W.tested[f] > W.startAt); });
-  return after.length === 0 || false;
-}, test.limit.quick);
-test.run('the hung script is judged red', 0.4, function () {
-  let under = false;
-  return W.out.split('\n').some(function (l) { if (!/[✅❌]\s*$/.test(l)) { under = l.indexOf('zzBrowserHang') !== -1; return false; } return under && /❌\s*$/.test(l); });
-}, test.limit.quick);
-test.run('the first element\'s result stands in testicle while the run still goes', 0.4, function () {
-  return (W.firstAt > 0 && W.firstAt < W.endAt) || false;
 }, test.limit.quick);
 test.run('no fixed sleep in the browser runner or in the mount rules', 0.4, function () {
   const bad = [];
