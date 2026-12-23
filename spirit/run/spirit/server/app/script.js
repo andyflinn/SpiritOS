@@ -270,19 +270,26 @@ function bytesFor() {
   };
 }
 function shedOldest(rows, limit, bytes) {
-  let kept = rows.slice();
-  while (kept.length > 1 && bytes(kept) > limit) kept.shift();
-  return kept;
+  let n = bytes(rows);
+  let first = 0;
+  while (rows.length - first > 1 && n > limit) { n -= bytesOfRow(rows[first]) + 1; first += 1; }
+  return rows.slice(first);
+}
+function placedBy(R, rec) {
+  const plain = C.rows.concat([rec]);
+  if (!R || typeof R.keep !== 'function') return { placed: plain, rows: plain.map(function (r) { return r.row; }) };
+  const byRow = new Map();
+  plain.forEach(function (r) { byRow.set(r.row, r); });
+  let rows = C.rows.map(function (r) { return r.row; });
+  try { rows = R.keep(rows, rec.row); } catch (e) { rows = null; }
+  if (!Array.isArray(rows)) rows = plain.map(function (r) { return r.row; });
+  return { placed: rows.map(function (r) { return byRow.get(r); }).filter(Boolean), rows: rows };
 }
 function keepRow(rec) {
   const R = rules();
-  const byRow = new Map();
-  C.rows.forEach(function (r) { byRow.set(r.row, r); });
-  byRow.set(rec.row, rec);
-  let rows = C.rows.map(function (r) { return r.row; });
-  try { rows = R && typeof R.keep === 'function' ? R.keep(rows, rec.row) : rows.concat([rec.row]); } catch (e) { rows = rows.concat([rec.row]); }
-  if (!Array.isArray(rows)) rows = C.rows.map(function (r) { return r.row; }).concat([rec.row]);
-  const placed = rows.map(function (r) { return byRow.get(r); }).filter(Boolean);
+  const by = placedBy(R, rec);
+  const rows = by.rows;
+  const placed = by.placed;
   const bytes = bytesFor();
   let kept = placed;
   if (bytes(rows) > CACHE_LIMIT) {
