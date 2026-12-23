@@ -1127,26 +1127,38 @@ test.run('one press of that Cancel calls spirit.job.cancel once, with the publis
   const calls = await c.evaluate('window.__cancels');
   return (Array.isArray(calls) && calls.length === 1 && JSON.parse(calls[0]).id === PUBJOB) || false;
 }, test.limit.slow, { why: 'it presses the Cancel and counts the calls' });
+const FAKE_CLOCK = '(function () { if (window.__clock) return true; var real = { st: window.setTimeout, ct: window.clearTimeout, now: Date.now }; var t = real.now(); var q = []; var n = 1e9;' +
+  ' window.setTimeout = function (fn, ms) { n += 1; q.push({ id: n, due: t + (Number(ms) || 0), fn: fn }); return n; };' +
+  ' window.clearTimeout = function (h) { if (typeof h === "number" && h > 1e9) q = q.filter(function (x) { return x.id !== h; }); else real.ct(h); };' +
+  ' Date.now = function () { return t; };' +
+  ' window.__clock = { advance: function (ms) { var end = t + ms; for (;;) { q.sort(function (a, b) { return a.due - b.due; }); var x = q[0]; if (!x || x.due > end) break; q.shift(); t = Math.max(t, x.due); try { x.fn(); } catch (e) {} } t = end; return t; },' +
+  ' restore: function () { window.setTimeout = real.st; window.clearTimeout = real.ct; Date.now = real.now; var left = q; q = []; window.__clock = null; left.forEach(function (x) { real.st(x.fn, 0); }); } }; return true; }())';
+const onFakeClock = async function (body) {
+  await c.evaluate(FAKE_CLOCK);
+  try { return await body(function (ms) { return c.evaluate('window.__clock.advance(' + Number(ms) + ')'); }); } finally { try { await c.evaluate('window.__clock && window.__clock.restore()'); } catch (e) {  } }
+};
 async function endsAfterFive(job, want) {
   if (!(await startedPub())) return false;
-  if (!(await feedPub(job))) return false;
-  const began = Date.now();
-  if (!(await until(function () { return pubRow().then(function (r) { return !!r && r.text.indexOf(want) !== -1; }); }, 10000))) return false;
-  const shownAt = Date.now() - began;
-  const gone = await until(function () { return pubRow().then(function (r) { return !!r && r.text.indexOf(want) === -1; }); }, 10000);
-  const total = Date.now() - began;
-  const back = await pubRow();
-  return (!!gone && total >= 4000 && total <= 8000 && !!back && back.text.trim() === '' && back.buttons.some(function (b) { return /^publish data/i.test(b); }) && !back.buttons.some(function (b) { return CANCELLING.test(b); })) || false;
+  return onFakeClock(async function (advance) {
+    if (!(await feedPub(job))) return false;
+    if (!(await until(function () { return advance(0).then(function () { return pubRow(); }).then(function (r) { return !!r && r.text.indexOf(want) !== -1; }); }, 3000))) return false;
+    await advance(4900);
+    const still = await pubRow();
+    await advance(100);
+    const back = await pubRow();
+    const gone = !!back && back.text.indexOf(want) === -1;
+    return (!!still && still.text.indexOf(want) !== -1 && gone && !!back && back.text.trim() === '' && back.buttons.some(function (b) { return /^publish data/i.test(b); }) && !back.buttons.some(function (b) { return CANCELLING.test(b); })) || false;
+  });
 }
 test.run('a finished publishdata job shows finished for five seconds, then the row form is as it was before the run', 0.8, function () {
   return endsAfterFive({ id: PUBJOB, status: 'completed', updatedAt: Date.now() + 10, app: { job: { state: 'progress', done: 4, total: 4, text: 'zzdone' } } }, 'finished');
-}, test.limit.slow, { why: 'it waits out the five seconds' });
+}, test.limit.quick);
 test.run('a cancelled publishdata job shows cancelled for five seconds, then the row form is as it was before the run', 0.8, function () {
   return endsAfterFive({ id: PUBJOB, status: 'cancelled', updatedAt: Date.now() + 20, app: { job: { state: 'progress', done: 2, total: 4, text: 'zzcut' } } }, 'cancelled');
-}, test.limit.slow, { why: 'it waits out the five seconds' });
+}, test.limit.quick);
 test.run('a failed publishdata job shows failed for five seconds, then the row form is as it was before the run', 0.8, function () {
   return endsAfterFive({ id: PUBJOB, status: 'failed', updatedAt: Date.now() + 30, error: 'zzbroke', app: { job: { state: 'progress', done: 3, total: 4, text: 'zzbroke' } } }, 'failed');
-}, test.limit.slow, { why: 'it waits out the five seconds' });
+}, test.limit.quick);
 test.run('the Publish data row says finished when the publishdata job completes', 0.8, async function () {
   return pubRowSays({ id: PUBJOB, status: 'completed', updatedAt: Date.now() + 2, app: { job: { state: 'progress', done: 4, total: 4, text: 'zzdone' } } }, 'finished');
 }, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
@@ -1199,23 +1211,26 @@ test.run('one press of that Cancel calls the testicle verb run.all.cancel once w
 }, test.limit.slow, { why: 'it presses the Cancel and counts the calls' });
 async function runEndsAfterFive(job, want) {
   if (!(await startedRun())) return false;
-  if (!(await feedPub(job))) return false;
-  const began = Date.now();
-  if (!(await until(function () { return runRow().then(function (r) { return !!r && r.text.indexOf(want) !== -1; }); }, 10000))) return false;
-  const gone = await until(function () { return runRow().then(function (r) { return !!r && r.text.indexOf(want) === -1; }); }, 10000);
-  const total = Date.now() - began;
-  const back = await runRow();
-  return (!!gone && total >= 4000 && total <= 8000 && !!back && back.text.trim() === '' && back.buttons.some(function (b) { return /^run all suites/i.test(b); }) && !back.buttons.some(function (b) { return CANCELLING.test(b); })) || false;
+  return onFakeClock(async function (advance) {
+    if (!(await feedPub(job))) return false;
+    if (!(await until(function () { return advance(0).then(function () { return runRow(); }).then(function (r) { return !!r && r.text.indexOf(want) !== -1; }); }, 3000))) return false;
+    await advance(4900);
+    const still = await runRow();
+    await advance(100);
+    const back = await runRow();
+    const gone = !!back && back.text.indexOf(want) === -1;
+    return (!!still && still.text.indexOf(want) !== -1 && gone && !!back && back.text.trim() === '' && back.buttons.some(function (b) { return /^run all suites/i.test(b); }) && !back.buttons.some(function (b) { return CANCELLING.test(b); })) || false;
+  });
 }
 test.run('a finished suite run shows finished in the Run All Suites row for five seconds, then the button is back', 0.8, function () {
   return runEndsAfterFive({ id: RUNJOB, status: 'completed', updatedAt: Date.now() + 10, app: { job: { state: 'progress', done: 4, total: 4, text: 'zzdone' } } }, 'finished');
-}, test.limit.slow, { why: 'it waits out the five seconds' });
+}, test.limit.quick);
 test.run('a cancelled suite run shows cancelled in the Run All Suites row for five seconds, then the button is back', 0.8, function () {
   return runEndsAfterFive({ id: RUNJOB, status: 'cancelled', updatedAt: Date.now() + 20, app: { job: { state: 'progress', done: 2, total: 4, text: 'zzcut' } } }, 'cancelled');
-}, test.limit.slow, { why: 'it waits out the five seconds' });
+}, test.limit.quick);
 test.run('a failed suite run shows failed in the Run All Suites row for five seconds, then the button is back', 0.8, function () {
   return runEndsAfterFive({ id: RUNJOB, status: 'failed', updatedAt: Date.now() + 30, error: 'zzbroke', app: { job: { state: 'progress', done: 3, total: 4, text: 'zzbroke' } } }, 'failed');
-}, test.limit.slow, { why: 'it waits out the five seconds' });
+}, test.limit.quick);
 test.run('pressing 📖 opens a left-pane panel with a search field, its rows every script\'s record, test/<name>.json, no other file', 0.4, async function () {
   if (!face()) return false;
   if (!(await T('pressIcon("📖")'))) return false;
