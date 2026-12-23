@@ -110,13 +110,7 @@ const LIMITS = spirit.requireScript('spirit/app/testicle/engine/limits/script.js
 function jobLimitMs() { return LIMITS.firstResultMs(DEBUG); }
 function generalLimitMs() { return LIMITS.betweenResultsMs(DEBUG); }
 function silentLimitMs() { return generalLimitMs(); }
-function armLimit(j, ms) {
-  if (!j.timer) j.timer = LIMITS.clock(function () { j.timedOut = true; killJob(j); });
-  j.limitMs = ms || jobLimitMs();
-  if (j.limitMs === generalLimitMs()) return j.timer.result();
-  j.timer.start();
-  return true;
-}
+function armLimit(j, ms) { return GAP.arm(j, ms || jobLimitMs(), killJob); }
 let job = null;
 let classifyMs = 0;
 let classifyNext = 0;
@@ -139,6 +133,7 @@ const STARTS = spirit.requireScript('spirit/app/testicle/engine/starts/script.js
 const HOLD = spirit.requireScript('spirit/app/testicle/engine/hold/script.js');
 const CHOOSE = spirit.requireScript('spirit/app/testicle/engine/choose/script.js');
 const VERDICT = spirit.requireScript('spirit/app/testicle/engine/verdict/script.js');
+const GAP = spirit.requireScript('spirit/app/testicle/engine/gap/script.js');
 const isGeneral = ORDER.isGeneral;
 const preferences = spirit.requireScript('spirit/app/testicle/preferences/script.js').open(path.join(STATE, 'preferences.json'));
 const runLimits = spirit.requireScript('spirit/app/testicle/runLimit/script.js').open(path.join(STATE, 'runLimit.json'), function (text) { appServer.publish({ testicle: { alarm: text } }); });
@@ -686,7 +681,7 @@ function jobEnded(j) {
   }
   if (!j.killed && !row.test && j.gotVerdict) return;
   suiteTable.judge(j.script, j.suite, 'red', Date.now());
-  suiteTable.reason(j.script, j.suite, j.timedOut ? 'hung' : 'crashed');
+  suiteTable.reason(j.script, j.suite, GAP.reasonOf(j));
   tell('suite', serve.suite(suiteTable.get(j.script, j.suite)), 'updated');
   try { setResult(j.script, j.suite, ENDS, false, ENDS_SEVERITY, j.scriptHash, j.suiteHash); }
   catch (e) { logError('jobEnded: the row ' + ENDS + ' of ' + j.script + ' ' + j.suite, e); }
@@ -1718,7 +1713,7 @@ function testSet(a) {
     const late = own ? null : killed.get(script + '|' + suite);
     const isLate = !!late && late.scriptHash === scriptHash && late.suiteHash === suiteHash;
     if (late && !isLate) killed.delete(script + '|' + suite);
-    const out = setResult(script, suite, name, isLate || slow ? false : !!a.verified, severity, scriptHash, suiteHash, String(a.testHash || ''), a.ms);
+    const out = setResult(script, suite, name, GAP.written(a.verified, !slow, isLate), severity, scriptHash, suiteHash, String(a.testHash || ''), a.ms);
     if (isCognitive(suite) && suiteTable.get(script, suite)) {
       suiteTable.judge(script, suite, a.verified === true ? 'green' : 'red', Date.now());
       tell('suite', serve.suite(suiteTable.get(script, suite)), 'updated');
