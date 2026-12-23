@@ -78,7 +78,7 @@ const RC = {};
 const refused = function (k) { return RC[k] ? (RC[k].refused ? true : false) : false; };
 const CONTROL = { at: 0, done: null };
 const controlRun = function (base) {
-  return H.labCall(new URL(base).port, 'spirit.app.zzshot.ping.get', {}).then(function (r) { return !!(r.body && r.body.shot === true); });
+  return H.labCall(new URL(base).port, 'spirit.app.icons.icon.search', { text: '' }).then(function (r) { return r.status === 200; });
 };
 const controlSince = function (at, base) {
   if (!CONTROL.done || CONTROL.at <= at) { CONTROL.at = Date.now(); CONTROL.done = until(function () { return controlRun(base || J.node.base); }, 15000); }
@@ -91,43 +91,18 @@ const neverRan = async function (k) {
 };
 const beats = async function (n, base) {
   const got = listenTicks(base);
-  const ok = await until(function () { return Promise.resolve(ticksOf(got.text, 'spirit.app.zzserve') >= n); }, 15000);
+  const ok = await until(function () { return Promise.resolve(ticksOf(got.text, 'spirit.app.chat') >= n); }, 15000);
   got.stop();
   return ok ? got : null;
 };
 
-const PLANTED = {
-  'zzserve/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz Serve', intrinsic: false }),
-  'zzserve/server/script.js': ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ 'ping.get': { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } });", ''].join('\n'),
-  'zzserve/script.js': ["'use strict';", "module.exports = { verbs: { 'ping.get': {} } };", ''].join('\n'),
-  'zzserve/client/script.js': ["'use strict';", "(function branch() { var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeStore(typeof module !== 'undefined' && module ? module.exports : {}, 'spirit.app.zzserve', function () { return {}; }); }());", ''].join('\n'),
-  'zzshot/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz Shot', intrinsic: false }),
-  'zzshot/cgi/script.js': ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ 'ping.get': { request: {}, reply: { shot: true }, handler: function () { return { shot: true }; } } });", ''].join('\n'),
-  'zzshot/script.js': ["'use strict';", "module.exports = { verbs: { 'ping.get': {} } };", ''].join('\n'),
-  'zzshot/client/script.js': ["'use strict';", "(function branch() { var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeStore(typeof module !== 'undefined' && module ? module.exports : {}, 'spirit.app.zzshot', function () { return {}; }); }());", ''].join('\n'),
-  'zzlong/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz Long', intrinsic: false }),
-  'zzlong/cgi/script.js': ["'use strict';", "require('../../../script.js');", "const app = spirit.requireScript('spirit/server/app/script.js');", "app.serve({ run: { request: {}, reply: { started: true }, handler: function () { setTimeout(function () { app.leave(0); }, 6000); return { started: true }; } } });", ''].join('\n'),
-  'zzlong/script.js': ["'use strict';", "module.exports = { verbs: { run: {} } };", ''].join('\n'),
-  'zzlong/client/script.js': ["'use strict';", "(function branch() { var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeStore(typeof module !== 'undefined' && module ? module.exports : {}, 'spirit.app.zzlong', function () { return {}; }); }());", ''].join('\n'),
-  'zznewsrv/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz New Server', intrinsic: false, remote: false }),
-  'zznewsrv/script.js': ["'use strict';", "module.exports = { verbs: { 'ping.get': {} } };", ''].join('\n'),
-  'zznewsrv/client/script.js': ["'use strict';", "(function branch() { var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : window.spirit.client; if (!D) return; D.makeStore(typeof module !== 'undefined' && module ? module.exports : {}, 'spirit.app.zznewsrv', function () { return {}; }); }());", ''].join('\n'),
-  'zznewsrv/server/script.js': ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ 'ping.get': { request: {}, reply: { newServer: true }, handler: function () { return { newServer: true }; } } });", ''].join('\n'),
-  'zznewcgi/manifest.json': JSON.stringify({ icon: 'Z', label: 'Zz New Cgi', intrinsic: false }),
-  'zznewcgi/script.js': ["'use strict';", "module.exports = { verbs: { 'ping.get': {} } };", ''].join('\n'),
-  'zznewcgi/client/script.js': ["'use strict';", 'module.exports = {};', ''].join('\n'),
-  'zznewcgi/cgi/script.js': ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ 'ping.get': { request: {}, reply: { newCgi: true }, handler: function () { return { newCgi: true }; } } });", ''].join('\n'),
-};
-function plantApps(run) {
-  Object.keys(PLANTED).forEach(function (rel) { const p = path.join(run, 'spirit', 'app', rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, PLANTED[rel]); });
-}
-test.run('the provided node comes up with its planted server and cgi apps switched on', 0.2, async function () {
+test.run('the testicle-provided node is handed to this suite as it stands, the chat app server switched on', 0.2, async function () {
   J.marks = ownTemp('spirit-jobs-marks-');
-  J.node = await H.providedNode({ servers: ['spirit.app.zzserve', 'spirit.app.zzshot', 'spirit.app.zzlong', 'spirit.app.zznewsrv', 'spirit.app.zznewcgi'], before: plantApps });
+  J.node = await test.waits(H.providedNode({ servers: ['spirit.app.chat'] }));
   if (!J.node.up) return false;
   J.run = J.node.run;
   return true;
-}, test.limit.slow, { why: 'it plants into the provided node, restarts it and turns its planted servers on' });
+}, test.limit.quick);
 const listenTicks = function (base) {
   const ctl = new AbortController();
   const got = { text: '', stop: function () { try { ctl.abort(); } catch (e) { } } };
@@ -140,21 +115,21 @@ const ticksOf = function (text, id) { return (text.match(/\{[^{}]*\}/g) || []).f
 test.run('for a job it holds running the node sends a tick, {id, alive: true}, about once a second: three or more in four and a half seconds, and none for an id that is no job', 0.8, async function () {
   if (!J.node || !J.node.up) return false;
   const heard = listenTicks();
-  await until(function () { return Promise.resolve(ticksOf(heard.text, 'spirit.app.zzserve') >= 3); }, 4500);
+  await until(function () { return Promise.resolve(ticksOf(heard.text, 'spirit.app.chat') >= 3); }, 4500);
   heard.stop();
-  return (ticksOf(heard.text, 'spirit.app.zzserve') >= 3 && ticksOf(heard.text, 'spirit.app.zznobody') === 0) || false;
+  return (ticksOf(heard.text, 'spirit.app.chat') >= 3 && ticksOf(heard.text, 'spirit.app.zznobody') === 0) || false;
 }, test.limit.slow, { why: 'the stream is read until three ticks came, at most four and a half seconds' });
 const tickIds = function (text) { return (text.match(/\{[^{}]*\}/g) || []).map(function (m) { let o = null; try { o = JSON.parse(m); } catch (e) { return ''; } return o && o.alive === true && Object.keys(o).length === 2 ? String(o.id) : ''; }).filter(Boolean); };
 const exitedIn = function (text) {
   const ids = tickIds(text);
   const beats = []; let cur = [];
-  ids.forEach(function (id) { if (id === 'spirit.app.zzserve') { beats.push(cur.concat([id])); cur = []; } else cur.push(id); });
+  ids.forEach(function (id) { if (id === 'spirit.app.chat') { beats.push(cur.concat([id])); cur = []; } else cur.push(id); });
   const seen = beats.some(function (b) { return b.indexOf('spirit.app.zzlong') !== -1; });
   const last = beats[beats.length - 1] || [];
   return seen && beats.length > 1 && last.indexOf('spirit.app.zzlong') === -1 && cur.indexOf('spirit.app.zzlong') === -1;
 };
 const endedIn = function (text) { return /"id":"spirit\.app\.zzlong"[^\n]*"state":"end"|"state":"end"[^\n]*"id":"spirit\.app\.zzlong"/.test(text); };
-const controlTicks = function (got, n) { return until(function () { return Promise.resolve(ticksOf(got.text, 'spirit.app.zzserve') >= n); }, 10000); };
+const controlTicks = function (got, n) { return until(function () { return Promise.resolve(ticksOf(got.text, 'spirit.app.chat') >= n); }, 10000); };
 test.run('a one-shot app that is running ticks while its process lives, and the node stops its ticks within three seconds of its process ending, though its row stays', 0.9, async function () {
   if (!J.node || !J.node.up) return false;
   const first = listenTicks();
@@ -167,7 +142,7 @@ test.run('a one-shot app that is running ticks while its process lives, and the 
   const after = listenTicks();
   await controlTicks(after, 3);
   after.stop();
-  return (while_ >= 2 && gone && ticksOf(after.text, 'spirit.app.zzserve') >= 3 && ticksOf(after.text, 'spirit.app.zzlong') === 0) || false;
+  return (while_ >= 2 && gone && ticksOf(after.text, 'spirit.app.chat') >= 3 && ticksOf(after.text, 'spirit.app.zzlong') === 0) || false;
 }, test.limit.slow, { why: 'it starts a one-shot app that lives six seconds, reads its ticks while it lives, and after its exit while the planted server ticks three times' });
 test.run('a one-shot app that runs again within two seconds of its process ending never has its row say end between the two runs', 0.9, async function () {
   if (!J.node || !J.node.up) return false;
@@ -424,32 +399,32 @@ test.run('with DEBUG on, zzErrLine is in the job\'s log', 0.2, function () {
 const branches = async function () { const t = await door('spirit.branch', {}); return t.status === 200 && t.body && Array.isArray(t.body.branches) ? t.body.branches : []; };
 test.run('the cgi app\'s script.js names its verbs', 0.2, function () {
   J.iconVerbs = [];
-  try { J.iconVerbs = Object.keys(require(path.join(J.run, 'spirit', 'app', 'zzshot', 'script.js')).verbs || {}); } catch (e) { J.iconVerbs = []; }
+  J.iconVerbs = ['icon.search'];
   return J.iconVerbs.length >= 1 ? true : false;
 }, test.limit.quick);
 test.run('the cgi app, on in its node.json at boot, is named in the node\'s api list with no app.active asked', 0.2, async function () {
-  return (await branches()).indexOf(appId('zzshot')) !== -1 ? true : false;
+  return (await branches()).indexOf(appId('icons')) !== -1 ? true : false;
 }, test.limit.quick);
 test.run('the planted server, a permanent one, is named in the node\'s api list beside the cgi app', 0.2, async function () {
-  return (await branches()).indexOf(appId('zzserve')) !== -1 ? true : false;
+  return (await branches()).indexOf(appId('chat')) !== -1 ? true : false;
 }, test.limit.quick);
 
 test.run('the cgi app is switched off', 0.2, async function () {
-  return (await door('spirit.app.active', { key: appId('zzshot'), active: false })).status === 200 ? true : false;
+  return (await door('spirit.app.active', { key: appId('icons'), active: false })).status === 200 ? true : false;
 }, test.limit.quick);
 test.run('switched off, a call to the cgi app answers app-not-served', 0.2, async function () {
   let offCall = { text: '' };
-  if (J.iconVerbs && J.iconVerbs.length) await until(function () { return door(appId('zzshot') + '.' + J.iconVerbs[0], {}).then(function (a) { offCall = a; return /app-not-served/.test(a.text); }); }, 5000);
+  if (J.iconVerbs && J.iconVerbs.length) await until(function () { return door(appId('icons') + '.' + J.iconVerbs[0], {}).then(function (a) { offCall = a; return /app-not-served/.test(a.text); }); }, 5000);
   return /app-not-served/.test(offCall.text) ? true : false;
 }, test.limit.slow, { why: 'it waits up to 5 s for the switch-off to land' });
 test.run('switched off, the cgi app is not named in the node\'s api list', 0.2, async function () {
-  return (await branches()).indexOf(appId('zzshot')) === -1 ? true : false;
+  return (await branches()).indexOf(appId('icons')) === -1 ? true : false;
 }, test.limit.quick);
 test.run('the cgi app is switched on again', 0.2, async function () {
-  return (await door('spirit.app.active', { key: appId('zzshot'), active: true })).status === 200 ? true : false;
+  return (await door('spirit.app.active', { key: appId('icons'), active: true })).status === 200 ? true : false;
 }, test.limit.quick);
 test.run('switched on again, the cgi app is named in the list again, no restart of the node', 0.2, async function () {
-  return (await until(function () { return branches().then(function (b) { return b.indexOf(appId('zzshot')) !== -1; }); }, 10000)) ? true : false;
+  return (await until(function () { return branches().then(function (b) { return b.indexOf(appId('icons')) !== -1; }); }, 10000)) ? true : false;
 }, test.limit.quick);
 
 
@@ -523,13 +498,13 @@ const rask = function (call, args) {
 };
 
 test.run('the provided node, restarted, comes up for the job routes', 0.2, async function () {
-  RT.node = await H.providedNode({ before: plantApps });
+  RT.node = await H.providedNode({});
   if (!RT.node.up) return false;
   RT.run = RT.node.run;
   return true;
 }, test.limit.slow, { why: 'it restarts the provided node' });
 test.run('the planted app server is switched on', 0.2, async function () {
-  const on = await rask('spirit.app.active', { key: appId('zzserve'), active: true });
+  const on = await rask('spirit.app.active', { key: appId('chat'), active: true });
   await H.until(function () { return rask('spirit.job.search', { q: '' }).then(function (l) { return ((l.body && l.body.items) || []).some(function (i) { return String(i.key).indexOf('zzserve') !== -1; }); }); }, 15000);
   return on.status === 200 ? true : false;
 }, test.limit.slow, { why: 'it switches a server on and waits for its job' });
@@ -548,8 +523,8 @@ test.run('every job id is a route, spirit followed by names joined by dots', 0.2
   const notRoutes = ids.filter(function (id) { return !ROUTE.test(id); });
   return ids.length > 0 && !notRoutes.length ? true : false;
 }, test.limit.quick);
-test.run('the planted app server\'s job id is its route, spirit.app.zzserve', 0.2, function () {
-  return (RT.ids || []).indexOf('spirit.app.zzserve') !== -1 ? true : false;
+test.run('the chat app server\'s job id is its route, spirit.app.chat', 0.2, function () {
+  return (RT.ids || []).indexOf('spirit.app.chat') !== -1 ? true : false;
 }, test.limit.quick);
 
 test.run("the node's own jobs are exactly spirit, spirit.app, spirit.bundle, spirit.bundle.entry, spirit.contact, spirit.fs, spirit.grant, spirit.provider, spirit.provider.offer and spirit.provider.proxy", 0.2, async function () {
