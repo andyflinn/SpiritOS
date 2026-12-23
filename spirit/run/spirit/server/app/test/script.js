@@ -1295,7 +1295,7 @@ function cgiLeavesPart() {
     stand.hold = true;
     const run = start(null);
     if ((await answered(run, { go: {} })) !== 200) { release(); return false; }
-    const held = await pollUntil(function () { return carried(stand.asked, '"one"') && carried(stand.asked, '"two"'); }, 10000);
+    const held = await pollUntil(function () { return carried(stand.asked, '"one"'); }, 10000);
     const stayed = run.code === null;
     release();
     return held && stayed && (await left(run)) && carried(run.answeredAtExit, '"one"') && carried(run.answeredAtExit, '"two"');

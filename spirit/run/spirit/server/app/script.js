@@ -702,16 +702,19 @@ const siblingListener = {
     return { heard: true };
   },
 };
+const SIBLING_RETRY_START_MS = 20;
 const SIBLING_RETRY_MS = 15000;
 const SIBLING_EVERY_MS = 60000;
-const sibling = { timer: null, asking: null };
+const sibling = { timer: null, asking: null, wait: SIBLING_RETRY_START_MS };
 let cgiRun = false;
 const granted = { asked: null };
 function siblingAgain(taken) {
   if (sibling.timer) clearTimeout(sibling.timer);
   sibling.timer = null;
   if (!clientMode()) return;
-  sibling.timer = setTimeout(listenToSibling, taken ? SIBLING_EVERY_MS : SIBLING_RETRY_MS);
+  const ms = taken ? SIBLING_EVERY_MS : sibling.wait;
+  sibling.wait = taken ? SIBLING_RETRY_START_MS : Math.min(sibling.wait * 2, SIBLING_RETRY_MS);
+  sibling.timer = setTimeout(listenToSibling, ms);
   if (sibling.timer && typeof sibling.timer.unref === 'function') sibling.timer.unref();
 }
 function listenToSibling() {
