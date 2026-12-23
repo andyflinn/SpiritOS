@@ -88,3 +88,5 @@ Andy: *"600 posts a minute??????? TAKE THE LIMIT OUT AND SEE WHAT HAPPENS."* A r
 owner posts 650 times within the minute to that member, each post signed as a node signs it, and none is refused as too many posts
 (no 429, no perMin). The owner's status, sent on its stream as a relay-status event, names no memberPerMin cap. A stranger's rules
 (the address table) are not judged here.
+- A member's own ask of the relay, sent while that member has no stream open (just joined, its stream not up yet), is answered on the post itself, as a public ask is; with a stream open, on the stream. So a node that asks right after joining is answered, never left waiting for an answer sent down a stream that was not there (goal/G49.75).
+- A stranger's first ban, before it doubles, is 1 s, or `deps.strangerBanMs` when the relay is made with it (a scratch relay in a test, so its steps need not wait a whole second); the doubling to at most an hour is the same (goal/G49.75; Andy: *"i prefer the time to double so that automated login attempts are discouraged"*).

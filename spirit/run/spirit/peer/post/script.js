@@ -817,9 +817,7 @@ function createPeerPost(opts) {
     });
   }
 
-  var STRANGER_GAP_MS = 1100;
   var PUBLIC_PATIENCE_MS = 30000;
-  var publicAskedAt = Object.create(null);
 
   function pause(ms) { return new Promise(function (r) { setT(r, ms); }); }
 
@@ -832,20 +830,13 @@ function createPeerPost(opts) {
     var u = String(relayUrl || '').replace(/\/+$/, '');
     var started = Date.now();
     function attempt() {
-      var wait = (publicAskedAt[u] || 0) + STRANGER_GAP_MS - Date.now();
-      return (wait > 0 ? pause(wait) : Promise.resolve()).then(function () {
-        publicAskedAt[u] = Date.now();
-        return request(u, 'POST', '/spirit', { call: call || 'spirit.relay.post', args: body });
-      }).then(function (res) {
+      return request(u, 'POST', '/spirit', { call: call || 'spirit.relay.post', args: body }).then(function (res) {
         var said = null;
         try { said = JSON.parse(res.text); } catch (e) { said = null; }
         var banned = said && typeof said.retryAfterMs === 'number' &&
           (res.status === 429 || (res.status === 503 && said.busy));
         if (banned && Date.now() - started + said.retryAfterMs < PUBLIC_PATIENCE_MS) {
-          return pause(said.retryAfterMs + 50).then(function () {
-            publicAskedAt[u] = Date.now() - STRANGER_GAP_MS;
-            return attempt();
-          });
+          return pause(said.retryAfterMs + 50).then(attempt);
         }
         return { status: res.status, said: said || {}, hash: hash };
       });

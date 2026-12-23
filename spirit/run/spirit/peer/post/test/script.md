@@ -23,3 +23,4 @@ goal/G49.25 (the relay's one door) the body leaves as `{ call: 'spirit.relay.pos
   a node card built by spirit/nodeCard for its identity, services and payloadMax beside it in the same body; the relay's row then holds
   it (cardOf), and a process of its own reads the relay's cipher key from that row on disc (sealKeyOf). A card whose signature fails
   is not kept.
+- A post as a stranger (a public ask: a card, a join by mail) goes at once, with no fixed wait of its own between asks to one relay; told 429 or busy 503 with `retryAfterMs`, it waits that long and asks again, while within its patience (goal/G49.75: no wait in product code the relay does not ask for).

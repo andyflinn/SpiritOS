@@ -97,6 +97,7 @@ function createRelay(rootDir, deps) {
       .join(':') + '::/64';
   }
 
+  var strangerBanMs = Number(deps && deps.strangerBanMs) > 0 ? Number(deps.strangerBanMs) : STRANGER_BAN_START_MS;
   function strangerSlots() {
     var members = 0;
     try { members = store.members.count(); } catch (e) { members = 0; }
@@ -123,7 +124,7 @@ function createRelay(rootDir, deps) {
           code: 'address-too-early', retryAfterMs: e.ban,
         };
       }
-      strangers[at] = { address: key, count: e.count + 1, last: now, ban: STRANGER_BAN_START_MS };
+      strangers[at] = { address: key, count: e.count + 1, last: now, ban: strangerBanMs };
       return { ok: true };
     }
     var slot = -1;
@@ -142,7 +143,7 @@ function createRelay(rootDir, deps) {
         retryAfterMs: Math.max(0, soonest || 0),
       };
     }
-    strangers[slot] = { address: key, count: 1, last: now, ban: STRANGER_BAN_START_MS };
+    strangers[slot] = { address: key, count: 1, last: now, ban: strangerBanMs };
     return { ok: true };
   }
 
@@ -1279,9 +1280,10 @@ function createRelay(rootDir, deps) {
       if (!opened || !opened.ok) return opened;
       meterNote(text.length);
 
-      if (isPublic) {
+      if (isPublic || !presentNow.isPresent(who.id)) {
         var heldAnswer = holdOnPost(selfHash, opened.grantedMs);
-        answerPublic(selfHash, asked.plain, who);
+        if (isPublic) answerPublic(selfHash, asked.plain, who);
+        else answerSelf(selfHash, asked, who);
         return { ok: true, status: 200, hash: selfHash, held: heldAnswer };
       }
       answerSelf(selfHash, asked, who);
