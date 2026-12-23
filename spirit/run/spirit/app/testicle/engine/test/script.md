@@ -391,6 +391,7 @@ killed or not, testicle looks for processes that run started that are still aliv
 the suite is red on a test like 'it leaves no process behind', and they are ended"*, *"The kill itself takes the whole
 tree"*. A scratch copy with two planted scripts and their own suites: aLeft.js's starts a detached process that would sleep
 120 s and answers at once; pressed, its suite is red on "it leaves no process behind", and that process is ended.
+Testicle looks the moment the suite's process has ended, not a few seconds later: whatever it started that still runs is ended at once and the row is red (Andy, 2026-12-23, goal/G49.75: *"if all testicle row have reported, why the fuck not just KILL leftover processes instantly?"*; a fixed 3 s wait came before every look). Any of testicle's seven checks judged red turns the suite's verdict red, so a suite that left a process or broke the shared node or browser never shows green (Andy, 2026-12-23, Q39: *"yes"* to *"May testicle turn a suite's verdict red once any of its seven checks is judged red, so the verdict covers them?"*).
 bKilled.js's starts a process and never answers; stopped by a press of another suite, the process it started ends with it.
 A stopped run cleans up (goal/G48.4; Andy: *"WHY THE FUCK ARE TEST RUNS STILL LITTERING SHIT ALL OVER THE PLACE"*):
 testicle asks it to stop before it kills, so stopped for a top red, zzLong's suite runs its test.after and logs its end

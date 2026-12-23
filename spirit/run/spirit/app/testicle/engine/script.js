@@ -821,7 +821,6 @@ function judgeSurvival(j) {
     });
   }, function (e) { logError('judgeSurvival ' + j.suite, e); });
 }
-const LEFTOVER_WAIT_MS = 3000;
 function processesOf(j) {
   return new Promise(function (resolve) {
     if (!j || !j.kid || !j.kid.pid) return resolve([]);
@@ -878,15 +877,13 @@ function askThenEnd(j, pids, who) {
 }
 function judgeLeftovers(j) {
   if (!j || j.classify || j.batch || j.stopped || !j.script || !/\.js$/.test(j.suite) || !j.kid) return;
-  setTimeout(function () {
-    processesOf(j).then(function (pids) {
-      if (pids.length) { logError('runner: ' + j.suite + ' for ' + j.script + ' left ' + pids.length + ' process(es) running: ' + pids.join(' '), null); endPids(pids); }
-      const row = suiteTable.get(j.script, j.suite);
-      if (!row || row.deleted) return;
-      try { setResult(j.script, j.suite, LEFTOVER, !pids.length, LEFTOVER_SEVERITY, j.scriptHash, j.suiteHash); }
-      catch (e) { logError('judgeLeftovers ' + j.script + ' ' + j.suite, e); }
-    });
-  }, LEFTOVER_WAIT_MS);
+  processesOf(j).then(function (pids) {
+    if (pids.length) { logError('runner: ' + j.suite + ' for ' + j.script + ' left ' + pids.length + ' process(es) running: ' + pids.join(' '), null); endPids(pids); }
+    const row = suiteTable.get(j.script, j.suite);
+    if (!row || row.deleted) return;
+    try { setResult(j.script, j.suite, LEFTOVER, !pids.length, LEFTOVER_SEVERITY, j.scriptHash, j.suiteHash); }
+    catch (e) { logError('judgeLeftovers ' + j.script + ' ' + j.suite, e); }
+  });
 }
 function setResult(script, suite, name, verified, severity, scriptHash, suiteHash, testHash, runMs) {
   jobDebit(script, suite, name);
@@ -914,6 +911,10 @@ function setResult(script, suite, name, verified, severity, scriptHash, suiteHas
   if (was && !same) tell('testicle', serve.test(testTable.row(Number(was.id))), 'updated');
   const out = serve.test(testTable.row(id));
   tell('testicle', out, same ? 'updated' : 'added');
+  if (!verified && OWN_JUDGED.indexOf(name) !== -1) {
+    const row = suiteTable.get(script, suite);
+    if (row && !row.deleted && row.outcome !== 'red') { suiteTable.judge(script, suite, 'red', now); tell('suite', serve.suite(suiteTable.get(script, suite)), 'updated'); }
+  }
   return out;
 }
 const TOP_SCRIPTS = 10;
