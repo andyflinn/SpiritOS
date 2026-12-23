@@ -55,7 +55,6 @@ const exposed = spirit.requireScript('spirit/app/testicle/exposed/script.js').op
 
 const testTable = spirit.requireScript('spirit/app/testicle/testicle/script.js').open(db);
 testTable.shedAll(10);
-const HOLD_MS = 60 * 60000;
 function isCognitive(suite) { return spirit.requireScript('spirit/type/object/cognitiveJob/script.js').isPlace(suite); }
 function titleProblem(v) { try { spirit.requireScript('spirit/type/string/description/script.js').isValid(v); return ''; } catch (e) { return (e && e.message) || 'not a valid title'; } }
 function dropStale() { dependency.named().forEach(function (name) { let on = false; try { on = fs.statSync(path.join(RUN, name)).isFile(); } catch (e) { on = false; } if (!on) dependency.gone(name); }); }
@@ -137,6 +136,7 @@ const ORDER = spirit.requireScript('spirit/app/testicle/engine/order/script.js')
 const RESULT = spirit.requireScript('spirit/app/testicle/engine/result/script.js');
 const TTL = spirit.requireScript('spirit/app/testicle/engine/ttl/script.js');
 const STARTS = spirit.requireScript('spirit/app/testicle/engine/starts/script.js');
+const HOLD = spirit.requireScript('spirit/app/testicle/engine/hold/script.js');
 const isGeneral = ORDER.isGeneral;
 const preferences = spirit.requireScript('spirit/app/testicle/preferences/script.js').open(path.join(STATE, 'preferences.json'));
 const runLimits = spirit.requireScript('spirit/app/testicle/runLimit/script.js').open(path.join(STATE, 'runLimit.json'), function (text) { appServer.publish({ testicle: { alarm: text } }); });
@@ -1787,19 +1787,12 @@ function hold(a, caller) {
   const row = scripts.get(script);
   const red = testTable.redSuitesOf(script).length > 0;
   const now = Date.now();
-  const by = String((row && row.heldBy) || '');
-  const standing = !!by && red && now - Number(row.heldSince || 0) < HOLD_MS;
-  if (by && !standing) scripts.hold(script, '', 0);
-  if (!red) throw refused('no-current-red');
-  if (a.holder === undefined) {
-    if (!standing) return { holder: '' };
-    if (by === asker) { scripts.hold(script, '', 0); return { holder: '' }; }
-    return { holder: by };
-  }
-  if (String(a.holder) !== asker) throw refused('not-the-asker');
-  if (standing) throw Object.assign(refused('held'), { extra: { heldBy: by, heldSince: Number(row.heldSince) } });
-  scripts.hold(script, asker, now);
-  return { holder: asker };
+  const d = HOLD.decide({ by: row && row.heldBy, since: row && row.heldSince, red: red, asker: asker, holder: a.holder, now: now });
+  if (d.clear) scripts.hold(script, '', 0);
+  if (d.refused === 'held') throw Object.assign(refused('held'), { extra: { heldBy: d.heldBy, heldSince: d.heldSince } });
+  if (d.refused) throw refused(d.refused);
+  if (d.take) scripts.hold(script, asker, now);
+  return { holder: d.holder };
 }
 const CODES = {
   'no-such-slot': { status: 404, text: 'no such slot in the lab' },
