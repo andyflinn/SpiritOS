@@ -1619,6 +1619,16 @@ function scriptSearch(a) {
   const out = bucket.serialize(null, SEARCH_ROOM);
   return { items: out.items, more: !!out.more };
 }
+function dropUnheard(script, suite, since) {
+  if (!since) return;
+  testTable.ofSuite(script, suite).forEach(function (r) {
+    if (OWN_JUDGED.indexOf(r.test) !== -1 || Number(r.tested) >= since) return;
+    const gone = testTable.rowsOf(script, suite, r.test);
+    db.exec('BEGIN');
+    try { testTable.eraseTitle(suite, r.test); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); logError('dropUnheard ' + suite + ' ' + r.test, e); return; }
+    gone.forEach(function (g) { tell('testicle', serve.test(g), 'deleted'); });
+  });
+}
 function suiteSuccess(a) {
   const script = posix(String(a.script || '')).replace(/^\.?\//, '');
   const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');
@@ -1641,6 +1651,7 @@ function suiteSuccess(a) {
     suiteTable.ms(script, suite, Math.max(0, now - (job.lastVerdict || job.launchedAt || job.started || now)));
     job.lastVerdict = now;
     if (job.script === script) job.gotVerdict = true;
+    if (!job.batch && !job.whole && !job.killed && job.script === script && a.reason !== 'crashed' && a.reason !== 'hung' && ownTestOf(script) === suite) dropUnheard(script, suite, Number(job.launchedAt || job.started) || 0);
   }
   const broke = !a.success && (a.reason === 'crashed' || a.reason === 'hung');
   if (broke) suiteTable.reason(script, suite, a.reason);

@@ -655,4 +655,6 @@ Andy, 2026-12-22: *"NO EVER-GROWING MOTHERFUCKING LOGS!!!!"*, *"NO FUCKING KEPT 
 
 ## A killed run reddens only itself (goal/G49.75)
 
+A run of a script's own suite that ends with its verdict, neither killed nor hung nor crashed, has heard every title the suite still has: the rows of any title it did not report are deleted, testicle's seven checks aside (Andy, 2026-12-23, goal/G49.75: *"WHEN A … TESTICLE TITLE CHANGES, NOTHING WITH THE OLD TITLE IS KEPT … DELETE THE OLD ONE COMPLETELY"*; a title changed in the suite file left its old rows for good, as testicle.rename only works while the old title is still written).
+
 Andy, 2026-12-23: *"DID i EVER FUCKING RULE THAT ONE FAILED TEST (takes too long) is supposed to make all other tests in a suite red???"*, *"a test that takes too long goes red. no stop of the suite."* A run the engine kills at its limit is red on 'it ends on its own, neither hung nor crashed' and on the test it stalled on, as its reporter says; the tests it never reached keep their rows as they were and are judged on the next run that reaches them. The engine no longer marks every row it did not hear from red: that turned one stall into a red for every test after it, and for titles the suite no longer has.
