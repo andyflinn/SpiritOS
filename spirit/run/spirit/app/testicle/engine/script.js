@@ -134,6 +134,7 @@ const HOLD = spirit.requireScript('spirit/app/testicle/engine/hold/script.js');
 const CHOOSE = spirit.requireScript('spirit/app/testicle/engine/choose/script.js');
 const VERDICT = spirit.requireScript('spirit/app/testicle/engine/verdict/script.js');
 const GAP = spirit.requireScript('spirit/app/testicle/engine/gap/script.js');
+const LEFTOVERS = spirit.requireScript('spirit/app/testicle/engine/leftover/script.js');
 const isGeneral = ORDER.isGeneral;
 const preferences = spirit.requireScript('spirit/app/testicle/preferences/script.js').open(path.join(STATE, 'preferences.json'));
 const runLimits = spirit.requireScript('spirit/app/testicle/runLimit/script.js').open(path.join(STATE, 'runLimit.json'), function (text) { appServer.publish({ testicle: { alarm: text } }); });
@@ -882,13 +883,12 @@ function askThenEnd(j, pids, who) {
   setTimeout(finish, STOP_GRACE_MS);
 }
 function judgeLeftovers(j) {
-  if (!j || j.classify || j.batch || j.stopped || !j.script || !/\.js$/.test(j.suite) || !j.kid) return;
-  processesOf(j).then(function (pids) {
-    if (pids.length) { logError('runner: ' + j.suite + ' for ' + j.script + ' left ' + pids.length + ' process(es) running: ' + pids.join(' '), null); endPids(pids); }
-    const row = suiteTable.get(j.script, j.suite);
+  LEFTOVERS.look(j, processesOf, endPids, function (x, clean, pids) {
+    if (!clean) logError('runner: ' + x.suite + ' for ' + x.script + ' left ' + pids.length + ' process(es) running: ' + pids.join(' '), null);
+    const row = suiteTable.get(x.script, x.suite);
     if (!row || row.deleted) return;
-    try { setResult(j.script, j.suite, LEFTOVER, !pids.length, LEFTOVER_SEVERITY, j.scriptHash, j.suiteHash); }
-    catch (e) { logError('judgeLeftovers ' + j.script + ' ' + j.suite, e); }
+    try { setResult(x.script, x.suite, LEFTOVER, clean, LEFTOVER_SEVERITY, x.scriptHash, x.suiteHash); }
+    catch (e) { logError('judgeLeftovers ' + x.script + ' ' + x.suite, e); }
   });
 }
 function setResult(script, suite, name, verified, severity, scriptHash, suiteHash, testHash, runMs) {
