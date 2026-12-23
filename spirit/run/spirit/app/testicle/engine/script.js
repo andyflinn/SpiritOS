@@ -133,8 +133,8 @@ let ttlMemoJob = null;
 let ttlTold = 0;
 const front = [];
 let quiet = null;
-function isGeneral(suite) { return PATH.isRunner(suite); }
-function runnerRank(suite) { const k = PATH.runnerKind(suite); return k ? ['none', 'node', 'browser'].indexOf(k) : 0; }
+const ORDER = spirit.requireScript('spirit/app/testicle/engine/order/script.js');
+const isGeneral = ORDER.isGeneral;
 const preferences = spirit.requireScript('spirit/app/testicle/preferences/script.js').open(path.join(STATE, 'preferences.json'));
 const runLimits = spirit.requireScript('spirit/app/testicle/runLimit/script.js').open(path.join(STATE, 'runLimit.json'), function (text) { appServer.publish({ testicle: { alarm: text } }); });
 function wholeRunStarts() { runLimits.start(); }
@@ -264,11 +264,10 @@ function chooseJob() {
   }
   if (preferences.get().interactive && !runAllNow) return null;
   const rows = suiteTable.flagged().filter(function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); });
-  const red = function (r) { return r.outcome === 'red' ? 1 : 0; };
-  rows.sort(function (a, b) { return (isGeneral(b.suite) - isGeneral(a.suite)) || (runnerRank(a.suite) - runnerRank(b.suite)) || (red(b) - red(a)) || ((Number(a.ms) || 0) - (Number(b.ms) || 0)) || (a.suite < b.suite ? -1 : a.suite > b.suite ? 1 : 0) || (a.script < b.script ? -1 : a.script > b.script ? 1 : 0); });
   if (!rows.length) return wholeOwed();
-  if (isGeneral(rows[0].suite)) return batchOf(rows[0].suite);
-  return { script: rows[0].script, suite: rows[0].suite, title: '' };
+  const first = ORDER.ordered(rows)[0];
+  if (isGeneral(first.suite)) return batchOf(first.suite);
+  return { script: first.script, suite: first.suite, title: '' };
 }
 function batchOf(suite) {
   const mine = suiteTable.flagged().filter(function (r) { return r.suite === suite && there(r.script) && there(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); })
