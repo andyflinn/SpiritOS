@@ -786,7 +786,13 @@ function createHub(rootDir) {
     if (!router || typeof router.join !== 'function') return Promise.resolve({ status: 503, error: 'this node has no router to join with' });
     var link = String((body && body.link) || '').trim() ||
       ('http://127.0.0.1:' + (Number(deps && deps.port) || 0) + '/?app=join');
-    return Promise.resolve().then(function () { return router.join(url, email, link, code); }).then(function (said) {
+    var held = null;
+    try {
+      var pin = relayKeys.pinned(rootDir, url);
+      var card = pin ? contactBook.cardOf(contactBook.byPublicKey(rootDir, pin)) : null;
+      if (card && card.sealKey) held = { relayPublicKey: card.publicKey, relaySealKey: card.sealKey };
+    } catch (e) { held = null; }
+    return Promise.resolve().then(function () { return router.join(url, email, link, code, held); }).then(function (said) {
       if (!code) {
         if (said.ok) joinAskedOf = url;
         return said.ok ? { status: 200, url: url } : { status: said.status || 502, error: said.error || 'the relay refused' };
@@ -863,7 +869,6 @@ function createHub(rootDir) {
     });
   }
 
-  var LEAVE_ASK_MS = 3000;
   function relayLeave(body, deps) {
     var url = ownerBadge.normalizeUrl(String((body && body.key) || ''));
     if (!url) return Promise.resolve({ status: 400, error: 'which relay? give its key, its url' });
@@ -879,12 +884,9 @@ function createHub(rootDir) {
       relayKeys.keepFace(rootDir, row.url, '');
       return { status: 200, url: row.url };
     }
-    return new Promise(function (resolve) {
-      var timer = setTimeout(function () { resolve(shed()); }, LEAVE_ASK_MS);
-      if (timer && typeof timer.unref === 'function') timer.unref();
-      var done = function () { clearTimeout(timer); resolve(shed()); };
-      sendPacket(deps.router, row.url, row.key, made.text, { call: made.call }).then(done, done);
-    });
+    var asked = sendPacket(deps.router, row.url, row.key, made.text, { call: made.call });
+    if (asked && typeof asked.then === 'function') asked.then(null, function () {});
+    return Promise.resolve(shed());
   }
 
   function statusFor(res, name, deps) {

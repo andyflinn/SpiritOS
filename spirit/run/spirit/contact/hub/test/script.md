@@ -47,3 +47,4 @@ join".
 
 The box: *"hub.js's ranking of rows viaPartner, left from before partners went (goal/G22.6), goes."* The code of
 `spirit/contact/hub/script.js`, its comments aside, names no `viaPartner`.
+- **Leaving a relay clears this node's seat at once**: the relay is told (remove.peer) behind it, and its answer is never waited for; a relay that never answers holds nothing up (goal/G49.75). A join hands the router the relay's card this node already holds, so it is not fetched again.
