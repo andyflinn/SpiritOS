@@ -68,7 +68,10 @@ async function provided() {
   P.plant(T_SPIRIT + 'script.js', '\'use strict\';\n// the module the general stand-ins stand beside\n');
   P.plant(CLASSIFIER_STANDIN, FAKE_CLASSIFIER);
   GENERALS.forEach(function (g) { P.plant(g, MICRO_GENERAL); });
-  return n;
+  const seen = await until(function () {
+    return call(n.base, 'spirit.app.testicle.script.search', { text: SHOWN[0] }).then(function (r) { return !!(r.body && Array.isArray(r.body.items) && r.body.items.some(function (i) { return i.key === SHOWN[0]; })); });
+  }, 10000);
+  return seen ? n : { up: false };
 }
 async function call(base, verb, args) {
   return labCall(new URL(base).port, verb, args);
