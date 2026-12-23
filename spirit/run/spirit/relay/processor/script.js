@@ -38,7 +38,7 @@ function allowanceFor(ramLimitMB, atRestMB) {
   return m === null ? null : Math.max(1, m) * SEAT_STREAMS;
 }
 
-var STRANGER_BAN_START_MS = 1000;
+var STRANGER_BAN_START_MS = 20;
 var STRANGER_BAN_MAX_MS = 3600000;
 
 
@@ -97,7 +97,7 @@ function createRelay(rootDir, deps) {
       .join(':') + '::/64';
   }
 
-  var strangerBanMs = Number(deps && deps.strangerBanMs) > 0 ? Number(deps.strangerBanMs) : STRANGER_BAN_START_MS;
+  var strangerBanMs = Number(deps && deps.strangerBanMs) > 0 ? Math.min(Number(deps.strangerBanMs), STRANGER_BAN_MAX_MS) : STRANGER_BAN_START_MS;
   function strangerSlots() {
     var members = 0;
     try { members = store.members.count(); } catch (e) { members = 0; }

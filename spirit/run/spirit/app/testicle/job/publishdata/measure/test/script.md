@@ -2,13 +2,13 @@
 
 The figures of a platform README's Summary (goal/G47.1, box v170, "#### publishdata"), measured on lab nodes and a lab
 relay only, never the node publishdata was started by, never a live relay. Spec of `spirit/app/testicle/job/publishdata/measure/script.js`;
-its test is `./measure.js`.
+its test is `./script.js`.
 
 ## rssOf(pid)
 
 - A running process's resident memory, in bytes, as the operating system holds it: `/proc/<pid>/status` on Linux, the
   process list on Windows, its digits grouped as the locale groups them.
-- 0 for a process that is not there.
+- 0 for a process that is not there (not judged: it would need a process of its own).
 
 ## measure(say)
 
@@ -24,6 +24,25 @@ its test is `./measure.js`.
     apart 1000 times on packets of the same size, in ms per request.
 - Medians and the worst only: no list of the iterations leaves it (the box: "no raw numbers").
 - `say`, when given, hears each step.
+
+## setup(lab, say)
+
+Andy, 2026-12-23: *"all six lab nodes and the relay started at the beginning and shut down at the very end. the tests should
+only test what makes sense - the setup/instrumentation: all six nodes can send one card request to all others. no more
+transactions."*
+
+- Starts the six lab nodes at once, and the lab relay as soon as node a is up; says 'six lab nodes and the lab relay are up'.
+- Node a claims the relay as its owner; b to f each take a seat with an invite a minted; each seat is said.
+- Every node sends one card request through the relay to each of the five others, and each answers; said per node.
+- Answers `{ nodes, relay, packet, release }`; `release` stops them all and frees their locks.
+- `measure` runs on it. The six nodes are one stranger address on 127.0.0.1 to the relay; its stranger pause starts at 20 ms, so
+  their seats are not held off.
+
+## What the suite judges
+
+- The setup only, one check per step it says, and that `release` frees every lock. No round, no member cost: the full
+  measurement is publishdata's, not its suite's.
+- The pure parts: what is exported, `rssOf` of its own process, and `plan()` with and without a divisor.
 
 ## What would be a fault
 

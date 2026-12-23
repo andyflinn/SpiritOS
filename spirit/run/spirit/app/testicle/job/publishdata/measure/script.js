@@ -298,35 +298,61 @@ function cryptoShare(askText, answerText) {
   return Number(process.hrtime.bigint() - t0) / 1e6 / CRYPTO_ROUNDS;
 }
 
+const NAMES = 'abcdef';
+const LAB_SIZE = 6;
+async function setup(lab, tell) {
+  const say = typeof tell === 'function' ? tell : function () {};
+  const packet = spirit.requireScript('spirit/peer/packet/script.js');
+  const held = [];
+  const release = async function () { for (const h of held.slice().reverse()) { try { await h.release(); } catch (e) {  } } held.length = 0; };
+  try {
+    const starting = [];
+    for (let i = 0; i < LAB_SIZE; i++) starting.push(labNode(lab).then(function (n) { held.push(n); return n; }));
+    const a = await starting[0];
+    const relayStarting = labRelay(lab, a.key).then(function (x) { held.push(x); return x; });
+    const nodes = await Promise.all(starting);
+    const r = await relayStarting;
+    say('six lab nodes and the lab relay are up');
+    const addA = await call(a.base, 'spirit.contact.add', { url: r.base, label: 'lab' });
+    const claimA = await call(a.base, 'spirit.contact.claim', { key: (addA.body && addA.body.relayKey) || '', name: 'a' });
+    if (claimA.status < 200 || claimA.status >= 300) throw new Error('the lab node could not take its seat: ' + JSON.stringify(claimA.body).slice(0, 200));
+    say('lab node a takes its seat, as the relay\'s owner');
+    for (let i = 1; i < LAB_SIZE; i++) { await seatInvited(a, r, nodes[i], NAMES[i], packet); say('lab node ' + NAMES[i] + ' takes its seat'); }
+    for (let i = 0; i < LAB_SIZE; i++) {
+      for (let j = 0; j < LAB_SIZE; j++) {
+        if (i === j) continue;
+        const ok = await until(function () { return peerAsk(nodes[i], nodes[j].key, '', { card: true }, packet).then(function (z) { return z.ok; }); }, 30000);
+        if (!ok) throw new Error('lab node ' + NAMES[i] + ' could not reach lab node ' + NAMES[j] + ' through the lab relay');
+      }
+      say('lab node ' + NAMES[i] + ' has a card from each of the five others');
+    }
+    return { nodes: nodes, relay: r, packet: packet, release: release };
+  } catch (e) { await release(); throw e; }
+}
+
 async function measure(say, options) {
   const divisor = Number(options && options.divisor) > 0 ? Number(options.divisor) : DIVISOR;
-  const perSender = plan(divisor).pairs[1].perSender;
   const tell = typeof say === 'function' ? say : function () {};
   WAIT_SAY = tell;
   const lab = spirit.requireScript('spirit/testicle/labNodes/script.js');
   const held = [];
   try {
-    const a = await labNode(lab); held.push(a);
-    const packet = spirit.requireScript('spirit/peer/packet/script.js');
+    const w = await setup(lab, tell); held.push(w);
+    const nodes = w.nodes;
+    const a = nodes[0];
+    const b = nodes[1];
+    const r = w.relay;
+    const packet = w.packet;
     tell('a lab node at rest, ' + AT_REST_MS / 1000 + ' s');
     await sleep(AT_REST_MS);
     const nodeAtRestMB = Math.round(rssOf(a.child.pid) / 1048576);
+    const relayAtRestRss = rssOf(r.child.pid);
     const loopMs = [];
     for (let i = 0; i < CALLS; i++) {
       const t = process.hrtime.bigint();
       await call(a.base, 'spirit.card', {});
       loopMs.push(Number(process.hrtime.bigint() - t) / 1e6);
     }
-    tell('two lab nodes on a lab relay');
-    const r = await labRelay(lab, a.key); held.push(r);
-    const b = await labNode(lab); held.push(b);
-    await sleep(2000);
-    const relayAtRestRss = rssOf(r.child.pid);
-    const addA = await call(a.base, 'spirit.contact.add', { url: r.base, label: 'lab' });
-    const claimA = await call(a.base, 'spirit.contact.claim', { key: (addA.body && addA.body.relayKey) || '', name: 'a' });
-    if (claimA.status < 200 || claimA.status >= 300) throw new Error('the lab node could not take its seat: ' + JSON.stringify(claimA.body).slice(0, 200));
-    await seatInvited(a, r, b, 'b', packet);
-    await until(function () { return peerAsk(a, b.key, '', { card: true }, packet).then(function (x) { return x.ok; }); }, 30000);
     const relayedMs = [];
     let askText = '';
     let answerText = '';
@@ -337,22 +363,7 @@ async function measure(say, options) {
       if (!askText) { askText = packet.encode('', { card: true }).text; answerText = JSON.stringify({ v: 1, body: got.body || {} }); }
     }
     const crypto = cryptoShare(askText, answerText);
-    const nodes = [a, b];
-    const asked = new Set();
-    const WORDS = { 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six' };
-    const grow = async function (n) {
-      if (nodes.length < n) {
-        tell(WORDS[n] + ' lab nodes on the lab relay, ' + perSender + ' requests a sender a round');
-        while (nodes.length < n) { const x = await labNode(lab); held.push(x); await seatInvited(a, r, x, 'abcdef'[nodes.length], packet); nodes.push(x); }
-      }
-      for (const x of nodes) for (const y of nodes) {
-        if (x === y || asked.has(x.key + '>' + y.key)) continue;
-        const ok = await until(function () { return peerAsk(x, y.key, '', { card: true }, packet).then(function (z) { return z.ok; }); }, 30000);
-        if (!ok) throw new Error('a lab pair could not reach each other through the lab relay');
-        asked.add(x.key + '>' + y.key);
-      }
-      return nodes;
-    };
+    const grow = async function (n) { return nodes.slice(0, n); };
     const measuredRounds = await rounds(grow, divisor, packet, tell, r.child.pid);
     const member = await memberCost(lab, a.key, tell);
     return {
@@ -367,4 +378,4 @@ async function measure(say, options) {
   }
 }
 
-module.exports = { measure: measure, rssOf: rssOf, memberCost: memberCost, plan: plan };
+module.exports = { measure: measure, setup: setup, rssOf: rssOf, memberCost: memberCost, plan: plan };
