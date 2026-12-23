@@ -9,9 +9,8 @@ const net = require('net');
 const path = require('path');
 const RUN = spirit.runRoot;
 const test = SP.requireScript('spirit/testicle/testReport/script.js');
-const STARTS = SP.requireScript('spirit/path/script.js');
 const tempFolder = SP.requireScript('spirit/tempFolder/script.js').tempFolder;
-const childNode = spirit.requireScript('spirit/testicle/child/script.js');
+const CGI = require(path.join(spirit.runRoot, 'spirit', 'app', 'testicle', 'job', 'publishdata', 'cgi', 'script.js'));
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/testicle/job/publishdata/test/publishdata/' + name + tempAsked); }
 test.after(function () { try { require('fs').rmSync(tempFolder.path('spirit/app/testicle/job/publishdata/test/publishdata'), { recursive: true, force: true }); } catch (e) {  } });
@@ -29,12 +28,10 @@ test.run('run with no argument, publishdata does not stop at its usage', 0.2, as
   const port = await freePort();
   const tmp = ownTemp('spirit-publishdata');
   try {
-    const env = Object.assign({}, process.env, { SPIRIT_CALLBACK_URL: 'http://localhost:' + port + '/spirit' });
-    delete env.SPIRIT_JOB_ID;
-    const r = childNode.run({ args: [path.join(RUN, PD_STARTED[0])].concat(PD_STARTED.slice(1)), cwd: tmp, env: env, limitMs: 30000 });
-    W.said = String(r.stdout || '') + String(r.stderr || '');
-    W.status = r.exitCode;
-    return (r.exitCode !== 2 && !/usage:/.test(W.said)) ? true : false;
+    const r = await publish(tmp, [], {}, { env: { SPIRIT_CALLBACK_URL: 'http://localhost:' + port + '/spirit' } });
+    W.said = String(r.out || '') + String(r.err || '');
+    W.status = r.status;
+    return (r.status !== 2 && !/usage:/.test(W.said)) ? true : false;
   } finally { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {  } }
 }, test.limit.quick);
 test.run('run with no argument, publishdata goes on past its arguments to its first step', 0.2, function () {
@@ -70,7 +67,6 @@ test.run('publishdata posts nothing to the desk', 0.2, function () {
 
 const { DatabaseSync } = require('node:sqlite');
 const TMP = ownTemp('run');
-const PRELOAD = path.join(TMP, 'spiritStub.js');
 const LOG = path.join(TMP, 'asks.jsonl');
 const ORIGIN = path.join(TMP, 'origin.git');
 const CLONE = path.join(TMP, 'clone');
@@ -79,9 +75,6 @@ const TREE = path.join(TMP, 'tree');
 const TREE_RUN = path.join(TREE, 'spirit', 'run');
 const MODE_FILE = path.join(TREE_RUN, 'spirit', 'state', 'job', 'publishdata', 'mode.json');
 const PD_FILE = path.join(TREE_RUN, 'spirit', 'app', 'testicle', 'job', 'publishdata', 'cgi', 'script.js');
-const PLANTED_SPIRIT = path.join(TREE_RUN, 'spirit', 'script.js');
-const PD_STARTED = STARTS.startArgs('spirit/app/testicle/job/publishdata/cgi/script.js');
-const PLANTED_STARTER = path.join(TREE_RUN, PD_STARTED[0]);
 const PLANTED_DB = path.join(TREE_RUN, 'spirit', 'state', 'app', 'testicle', 'data', 'testicle.db');
 const NODE_RUN = 'spirit/testicle/run/node/script.js', NONE_RUN = 'spirit/testicle/run/none/script.js';
 const ZA = 'spirit/zzA/script.js', ZB = 'spirit/zzB/script.js';
@@ -111,9 +104,6 @@ function plantTree() {
   fs.writeFileSync(IDENTITY_FILE, JSON.stringify({ publicKey: OWNER_KEY }));
   const TIMES_REL = path.join('spirit', 'app', 'testicle', 'job', 'publishdata', 'times', 'script.js');
   if (fs.existsSync(path.join(RUN, TIMES_REL))) { fs.mkdirSync(path.dirname(path.join(TREE_RUN, TIMES_REL)), { recursive: true }); fs.copyFileSync(path.join(RUN, TIMES_REL), path.join(TREE_RUN, TIMES_REL)); }
-  fs.writeFileSync(PLANTED_SPIRIT, "'use strict';\nmodule.exports = require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ");\nmodule.exports.runRoot = " + JSON.stringify(TREE_RUN) + ";\n");
-  fs.mkdirSync(path.dirname(PLANTED_STARTER), { recursive: true });
-  fs.writeFileSync(PLANTED_STARTER, "'use strict';\nrequire(" + JSON.stringify(PLANTED_SPIRIT) + ");\nprocess.argv.splice(1, 2);\nrequire(require('path').join(" + JSON.stringify(TREE_RUN) + ", process.argv[1]));\n");
   fs.mkdirSync(path.dirname(PLANTED_DB), { recursive: true });
   const db = new DatabaseSync(PLANTED_DB);
   db.exec("CREATE TABLE suite (script TEXT NOT NULL, suite TEXT NOT NULL, test INTEGER NOT NULL DEFAULT 0, deleted INTEGER NOT NULL DEFAULT 0, hash TEXT NOT NULL DEFAULT '', outcome TEXT NOT NULL DEFAULT '', changed INTEGER NOT NULL, reason TEXT NOT NULL DEFAULT '', ms INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (script, suite))");
@@ -136,65 +126,111 @@ const SPIRIT = path.join(RUN, 'spirit', 'script.js');
 const gitEnv = function () { const e = Object.assign({}, process.env); Object.keys(e).forEach(function (k) { if (/^GIT_/.test(k)) delete e[k]; }); return e; };
 function git(cwd, args) { const r = jobRun.runSync({ command: 'git', args: args, cwd: cwd, env: gitEnv() }); return { status: r.exitCode, out: String(r.stdout || '').trim() }; }
 
-const STUB = [
-  "'use strict';",
-  "const fs = require('fs');",
-  "const path = require('path');",
-  "const Module = require('module');",
-  "const log = function (x) { fs.appendFileSync(process.env.PD_LOG, JSON.stringify(x) + '\\n'); };",
-  "let interactive = process.env.PD_INTERACTIVE === 'true';",
-  "let busyLeft = Number(process.env.PD_BUSY_N) || 0;",
-  "const PLANTED = " + JSON.stringify(PLANTED_DB) + ";",
-  "const { DatabaseSync } = require('node:sqlite');",
-  "const owedN = Number(process.env.PD_OWED) || 0;",
-  "try { const d = new DatabaseSync(PLANTED); d.exec('PRAGMA busy_timeout = 30000'); d.exec('DELETE FROM script'); if (owedN) { const ins = d.prepare('INSERT INTO script (name, hash, deleted, changed, reClassify) VALUES (?, ?, ?, 1, ?)'); for (let i = 0; i < owedN; i++) { const owedFile = require('path').join(" + JSON.stringify(TREE_RUN) + ", 'spirit', 'zzOwed' + i, 'script.js'); require('fs').mkdirSync(require('path').dirname(owedFile), { recursive: true }); require('fs').writeFileSync(owedFile, \"'use strict';\\n\"); ins.run('spirit/zzOwed' + i + '/script.js', 'h', 0, 1); } ins.run('spirit/zzGone/script.js', 'h', 1, 1); ins.run('spirit/zzDone/script.js', 'h', 0, 0); } d.close(); } catch (e) {  }",
-  "const branch = { busy: function (a) {",
-  "  const b = busyLeft > 0; if (b) busyLeft -= 1;",
-  "  log({ verb: 'busy', args: a, answer: b });",
-  "  return Promise.resolve(b);",
-  "}, 'run.all.cancel': function (a) {",
-  "  log({ verb: 'run.all.cancel', args: a, answer: { cancelled: false } });",
-  "  return Promise.resolve({ cancelled: false });",
-  "}, preferences: function (a) {",
-  "  const modeNow = function () { try { return JSON.parse(fs.readFileSync(" + JSON.stringify(MODE_FILE) + ", 'utf8')); } catch (e) { return null; } };",
-  "  if (a && a.preferences && typeof a.preferences.interactive === 'boolean') log({ modeFileAtSet: modeNow() });",
-  "  if (a && a.preferences && typeof a.preferences.interactive === 'boolean') interactive = a.preferences.interactive;",
-  "  log({ verb: 'preferences', args: a, answer: { preferences: { interactive: interactive, scriptJson: false } } });",
-  "  return Promise.resolve({ preferences: { interactive: interactive, scriptJson: false } });",
-  "} };",
-  "const SPIRIT_JS = path.join(" + JSON.stringify(RUN) + ", 'spirit', 'script.js');",
-  "const realLoad = Module._load;",
-  "let laid = false;",
-  "Module._load = function (request, parent) {",
-  "  const got = realLoad.apply(this, arguments);",
-  "  let file = ''; try { file = Module._resolveFilename(request, parent); } catch (e) { file = ''; }",
-  "  if (!laid && (file === SPIRIT_JS || file === " + JSON.stringify(PLANTED_SPIRIT) + ") && globalThis.spirit) {",
-  "    laid = true;",
-  "    const s = globalThis.spirit;",
-  "    const real = s.requireScript;",
-  "    s.requireScript = function (p) {",
-  "      if (p === 'spirit/app/testicle/script.js') { log({ require: p }); return (branch); }",
-  "      if (p === 'spirit/app/testicle/job/publishdata/measure/script.js' && process.env.PD_MEASURED) { const m = JSON.parse(process.env.PD_MEASURED); return { measure: function (say) { log({ measure: true }); if (process.env.PD_MEASURE_FAIL) return Promise.reject(new Error('the lab broke')); if (process.env.PD_MEASURE_THROW === 'sync') throw new Error('zz crashed at once'); if (process.env.PD_MEASURE_THROW === 'timer') { setTimeout(function () { throw new Error('zz crashed in a timer'); }, 10); return new Promise(function () {}); } if (process.env.PD_MEASURE_THROW === 'reject') { Promise.reject(new Error('zz rejected unhandled')); return new Promise(function () {}); } if (process.env.PD_MEASURE_THROW === 'hang') return new Promise(function () {}); if (process.env.PD_MEASURE_SILENT_MS) return new Promise(function (r) { setTimeout(function () { r(m); }, Number(process.env.PD_MEASURE_SILENT_MS)); }); const tells = process.env.PD_TELL ? JSON.parse(process.env.PD_TELL) : []; return tells.reduce(function (p, t) { return p.then(function () { return typeof say === 'function' ? say(t) : null; }); }, Promise.resolve()).then(function () { return m; }); } }; }",
-  "      if (p === 'spirit/app/testicle/job/publishdata/times/script.js') return require(" + JSON.stringify(path.join(TREE_RUN, 'spirit', 'app', 'testicle', 'job', 'publishdata', 'times', 'script.js')) + ");",
-  "      if (p === 'spirit/job/processjob/script.js') return { watch: function () {}, settled: function () { return Promise.resolve(); }, progress: function (done, total, text, eta) { log({ progress: { done: done, total: total, text: String(text), eta: eta, at: Date.now() } }); return (true); },",
-  "        log: function (m) { log({ joblog: String(m) }); return Promise.resolve(true); },",
-  "fail: function (e) { log({ job: { status: 'failed', error: String(e) } }); return Promise.resolve(true); },",
-  "        report: function (p) { if (p && p.status) log({ job: { status: p.status, error: String((p.data && p.data.error) || '') } }); return Promise.resolve(true); } };",
-  "      return real.apply(this, arguments);",
-  "    };",
-  "    s.callOutcome = function (c) { return Promise.resolve(c).then(function (body) { return { status: 200, body: body }; }, function () { return { status: 0, body: null }; }); };",
-  "  }",
-  "  return got;",
-  "};",
-].join('\n');
-
-async function publish(cwd, args, extraEnv) {
-  try { fs.unlinkSync(LOG); } catch (e) {  }
-  const ownWorld = function () { const e = Object.assign({}, process.env, { PD_LOG: LOG }, extraEnv || {}); delete e.DEBUG; delete e.SPIRIT_CALLBACK_URL; delete e.SPIRIT_JOB_ID; return e; };
-  const r = await new Promise(function (resolve) { const kid = childNode.start({ args: ['-r', PRELOAD, PLANTED_STARTER].concat(PD_STARTED.slice(1), args), cwd: cwd, env: ownWorld(), limitMs: 280000 }); let out = ''; let err = ''; kid.onStdout(function (d) { out += d; }); kid.onStderr(function (d) { err += d; }); kid.done.then(function (d) { resolve({ status: d.ended === 'exit' ? d.exitCode : null, stdout: out, stderr: err }); }); });
-  let asks = [];
-  try { asks = fs.readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map(function (l) { return JSON.parse(l); }); } catch (e) { asks = []; }
-  return { status: r.status, out: String(r.stdout || '').trim(), err: String(r.stderr || '').trim(), all: asks, asks: asks.filter(function (a) { return a.verb; }), required: asks.filter(function (a) { return a.require; }), progress: asks.filter(function (a) { return a.progress; }).map(function (a) { return a.progress; }), jobs: asks.filter(function (a) { return a.job; }).map(function (a) { return a.job; }), joblogs: asks.filter(function (a) { return typeof a.joblog === 'string'; }).map(function (a) { return a.joblog; }) };
+function fakeClock() {
+  const T = { now: 0, list: [] };
+  return {
+    setTimeout: function (fn, ms) { const h = { due: T.now + (Number(ms) || 0), fn: fn }; T.list.push(h); return h; },
+    clearTimeout: function (h) { T.list = T.list.filter(function (x) { return x !== h; }); },
+    advance: function (ms) {
+      const until = T.now + ms;
+      for (;;) {
+        T.list.sort(function (x, y) { return x.due - y.due; });
+        const h = T.list[0];
+        if (!h || h.due > until) break;
+        T.list.shift();
+        T.now = h.due;
+        h.fn();
+      }
+      if (isFinite(until)) T.now = until;
+    },
+  };
+}
+function plantOwed(owedN) {
+  try {
+    const d = new DatabaseSync(PLANTED_DB);
+    d.exec('PRAGMA busy_timeout = 30000');
+    d.exec('DELETE FROM script');
+    if (owedN) {
+      const ins = d.prepare('INSERT INTO script (name, hash, deleted, changed, reClassify) VALUES (?, ?, ?, 1, ?)');
+      for (let i = 0; i < owedN; i++) { const owedFile = path.join(TREE_RUN, 'spirit', 'zzOwed' + i, 'script.js'); fs.mkdirSync(path.dirname(owedFile), { recursive: true }); fs.writeFileSync(owedFile, "'use strict';\n"); ins.run('spirit/zzOwed' + i + '/script.js', 'h', 0, 1); }
+      ins.run('spirit/zzGone/script.js', 'h', 1, 1); ins.run('spirit/zzDone/script.js', 'h', 0, 0);
+    }
+    d.close();
+  } catch (e) {  }
+}
+function standIns(e, log, clock) {
+  let interactive = e.PD_INTERACTIVE === 'true';
+  let busyLeft = Number(e.PD_BUSY_N) || 0;
+  const modeNow = function () { try { return JSON.parse(fs.readFileSync(MODE_FILE, 'utf8')); } catch (x) { return null; } };
+  const branch = {
+    busy: function (a) { const b = busyLeft > 0; if (b) busyLeft -= 1; log({ verb: 'busy', args: a, answer: b }); return Promise.resolve(b); },
+    'run.all.cancel': function (a) { log({ verb: 'run.all.cancel', args: a, answer: { cancelled: false } }); return Promise.resolve({ cancelled: false }); },
+    preferences: function (a) {
+      if (a && a.preferences && typeof a.preferences.interactive === 'boolean') { log({ modeFileAtSet: modeNow() }); interactive = a.preferences.interactive; }
+      log({ verb: 'preferences', args: a, answer: { preferences: { interactive: interactive, scriptJson: false } } });
+      return Promise.resolve({ preferences: { interactive: interactive, scriptJson: false } });
+    },
+  };
+  const measured = e.PD_MEASURED ? JSON.parse(e.PD_MEASURED) : null;
+  const measure = {
+    measure: function (say) {
+      log({ measure: true });
+      if (e.PD_MEASURE_FAIL) return Promise.reject(new Error('the lab broke'));
+      if (e.PD_MEASURE_THROW === 'sync') throw new Error('zz crashed at once');
+      if (e.PD_MEASURE_THROW === 'timer') { setTimeout(function () { throw new Error('zz crashed in a timer'); }, 10); return new Promise(function () {}); }
+      if (e.PD_MEASURE_THROW === 'reject') { Promise.reject(new Error('zz rejected unhandled')); return new Promise(function () {}); }
+      if (e.PD_MEASURE_THROW === 'hang') { setImmediate(function () { clock.advance(Infinity); }); return new Promise(function () {}); }
+      if (e.PD_MEASURE_SILENT_MS) { clock.advance(Number(e.PD_MEASURE_SILENT_MS)); return Promise.resolve(measured); }
+      const tells = e.PD_TELL ? JSON.parse(e.PD_TELL) : [];
+      return tells.reduce(function (p, t) { return p.then(function () { return typeof say === 'function' ? say(t) : null; }); }, Promise.resolve()).then(function () { return measured; });
+    },
+  };
+  const job = {
+    watch: function () {}, settled: function () { return Promise.resolve(); },
+    progress: function (done, total, text, eta) { log({ progress: { done: done, total: total, text: String(text), eta: eta, at: Date.now() } }); return true; },
+    log: function (m) { log({ joblog: String(m) }); return Promise.resolve(true); },
+    fail: function (x) { log({ job: { status: 'failed', error: String(x) } }); return Promise.resolve(true); },
+    complete: function (d) { log({ job: { status: 'completed', error: String((d && d.error) || '') } }); return Promise.resolve(true); },
+    end: function (x) { log({ job: { status: x instanceof Error ? 'failed' : 'completed', error: x instanceof Error ? String(x) : '' } }); return Promise.resolve(true); },
+    report: function (p) { if (p && p.status) log({ job: { status: p.status, error: String((p.data && p.data.error) || '') } }); return Promise.resolve(true); },
+  };
+  return function (p) {
+    if (p === 'spirit/app/testicle/script.js') { log({ require: p }); return branch; }
+    if (p === 'spirit/app/testicle/job/publishdata/measure/script.js' && measured) return measure;
+    if (p === 'spirit/server/app/script.js') return { job: job, leave: function () {} };
+    return spirit.requireScript(p);
+  };
+}
+const CRASHING = ['timer', 'reject'];
+async function publish(cwd, args, extraEnv, more) {
+  const e = extraEnv || {};
+  const all = [];
+  const log = function (x) { all.push(JSON.parse(JSON.stringify(x))); };
+  if (fs.existsSync(PLANTED_DB)) plantOwed(Number(e.PD_OWED) || 0);
+  const clock = fakeClock();
+  let out = '';
+  let err = '';
+  const kept = { out: process.stdout.write, err: process.stderr.write };
+  const handlers = CRASHING.indexOf(e.PD_MEASURE_THROW) === -1 ? null : { u: process.listeners('uncaughtException'), r: process.listeners('unhandledRejection') };
+  if (handlers) { handlers.u.forEach(function (f) { process.removeListener('uncaughtException', f); }); handlers.r.forEach(function (f) { process.removeListener('unhandledRejection', f); }); }
+  process.stdout.write = function (c) { out += String(c); return true; };
+  process.stderr.write = function (c) { err += String(c); return true; };
+  let status = null;
+  try {
+    status = await CGI.main(args, {
+      cwd: cwd, runRoot: TREE_RUN, env: (more && more.env) || {},
+      requireScript: standIns(e, log, clock),
+      callOutcome: function (c) { return Promise.resolve(c).then(function (body) { return { status: 200, body: body }; }, function () { return { status: 0, body: null }; }); },
+      timers: clock, pause: function () { return new Promise(function (r) { setImmediate(r); }); },
+      exit: function () {}, printErr: function (t) { err += String(t) + '\n'; },
+    });
+  } finally {
+    process.stdout.write = kept.out;
+    process.stderr.write = kept.err;
+    if (handlers) { handlers.u.forEach(function (f) { process.on('uncaughtException', f); }); handlers.r.forEach(function (f) { process.on('unhandledRejection', f); }); }
+  }
+  const asks = all;
+  return { status: status, out: out.trim(), err: err.trim(), all: asks, asks: asks.filter(function (a) { return a.verb; }), required: asks.filter(function (a) { return a.require; }), progress: asks.filter(function (a) { return a.progress; }).map(function (a) { return a.progress; }), jobs: asks.filter(function (a) { return a.job; }).map(function (a) { return a.job; }), joblogs: asks.filter(function (a) { return typeof a.joblog === 'string'; }).map(function (a) { return a.joblog; }) };
 }
 
 function trafficLog(clone, rows) {
@@ -216,7 +252,6 @@ const ROWS = [
 function setup() {
   fs.rmSync(TMP, { recursive: true, force: true });
   fs.mkdirSync(TMP, { recursive: true });
-  fs.writeFileSync(PRELOAD, STUB);
   git(TMP, ['init', '-q', '--bare', '-b', 'master', ORIGIN]);
   [CLONE, BARE_CLONE].forEach(function (c) {
     git(TMP, ['clone', '-q', ORIGIN, c]);
@@ -249,7 +284,7 @@ test.run('a scratch clone is made with a bare origin beside it and a traffic log
   WR.BRANCH = 'spirit/app/testicle/script.js';
   setup();
   WR.COMMIT = git(TREE, ['rev-parse', '--short', 'HEAD']).out;
-  WR.ready = fs.existsSync(PRELOAD) && fs.existsSync(path.join(CLONE, 'README.md')) && fs.existsSync(PD_FILE) && fs.existsSync(PLANTED_DB) && !!WR.COMMIT;
+  WR.ready = fs.existsSync(path.join(CLONE, 'README.md')) && fs.existsSync(PD_FILE) && fs.existsSync(PLANTED_DB) && !!WR.COMMIT;
   return WR.ready || false;
 }, test.limit.slow, { why: 'it makes a bare origin and two clones with git, and commits and pushes in one' });
 
@@ -1206,23 +1241,25 @@ test.run('started as the node starts it, through the launcher with --pipe, its s
   fs.mkdirSync(path.join(TMP, 'served'), { recursive: true });
   const env = Object.assign({}, process.env, { SPIRIT_CALLBACK_URL: 'http://localhost:1/spirit' });
   delete env.SPIRIT_JOB_ID;
-  const kid = childNode.start({ args: [path.join(RUN, 'spirit', 'server', 'script.js'), '--app', 'spirit/app/testicle/job/publishdata/cgi/script.js', '{}', '--pipe', pipe, '--state', path.join(TMP, 'served'), '--node', JSON.stringify({ name: 'zz', publicKey: 'zz', ownerKey: '' })], cwd: RUN, env: env });
+  const { Worker } = require('worker_threads');
+  const kid = new Worker(path.join(RUN, 'spirit', 'server', 'script.js'), { argv: ['--app', 'spirit/app/testicle/job/publishdata/cgi/script.js', '{}', '--pipe', pipe, '--state', path.join(TMP, 'served'), '--node', JSON.stringify({ name: 'zz', publicKey: 'zz', ownerKey: '' })], env: env, stdout: true, stderr: true });
   let over = false;
-  kid.done.then(function () { over = true; });
+  const ended = new Promise(function (r) { kid.once('exit', function () { over = true; r(false); }); kid.once('error', function () { over = true; r(false); }); });
   const reached = function () { return new Promise(function (done) { const s = require('net').connect(pipe, function () { s.destroy(); done(true); }); s.on('error', function () { done(false); }); }); };
-  let up = false;
-  for (let i = 0; i < 200 && !up && !over; i++) { await new Promise(function (r) { setTimeout(r, 50); }); up = await reached(); }
+  const listening = new Promise(function (r) { const look = function () { if (over) return r(false); reached().then(function (ok) { if (ok) r(true); else setImmediate(look); }); }; look(); });
+  const up = await Promise.race([listening, ended]);
   const alive = !over;
-  kid.kill();
+  await kid.terminate();
   return (up && alive) || false;
 }, test.limit.slow, { why: 'it starts publishdata as a process and waits for its pipe' });
 test.run('with testicle writing its database as it reads, the test state is still written', 0.8, async function () {
   if (!WR.ready) return false;
-  const holder = childNode.start({ args: ['-e', "const { DatabaseSync } = require('node:sqlite'); const db = new DatabaseSync(process.argv[1]); db.exec('BEGIN EXCLUSIVE'); process.stdout.write('held'); setTimeout(function () { db.exec('COMMIT'); db.close(); }, 4000);", PLANTED_DB] });
-  const held = await new Promise(function (done) { holder.onStdout(function () { done(true); }); holder.done.then(function () { done(false); }); });
+  const { Worker } = require('worker_threads');
+  const holder = new Worker("const { DatabaseSync } = require('node:sqlite'); const { parentPort, workerData } = require('worker_threads'); const db = new DatabaseSync(workerData); db.exec('BEGIN EXCLUSIVE'); parentPort.postMessage('held'); setTimeout(function () { db.exec('COMMIT'); db.close(); }, 300);", { eval: true, workerData: PLANTED_DB });
+  const held = await new Promise(function (done) { holder.once('message', function () { done(true); }); holder.once('exit', function () { done(false); }); holder.once('error', function () { done(false); }); });
   const dir = path.join(TMP, 'locked');
   const run = held ? await publish(CLONE, ['45440', '--only', 'packets', '--out', dir, '--asks', '1'], STOOD_IN) : null;
-  holder.kill();
+  await holder.terminate();
   return (!!run && run.status === 0 && fs.existsSync(path.join(dir, 'testState.json'))) || false;
 }, test.limit.slow, { why: 'it holds the database locked and runs publishdata as a process' });
 test.run('publishdata asks testicle for its mode alone: no preferences ask carries more than interactive, since testicle pauses by itself while the publishdata job runs (box v40)', 0.9, async function () {

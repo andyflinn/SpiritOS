@@ -162,12 +162,17 @@ Andy, box v54: *"publishdata is clear about the difference."* The planted databa
 the failed ones; `testState.md` lists them under `## Cognitive`, each line marked 🔵, and not under `## Red`; the README's count
 of outstanding issues leaves them out.
 
-## Its stub (goal/G49.32)
+## Called inside the test (goal/G49.75)
 
-Since goal/G49.12, `spirit/script.js` fills the one spirit object it finds and sets its `requireScript` and `callOutcome` on it,
-so a stub laid before it is overwritten (the stub had stood unused since). The test's stub is laid once the cgi script has
-required `spirit/script.js`: the testicle branch, asked by its path `spirit/app/testicle/script.js`, answers `busy` and logs each ask, `spirit/job/processjob/script.js`'s progress is
-logged in order, with `PD_MEASURED` set the measurement is that figure, every other script is the real one. The test's git runs
+Andy, 2026-12-23, on the question *"May I rewrite the publishdata job's suite like the classifier's: the job called inside the test on the provided node, no process started, no check weakened?"*: *"go for it"*.
+The script exports `main(argv, opts)`, which runs one publish and answers its exit code; started by the node, it runs as before.
+`opts` may hand it its `cwd`, `env`, `runRoot` (the planted tree: testicle's database, `times.json`, `mode.json`, the node's
+identity), `requireScript` (the testicle branch, the measurement and the app server's job and leave come through it), `callOutcome`,
+`timers` (the stall timer), `pause` (between busy asks), `exit` and `printErr`. Every timer, listener and temp folder a call made is
+gone when it ends. The suite starts no process: its stand-ins log every ask, progress and job end as the old stub did, the stall
+and the 15 s of silence pass on a stand-in clock, the run's stdout and stderr are what the call wrote to them, a worker thread holds
+the database locked for 300 ms, and one starts the launcher with --pipe. For a measuring that throws in a timer or rejects
+unhandled, the suite takes its own crash listeners off for the call, so only publishdata's catches it. The test's git runs
 with every `GIT_*` variable removed, and sets its user only on a clone whose own `.git` it made (on ubuntu a run under a hook's
 variables set it on Andy's real clone). The test state is judged against testicle's figures as they stood just
 before the publish or as they stand now, since the node's testicle may write between the two; a testState.md line's script is the

@@ -10,142 +10,33 @@ const USAGE = 'usage: node spirit/run/spirit/app/testicle/job/publishdata/cgi/sc
 const NODE_WAIT_MS = 20000;
 const DEFAULT_ASKS = 20;
 const LIST_TRIES = 3;
-
-const argv = process.argv.slice(2);
-const fromNode = (/:(\d+)\//.exec(String(process.env.SPIRIT_CALLBACK_URL || '')) || [])[1];
-const port = /^\d+$/.test(String(argv[0] || '')) ? Number(argv[0]) : Number(fromNode) || (argv.indexOf('--pipe') !== -1 ? Number((spirit.nodeFacts || {}).port) : 0) || 0;
-function flag(name) { const i = argv.indexOf(name); return i === -1 ? '' : String(argv[i + 1] || ''); }
-const DEBUG_ON = (function () { const i = argv.indexOf('--debug'); return (i !== -1 && argv[i + 1] === 'true') || spirit.debugLog() === true; }());
-if (!Number.isInteger(port) || port <= 0) { if (DEBUG_ON) console.error(USAGE); process.exit(2); }
-const asks = Math.max(1, Number(flag('--asks')) || DEFAULT_ASKS);
-const packetsOnly = flag('--only') === 'packets';
-const outArg = flag('--out');
-const divide = Number(flag('--divide')) > 0 ? Number(flag('--divide')) : 0;
-
-const ENDED = new Error('publishdata ended');
-let ending = false;
-function end(code, text) {
-  if (!ending) {
-    ending = true;
-    const J = spirit.requireScript('spirit/server/app/script.js').job;
-    const told = Promise.resolve(undoTesticle ? undoTesticle() : null).then(null, function () {  })
-      .then(function () { return closeRun(J, code, text); }).then(null, function () {  });
-    told.then(function () { spirit.requireScript('spirit/server/app/script.js').leave(code); });
-  }
-  throw ENDED;
-}
-function closeRun(J, code, text) {
-  if (argv.indexOf('--pipe') !== -1) return Promise.resolve(J.log(text)).then(function () { return J.end(code ? new Error(text) : { text: text }); });
-  if (code) return J.fail(text);
-  return Promise.resolve(J.log(text)).then(function () { return J.complete({ text: text }); });
-}
-function say(text) {
-  moved(text);
-  Promise.resolve(spirit.requireScript('spirit/server/app/script.js').job.log('publishdata: ' + text)).then(null, function () {  });
-}
-const STALL_MS = Number(flag('--stall')) > 0 ? Number(flag('--stall')) * 1000 : 5 * 60 * 1000;
-let stoodAt = 'starting';
-let stall = null;
-function moved(text) {
-  stoodAt = String(text);
-  if (stall) clearTimeout(stall);
-  stall = setTimeout(function () {
-    try { end(1, 'publishdata: nothing moved for ' + Math.round(STALL_MS / 1000) + ' s; it stood at: ' + stoodAt); } catch (e) {  }
-  }, STALL_MS);
-}
 const STEPS = 5;
-const times = spirit.requireScript('spirit/app/testicle/job/publishdata/times/script.js');
-const startedAt = Date.now();
-const stamps = {};
-let filedPerFile = 0;
-let loopFrom = 0;
-const STORED_PER_FILE = times.perFile();
-function saveTimes() {
-  const now = Date.now();
-  const steps = [];
-  for (let k = 1; k <= STEPS; k++) {
-    const from = stamps[k], to = k < STEPS ? stamps[k + 1] : now;
-    steps.push(from !== undefined && to !== undefined ? Math.max(0, to - from) : 0);
-  }
-  try { times.write({ ms: Math.max(1, now - startedAt), steps: steps, perFile: filedPerFile }); } catch (e) {  }
-}
-function step(done, text) {
-  say(text);
-  return tell(done, text);
-}
-function rateOf(step, into, unitsDone) {
-  if (step === 5 && STORED_PER_FILE > 0 && unitsDone < 20) return STORED_PER_FILE;
-  return (step === 5 && loopFrom ? Date.now() - loopFrom : into) / unitsDone;
-}
-function saveSoFar(finished) {
-  const before = times.stored();
-  if (!before || !Array.isArray(before.steps) || before.steps.length !== STEPS) return;
-  const steps = [];
-  for (let k = 1; k <= STEPS; k++) {
-    const measured = k <= finished && stamps[k] !== undefined && stamps[k + 1] !== undefined ? Math.max(0, stamps[k + 1] - stamps[k]) : undefined;
-    steps.push(measured !== undefined ? measured : (typeof before.steps[k - 1] === 'number' ? before.steps[k - 1] : 0));
-  }
-  try { times.write({ ms: (before && before.ms) || Math.max(1, Date.now() - startedAt), steps: steps, perFile: (before && before.perFile) || 0 }); } catch (e) {  }
-}
-function tell(done, text, unitsDone, unitsTotal) {
-  if (stamps[done] === undefined) { stamps[done] = Date.now(); if (done > 1) saveSoFar(done - 1); }
-  const J = spirit.requireScript('spirit/server/app/script.js').job;
-  if (!J || typeof J.progress !== 'function') return Promise.resolve();
-  const into = Date.now() - stamps[done];
-  const eta = unitsTotal > 0 && unitsDone > 0 && unitsDone <= unitsTotal
-    ? Math.round(rateOf(done, into, unitsDone) * (unitsTotal - unitsDone)) + (times.read(STEPS, done, 0) || 0)
-    : times.read(STEPS, done - 1, into);
-  return Promise.resolve(J.progress(done, STEPS, text, eta)).catch(function () {  });
-}
+const ENDED = new Error('publishdata ended');
+
 function git(args, cwd, more) { return runSync(Object.assign({ command: 'git', args: args, cwd: cwd }, more || {})); }
-
-
-function ask(verb, args) {
-  const asked = spirit.callOutcome(Promise.resolve(spirit.requireScript('spirit/app/testicle/script.js')).then(function (c) { const fn = c[String(verb).split('.').slice(1).join('.')]; return typeof fn === 'function' ? fn(args) : null; }));
-  const late = new Promise(function (resolve) { setTimeout(function () { resolve(null); }, NODE_WAIT_MS); });
-  return Promise.race([asked, late]).then(function (r) { return r && r.status === 200 ? r : null; }, function () { return null; });
-}
-
-const NODE_STATE = path.join(spirit.runRoot, 'spirit/state');
-function filedRecords(clone) {
-  if (!spirit.requireScript('spirit/git/owner/script.js').nodeOwnsSpiritRepo(clone)) { say('script records: not filed, this node is not the repo owner'); return { told: { written: 0, left: 0 }, dir: '', files: [], notOwner: true }; }
-  const db = TESTICLE.open({ readOnly: true, busyMs: 30000 });
-  if (!db) return { told: { written: 0, left: 0 }, dir: '', files: [] };
-  const tmp = spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit.app.testicle.job.publishdata/records-' + process.pid);
-  const dir = path.join(tmp, 'out');
-  let told = null;
-  try { told = RECORD.writeAll(db, path.join(clone, 'spirit', 'run'), dir); } finally { db.close(); }
-  const files = [];
-  (function walk(d) { fs.readdirSync(d, { withFileTypes: true }).forEach(function (e) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else files.push(path.relative(dir, p).split(path.sep).join('/')); }); }(fs.existsSync(dir) ? dir : tmp));
-  return { told: told, dir: dir, files: fs.existsSync(dir) ? files : [] };
-}
-
 function median(a) { if (!a.length) return 0; const s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.floor(s.length / 2)]; }
 function max(a) { return a.length ? Math.max.apply(null, a) : 0; }
 
-function closingRows(clone, since) {
-  const store = spirit.requireScript('spirit/nodeStore/script.js');
-  const at = path.join(clone, 'spirit', 'run');
-  const db = store.read(at);
-  if (!db) end(1, 'publishdata: no traffic log at ' + store.dbPath(at) + ' (is the node run from this clone?)');
-  try {
-    return db.traffic.since(since).filter(function (r) {
-      return (r.dir === 'in' && r.kind === 'reply') || (r.dir === 'out' && r.kind === 'request' && (r.outcome === 'refused' || r.outcome === 'no-answer'));
-    }).map(function (r) { return { outcome: r.outcome, code: r.code || '', ms: Number(r.ms) || 0, waitMs: r.waitMs, attempts: r.attempts }; });
-  } finally {
-    db.close();
-  }
-}
-
 const PATH = spirit.requireScript('spirit/path/script.js');
 const TESTICLE = spirit.requireScript('spirit/app/testicle/database/script.js');
-function newestGaps(script) {
+const README = spirit.requireScript('spirit/app/testicle/job/publishdata/agentReadme/script.js');
+const RECORD = spirit.requireScript('spirit/app/testicle/job/publishdata/scriptRecord/script.js');
+const limits = spirit.requireScript('spirit/limits/script.js');
+const WORDS = spirit.requireScript('spirit/element/testicleWords/script.js');
+const platformName = limits.platformName;
+const LIMITS_REL = 'spirit/run/spirit/limits/script.js';
+const PUBLISHED = ['packets.json', 'packets.md', 'platform.md', 'testState.json', 'testState.md', 'generalTests.md', 'ownSuites.md', 'relayMemory.md', 'README.md'];
+
+function testicleDir(root) { return path.join(root, ...spirit.statePath('spirit/app/testicle').split('/'), 'data'); }
+function openTesticle(root, o) { return TESTICLE.open(Object.assign({ dir: testicleDir(root) }, o)); }
+
+function newestGaps(root, script) {
   try {
-    const said = JSON.parse(fs.readFileSync(path.join(spirit.runRoot, PATH.ownRecordOf(script)), 'utf8'));
+    const said = JSON.parse(fs.readFileSync(path.join(root, PATH.ownRecordOf(script)), 'utf8'));
     return said.cognitive.gaps || [];
   } catch (e) { return []; }
 }
-function cognitiveTables(cognitive) {
+function cognitiveTables(root, cognitive) {
   if (!cognitive.length) return ['none'];
   const byTitle = Object.create(null);
   cognitive.forEach(function (r) { (byTitle[r.title] || (byTitle[r.title] = [])).push(r); });
@@ -153,7 +44,7 @@ function cognitiveTables(cognitive) {
   const most = function (gaps, key) { return gaps.length ? Math.max.apply(null, gaps.map(function (g) { return Number(g && g[key]) || 0; })) : null; };
   return Object.keys(byTitle).sort().reduce(function (all, title) {
     const rows = byTitle[title].map(function (r) {
-      const gaps = newestGaps(r.script);
+      const gaps = newestGaps(root, r.script);
       return { script: r.script, at: r.at, confidence: most(gaps, 'confidence'), severity: gaps.length ? most(gaps, 'severity') : r.severity };
     }).sort(function (a, b) { return b.at - a.at || (a.script < b.script ? -1 : 1); });
     return all.concat(['### ' + title, '',
@@ -177,10 +68,10 @@ function otherReds(reds) {
       return '| ❌ | `' + r.script + '` | ' + r.severity.toFixed(2) + ' | `' + r.suite + '` ' + redCell(r.title) + ' | ' + (r.at ? README.dayOf(r.at) : '') + ' |';
     }));
 }
-function writeTestState(out, platform, commit) {
+function writeTestState(root, out, platform, commit) {
   let rows = [];
   const msOf = Object.create(null);
-  const db = TESTICLE.open({ readOnly: true, busyMs: 30000 });
+  const db = openTesticle(root, { readOnly: true, busyMs: 30000 });
   if (db) {
     try {
       rows = db.prepare('SELECT script, suite, test, verified, severity, tested FROM testicle WHERE current = 1 ORDER BY script, suite, test').all();
@@ -229,7 +120,7 @@ function writeTestState(out, platform, commit) {
     '**Written ' + README.dayOf(report.measuredAt) + onNode() + ' by publishdata at `' + report.commit + '`, from this node\'s testicle database; no suite was re-run.**', '',
     report.tests + ' tests, ' + report.green + ' green, ' + report.red + ' red.' + (report.note ? ' ' + report.note + '.' : '')]
     .concat(['', '## Cognitive', '', 'A model\'s gaps in the documentation, not failing tests; they are not counted above.', ''])
-    .concat(cognitiveTables(cognitive))
+    .concat(cognitiveTables(root, cognitive))
     .concat(['', '## Red', ''])
     .concat(rest.length ? otherReds(rest) : [reds.length ? 'none beyond those above' : 'none'])
     .concat(['']));
@@ -240,7 +131,6 @@ function writeTestState(out, platform, commit) {
 
 const GENERAL_SUITE = /^spirit\/testicle\/run\/[^/]+\/script\.js$/;
 const SUITE_DOCS = [{ label: 'The general tests', file: 'generalTests.md' }, { label: 'The own suites', file: 'ownSuites.md' }];
-const WORDS = spirit.requireScript('spirit/element/testicleWords/script.js');
 function marked(reds) { return WORDS.result(!(Number(reds) > 0)); }
 function redCount(reds) { return Number(reds) > 0 ? WORDS.result(false) + ' ' + reds : String(reds); }
 const GENERAL_NOTES = [
@@ -281,9 +171,6 @@ function writeSuiteDocs(out, report) {
   fs.writeFileSync(path.join(out, SUITE_DOCS[1].file), ['# The own suites', '', stampOf('Written', report.measuredAt, report.commit), ''].concat(ol.length ? ol : ['none run yet']).concat(['']).join('\n'));
 }
 
-const README = spirit.requireScript('spirit/app/testicle/job/publishdata/agentReadme/script.js');
-const RECORD = spirit.requireScript('spirit/app/testicle/job/publishdata/scriptRecord/script.js');
-const limits = spirit.requireScript('spirit/limits/script.js');
 function leaderOf(reds, key) {
   const by = Object.create(null);
   reds.forEach(function (r) { const b = by[r[key]] || (by[r[key]] = { name: r[key], count: 0, worst: 0 }); b.count += 1; if (r.severity > b.worst) b.worst = r.severity; });
@@ -311,206 +198,336 @@ function writeIndex(out, platform, commit, measured, state) {
   });
 }
 
-const PUBLISHED = ['packets.json', 'packets.md', 'platform.md', 'testState.json', 'testState.md', 'generalTests.md', 'ownSuites.md', 'relayMemory.md', 'README.md'];
-const platformName = limits.platformName;
-
-const LIMITS_REL = 'spirit/run/spirit/limits/script.js';
-function owedClassifications() {
-  const db = TESTICLE.open({ readOnly: true });
+function owedClassifications(root) {
+  const db = openTesticle(root, { readOnly: true });
   if (!db) return 0;
-  try { return spirit.requireScript('spirit/app/testicle/script/script.js').open(db).owed(function (name) { return fs.existsSync(path.join(spirit.runRoot, name)); }); }
+  try { return spirit.requireScript('spirit/app/testicle/script/script.js').open(db).owed(function (name) { return fs.existsSync(path.join(root, name)); }); }
   finally { db.close(); }
 }
 
-const MODE_FILE = path.join(NODE_STATE, 'job', 'publishdata', 'mode.json');
+function main(argvGiven, opts) {
+  const o = opts || {};
+  const argv = (argvGiven || []).map(String);
+  const env = o.env || process.env;
+  const root = o.runRoot || spirit.runRoot;
+  const cwd = o.cwd || process.cwd();
+  const REQ = o.requireScript || function (p) { return spirit.requireScript(p); };
+  const callOutcome = o.callOutcome || spirit.callOutcome;
+  const timers = o.timers || { setTimeout: setTimeout, clearTimeout: clearTimeout };
+  const pause = o.pause || function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  const exit = o.exit || function (code) { process.exit(code); };
+  const printErr = o.printErr || function (text) { console.error(text); };
+  const times = spirit.requireScript('spirit/app/testicle/job/publishdata/times/script.js');
+  const NODE_STATE = path.join(root, 'spirit/state');
+  const MODE_FILE = path.join(NODE_STATE, 'job', 'publishdata', 'mode.json');
 
-async function main() {
-  const top = git(['rev-parse', '--show-toplevel'], process.cwd());
-  if (top.exitCode !== 0) end(1, 'publishdata: not in a git clone');
-  const clone = path.resolve(top.stdout.trim());
-  const platform = platformName();
-  const tempOut = outArg ? '' : spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit.app.testicle.job.publishdata/out-' + process.pid);
-  const out = outArg ? path.resolve(outArg) : tempOut;
-  fs.mkdirSync(out, { recursive: true });
-  process.on('exit', function () { if (tempOut) { try { fs.rmSync(tempOut, { recursive: true, force: true }); } catch (e) {  } } });
-  const commit = (git(['rev-parse', '--short', 'HEAD'], __dirname).stdout || '').trim() || 'unknown';
-  say('platform ' + platform + ', commit ' + commit + ', into ' + out);
+  function flag(name) { const i = argv.indexOf(name); return i === -1 ? '' : String(argv[i + 1] || ''); }
+  const fromNode = (/:(\d+)\//.exec(String(env.SPIRIT_CALLBACK_URL || '')) || [])[1];
+  const port = /^\d+$/.test(String(argv[0] || '')) ? Number(argv[0]) : Number(fromNode) || (argv.indexOf('--pipe') !== -1 ? Number((spirit.nodeFacts || {}).port) : 0) || 0;
+  const DEBUG_ON = (function () { const i = argv.indexOf('--debug'); return (i !== -1 && argv[i + 1] === 'true') || spirit.debugLog() === true; }());
+  if (!Number.isInteger(port) || port <= 0) { if (DEBUG_ON) printErr(USAGE); exit(2); return Promise.resolve(2); }
+  const asks = Math.max(1, Number(flag('--asks')) || DEFAULT_ASKS);
+  const packetsOnly = flag('--only') === 'packets';
+  const outArg = flag('--out');
+  const divide = Number(flag('--divide')) > 0 ? Number(flag('--divide')) : 0;
+  const STALL_MS = Number(flag('--stall')) > 0 ? Number(flag('--stall')) * 1000 : 5 * 60 * 1000;
 
-
-  await step(1, 'holding testicle for the whole run');
-  const modeAtStart = await ask('testicle.preferences', {});
-  const wasInteractive = !modeAtStart || !(modeAtStart.body && modeAtStart.body.preferences && modeAtStart.body.preferences.interactive === false);
-  let owed = 0;
-  try { owed = owedClassifications(); } catch (e) { say('classification count not read: ' + ((e && e.message) || e)); }
-  if (owed > 0) end(1, 'publishdata: ' + owed + ' scripts are still owed a class; publish once testicle has classified them');
-  fs.mkdirSync(path.dirname(MODE_FILE), { recursive: true });
-  fs.writeFileSync(MODE_FILE, JSON.stringify({ interactive: wasInteractive }));
-  undoTesticle = function () {
-    undoTesticle = null;
-    return Promise.resolve(ask('testicle.preferences', { preferences: { interactive: wasInteractive } })).then(function (answer) {
-      if (answer) { try { fs.unlinkSync(MODE_FILE); } catch (e) {  } }
-      return answer;
-    });
-  };
-  await ask('testicle.run.all.cancel', {});
-  await ask('testicle.preferences', { preferences: { interactive: true } });
-  await step(1, 'holding testicle: waiting for its run in progress to end');
-  {
-    const from = Date.now();
-    let told = from;
-    for (;;) {
-      const b = await ask('testicle.busy', {});
-      if (!b || b.body === false) break;
-      moved('holding testicle: waiting for its run in progress to end');
-      if (Date.now() - told >= 30000) { told = Date.now(); say('still waiting for testicle, ' + Math.round((told - from) / 1000) + ' s'); }
-      await new Promise(function (r) { setTimeout(r, 2000); });
+  let ending = false;
+  let undoTesticle = null;
+  let stoodAt = 'starting';
+  let stall = null;
+  let tempOut = '';
+  let settle = null;
+  const finished = new Promise(function (r) { settle = r; });
+  function server() { return REQ('spirit/server/app/script.js'); }
+  function closeRun(J, code, text) {
+    if (argv.indexOf('--pipe') !== -1) return Promise.resolve(J.log(text)).then(function () { return J.end(code ? new Error(text) : { text: text }); });
+    if (code) return J.fail(text);
+    return Promise.resolve(J.log(text)).then(function () { return J.complete({ text: text }); });
+  }
+  function cleanUp() {
+    if (stall) { timers.clearTimeout(stall); stall = null; }
+    process.removeListener('uncaughtException', crashed);
+    process.removeListener('unhandledRejection', crashed);
+    if (tempOut) { try { fs.rmSync(tempOut, { recursive: true, force: true }); } catch (e) {  } tempOut = ''; }
+  }
+  function end(code, text) {
+    if (!ending) {
+      ending = true;
+      const J = server().job;
+      const told = Promise.resolve(undoTesticle ? undoTesticle() : null).then(null, function () {  })
+        .then(function () { return closeRun(J, code, text); }).then(null, function () {  });
+      told.then(function () { cleanUp(); settle(code); server().leave(code); });
+    }
+    throw ENDED;
+  }
+  function say(text) {
+    moved(text);
+    Promise.resolve(server().job.log('publishdata: ' + text)).then(null, function () {  });
+  }
+  function moved(text) {
+    stoodAt = String(text);
+    if (ending) return;
+    if (stall) timers.clearTimeout(stall);
+    stall = timers.setTimeout(function () {
+      try { end(1, 'publishdata: nothing moved for ' + Math.round(STALL_MS / 1000) + ' s; it stood at: ' + stoodAt); } catch (e) {  }
+    }, STALL_MS);
+  }
+  const startedAt = Date.now();
+  const stamps = {};
+  let filedPerFile = 0;
+  let loopFrom = 0;
+  const STORED_PER_FILE = times.perFile(root);
+  function saveTimes() {
+    const now = Date.now();
+    const steps = [];
+    for (let k = 1; k <= STEPS; k++) {
+      const from = stamps[k], to = k < STEPS ? stamps[k + 1] : now;
+      steps.push(from !== undefined && to !== undefined ? Math.max(0, to - from) : 0);
+    }
+    try { times.write({ ms: Math.max(1, now - startedAt), steps: steps, perFile: filedPerFile }, root); } catch (e) {  }
+  }
+  function step(done, text) {
+    say(text);
+    return tell(done, text);
+  }
+  function rateOf(stepNo, into, unitsDone) {
+    if (stepNo === 5 && STORED_PER_FILE > 0 && unitsDone < 20) return STORED_PER_FILE;
+    return (stepNo === 5 && loopFrom ? Date.now() - loopFrom : into) / unitsDone;
+  }
+  function saveSoFar(finishedSteps) {
+    const before = times.stored(root);
+    if (!before || !Array.isArray(before.steps) || before.steps.length !== STEPS) return;
+    const steps = [];
+    for (let k = 1; k <= STEPS; k++) {
+      const measured = k <= finishedSteps && stamps[k] !== undefined && stamps[k + 1] !== undefined ? Math.max(0, stamps[k + 1] - stamps[k]) : undefined;
+      steps.push(measured !== undefined ? measured : (typeof before.steps[k - 1] === 'number' ? before.steps[k - 1] : 0));
+    }
+    try { times.write({ ms: (before && before.ms) || Math.max(1, Date.now() - startedAt), steps: steps, perFile: (before && before.perFile) || 0 }, root); } catch (e) {  }
+  }
+  function tell(done, text, unitsDone, unitsTotal) {
+    if (stamps[done] === undefined) { stamps[done] = Date.now(); if (done > 1) saveSoFar(done - 1); }
+    const J = server().job;
+    if (!J || typeof J.progress !== 'function') return Promise.resolve();
+    const into = Date.now() - stamps[done];
+    const eta = unitsTotal > 0 && unitsDone > 0 && unitsDone <= unitsTotal
+      ? Math.round(rateOf(done, into, unitsDone) * (unitsTotal - unitsDone)) + (times.read(STEPS, done, 0, root) || 0)
+      : times.read(STEPS, done - 1, into, root);
+    return Promise.resolve(J.progress(done, STEPS, text, eta)).catch(function () {  });
+  }
+  function ask(verb, args) {
+    const asked = callOutcome(Promise.resolve(REQ('spirit/app/testicle/script.js')).then(function (c) { const fn = c[String(verb).split('.').slice(1).join('.')]; return typeof fn === 'function' ? fn(args) : null; }));
+    let late = null;
+    const lateBy = new Promise(function (resolve) { late = setTimeout(function () { resolve(null); }, NODE_WAIT_MS); });
+    return Promise.race([asked, lateBy]).then(function (r) { clearTimeout(late); return r && r.status === 200 ? r : null; }, function () { clearTimeout(late); return null; });
+  }
+  function filedRecords(clone) {
+    if (!spirit.requireScript('spirit/git/owner/script.js').nodeOwnsSpiritRepo(clone, root)) { say('script records: not filed, this node is not the repo owner'); return { told: { written: 0, left: 0 }, dir: '', files: [], notOwner: true }; }
+    const db = openTesticle(root, { readOnly: true, busyMs: 30000 });
+    if (!db) return { told: { written: 0, left: 0 }, dir: '', files: [] };
+    const tmp = spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit.app.testicle.job.publishdata/records-' + process.pid);
+    const dir = path.join(tmp, 'out');
+    let told = null;
+    try { told = RECORD.writeAll(db, path.join(clone, 'spirit', 'run'), dir); } finally { db.close(); }
+    const files = [];
+    (function walk(d) { fs.readdirSync(d, { withFileTypes: true }).forEach(function (e) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else files.push(path.relative(dir, p).split(path.sep).join('/')); }); }(fs.existsSync(dir) ? dir : tmp));
+    return { told: told, dir: dir, files: fs.existsSync(dir) ? files : [] };
+  }
+  function closingRows(clone, since) {
+    const store = spirit.requireScript('spirit/nodeStore/script.js');
+    const at = path.join(clone, 'spirit', 'run');
+    const db = store.read(at);
+    if (!db) end(1, 'publishdata: no traffic log at ' + store.dbPath(at) + ' (is the node run from this clone?)');
+    try {
+      return db.traffic.since(since).filter(function (r) {
+        return (r.dir === 'in' && r.kind === 'reply') || (r.dir === 'out' && r.kind === 'request' && (r.outcome === 'refused' || r.outcome === 'no-answer'));
+      }).map(function (r) { return { outcome: r.outcome, code: r.code || '', ms: Number(r.ms) || 0, waitMs: r.waitMs, attempts: r.attempts }; });
+    } finally {
+      db.close();
     }
   }
-  await step(2, 'timing ' + asks + ' asks of this node');
-  const since = Date.now() - 1000;
-  for (let i = 0; i < asks; i++) await ask('testicle.busy', {});
-  const rows = closingRows(clone, since);
-  const waits = rows.filter(function (r) { return typeof r.waitMs === 'number'; });
-  const refusals = {};
-  rows.forEach(function (r) { if (r.outcome !== 'receipted') refusals[r.code || r.outcome] = (refusals[r.code || r.outcome] || 0) + 1; });
-  const packets = {
-    platform: platform, commit: commit, measuredAt: Date.now(), asks: asks,
-    posts: rows.length,
-    waitMs: { median: median(waits.map(function (r) { return r.waitMs; })), max: max(waits.map(function (r) { return r.waitMs; })) },
-    flight: { median: median(waits.map(function (r) { return r.ms - r.waitMs; })), max: max(waits.map(function (r) { return r.ms - r.waitMs; })) },
-    retried: rows.filter(function (r) { return (r.attempts || 1) > 1; }).length,
-    refusals: refusals,
-  };
-  fs.writeFileSync(path.join(out, 'packets.json'), JSON.stringify(packets, null, 2) + '\n');
-  fs.writeFileSync(path.join(out, 'packets.md'), [
-    '# Packets: ' + platform, '',
-    asks + ' read-only testicle asks of this node at `' + commit + '`, ' + README.dayOf(packets.measuredAt) + onNode() + ', timed by its own traffic log.', '',
-    '| | median | worst |', '|---|---|---|',
-    '| queue wait (ms) | ' + packets.waitMs.median + ' | ' + packets.waitMs.max + ' |',
-    '| flight (ms) | ' + packets.flight.median + ' | ' + packets.flight.max + ' |', '',
-    packets.posts + ' posts, ' + packets.retried + ' needed more than one try, refusals: ' + (Object.keys(refusals).length ? JSON.stringify(refusals) : 'none') + '.', '',
-  ].join('\n'));
-  {
-    fs.writeFileSync(path.join(out, 'platform.md'), [
-      '# ' + platform, '', '**Measured ' + README.dayOf(packets.measuredAt) + onNode() + ', against `' + commit + '`.**', '',
-      '| | |', '|---|---|',
-      '| platform | ' + process.platform + ' ' + os.release() + ' |', '| node | ' + process.version + ' |',
-      '| cpus | ' + os.cpus().length + ' |', '| ram | ' + Math.round(os.totalmem() / 1048576) + ' MB |', '',
+
+  async function run() {
+    const top = git(['rev-parse', '--show-toplevel'], cwd);
+    if (top.exitCode !== 0) end(1, 'publishdata: not in a git clone');
+    const clone = path.resolve(top.stdout.trim());
+    const platform = platformName();
+    tempOut = outArg ? '' : spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit.app.testicle.job.publishdata/out-' + process.pid);
+    const out = outArg ? path.resolve(outArg) : tempOut;
+    fs.mkdirSync(out, { recursive: true });
+    const commit = (git(['rev-parse', '--short', 'HEAD'], path.join(root, 'spirit', 'app', 'testicle', 'job', 'publishdata', 'cgi')).stdout || '').trim() || 'unknown';
+    say('platform ' + platform + ', commit ' + commit + ', into ' + out);
+
+
+    await step(1, 'holding testicle for the whole run');
+    const modeAtStart = await ask('testicle.preferences', {});
+    const wasInteractive = !modeAtStart || !(modeAtStart.body && modeAtStart.body.preferences && modeAtStart.body.preferences.interactive === false);
+    let owed = 0;
+    try { owed = owedClassifications(root); } catch (e) { say('classification count not read: ' + ((e && e.message) || e)); }
+    if (owed > 0) end(1, 'publishdata: ' + owed + ' scripts are still owed a class; publish once testicle has classified them');
+    fs.mkdirSync(path.dirname(MODE_FILE), { recursive: true });
+    fs.writeFileSync(MODE_FILE, JSON.stringify({ interactive: wasInteractive }));
+    undoTesticle = function () {
+      undoTesticle = null;
+      return Promise.resolve(ask('testicle.preferences', { preferences: { interactive: wasInteractive } })).then(function (answer) {
+        if (answer) { try { fs.unlinkSync(MODE_FILE); } catch (e) {  } }
+        return answer;
+      });
+    };
+    await ask('testicle.run.all.cancel', {});
+    await ask('testicle.preferences', { preferences: { interactive: true } });
+    await step(1, 'holding testicle: waiting for its run in progress to end');
+    {
+      const from = Date.now();
+      let toldAt = from;
+      for (;;) {
+        const b = await ask('testicle.busy', {});
+        if (!b || b.body === false) break;
+        moved('holding testicle: waiting for its run in progress to end');
+        if (Date.now() - toldAt >= 30000) { toldAt = Date.now(); say('still waiting for testicle, ' + Math.round((toldAt - from) / 1000) + ' s'); }
+        await pause(2000);
+      }
+    }
+    await step(2, 'timing ' + asks + ' asks of this node');
+    const since = Date.now() - 1000;
+    for (let i = 0; i < asks; i++) await ask('testicle.busy', {});
+    const rows = closingRows(clone, since);
+    const waits = rows.filter(function (r) { return typeof r.waitMs === 'number'; });
+    const refusals = {};
+    rows.forEach(function (r) { if (r.outcome !== 'receipted') refusals[r.code || r.outcome] = (refusals[r.code || r.outcome] || 0) + 1; });
+    const packets = {
+      platform: platform, commit: commit, measuredAt: Date.now(), asks: asks,
+      posts: rows.length,
+      waitMs: { median: median(waits.map(function (r) { return r.waitMs; })), max: max(waits.map(function (r) { return r.waitMs; })) },
+      flight: { median: median(waits.map(function (r) { return r.ms - r.waitMs; })), max: max(waits.map(function (r) { return r.ms - r.waitMs; })) },
+      retried: rows.filter(function (r) { return (r.attempts || 1) > 1; }).length,
+      refusals: refusals,
+    };
+    fs.writeFileSync(path.join(out, 'packets.json'), JSON.stringify(packets, null, 2) + '\n');
+    fs.writeFileSync(path.join(out, 'packets.md'), [
+      '# Packets: ' + platform, '',
+      asks + ' read-only testicle asks of this node at `' + commit + '`, ' + README.dayOf(packets.measuredAt) + onNode() + ', timed by its own traffic log.', '',
+      '| | median | worst |', '|---|---|---|',
+      '| queue wait (ms) | ' + packets.waitMs.median + ' | ' + packets.waitMs.max + ' |',
+      '| flight (ms) | ' + packets.flight.median + ' | ' + packets.flight.max + ' |', '',
+      packets.posts + ' posts, ' + packets.retried + ' needed more than one try, refusals: ' + (Object.keys(refusals).length ? JSON.stringify(refusals) : 'none') + '.', '',
     ].join('\n'));
-  }
-  await step(3, 'reading the test state from testicle');
-  let state = null;
-  try {
-    state = writeTestState(out, platform, commit);
-    say('testState: ' + state.tests + ' tests, ' + state.red + ' red');
-  } catch (e) { say('testState not written: ' + ((e && e.message) || e)); }
-  await step(4, 'measuring on lab nodes');
-  let measured = null;
-  let failed = null;
-  const measuring = function (text) { say(text); return step(4, 'measuring on lab nodes: ' + text); };
-  try { measured = await spirit.requireScript('spirit/app/testicle/job/publishdata/measure/script.js').measure(measuring, divide ? { divisor: divide } : {}); }
-  catch (e) { failed = e; }
-  if (failed) end(1, 'publishdata: the measurements failed: ' + ((failed && failed.message) || failed));
-  writeIndex(out, platform, commit, measured, state);
-  const memberIdleBytes = (Number(measured.member && measured.member.perStream) || 0) * limits.SEAT_STREAMS;
-  say('packets: ' + packets.posts + ' posts, wait ' + packets.waitMs.median + '/' + packets.waitMs.max + ' ms, flight ' + packets.flight.median + '/' + packets.flight.max + ' ms, ' + packets.retried + ' retried');
-
-  if (packetsOnly || outArg) end(0, 'publishdata: written to ' + out);
-  if (!packets.posts) say('the testicle asks counted 0 posts; published as measured (is the node\'s testicle answering?)');
-  let records = { told: { written: 0, left: 0 }, dir: '', files: [] };
-  try { records = filedRecords(clone); } catch (e) { say('script records: not filed: ' + ((e && e.message) || e)); }
-  if (undoTesticle) await undoTesticle();
-  if (!records.notOwner) say('script records: ' + records.told.written + ' filed, ' + records.told.left + ' left out, still to be classified' + (records.told.refused ? ', ' + records.told.refused + ' refused: their spec is not a valid doc' : ''));
-  await step(5, 'committing and pushing platform/' + platform + '/');
-  const rel = 'platform/' + platform;
-  const listRel = path.posix.join(path.posix.dirname(rel), 'README.md');
-  const message = 'publish: ' + platform + ' at ' + commit + ' (platform/' + platform + '/, the standing grant of goal/G4.33)';
-  const mine = PUBLISHED.filter(function (f) { return fs.existsSync(path.join(out, f)); });
-  const index = path.join(spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit.app.testicle.job.publishdata/index'), 'index-' + process.pid);
-  const withIndex = { env: Object.assign({}, process.env, { GIT_INDEX_FILE: index }) };
-  const blob = function (text) { return (git(['hash-object', '-w', '--stdin'], clone, Object.assign({ input: text }, withIndex)).stdout || '').trim(); };
-  const startedOnMaster = (git(['rev-parse', '--abbrev-ref', 'HEAD'], clone).stdout || '').trim() === 'master';
-  if (startedOnMaster) {
-    git(['fetch', '--quiet', 'origin', 'master'], clone);
-    const ahead = Number((git(['rev-list', '--count', 'origin/master..HEAD'], clone).stdout || '0').trim()) || 0;
-    if (ahead > 0) {
-      const sent = await spirit.requireScript('spirit/git/push/script.js').push({ repo: clone, to: 'master' });
-      if (!sent || !sent.ok) end(1, 'publishdata: the clone\'s own commits did not reach origin master: ' + ((sent && sent.reason) || 'unknown'));
+    {
+      fs.writeFileSync(path.join(out, 'platform.md'), [
+        '# ' + platform, '', '**Measured ' + README.dayOf(packets.measuredAt) + onNode() + ', against `' + commit + '`.**', '',
+        '| | |', '|---|---|',
+        '| platform | ' + process.platform + ' ' + os.release() + ' |', '| node | ' + process.version + ' |',
+        '| cpus | ' + os.cpus().length + ' |', '| ram | ' + Math.round(os.totalmem() / 1048576) + ' MB |', '',
+      ].join('\n'));
     }
-  }
-  let toldAt = Date.now();
-  let pushed = null;
-  let landed = '';
-  let paths = [];
-  let limitsText = null;
-  let listText = '';
-  for (let attempt = 0; attempt < LIST_TRIES && !(pushed && pushed.ok); attempt++) {
-    const fetched = git(['fetch', '--quiet', 'origin', 'master'], clone);
-    if (fetched.exitCode !== 0) { pushed = { ok: false, reason: 'fetch of origin master failed: ' + (fetched.stderr || fetched.stdout).trim() }; break; }
-    const base = (git(['rev-parse', 'origin/master'], clone).stdout || '').trim();
+    await step(3, 'reading the test state from testicle');
+    let state = null;
+    try {
+      state = writeTestState(root, out, platform, commit);
+      say('testState: ' + state.tests + ' tests, ' + state.red + ' red');
+    } catch (e) { say('testState not written: ' + ((e && e.message) || e)); }
+    await step(4, 'measuring on lab nodes');
+    let measured = null;
+    let failed = null;
+    const measuring = function (text) { say(text); return step(4, 'measuring on lab nodes: ' + text); };
+    try { measured = await REQ('spirit/app/testicle/job/publishdata/measure/script.js').measure(measuring, divide ? { divisor: divide } : {}); }
+    catch (e) { failed = e; }
+    if (failed) end(1, 'publishdata: the measurements failed: ' + ((failed && failed.message) || failed));
+    writeIndex(out, platform, commit, measured, state);
+    const memberIdleBytes = (Number(measured.member && measured.member.perStream) || 0) * limits.SEAT_STREAMS;
+    say('packets: ' + packets.posts + ' posts, wait ' + packets.waitMs.median + '/' + packets.waitMs.max + ' ms, flight ' + packets.flight.median + '/' + packets.flight.max + ' ms, ' + packets.retried + ' retried');
+
+    if (packetsOnly || outArg) end(0, 'publishdata: written to ' + out);
+    if (!packets.posts) say('the testicle asks counted 0 posts; published as measured (is the node\'s testicle answering?)');
+    let records = { told: { written: 0, left: 0 }, dir: '', files: [] };
+    try { records = filedRecords(clone); } catch (e) { say('script records: not filed: ' + ((e && e.message) || e)); }
+    if (undoTesticle) await undoTesticle();
+    if (!records.notOwner) say('script records: ' + records.told.written + ' filed, ' + records.told.left + ' left out, still to be classified' + (records.told.refused ? ', ' + records.told.refused + ' refused: their spec is not a valid doc' : ''));
+    await step(5, 'committing and pushing platform/' + platform + '/');
+    const rel = 'platform/' + platform;
+    const listRel = path.posix.join(path.posix.dirname(rel), 'README.md');
+    const message = 'publish: ' + platform + ' at ' + commit + ' (platform/' + platform + '/, the standing grant of goal/G4.33)';
+    const mine = PUBLISHED.filter(function (f) { return fs.existsSync(path.join(out, f)); });
+    const index = path.join(spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit.app.testicle.job.publishdata/index'), 'index-' + process.pid);
+    const withIndex = { env: Object.assign({}, process.env, { GIT_INDEX_FILE: index }) };
+    const blob = function (text) { return (git(['hash-object', '-w', '--stdin'], clone, Object.assign({ input: text }, withIndex)).stdout || '').trim(); };
+    const startedOnMaster = (git(['rev-parse', '--abbrev-ref', 'HEAD'], clone).stdout || '').trim() === 'master';
+    if (startedOnMaster) {
+      git(['fetch', '--quiet', 'origin', 'master'], clone);
+      const ahead = Number((git(['rev-list', '--count', 'origin/master..HEAD'], clone).stdout || '0').trim()) || 0;
+      if (ahead > 0) {
+        const sent = await spirit.requireScript('spirit/git/push/script.js').push({ repo: clone, to: 'master' });
+        if (!sent || !sent.ok) end(1, 'publishdata: the clone\'s own commits did not reach origin master: ' + ((sent && sent.reason) || 'unknown'));
+      }
+    }
+    let toldAt = Date.now();
+    let pushed = null;
+    let landed = '';
+    for (let attempt = 0; attempt < LIST_TRIES && !(pushed && pushed.ok); attempt++) {
+      const fetched = git(['fetch', '--quiet', 'origin', 'master'], clone);
+      if (fetched.exitCode !== 0) { pushed = { ok: false, reason: 'fetch of origin master failed: ' + (fetched.stderr || fetched.stdout).trim() }; break; }
+      const base = (git(['rev-parse', 'origin/master'], clone).stdout || '').trim();
+      try { fs.rmSync(index, { force: true }); } catch (e) {  }
+      git(['read-tree', base], clone, withIndex);
+      const put = function (relPath, text) { git(['update-index', '--add', '--cacheinfo', '100644,' + blob(text) + ',' + relPath], clone, withIndex); };
+      mine.forEach(function (f) { put(rel + '/' + f, fs.readFileSync(path.join(out, f))); });
+      let seen = 0;
+      loopFrom = Date.now();
+      for (const f of records.files) {
+        seen += 1;
+        if (Date.now() - toldAt >= 3000) { toldAt = Date.now(); await tell(5, 'committing and pushing platform/' + platform + '/: ' + seen + ' of ' + records.files.length + ' script records', seen, records.files.length); }
+        const repoPath = 'spirit/run/' + f;
+        const held = git(['show', base + ':' + repoPath], clone);
+        const was = held.exitCode === 0 ? held.stdout : '';
+        let text = was;
+        try { text = RECORD.mergeText(was, { fact: JSON.parse(fs.readFileSync(path.join(records.dir, f), 'utf8')).fact }); } catch (e) { continue; }
+        if (text !== was) put(repoPath, text);
+      }
+      if (records.files.length) filedPerFile = Math.round((Date.now() - loopFrom) / records.files.length * 1000) / 1000;
+      if (!records.notOwner) RECORD.orphans((git(['ls-tree', '-r', '--name-only', base, 'spirit/run/'], clone).stdout || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean), 'spirit/run/').forEach(function (p) { git(['update-index', '--force-remove', p], clone, withIndex); });
+      const listed = (git(['ls-tree', '--name-only', base, path.posix.dirname(rel) + '/'], clone).stdout || '').split('\n')
+        .map(function (l) { return l.trim().split('/').pop(); })
+        .filter(function (p) { return p && git(['cat-file', '-e', base + ':' + path.posix.dirname(rel) + '/' + p + '/README.md'], clone).exitCode === 0; });
+      put(listRel, README.listOf(listed.concat([platform])));
+      if (memberIdleBytes > 0) {
+        const now = git(['show', base + ':' + LIMITS_REL], clone);
+        const text = now.exitCode === 0 ? limits.memberCostText(now.stdout, platform, memberIdleBytes) : null;
+        if (text !== null) put(LIMITS_REL, text);
+      }
+      const tree = (git(['write-tree'], clone, withIndex).stdout || '').trim();
+      const made = git(['commit-tree', tree, '-p', base, '-m', message], clone);
+      const sha = (made.stdout || '').trim();
+      if (made.exitCode !== 0 || !sha) { pushed = { ok: false, reason: 'the commit was refused: ' + (made.stderr || made.stdout).trim() }; break; }
+      const p = git(['push', '--quiet', 'origin', sha + ':refs/heads/master'], clone);
+      if (p.exitCode === 0) landed = sha;
+      pushed = p.exitCode === 0 ? { ok: true } : { ok: false, reason: 'push to origin master refused: ' + (p.stderr || p.stdout).trim() };
+      if (!pushed.ok) say('origin master moved meanwhile; built again on its newest');
+    }
     try { fs.rmSync(index, { force: true }); } catch (e) {  }
-    git(['read-tree', base], clone, withIndex);
-    const put = function (relPath, text) { git(['update-index', '--add', '--cacheinfo', '100644,' + blob(text) + ',' + relPath], clone, withIndex); };
-    mine.forEach(function (f) { put(rel + '/' + f, fs.readFileSync(path.join(out, f))); });
-    let seen = 0;
-    loopFrom = Date.now();
-    for (const f of records.files) {
-      seen += 1;
-      if (Date.now() - toldAt >= 3000) { toldAt = Date.now(); await tell(5, 'committing and pushing platform/' + platform + '/: ' + seen + ' of ' + records.files.length + ' script records', seen, records.files.length); }
-      const repoPath = 'spirit/run/' + f;
-      const held = git(['show', base + ':' + repoPath], clone);
-      const was = held.exitCode === 0 ? held.stdout : '';
-      let text = was;
-      try { text = RECORD.mergeText(was, { fact: JSON.parse(fs.readFileSync(path.join(records.dir, f), 'utf8')).fact }); } catch (e) { continue; }
-      if (text !== was) put(repoPath, text);
+    if (!pushed || !pushed.ok) end(1, 'publishdata: ' + ((pushed && pushed.reason) || 'the push did not finish'));
+    const onMaster = (git(['rev-parse', '--abbrev-ref', 'HEAD'], clone).stdout || '').trim() === 'master';
+    if (onMaster && landed && git(['merge-base', '--is-ancestor', 'HEAD', landed], clone).exitCode === 0) {
+      git(['merge', '--ff-only', '--quiet', landed], clone);
     }
-    if (records.files.length) filedPerFile = Math.round((Date.now() - loopFrom) / records.files.length * 1000) / 1000;
-    if (!records.notOwner) RECORD.orphans((git(['ls-tree', '-r', '--name-only', base, 'spirit/run/'], clone).stdout || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean), 'spirit/run/').forEach(function (p) { git(['update-index', '--force-remove', p], clone, withIndex); });
-    const listed = (git(['ls-tree', '--name-only', base, path.posix.dirname(rel) + '/'], clone).stdout || '').split('\n')
-      .map(function (l) { return l.trim().split('/').pop(); })
-      .filter(function (p) { return p && git(['cat-file', '-e', base + ':' + path.posix.dirname(rel) + '/' + p + '/README.md'], clone).exitCode === 0; });
-    listText = README.listOf(listed.concat([platform]));
-    put(listRel, listText);
-    paths = mine.map(function (f) { return rel + '/' + f; }).concat([listRel]);
-    if (memberIdleBytes > 0) {
-      const now = git(['show', base + ':' + LIMITS_REL], clone);
-      const text = now.exitCode === 0 ? limits.memberCostText(now.stdout, platform, memberIdleBytes) : null;
-      if (text !== null) { put(LIMITS_REL, text); limitsText = text; }
-    }
-    const tree = (git(['write-tree'], clone, withIndex).stdout || '').trim();
-    const made = git(['commit-tree', tree, '-p', base, '-m', message], clone);
-    const sha = (made.stdout || '').trim();
-    if (made.exitCode !== 0 || !sha) { pushed = { ok: false, reason: 'the commit was refused: ' + (made.stderr || made.stdout).trim() }; break; }
-    const p = git(['push', '--quiet', 'origin', sha + ':refs/heads/master'], clone);
-    if (p.exitCode === 0) landed = sha;
-    pushed = p.exitCode === 0 ? { ok: true } : { ok: false, reason: 'push to origin master refused: ' + (p.stderr || p.stdout).trim() };
-    if (!pushed.ok) say('origin master moved meanwhile; built again on its newest');
+    saveTimes();
+    end(0, 'publishdata: published platform/' + platform + '/');
   }
-  try { fs.rmSync(index, { force: true }); } catch (e) {  }
-  if (!pushed || !pushed.ok) end(1, 'publishdata: ' + ((pushed && pushed.reason) || 'the push did not finish'));
-  const onMaster = (git(['rev-parse', '--abbrev-ref', 'HEAD'], clone).stdout || '').trim() === 'master';
-  if (onMaster && landed && git(['merge-base', '--is-ancestor', 'HEAD', landed], clone).exitCode === 0) {
-    git(['merge', '--ff-only', '--quiet', landed], clone);
+
+  function crashed(e) {
+    if (e === ENDED || ending) return;
+    const why = 'publishdata crashed: ' + ((e && e.stack) || e);
+    Promise.resolve(undoTesticle ? undoTesticle() : null).then(null, function () {  })
+      .then(function () { try { end(1, why); } catch (x) {  } });
   }
-  saveTimes();
-  end(0, 'publishdata: published platform/' + platform + '/');
+  process.on('uncaughtException', crashed);
+  process.on('unhandledRejection', crashed);
+  moved('starting');
+  run().catch(crashed);
+  return finished;
 }
 
-let undoTesticle = null;
-function crashed(e) {
-  if (e === ENDED || ending) return;
-  const why = 'publishdata crashed: ' + ((e && e.stack) || e);
-  Promise.resolve(undoTesticle ? undoTesticle() : null).then(null, function () {  })
-    .then(function () { try { end(1, why); } catch (x) {  } });
-}
-process.on('uncaughtException', crashed);
-process.on('unhandledRejection', crashed);
-function work() {
-  moved('starting');
-  return main().catch(crashed);
-}
+const SERVED = { run: { handler: function () { setImmediate(function () { main(process.argv.slice(2)); }); return { started: true }; } } };
+module.exports = { main: main, run: SERVED.run };
 if (process.argv.indexOf('--pipe') !== -1) {
-  spirit.requireScript('spirit/server/app/script.js').serve(module.exports = {
-    run: { handler: function () { setImmediate(work); return { started: true }; } },
-  });
-} else if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/app/testicle/job/publishdata/cgi/script.js')) work();
+  spirit.requireScript('spirit/server/app/script.js').serve(SERVED);
+} else if (PATH.isStarted('spirit/app/testicle/job/publishdata/cgi/script.js')) main(process.argv.slice(2));
