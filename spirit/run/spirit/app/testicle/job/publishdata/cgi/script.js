@@ -527,7 +527,8 @@ function main(argvGiven, opts) {
 }
 
 const SERVED = { run: { handler: function () { setImmediate(function () { main(process.argv.slice(2)); }); return { started: true }; } } };
-module.exports = { main: main, run: SERVED.run };
+Object.defineProperty(SERVED, 'main', { value: main, enumerable: false });
+module.exports = SERVED;
 if (process.argv.indexOf('--pipe') !== -1) {
   spirit.requireScript('spirit/server/app/script.js').serve(SERVED);
 } else if (PATH.isStarted('spirit/app/testicle/job/publishdata/cgi/script.js')) main(process.argv.slice(2));
