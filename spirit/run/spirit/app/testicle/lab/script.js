@@ -37,7 +37,7 @@ async function startNode(s) {
   h.done.then(function () { ended = true; });
   while (Date.now() < until && !ended) {
     if (await answers(port)) { s.port = port; return; }
-    await new Promise(function (r) { setTimeout(r, 250); });
+    await new Promise(function (r) { setTimeout(r, 25); });
   }
   await endNode(s);
   throw refused('node-not-up');
