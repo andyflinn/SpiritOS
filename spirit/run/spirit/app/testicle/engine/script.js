@@ -584,7 +584,7 @@ function worldBroken(text) {
   let at = {};
   try { at = JSON.parse(text) || {}; } catch (e) { at = {}; }
   const left = ranAs.filter(function (r) { return r.mark === at.after; })[0];
-  broken = 'the world is broken after ' + (left ? left.suite : 'no suite, at its start') + ': its lab node did not come back from the reset or the repair';
+  broken = 'the world is broken after ' + (left ? left.suite : 'no suite, at its start') + ': its node did not answer when the next run asked for it, so a suite left it stopped or broken';
   logError('runner: ' + broken + '; testicle runs nothing until a world comes up again', null);
   dropWorld();
   tellHeld();
