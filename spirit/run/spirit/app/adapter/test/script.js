@@ -24,8 +24,8 @@ function plant(P) {
   P.plant(A + 'client/script.js', "'use strict';\nmodule.exports = {};\n");
   P.plant(A + 'server/script.js', "'use strict';\nif (typeof window === 'undefined') {\n  require('../../../script.js');\n  const n =" + SIZE + ";\n  require('../../../server/app/script.js').serve({ big: { request: {}, reply: {}, handler: function () { return { text: Array.from({ length: n }, function (x, i) { return String.fromCharCode(97 + (i % 26)); }).join('') }; } } }, {});\n}\n");
   P.plant(A + 'script.js', 'module.exports = { verbs: { big: {} } };\n');
-  P.plant('spirit/state/app/' + NAME + '/node.json', JSON.stringify({ active: true }));
-  P.plant('spirit/state/app/icons/node.json', JSON.stringify({ active: true }));
+  P.plant('spirit/state/app/' + NAME + '/node.json', JSON.stringify({ active: false }));
+  P.keep('spirit/state/app/icons/node.json');
   plantCgi(P);
 }
 
@@ -35,7 +35,7 @@ const MARKS_ROUTE = 'spirit/app/adapter/test/zzcgi-marks';
 let marksAt = '';
 const MARKS = function () { if (!marksAt) marksAt = tempFolder(MARKS_ROUTE); return marksAt; };
 const CGI_ID = 'spirit.app.' + CGI;
-const RUN_MS = 4000;
+const RUN_MS = 900;
 function plantCgi(P) {
   const A = 'spirit/app/' + CGI + '/';
   const marks = MARKS();
@@ -50,7 +50,7 @@ function plantCgi(P) {
     "  run: { request: {}, reply: { started: true, pid: 0 }, handler: function () { setTimeout(function () { fs.writeFileSync(path.join(MARKS, String(process.pid)), 'done'); process.exit(0); }, " + RUN_MS + "); return { started: true, pid: process.pid }; } },",
     "  ping: { request: {}, reply: { pong: true, pid: 0 }, handler: function () { return { pong: true, pid: process.pid }; } },",
     '}, {});', ''].join('\n'));
-  P.plant('spirit/state/app/' + CGI + '/node.json', JSON.stringify({ active: true }));
+  P.plant('spirit/state/app/' + CGI + '/node.json', JSON.stringify({ active: false }));
 }
 const alive = function (pid) { try { process.kill(Number(pid), 0); return true; } catch (e) { return false; } };
 
@@ -89,22 +89,31 @@ const post = function (call, args) {
 };
 function noNode() { return !W.up; }
 
+const switchOn = function (id, on) {
+  return H.until(function () { return post('spirit.app.active', { key: id, active: on }).then(function (r) { return r.status === 200; }); }, 30000);
+};
+const iconsActive = function () {
+  try { return JSON.parse(fs.readFileSync(path.join(W.n.run, 'spirit', 'state', 'app', 'icons', 'node.json'), 'utf8')).active === true; } catch (e) { return false; }
+};
 test.run('the provided node, started again with zzbig and zzcgi planted in its tree, comes up with its zzbig server', 0.2, async function () {
   W.n = await H.providedNode({});
   if (!W.n.up || !W.n.run) return false;
   W.s = { root: W.n.root, run: W.n.run };
   W.base = W.n.base;
+  W.iconsWas = iconsActive();
   W.P = planter(W.n.run, test);
   plant(W.P);
-  if (!(await W.n.restart())) return false;
-  W.up = await H.until(function () { return post(ID + '.big', {}).then(function (r) { return r.status === 200; }); }, 60000);
+  const on = await test.waits(Promise.all([switchOn(ID, true), switchOn(CGI_ID, true), switchOn('spirit.app.icons', true)]));
+  if (!on.every(Boolean)) return false;
+  W.up = await test.waits(H.until(function () { return post(ID + '.big', {}).then(function (r) { return r.status === 200; }); }, 60000));
   return W.up || false;
-}, test.limit.slow, { why: 'it restarts the provided node with zzbig planted and waits for zzbig' });
+}, test.limit.slow, { why: 'it plants zzbig and zzcgi in the provided node, switches them on and waits for zzbig' });
 test.after(async function () {
   try { fs.rmSync(tempFolder.path(MARKS_ROUTE), { recursive: true, force: true }); } catch (e) {  }
   if (!W.P) return;
+  await Promise.all([switchOn(ID, false), switchOn(CGI_ID, false)]);
+  if (!W.iconsWas) await switchOn('spirit.app.icons', false);
   W.P.restore();
-  await W.n.restart();
 });
 test.run('the owner\'s big answer, larger than one answer may be, comes back whole on loopback', 0.2, async function () {
   if (noNode()) return false;
