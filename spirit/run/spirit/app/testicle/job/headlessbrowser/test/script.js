@@ -14,7 +14,7 @@ const RUN = spirit.runRoot;
 delete process.env.SPIRIT_CHROME_PORT;
 
 let B = null;
-const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+const until = LOADER.requireScript('spirit/testicle/headLessChrome/script.js').until;
 const alive = function (pid) { try { process.kill(pid, 0); return true; } catch (e) { return false; } };
 const listening = function (port) {
   return new Promise(function (resolve) {
@@ -34,7 +34,7 @@ const evaluate = async function (page, expression) { const r = await page.send('
 const open = async function (url) {
   const page = await B.newPage();
   await page.send('Page.navigate', { url: url });
-  for (let i = 0; i < 100 && (await evaluate(page, 'document.readyState')) !== 'complete'; i++) await sleep(50);
+  await until(async function () { return (await evaluate(page, 'document.readyState')) === 'complete'; }, 5000);
   return page;
 };
 
@@ -126,8 +126,8 @@ test.run('after the browser dies, the next ensure starts a new one on a new port
   try {
     const first = await B.ensure();
     process.kill(first.pid, 'SIGKILL');
-    for (let i = 0; i < 60 && alive(first.pid); i++) await sleep(50);
-    for (let i = 0; i < 60 && B.isUp() !== false; i++) await sleep(50);
+    await until(function () { return !alive(first.pid); }, 3000);
+    await until(function () { return B.isUp() === false; }, 3000);
     const down = B.isUp() === false;
     const second = await B.ensure();
     return (down && second.pid !== first.pid && await answers(second.port)) || false;
@@ -137,7 +137,7 @@ test.run('stop ends the browser and its processes: the port no longer answers an
   if (!B) return false;
   const b = await B.ensure();
   await B.stop();
-  for (let i = 0; i < 60 && (alive(b.pid) || await listening(b.port)); i++) await sleep(50);
+  await until(async function () { return !alive(b.pid) && !(await listening(b.port)); }, 3000);
   return (B.isUp() === false && !alive(b.pid) && !(await listening(b.port))) || false;
 }, test.limit.slow, WHY);
 test.run('with a Chrome handed in SPIRIT_CHROME_PORT, ensure answers that port and starts no browser of its own, and stop leaves the handed one up', 0.9, async function () {
@@ -149,7 +149,7 @@ test.run('with a Chrome handed in SPIRIT_CHROME_PORT, ensure answers that port a
   holder.onStdout(function (d) { out += d; });
   const chromesOf = function (pid) { try { return jobRun.output({ command: 'pgrep', args: ['-P', String(pid), '-f', '--headless'] }).trim().split('\n').filter(Boolean); } catch (e) { return []; } };
   try {
-    for (let i = 0; i < 600 && !/port \d+/.test(out); i++) await sleep(50);
+    await until(function () { return /port \d+/.test(out); }, 30000);
     const handed = (/port (\d+)/.exec(out) || [])[1];
     if (!handed) return false;
     process.env.SPIRIT_CHROME_PORT = handed;
@@ -161,7 +161,7 @@ test.run('with a Chrome handed in SPIRIT_CHROME_PORT, ensure answers that port a
     delete process.env.SPIRIT_CHROME_PORT;
     await B.stop();
     holder.write('stop\n');
-    for (let i = 0; i < 200 && !over; i++) await sleep(50);
+    await until(function () { return over; }, 10000);
     if (!over) holder.kill();
   }
 }, test.limit.slow, WHY);
