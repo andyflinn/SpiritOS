@@ -42,27 +42,33 @@ const TITLE = 'zz a result the server test sets';
 const SERVED = ['script.get', 'script.search', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'script.hold', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.red', 'busy', 'preferences', 'subscribe', 'unsubscribe'];
 const W = { node: null, on: '', P: null, base: '', up: false, none: null };
 const ask = function (verb, args) { return call(W.base, 'spirit.app.testicle.' + verb, args || {}); };
+const KEY = 'spirit.app.testicle';
+const answering = function () { return call(W.base, 'spirit.app.testicle.preferences', {}).then(function (r) { return r.status === 200; }); };
+const switched = async function (on) {
+  const r = await call(W.base, 'spirit.app.active', { key: KEY, active: on });
+  if (r.status !== 200) return false;
+  return !!(await test.waits(until(function () { return answering().then(function (a) { return a === on; }); }, 30000)));
+};
 test.after(async function () {
   if (!W.P) return;
-  await W.node.stop();
+  await switched(false);
   W.P.restore();
-  await W.node.start();
+  if (W.was) await switched(true);
 });
 
 test.run('the provided node comes up again with testicle switched on over its own state, its server answering', 0.2, async function () {
   W.node = await providedNode({});
   if (!W.node.up || !W.node.run) return false;
-  W.on = path.join(W.node.run, 'spirit', 'state', 'app', 'testicle');
-  if (!(await W.node.stop())) return false;
-  W.P = planter(W.node.run, test);
-  filesIn(W.on).forEach(function (f) { W.P.remove(path.relative(W.node.run, f)); });
-  W.P.plant('spirit/state/app/testicle/node.json', JSON.stringify({ active: true }));
-  [SCRIPT, SUITE, UNSERVABLE_SCRIPT, UNSERVABLE_SUITE].forEach(function (f) { W.P.plant(f, FAKE); });
-  if (!(await W.node.start())) return false;
   W.base = W.node.base;
-  W.up = !!(await until(function () { return call(W.base, 'spirit.app.testicle.preferences', {}).then(function (r) { return r.status === 200; }); }, 90000));
+  W.on = path.join(W.node.run, 'spirit', 'state', 'app', 'testicle');
+  W.was = await answering();
+  if (W.was && !(await switched(false))) return false;
+  W.P = planter(W.node.run, test);
+  filesIn(W.on).filter(function (f) { return path.basename(f) !== 'node.json'; }).forEach(function (f) { W.P.remove(path.relative(W.node.run, f)); });
+  [SCRIPT, SUITE, UNSERVABLE_SCRIPT, UNSERVABLE_SUITE].forEach(function (f) { W.P.plant(f, FAKE); });
+  W.up = await switched(true);
   return W.up || false;
-}, test.limit.long, { why: 'it restarts the provided node over a state of its own and waits for testicle to answer' });
+}, test.limit.long, { why: 'it switches testicle off and on again in the provided node, over a state of its own, and waits for testicle to answer' });
 test.run('a verb testicle has not is refused, and that refusal is known', 0.2, async function () {
   if (!W.up) return false;
   W.none = await call(W.base, 'spirit.app.testicle.zzNoSuchVerb', {});
