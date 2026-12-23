@@ -801,7 +801,7 @@ const FLIPS_KEPT = 10;
 const OWN_JUDGED = [LITTER, STRAY, LEFTOVER, ENDS, SURVIVE_NODE, SURVIVE_BROWSER, SURVIVE_APPS];
 let lastSurvival = Promise.resolve();
 function judgeSurvival(j) {
-  if (!j || j.classify || j.stopped || !j.worldAsk) return;
+  if (!j || j.classify || j.stopped || j.wholeLab || !j.worldAsk) return;
   const at = j.worldAsk;
   lastSurvival = lastSurvival.then(function () {
     return fetch(at).then(function (r) { return r.json(); }).then(null, function () { return { node: false, browser: false, apps: false, broke: ['the run world did not answer'] }; });
