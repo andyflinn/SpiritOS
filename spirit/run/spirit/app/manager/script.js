@@ -29,18 +29,26 @@ function isAppPart(p) { return /(^|\/)((element|server|cgi|client)(\/script\.js)
 function idOf(dir) { return spirit.dottedPath(dir); }
 function baseOf(dir) { const d = String(dir); return d.slice(d.lastIndexOf('/') + 1); }
 
+function stateOfApp(rootDir, dir) {
+  try { const s = JSON.parse(fs.readFileSync(path.join(rootDir, ...spirit.statePath(dir).split('/'), 'node.json'), 'utf8')); return s && typeof s === 'object' ? s : {}; } catch (e) { return {}; }
+}
+function appFactsOf(rootDir, dir) { return spirit.requireScript('spirit/fs/coreFiles/script.js').appFacts(path.resolve(rootDir, '..', '..'), dir); }
+function isActive(rootDir, dir, facts, state) {
+  const f = facts === undefined ? appFactsOf(rootDir, dir) : facts;
+  if (f && f.alwaysActive) return true;
+  return (state === undefined ? stateOfApp(rootDir, dir) : state).active === true;
+}
+
 function createApp(opts) {
   const o = opts || {};
   function stateFile(dir) { return path.join(o.rootDir, ...spirit.statePath(dir).split('/'), 'node.json'); }
-  function stateOf(dir) {
-    try { const s = JSON.parse(fs.readFileSync(stateFile(dir), 'utf8')); return s && typeof s === 'object' ? s : {}; } catch (e) { return {}; }
-  }
+  function stateOf(dir) { return stateOfApp(o.rootDir, dir); }
 
   function rowOf(dir) {
-    const facts = spirit.requireScript('spirit/fs/coreFiles/script.js').appFacts(path.resolve(o.rootDir, '..', '..'), dir);
+    const facts = appFactsOf(o.rootDir, dir);
     if (!facts) return null;
     const s = stateOf(dir);
-    return { key: idOf(dir), label: String(s.label || facts.label || baseOf(dir)), icon: String(s.icon || facts.icon || ''), active: facts.alwaysActive || s.active === true, intrinsic: facts.intrinsic === true,
+    return { key: idOf(dir), label: String(s.label || facts.label || baseOf(dir)), icon: String(s.icon || facts.icon || ''), active: isActive(o.rootDir, dir, facts, s), intrinsic: facts.intrinsic === true,
       nodeMount: facts.server === true,
       nodeRemote: facts.remote !== false,
       cgi: facts.cgi === true,
@@ -118,4 +126,4 @@ function createApp(opts) {
   return { search: search, active: active, label: label, icon: icon };
 }
 
-module.exports = { createApp: createApp };
+module.exports = { createApp: createApp, isActive: isActive };

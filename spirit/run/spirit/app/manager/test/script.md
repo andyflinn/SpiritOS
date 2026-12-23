@@ -78,3 +78,7 @@ And: pullorigin's and pushorigin's work stands in `engine/script.js`; the push i
 pushorigin's engine and publishdata's cgi script, so no production file outside pushorigin names it; publishdata's agentReadme and
 measure each `<script>/script.js`; the tests moved with their scripts; and the job engine, the app manager, the app list, the
 monitor task and appFacts read no `node.run` and no `runOnly`.
+
+## One reader of an app's active state (goal/G49.75)
+
+`isActive(rootDir, dir)` is the one rule for whether an app is on: always active by its facts, or its `node.json` says `active: true`. The app list uses it, and so does the job engine when the node starts its app servers at boot, so checking the reader checks what boot starts (Andy, 2026-12-23: *"if you prove that an apps active-state listens to the stored state, is that not proof that the app will start at boot, too?"*; the same rule was written twice).

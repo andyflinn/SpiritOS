@@ -234,11 +234,7 @@ function installJobs(port) {
   function factsOf(root, dir) { return coreFiles.appFacts(path.resolve(root, '..', '..'), dir); }
   function serverScriptOf(root, dir) { return dir + '/server/script.js'; }
   function cgiScriptOf(root, dir) { return dir + '/cgi/script.js'; }
-  function appActive(root, dir) {
-    const facts = factsOf(root, dir);
-    if (facts && facts.alwaysActive) return true;
-    try { return JSON.parse(fs.readFileSync(path.join(appState(root, dir), 'node.json'), 'utf8')).active === true; } catch (e) { return false; }
-  }
+  function appActive(root, dir) { return spirit.requireScript('spirit/app/manager/script.js').isActive(root, dir); }
   function appServes(root, dir) {
     const facts = factsOf(root, dir);
     return !!(facts && facts.server === true) && appActive(root, dir);
