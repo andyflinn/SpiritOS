@@ -111,6 +111,10 @@ function createAppClient(opts) {
     });
     let gone = false;
     ended.then(function () { gone = true; });
+    const listening = new Promise(function (resolve) {
+      if (typeof child.on === 'function') child.on('message', function (m) { if (m && m.listening === true) resolve(); });
+    });
+    let woke = false;
     const deadline = Date.now() + DOOR_WAIT_MS;
     function attempt() {
       return Promise.resolve(request(row.pipe, 'POST', '/', JSON.stringify(request_), {
@@ -118,7 +122,10 @@ function createAppClient(opts) {
         headers: callerHeaders(caller),
       })).then(function (a) {
         if (a && a.refused === 'app-not-running' && !gone && Date.now() < deadline) {
-          return new Promise(function (r) { setTimeout(r, START_POLL_MS); }).then(attempt);
+          return new Promise(function (r) {
+            const t = setTimeout(r, START_POLL_MS);
+            if (!woke) listening.then(function () { woke = true; clearTimeout(t); r(); });
+          }).then(attempt);
         }
         return a;
       }, function () { return { refused: 'app-not-running' }; });

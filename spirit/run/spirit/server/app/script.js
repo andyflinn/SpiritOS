@@ -880,6 +880,7 @@ function serve(verbs, opts) {
     if (!isCgi) subscribersFromGrants(name);
     if (clientMode() && !isCgi) sibling.asking = Promise.resolve(listenToSibling()).then(null, function () {  });
     if (!isCgi) reportDebug();
+    if (isCgi && typeof process.send === 'function') { try { process.send({ listening: true }); } catch (e) {  } }
   });
   if (isCgi) srv.on('request', function (req, res) {
     res.on('finish', function () {
