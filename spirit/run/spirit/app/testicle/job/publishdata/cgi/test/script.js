@@ -124,7 +124,13 @@ function plantTree() {
 const PLATFORM = SP.requireScript('spirit/limits/script.js').platformName();
 const SPIRIT = path.join(RUN, 'spirit', 'script.js');
 const gitEnv = function () { const e = Object.assign({}, process.env); Object.keys(e).forEach(function (k) { if (/^GIT_/.test(k)) delete e[k]; }); return e; };
-function git(cwd, args) { const r = jobRun.runSync({ command: 'git', args: args, cwd: cwd, env: gitEnv() }); return { status: r.exitCode, out: String(r.stdout || '').trim() }; }
+const GIT = (function () {
+  if (process.platform !== 'win32') return 'git';
+  const r = jobRun.runSync({ command: 'git', args: ['--exec-path'] });
+  const real = path.join(String(r.stdout || '').trim(), 'git.exe');
+  return r.exitCode === 0 && fs.existsSync(real) ? real : 'git';
+}());
+function git(cwd, args) { const r = jobRun.runSync({ command: GIT, args: args, cwd: cwd, env: gitEnv() }); return { status: r.exitCode, out: String(r.stdout || '').trim() }; }
 
 function fakeClock() {
   const T = { now: 0, list: [] };
