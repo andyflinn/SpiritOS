@@ -64,11 +64,12 @@ async function ensureRepo() {
     let text = ''; try { text = fs.readFileSync(config, 'utf8'); } catch (e) { text = ''; }
     const set = text.match(IGNORECASE) || [];
     if (set.length !== 1 || !/=\s*false\s*$/i.test(set[0])) await git(['-C', LAB_REPO, 'config', '--replace-all', 'core.ignorecase', 'false']);
-    return;
+    return false;
   }
   fs.mkdirSync(LAB_REPO, { recursive: true });
-  await git(['init', '-q', '-b', 'lab/base', LAB_REPO]);
+  await git(['init', '-q', '-b', BRANCH, LAB_REPO]);
   fs.writeFileSync(config, fs.readFileSync(config, 'utf8').replace(IGNORECASE, '').replace(/\n{2,}/g, '\n') + LAB_CONFIG);
+  return true;
 }
 
 function clearGitLocks(gitDir, names) {
@@ -88,10 +89,14 @@ function recasedTwice(names) {
   return false;
 }
 async function snapshotUnlocked() {
-  await ensureRepo();
+  const made = await ensureRepo();
   clearGitLocks(path.join(LAB_REPO, '.git'), ['index.lock', 'HEAD.lock', path.join('refs', 'heads', BRANCH + '.lock')]);
   const fresh = !fs.existsSync(path.join(LAB_REPO, '.git', 'index'));
   await labGit(['add', '-A', '--', '.']);
+  if (made) {
+    await labGit(['-c', 'core.hooksPath=' + path.join(LAB_REPO, '.git', 'no-hooks'), 'commit', '-q', '--no-verify', '--allow-empty', '-m', 'lab snapshot of the checkout at ' + (headNow() || 'unknown')]);
+    return fs.readFileSync(path.join(LAB_REPO, '.git', 'refs', 'heads', ...BRANCH.split('/')), 'utf8').trim();
+  }
   if (!fresh && recasedTwice((await labGit(['ls-files', '-z', '--', '.'])).split('\0').filter(Boolean))) {
     try { fs.rmSync(path.join(LAB_REPO, '.git', 'index'), { force: true }); } catch (e) {  }
     await labGit(['add', '-A', '--', '.']);
