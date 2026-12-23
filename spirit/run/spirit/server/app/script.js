@@ -255,11 +255,12 @@ function take(key) {
   if (k && caching()) restoreCache();
   return C;
 }
-const rowBytes = new WeakMap();
-function bytesOfRow(row) {
-  if (!rowBytes.has(row)) rowBytes.set(row, Buffer.byteLength(JSON.stringify(row), 'utf8'));
-  return rowBytes.get(row);
+const rowTexts = new WeakMap();
+function textOfRow(row) {
+  if (!rowTexts.has(row)) { const text = JSON.stringify(row); rowTexts.set(row, { text: text, bytes: Buffer.byteLength(text, 'utf8') }); }
+  return rowTexts.get(row);
 }
+function bytesOfRow(row) { return textOfRow(row).bytes; }
 function bytesFor() {
   const envelope = Buffer.byteLength(JSON.stringify({ key: C.key, run: 'r'.repeat(16), n: Number.MAX_SAFE_INTEGER, rows: [] }), 'utf8');
   return function (rows) {
@@ -317,7 +318,8 @@ function saveCache() {
   if (!C.key) return;
   const file = cacheFile(C.key);
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file + '.tmp', JSON.stringify({ key: C.key, run: C.run, n: C.n, rows: C.rows.map(function (r) { return r.row; }) }));
+  const head = JSON.stringify({ key: C.key, run: C.run, n: C.n, rows: [] });
+  fs.writeFileSync(file + '.tmp', head.slice(0, -2) + C.rows.map(function (r) { return textOfRow(r.row).text; }).join(',') + ']}');
   fs.renameSync(file + '.tmp', file);
 }
 function restoreCache() {
