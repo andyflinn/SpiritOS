@@ -1,10 +1,12 @@
 'use strict';
 (function (root) {
   var MAX_BYTES = 32;
-  function bytes(s) { return new TextEncoder().encode(s).length; }
+  var encoder = null;
+  var segmenter = null;
+  function bytes(s) { encoder = encoder || new TextEncoder(); return encoder.encode(s).length; }
   function no(why) { throw new Error(why); }
   function count(s) {
-    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') { var n = 0; var it = new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)[Symbol.iterator](); while (!it.next().done) n += 1; return n; }
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') { segmenter = segmenter || new Intl.Segmenter(undefined, { granularity: 'grapheme' }); var n = 0; var it = segmenter.segment(s)[Symbol.iterator](); while (!it.next().done) n += 1; return n; }
     return Array.from(s).length;
   }
   var T = {
