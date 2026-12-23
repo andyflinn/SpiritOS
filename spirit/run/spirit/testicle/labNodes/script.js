@@ -90,8 +90,9 @@ function recasedTwice(names) {
 async function snapshotUnlocked() {
   await ensureRepo();
   clearGitLocks(path.join(LAB_REPO, '.git'), ['index.lock', 'HEAD.lock', path.join('refs', 'heads', BRANCH + '.lock')]);
+  const fresh = !fs.existsSync(path.join(LAB_REPO, '.git', 'index'));
   await labGit(['add', '-A', '--', '.']);
-  if (recasedTwice((await labGit(['ls-files', '-z', '--', '.'])).split('\0').filter(Boolean))) {
+  if (!fresh && recasedTwice((await labGit(['ls-files', '-z', '--', '.'])).split('\0').filter(Boolean))) {
     try { fs.rmSync(path.join(LAB_REPO, '.git', 'index'), { force: true }); } catch (e) {  }
     await labGit(['add', '-A', '--', '.']);
   }
