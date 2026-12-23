@@ -47,6 +47,19 @@ function checks(scriptPath, tools) {
   const READERS = TREE.filter(function (rel) { return /\.(js|json)$/.test(rel) && !inTest(rel); });
   const TEXTS = {};
   const textOf = function (rel) { if (!(rel in TEXTS)) TEXTS[rel] = readText(rel); return TEXTS[rel]; };
+  let TYPE_USERS = null;
+  const typeUsers = function (rel) {
+    if (!TYPE_USERS) {
+      TYPE_USERS = Object.create(null);
+      READERS.forEach(function (f) {
+        const re = /spirit\/type\/[\w.\-\/]*?script\.js/g;
+        const t = textOf(f);
+        let m = null;
+        while ((m = re.exec(t))) { const list = TYPE_USERS[m[0]] = TYPE_USERS[m[0]] || []; if (list.indexOf(f) === -1) list.push(f); }
+      });
+    }
+    return TYPE_USERS[rel] || [];
+  };
   const typeFiles = function () {
     return TREE.filter(function (rel) {
       if (!/^spirit\/type\/.+\/script\.js$/.test(rel) || inTest(rel)) return false;
@@ -54,7 +67,7 @@ function checks(scriptPath, tools) {
     });
   };
   test.over('a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone', 0.4, typeFiles, function (rel) {
-    const users = READERS.filter(function (f) { return f !== rel && textOf(f).indexOf(rel) !== -1; });
+    const users = typeUsers(rel).filter(function (f) { return f !== rel && textOf(f).indexOf(rel) !== -1; });
     if (!users.length) return true;
     return users.some(function (u) { const app = appOf(u); return !app || APPS[app] === true; });
   }, test.limit.slow, { why: 'it reads every script and json of the tree for the names of the types' });
