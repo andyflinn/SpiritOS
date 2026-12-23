@@ -134,6 +134,8 @@ let ttlTold = 0;
 const front = [];
 let quiet = null;
 const ORDER = spirit.requireScript('spirit/app/testicle/engine/order/script.js');
+const RESULT = spirit.requireScript('spirit/app/testicle/engine/result/script.js');
+const TTL = spirit.requireScript('spirit/app/testicle/engine/ttl/script.js');
 const isGeneral = ORDER.isGeneral;
 const preferences = spirit.requireScript('spirit/app/testicle/preferences/script.js').open(path.join(STATE, 'preferences.json'));
 const runLimits = spirit.requireScript('spirit/app/testicle/runLimit/script.js').open(path.join(STATE, 'runLimit.json'), function (text) { appServer.publish({ testicle: { alarm: text } }); });
@@ -914,11 +916,9 @@ function setResult(script, suite, name, verified, severity, scriptHash, suiteHas
   const ownHash = String(testHash || '');
   const now = Date.now();
   const was = testTable.current(script, suite, name);
-  const same = !!was && !!was.verified === !!verified;
-  const sameCode = !!was && was.judged === scriptHash && was.suiteHash === suiteHash && !(ownHash && was.testHash && was.testHash !== ownHash);
-  const had = sameCode && !!was.verified ? Number(was.ms) || 0 : 0;
-  const took = Math.floor(Number(runMs)) || 0;
-  const ms = took > 0 ? (verified && had > 0 ? Math.min(had, took) : took) : (was ? Number(was.ms) || 0 : 0);
+  const lands = RESULT.landing(was, { verified: verified, scriptHash: scriptHash, suiteHash: suiteHash, testHash: ownHash, runMs: runMs });
+  const same = lands.same;
+  const ms = lands.ms;
   let id = 0;
   let shedRows = [];
   db.exec('BEGIN');
@@ -1361,13 +1361,10 @@ function expectedOf(j) {
   (j.batch ? j.scripts : [j.script]).forEach(function (s) { const r = suiteTable.get(s, j.suite); ms += r && Number(r.ms) > 0 ? Number(r.ms) : average(j.suite); });
   return ms;
 }
-function kindOf(suite) { return PATH.isUnderTest(suite) ? '' : suite; }
 function kindAverages() {
-  const sums = Object.create(null);
-  try { suiteTable.timed().forEach(function (r) { if (r.suite === CLASSIFY) return; const k = kindOf(r.suite); const s = sums[k] || (sums[k] = { ms: 0, n: 0 }); s.ms += Number(r.ms) || 0; s.n += 1; }); } catch (e) {  }
-  const all = Object.keys(sums).reduce(function (t, k) { return { ms: t.ms + sums[k].ms, n: t.n + sums[k].n }; }, { ms: 0, n: 0 });
-  let tests = -1;
-  return function (suite) { const s = sums[kindOf(suite)]; const by = s && s.n > 0 ? s : all; if (by.n > 0) return Math.round(by.ms / by.n); if (tests < 0) tests = testTable.testAverage(CLASSIFY); return tests; };
+  let timed = [];
+  try { timed = suiteTable.timed(); } catch (e) { timed = []; }
+  return TTL.averages(timed, CLASSIFY, function () { return testTable.testAverage(CLASSIFY); });
 }
 let ttlParts = null;
 const QUEUE_REST = 20;
@@ -1431,9 +1428,9 @@ function ttlFigured() {
   const took = Date.now() - periodAt;
   const running = job && !job.classify && job.started >= periodAt && job.plan ? (job.tested > 0 ? job.overhead || 0 : 0) + (job.expectDone || 0) : 0;
   const expected = periodExpect + running;
-  const ratio = expected >= 2000 && took >= 2000 ? Math.max(0.5, Math.min(30, took / expected)) : 1;
-  spentNow = Math.min(base, Math.max(0, Date.now() - Math.max(periodAt, recordedAt)) * (expected >= 2000 ? 0 : 1));
-  const v = Math.max(0, Math.floor(base * ratio) - spentNow);
+  const sc = TTL.scaled({ base: base, took: took, expected: expected, quietMs: Date.now() - Math.max(periodAt, recordedAt) });
+  spentNow = sc.spent;
+  const v = sc.ttl;
   ceilAt = v;
   return v;
 }
