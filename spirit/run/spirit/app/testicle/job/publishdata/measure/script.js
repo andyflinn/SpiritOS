@@ -16,7 +16,7 @@ function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 function median(a) { if (!a.length) return 0; const s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.floor(s.length / 2)]; }
 function max(a) { return a.length ? Math.max.apply(null, a) : 0; }
 function freePort() { return new Promise(function (resolve) { const s = net.createServer(); s.listen(0, '127.0.0.1', function () { const p = s.address().port; s.close(function () { resolve(p); }); }); }); }
-async function until(fn, ms) { const end = Date.now() + ms; while (Date.now() < end) { try { if (await fn()) return true; } catch (e) {  } await sleep(250); } return false; }
+function until(fn, ms) { return spirit.requireScript('spirit/testicle/headLessChrome/script.js').until(fn, ms); }
 function stop(child) { if (!child) return Promise.resolve(); child.kill(); return child.done.then(function () {}); }
 
 async function call(base, verb, args) {
