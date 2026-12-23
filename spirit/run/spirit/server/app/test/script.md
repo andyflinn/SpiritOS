@@ -59,7 +59,8 @@ stream"); Desk and deskClient move onto it.
 - **A sender whose branch has no folder on this node** (`branchPath` of it resolved from the run root) is not cached.
 - **The cache keeps to the 16 MB node cap, and the branch's own client does the shedding** (Andy, Q2: "it sits at the receiving end of
   the stream, it owns the cache"). **A branch with a shed of its own is shed by it**; **one with none loses its oldest rows first**,
-  the app server's default. Some 1400 rows of 12 KB pass the cap.
+  the app server's default. The suite gives the app server it starts a 100 KB cap, and some 140 rows of 1 KB pass it (Andy, 2026-12-23,
+  Q42: "yes. the title should not name a number, just 'cache limit observed' or similar."); kept, the file is past a quarter of the cap.
 - **Started again, it reads its cache back before it subscribes**, and **a follower reads back what it kept at its start**: red on
   cw's b43c5da1b, where a file is read back only once the remote is heard (its id is the file's name).
 

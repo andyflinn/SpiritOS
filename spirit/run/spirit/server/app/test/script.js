@@ -13,6 +13,7 @@ const subject = function () { return require(path.join(TREE, SUBJECT)); };
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const BRANCH = 'zzstream';
 const SHED_BRANCH = 'zzshed';
+const CAP_BYTES = 100 * 1024;
 const idOf = function (n) { return LOADER.dottedPath('spirit/app/' + n); };
 const BRANCH_ID = idOf(BRANCH);
 const TRANSLATOR = 'spirit/app/' + BRANCH + '/client/script.js';
@@ -250,19 +251,25 @@ async function scenario(mode, FAM, opened) {
     out.a = []; out.b = [];
     for (let i = 1; i <= 3; i++) { if (itemOf('a' + i)) out.a.push(i); if (itemOf('b' + i)) out.b.push(i); }
   } else if (mode === 'limit') {
+    fake.requireScript('spirit/limits/script.js').CACHE_MAX_NODE = CAP_BYTES;
     const { A, s } = start({ cache: true, module: FAM });
     served(s);
     await ready();
     bootstrap = [row(GOAL)];
     out.subscribed = await s.subscribe(PUBLISHER, FAM);
     await pollUntil(function () { return delivered.some(function (d) { return d.json.indexOf('"head"') !== -1; }); }, 1500);
-    const long = function (n) { return 'a row long enough to fill the cache, number ' + n + ' '.repeat(12000) + '.'; };
-    for (let i = 1; i <= 700; i++) { await new Promise(setImmediate); A.publish(row(item(i, { title: long(i) }))); }
-    for (let i = 1; i <= 700; i++) { await new Promise(setImmediate); A.publish(row(item(i, { title: long(i) }, 'b'))); }
-    const last = function () { return delivered.filter(function (d) { return d.json.indexOf('"b700"') !== -1; })[0]; };
+    const long = function (n) { return 'a row long enough to fill the cache, number ' + n + ' '.repeat(1000) + '.'; };
+    for (let i = 1; i <= 70; i++) { await new Promise(setImmediate); A.publish(row(item(i, { title: long(i) }))); }
+    for (let i = 1; i <= 70; i++) { await new Promise(setImmediate); A.publish(row(item(i, { title: long(i) }, 'b'))); }
+    const last = function () { return delivered.filter(function (d) { return d.json.indexOf('"b70"') !== -1; })[0]; };
     await pollUntil(function () { return !!last(); }, 25000);
-    const landed = last() ? last().at : Infinity;
-    await pollUntil(function () { try { return fs.statSync(cacheFile(NAME)).mtimeMs >= landed; } catch (e) { return false; } }, 25000);
+    const lastN = function () {
+      let said = null;
+      try { said = JSON.parse(last().json); } catch (e) { said = null; }
+      return Math.max.apply(null, (Array.isArray(said) ? said : [said]).map(function (e) { return e && typeof e.n === 'number' ? e.n : -1; }));
+    };
+    const until = last() ? lastN() : Infinity;
+    await pollUntil(function () { const f = readCache(); return !!f && f.n >= until; }, 25000);
     out.kept = fileIds(readCache());
   } else if (mode === 'clientCache') {
     fake.nodeFacts = Object.assign({}, fake.nodeFacts || {}, { key: SELF, label: 'this node' });
@@ -1061,28 +1068,28 @@ function ownPart() {
     const every = await runScenario('every', 'cacheevery');
     return (Array.isArray(every.a) && every.a.length === 3 && Array.isArray(every.b) && every.b.length === 3) || false;
   }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
-  test.run('the cache keeps to the node cap, 16 MB and never below 4 MB, past it rows go', 0.2, async function () {
+  test.run('the cache limit is observed', 0.2, async function () {
     clearCache('cachelimit');
     C.full = await runScenario('limit', 'cachelimit');
     let size = -1;
     try { size = fs.statSync(cacheFile('cachelimit')).size; } catch (e) { size = -1; }
     const kept = Array.isArray(C.full.kept) ? C.full.kept : [];
-    return (size > 4 * 1024 * 1024 && size <= 16 * 1024 * 1024 && kept.length > 1 && kept.length < 1401) || false;
+    return (size > CAP_BYTES / 4 && size <= CAP_BYTES && kept.length > 1 && kept.length < 141) || false;
   }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
-  const tail = function (kept, last) { return kept.length > 1 && kept.length < 1401 && kept[kept.length - 1] === last && kept.indexOf('head') === -1; };
+  const tail = function (kept, last) { return kept.length > 1 && kept.length < 141 && kept[kept.length - 1] === last && kept.indexOf('head') === -1; };
   test.run('past the limit, a branch with no cache rules of its own loses its oldest rows first, and the newest stay', 0.2, function () {
     const kept = Array.isArray((C.full || {}).kept) ? C.full.kept : [];
-    return (tail(kept, 'b700') && kept.indexOf('b1') !== -1) || false;
+    return (tail(kept, 'b70') && kept.indexOf('b1') !== -1) || false;
   }, test.limit.quick);
   test.run('past the limit, a branch with a shed of its own is shed by it, never by the app server\'s default', 0.2, async function () {
     clearCache('cacheshed');
     const shed = await runScenario('limit', 'cacheshed', SHED_BRANCH);
     const kept = Array.isArray(shed.kept) ? shed.kept : [];
     const sent = ['head'];
-    for (let i = 1; i <= 700; i++) sent.push('a' + i);
-    for (let i = 1; i <= 700; i++) sent.push('b' + i);
+    for (let i = 1; i <= 70; i++) sent.push('a' + i);
+    for (let i = 1; i <= 70; i++) sent.push('b' + i);
     const prefix = kept.length > 1 && kept.length < sent.length && kept.every(function (id, i) { return id === sent[i]; });
-    return (prefix && kept.indexOf('b700') === -1) || false;
+    return (prefix && kept.indexOf('b70') === -1) || false;
   }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
 }
 
