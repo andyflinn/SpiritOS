@@ -63,15 +63,11 @@ const filesIn = function (dir, keep) {
 async function provided() {
   const n = await providedNode({});
   if (!n.up || !n.run) return { up: false };
-  if (!(await n.stop())) return { up: false };
   P = planter(n.run, test);
-  filesIn(path.join(n.run, 'spirit', 'state', 'app', 'testicle')).forEach(function (f) { P.remove(path.relative(n.run, f)); });
   Object.keys(PLANT).forEach(function (f) { P.plant(f, PLANT[f]); });
-  P.plant('spirit/state/app/testicle/node.json', JSON.stringify({ active: true }));
   P.plant(T_SPIRIT + 'script.js', '\'use strict\';\n// the module the general stand-ins stand beside\n');
   P.plant(CLASSIFIER_STANDIN, FAKE_CLASSIFIER);
   GENERALS.forEach(function (g) { P.plant(g, MICRO_GENERAL); });
-  await n.start();
   return n;
 }
 async function call(base, verb, args) {
@@ -138,10 +134,7 @@ const face = function () { return !!(N && N.up && c && !c.error && c.evaluate &&
 test.after(function () { try { fs.rmSync(SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder.path(IOTA_ROUTE), { recursive: true, force: true }); } catch (e) { } });
 test.after(async function () {
   try { if (c && c.sock) c.sock.close(); } catch (e) {  }
-  if (!P || !N || !N.stop) return;
-  await N.stop();
-  P.restore();
-  await N.start();
+  if (P) P.restore();
 });
 
 test.run('spirit/app/testicle/manifest.json is there and is JSON', 0.2, function () {
@@ -186,11 +179,11 @@ test.run('it draws the script search in its left pane, by create', 0.2, function
   return (/spirit\.requireScript\('spirit\/element\/search\/script\/script\.js'\)\.create\(/).test(src) || false;
 }, test.limit.quick);
 
-test.run('the provided node comes up again for this suite, over a testicle state of its own and its plants', 0.2, async function () {
-  N = await provided();
+test.run('the provided node is handed to this suite as it stands, its plants written into its tree', 0.2, async function () {
+  N = await test.waits(provided());
   s = { run: N.run };
   return N.up || false;
-}, test.limit.long, { why: 'it restarts the provided node over its plants' });
+}, test.limit.quick);
 test.run('the node\'s face page opens in Chrome and has its spirit', 0.2, async function () {
   if (!N || !N.up) return false;
   const where = findChrome();
