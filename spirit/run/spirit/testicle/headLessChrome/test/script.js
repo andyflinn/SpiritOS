@@ -474,28 +474,16 @@ test.run('the world hands its node out on asking: the first run to ask gets it a
   const again = await w.by('run one');
   return first.up === true && again.up === true && w.there();
 }, test.limit.long, { why: 'it starts a world of its own' });
-test.run('the next run to ask gets the node reset: what the run before it left in spirit/state is gone, and the node answers', 0.7, async function () {
+test.run('the next run to ask gets the same node process as it stands, not reset and not started again, and it answers', 0.7, async function () {
   const w = await askedWorld();
   if (!w.said.ask || !w.there()) return false;
+  const note = require('path').join(LAB_NODES, require('path').basename(require('path').dirname(require('path').dirname(w.said.run))) + '.pid');
+  const before = require('fs').readFileSync(note, 'utf8').trim();
   const next = await w.by('run two');
+  const after = require('fs').readFileSync(note, 'utf8').trim();
   const answers = await fetch(w.said.base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"call":"spirit.branch","args":{}}' }).then(function (x) { return x.status; }, function () { return 0; });
-  return next.up === true && answers === 200 && !w.there();
-}, test.limit.long, { why: 'it resets the node of a world' });
-test.run('what the run before did to the files of the tree is undone too: a source file it overwrote is as it was, a file and a folder it left are gone, and the key pair stays', 0.9, async function () {
-  const w = await askedWorld();
-  if (!w.said.ask) return false;
-  const fs = require('fs');
-  const at = function (rel) { return require('path').join(w.said.run, rel); };
-  const FILE = 'spirit/type/string/file/script.js';
-  const was = fs.readFileSync(at(FILE), 'utf8');
-  const key = fs.readFileSync(at('spirit/state/identity.json'), 'utf8');
-  await w.by('run that writes');
-  fs.writeFileSync(at(FILE), 'x'.repeat(1000));
-  fs.writeFileSync(at('zzleft.txt'), 'x');
-  fs.mkdirSync(at('spirit/zzleft/deep'), { recursive: true });
-  const next = await w.by('run two again');
-  return (next.up === true && fs.readFileSync(at(FILE), 'utf8') === was && !fs.existsSync(at('zzleft.txt')) && !fs.existsSync(at('spirit/zzleft')) && fs.readFileSync(at('spirit/state/identity.json'), 'utf8') === key) || false;
-}, test.limit.long, { why: 'it resets the node of a world twice' });
+  return (next.up === true && !!before && before === after && answers === 200 && w.there()) || false;
+}, test.limit.quick);
 const GIT_GUARD = "const fs = require('fs'); const f = process.argv[1]; const was = Buffer.from(process.argv[2], 'base64'); process.stdin.on('data', function () {}); process.stdin.on('end', function () { try { if (!fs.readFileSync(f).equals(was)) fs.writeFileSync(f, was); } catch (e) {} process.exit(0); });";
 test.run('the guard of a broken lab node puts its .git back when the suite that broke it is gone: its input closed, the file is as it was', 0.7, async function () {
   const fs = require('fs');
@@ -513,19 +501,17 @@ test.run('the guard of a broken lab node puts its .git back when the suite that 
   fs.rmSync(dir, { recursive: true, force: true });
   return back || false;
 }, test.limit.slow, { why: 'it starts the guard process and waits for it to end' });
-test.run('a node that does not come back is said on the world\'s output as one line, with the run that asked and the run before it', 0.7, async function () {
+test.run('a node that does not answer when a run asks for it is said on the world\'s output as one line, with the run that asked and the run before it', 0.7, async function () {
   const w = await askedWorld();
   if (!w.said.ask) return false;
-  const fs = require('fs');
-  const file = require('path').join(w.said.run, '..', '..', '.git');
-  const was = fs.readFileSync(file);
-  const guard = childNode.start({ args: ['-e', GIT_GUARD, file, was.toString('base64')] });
-  fs.writeFileSync(file, 'z'.repeat(was.length), { flag: 'r+' });
-  let got = {};
-  try { got = await w.by('run three'); } finally { fs.writeFileSync(file, was, { flag: 'r+' }); guard.closeInput(); }
+  const note = require('path').join(LAB_NODES, require('path').basename(require('path').dirname(require('path').dirname(w.said.run))) + '.pid');
+  const pid = Number(require('fs').readFileSync(note, 'utf8').trim());
+  if (!pid) return false;
+  try { process.kill(pid, 'SIGKILL'); } catch (e) { return false; }
+  const got = await w.by('run three');
   const said = JSON.parse((/@@BROKEN (.*)\n/.exec(w.buf) || [])[1] || '{}');
-  return got.up === false && said.run === 'run three' && said.after === 'run two again';
-}, test.limit.long, { why: 'it waits until a node whose tree cannot be put back is given up' });
+  return (got.up === false && said.run === 'run three' && said.after === 'run two') || false;
+}, test.limit.quick);
 test.run('labCall asks a verb of a node on its port: status, the answer parsed and its text; a port where nothing answers, or no port, gives status 0; args are sent as given, none sent as {}', 0.6, async function () {
   const H = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
   const node = await H.providedNode({});

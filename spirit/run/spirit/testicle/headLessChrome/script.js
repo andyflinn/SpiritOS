@@ -609,7 +609,6 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
     const REPAIR = SPIRIT.requireScript('spirit/app/testicle/engine/repair/script.js');
     const env = { SPIRIT_MOUNT_BASE: out.base, SPIRIT_MOUNT_RUN: out.run, SPIRIT_CHROME_PORT: out.chromePort };
     let holder = '';
-    let clean = true;
     let up = false;
     const hand = async function (mark) {
       if (mark === holder) return up;
@@ -617,9 +616,8 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
       let ok = false;
       let why = '';
       try {
-        ok = !!out.base && (clean || await reset().then(null, function () { return false; })) && (await REPAIR.repair(env)).alive === true;
+        ok = !!out.base && (await REPAIR.repair(env)).alive === true;
       } catch (e) { ok = false; why = String((e && e.message) || e).slice(0, 300); }
-      clean = false;
       holder = mark;
       up = ok;
       if (!up) process.stdout.write('@@BROKEN ' + JSON.stringify(Object.assign({ run: mark, after: after }, why ? { why: why } : {})) + '\n');
@@ -646,7 +644,7 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
       while ((at = heard.indexOf('\n')) !== -1) {
         const line = heard.slice(0, at).trim();
         heard = heard.slice(at + 1);
-        if (line === 'reset') resetting = resetting.then(reset).then(function (back) { holder = ''; clean = back === true; process.stdout.write('@@RESET ' + JSON.stringify({ up: !!back, base: node && node.base }) + '\n'); }, function (e) { process.stdout.write('@@RESET ' + JSON.stringify({ up: false, error: String(e && e.message || e) }) + '\n'); });
+        if (line === 'reset') resetting = resetting.then(reset).then(function (back) { holder = ''; process.stdout.write('@@RESET ' + JSON.stringify({ up: !!back, base: node && node.base }) + '\n'); }, function (e) { process.stdout.write('@@RESET ' + JSON.stringify({ up: false, error: String(e && e.message || e) }) + '\n'); });
       }
     });
     process.stdin.on('end', end);
