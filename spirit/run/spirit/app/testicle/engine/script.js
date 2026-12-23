@@ -137,6 +137,7 @@ const RESULT = spirit.requireScript('spirit/app/testicle/engine/result/script.js
 const TTL = spirit.requireScript('spirit/app/testicle/engine/ttl/script.js');
 const STARTS = spirit.requireScript('spirit/app/testicle/engine/starts/script.js');
 const HOLD = spirit.requireScript('spirit/app/testicle/engine/hold/script.js');
+const CHOOSE = spirit.requireScript('spirit/app/testicle/engine/choose/script.js');
 const isGeneral = ORDER.isGeneral;
 const preferences = spirit.requireScript('spirit/app/testicle/preferences/script.js').open(path.join(STATE, 'preferences.json'));
 const runLimits = spirit.requireScript('spirit/app/testicle/runLimit/script.js').open(path.join(STATE, 'runLimit.json'), function (text) { appServer.publish({ testicle: { alarm: text } }); });
@@ -248,29 +249,16 @@ function refit(script) {
   });
   return added;
 }
+function usable(script, suite) { return there(script) && there(suite) && !blocked(script) && !unfit(script, suite); }
 function chooseJob() {
-  if (paused()) return null;
-  if ((!preferences.get().interactive || front.length > 0 || runAllNow) && there(CLASSIFY) && Date.now() >= classifyAfter) {
-    const unclassified = scripts.unclassified();
-    if (unclassified.some(function (r) { return PATH.isVendored(r.name); })) purgeMissing();
-    const owed = unclassified.filter(function (r) { return there(r.name); });
-    if (owed.length) {
-      const hashes = Object.create(null);
-      owed.forEach(function (r) { hashes[r.name] = r.hash; });
-      return { classify: true, script: '', suite: CLASSIFY, title: '', scripts: owed.map(function (r) { return r.name; }), hashes: hashes };
-    }
-  }
-  while (front.length) {
-    const f = front.shift();
-    if (f.resume) { const again = batchOf(f.suite); if (again) return again; continue; }
-    if (there(f.script) && there(f.suite) && !blocked(f.script) && !unfit(f.script, f.suite)) return f;
-  }
-  if (preferences.get().interactive && !runAllNow) return null;
-  const rows = suiteTable.flagged().filter(function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && there(r.script) && there(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); });
-  if (!rows.length) return wholeOwed();
-  const first = ORDER.ordered(rows)[0];
-  if (isGeneral(first.suite)) return batchOf(first.suite);
-  return { script: first.script, suite: first.suite, title: '' };
+  return CHOOSE.choose({
+    paused: paused(), interactive: preferences.get().interactive, runAll: !!runAllNow, front: front, classifier: CLASSIFY,
+    classifyReady: there(CLASSIFY) && Date.now() >= classifyAfter,
+    owed: function () { const unclassified = scripts.unclassified(); if (unclassified.some(function (r) { return PATH.isVendored(r.name); })) purgeMissing(); return unclassified.filter(function (r) { return there(r.name); }); },
+    usable: usable,
+    flagged: function () { return suiteTable.flagged().filter(function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && usable(r.script, r.suite); }); },
+    batchOf: batchOf, wholeOwed: wholeOwed
+  });
 }
 function batchOf(suite) {
   const mine = suiteTable.flagged().filter(function (r) { return r.suite === suite && there(r.script) && there(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); })
