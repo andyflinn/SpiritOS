@@ -273,6 +273,12 @@ if (process.channel) process.channel.unref();
 
 const TIMED_FACTOR = 1.5;
 const LEAST_MS = 50;
+const GAP_MARGIN_MS = 100;
+let resultsGiven = 0;
+function gapCut() {
+  const engine = SPIRIT.requireScript('spirit/app/testicle/engine/limits/script.js');
+  return Math.max(0, Number(resultsGiven ? engine.betweenResultsMs() : engine.firstResultMs()) - GAP_MARGIN_MS);
+}
 let timesHeld = null;
 function bestTimes() {
   if (timesHeld) return timesHeld;
@@ -292,13 +298,16 @@ function limitOf(t) {
 }
 
 function one(t) {
+  let wall = null;
   return new Promise(function (resolve) {
     t.resolve = resolve;
     current = t;
-    const limit = limitOf(t);
+    const cut = gapCut();
+    const limit = Math.min(limitOf(t), cut);
     const unsaid = Number(t.limit) > test.limit.quick && !t.why;
     const hung = function () { settle(t, { pass: false, crash: true, hung: true }); };
     let timer = ownTimeout(hung, limit);
+    wall = ownTimeout(hung, cut);
     let began = Date.now();
     let waits = 0;
     let since = 0;
@@ -311,7 +320,7 @@ function one(t) {
     t.waits = function (p) {
       if (waits === 0) { since = Date.now(); clearTimeout(timer); }
       waits += 1;
-      const late = ownTimeout(hung, WAIT_MAX_MS);
+      const late = ownTimeout(hung, Math.min(WAIT_MAX_MS, cut));
       p.then(function () { clearTimeout(late); on(); }, function () { clearTimeout(late); on(); });
     };
     const late = function () { return Date.now() - began > limit; };
@@ -323,7 +332,7 @@ function one(t) {
       if (v === true && t.tookMs > limit) t.needed = 'needed ' + t.tookMs + ' ms, past its fixed ' + limit + ' ms';
       settle(t, { pass: v === true && !unsaid });
     }, function () { settle(t, { pass: false, crash: true }); });
-  }).then(function () { current = null; });
+  }).then(function () { clearTimeout(wall); resultsGiven += 1; current = null; });
 }
 
 const TITLE_MAX_BYTES = 128;

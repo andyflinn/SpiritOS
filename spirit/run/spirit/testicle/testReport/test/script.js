@@ -94,6 +94,17 @@ const WALK = 'function () { const end = Date.now() + 100; while (Date.now() < en
 const OVER_TIMES = { [bodyHash(WALK)]: 20 };
 const WAITED_WORLD = 'function () { return test.waits(wait(100)); }';
 const WAITED_PAST = 'function () { return test.waits(wait(30)).then(function () { return wait(100); }); }';
+const GAP_SUITE = 'spirit/zzprobe/test/gap.js';
+const GAP_SLOW = 'async function () { await new Promise(function () {}); }';
+const GAP_WAITED = 'function () { return test.waits(new Promise(function () {})); }';
+const GAP = [
+  "'use strict';",
+  "const test = " + REPORTER + ";",
+  "test.run('it runs first', 0.2, function () { return true; });",
+  "test.run('its best time 5 s, it never answers', 0.2, " + GAP_SLOW + ");",
+  "test.run('it waits for a world that never comes', 0.2, " + GAP_WAITED + ");",
+  "test.run('it runs after them', 0.2, function () { return true; });",
+].join('\n');
 const WAITED = [
   "'use strict';",
   "const test = " + REPORTER + ";",
@@ -250,6 +261,8 @@ function probeTree(port) {
   put('spirit/zzprobe/times.json', JSON.stringify(TIMES));
   put('spirit/zzprobe/test/stepped.js', STEPPED);
   put('spirit/zzprobe/test/waited.js', WAITED);
+  put('spirit/zzprobe/test/gap.js', GAP);
+  put('spirit/zzprobe/gapTimes.json', JSON.stringify({ [bodyHash(GAP_SLOW)]: 5000, [bodyHash(GAP_WAITED)]: 20 }));
   put('spirit/zzprobe/test/burst.js', BURST);
   put('spirit/zzprobe/test/standin.js', STANDIN);
   put('spirit/zzprobe/test/windowed.js', WINDOWED);
@@ -279,14 +292,16 @@ function fakeNode() {
   const successes = [];
   const order = [];
   const landed = Object.create(null);
+  const gapSets = [];
   const server = http.createServer(function (req, res) {
     let body = '';
     req.on('data', function (c) { body += c; });
     req.on('end', function () {
       let msg = null;
       try { msg = JSON.parse(body); } catch (e) { msg = null; }
-      asked.push(msg && msg.call);
       const send = function (status, obj) { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
+      if (msg && msg.args && msg.args.suite === GAP_SUITE) { gapSets.push(Object.assign({}, msg.args)); return send(200, msg.call === TESTICLE + '.suite.set' ? successReply(msg.args) : rowOf(msg.args)); }
+      asked.push(msg && msg.call);
       if (req.method !== 'POST' || req.url !== '/spirit' || !msg) return send(404, { ok: false, code: 'not-found' });
       const setOf = function (verb) { return msg.call === TESTICLE + '.' + verb && !!msg.args; };
       const rec = function () { return Object.assign({}, msg.args); };
@@ -297,7 +312,7 @@ function fakeNode() {
     });
   });
   return new Promise(function (resolve) {
-    server.listen(0, '127.0.0.1', function () { resolve({ port: server.address().port, sets: sets, asked: asked, successes: successes, order: order, landed: landed, close: function () { server.close(); } }); });
+    server.listen(0, '127.0.0.1', function () { resolve({ port: server.address().port, sets: sets, gapSets: gapSets, asked: asked, successes: successes, order: order, landed: landed, close: function () { server.close(); } }); });
   });
 }
 
@@ -328,6 +343,8 @@ const failed = function (title) { return !!W.probe && markIn(W.probe.out, title)
 test.run('a fake node and a scratch tree with planted suites stand up', 0.2, async function () {
   W.node = await fakeNode();
   W.tree = probeTree(W.node.port);
+  W.gapAt = Date.now();
+  W.gap = runSuite(W.tree.run, 'spirit/zzprobe/test/gap.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'gapTimes.json') }).then(function (r) { r.ms = Date.now() - W.gapAt; W.gapDone = r; return r; });
   return fs.existsSync(path.join(W.tree.run, 'spirit', 'zzprobe', 'test', 'probe.js')) && W.node.port > 0 || false;
 }, test.limit.slow, { why: 'it copies the tree and starts a fake node' });
 
@@ -875,6 +892,17 @@ test.run('a suite that puts no name on the global object gets that row green', 0
   const rows = globalsRowOf('spirit/zzprobe/test/bare.js');
   return (run.code === 0 && markIn(run.out, GLOBALS_ROW) === '✅' && rows.length === 1 && rows[0].verified === true) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
+const ENGINE_GAP_MS = spirit.requireScript('spirit/app/testicle/engine/limits/script.js').betweenResultsMs();
+test.run('a suite with checks past the engine gap of one second runs to its end, the suite never stopped', 0.7, function () {
+  return (!!W.gapDone && /Test completed\./.test(W.gapDone.out)) || false;
+}, test.limit.quick);
+test.run('a check handed 1.5 times its best time of 5 s is red as a hang inside the engine gap, and so is one waiting for the world past it: the whole planted run takes less than three gaps', 0.7, function () {
+  const out = W.gapDone && W.gapDone.out;
+  return (/❌/.test(lineOf(out, 'its best time 5 s, it never answers')) && /❌/.test(lineOf(out, 'it waits for a world that never comes')) && W.gapDone.ms < 3 * ENGINE_GAP_MS) || false;
+}, test.limit.quick);
+test.run('the check after the checks cut at the engine gap runs, and passes', 0.7, function () {
+  return /✅/.test(lineOf(W.gapDone && W.gapDone.out, 'it runs after them'));
+}, test.limit.quick);
 test.run('a suite that waits only for conditions, an until among them, under limits it clears, and pauses under 100 ms, gets that row green', 0.6, async function () {
   const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/awake.js');
   const rows = sleepRowOf('spirit/zzprobe/test/awake.js');
