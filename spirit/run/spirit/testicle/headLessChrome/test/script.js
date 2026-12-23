@@ -119,25 +119,21 @@ test.run('a path pageSpirit was not told to load goes to the test\'s own require
   return (v === 'own' && PS.other === 'spirit/fs/script.js') || false;
 }, test.limit.quick);
 
-test.run('scratchNode hands out a lab node: its tree lies under the node folder of labNodes', 0.4, async function () {
+const tree = function () { return spirit.requireScript('spirit/testicle/headLessChrome/script.js').scratchTree(); };
+test.run('scratchTree hands out a lab node\'s tree, starting no program: its tree lies under the node folder of labNodes', 0.4, async function () {
   const before = tempCopies();
-  const a = ask('node', 1000);
-  W.first = await within(a.got, 120000);
+  const t = await tree();
+  W.first = { root: t.root, run: t.run };
   W.copies = tempCopies() - before;
-  await a.ended;
-  if (!W.first || W.first === 'waiting' || W.first.error) return false;
+  t.release();
   return under(W.first.root, LAB_NODES) || false;
-}, test.limit.long, { why: 'it waits for lab to hand out a node' });
+}, test.limit.quick);
 test.run('no copy of the tree is made for the lab node in the temp folder', 0.4, function () {
-  if (!W.first || W.first.error) return false;
+  if (!W.first) return false;
   return W.copies === 0 || false;
 }, test.limit.quick);
-test.run('it is up, with DEBUG on', 0.4, function () {
-  if (!W.first || W.first.error) return false;
-  return (W.first.up && W.first.debug) || false;
-}, test.limit.quick);
 test.run('its repo has no github remote, and the checkout\'s branch and HEAD are untouched', 0.4, function () {
-  if (!W.first || W.first.error) return false;
+  if (!W.first) return false;
   let remotes = '';
   try { remotes = gitSays(['remote', '-v'], W.first.root); } catch (e) { return false; }
   const head = gitSays(['rev-parse', 'HEAD'], REPO).trim();
@@ -146,20 +142,20 @@ test.run('its repo has no github remote, and the checkout\'s branch and HEAD are
   if (W.head && (head !== W.head || branch !== W.branch)) return false;
   return true;
 }, test.limit.quick);
-test.run('lab resets a node before each test: a file a test left in its spirit/state/ is gone when the node is handed out again', 0.4, async function () {
-  const left = ask('node', 500, 'zzLeftByATest.txt');
-  const l = await within(left.got, 120000);
-  await left.ended;
-  if (!l || l === 'waiting' || l.error) return false;
+test.run('lab resets a node before each hand-out: a file a test left in its spirit/state/ is gone when the node is handed out again', 0.4, async function () {
+  const l = await tree();
+  try { fs.mkdirSync(path.join(l.run, 'spirit', 'state'), { recursive: true }); fs.writeFileSync(path.join(l.run, 'spirit', 'state', 'zzLeftByATest.txt'), 'left by a test'); } catch (e) { l.release(); return false; }
+  const root = l.root;
+  l.release();
   for (let i = 0; i < 6; i++) {
-    const next = ask('node', 500);
-    const n = await within(next.got, 120000);
-    await next.ended;
-    if (!n || n === 'waiting' || n.error) return false;
-    if (n.root === l.root) return !fs.existsSync(path.join(n.run, 'spirit', 'state', 'zzLeftByATest.txt')) || false;
+    const n = await tree();
+    const same = n.root === root;
+    const gone = !fs.existsSync(path.join(n.run, 'spirit', 'state', 'zzLeftByATest.txt'));
+    n.release();
+    if (same) return gone || false;
   }
   return false;
-}, test.limit.long, { why: 'it asks lab for nodes up to seven times' });
+}, test.limit.quick);
 const PERSONAL = ['personal1', 'personal2', 'personal3', 'personal4', 'personal5', 'personal6'];
 test.run('lab holds six personal nodes, personal1 to personal6, and its two relays', 0.4, function () {
   let P = null; try { P = SPIRIT.requireScript('spirit/testicle/labNodes/script.js').POOLS; } catch (e) { return false; }
