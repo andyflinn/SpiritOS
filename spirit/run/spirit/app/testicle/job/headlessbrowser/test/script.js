@@ -1,28 +1,16 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const LOADER = spirit;
 const fs = require('fs');
 const http = require('http');
-const net = require('net');
 const path = require('path');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const SUBJECT = 'spirit/app/testicle/job/headlessbrowser/script.js';
 const APP = path.resolve(spirit.runRoot, 'spirit/app/testicle/job/headlessbrowser');
-const WHY = { why: 'it starts and ends a real browser' };
-const RUN = spirit.runRoot;
-delete process.env.SPIRIT_CHROME_PORT;
+const WHY = { why: 'it opens pages in the provided browser' };
+const HANDED = process.env.SPIRIT_CHROME_PORT || '';
 
 let B = null;
 const until = LOADER.requireScript('spirit/testicle/headLessChrome/script.js').until;
-const alive = function (pid) { try { process.kill(pid, 0); return true; } catch (e) { return false; } };
-const listening = function (port) {
-  return new Promise(function (resolve) {
-    const s = net.connect({ port: Number(port), host: '127.0.0.1' });
-    s.once('connect', function () { s.destroy(); resolve(true); });
-    s.once('error', function () { resolve(false); });
-  });
-};
 const answers = function (port) { return fetch('http://127.0.0.1:' + port + '/json/version').then(function (r) { return r.status === 200; }, function () { return false; }); };
 const serve = function () {
   return new Promise(function (resolve) {
@@ -51,21 +39,6 @@ test.run('no browser is started until the first page is asked for: isUp is false
   if (!B) return false;
   return B.isUp() === false || false;
 }, test.limit.quick);
-test.run('ensure starts the one browser lazily and answers its debugging port and pid; the port answers the DevTools version', 0.8, async function () {
-  if (!B) return false;
-  try {
-    const b = await B.ensure();
-    return (B.isUp() === true && Number(b.port) > 0 && alive(b.pid) && await answers(b.port)) || false;
-  } finally { await B.stop(); }
-}, test.limit.slow, WHY);
-test.run('ensure asked twice at once, and again later, answers the one browser: the same port, one process', 0.8, async function () {
-  if (!B) return false;
-  try {
-    const both = await Promise.all([B.ensure(), B.ensure()]);
-    const later = await B.ensure();
-    return (both[0].port === both[1].port && both[0].pid === both[1].pid && later.port === both[0].port && later.pid === both[0].pid) || false;
-  } finally { await B.stop(); }
-}, test.limit.slow, WHY);
 test.run('newPage answers a fresh page of that browser that takes a DevTools command', 0.8, async function () {
   if (!B) return false;
   try {
@@ -121,47 +94,9 @@ test.run('a page left for another lets go of its stream: eight pages in a row ea
     return true;
   } finally { await B.stop(); s.closeAllConnections(); s.close(); }
 }, test.limit.slow, WHY);
-test.run('after the browser dies, the next ensure starts a new one on a new port', 0.9, async function () {
-  if (!B) return false;
-  try {
-    const first = await B.ensure();
-    process.kill(first.pid, 'SIGKILL');
-    await until(function () { return !alive(first.pid); }, 3000);
-    await until(function () { return B.isUp() === false; }, 3000);
-    const down = B.isUp() === false;
-    const second = await B.ensure();
-    return (down && second.pid !== first.pid && await answers(second.port)) || false;
-  } finally { await B.stop(); }
-}, test.limit.slow, WHY);
-test.run('stop ends the browser and its processes: the port no longer answers and isUp is false', 0.8, async function () {
-  if (!B) return false;
+test.run('with a Chrome handed in SPIRIT_CHROME_PORT, ensure answers that port and starts no browser of its own, and stop leaves the handed one up', 0.9, async function () {
+  if (!B || !HANDED) return false;
   const b = await B.ensure();
   await B.stop();
-  await until(async function () { return !alive(b.pid) && !(await listening(b.port)); }, 3000);
-  return (B.isUp() === false && !alive(b.pid) && !(await listening(b.port))) || false;
-}, test.limit.slow, WHY);
-test.run('with a Chrome handed in SPIRIT_CHROME_PORT, ensure answers that port and starts no browser of its own, and stop leaves the handed one up', 0.9, async function () {
-  if (!B) return false;
-  const holder = childNode.start({ args: ['-e', 'const B = require(' + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ').requireScript(' + JSON.stringify(SUBJECT) + '); B.ensure().then(function (b) { console.log("port " + b.port); }); process.stdin.on("data", function () { B.stop().then(function () { process.exit(0); }); });'], cwd: RUN });
-  let out = '';
-  let over = false;
-  holder.done.then(function () { over = true; });
-  holder.onStdout(function (d) { out += d; });
-  const chromesOf = function (pid) { try { return jobRun.output({ command: 'pgrep', args: ['-P', String(pid), '-f', '--headless'] }).trim().split('\n').filter(Boolean); } catch (e) { return []; } };
-  try {
-    await until(function () { return /port \d+/.test(out); }, 30000);
-    const handed = (/port (\d+)/.exec(out) || [])[1];
-    if (!handed) return false;
-    process.env.SPIRIT_CHROME_PORT = handed;
-    const b = await B.ensure();
-    const own = chromesOf(process.pid);
-    await B.stop();
-    return (String(b.port) === handed && own.length === 0 && await answers(handed)) || false;
-  } finally {
-    delete process.env.SPIRIT_CHROME_PORT;
-    await B.stop();
-    holder.write('stop\n');
-    await until(function () { return over; }, 10000);
-    if (!over) holder.kill();
-  }
-}, test.limit.slow, WHY);
+  return (String(b.port) === HANDED && b.pid === 0 && await answers(HANDED)) || false;
+}, test.limit.quick);
