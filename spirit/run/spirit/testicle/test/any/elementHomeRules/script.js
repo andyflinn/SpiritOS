@@ -25,7 +25,9 @@ function unforbidden(rel, text) {
 const fs = tools.fs || require('fs');
 const path = require('path');
 const RUN = tools.run;
-function readSource(rel) { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\r\n?/g, '\n'); }
+const sources = new Map();
+function readSource(rel) { if (!sources.has(rel)) sources.set(rel, fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\r\n?/g, '\n')); return sources.get(rel); }
+function lacks(rel, word) { try { return readSource(rel).indexOf(word) === -1; } catch (e) { return false; } }
 const REPO = path.join(RUN, '..', '..');
 const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 const arg = String(ARGS[0] || '');
@@ -119,13 +121,16 @@ function every() {
     return E.elementFiles.length > 100 || false;
   }, test.limit.quick);
   test.over('no code, test or document names shell/js', 0.4, function () { return floor(E.elementFiles, 100); }, function (f) {
+    if (lacks(f, 'shell')) return true;
     if (TITLES.quotes(f)) { try { return !OLD_ELEMENT_PATH.test(unforbidden(f, TITLES.out(readSource(f)))); } catch (e) { return false; } }
     return !linesMatching(f, OLD_ELEMENT_PATH).length;
   }, test.limit.slow, { why: 'it reads every tracked file of the tree' });
   test.over('no code reaches an element through spirit.elements', 0.4, function () { return floor(E.elementFiles, 100); }, function (f) {
+    if (lacks(f, 'elements')) return true;
     return !codeLinesMatching(f, OLD_ELEMENT_HOME, true).length;
   }, test.limit.slow, { why: 'it reads every tracked file of the tree' });
   test.over('no code reaches through spirit.element for an element the tree does not hold', 0.4, function () { return floor(E.elementFiles, 100); }, function (f) {
+    if (lacks(f, 'element')) return true;
     return !strayElementReaches(f).length;
   }, test.limit.slow, { why: 'it reads every tracked file of the tree' });
 }
