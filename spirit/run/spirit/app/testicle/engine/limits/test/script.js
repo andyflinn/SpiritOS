@@ -22,7 +22,7 @@ test.run('in debug, the nested testicle of the engine\'s own suite, the limits a
 }, test.limit.quick);
 const { mock } = require('node:test');
 const onClock = function (body) {
-  mock.timers.enable({ apis: ['setTimeout'] });
+  mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   try { return body(function (ms) { mock.timers.tick(ms); }) || false; } finally { mock.timers.reset(); }
 };
 test.run('the clock of a run started and given no result kills it 5 s after its start, not before', 0.9, function () {
@@ -37,7 +37,7 @@ test.run('the clock of a run started and given no result kills it 5 s after its 
     return before === 0 && killed === 1;
   });
 }, test.limit.quick);
-test.run('after a result the clock kills the run 1 s later, not before, when no next result comes', 0.9, function () {
+test.run('after a result the clock kills the run 5 s later, not before, when no next result comes', 0.9, function () {
   if (!E) return false;
   return onClock(function (tick) {
     let killed = 0;
@@ -45,22 +45,38 @@ test.run('after a result the clock kills the run 1 s later, not before, when no 
     c.start();
     tick(3000);
     c.result();
-    tick(999);
+    tick(4999);
     const before = killed;
     tick(1);
     return before === 0 && killed === 1;
   });
 }, test.limit.quick);
-test.run('a run giving a result every 900 ms for a minute is never killed, and is killed 1 s after its results stop', 0.9, function () {
+test.run('a result later than 1 s after the one before is said late and the run goes on: not killed, and the next result 0.5 s after it is in time', 0.9, function () {
   if (!E) return false;
   return onClock(function (tick) {
     let killed = 0;
     const c = E.clock(function () { killed += 1; });
     c.start();
-    for (let t = 0; t < 60000; t += 900) { tick(900); c.result(); }
+    tick(100);
+    const first = c.result();
+    tick(1001);
+    const late = c.result();
+    tick(500);
+    const next = c.result();
+    return first === true && late === false && next === true && killed === 0;
+  });
+}, test.limit.quick);
+test.run('a run giving a result every 900 ms for a minute is never killed and every result is in time, and it is killed 5 s after its results stop', 0.9, function () {
+  if (!E) return false;
+  return onClock(function (tick) {
+    let killed = 0;
+    let late = 0;
+    const c = E.clock(function () { killed += 1; });
+    c.start();
+    for (let t = 0; t < 60000; t += 900) { tick(900); if (!c.result()) late += 1; }
     const alive = killed === 0;
-    tick(1000);
-    return alive && killed === 1;
+    tick(5000);
+    return alive && late === 0 && killed === 1;
   });
 }, test.limit.quick);
 test.run('a stopped clock kills nothing, a killed run is killed once, and a result before the start arms nothing', 0.6, function () {

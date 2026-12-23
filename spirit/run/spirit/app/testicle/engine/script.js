@@ -114,7 +114,9 @@ function silentLimitMs() { return generalLimitMs(); }
 function armLimit(j, ms) {
   if (!j.timer) j.timer = LIMITS.clock(function () { j.timedOut = true; killJob(j); });
   j.limitMs = ms || jobLimitMs();
-  if (j.limitMs === generalLimitMs()) j.timer.result(); else j.timer.start();
+  if (j.limitMs === generalLimitMs()) return j.timer.result();
+  j.timer.start();
+  return true;
 }
 let job = null;
 let classifyMs = 0;
@@ -1663,8 +1665,9 @@ function testSet(a) {
   if (!suite || !name) throw refused('bad-request');
   if (!fits(script, suite)) throw refused('not-applicable');
   const severity = Math.max(0, Math.min(1, Number(a.severity) || 0));
+  let slow = false;
   if (job && job.classify && suite === CLASSIFY && job.timer && !job.killed && !job.stopped && job.scripts.indexOf(script) !== -1) armLimit(job, silentLimitMs());
-  if (job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.whole || job.script === script)) { job.tested = (job.tested || 0) + 1; job.lastRecordAt = Date.now(); recordedAt = job.lastRecordAt; job.last = { script: script, test: name, ok: a.verified === true }; if (job.timer && !job.killed && !job.stopped) armLimit(job, silentLimitMs()); told(); }
+  if (job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.whole || job.script === script)) { job.tested = (job.tested || 0) + 1; job.lastRecordAt = Date.now(); recordedAt = job.lastRecordAt; if (job.timer && !job.killed && !job.stopped && armLimit(job, silentLimitMs()) === false) slow = true; job.last = { script: script, test: name, ok: a.verified === true && !slow }; told(); }
   const row = scripts.get(script);
   if (!there(script)) throw refused('no-such-file');
   const stale = !row || (there(script) && row.hash !== hashOf(script));
@@ -1686,7 +1689,7 @@ function testSet(a) {
     const late = own ? null : killed.get(script + '|' + suite);
     const isLate = !!late && late.scriptHash === scriptHash && late.suiteHash === suiteHash;
     if (late && !isLate) killed.delete(script + '|' + suite);
-    const out = setResult(script, suite, name, isLate ? false : !!a.verified, severity, scriptHash, suiteHash, String(a.testHash || ''), a.ms);
+    const out = setResult(script, suite, name, isLate || slow ? false : !!a.verified, severity, scriptHash, suiteHash, String(a.testHash || ''), a.ms);
     if (isCognitive(suite) && suiteTable.get(script, suite)) {
       suiteTable.judge(script, suite, a.verified === true ? 'green' : 'red', Date.now());
       tell('suite', serve.suite(suiteTable.get(script, suite)), 'updated');
