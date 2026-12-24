@@ -210,9 +210,10 @@ async function cleanTree(dir) {
     if (still) throw new Error('still there after the clean: ' + still.slice(0, 200));
   }
 }
-async function dropRecasedFolders(dir, sha) {
+async function dropRecasedFolders(dir, sha, from) {
   let list = [];
-  try { list = (await git(['-C', dir, '-c', 'core.quotepath=false', 'ls-tree', '-r', '--name-only', sha])).split('\n').filter(Boolean); } catch (e) { return; }
+  const ask = from ? ['diff', '--name-only', '--no-renames', '--diff-filter=ACMRT', from, sha] : ['ls-tree', '-r', '--name-only', sha];
+  try { list = (await git(['-C', dir, '-c', 'core.quotepath=false'].concat(ask))).split('\n').filter(Boolean); } catch (e) { return; }
   const kids = new Map();
   list.forEach(function (p) {
     const parts = p.split('/');
@@ -264,15 +265,19 @@ async function endInFolder(dir) {
   return roots.size;
 }
 const SERVER_LINE = /spirit[\\/]server[\\/]script\.js --port /;
-async function leftAt(dir, sha) {
+async function leftAt(dir) {
   let out = '';
   try { out = await git(['-C', dir, '-c', 'core.quotepath=false', 'status', '--porcelain=v2', '--branch', '--untracked-files=all', '--ignored']); } catch (e) { return null; }
   const lines = out.split('\n').filter(Boolean);
   const oid = (lines.filter(function (l) { return l.indexOf('# branch.oid ') === 0; })[0] || '').slice('# branch.oid '.length);
-  if (oid !== sha) return null;
+  if (!/^[0-9a-f]{40,64}$/.test(oid)) return null;
   const rest = lines.filter(function (l) { return l.charAt(0) !== '#'; });
   if (!rest.every(function (l) { return (l.charAt(0) === '!' || l.charAt(0) === '?') && l.charAt(2) !== '"'; })) return null;
-  return rest.map(function (l) { return l.slice(2); });
+  return { oid: oid, left: rest.map(function (l) { return l.slice(2); }) };
+}
+async function moveTo(dir, from, sha) {
+  await dropRecasedFolders(dir, sha, from);
+  await git(['-C', dir, '-c', 'core.longpaths=true', 'checkout', '-q', '--detach', sha]);
 }
 function dropLeft(dir, left) {
   const root = path.resolve(dir) + path.sep;
@@ -288,10 +293,10 @@ async function reset(name, sha) {
   if (!fs.existsSync(path.join(dir, '.git'))) { if (fs.existsSync(dir)) await endInFolder(dir); await withLabLock(function () { return addWorktree(dir, sha); }); return dir; }
   const own = nodeGitDir(dir);
   if (own) clearGitLocks(own, ['index.lock', 'HEAD.lock']);
-  const left = await leftAt(dir, sha);
-  if (left && !left.length) return dir;
+  const at = await leftAt(dir);
+  if (at && at.oid === sha && !at.left.length) return dir;
   await endInFolder(dir);
-  if (left) { try { dropLeft(dir, left); return dir; } catch (e) {  } }
+  if (at) { try { dropLeft(dir, at.left); if (at.oid !== sha) await moveTo(dir, at.oid, sha); return dir; } catch (e) {  } }
   return resetTree(name, dir, sha);
 }
 
