@@ -39,7 +39,7 @@ test.run('spirit/app/testicle/lab/script.js exists and loads, handing out hand, 
   const asked = files.map(function (f, i) { return M.hand({ files: f }, { pid: i === 3 ? H.holder.pid : process.pid }); });
   try { H.all = await Promise.all(asked); } catch (e) { H.all = []; return false; }
   return H.all.length === L.MAX_LAB_NODES;
-}, test.limit.long, { why: 'it starts the node of every slot of the lab, all at once, for every check to reuse' });
+}, test.limit.long, { setup: true, why: 'it starts the node of every slot of the lab, all at once, for every check to reuse' });
 test.run('slots is a lab: MAX_LAB_NODES free slots the lab type accepts', 0.2, function () {
   const s = H.free;
   return (!!s && s.length === L.MAX_LAB_NODES && s.every(function (x) { return x.state === 'free' && x.port === 0 && x.since === 0 && x.holder === ''; }) && LOADER.requireScript(LABTYPE).isValid(s) === true) || false;
