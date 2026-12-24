@@ -87,7 +87,7 @@ function dropTree(s) {
     if (!fs.existsSync(s.folder)) return;
     const kept = keptOf(s);
     if (fs.existsSync(kept)) await removeTree(kept);
-    try { await gitIn(LABNODES.LAB_REPO, ['worktree', 'move', s.folder, kept]); } catch (e) { await removeTree(s.folder); }
+    try { fs.mkdirSync(path.dirname(kept), { recursive: true }); await gitIn(LABNODES.LAB_REPO, ['worktree', 'move', s.folder, kept]); } catch (e) { await removeTree(s.folder); }
   });
 }
 async function treeAt(s, sha) {
@@ -95,7 +95,7 @@ async function treeAt(s, sha) {
   const moved = await turn(async function () {
     if (fs.existsSync(s.folder)) return true;
     if (!fs.existsSync(kept)) return false;
-    try { await gitIn(LABNODES.LAB_REPO, ['worktree', 'move', kept, s.folder]); return true; } catch (e) { await removeTree(kept); return false; }
+    try { fs.mkdirSync(path.dirname(s.folder), { recursive: true }); await gitIn(LABNODES.LAB_REPO, ['worktree', 'move', kept, s.folder]); return true; } catch (e) { await removeTree(kept); return false; }
   });
   if (moved) {
     try { await gitIn(s.folder, ['reset', '-q', '--hard', sha]); await gitIn(s.folder, ['clean', '-fdxq']); return; } catch (e) { await turn(function () { return removeTree(s.folder); }); }
