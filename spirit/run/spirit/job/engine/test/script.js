@@ -729,7 +729,6 @@ test.run('with an app server\'s folder gone, the state layout holds with nothing
 
 function bootPart() {
   const B = {};
-  SPIRIT.requireScript('spirit/fs/dataset/script.js').ready();
   function bootTree(active, door) {
     const run = path.join(ownTemp('boot-'), 'spirit', 'run');
     const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
@@ -744,24 +743,26 @@ function bootPart() {
     if (door) { const p = SPIRIT.requireScript('spirit/app/adapter/script.js').pipePathFor(run, 'spirit/app/chat', process.platform); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, ''); }
     return run;
   }
-  function booted(run) {
-    const spawned = [];
-    const quiet = standIn(function () {});
-    const engine = SPIRIT.requireScript('spirit/job/engine/script.js').installJobs(0, { spawn: function (command, args, opts) { spawned.push({ command: command, args: args || [] }); return quiet(command, args, opts); }, setInterval: function () { return { unref: function () {} }; } });
-    engine.startNodeServers(run, { register: function () {}, serve: function () {} });
-    const chat = spawned.filter(function (x) { return x.args.join(' ').indexOf('spirit/app/chat/server/script.js') !== -1; })[0] || null;
-    return { engine: engine, chat: chat };
+  const BOOT_CODE = "require('./spirit/script.js'); const EE = require('events'); const D = spirit.requireScript('spirit/fs/dataset/script.js'); const run = process.argv[1];" +
+    " const seen = function () { return !!(D.file('spirit/app/chat') || {}).app && !!D.file('spirit/app/chat/server/script.js'); };" +
+    " const go = function () { const spawned = []; const e = spirit.requireScript('spirit/job/engine/script.js').installJobs(0, { spawn: function (c, a) { spawned.push({ command: c, args: a || [] }); const ch = new EE(); ch.pid = 4242; ch.kill = function () {}; return ch; }, setInterval: function () { return { unref: function () {} }; } });" +
+    " e.startNodeServers(run, { register: function () {}, serve: function () {} }); process.stdout.write(JSON.stringify({ spawned: spawned, jobs: e.listJobs().filter(function (j) { return j.kind === 'server'; }).map(function (j) { return j.module; }) })); process.exit(0); };" +
+    " if (seen()) go(); else { D.watch(function () { if (seen()) go(); }); D.ready(); }";
+  async function booted(run) {
+    const said = await SPIRIT.requireScript('spirit/job/run/script.js').runAsync({ command: process.execPath, args: ['-e', BOOT_CODE, run], cwd: process.env.SPIRIT_MOUNT_RUN || RUN, limitMs: 10000 });
+    let r = null;
+    try { r = JSON.parse(String(said.stdout).trim()); } catch (e) { r = null; }
+    if (!r) return { jobs: [], chat: null, failed: true };
+    return { jobs: r.jobs, chat: r.spawned.filter(function (x) { return x.args.join(' ').indexOf('spirit/app/chat/server/script.js') !== -1; })[0] || null };
   }
   test.run('at boot, the job engine starts an app server switched on: chat, on in its node.json', 0.2, async function () {
-    const D = SPIRIT.requireScript('spirit/fs/dataset/script.js');
-    if (!(await H.until(function () { const c = D.file('spirit/app/chat'); return Promise.resolve(!!c && c.app === true); }, 5000))) return false;
     B.run = bootTree(true, false);
-    B.on = booted(B.run);
+    B.on = await booted(B.run);
     return !!B.on.chat;
-  }, test.limit.quick);
+  }, test.limit.slow, { why: 'it boots a job engine in a process of its own, its process start stood in, on the tree the provided node serves' });
   test.run('started at boot, its job has the module id spirit.app.chat', 0.2, function () {
     if (!B.on) return false;
-    return B.on.engine.listJobs().some(function (j) { return j.kind === 'server' && j.module === 'spirit.app.chat'; });
+    return B.on.jobs.indexOf('spirit.app.chat') !== -1;
   }, test.limit.quick);
   test.run('started at boot, it runs on the node\'s own node binary, never on whichever node comes first on the PATH', 0.2, function () {
     return (!!B.on && !!B.on.chat && B.on.chat.command === process.execPath) || false;
@@ -772,14 +773,14 @@ function bootPart() {
     const i = a.indexOf('--state');
     return i !== -1 && path.resolve(String(a[i + 1])) === path.resolve(B.run, ...SPIRIT.statePath('spirit/app/chat').split('/'), 'data');
   }, test.limit.quick);
-  test.run('at boot, the job engine does not start an app server switched off: chat, off in its node.json', 0.2, function () {
-    const off = booted(bootTree(false, false));
-    return !off.chat && !off.engine.listJobs().some(function (j) { return j.module === 'spirit.app.chat'; });
-  }, test.limit.quick);
+  test.run('at boot, the job engine does not start an app server switched off: chat, off in its node.json', 0.2, async function () {
+    const off = await booted(bootTree(false, false));
+    return !off.failed && !off.chat && off.jobs.indexOf('spirit.app.chat') === -1;
+  }, test.limit.slow, { why: 'it boots a job engine in a process of its own, its process start stood in' });
   if (process.platform !== 'win32') {
-    test.run('at boot, a door left behind by a server that died does not keep it from starting', 0.2, function () {
-      return !!booted(bootTree(true, true)).chat;
-    }, test.limit.quick);
+    test.run('at boot, a door left behind by a server that died does not keep it from starting', 0.2, async function () {
+      return !!(await booted(bootTree(true, true))).chat;
+    }, test.limit.slow, { why: 'it boots a job engine in a process of its own, its process start stood in' });
   }
 }
 bootPart();
