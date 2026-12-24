@@ -445,12 +445,15 @@ function refuse(why) {
   process.exit(2);
 }
 
+const crashFile = require.main === module ? spirit.requireScript('spirit/crashFile/script.js') : null;
+
 function launch() {
   const args = process.argv.slice(2);
   if (args[0] === '--app') {
     const script = args[1];
     if (!script) refuse('--app needs the app\'s script after it');
     process.argv.splice(1, 2);
+    crashFile.noteCrashesIn(crashFile.appStateOf(script));
     appServer.start(script);
   } else {
     const modes = args.filter(function (a) { return MODES.indexOf(a) !== -1; });
@@ -459,6 +462,7 @@ function launch() {
     const unknown = args.filter(function (a) { return /^-/.test(a) && MODES.indexOf(a) === -1 && OPTIONS.indexOf(a.split('=')[0]) === -1; });
     if (unknown.length) refuse('no such mode or option: ' + unknown.join(' '));
     if (modes.length) process.argv.splice(2 + args.indexOf(modes[0]), 1);
+    crashFile.noteCrashesIn(crashFile.nodeState());
     startNode();
   }
 }

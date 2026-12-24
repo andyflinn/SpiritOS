@@ -186,6 +186,13 @@ function installJobs(port, given) {
     appendLog(job, 'its error output before it ended:');
     child.errTail.forEach(function (line) { appendLog(job, line); });
   }
+  function noteCrash(p, child, code, signal, startedAt) {
+    const crashFile = spirit.requireScript('spirit/crashFile/script.js');
+    const dir = appState(p.root, p.dir);
+    const was = crashFile.read(dir);
+    if (was && Number(was.at) >= startedAt) return;
+    try { crashFile.write(dir, { error: 'ended with ' + (signal ? 'signal ' + signal : 'code ' + code) + ', no uncaught error of its own', stack: ((child && child.errTail) || []).join('\n'), pid: (child && child.pid) || 0 }); } catch (e) {  }
+  }
   const RESTART_MIN_MS = 1000;
   const RESTART_MAX_MS = 60000;
   const STEADY_MS = 60000;
@@ -218,8 +225,9 @@ function installJobs(port, given) {
         return;
       }
       child.on('error', function (err) { appendLog(job, 'could not start: ' + String(err)); });
-      child.on('exit', function (code) {
+      child.on('exit', function (code, signal) {
         tellTail(job, child, code);
+        if (code !== 0 && p) noteCrash(p, child, code, signal, startedAt);
         child = null;
         if (stopped) return;
         if (!restart) {

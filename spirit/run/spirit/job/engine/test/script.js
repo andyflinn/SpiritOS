@@ -356,6 +356,7 @@ test.run('with DEBUG off, the node\'s own line stays in the job\'s log', 0.2, fu
 test.run('with DEBUG off, a line the process published stays in the job\'s log', 0.2, function () { return noisyLog() && J.r1.said.indexOf('zzPublishedLine') !== -1 ? true : false; }, test.limit.quick);
 test.run('a process that crashes as it starts runs under the job engine', 0.2, async function () {
   J.r2 = await onEngine(false, function (ch) { if (ch.stdout) ch.stdout.write('zzBeforeCrash\n'); if (ch.stderr) ch.stderr.write('Error: zzCrashLine\n'); endsWith(1)(ch); });
+  try { fs.rmSync(path.join(SPIRIT.requireScript('spirit/crashFile/script.js').appStateOf('spirit/app/chat/server/script.js'), 'crash.json'), { force: true }); } catch (e) {  }
   return (!!J.r2.job && J.r2.ended) || false;
 }, test.limit.quick);
 test.run('a crashed process\'s last error output is in its log, and nothing else it wrote to its console', 0.2, function () {
@@ -721,6 +722,7 @@ test.run('an app server\'s process killed, the node starts it again as a new pro
   if (!SL.killed) return false;
   try { process.kill(SL.killed); } catch (e) { return false; }
   const again = await H.until(function () { return serverPid(one).then(function (p) { return p > 0 && p !== SL.killed; }); }, 15000);
+  try { fs.rmSync(path.join(SL.apps, one, 'crash.json'), { force: true }); } catch (e) {  }
   return (again && await answersApi(one)) || false;
 }, test.limit.slow, { why: 'it kills an app server and waits for the node to start it again' });
 test.run('through the kill, its node.json says active true', 0.2, function () {
