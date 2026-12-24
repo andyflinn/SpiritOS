@@ -132,25 +132,6 @@ const GIT = (function () {
 }());
 function git(cwd, args) { const r = jobRun.runSync({ command: GIT, args: args, cwd: cwd, env: gitEnv() }); return { status: r.exitCode, out: String(r.stdout || '').trim() }; }
 
-function fakeClock() {
-  const T = { now: 0, list: [] };
-  return {
-    setTimeout: function (fn, ms) { const h = { due: T.now + (Number(ms) || 0), fn: fn }; T.list.push(h); return h; },
-    clearTimeout: function (h) { T.list = T.list.filter(function (x) { return x !== h; }); },
-    advance: function (ms) {
-      const until = T.now + ms;
-      for (;;) {
-        T.list.sort(function (x, y) { return x.due - y.due; });
-        const h = T.list[0];
-        if (!h || h.due > until) break;
-        T.list.shift();
-        T.now = h.due;
-        h.fn();
-      }
-      if (isFinite(until)) T.now = until;
-    },
-  };
-}
 function plantOwed(owedN) {
   try {
     const d = new DatabaseSync(PLANTED_DB);
@@ -164,7 +145,7 @@ function plantOwed(owedN) {
     d.close();
   } catch (e) {  }
 }
-function standIns(e, log, clock) {
+function standIns(e, log) {
   let interactive = e.PD_INTERACTIVE === 'true';
   let busyLeft = Number(e.PD_BUSY_N) || 0;
   const modeNow = function () { try { return JSON.parse(fs.readFileSync(MODE_FILE, 'utf8')); } catch (x) { return null; } };
@@ -185,8 +166,8 @@ function standIns(e, log, clock) {
       if (e.PD_MEASURE_THROW === 'sync') throw new Error('zz crashed at once');
       if (e.PD_MEASURE_THROW === 'timer') { setTimeout(function () { throw new Error('zz crashed in a timer'); }, 10); return new Promise(function () {}); }
       if (e.PD_MEASURE_THROW === 'reject') { Promise.reject(new Error('zz rejected unhandled')); return new Promise(function () {}); }
-      if (e.PD_MEASURE_THROW === 'hang') { setImmediate(function () { clock.advance(Infinity); }); return new Promise(function () {}); }
-      if (e.PD_MEASURE_SILENT_MS) { clock.advance(Number(e.PD_MEASURE_SILENT_MS)); return Promise.resolve(measured); }
+      if (e.PD_MEASURE_THROW === 'hang') return new Promise(function () {});
+      if (e.PD_MEASURE_SILENT_MS) return new Promise(function (r) { setTimeout(function () { r(measured); }, Number(e.PD_MEASURE_SILENT_MS)); });
       const tells = e.PD_TELL ? JSON.parse(e.PD_TELL) : [];
       return tells.reduce(function (p, t) { return p.then(function () { return typeof say === 'function' ? say(t) : null; }); }, Promise.resolve()).then(function () { return measured; });
     },
@@ -213,7 +194,6 @@ async function publish(cwd, args, extraEnv, more) {
   const all = [];
   const log = function (x) { all.push(JSON.parse(JSON.stringify(x))); };
   if (fs.existsSync(PLANTED_DB)) plantOwed(Number(e.PD_OWED) || 0);
-  const clock = fakeClock();
   let out = '';
   let err = '';
   const kept = { out: process.stdout.write, err: process.stderr.write };
@@ -225,9 +205,9 @@ async function publish(cwd, args, extraEnv, more) {
   try {
     status = await CGI.main(args, {
       cwd: cwd, runRoot: TREE_RUN, env: (more && more.env) || {},
-      requireScript: standIns(e, log, clock),
+      requireScript: standIns(e, log),
       callOutcome: function (c) { return Promise.resolve(c).then(function (body) { return { status: 200, body: body }; }, function () { return { status: 0, body: null }; }); },
-      timers: clock, pause: function () { return new Promise(function (r) { setImmediate(r); }); },
+      pause: function () { return new Promise(function (r) { setImmediate(r); }); },
       exit: function () {}, printErr: function (t) { err += String(t) + '\n'; },
     });
   } finally {
@@ -1086,25 +1066,25 @@ test.run('after a throw in a timer, testicle is set back to auto as it was found
 test.run('after a rejection no one handles, testicle is set back to auto as it was found', 0.4, function () { return (!!CRASH.reject && setBack(CRASH.reject)) || false; }, test.limit.quick);
 const STALL = {};
 const stalled = async function () {
-  if (!STALL.r) STALL.r = await publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'pause-hang'), '--asks', '1', '--stall', '10'], Object.assign({}, STOOD_IN, { PD_MEASURE_THROW: 'hang' }));
+  if (!STALL.r) STALL.r = await publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'pause-hang'), '--asks', '1', '--stall', '0.3'], Object.assign({}, STOOD_IN, { PD_MEASURE_THROW: 'hang' }));
   return STALL.r;
 };
 test.run('a run whose measuring never answers does not end as a success: it exits failed', 0.4, async function () {
   if (!WR.ready) return false;
   const r = await stalled();
   return (!!r && r.status !== 0 && r.status !== null) || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process until its stall limit, shortened to 10 s' });
+}, test.limit.slow, { why: 'it runs publishdata until its stall limit, shortened to 0.3 s, ends it' });
 test.run('a run whose measuring never answers ends its job failed, the error naming the last line the run said', 0.4, function () {
   if (!STALL.r) return false;
   const last = (STALL.r.progress || []).map(function (p) { return p.text; }).filter(Boolean).pop() || '';
   return (!!last && failedWith(STALL.r, last)) || false;
 }, test.limit.quick);
 test.run('after a run that gave up on a measuring that never answers, testicle is set back to auto as it was found', 0.6, function () { return (!!STALL.r && setBack(STALL.r)) || false; }, test.limit.quick);
-test.run('in debug mode, a run whose measuring is silent for 15 s and then answers finishes, its job not failed', 0.4, async function () {
+test.run('in debug mode, a run whose measuring is silent for 0.2 s, under its stall limit of 0.4 s, and then answers finishes, its job not failed', 0.4, async function () {
   if (!WR.ready) return false;
-  const r = await publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'pause-silent'), '--asks', '1', '--debug', 'true'], Object.assign({}, STOOD_IN, { PD_MEASURE_SILENT_MS: '15000' }));
+  const r = await publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'pause-silent'), '--asks', '1', '--debug', 'true', '--stall', '0.4'], Object.assign({}, STOOD_IN, { PD_MEASURE_SILENT_MS: '200' }));
   return (r.status === 0 && !(r.jobs || []).some(function (j) { return j.status === 'failed'; })) || false;
-}, test.limit.long, { why: 'it runs publishdata as a process, its measuring silent 15 s, which alone fills the limit of a slow test' });
+}, test.limit.slow, { why: 'it runs publishdata with its measuring silent 0.2 s' });
 const modeSets = function (all) { return all.filter(function (x) { return x.verb === 'preferences' && !!x.args && !!x.args.preferences && typeof x.args.preferences.interactive === 'boolean'; }); };
 const modeReads = function (all) { return all.filter(function (x) { return x.verb === 'preferences' && !(x.args && x.args.preferences); }); };
 const lastModeIs = function (all, v) { const sets = modeSets(all); return sets.length > 0 && sets[sets.length - 1].args.preferences.interactive === v; };

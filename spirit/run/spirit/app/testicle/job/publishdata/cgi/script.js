@@ -243,7 +243,7 @@ function main(argvGiven, opts) {
   const cwd = o.cwd || process.cwd();
   const REQ = o.requireScript || function (p) { return spirit.requireScript(p); };
   const callOutcome = o.callOutcome || spirit.callOutcome;
-  const timers = o.timers || { setTimeout: setTimeout, clearTimeout: clearTimeout };
+  const timers = { setTimeout: setTimeout, clearTimeout: clearTimeout };
   const pause = o.pause || function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   const exit = o.exit || function () { process.exit(2); };
   const printErr = o.printErr || function (text) { console.error(text); };

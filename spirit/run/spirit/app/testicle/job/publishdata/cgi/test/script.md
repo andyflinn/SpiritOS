@@ -168,9 +168,9 @@ Andy, 2026-12-23, on the question *"May I rewrite the publishdata job's suite li
 The script exports `main(argv, opts)`, which runs one publish and answers its exit code; started by the node, it runs as before.
 `opts` may hand it its `cwd`, `env`, `runRoot` (the planted tree: testicle's database, `times.json`, `mode.json`, the node's
 identity), `requireScript` (the testicle branch, the measurement and the app server's job and leave come through it), `callOutcome`,
-`timers` (the stall timer), `pause` (between busy asks), `exit` and `printErr`. Every timer, listener and temp folder a call made is
+`pause` (between busy asks), `exit` and `printErr`. Every timer, listener and temp folder a call made is
 gone when it ends. The suite starts no process: its stand-ins log every ask, progress and job end as the old stub did, the stall
-and the 15 s of silence pass on a stand-in clock, the run's stdout and stderr are what the call wrote to them, a worker thread holds
+runs on the real clock with no stand-in clock (Andy, 2026-12-24, goal/G49.75: "GET RID OF ALL THE SHIT THAT PROPOSES TO HIDE FUCKING TIMING FAILURE"): the run whose measuring never answers waits out a stall limit of 0.3 s, and the debug run is silent a real 0.2 s, under its stall limit of 0.4 s, and finishes, the run's stdout and stderr are what the call wrote to them, a worker thread holds
 the database locked for 300 ms, and one starts the launcher with --pipe. For a measuring that throws in a timer or rejects
 unhandled, the suite takes its own crash listeners off for the call, so only publishdata's catches it. The test's git runs
 with every `GIT_*` variable removed, and sets its user only on a clone whose own `.git` it made (on ubuntu a run under a hook's
