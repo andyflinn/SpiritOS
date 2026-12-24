@@ -227,6 +227,41 @@
   function parse(text) { try { return JSON.parse(text); } catch (e) { return null; } }
   function noNode() { return refusal('no-node', 'this VM has no node: spirit/state/environment.json names no port'); }
   function door() { return isNode() ? 'http://127.0.0.1:' + port() : ''; }
+  function nodeAsk(url, init) {
+    var o = init || {};
+    var aborted = function () { return o.signal.reason || Object.assign(new Error('the request was aborted'), { name: 'AbortError' }); };
+    return new Promise(function (resolve, reject) {
+      if (o.signal && o.signal.aborted) { reject(aborted()); return; }
+      var req = self.requireScript('spirit/relayRequest/script.js').request(url, { method: o.method || 'GET', headers: o.headers || {} }, function (res) {
+        var web = null;
+        var whole = function () {
+          return new Promise(function (ok, no) {
+            var parts = [];
+            res.on('data', function (c) { parts.push(c); });
+            res.on('end', function () { ok(Buffer.concat(parts)); });
+            res.on('error', no);
+          });
+        };
+        resolve({
+          status: res.statusCode,
+          ok: res.statusCode >= 200 && res.statusCode < 300,
+          headers: { get: function (name) { var v = res.headers[String(name).toLowerCase()]; return v === undefined ? null : String(v); } },
+          get body() {
+            if (!web) web = new ReadableStream({
+              start: function (c) { res.on('data', function (d) { c.enqueue(new Uint8Array(d)); }); res.on('end', function () { c.close(); }); res.on('error', function (er) { c.error(er); }); },
+              cancel: function () { res.destroy(); },
+            });
+            return web;
+          },
+          text: function () { return whole().then(function (b) { return b.toString('utf8'); }); },
+          arrayBuffer: function () { return whole().then(function (b) { return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); }); },
+        });
+      });
+      req.on('error', function (er) { reject(o.signal && o.signal.aborted ? aborted() : new TypeError('fetch failed', { cause: er })); });
+      if (o.signal) o.signal.addEventListener('abort', function () { req.destroy(aborted()); }, { once: true });
+      req.end(o.body === undefined ? undefined : o.body);
+    });
+  }
   function link() { return isBrowser() && self.transport && typeof self.transport === 'object' ? self.transport : null; }
   function post(verb, args, how) {
     var l = link();
@@ -235,7 +270,8 @@
     var payload = { call: String(verb), args: args || {} };
     var headers = { 'Content-Type': 'application/json' };
     Object.keys((how && how.headers) || {}).forEach(function (k) { headers[k] = how.headers[k]; });
-    var asked = fetch(door() + '/spirit', { method: 'POST', headers: headers, body: JSON.stringify(payload), signal: (how && how.signal) || undefined });
+    var init = { method: 'POST', headers: headers, body: JSON.stringify(payload), signal: (how && how.signal) || undefined };
+    var asked = isNode() ? nodeAsk(door() + '/spirit', init) : fetch(door() + '/spirit', init);
     if (how && how.stream) return asked;
     return asked.then(function (r) { return r.text().then(function (x) { return { status: r.status, text: x, body: parse(x) }; }); });
   }
@@ -244,7 +280,7 @@
     var l = link();
     if (l && typeof l.file === 'function') return Promise.resolve(l.file(p, function () {})).then(function (r) { return { status: r.status, type: r.type || '', bytes: r.bytes }; });
     if (isNode() && !port()) return Promise.reject(noNode());
-    return fetch(door() + '/' + p).then(function (r) {
+    return (isNode() ? nodeAsk(door() + '/' + p) : fetch(door() + '/' + p)).then(function (r) {
       return r.arrayBuffer().then(function (b) { return { status: r.status, type: (r.headers && r.headers.get('Content-Type')) || '', bytes: new Uint8Array(b) }; });
     });
   }
@@ -1038,7 +1074,7 @@
       last = Date.now();
       var signal = t.ctrl ? t.ctrl.signal : undefined;
       Promise.resolve().then(function () {
-        return typeof o.url === 'function' ? fetch(o.url(), { credentials: 'same-origin', signal: signal }) : o.open(signal);
+        return typeof o.url === 'function' ? (isNode() ? nodeAsk(o.url(), { signal: signal }) : fetch(o.url(), { credentials: 'same-origin', signal: signal })) : o.open(signal);
       }).then(function (r) {
         if (t !== now) { try { if (r && r.body) r.body.cancel(); } catch (e) {  } return; }
         if (!r || !r.body || (!r.ok && !o.any)) throw refusal('no-stream', 'the stream was answered ' + (r && r.status));
