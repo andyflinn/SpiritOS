@@ -20,7 +20,7 @@
   }
 
   function lean(row) {
-    return { current: row.current, verified: row.verified, tested: row.tested, severity: row.severity };
+    return { current: row.current, verified: row.verified, tested: row.tested, severity: row.severity, slow: !!row.slow };
   }
 
   if (typeof module === 'object' && module && module.exports) module.exports = { status, test, script, suite, lean };

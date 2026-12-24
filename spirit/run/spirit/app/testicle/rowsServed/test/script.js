@@ -53,10 +53,10 @@ test.run('suite(row) takes its status from status: a test row needs running what
   const c = E.suite({ script: 'a.js', suite: 'u.js', test: 0, outcome: null, changed: 1 });
   return (a.status === 'needs running' && a.test === true && a.reason === '' && b.status === 'green' && b.deleted === true && b.reason === '' && c.status === 'needs running' && c.outcome === null) || false;
 }, test.limit.quick);
-test.run('lean(row) serves exactly current, verified, tested and severity as they are stored, with no key made up from another', 0.6, function () {
+test.run('lean(row) serves exactly current, verified, tested and severity as they are stored, and slow as a boolean, with no key made up from another', 0.6, function () {
   if (!E) return false;
-  const got = E.lean({ current: 1, verified: 0, tested: '77', severity: '0.5', id: 4, script: 's' });
-  return (same(got, { current: 1, verified: 0, tested: '77', severity: '0.5' }) && keys(got) === 'current,severity,tested,verified') || false;
+  const got = E.lean({ current: 1, verified: 0, tested: '77', severity: '0.5', slow: 1, id: 4, script: 's' });
+  return (same(got, { current: 1, verified: 0, tested: '77', severity: '0.5', slow: true }) && keys(got) === 'current,severity,slow,tested,verified') || false;
 }, test.limit.quick);
 test.run('none of the five changes the row it is given', 0.4, function () {
   if (!E) return false;
