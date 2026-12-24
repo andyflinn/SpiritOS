@@ -18,7 +18,7 @@ const BRANCH = 'lab/snapshot';
 const STARTS_ALLOWED = [
   'spirit/contact/faceHome/test/', 'spirit/contact/server/test/', 'spirit/element/search/contact/detail/test/', 'spirit/element/search/contact/row/test/', 'spirit/element/search/icon/list/test/', 'spirit/peer/server/test/', 'spirit/relay/processor/test/', 'spirit/relay/server/test/', 'spirit/relay/test/',
   'spirit/app/testicle/job/publishdata/',
-  'spirit/testicle/headLessChrome/test/', 'spirit/app/testicle/job/headlessbrowser/test/', 'spirit/testicle/labNodes/test/', 'spirit/app/testicle/lab/test/', 'spirit/testicle/run/none/test/', 'spirit/testicle/scriptClassify/test/',
+  'spirit/testicle/headLessChrome/test/', 'spirit/testicle/restart/test/', 'spirit/app/testicle/job/headlessbrowser/test/', 'spirit/testicle/labNodes/test/', 'spirit/app/testicle/lab/test/', 'spirit/testicle/run/none/test/', 'spirit/testicle/scriptClassify/test/',
 ];
 const POOLS = { node: ['personal1', 'personal2', 'personal3', 'personal4', 'personal5', 'personal6'], relay: ['relay1', 'relay2'], suite: ['suite1', 'suite2'] };
 

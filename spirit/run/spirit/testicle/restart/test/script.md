@@ -7,6 +7,9 @@ The one place a node handed to a suite is stopped, started or restarted (Andy, 2
 - After its checks the suite waits for any stop, start or restart still in flight and starts the node again if it does not answer, so the world is never left with its node stopped.
 - The checks moved here keep their titles and asserts as they were in the suites they came from.
 
+- Moved from spirit/element/search: On a reconnect a search runs once more by itself (box v148): a search on the provided node's page, the node restarted, asks again with nothing typed, and its new row is drawn beside the one it held.
+- Moved from spirit/app/agent/server: a restarted node starts the agent's server while it is active.
+
 ## The relay server's scratch-node checks (moved from spirit/relay/server/test, goal/G49.75, Q88, Andy 2026-12-24: yes)
 
 The relay server suite's checks of a scratch node seated on a scratch relay restart those scratch nodes: the owner node at its seat, at its next connect and for the one-seat relay, and zzbee at its first connect. They moved here word for word, every check after them that runs on what they set up with them, and still judge spirit/relay/server/script.js. Their spec stays in spirit/relay/server/test/script.md.

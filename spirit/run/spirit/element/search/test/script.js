@@ -1121,7 +1121,6 @@ test.run("in a pane, a row published on its branch shows in the open list, the c
 test.run("in a pane, a row the published list no longer holds leaves the open list", 0.2, publishedLeaves(FACES[0]), test.limit.quick);
 test.run("in a dropdown, a row published on its branch shows in the open list, the caller wiring nothing", 0.2, publishedShows(FACES[1]), test.limit.quick);
 test.run("in a dropdown, a row the published list no longer holds leaves the open list", 0.2, publishedLeaves(FACES[1]), test.limit.quick);
-reconnectPart();
 
 async function keptPart() {
   const fs = require('fs');
@@ -1949,44 +1948,3 @@ async function tilesPart() {
 }
 
 
-async function reconnectPart() {
-  const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
-  let node, chrome, made, asked0 = 0;
-  test.run('a search on the provided node\'s face page, asking through its own search and refreshed as its mounter does, draws its first answer', 0.2, async function () {
-    await freeWorlds();
-    node = await providedNode();
-    WORLDS.push(function () { return free(); });
-    chrome = await providedPage(findChrome());
-    if (!node.up || chrome.error) return false;
-    await chrome.send('Page.navigate', { url: node.base + '/' });
-    await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise && document.body)'); }, 20000);
-    made = await chrome.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/search/script.js"); }).then(function () { ' +
-      'window.__r = { asked: 0, up: false }; spirit.eventStream.subscribe({ onConnection: function (u) { if (u) window.__r.up = true; } }); var b = document.createElement("div"); b.id = "zz-r"; b.style.cssText = "width:400px;height:300px"; document.body.appendChild(b); ' +
-      'window.__r.h = spirit.element.search.create(b, { verb: "zz.search", columns: [{ field: "name", label: "Name" }], name: function (r) { return r.name; }, ' +
-      '  search: function () { window.__r.asked += 1; var n = window.__r.asked; return Promise.resolve({ status: 200, body: { items: [{ key: "k" + n, label: JSON.stringify({ name: "answer " + n }) }], more: false } }); } }); ' +
-      'window.__r.h.refresh(); return "made"; }, function () { return null; })');
-    if (made !== 'made') return false;
-    const first = await until(function () { return chrome.evaluate('window.__r.asked >= 1 && document.body.innerText.indexOf("answer 1") !== -1'); }, 10000);
-    const linked = await until(function () { return chrome.evaluate('window.__r.up === true'); }, 15000);
-    asked0 = await chrome.evaluate('window.__r.asked');
-    return (!!first && !!linked) || false;
-  }, test.limit.slow, { why: 'it opens Chrome on the provided node and waits for the stream' });
-  test.run('when the node restarts under the search and the stream is back, the search asks once more by itself, nothing typed', 0.8, async function () {
-    if (made !== 'made') return false;
-    await node.restart();
-    if (!node.up) return false;
-    const again = await until(function () { return chrome.evaluate('window.__r.asked > ' + asked0); }, 15000);
-    return !!again || false;
-  }, test.limit.slow, { why: 'it restarts the node and waits for the search' });
-  test.run('the new answer is merged, so the row the search held and the row it brought are both drawn', 0.8, async function () {
-    if (made !== 'made') return false;
-    const text = String(await chrome.evaluate('document.body.innerText'));
-    return (text.indexOf('answer 1') !== -1 && text.indexOf('answer 2') !== -1) || false;
-  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
-  const free = async function () {
-    if (free.done) return;
-    free.done = true;
-    if (chrome && chrome.kid) chrome.kid.kill();
-  };
-  test.after(free);
-}

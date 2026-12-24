@@ -56,21 +56,44 @@ test.run('the provided node\'s restart stops it and brings it back on the same a
   return (up && (await answersAt(RS.n.base)) && pidOf(RS.n) !== before) || false;
 }, test.limit.slow, { why: 'it restarts the provided node and waits until it answers' });
 
-const AGENT = 'spirit.app.agent';
-const call = function (base, verb, args) { return H.labCall(new URL(base).port, verb, args); };
-const debugAnswers = function (r) { return r.status === 200 && !!r.body && typeof r.body.debug === 'boolean'; };
-const serverUp = function (base) { return H.until(function () { return call(base, AGENT + '.debug', {}).then(debugAnswers); }, 30000); };
-test.after(async function () {
-  if (!RS.n || !RS.n.base || RS.agentWasOn !== false) return;
-  await call(RS.n.base, 'spirit.app.active', { key: AGENT, active: false });
-});
-test.run('a restarted node starts the active agent\'s server', 0.2, async function () {
-  if (!RS.started) return false;
-  RS.agentWasOn = debugAnswers(await call(RS.n.base, AGENT + '.debug', {}));
-  await call(RS.n.base, 'spirit.app.active', { key: AGENT, active: true });
-  await serverUp(RS.n.base);
-  return (await (RS.busy = RS.r.restart()) && await serverUp(RS.n.base)) ? true : false;
-}, test.limit.slow, { why: 'it restarts the provided node' });
+{
+  let node, chrome, made, asked0 = 0;
+  test.run('a search on the provided node\'s face page, asking through its own search and refreshed as its mounter does, draws its first answer', 0.2, async function () {
+    node = await H.providedNode();
+    chrome = await H.providedPage(H.findChrome());
+    if (!node.up || chrome.error) return false;
+    await chrome.send('Page.navigate', { url: node.base + '/' });
+    await H.until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise && document.body)'); }, 20000);
+    made = await chrome.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/search/script.js"); }).then(function () { ' +
+      'window.__r = { asked: 0, up: false }; spirit.eventStream.subscribe({ onConnection: function (u) { if (u) window.__r.up = true; } }); var b = document.createElement("div"); b.id = "zz-r"; b.style.cssText = "width:400px;height:300px"; document.body.appendChild(b); ' +
+      'window.__r.h = spirit.element.search.create(b, { verb: "zz.search", columns: [{ field: "name", label: "Name" }], name: function (r) { return r.name; }, ' +
+      '  search: function () { window.__r.asked += 1; var n = window.__r.asked; return Promise.resolve({ status: 200, body: { items: [{ key: "k" + n, label: JSON.stringify({ name: "answer " + n }) }], more: false } }); } }); ' +
+      'window.__r.h.refresh(); return "made"; }, function () { return null; })');
+    if (made !== 'made') return false;
+    const first = await H.until(function () { return chrome.evaluate('window.__r.asked >= 1 && document.body.innerText.indexOf("answer 1") !== -1'); }, 10000);
+    const linked = await H.until(function () { return chrome.evaluate('window.__r.up === true'); }, 15000);
+    asked0 = await chrome.evaluate('window.__r.asked');
+    return (!!first && !!linked) || false;
+  }, test.limit.slow, { setup: true, why: 'it opens Chrome on the provided node and waits for the stream' });
+  test.run('when the node restarts under the search and the stream is back, the search asks once more by itself, nothing typed', 0.8, async function () {
+    if (made !== 'made') return false;
+    await (RS.busy = R.restarter(node).restart());
+    if (!node.up) return false;
+    const again = await H.until(function () { return chrome.evaluate('window.__r.asked > ' + asked0); }, 15000);
+    return !!again || false;
+  }, test.limit.slow, { why: 'it restarts the node and waits for the search' });
+  test.run('the new answer is merged, so the row the search held and the row it brought are both drawn', 0.8, async function () {
+    if (made !== 'made') return false;
+    const text = String(await chrome.evaluate('document.body.innerText'));
+    return (text.indexOf('answer 1') !== -1 && text.indexOf('answer 2') !== -1) || false;
+  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+  const free = async function () {
+    if (free.done) return;
+    free.done = true;
+    if (chrome && chrome.kid) chrome.kid.kill();
+  };
+  test.after(free);
+}
 
 test.forScript('spirit/relay/server/script.js', function () {
 const path = require('path');
@@ -424,3 +447,19 @@ test.run('past its one seat, the owner\'s add-contact on his relay is refused re
     !!r && r.keep !== true && r.member !== true) || false;
 }, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
 });
+
+const AGENT = 'spirit.app.agent';
+const call = function (base, verb, args) { return H.labCall(new URL(base).port, verb, args); };
+const debugAnswers = function (r) { return r.status === 200 && !!r.body && typeof r.body.debug === 'boolean'; };
+const serverUp = function (base) { return H.until(function () { return call(base, AGENT + '.debug', {}).then(debugAnswers); }, 30000); };
+test.after(async function () {
+  if (!RS.n || !RS.n.base || RS.agentWasOn !== false) return;
+  await call(RS.n.base, 'spirit.app.active', { key: AGENT, active: false });
+});
+test.run('a restarted node starts the active agent\'s server', 0.2, async function () {
+  if (!RS.started) return false;
+  RS.agentWasOn = debugAnswers(await call(RS.n.base, AGENT + '.debug', {}));
+  await call(RS.n.base, 'spirit.app.active', { key: AGENT, active: true });
+  await serverUp(RS.n.base);
+  return (await (RS.busy = RS.r.restart()) && await serverUp(RS.n.base)) ? true : false;
+}, test.limit.slow, { why: 'it restarts the provided node' });

@@ -275,7 +275,6 @@ together are no more than 128. Every other row has no element in the page: its v
 order is the same, and its element is made again when it comes back into the first 128. A record gone from the list's branch
 takes its element with it. A list of three hundred rows is judged, in the order of its names, with words that bring up a row past the 128.
 
-- On a reconnect a search runs once more by itself (box v148): a search on the provided node's page, the node restarted, asks again with nothing typed, and its new row is drawn beside the one it held.
 
 ## One verb filter
 
