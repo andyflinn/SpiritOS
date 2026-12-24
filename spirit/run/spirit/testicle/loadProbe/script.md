@@ -10,7 +10,7 @@ their facts from it, so a script is measured one way only; the classifier's node
   global object and on `process` taken before spirit was loaded (`g0`, `p0`), the spirit object and the error its load
   threw (`errText`); a caller with no `g0` or `p0` has them taken at the call. `write` gets each line (stdout if none). Writes
   `@@start`, then `@@names{ errText, g, p }` right after the load (the names it added), then waits for an interface's
-  promise and 200 ms, writes `@@names{ errText, g, p }` again, so a name put there later, in a timer or after a promise, is told too (goal/G49.75, Andy: *"no global name littering, not in broser NOT in node, NOT in run://"*), and writes `@@{ err, errText, g, p, promise, placed, timers, wire }`, its `g` and `p` from that later read: `placed` the value standing at
+  promise, then for the timers its load set to run, at most 200 ms (a timer still running at 200 ms is counted in `timers`), writes `@@names{ errText, g, p }` again, so a name put there later, in a timer or after a promise, is told too (goal/G49.75, Andy: *"no global name littering, not in broser NOT in node, NOT in run://"*), and writes `@@{ err, errText, g, p, promise, placed, timers, wire }`, its `g` and `p` from that later read: `placed` the value standing at
   `spirit.<path minus spirit>`, `timers` the timers left, `wire` the connections opened not through spirit.
 - `spawned(run, ask)`: `measure` in a node of its own in `run`, its text handed with `-e` behind a prelude that takes the
   names and loads `run`'s `spirit/script.js`, killed after 20 s. Answers its

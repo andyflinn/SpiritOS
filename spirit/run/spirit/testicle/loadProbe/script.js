@@ -46,7 +46,9 @@ async function measure(o, write, before) {
   process.removeListener('exit', atExit);
   const names = tellNames(say);
   if (!errText && iface && promise) { try { at = await at; } catch (e) { errText = String(e && e.message || e); } }
-  await new Promise(function (r) { setTimeout(r, 200); });
+  await new Promise(function (r) { setImmediate(r); });
+  const settleBy = Date.now() + 200;
+  while (timers() > timersBefore && Date.now() < settleBy) await new Promise(function (r) { setTimeout(r, 1); });
   const settled = tellNames(say);
   const place = keys.slice(1).reduce(function (x, k) { return x == null ? undefined : x[k]; }, s || {});
   const facts = {
