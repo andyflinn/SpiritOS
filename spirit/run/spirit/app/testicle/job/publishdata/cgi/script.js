@@ -16,19 +16,19 @@ const ENDED = new Error('publishdata ended');
 function git(args, cwd, more) { return runSync(Object.assign({ command: 'git', args: args, cwd: cwd }, more || {})); }
 function shownAll(clone, ref, paths) {
   const names = [ref].concat(paths.map(function (p) { return ref + ':' + p; }));
-  const b = git(['cat-file', '--batch'], clone, { input: names.join('\n') + '\n', encoding: 'buffer' }).stdout;
+  const b = git(['cat-file', '--batch'], clone, { input: names.join('\n') + '\n', encoding: 'latin1' }).stdout;
   const held = {};
   let base = '';
   let at = 0;
   for (let i = 0; i < names.length; i++) {
-    const nl = b.indexOf(10, at);
+    const nl = b.indexOf('\n', at);
     if (nl === -1) break;
-    const head = b.slice(at, nl).toString('utf8').split(' ');
+    const head = b.slice(at, nl).split(' ');
     at = nl + 1;
     if (head.length !== 3 || !/^\d+$/.test(head[2])) continue;
     const size = Number(head[2]);
     if (i === 0) base = head[0];
-    else if (head[1] === 'blob') held[paths[i - 1]] = b.slice(at, at + size).toString('utf8');
+    else if (head[1] === 'blob') held[paths[i - 1]] = Buffer.from(b.slice(at, at + size), 'latin1').toString('utf8');
     at += size + 1;
   }
   return { base: base, held: held };
