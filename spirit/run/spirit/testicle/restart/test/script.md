@@ -6,3 +6,7 @@ The one place a node handed to a suite is stopped, started or restarted (Andy, 2
 - Its own suite, `spirit/testicle/restart/test/script.js`, is the only suite whose checks stop, start or restart a node, and the only one testicle does not judge on the three survival rows (the run node, browser and app servers survive it). Every other suite keeps them.
 - After its checks the suite waits for any stop, start or restart still in flight and starts the node again if it does not answer, so the world is never left with its node stopped.
 - The checks moved here keep their titles and asserts as they were in the suites they came from.
+
+## The relay server's scratch-node checks (moved from spirit/relay/server/test, goal/G49.75, Q88, Andy 2026-12-24: yes)
+
+The relay server suite's checks of a scratch node seated on a scratch relay restart those scratch nodes: the owner node at its seat, at its next connect and for the one-seat relay, and zzbee at its first connect. They moved here word for word, every check after them that runs on what they set up with them, and still judge spirit/relay/server/script.js. Their spec stays in spirit/relay/server/test/script.md.

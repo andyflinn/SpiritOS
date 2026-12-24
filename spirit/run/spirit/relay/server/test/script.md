@@ -134,3 +134,7 @@ The scratch relay with its owner seated as `zzown`, and a second scratch node `z
 seated by the owner's invite (minted through the relay's own verb) and acquired by the owner. The relay's rows are read from its
 `node.db` after each act, polled where the act travels. A relay takes no search from a node with no seat (goal/G22.6), so the
 "stranger" is `zzbee` seated, not the owner. Point 11's own-seat is the owner's `accept` on a one-seat relay.
+
+## Moved (goal/G49.75, Q88)
+
+The checks of scratch nodes seated on a scratch relay, which restart those nodes, run in spirit/testicle/restart/test/script.js, word for word, still judging this script; what is written about them here still holds.
