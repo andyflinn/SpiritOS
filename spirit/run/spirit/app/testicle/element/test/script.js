@@ -130,10 +130,7 @@ const HANDS = '(function () {' +
 let own = null, id = {}, src = '', s = null, N = null, c = null, made = '', bare = [], rows = [], files = [], want1 = [], d1 = { rows: [] }, t1 = {}, two = [], etaBefore = null, clicked = false, goneShown = null, before = 0;
 let P = null;
 const T = function (expr) { return c.evaluate('window.__t.' + expr); };
-const waitFor = function (expr, ms) {
-  const test = '(function () { try { with (window.__t) { return !!(' + expr + '); } } catch (e) { return false; } })';
-  return Promise.resolve(c.evaluate('new Promise(function (done) { var end = Date.now() + ' + (ms || 10000) + '; var is = ' + test + '; var look = function () { if (is()) { stop(); done(true); } else if (Date.now() > end) { stop(); done(false); } }; var seen = new MutationObserver(look); var every = setInterval(look, 10); var stop = function () { seen.disconnect(); clearInterval(every); }; seen.observe(document, { subtree: true, childList: true, attributes: true, characterData: true }); look(); })')).then(function (r) { return r === true; }, function () { return false; });
-};
+const waitFor = function (expr, ms) { return until(function () { return c.evaluate('(function () { with (window.__t) { return !!(' + expr + '); } }())'); }, ms || 10000); };
 const named = function (rows, suite) { return rows.some(function (r) { return r.key === suite || r.key === SHOWN[0] + '|' + suite || String(r.text).indexOf(suite) !== -1; }); };
 const F1 = SHOWN[0];
 const F2 = SHOWN[1];
