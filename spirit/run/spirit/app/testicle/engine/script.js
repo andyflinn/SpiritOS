@@ -247,15 +247,20 @@ function refit(script) {
   return added;
 }
 function usable(script, suite) { return there(script) && there(suite) && !blocked(script) && !unfit(script, suite); }
+let classifyPressed = false;
 function chooseJob() {
-  return CHOOSE.choose({
-    paused: paused(), interactive: preferences.get().interactive, runAll: !!runAllNow, front: front, classifier: CLASSIFY,
-    classifyReady: there(CLASSIFY) && Date.now() >= classifyAfter,
+  const ready = there(CLASSIFY) && Date.now() >= classifyAfter;
+  const pressedClassify = classifyPressed && ready;
+  const next = CHOOSE.choose({
+    paused: paused(), interactive: preferences.get().interactive && !pressedClassify, runAll: !!runAllNow, front: front, classifier: CLASSIFY,
+    classifyReady: ready,
     owed: function () { const unclassified = scripts.unclassified(); if (unclassified.some(function (r) { return PATH.isVendored(r.name); })) purgeMissing(); return unclassified.filter(function (r) { return there(r.name); }); },
     usable: usable,
-    flagged: function () { return suiteTable.flagged().filter(function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && usable(r.script, r.suite); }); },
-    batchOf: batchOf, wholeOwed: wholeOwed
+    flagged: function () { return pressedClassify ? [] : suiteTable.flagged().filter(function (r) { return r.suite !== CLASSIFY && !isCognitive(r.suite) && usable(r.script, r.suite); }); },
+    batchOf: batchOf, wholeOwed: function () { return pressedClassify ? null : wholeOwed(); }
   });
+  if (pressedClassify && !paused()) classifyPressed = false;
+  return next;
 }
 function batchOf(suite) {
   const mine = suiteTable.flagged().filter(function (r) { return r.suite === suite && there(r.script) && there(r.suite) && !blocked(r.script) && !unfit(r.script, r.suite); })
@@ -1132,7 +1137,7 @@ var owedToldAt = 0;
 var owedLater = null;
 function classifyOwed() { return scripts.owed(function (name) { return thereKeep(name); }); }
 function owedSuites() {
-  let n = suiteTable.owedRows();
+  let n = suiteTable.owedRows() - suiteTable.flagged().filter(function (r) { return !isCognitive(r.suite) && (r.suite === CLASSIFY || !there(r.script) || !there(r.suite) || blocked(r.script)); }).length;
   const seen = new Set();
   front.forEach(function (f) {
     if (f.resume || f.whole) return;
@@ -1283,6 +1288,7 @@ function run(a) {
   if (!there(script) || !there(suite)) throw refused('no-such-file');
   if (suite === CLASSIFY) {
     if (scripts.reclassify(script, Date.now())) tell('script', serve.script(scripts.get(script)), 'updated');
+    classifyPressed = true;
     soon();
     return { started: true };
   }
