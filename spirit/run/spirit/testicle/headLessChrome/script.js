@@ -105,11 +105,43 @@ const LAB = {
   },
   nested: false,
   handOut: function (kind) { return LAB.get().handOut(kind).then(LAB.own); },
-  own: function (lab) {
-    if (LAB.nested) syncTree(RUN, lab.run);
+  own: async function (lab) {
+    if (LAB.nested) await syncChanged(RUN, lab);
     return lab;
   },
 };
+function treeHead(run) {
+  try {
+    const root = path.resolve(run, '..', '..');
+    let gitDir = path.join(root, '.git');
+    if (fs.statSync(gitDir).isFile()) gitDir = path.resolve(root, fs.readFileSync(gitDir, 'utf8').replace(/^gitdir:\s*/, '').trim());
+    const head = fs.readFileSync(path.join(gitDir, 'HEAD'), 'utf8').trim();
+    return /^[0-9a-f]{40,64}$/.test(head) ? head : '';
+  } catch (e) { return ''; }
+}
+async function syncChanged(from, lab) {
+  const to = lab.run;
+  if (!lab.sha || treeHead(from) !== lab.sha) { syncTree(from, to); return; }
+  const said = await jobRun.runAsync({ command: 'git', args: ['-C', path.resolve(from, '..', '..'), '-c', 'core.quotepath=false', 'status', '--porcelain=v1', '-z', '--no-renames', '--untracked-files=all', '--ignored', '--', 'spirit/run'] });
+  if (said.exitCode !== 0) { syncTree(from, to); return; }
+  const P = SPIRIT.requireScript('spirit/path/script.js');
+  String(said.stdout).split('\0').filter(Boolean).forEach(function (entry) {
+    const code = entry.slice(0, 2);
+    const rel = entry.slice(3);
+    if (rel.indexOf('spirit/run/') !== 0) return;
+    const inRun = rel.slice('spirit/run/'.length).replace(/\/$/, '');
+    if (!inRun || inRun.split('/').some(P.isStateFolder)) return;
+    const src = path.join(from, ...inRun.split('/'));
+    const dst = path.join(to, ...inRun.split('/'));
+    if (code.indexOf('D') !== -1) { try { fs.rmSync(dst, { force: true }); } catch (e) {  } return; }
+    let st = null;
+    try { st = fs.statSync(src); } catch (e) { return; }
+    if (st.isDirectory()) { syncTree(src, dst); return; }
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    fs.copyFileSync(src, dst);
+    try { fs.utimesSync(dst, st.atime, st.mtime); } catch (e) {  }
+  });
+}
 function syncTree(from, to) {
   const walk = function (dir, fn) {
     let names = [];

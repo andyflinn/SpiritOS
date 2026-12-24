@@ -12,7 +12,7 @@ moves at once"*. Each hand-out is asked from a child process of its own, as a te
   tree is made for it in the temp folder (*"the lab nodes made once, instead of one copy of the tree per test run"*).
 - **Up, DEBUG on:** *"lab nodes run with DEBUG on, as scratch nodes do today"*.
 - **The files under test:** *"a lab node takes the files under test: the checkout's commit and its uncommitted edits"*: a
-  file the checkout has not committed is in the node it hands out.
+  file the checkout has not committed is in the node it hands out. Asked from a suite that itself runs in a lab node, the node handed out holds that suite's tree, the files a test planted in it too (goal/G47.1); when the node is handed out at the commit that tree stands at, only the files git reports as changed, new or ignored in the tree's `spirit/run/` are copied over, and those it reports deleted removed, so no walk of the whole tree blocks the suite (goal/G49.75: on Andy's Windows node that walk held each relay hand-out about 4 s, one after the other).
 - **Lab's own repo:** the node's tree is a git repo with no github remote (*"no github remote, so nothing made in it can
   reach github"*), and the checkout's branch and HEAD are what they were before the hand-outs (*"the checkout's own history
   is untouched"*).
