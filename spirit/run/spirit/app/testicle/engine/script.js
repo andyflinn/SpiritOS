@@ -1694,7 +1694,7 @@ function dropUnheard(script, suite, since) {
   VERDICT.unheard(testTable.ofSuite(script, suite), since).forEach(function (title) {
     const gone = testTable.rowsOf(script, suite, title);
     db.exec('BEGIN');
-    try { if (ownTestOf(script) === suite) testTable.eraseTitle(suite, title); else testTable.erase(script, suite, title); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); logError('dropUnheard ' + suite + ' ' + title, e); return; }
+    try { testTable.erase(script, suite, title); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); logError('dropUnheard ' + suite + ' ' + title, e); return; }
     gone.forEach(function (g) { tell('testicle', serve.test(g), 'deleted'); });
   });
 }
