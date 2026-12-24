@@ -161,8 +161,9 @@ function openFace() {
   return pageOpened;
 }
 let mountDone = null;
+const diag = function (where) { return function (e) { try { require('fs').appendFileSync(require('path').join(require('os').tmpdir(), 'spirit-cw-diag.txt'), new Date().toISOString() + ' ' + where + ' ' + String((e && e.stack) || e) + ' c=' + JSON.stringify(c && (c.error || (c.sock && c.sock.readyState))) + '\n'); } catch (x) {  } throw e; }; };
 function mountFace() {
-  if (!mountDone) mountDone = openFace().then(async function () {
+  if (!mountDone) mountDone = openFace().then(null, diag('openFace')).then(async function () {
     if (!N || !N.up) return false;
     if (!c || c.error || !c.evaluate) return false;
     await c.evaluate(HANDS);
@@ -171,7 +172,7 @@ function mountFace() {
       ' var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:1200px;height:800px;display:flex;"; document.body.appendChild(b);' +
       ' window.__made = E.create(b, {}); return window.__made && typeof window.__made.destroy === "function" ? "made" : null; }, function () { return null; })');
     return made === 'made' || false;
-  });
+  }).then(null, diag('mountFace'));
   return mountDone;
 }
 test.run('the provided node is handed to this suite as it stands, its plants written into its tree', 0.2, async function () {
