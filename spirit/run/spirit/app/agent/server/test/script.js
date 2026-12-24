@@ -41,6 +41,7 @@ function filesUnder(dir) {
 
 {
   let STOP = false;
+  let WAS_ON = false;
   let c, N, P, ids, where, open, selector, shown, shows, press, pressInstaller, tool, pressed, db, M, Pe, openTile, MODEL_ROW, PERSONA_ROW, added, liveId, onPage, serverIcon, debugRow, panelRows, kept, page, closed, deact, sidecars, code, old, thrown;
   test.after(async function () {
     if (c && c.sock) { try { c.sock.close(); } catch (e) {  } }
@@ -51,8 +52,10 @@ function filesUnder(dir) {
       await serverUp(N.base);
       for (const k of ['persona', 'model']) for (const id of ids[k]) await call(N.base, MODULE + '.' + k + '.delete', { id: id });
     }
+    await call(N.base, 'spirit.app.active', { key: MODULE, active: false });
+    await until(function () { return call(N.base, MODULE + '.debug', {}).then(function (r) { return !answers(r); }); }, 15000);
     if (P) P.restore();
-    await N.restart();
+    if (WAS_ON) { await call(N.base, 'spirit.app.active', { key: MODULE, active: true }); await serverUp(N.base); }
   });
   test.run('the provided node is up, the agent switched off on it', 0.2, async function () {
     if (STOP) return false;
@@ -63,6 +66,7 @@ function filesUnder(dir) {
     const STATE = 'spirit/state/app/agent/node.json';
     const at = path.join(N.run, ...STATE.split('/'));
     P = planter(N.run, test);
+    WAS_ON = answers(await call(N.base, MODULE + '.debug', {}));
     if (fs.existsSync(at)) P.plant(STATE, fs.readFileSync(at)); else P.remove(STATE);
     await call(N.base, 'spirit.app.active', { key: MODULE, active: false });
     return (await until(function () { return call(N.base, MODULE + '.debug', {}).then(function (r) { return !answers(r); }); }, 15000)) ? true : false;
