@@ -223,12 +223,11 @@ test.run('a node and a Chrome are ready to hand on', 0.2, async function () {
   const H = require(HELPER);
   HANDED.node = await H.scratchNode();
   if (!HANDED.node.up) return false;
-  const job = spirit.requireScript('spirit/app/testicle/job/headlessbrowser/script.js');
-  const b = await job.ensure().then(null, function () { return null; });
-  if (!b || !b.port) return false;
-  HANDED.chrome = { port: b.port, close: function () { return job.stop(); } };
+  const port = Number(process.env.SPIRIT_CHROME_PORT) || 0;
+  if (!port) return false;
+  HANDED.chrome = { port: port, close: function () {} };
   return true;
-}, test.limit.slow, { why: 'it starts a scratch node and the one Chrome, through the browser job' });
+}, test.limit.slow, { why: 'it starts a scratch node and takes the one Chrome testicle provides' });
 test.after(async function () { try { if (HANDED.chrome && HANDED.chrome.close) HANDED.chrome.close(); } catch (e) {  } try { if (HANDED.node && HANDED.node.release) await HANDED.node.release(); } catch (e) {  } });
 test.run('handed a node and a Chrome, scratchNode and providedPage start neither, and answer the handed ones with the tree and servers', 0.4, async function () {
   if (!HANDED.node || !HANDED.node.up || !HANDED.chrome || HANDED.chrome.error) return false;
