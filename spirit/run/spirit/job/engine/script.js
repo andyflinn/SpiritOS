@@ -188,7 +188,7 @@ function installJobs(port, given) {
     }, route);
     let child = null;
     let stopped = false;
-    let wait = RESTART_MIN_MS;
+    let wait = 0;
     let timer = null;
 
     function run() {
@@ -211,7 +211,7 @@ function installJobs(port, given) {
             logMessage: 'exited with code ' + code });
           return;
         }
-        if (Date.now() - startedAt >= STEADY_MS) wait = RESTART_MIN_MS;
+        if (Date.now() - startedAt >= STEADY_MS) wait = 0;
         const current = getJob(job.id);
         updateJob(job.id, {
           status: 'pending',
@@ -219,7 +219,7 @@ function installJobs(port, given) {
           logMessage: 'exited with code ' + code + ', starting again in ' + Math.round(wait / 1000) + 's',
         });
         timer = setTimeout(run, wait);
-        wait = Math.min(wait * 2, RESTART_MAX_MS);
+        wait = wait ? Math.min(wait * 2, RESTART_MAX_MS) : RESTART_MIN_MS;
       });
     }
 
