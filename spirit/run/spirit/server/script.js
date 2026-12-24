@@ -139,7 +139,6 @@ function readBody(stream, opts) {
   });
 }
 
-const BODY_STALL_MS = 500;
 function readJsonBody(req, opts) {
   if (req[BODY_PROMISE]) return req[BODY_PROMISE];
   const max = opts && typeof opts.max === 'number' ? opts.max : limits.BODY_MAX;
@@ -157,19 +156,10 @@ function readJsonBody(req, opts) {
       return;
     }
 
-    let stall = null;
-    const stalled = () => {
-      const err = new Error('the body stopped coming');
-      err.statusCode = 408;
-      reject(err);
-    };
-    const arm = () => { clearTimeout(stall); stall = setTimeout(stalled, BODY_STALL_MS); };
-    arm();
     readBody(req, {
       max: max,
-      onBytes: seen => { req[BODY_BYTES] = seen; arm(); },
+      onBytes: seen => { req[BODY_BYTES] = seen; },
     }).then(body => {
-      clearTimeout(stall);
       if (!body) {
         resolve({});
         return;
@@ -180,7 +170,6 @@ function readJsonBody(req, opts) {
         reject(err);
       }
     }, err => {
-      clearTimeout(stall);
       if (err && err.statusCode === 413) tooBig();
       else reject(err);
     });

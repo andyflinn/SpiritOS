@@ -66,7 +66,6 @@ socket, a scratch home for what it writes, and process.exit planted where it wou
 - `readJsonBody`, `bodyBytes`, `useBody`: parsed, `{}` for empty, bad JSON rejects; one promise per request; a declared
   length past `BODY_MAX` refused before reading, and a chunked one by the running total, 413 and the socket destroyed;
   `bodyBytes` 0 before, the count after; what `useBody` sets is the body later readers get (goal/G41.15).
-- A body that stops coming, no byte of it for half a second (`BODY_STALL_MS`), is ended: `readJsonBody` rejects with 408 at once (goal/G49.75; Andy, 2026-12-24: *"a MAX_PAYLOAD sized body should arrive in a few milliseconds, why the fuck wait 10 seconds?????"*). The relay, its request timeout off for its streams, held such a post open for good.
 - `refuseTooBig`, `nodeRefusal`, `parseRequestPath`, `answerClientErrors`: 413 and true past `BODY_MAX`; "not now" with
   `node-not-now`, the status varying and the string never; 400 and null for `/%zz`, `/%` and `/%00` (goal/G41.30); an
   unparseable request answered 400 in order, a reset only destroyed.
