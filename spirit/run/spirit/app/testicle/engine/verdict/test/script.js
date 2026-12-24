@@ -4,7 +4,7 @@ const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/app/testicle/engine/verdict/script.js';
 
 let V = null;
-const OWN_RUN = { batch: false, whole: false, killed: false, reason: '', ownSuite: true };
+const OWN_RUN = { killed: false, reason: '' };
 
 test.run('spirit/app/testicle/engine/verdict/script.js loads, handing out TITLES, OWN, isOwn, turnsRed, cleansUnheard and unheard', 0.4, function () {
   try { V = LOADER.requireScript(SUBJECT); } catch (e) { V = null; }
@@ -19,15 +19,15 @@ test.run('a red own check turns the verdict red; a green own check or a red of t
   if (!V) return false;
   return (V.turnsRed(V.TITLES.LEFTOVER, false) === true && V.turnsRed(V.TITLES.LEFTOVER, true) === false && V.turnsRed('a check of the suite', false) === false) || false;
 }, test.limit.quick);
-test.run('unreported titles are deleted after a run of the own suite that ended on its own', 0.6, function () {
+test.run('unreported titles are deleted after any run of any suite that ended on its own: its own suite, a shared suite, a batch or a whole-tree run', 0.6, function () {
   return (!!V && V.cleansUnheard(OWN_RUN) === true) || false;
 }, test.limit.quick);
-test.run('unreported titles are deleted after a run of the own suite that went to its end with a check cut for time in it, hung but not killed', 0.6, function () {
+test.run('unreported titles are deleted after a run that went to its end with a check cut for time in it, hung but not killed', 0.6, function () {
   return (!!V && V.cleansUnheard(Object.assign({}, OWN_RUN, { reason: 'hung' })) === true) || false;
 }, test.limit.quick);
-test.run('no title is deleted after a batch, a whole-tree run, a killed or crashed run, or a suite not its own', 0.8, function () {
+test.run('no title is deleted after a killed or crashed run', 0.8, function () {
   if (!V) return false;
-  const runs = [{ batch: true }, { whole: true }, { killed: true }, { killed: true, reason: 'hung' }, { reason: 'crashed' }, { ownSuite: false }];
+  const runs = [{ killed: true }, { killed: true, reason: 'hung' }, { reason: 'crashed' }];
   return runs.every(function (o) { return V.cleansUnheard(Object.assign({}, OWN_RUN, o)) === false; }) || false;
 }, test.limit.quick);
 test.run('the unreported titles are those tested before the run began, each once, the own checks left out', 0.8, function () {

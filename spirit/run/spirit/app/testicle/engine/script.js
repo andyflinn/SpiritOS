@@ -1694,7 +1694,7 @@ function dropUnheard(script, suite, since) {
   VERDICT.unheard(testTable.ofSuite(script, suite), since).forEach(function (title) {
     const gone = testTable.rowsOf(script, suite, title);
     db.exec('BEGIN');
-    try { testTable.eraseTitle(suite, title); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); logError('dropUnheard ' + suite + ' ' + title, e); return; }
+    try { if (ownTestOf(script) === suite) testTable.eraseTitle(suite, title); else testTable.erase(script, suite, title); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); logError('dropUnheard ' + suite + ' ' + title, e); return; }
     gone.forEach(function (g) { tell('testicle', serve.test(g), 'deleted'); });
   });
 }
@@ -1721,7 +1721,7 @@ function suiteSuccess(a) {
     job.lastVerdict = now;
     if (job.script === script) job.gotVerdict = true;
     if (job.script === script && a.success && ownTestOf(script) === suite) crashCleared(script, Number(job.launchedAt || job.started) || 0);
-    if (job.script === script && VERDICT.cleansUnheard({ batch: job.batch, whole: job.whole, killed: job.killed, reason: a.reason, ownSuite: ownTestOf(script) === suite })) dropUnheard(script, suite, Number(job.launchedAt || job.started) || 0);
+    if (VERDICT.cleansUnheard({ killed: job.killed, reason: a.reason })) dropUnheard(script, suite, Number(job.launchedAt || job.started) || 0);
   }
   const broke = !a.success && (a.reason === 'crashed' || a.reason === 'hung');
   if (broke) suiteTable.reason(script, suite, a.reason);
