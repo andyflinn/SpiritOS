@@ -294,7 +294,7 @@ test.run('with green alone and words typed, it asks the search with no from, so 
   await c.evaluate('window.__asks = []');
   const typed = await c.evaluate('(function () { var t = Array.prototype.slice.call(document.querySelectorAll("#zzBox input[id$=\\"text\\"]")).filter(function (x) { return !(x.closest && x.closest("[id$=\\"selectors\\"]")); })[0]; if (!t) return false; t.value = "beta passes"; t.dispatchEvent(new Event("input", { bubbles: true })); return true; }())');
   if (!typed) return false;
-  await until(async function () { const l = await column(2); const n = ((await c.evaluate('window.__asks')) || []).length; return n > 0 && l.some(function (t) { return t.indexOf('beta passes, number') === 0; }); }, 10000);
+  await until(async function () { const l = (await planted0()).map(titleOf); const n = ((await c.evaluate('window.__asks')) || []).length; return n > 0 && l.some(function (t) { return t.indexOf('beta passes, number') === 0; }); }, 10000);
   const asks = ((await c.evaluate('window.__asks')) || []).filter(function (a) { return a && a.text === 'beta passes'; });
   return (asks.length > 0 && asks.every(function (a) { return a.result === 'green' && a.from === undefined; })) || false;
 }, test.limit.slow, { why: 'it types and waits for the asks to settle' });

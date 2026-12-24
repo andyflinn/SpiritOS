@@ -70,6 +70,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
         var off = (values && values.result) || {};
         if (off.red && !off.green) a.result = 'green';
         if (off.green && !off.red) a.result = 'red';
+        if (values && values.slow === true) a.slow = true;
         if (scriptSel.value) a.script = String(scriptSel.value);
         if (suiteSel.value) a.suite = String(suiteSel.value);
         return a;
@@ -106,6 +107,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
           { name: 'result', multi: true, keepOne: true, off: ['green'],
             choices: [{ value: 'red', icon: window.spirit.requireScript('spirit/element/testicleWords/script.js').result(false), word: 'red' }, { value: 'green', icon: window.spirit.requireScript('spirit/element/testicleWords/script.js').result(true), word: 'green' }],
             test: function (row, off) { var o2 = off || {}; return row && (row.verified ? !o2.green : !o2.red) ? 1 : 0; } },
+          { name: 'slow', toggle: true, icon: '⏱️', word: 'slow', test: function (row, on) { return !on || (row && !row.verified && row.slow === true) ? 1 : 0; } },
         ],
         selectors: [
           { name: 'script', element: scriptSel, test: function (row) { return !scriptSel.value || (row && row.script === scriptSel.value) ? 1 : 0; } },
