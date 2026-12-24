@@ -206,13 +206,25 @@ function facePost(verb, o) {
 }
 const JSONT = 'application/json';
 function own() { return 'https://' + FP.R.members.harbour.host; }
+function faceCall(request) {
+  const H = FP.R.members.harbour;
+  const body = JSON.stringify({ call: 'spirit.relay.face.call', args: { request: JSON.stringify(request) } });
+  const q = http.request({ host: '127.0.0.1', port: FP.R.port, path: '/spirit', method: 'POST', headers: { Host: H.host, Cookie: 'spirit_face=' + H.sid, Origin: own(), 'Content-Type': JSONT, 'Content-Length': Buffer.byteLength(body) } }, function (r) { r.resume(); });
+  q.on('error', function () {  });
+  q.end(body);
+  return q;
+}
+function markedCall() { return faceCall({ call: 'spirit.zzmarker', args: {} }); }
 async function faceRefused(o) {
   if (!FP.R || !FP.R.up) return false;
   const from = FP.R.lines.length;
   const r = await facePost('face.call', o);
-  await when(function () { return faceEvents(from).length > 0; }, 100);
+  const q = markedCall();
+  const marked = function () { return faceEvents(from).some(function (l) { return l.line.indexOf('zzmarker') !== -1; }); };
+  const came = await when(marked, 5000);
+  q.destroy();
   const ev = faceEvents(from);
-  return (r.status >= 400 && r.status < 500 && !ev.length) || false;
+  return (r.status >= 400 && r.status < 500 && came && ev.length === 1) || false;
 }
 test.run('a scratch relay comes up with two faces, present and logged in', 0.2, async function () {
   await started;
@@ -235,9 +247,11 @@ test.run('a spirit.relay.face.call with another member\'s session at this face\'
 test.run('the face\'s own page, its Origin and json, still reaches its node', 0.2, async function () {
   if (!FP.R || !FP.R.up) return false;
   const from = FP.R.lines.length;
-  await facePost('face.call', { origin: own(), type: JSONT, args: { request: JSON.stringify({ call: 'spirit.card', args: {} }) } });
+  const q = faceCall({ call: 'spirit.card', args: {} });
+  const came = await when(function () { return faceEvents(from).length > 0; }, 5000);
+  q.destroy();
   const ev = faceEvents(from);
-  return (ev.length === 1 && ev[0].stream === 'harbour') || false;
+  return (came && ev.length === 1 && ev[0].stream === 'harbour') || false;
 }, test.limit.slow, { why: 'it posts a face call through the relay to its node' });
 test.run('a spirit.relay.face.state call with an Origin of another face is refused with a 4xx', 0.8, async function () {
   if (!FP.R || !FP.R.up) return false;
@@ -291,6 +305,36 @@ function broke(r) {
   if (/handler-failed|the handler failed/.test(r.text)) return true;
   return false;
 }
+
+const HN = { R: null, R2: null, plain: null, hinted: null };
+const cardAsk = function (relay) {
+  const A = relay.auth;
+  const who = A.generateIdentity('hinter');
+  const text = JSON.stringify({ call: 'spirit.relay.card', args: {} });
+  return { A: A, who: who, body: { from: who.publicKey, text: text, sig: A.sign(who.privateKey, A.postMessage(who.publicKey, '', text)) } };
+};
+test.run('two scratch relays come up, and a signed card ask is posted to one as it is and to the other with hints beside it', 0.2, async function () {
+  await started;
+  HN.R = BOTH.P;
+  HN.R2 = BOTH.F;
+  if (!HN.R.up || !HN.R2.up) return false;
+  HOST = new URL(HN.R.base).host;
+  HN.plain = await post(HN.R.base, 'card', cardAsk(HN.R).body);
+  HOST = new URL(HN.R2.base).host;
+  const c = cardAsk(HN.R2);
+  const hints = ['MCowBQYDK2VwAyEAHINTHINTHINTHINTHINTHINTHINTHINTHINTHINTHINT='];
+  const hintSig = typeof c.A.hintMessage === 'function' ? c.A.sign(c.who.privateKey, c.A.hintMessage(c.body.sig, hints)) : 'AAAA';
+  HN.hinted = await post(HN.R2.base, 'card', Object.assign({}, c.body, { hints: hints, hintSig: hintSig }));
+  return (!!HN.plain && !!HN.hinted && !!HN.plain.status && !!HN.hinted.status) || false;
+}, test.limit.slow, { why: 'it posts a card ask to each of two scratch relays' });
+test.run('a post with no hints is taken', 0.2, function () {
+  if (!HN.plain) return false;
+  return HN.plain.status === 200 || false;
+}, test.limit.quick);
+test.run('a post with hints is taken no more: refused as a bad request', 0.2, function () {
+  if (!HN.hinted) return false;
+  return HN.hinted.status === 400 || false;
+}, test.limit.quick);
 
 const G = { relay: null, base: '', plain: null, list: null, verbs: {}, RAWS: [], ASKS: [], killer: false, hungAfter: [], thrown: false };
 function signed(id, text) {
@@ -665,11 +709,12 @@ async function answered(headers) {
   return { viewer: await viewer };
 }
 async function ready() { return !!BA.R && !!BA.R.up && running(BA.R.child); }
+async function survives() { const r = await getOf(BA.R.port, new URL(BA.R.base).host, '/'); return (r.status !== 0 && running(BA.R.child)) || false; }
 async function badStatus(status) {
   if (!BA.R || !BA.R.up) return false;
   if (!(await ready())) return false;
   BA.got[status] = await answered({ 'X-Spirit-Status': status, 'X-Spirit-Type': 'text/plain' });
-  return !(await when(function () { return !running(BA.R.child); }, 100)) || false;
+  return await survives();
 }
 function viewerGot(status) {
   const got = BA.got[status];
@@ -697,7 +742,7 @@ test.run('an answer with a bad x-spirit-type leaves the relay still running', 0.
   if (!BA.R || !BA.R.up) return false;
   if (!(await ready())) return false;
   await answered({ 'X-Spirit-Status': '200', 'X-Spirit-Type': 'text/\x7fbad' });
-  return !(await when(function () { return !running(BA.R.child); }, 100)) || false;
+  return await survives();
 }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
 test.run('a good status, 201, still reaches the viewer as it is', 0.2, async function () {
   if (!BA.R || !BA.R.up) return false;
@@ -705,36 +750,6 @@ test.run('a good status, 201, still reaches the viewer as it is', 0.2, async fun
   const good = await answered({ 'X-Spirit-Status': '201', 'X-Spirit-Type': 'text/plain' });
   return good.viewer === 201 || false;
 }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
-
-const HN = { R: null, R2: null, plain: null, hinted: null };
-const cardAsk = function (relay) {
-  const A = relay.auth;
-  const who = A.generateIdentity('hinter');
-  const text = JSON.stringify({ call: 'spirit.relay.card', args: {} });
-  return { A: A, who: who, body: { from: who.publicKey, text: text, sig: A.sign(who.privateKey, A.postMessage(who.publicKey, '', text)) } };
-};
-test.run('two scratch relays come up, and a signed card ask is posted to one as it is and to the other with hints beside it', 0.2, async function () {
-  await started;
-  HN.R = BOTH.P;
-  HN.R2 = BOTH.F;
-  if (!HN.R.up || !HN.R2.up) return false;
-  HOST = new URL(HN.R.base).host;
-  HN.plain = await post(HN.R.base, 'card', cardAsk(HN.R).body);
-  HOST = new URL(HN.R2.base).host;
-  const c = cardAsk(HN.R2);
-  const hints = ['MCowBQYDK2VwAyEAHINTHINTHINTHINTHINTHINTHINTHINTHINTHINTHINT='];
-  const hintSig = typeof c.A.hintMessage === 'function' ? c.A.sign(c.who.privateKey, c.A.hintMessage(c.body.sig, hints)) : 'AAAA';
-  HN.hinted = await post(HN.R2.base, 'card', Object.assign({}, c.body, { hints: hints, hintSig: hintSig }));
-  return (!!HN.plain && !!HN.hinted && !!HN.plain.status && !!HN.hinted.status) || false;
-}, test.limit.slow, { why: 'it posts a card ask to each of two scratch relays' });
-test.run('a post with no hints is taken', 0.2, function () {
-  if (!HN.plain) return false;
-  return HN.plain.status === 200 || false;
-}, test.limit.quick);
-test.run('a post with hints is taken no more: refused as a bad request', 0.2, function () {
-  if (!HN.hinted) return false;
-  return HN.hinted.status === 400 || false;
-}, test.limit.quick);
 
 const BAN = { R: null, last: null, sent: 0 };
 test.run('a stranger that posts too early a thousand and more times is told to wait a finite time, an hour at most', 0.4, async function () {
