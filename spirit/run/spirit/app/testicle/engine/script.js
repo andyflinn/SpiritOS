@@ -681,8 +681,8 @@ function eraseUnreported(script, suite, started) {
     rows.forEach(function (r) { tell('testicle', serve.test(r), 'deleted'); });
   });
 }
-function eraseUnreportedElsewhere(suite, started) {
-  testTable.titlesElsewhere(suite, suite).filter(function (t) { return Number(t.last) < started; }).forEach(function (t) {
+function eraseUnreportedElsewhere(suite, started, judged) {
+  testTable.titlesElsewhere(suite, suite).filter(function (t) { return Number(t.last) < started && !!judged[t.script]; }).forEach(function (t) {
     const rows = testTable.rowsOf(t.script, suite, t.test);
     testTable.erase(t.script, suite, t.test);
     rows.forEach(function (r) { tell('testicle', serve.test(r), 'deleted'); });
@@ -692,7 +692,7 @@ function jobEnded(j) {
   if (j.stopped) return;
   if (j.classify) return classifyEnded(j);
   if (j.wholeSuccess && !j.wholeBroke && !j.killed) {
-    try { eraseUnreportedElsewhere(j.suite, j.started); } catch (e) { logError('eraseUnreportedElsewhere ' + j.suite, e); }
+    try { eraseUnreportedElsewhere(j.suite, j.started, j.reported || {}); } catch (e) { logError('eraseUnreportedElsewhere ' + j.suite, e); }
   }
   if (j.batch) {
     j.scripts.filter(function (s) { return !j.killed || s === j.killedAt; }).forEach(function (s) {
