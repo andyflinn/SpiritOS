@@ -161,7 +161,7 @@ function openFace() {
   return pageOpened;
 }
 let mountDone = null;
-const diag = function (where) { return function (e) { try { require('fs').appendFileSync(require('path').join(require('os').tmpdir(), 'spirit-cw-diag.txt'), new Date().toISOString() + ' ' + where + ' ' + String((e && e.stack) || e) + ' c=' + JSON.stringify(c && (c.error || (c.sock && c.sock.readyState))) + '\n'); } catch (x) {  } throw e; }; };
+const diag = function (where) { return function (e) { try { require('fs').appendFileSync('D:/lab/tmp/spirit-cw-diag.txt', new Date().toISOString() + ' ' + where + ' ' + String((e && e.stack) || e) + ' c=' + JSON.stringify(c && (c.error || (c.sock && c.sock.readyState))) + '\n'); } catch (x) {  } throw e; }; };
 function mountFace() {
   if (!mountDone) mountDone = openFace().then(null, diag('openFace')).then(async function () {
     if (!N || !N.up) return false;
