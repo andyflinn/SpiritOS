@@ -22,9 +22,12 @@ test.run('a red own check turns the verdict red; a green own check or a red of t
 test.run('unreported titles are deleted after a run of the own suite that ended on its own', 0.6, function () {
   return (!!V && V.cleansUnheard(OWN_RUN) === true) || false;
 }, test.limit.quick);
-test.run('no title is deleted after a batch, a whole-tree run, a killed, crashed or hung run, or a suite not its own', 0.8, function () {
+test.run('unreported titles are deleted after a run of the own suite that went to its end with a check cut for time in it, hung but not killed', 0.6, function () {
+  return (!!V && V.cleansUnheard(Object.assign({}, OWN_RUN, { reason: 'hung' })) === true) || false;
+}, test.limit.quick);
+test.run('no title is deleted after a batch, a whole-tree run, a killed or crashed run, or a suite not its own', 0.8, function () {
   if (!V) return false;
-  const runs = [{ batch: true }, { whole: true }, { killed: true }, { reason: 'crashed' }, { reason: 'hung' }, { ownSuite: false }];
+  const runs = [{ batch: true }, { whole: true }, { killed: true }, { killed: true, reason: 'hung' }, { reason: 'crashed' }, { ownSuite: false }];
   return runs.every(function (o) { return V.cleansUnheard(Object.assign({}, OWN_RUN, o)) === false; }) || false;
 }, test.limit.quick);
 test.run('the unreported titles are those tested before the run began, each once, the own checks left out', 0.8, function () {

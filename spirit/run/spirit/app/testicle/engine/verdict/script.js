@@ -14,7 +14,7 @@
 
   function isOwn(title) { return OWN.indexOf(title) !== -1; }
   function turnsRed(title, verified) { return !verified && isOwn(title); }
-  function cleansUnheard(run) { return !run.batch && !run.whole && !run.killed && run.reason !== 'crashed' && run.reason !== 'hung' && !!run.ownSuite; }
+  function cleansUnheard(run) { return !run.batch && !run.whole && !run.killed && run.reason !== 'crashed' && !!run.ownSuite; }
   function unheard(rows, since) {
     if (!since) return [];
     const out = [];
