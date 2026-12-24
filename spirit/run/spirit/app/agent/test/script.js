@@ -221,15 +221,27 @@ test.after(async function () {
   if (N.oldDefault) await call('spirit.provider.offer.set', { id: N.oldDefault, default: true });
   for (const id of [N.one, N.other]) if (id) await call('spirit.provider.offer.delete', { id: id });
   for (const id of [N.p, N.q]) if (id) await call('spirit.provider.delete', { id: id });
-  await N.node.stop();
+  await agentOff();
   if (N.planted) N.planted.restore();
-  await N.node.start();
+  await agentOn();
 });
 async function call(name, args) {
   if (!N.node || !N.node.up) return { status: 0, body: null };
   return labCall(N.node.port, name, args);
 }
 const ok = function (r) { return r.status === 200 && !!r.body && r.body.ok !== false; };
+const pipeGone = function () {
+  const at = spirit.requireScript('spirit/app/adapter/script.js').pipePathFor(N.node.run, 'spirit/app/agent', process.platform);
+  return new Promise(function (r) { const c = require('net').connect(at); c.once('connect', function () { c.destroy(); r(false); }); c.once('error', function () { r(true); }); });
+};
+const agentOff = async function () {
+  await call('spirit.app.active', { key: 'spirit.app.agent', active: false });
+  return until(pipeGone, 30000);
+};
+const agentOn = async function () {
+  await call('spirit.app.active', { key: 'spirit.app.agent', active: true });
+  return until(async function () { return ok(await agent('debug', {})); }, 30000);
+};
 const idOf = function (r) { return ok(r) && typeof r.body.id === 'string' ? r.body.id : ''; };
 const agent = function (verb, args) { return call('spirit.app.agent.' + verb, args); };
 const refused = function (r) { return !!r.body && r.status >= 400 && r.status < 500; };
@@ -255,10 +267,10 @@ test.run('the provided node is up with the agent on, its agent table new, and tw
   const at = 'http://127.0.0.1:' + STAND.server.address().port;
   N.node = await providedNode({ servers: ['spirit.app.agent'] });
   if (!N.node || !N.node.up || !N.node.run) return false;
-  await N.node.stop();
+  if (!(await agentOff())) return false;
   N.planted = planter(N.node.run, test);
   AGENT_DB.forEach(function (rel) { N.planted.remove(rel); });
-  if (!(await N.node.start())) return false;
+  if (!(await agentOn())) return false;
   N.oldDefault = await offerDefault();
   const up = await until(async function () { return ok(await agent('debug', {})); }, 30000);
   const p = idOf(await call('spirit.provider.add', { icon: '🦙', label: 'zalpha', url: at + '/v1' }));
@@ -402,21 +414,20 @@ const columns = function (db) { return db.prepare('PRAGMA table_info("model")').
 test.run('an agent table made before task gets the column at start, its rows kept with nothing in it', 0.2, async function () {
   const was = await models();
   if (!was || !was['m-img']) return false;
-  await N.node.stop();
+  if (!(await agentOff())) return false;
   const file = dbFile(require('path').join(N.node.run, 'spirit', 'state'));
   if (!file) return false;
   const { DatabaseSync } = require('node:sqlite');
   let db = new DatabaseSync(file);
   if (columns(db).indexOf('task') !== -1) db.exec('ALTER TABLE "model" DROP COLUMN task');
   db.close();
-  await N.node.start();
-  await until(async function () { return ok(await agent('debug', {})); }, 30000);
+  await agentOn();
   const is = await models();
   db = new DatabaseSync(file, { readOnly: true });
   const has = columns(db).indexOf('task') !== -1;
   db.close();
   return (has && !!is && !!is['m-img'] && is['m-img'].id === was['m-img'].id && is['m-img'].task === '') || false;
-}, test.limit.long, { why: 'the node is restarted' });
+}, test.limit.long, { why: 'the agent is switched off and on' });
 test.run('the next Ask writes the task into it', 0.2, async function () {
   const said = await fill(N.p);
   const m = await models();
@@ -482,14 +493,13 @@ test.run('with no chat provider left, fill with nothing picked removes the gone 
 }, test.limit.quick);
 
 const asOld = async function (change) {
-  await N.node.stop();
+  if (!(await agentOff())) return false;
   const file = dbFile(require('path').join(N.node.run, 'spirit', 'state'));
   if (!file) return false;
   const { DatabaseSync } = require('node:sqlite');
   const db = new DatabaseSync(file);
   try { change(db); } finally { db.close(); }
-  await N.node.start();
-  return until(async function () { return ok(await agent('debug', {})); }, 30000);
+  return agentOn();
 };
 test.run('an agent model table made before useProbability gets the column at start, its rows kept, at 0', 0.2, async function () {
   const id = idOf(await agent('model.add', { label: 'zz-old-model', useProbability: 0.5 }));
@@ -501,7 +511,7 @@ test.run('an agent model table made before useProbability gets the column at sta
   const has = columns(look).indexOf('useProbability') !== -1;
   look.close();
   return (has && !!got && ok(got) && got.body.label === 'zz-old-model' && got.body.useProbability === 0) || false;
-}, test.limit.long, { why: 'the node is restarted' });
+}, test.limit.long, { why: 'the agent is switched off and on' });
 
 const TEMP_OF = { job: { icon: '🧰', job: 'zz' }, persona: { icon: '🧙', persona: 'zz' } };
 test.run('a persona added with no temperature holds -1, and get answers it', 0.2, async function () {
@@ -556,7 +566,7 @@ test.run('a persona table made before temperature gets the column at start, its 
   const has = ['persona'].every(function (t) { return look.prepare('PRAGMA table_info("' + t + '")').all().some(function (c) { return c.name === 'temperature'; }); });
   look.close();
   return (has && !!b && ok(b) && b.body.label === 'zz-old-temp-persona' && b.body.temperature === -1) || false;
-}, test.limit.long, { why: 'the node is restarted' });
+}, test.limit.long, { why: 'the agent is switched off and on' });
 
 test.run('The Agent app\'s manifest says intrinsic: true', 0.2, function () {
   let manifest = {};
