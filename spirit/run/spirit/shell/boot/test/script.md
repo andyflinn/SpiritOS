@@ -51,3 +51,4 @@ address map (serveCommon's PAGE_FILES and pageFile) is gone. spirit.js loads it 
 - An old face/ path left in boot, spirit.js or face.html.
 
 - boot.js keeps no stream loop of its own (box v148): it reads no stream body and fetches no /face/stream itself.
+- On a sealed face stream one sealed line may hold several events, one per line inside it: boot.js opens it once and hands on each (goal/G49.75).

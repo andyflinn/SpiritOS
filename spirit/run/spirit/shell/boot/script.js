@@ -119,7 +119,7 @@
     if (!L.sealed) { deliver(got); return Promise.resolve(); }
     return Promise.resolve(spirit.requireScript('spirit/shell/seal/script.js')).then(function (seal) {
       return seal.open(L.key.privateKey, L.key.publicKey, L.node.publicKey, L.key.publicKey, got);
-    }).then(function (o) { if (o) deliver(JSON.parse(o.text)); });
+    }).then(function (o) { if (o) String(o.text).split('\n').forEach(function (t) { if (t) deliver(JSON.parse(t)); }); });
   }
   function openStream() {
     if (state.home || stream) return;
