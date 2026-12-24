@@ -247,9 +247,10 @@
           ok: res.statusCode >= 200 && res.statusCode < 300,
           headers: { get: function (name) { var v = res.headers[String(name).toLowerCase()]; return v === undefined ? null : String(v); } },
           get body() {
+            var open = true;
             if (!web) web = new ReadableStream({
-              start: function (c) { res.on('data', function (d) { c.enqueue(new Uint8Array(d)); }); res.on('end', function () { c.close(); }); res.on('error', function (er) { c.error(er); }); },
-              cancel: function () { res.destroy(); },
+              start: function (c) { res.on('data', function (d) { if (open) c.enqueue(new Uint8Array(d)); }); res.on('end', function () { if (open) { open = false; c.close(); } }); res.on('error', function (er) { if (open) { open = false; c.error(er); } }); },
+              cancel: function () { open = false; res.destroy(); },
             });
             return web;
           },
