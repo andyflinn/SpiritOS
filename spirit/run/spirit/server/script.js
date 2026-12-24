@@ -809,7 +809,28 @@ function ownersAuth(auth) {
     },
   });
 }
+const BODY_STALL_MS = 500;
+function guardBody(req, res) {
+  const length = Number(req.headers['content-length']) || 0;
+  const chunked = /chunked/i.test(String(req.headers['transfer-encoding'] || ''));
+  if ((!length && !chunked) || req.complete) return;
+  const done = function () { try { req.setTimeout(0); } catch (e) {  } };
+  req.setTimeout(BODY_STALL_MS, function () {
+    if (req.complete) { done(); return; }
+    if (!res.headersSent) {
+      try {
+        res.writeHead(408, { 'Content-Type': 'application/json; charset=utf-8', Connection: 'close' });
+        res.end(JSON.stringify({ ok: false, code: 'body-stalled', error: 'the body stopped arriving' }));
+      } catch (e) {  }
+    }
+    setImmediate(function () { try { req.socket.destroy(); } catch (e) {  } });
+  });
+  req.on('end', done);
+  req.on('close', done);
+}
+
 const server = http.createServer((req, res) => {
+  guardBody(req, res);
   const owners = isLoopbackAddress(req.socket.remoteAddress) && isValidHost(req.headers.host);
   const relays = !!relayAt && (!owners || !!req.headers['x-spirit-call'] || String(req.url || '').split('?')[0] === '/face/allowed');
   if (relays) { relayAt.handle(req, res); return; }
