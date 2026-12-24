@@ -1897,7 +1897,6 @@ const CODES = {
   'no-current-red': { status: 404, text: 'the script has no current red' },
   'not-the-asker': { status: 400, text: 'holder must be the asker\'s own ID' },
   'held': { status: 409, text: 'the script is held, and the hold has not expired' },
-  'owner-only': { status: 403, text: 'only the repo owner\'s node grants time' },
 };
 
 module.exports = { wholeLab: wholeLab, runRed: runRed, exposedSet: exposedSet, exposedGet: exposedGet, clearScriptJson: clearScriptJson, scriptSearch: scriptSearch, redVerb: redVerb, run: run, runAll: runAll, runAllCancel: runAllCancel, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
