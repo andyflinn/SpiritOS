@@ -227,7 +227,7 @@ test.run('a scratch node seated as the owner of a scratch relay comes up', 0.2, 
   const ownB = (await askNA(NA.a, 'spirit.branch', {})).body;
   NA.own = ownB && Array.isArray(ownB.branches) ? ownB.branches : null;
   return Array.isArray(NA.own) || false;
-}, test.limit.long, { why: 'it starts a scratch relay and a scratch node, restarts the node and seats it' });
+}, test.limit.long, { setup: true, why: 'it starts a scratch relay and a scratch node, restarts the node and seats it; every relay check after it runs on them' });
 test.run('the relay answers the plain card ask as a node does: its receipt carries its node card, signed by the relay', 0.4, async function () {
   if (!NA.rk || !NA.stream) return false;
   const r = await askNA(NA.a, 'spirit.peer.post', { to: NA.rk, text: JSON.stringify({ v: 1, body: { card: true } }) });
@@ -589,7 +589,7 @@ test.run('two scratch nodes come up seated on one scratch relay, A its owner and
   if (!(await made(T.a, NAME + '.acquire', { publicKey: T.kb, publicLabel: 'Zz Bee' }))) return false;
   if (!(await made(T.b, NAME + '.acquire', { publicKey: T.ka, publicLabel: 'Zz Ay' }))) return false;
   return await until(function () { return T.streamB.events.some(function (e) { return e.kind === 'spirit.peer' && !!e.data && e.data.status === 'delivered'; }); }, 10000) || false;
-}, test.limit.long, { why: 'it starts a scratch relay and two scratch nodes, restarts A and seats both, B once it holds its invite' });
+}, test.limit.long, { setup: true, why: 'it starts a scratch relay and two scratch nodes, restarts A and seats both, B once it holds its invite; every peer check after it runs on them' });
 test.run('A\'s spirit.subscribe and B\'s are open, as a face of each opens it, each having heard its snapshot', 0.2, function () {
   return [T.streamA, T.streamB].every(function (s) { return !!s && s.events.some(function (e) { return e.kind === 'snapshot'; }); }) || false;
 }, test.limit.quick);
