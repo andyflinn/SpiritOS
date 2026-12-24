@@ -127,7 +127,7 @@ test.run('scratchTree hands out a lab node\'s tree, starting no program: its tre
   W.copies = tempCopies() - before;
   t.release();
   return under(W.first.root, LAB_NODES) || false;
-}, test.limit.quick);
+}, test.limit.quick, { setup: true, why: 'it takes the lab node the next checks read' });
 test.run('no copy of the tree is made for the lab node in the temp folder', 0.4, function () {
   if (!W.first) return false;
   return W.copies === 0 || false;
@@ -381,17 +381,22 @@ test.run('providedNode starts no node: with no node provided (SPIRIT_MOUNT_BASE 
 const RS = {};
 const pidOf = function (n) { const L = spirit.requireScript('spirit/testicle/labNodes/script.js'); try { return require('fs').readFileSync(require('path').join(L.NODES, require('path').basename(n.root) + '.pid'), 'utf8').trim(); } catch (e) { return ''; } };
 const answersAt = function (base) { return spirit.requireScript('spirit/testicle/headLessChrome/script.js').labCall(new URL(base).port, 'spirit.branch').then(function (r) { return r.status === 200; }); };
+test.after(async function () {
+  if (!RS.n || !RS.n.base) return;
+  if (RS.busy) { try { await RS.busy; } catch (e) {  } }
+  if (!(await answersAt(RS.n.base))) await RS.n.start();
+});
 test.run('the provided node\'s stop leaves its address answering nothing', 0.4, async function () {
   const H = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
   RS.n = await H.providedNode({});
   if (!RS.n.up) return false;
   RS.pid = pidOf(RS.n);
-  RS.stopped = await RS.n.stop();
+  RS.stopped = await (RS.busy = RS.n.stop());
   return (RS.stopped && !(await answersAt(RS.n.base))) || false;
 }, test.limit.slow, { why: 'it stops the provided node and waits until its address answers nothing' });
 test.run('the provided node\'s start brings it back on the same address', 0.4, async function () {
   if (!RS.stopped) return false;
-  RS.started = await RS.n.start();
+  RS.started = await (RS.busy = RS.n.start());
   return (RS.started && (await answersAt(RS.n.base))) || false;
 }, test.limit.slow, { why: 'it starts the provided node again and waits until it answers' });
 test.run('the node started again is noted as the lab node\'s, so the world\'s release stops it', 0.4, function () {
@@ -420,7 +425,7 @@ test.run('the node started again is no process the suite left: its parent is not
 test.run('the provided node\'s restart stops it and brings it back on the same address', 0.4, async function () {
   if (!RS.started) return false;
   const before = pidOf(RS.n);
-  const up = await RS.n.restart();
+  const up = await (RS.busy = RS.n.restart());
   return (up && (await answersAt(RS.n.base)) && pidOf(RS.n) !== before) || false;
 }, test.limit.slow, { why: 'it restarts the provided node and waits until it answers' });
 test.run('the world, told reset, starts its node again on the same address with spirit/state cleared but its key pair and its port', 0.6, async function () {
@@ -468,7 +473,7 @@ test.run('the world hands its node out on asking: the first run to ask gets it a
   const first = await w.by('run one');
   const again = await w.by('run one');
   return first.up === true && again.up === true && w.there();
-}, test.limit.long, { why: 'it starts a world of its own' });
+}, test.limit.long, { setup: true, why: 'it starts a world of its own' });
 test.run('the next run to ask gets the same node process as it stands, not reset and not started again, and it answers', 0.7, async function () {
   const w = await askedWorld();
   if (!w.said.ask || !w.there()) return false;
