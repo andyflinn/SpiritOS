@@ -28,8 +28,7 @@ it on. A crash is no exception: the exit code is enough to tell us to fix it, an
 processes the node starts are its apps' servers and its cgi apps' runs; each run is launched as every process is, on its app's
 job, so the processes judged here are planted cgi apps, each switched on and run by a call of its verb run.
 
-- **DEBUG off: nothing a process writes to stdout or stderr is in its job's log**, by console or written raw, a crash's
-  included.
+- **DEBUG off: nothing a process writes to stdout or stderr is in its job's log**, by console or written raw, but for one thing: a process that ends with an error has the last lines of its error output (20 lines, 4 KB at most) put in its job's log, so every crash says why (Q80, Andy, 2026-12-24: yes). What it wrote to stdout stays out.
 - **What is structured stays**: the node's own lines, and a line the process published.
 - **A run that crashes before it answers**: its call is refused, never answered started, and its job says its non-zero exit code.
 - **A run that floods its console with 3 MB as it starts does not hang**: its run still answers started.

@@ -156,20 +156,36 @@ function installJobs(port, given) {
         SPIRIT_JOB_ID: job.id,
         SPIRIT_CALLBACK_URL: 'http://localhost:' + port + '/spirit',
       }),
-      stdio: spirit.debugLog() ? ['ignore', 'pipe', 'pipe', 'ipc'] : ['ignore', 'ignore', 'ignore', 'ipc'],
+      stdio: spirit.debugLog() ? ['ignore', 'pipe', 'pipe', 'ipc'] : ['ignore', 'ignore', 'pipe', 'ipc'],
       windowsHide: true,
     });
+    child.errTail = [];
     [child.stdout, child.stderr].forEach(function (stream) {
       if (!stream) return;
       stream.setEncoding('utf8');
       stream.on('data', function (text) {
-        String(text).split(/\r?\n/).forEach(function (line) { if (line) appendLog(job, line); });
+        String(text).split(/\r?\n/).forEach(function (line) {
+          if (!line) return;
+          if (stream === child.stderr) keepTail(child.errTail, line);
+          if (spirit.debugLog()) appendLog(job, line);
+        });
       });
     });
     updateJob(job.id, { status: 'running', data: { pid: child.pid } });
     return child;
   }
 
+  const ERR_TAIL_LINES = 20;
+  const ERR_TAIL_BYTES = 4096;
+  function keepTail(tail, line) {
+    tail.push(line);
+    while (tail.length > ERR_TAIL_LINES || (tail.length > 1 && Buffer.byteLength(tail.join('\n'), 'utf8') > ERR_TAIL_BYTES)) tail.shift();
+  }
+  function tellTail(job, child, code) {
+    if (code === 0 || spirit.debugLog() || !child || !child.errTail || !child.errTail.length) return;
+    appendLog(job, 'its error output before it ended:');
+    child.errTail.forEach(function (line) { appendLog(job, line); });
+  }
   const RESTART_MIN_MS = 1000;
   const RESTART_MAX_MS = 60000;
   const STEADY_MS = 60000;
@@ -203,6 +219,7 @@ function installJobs(port, given) {
       }
       child.on('error', function (err) { appendLog(job, 'could not start: ' + String(err)); });
       child.on('exit', function (code) {
+        tellTail(job, child, code);
         child = null;
         if (stopped) return;
         if (!restart) {

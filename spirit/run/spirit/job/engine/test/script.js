@@ -298,9 +298,9 @@ const standIn = function (act) {
     const { PassThrough } = require('stream');
     const ch = new (require('events').EventEmitter)();
     ch.pid = 4242;
-    const piped = !!opts && Array.isArray(opts.stdio) && opts.stdio[1] === 'pipe';
-    ch.stdout = piped ? new PassThrough() : null;
-    ch.stderr = piped ? new PassThrough() : null;
+    const stdio = opts && Array.isArray(opts.stdio) ? opts.stdio : [];
+    ch.stdout = stdio[1] === 'pipe' ? new PassThrough() : null;
+    ch.stderr = stdio[2] === 'pipe' ? new PassThrough() : null;
     ch.kill = function () { ch.emit('exit', null); };
     setImmediate(function () { act(ch); });
     return ch;
@@ -340,9 +340,9 @@ test.run('a process that crashes as it starts runs under the job engine', 0.2, a
   J.r2 = await onEngine(false, function (ch) { if (ch.stdout) ch.stdout.write('zzBeforeCrash\n'); if (ch.stderr) ch.stderr.write('Error: zzCrashLine\n'); endsWith(1)(ch); });
   return (!!J.r2.job && J.r2.ended) || false;
 }, test.limit.quick);
-test.run('a crashed process is no exception: its console is not in the log either', 0.2, function () {
+test.run('a crashed process\'s last error output is in its log, and nothing else it wrote to its console', 0.2, function () {
   if (!J.r2 || !J.r2.job) return false;
-  return J.r2.said.indexOf('zzCrashLine') === -1 && J.r2.said.indexOf('zzBeforeCrash') === -1 ? true : false;
+  return J.r2.said.indexOf('zzCrashLine') !== -1 && J.r2.said.indexOf('zzBeforeCrash') === -1 ? true : false;
 }, test.limit.quick);
 test.run('the crashed run\'s job says its non-zero exit code', 0.2, function () {
   const j = J.r2 && J.r2.job;
