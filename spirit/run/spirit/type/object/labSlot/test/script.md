@@ -1,6 +1,6 @@
 # spirit/type/object/labSlot/script.js
 
-The type spirit.type.object.labSlot (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a slot of testicle's lab: its id, state, holder, port, folder and since when. It is the reply of `app/testicle/lab.give.json`, `app/testicle/lab.hand.json`, `app/testicle/lab.restart.json`.
+The type spirit.type.object.labSlot (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a slot of testicle's lab: its id, state, holder, port, folder and since when. It is the reply of `app/testicle/lab.give.json` and `app/testicle/lab.hand.json`.
 
 ## Requirements
 

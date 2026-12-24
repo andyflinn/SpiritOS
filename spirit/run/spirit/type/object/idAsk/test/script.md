@@ -1,6 +1,6 @@
 # spirit/type/object/idAsk/script.js
 
-The request type of spirit.app.testicle.lab.give, spirit.app.testicle.lab.restart (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what those verbs ask for, as one type.
+The request type of spirit.app.testicle.lab.give (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what those verbs ask for, as one type.
 
 ## Requirements
 

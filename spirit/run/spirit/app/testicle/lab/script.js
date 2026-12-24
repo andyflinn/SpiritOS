@@ -151,13 +151,6 @@ async function release(s) {
   s.since = 0;
   await dropTree(s);
 }
-async function restart(a) {
-  const s = slotOf(a.id);
-  if (s.state !== 'held') throw refused('slot-free');
-  await endNode(s);
-  await startNode(s);
-  return copy(s);
-}
 async function give(a) {
   const s = slotOf(a.id);
   await release(s);
@@ -166,4 +159,4 @@ async function give(a) {
 async function reap() {
   for (const s of slots) if (s.state === 'held' && !alive(Number(s.holder))) await release(s);
 }
-module.exports = { reap: reap, hand: hand, restart: restart, give: give, slots: function () { return slots.map(copy); } };
+module.exports = { reap: reap, hand: hand, give: give, slots: function () { return slots.map(copy); } };

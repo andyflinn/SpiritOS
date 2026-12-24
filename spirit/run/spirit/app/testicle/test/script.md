@@ -31,7 +31,7 @@ an old file left, a moved file missing, the engine left inside the server.
 
 ## The lab verbs (goal/G49.60, issue 13)
 
-- `lab.hand { files }` (a textMap of the files to plant), `lab.restart { id }` and `lab.give { id }` (a word, the slot) each answer one slot: id, state, holder, port, folder, since, typed as the lab type holds them. No `op`, no other member; `lab.get` is not a verb.
+- `lab.hand { files }` (a textMap of the files to plant), `lab.give { id }` (a word, the slot) each answer one slot: id, state, holder, port, folder, since, typed as the lab type holds them. No `op`, no other member; `lab.get` is not a verb.
 - Owner only until granted, and the lease, the wait when the lab is full and the refusal of a slot not in the lab object are the lab module's tests, not this one's.
 
 ## suite.whole.lab, and suite.set without requires (goal/G49.75)

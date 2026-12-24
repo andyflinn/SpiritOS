@@ -29,9 +29,9 @@ const drain = async function () {
   for (const s of M.slots()) if (s.state === 'held') await M.give({ id: s.id });
 };
 
-test.run('spirit/app/testicle/lab/script.js exists and loads, handing out hand, restart, give, reap and slots', 0.2, function () {
+test.run('spirit/app/testicle/lab/script.js exists and loads, handing out hand, give, reap and slots', 0.2, function () {
   try { M = LOADER.requireScript(SUBJECT); } catch (e) { M = null; }
-  return (!!M && ['hand', 'restart', 'give', 'reap', 'slots'].every(function (k) { return typeof M[k] === 'function'; })) || false;
+  return (!!M && ['hand', 'give', 'reap', 'slots'].every(function (k) { return typeof M[k] === 'function'; })) || false;
 }, test.limit.quick);
 test.run('slots is a lab: MAX_LAB_NODES free slots the lab type accepts', 0.2, function () {
   if (!M) return false;
@@ -74,13 +74,9 @@ test.run('a hand with every slot held waits, and is answered the slot a give fre
     return (stillWaiting && answeredAt >= gaveAt && s.id === held[2].id && s.state === 'held' && fs.existsSync(path.join(s.folder, 'late.txt'))) || false;
   } finally { await drain(); }
 }, test.limit.long, { why: 'it starts one real node per slot, all at once' });
-test.run('give and restart of a slot not in the lab are refused no-such-slot', 0.4, async function () {
+test.run('give of a slot not in the lab is refused no-such-slot', 0.4, async function () {
   if (!M) return false;
-  return ((await code(function () { return M.give({ id: 'lab99' }); })) === 'no-such-slot' && (await code(function () { return M.restart({ id: 'lab99' }); })) === 'no-such-slot' && (await code(function () { return M.give({ id: 'elsewhere' }); })) === 'no-such-slot') || false;
-}, test.limit.quick);
-test.run('restart of a free slot is refused slot-free', 0.4, async function () {
-  if (!M) return false;
-  return (await code(function () { return M.restart({ id: 'laba' }); })) === 'slot-free' || false;
+  return ((await code(function () { return M.give({ id: 'lab99' }); })) === 'no-such-slot' && (await code(function () { return M.give({ id: 'elsewhere' }); })) === 'no-such-slot') || false;
 }, test.limit.quick);
 test.run('a file whose path leaves the slot folder is refused bad-request and no slot stays held', 0.4, async function () {
   if (!M) return false;
@@ -108,15 +104,6 @@ test.run('a held slot has a node up: a port that answers, and give ends it', 0.8
     const up = s.port > 0 && await listening(s.port);
     const freed = await M.give({ id: s.id });
     return (up && freed.port === 0 && await closed(s.port)) || false;
-  } finally { await drain(); }
-}, test.limit.slow, { why: 'it waits for processes and ports' });
-test.run('restart keeps the folder and its files, starts a new process on a new port, and the old port is closed', 0.8, async function () {
-  if (!M) return false;
-  try {
-    const s = await M.hand({ files: { 'keep.txt': 'kept' } }, { pid: process.pid });
-    const r = await M.restart({ id: s.id });
-    return (r.id === s.id && r.folder === s.folder && r.state === 'held' && r.port > 0 && r.port !== s.port && await listening(r.port) && await closed(s.port) &&
-      fs.readFileSync(path.join(s.folder, 'keep.txt'), 'utf8') === 'kept') || false;
   } finally { await drain(); }
 }, test.limit.slow, { why: 'it waits for processes and ports' });
 test.run('reap ends the node of a slot it takes back', 0.8, async function () {
@@ -151,14 +138,6 @@ test.run('the planted files are the tree the node runs: the slot holds the check
     const tree = fs.existsSync(path.join(s.folder, 'spirit', 'run', 'spirit', 'server', 'script.js')) && fs.existsSync(path.join(s.folder, 'spirit', 'run', 'spirit', 'script.js'));
     const marked = fs.readFileSync(path.join(s.folder, rel), 'utf8') === 'module.exports = { marker: 1 };\n';
     return (tree && marked && !fs.existsSync(path.join(RUN, 'spirit', 'zzLabMarker')) && s.port > 0 && await answers(s.port, 'spirit.branch')) || false;
-  } finally { await drain(); }
-}, test.limit.slow, { why: 'a real node takes seconds to start' });
-test.run('restart of a real node answers spirit.branch on the new port, and the old port is closed', 0.9, async function () {
-  if (!M) return false;
-  try {
-    const s = await M.hand({ files: {} }, { pid: process.pid });
-    const r = await M.restart({ id: s.id });
-    return (r.port > 0 && r.port !== s.port && await answers(r.port, 'spirit.branch') && !(await listening(s.port))) || false;
   } finally { await drain(); }
 }, test.limit.slow, { why: 'a real node takes seconds to start' });
 test.run('give ends the real node: its port no longer answers', 0.9, async function () {

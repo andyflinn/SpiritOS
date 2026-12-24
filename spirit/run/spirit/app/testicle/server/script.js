@@ -35,7 +35,6 @@ appServer.serve(module.exports = {
   'exposed.set': verb(function (a) { return engine.exposedSet(a); }),
   'exposed.get': verb(function (a) { return engine.exposedGet(a); }),
   'lab.hand': { accepts: anObject, handler: function (a, caller) { return lab.hand(a, caller); } },
-  'lab.restart': verb(function (a) { return lab.restart(a); }),
   'lab.give': verb(function (a) { return lab.give(a); }),
   'script.json.clear': {
     accepts: anObject,
