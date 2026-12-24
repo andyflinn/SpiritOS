@@ -116,7 +116,7 @@ function plantTree() {
   PLANTED_SUITES.forEach(function (r) { s.run(r[0], r[1], now, r[2]); });
   db.close();
   git(TREE, ['init', '-q', '-b', 'master']);
-  git(TREE, ['config', 'user.name', 'publishdata test']); git(TREE, ['config', 'user.email', 'publishdata@test.invalid']); git(TREE, ['config', 'commit.gpgsign', 'false']);
+  fs.appendFileSync(path.join(TREE, '.git', 'config'), USER_CONFIG);
   fs.writeFileSync(path.join(TREE, '.gitignore'), 'spirit/run/spirit/state/\n');
   git(TREE, ['add', '.gitignore', 'spirit']);
   git(TREE, ['commit', '-q', '-m', 'the tree publishdata runs from']);
@@ -255,15 +255,14 @@ const ROWS = [
   [Date.UTC(2000, 0, 1), 'in', 'reply', 'receipted', '', 99, { waitMs: 99 }],
 ];
 
+const USER_CONFIG = '[user]\n\tname = publishdata test\n\temail = publishdata@test.invalid\n[commit]\n\tgpgsign = false\n';
 function setup() {
   fs.rmSync(TMP, { recursive: true, force: true });
   fs.mkdirSync(TMP, { recursive: true });
   git(TMP, ['init', '-q', '--bare', '-b', 'master', ORIGIN]);
-  const cloneTo = function (c) {
-    git(TMP, ['clone', '-q', '-c', 'user.name=publishdata test', '-c', 'user.email=publishdata@test.invalid', '-c', 'commit.gpgsign=false', ORIGIN, c]);
-    if (!fs.existsSync(path.join(c, '.git'))) throw new Error('the scratch clone was not made: ' + c);
-  };
-  cloneTo(CLONE);
+  git(TMP, ['init', '-q', '-b', 'master', CLONE]);
+  if (!fs.existsSync(path.join(CLONE, '.git'))) throw new Error('the scratch clone was not made: ' + CLONE);
+  fs.appendFileSync(path.join(CLONE, '.git', 'config'), USER_CONFIG + '[remote "origin"]\n\turl = ' + ORIGIN.split(path.sep).join('/') + '\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[branch "master"]\n\tremote = origin\n\tmerge = refs/heads/master\n');
   fs.writeFileSync(path.join(CLONE, 'README.md'), 'scratch\n');
   fs.mkdirSync(path.dirname(path.join(CLONE, LIMITS_REL)), { recursive: true });
   fs.writeFileSync(path.join(CLONE, LIMITS_REL), REAL_LIMITS);
@@ -272,8 +271,8 @@ function setup() {
   fs.writeFileSync(path.join(CLONE, OWNER_REL), JSON.stringify({ key: OWNER_KEY }) + '\n');
   git(CLONE, ['add', 'README.md', '.gitignore', LIMITS_REL, OWNER_REL]);
   git(CLONE, ['commit', '-q', '-m', 'the first']);
-  git(CLONE, ['push', '-q', '-u', 'origin', 'master']);
-  cloneTo(BARE_CLONE);
+  git(CLONE, ['push', '-q', 'origin', 'master']);
+  fs.cpSync(CLONE, BARE_CLONE, { recursive: true });
   trafficLog(CLONE, ROWS);
   plantTree();
 }
