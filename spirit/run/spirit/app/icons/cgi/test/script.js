@@ -89,7 +89,7 @@ test.run('a scratch node with its own disc comes up with Icons and Desk switched
   W.SET = path.join(run, 'spirit', 'state', 'app', 'icons', 'data', 'iconSet.json');
   W.up = true;
   return true;
-}, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
+}, test.limit.slow, { setup: true, why: 'it starts a scratch node and opens Chrome' });
 test.run('seven glyphs the system set does not hold are found', 0.2, function () {
   if (!W.up) return false;
   const system = json(path.join(W.node.root, 'spirit', 'run', 'spirit', 'iconSet.json')) || {};

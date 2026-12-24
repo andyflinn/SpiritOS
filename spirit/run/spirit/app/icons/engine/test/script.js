@@ -28,7 +28,7 @@ test.run('the provided node is up with Icons switched on', 0.2, async function (
   W.node = await providedNode({ servers: ['spirit.app.icons'] });
   W.up = !!(W.node.up && W.node.root);
   return W.up || false;
-}, test.limit.slow, { why: 'it waits for the Icons verbs on the provided node' });
+}, test.limit.slow, { setup: true, why: 'it waits for the Icons verbs on the provided node' });
 test.run('the system set is read, and twelve glyphs it does not hold are found', 0.2, function () {
   if (!W.up) return false;
   const run = path.join(W.node.root, 'spirit', 'run');
