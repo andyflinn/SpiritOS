@@ -7,6 +7,7 @@ const path = require('path');
 const vm = require('vm');
 const RUN = spirit.runRoot;
 const PAGE_LOAD = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const SANDBOX = spirit.requireScript('spirit/testicle/pageSandbox/script.js');
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(spirit.runRoot, 'spirit/element/search/suite/row/script.js');
 
@@ -23,9 +24,8 @@ process.on('unhandledRejection', function () { unhandled.push(true); });
 test.run('the row runs on a bare window', 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
   required = []; specs = []; indexes = []; buttons = []; runs = [];
-  global.window = { spirit: { escapeHtml: function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }, element: {} } };
-  S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(window.spirit);
-  global.spirit = global.window.spirit;
+  const page = SANDBOX.pageSandbox({ escapeHtml: function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }, element: {} });
+  S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(page.spirit);
   const STANDS = {
     'spirit/element/row/script.js': { index: function (sub) { indexes.push(sub); return { id: indexes.length }; },
       create: function (spec) { specs.push(spec); return { spec: spec, mount: function () {} }; } },
@@ -34,14 +34,14 @@ test.run('the row runs on a bare window', 0.2, async function () {
     'spirit/element/testicleWords/script.js': S.requireScript('spirit/element/testicleWords/script.js'),
   };
   E = { row: STANDS['spirit/element/row/script.js'], busyButton: STANDS['spirit/element/busyButton/script.js'] };
-  global.window.spirit.requireScript = function (p) {
+  page.spirit.requireScript = function (p) {
     required.push(String(p));
     if (p === 'spirit/app/testicle/script.js' && refuseApi) return (new Error('no testicle on this node'));
     return Object.prototype.hasOwnProperty.call(STANDS, p) ? (STANDS[p]) : (new Error('no stand-in for ' + p));
   };
-  const answer = PAGE_LOAD.runAsPage(FILE);
+  const answer = PAGE_LOAD.runAsPage(FILE, page);
   await settle();
-  const TE = global.window.spirit.element || {};
+  const TE = page.spirit.element || {};
   R = TE.search && TE.search.suite && TE.search.suite.row === answer ? answer : null;
   return true;
 }, test.limit.quick);

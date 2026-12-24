@@ -8,6 +8,7 @@ const vm = require('vm');
 const RUN = spirit.runRoot;
 const PAGE_LOAD = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
 const tableAt = function (D, p) { const s = String(p); const i = s.lastIndexOf('/'); const v = D.viewAt(s.slice(0, i)); return v ? v.branch(s.slice(i + 1)) : {}; };
+const SANDBOX = spirit.requireScript('spirit/testicle/pageSandbox/script.js');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 test.run('spirit/app/agent/model/script.js exposes an object holding table, never a bare function', 0.2, function () {
   const P = require('path');
@@ -155,23 +156,21 @@ test.run('list.js and row.js place the agent app\'s model list and model row ele
     agentTable: { create: function (c, o) { made.tables.push({ c: c, o: o }); return { say: function () {}, refresh: function () { made.refreshed = true; }, destroy: function () { made.destroyed = true; } }; } },
     agentRow: { create: function (c, o) { made.rows.push({ c: c, o: o }); return { destroy: function () {} }; } },
   };
-  global.window = { spirit: { element: {}, app: { agent: { element: { table: { list: STAND.agentTable, row: STAND.agentRow } } } } } };
-  global.spirit = global.window.spirit;
-  global.document = { createElement: function () { return { style: {} }; } };
+  const page = X.page = SANDBOX.pageSandbox({ element: {}, app: { agent: { element: { table: { list: STAND.agentTable, row: STAND.agentRow } } } } }, { document: { createElement: function () { return { style: {} }; } } });
   const ANSWERS = { 'spirit/element/rowForm/script.js': { create: function () { return { span: {} }; } }, 'spirit/element/search/provider/script.js': { create: function () { return { value: '', destroy: function () {} }; } }, 'spirit/element/table/list/script.js': STAND.agentTable, 'spirit/element/table/row/script.js': STAND.agentRow };
   const ran = {};
-  global.window.spirit.requireScript = function (p) {
+  page.spirit.requireScript = function (p) {
     made.required.push(String(p));
     if (p === 'spirit/client/script.js') return (STORE);
     const branchOf = (/^(spirit\/(?:app\/)?[^/]+)\/script\.js$/.exec(String(p)) || [])[1];
-    if (branchOf && !ran[branchOf] && fs.existsSync(path.join(RUN, branchOf, 'client', 'script.js'))) { ran[branchOf] = true; PAGE_LOAD.runAsPage(path.join(RUN, branchOf, 'client', 'script.js')); }
+    if (branchOf && !ran[branchOf] && fs.existsSync(path.join(RUN, branchOf, 'client', 'script.js'))) { ran[branchOf] = true; PAGE_LOAD.runAsPage(path.join(RUN, branchOf, 'client', 'script.js'), page); }
     return (Object.prototype.hasOwnProperty.call(ANSWERS, p) ? ANSWERS[p] : {});
   };
-  SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
-  STORE = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'client', 'script.js'));
-  global.window.spirit.nodeFacts = { key: HOME_KEY };
-  ['list/script.js', 'row/script.js'].forEach(function (f) { ANSWERS[path.relative(RUN, path.join(EL, f)).split(path.sep).join('/')] = PAGE_LOAD.runAsPage(path.join(EL, f)); });
-  const T = global.window.spirit.element.table.model || {};
+  SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(page.spirit);
+  STORE = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'client', 'script.js'), page);
+  page.spirit.nodeFacts = { key: HOME_KEY };
+  ['list/script.js', 'row/script.js'].forEach(function (f) { ANSWERS[path.relative(RUN, path.join(EL, f)).split(path.sep).join('/')] = PAGE_LOAD.runAsPage(path.join(EL, f), page); });
+  const T = page.spirit.element.table.model || {};
   X.E = { modelTable: T.list, modelRow: T.row };
   return X.E.modelTable && typeof X.E.modelTable.create === 'function' && X.E.modelRow && typeof X.E.modelRow.create === 'function' ? true : false;
 }, test.limit.quick);
@@ -222,7 +221,7 @@ test.run('its page files require no data script', 0.2, function () {
 test.run('the page files require spirit/app/agent/script.js, and its model branch is the home node\'s spirit.app.agent/model branch', 0.2, function () {
   if (!X.made || X.made.required.indexOf('spirit/app/agent/script.js') === -1) return false;
   const DATA = STORE;
-  const AD = X.AD = (((global.window.spirit || {}).app || {}).agent || {}).client;
+  const AD = X.AD = (((X.page.spirit || {}).app || {}).agent || {}).client;
   X.BRANCH = 'spirit.app.agent/model';
   return !!AD && typeof AD.branch === 'function' && AD.branch('model') === X.BRANCH ? true : false;
 }, test.limit.quick);
