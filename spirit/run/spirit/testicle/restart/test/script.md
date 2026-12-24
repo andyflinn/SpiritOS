@@ -13,3 +13,7 @@ The one place a node handed to a suite is stopped, started or restarted (Andy, 2
 ## The relay server's scratch-node checks (moved from spirit/relay/server/test, goal/G49.75, Q88, Andy 2026-12-24: yes)
 
 The relay server suite's checks of a scratch node seated on a scratch relay restart those scratch nodes: the owner node at its seat, at its next connect and for the one-seat relay, and zzbee at its first connect. They moved here word for word, every check after them that runs on what they set up with them, and still judge spirit/relay/server/script.js. Their spec stays in spirit/relay/server/test/script.md.
+
+## The peer server's scratch-node checks (moved from spirit/peer/server/test, goal/G49.75, Q88)
+
+Two scratch nodes seated on a scratch relay, A restarted after B's seat and B stopped for an expiring post, with every check that runs on them, moved here word for word. They still judge spirit/peer/server/script.js; their spec stays in spirit/peer/server/test/script.md.

@@ -25,3 +25,7 @@ keys made by the test; the relays are the scratch node's own list, read from its
 ## Known
 
 - Where acquire found a key is written on its row, which no verb answers; a delivered post needs a seat on a relay: not here.
+
+## Moved (goal/G49.75, Q88)
+
+The checks of two scratch nodes on a scratch relay, which restart A and stop B, run in spirit/testicle/restart/test/script.js, word for word, still judging this script; what is written about them here still holds.
