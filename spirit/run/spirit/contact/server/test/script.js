@@ -63,7 +63,7 @@ test.run('a scratch relay and a scratch node come up, the node\'s own key read f
   if (!W.relay || !W.relay.up || !W.node || !W.node.up) return false;
   W.own = String(((await ask('spirit.card', {})).body || {}).publicKey || '');
   return !!W.own || false;
-}, test.limit.long, { why: 'it starts a scratch relay and a scratch node' });
+}, test.limit.long, { setup: true, why: 'it starts a scratch relay and a scratch node' });
 test.run('add puts the scratch relay on the list by its url once its card answers, a contactLink {url, relayKey}, its key the relay\'s', 0.2, async function () {
   if (!W.relay || !W.relay.up) return false;
   const r = await ask(NAME + '.add', { url: W.relay.base, label: 'Zz Relay' });
