@@ -146,13 +146,19 @@ function freshNames() {
   now.p.forEach(function (k) { if (namesHad.p.indexOf(k) === -1) namesHad.p.push(k); });
   return fresh;
 }
-function setterOf(stack) {
-  const lines = String(stack || '').split('\n').slice(1);
-  for (const l of lines) {
-    const m = /\((.*):\d+:\d+\)\s*$/.exec(l) || /at (.*):\d+:\d+\s*$/.exec(l);
-    if (!m) continue;
-    const file = m[1];
-    if (/^node:|^internal\//.test(file) || path.resolve(file) === __filename) continue;
+function stackSites() {
+  const keep = Error.prepareStackTrace;
+  Error.prepareStackTrace = function (e, sites) { return sites; };
+  const h = {};
+  Error.captureStackTrace(h, stackSites);
+  const sites = h.stack;
+  Error.prepareStackTrace = keep;
+  return Array.isArray(sites) ? sites : [];
+}
+function setterOf(sites) {
+  for (const site of sites) {
+    const file = site.getFileName() || '';
+    if (!file || /^node:|^internal\//.test(file) || path.resolve(file) === __filename) continue;
     return runRel(path.resolve(file)) || '';
   }
   return '';
@@ -163,7 +169,7 @@ global.setTimeout = function (fn, ms) {
   const n = Number(ms) || 0;
   const t = current;
   if (n < SLEEP_MS || !t || typeof fn !== 'function') return ownTimeout.apply(this, arguments);
-  const at = setterOf(new Error().stack);
+  const at = setterOf(stackSites());
   if (!at || !testCode(at)) return ownTimeout.apply(this, arguments);
   const args = Array.prototype.slice.call(arguments);
   args[0] = function () {
@@ -176,7 +182,7 @@ test.ranOut = function (ms) {
   const t = current;
   const n = Number(ms) || 0;
   if (n < SLEEP_MS || !t || t.done) return;
-  const at = setterOf(new Error().stack);
+  const at = setterOf(stackSites());
   if (at && testCode(at)) slept(t, n, at);
 };
 const queue = [];

@@ -82,3 +82,7 @@ monitor task and appFacts read no `node.run` and no `runOnly`.
 ## One reader of an app's active state (goal/G49.75)
 
 `isActive(rootDir, dir)` is the one rule for whether an app is on: always active by its facts, or its `node.json` says `active: true`. The app list uses it, and so does the job engine when the node starts its app servers at boot, so checking the reader checks what boot starts (Andy, 2026-12-23: *"if you prove that an apps active-state listens to the stored state, is that not proof that the app will start at boot, too?"*; the same rule was written twice).
+
+## The app list follows only app files (goal/G49.75)
+
+The node republishes its app list when a file of an app changes: a `manifest.json`, an app folder, or a part of an app folder (its `script.js`, or its `element`, `server`, `cgi` or `client` and their `script.js`). A `script.js` anywhere else is no app file: planting hundreds of scripts no longer walks the whole tree once for each.

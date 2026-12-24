@@ -62,6 +62,13 @@ function createApp(opts) {
       return !(p.indexOf('spirit/app/') === 0 && p.split('/').length === 3 && VERBS[baseOf(p)]);
     }).sort();
   }
+  function partOfApp(p) {
+    if (!isAppPart(p)) return false;
+    const parts = p.split('/');
+    parts.pop();
+    if (/^(element|server|cgi|client)$/.test(parts[parts.length - 1] || '')) parts.pop();
+    return ((tree().file(parts.join('/')) || {}).app) === true;
+  }
   function dirOf(key) { const k = String(key || ''); return dirs().filter(function (d) { return idOf(d) === k; })[0] || ''; }
 
   function search(body) {
@@ -118,7 +125,7 @@ function createApp(opts) {
       const command = j && j.id === 'spirit.fs' && j.data ? j.data.command : null;
       if (!command || !command.path) return;
       const p = String(command.path).replace(/\\/g, '/');
-      if (!isManifest(p) && !isAppPart(p) && !(tree().file(p) || {}).app) return;
+      if (!isManifest(p) && !partOfApp(p) && !(tree().file(p) || {}).app) return;
       try { publish(); } catch (e) {  }
     });
   }

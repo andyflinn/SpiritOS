@@ -11,6 +11,12 @@ function ask(base, call, args) {
   const sent = spirit.requireScript('spirit/testicle/headLessChrome/script.js').labCall(new URL(base).port, call, args).then(function (r) { return r.status; });
   return capped(sent, ASK_MS, 0);
 }
+function answering(base, key, by) {
+  return ask(base, key + '.debug', {}).then(function (status) {
+    if (status === 200 || Date.now() >= by) return status === 200;
+    return new Promise(function (r) { setTimeout(r, 20); }).then(function () { return answering(base, key, by); });
+  });
+}
 function serverApps(run) {
   const apps = path.join(run, 'spirit', 'app');
   let found = [];
@@ -47,7 +53,7 @@ function repair(env) {
   return ask(base, 'spirit.branch', {}).then(function (status) {
     if (status !== 200) return { alive: false, apps: 0, tabs: 0 };
     const apps = serverApps(e.SPIRIT_MOUNT_RUN || '');
-    return Promise.all(apps.map(function (key) { return ask(base, 'spirit.app.active', { key: key, active: true }); }))
+    return Promise.all(apps.map(function (key) { return ask(base, 'spirit.app.active', { key: key, active: true }).then(function () { return answering(base, key, Date.now() + ASK_MS); }); }))
       .then(function () { return closeTabs(e.SPIRIT_CHROME_PORT); })
       .then(function (tabs) { return { alive: true, apps: apps.length, tabs: tabs }; });
   });
