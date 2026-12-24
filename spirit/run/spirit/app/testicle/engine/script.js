@@ -323,7 +323,8 @@ function sweepNow(when) {
   });
 }
 function endLoiterers(when, records, profiles, rows) {
-  const chromes = profiles ? chromesOn(profiles, rows) : [];
+  const own = profiles ? chromesOn(profiles, rows) : [];
+  const chromes = own.concat(orphanChromes().filter(function (p) { return own.indexOf(p) === -1; }));
   const pairs = records.length || chromes.length ? processPairs(rows) : [];
   const mine = world && world.kid && world.kid.pid ? treeOf(world.kid.pid, pairs) : [];
   const beside = [];
@@ -374,6 +375,21 @@ function treeOf(root, pairs) {
   return out;
 }
 function alive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
+function orphanChromes() {
+  if (process.platform !== 'linux') return [];
+  const route = spirit.requireScript('spirit/app/testicle/job/headlessbrowser/script.js').ROUTE.toLowerCase();
+  const parentOf = function (d) { try { const st = fs.readFileSync('/proc/' + d + '/stat', 'utf8'); return Number(st.slice(st.lastIndexOf(')') + 2).split(' ')[1]) || 0; } catch (e) { return 0; } };
+  const nameOf = function (d) { try { return fs.readFileSync('/proc/' + d + '/comm', 'utf8').trim(); } catch (e) { return ''; } };
+  try {
+    return fs.readdirSync('/proc').filter(function (d) { return /^\d+$/.test(d); }).filter(function (d) {
+      let line = '';
+      try { line = fs.readFileSync('/proc/' + d + '/cmdline', 'utf8').split('\0').join(' ').toLowerCase(); } catch (e) { return false; }
+      if (line.indexOf(route) === -1 || line.indexOf('--remote-debugging-port') === -1 || line.indexOf('--type=') !== -1) return false;
+      const up = parentOf(d);
+      return up === 1 || nameOf(up) === 'systemd';
+    }).map(Number);
+  } catch (e) { return []; }
+}
 function chromesOn(profiles, rows) {
   const want = path.resolve(profiles).toLowerCase();
   if (process.platform === 'linux') {
