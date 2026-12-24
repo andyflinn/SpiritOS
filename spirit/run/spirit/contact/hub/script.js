@@ -769,6 +769,11 @@ function createHub(rootDir) {
       if (!relayKeys.list(rootDir, url, label, card.relayPublicKey)) {
         return { status: 409, error: 'that relay could not be listed under its key' };
       }
+      var mine = false;
+      try { mine = !!card.ownerKey && card.ownerKey === auth.loadIdentity(rootDir).publicKey; } catch (e) { mine = false; }
+      if (mine && typeof deps.router.startStreams === 'function') {
+        try { deps.router.startStreams(relayKeyAsk(deps.router)); } catch (e) {  }
+      }
       return { status: 200, url: url, relayKey: card.relayPublicKey };
     }, function (e) {
       return { status: 502, error: 'no card from that relay: ' + ((e && e.message) || 'no answer') };
