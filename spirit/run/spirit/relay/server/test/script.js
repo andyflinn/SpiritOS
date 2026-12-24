@@ -32,11 +32,12 @@ async function letBothGo() {
   return ok;
 }
 test.after(letBothGo);
+const nodeUp = providedNode();
 const SAME = { R: null, N: null };
 test.run('a scratch relay with a face and the provided node come up', 0.2, async function () {
   const up = await bothUp;
   SAME.R = BOTH.F;
-  SAME.N = await providedNode();
+  SAME.N = await nodeUp;
   return (up && !!SAME.R && SAME.R.up && !!SAME.N && SAME.N.up) || false;
 }, test.limit.quick);
 test.run('the relay keeps no list of the files it serves: no FACE_FILES', 0.2, function () {
