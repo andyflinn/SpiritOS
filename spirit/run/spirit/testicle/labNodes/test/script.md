@@ -21,7 +21,7 @@ to product rules) or are they tests?!"*), loaded by `spirit.requireScript`, its 
 - **Before a reset cleans a node's folder:** `endInFolder(dir)` ends every process whose command line names a path in that
   folder, and for one started by a spirit node the node with it, its own process and its parents excepted (Andy, goal/G49.70:
   a node of the morning, noted nowhere, held a lab folder and stopped publishdata; "correct my node and its lab").
-- **The suites that may start a node, a browser or a relay:** `STARTS_ALLOWED`, path prefixes: the relay suites, publishdata and the lab tool's own suites, the runners by their own test folders only, never the runner suites (goal/G49.70, Andy: *"agreed to set of excptions."*). labRules and testicle's engine both read it, so the two judge the same set.
+- **The suites that may start a node, a browser or a relay:** `STARTS_ALLOWED`, path prefixes: the relay suites, publishdata and the lab tool's own suites, testicle's lab suite among them (Andy, 2026-12-24, goal/G49.75, Q63: *"yes"*), the runners by their own test folders only, never the runner suites (goal/G49.70, Andy: *"agreed to set of excptions."*). labRules and testicle's engine both read it, so the two judge the same set.
 
 ## The snapshot handed by testicle (goal/G49.70)
 
