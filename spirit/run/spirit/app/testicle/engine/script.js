@@ -817,7 +817,14 @@ function startsIn(j) {
 }
 function judgeStarts(j) {
   if (!j || j.classify || j.stopped || !j.pids || !/\.js$/.test(j.suite)) return;
-  if (STARTS.allowed(j.suite)) return;
+  if (STARTS.allowed(j.suite)) {
+    const gone = testTable.rowsOf(j.script, j.suite, STARTS_NOTHING);
+    if (!gone.length) return;
+    db.exec('BEGIN');
+    try { testTable.eraseTitle(j.suite, STARTS_NOTHING); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); logError('judgeStarts ' + j.suite, e); return; }
+    gone.forEach(function (g) { tell('testicle', serve.test(g), 'deleted'); });
+    return;
+  }
   const starts = startsIn(j);
   if (starts.length) logError('runner: ' + j.suite + (j.script ? ' for ' + j.script : '') + ' started ' + starts.length + ' node(s), browser(s) or relay(s): ' + starts.map(function (l) { return l.join(' '); }).join('; '), null);
   const on = j.batch ? j.scripts.map(function (s) { return [s, j.hashes[s]]; }) : j.script ? [[j.script, j.scriptHash]] : [];
