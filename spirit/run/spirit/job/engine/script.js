@@ -16,7 +16,10 @@ const DEFAULT_STATS_INTERVAL_MS = 2000;
 
 const TERMINAL_STATUSES = new Set(['completed', 'failed', 'cancelled', 'stopped']);
 
-function installJobs(port) {
+function installJobs(port, given) {
+  const deps = given || {};
+  const spawnOf = typeof deps.spawn === 'function' ? deps.spawn : child_process.spawn;
+  const everyOf = typeof deps.setInterval === 'function' ? deps.setInterval : setInterval;
 
   const jobsMap = new Map();
   const events = new EventEmitter();
@@ -147,7 +150,7 @@ function installJobs(port) {
   function fsDataset() { return spirit.requireScript('spirit/fs/dataset/script.js'); }
 
   function launch(job, command, args, cwd) {
-    const child = child_process.spawn(command, args || [], {
+    const child = spawnOf(command, args || [], {
       cwd: cwd,
       env: Object.assign({}, process.env, {
         SPIRIT_JOB_ID: job.id,
@@ -469,7 +472,7 @@ function installJobs(port) {
     return job;
   }
 
-  const alive = setInterval(function () {
+  const alive = everyOf(function () {
     jobsMap.forEach(function (job) { if (job.status === 'running' && !(job.data && job.data.oneShot && !job._runAlive) && !(job.app && job.app.job && ['end', 'done', 'failed', 'cancelled'].indexOf(String(job.app.job.state)) !== -1)) events.emit('job-alive', { id: job.id, alive: true }); });
   }, 1000);
   if (typeof alive.unref === 'function') alive.unref();

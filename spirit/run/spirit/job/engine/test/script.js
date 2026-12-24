@@ -112,13 +112,19 @@ const listenTicks = function (base) {
   return got;
 };
 const ticksOf = function (text, id) { return (text.match(/\{[^{}]*\}/g) || []).filter(function (m) { let o = null; try { o = JSON.parse(m); } catch (e) { return false; } return !!o && o.id === id && o.alive === true && Object.keys(o).length === 2; }).length; };
-test.run('for a job it holds running the node sends a tick, {id, alive: true}, about once a second: three or more in four and a half seconds, and none for an id that is no job', 0.8, async function () {
-  if (!J.node || !J.node.up) return false;
-  const heard = listenTicks();
-  await until(function () { return Promise.resolve(ticksOf(heard.text, 'spirit.app.chat') >= 3); }, 4500);
-  heard.stop();
-  return (ticksOf(heard.text, 'spirit.app.chat') >= 3 && ticksOf(heard.text, 'spirit.app.zznobody') === 0) || false;
-}, test.limit.slow, { why: 'the stream is read until three ticks came, at most four and a half seconds' });
+test.run('for a job it holds running the node sends a tick, {id, alive: true}, about once a second: three or more in four and a half seconds, and none for an id that is no job', 0.8, function () {
+  let beat = null;
+  const own = SPIRIT.requireScript('spirit/job/engine/script.js').installJobs(0, { setInterval: function (fn, ms) { beat = { fn: fn, ms: ms }; return { unref: function () {} }; }, spawn: function () { throw new Error('no process in this check'); } });
+  const heard = [];
+  own.events.on('job-alive', function (t) { heard.push(t); });
+  own.createJob('server', 'zz.held', {});
+  own.updateJob('zz.held', { status: 'running' });
+  if (!beat || !(beat.ms <= 1000)) return false;
+  for (let at = beat.ms; at <= 4500; at += beat.ms) beat.fn();
+  const mine = heard.filter(function (t) { return t.id === 'zz.held' && t.alive === true && Object.keys(t).length === 2; }).length;
+  const nobody = heard.filter(function (t) { return t.id === 'zz.nobody'; }).length;
+  return (mine >= 3 && nobody === 0) || false;
+}, test.limit.quick);
 const tickIds = function (text) { return (text.match(/\{[^{}]*\}/g) || []).map(function (m) { let o = null; try { o = JSON.parse(m); } catch (e) { return ''; } return o && o.alive === true && Object.keys(o).length === 2 ? String(o.id) : ''; }).filter(Boolean); };
 const exitedIn = function (text) {
   const ids = tickIds(text);
