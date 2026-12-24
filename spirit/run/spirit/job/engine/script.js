@@ -226,10 +226,10 @@ function installJobs(port, given) {
       }
       child.on('error', function (err) { appendLog(job, 'could not start: ' + String(err)); });
       child.on('exit', function (code, signal) {
+        if (stopped) { child = null; return; }
         tellTail(job, child, code);
         if (code !== 0 && p) noteCrash(p, child, code, signal, startedAt);
         child = null;
-        if (stopped) return;
         if (!restart) {
           stopped = true;
           updateJob(job.id, { status: code === 0 ? 'completed' : 'failed', data: { exitCode: code },
