@@ -7,7 +7,7 @@
   function test(r) {
     return {
       key: r.script + '|' + r.suite + '|' + r.test + '|' + Number(r.id), id: Number(r.id), script: r.script, suite: r.suite, test: r.test, current: !!r.current,
-      verified: !!r.verified, tested: Number(r.tested), judged: r.judged, suiteHash: String(r.suiteHash || ''), severity: Number(r.severity), ms: Number(r.ms) || 0,
+      verified: !!r.verified, tested: Number(r.tested), judged: r.judged, suiteHash: String(r.suiteHash || ''), severity: Number(r.severity), ms: Number(r.ms) || 0, slow: !!r.slow,
     };
   }
 

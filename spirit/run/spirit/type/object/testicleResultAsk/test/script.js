@@ -8,7 +8,7 @@ const RUN = spirit.runRoot;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/type/object/testicleResultAsk/script.js';
 const FILE = path.join(RUN, SUBJECT);
-const MEMBERS = {"script":"spirit/type/string/fileSelect/script.js","suite":"spirit/type/string/fileSelect/script.js","test":"spirit/type/string/description/script.js","verified":"spirit/type/boolean/script.js","severity":"spirit/type/number/probability/script.js","testHash":"spirit/type/string/hex/script.js?","ms":"spirit/type/number/count/script.js?"};
+const MEMBERS = {"script":"spirit/type/string/fileSelect/script.js","suite":"spirit/type/string/fileSelect/script.js","test":"spirit/type/string/description/script.js","verified":"spirit/type/boolean/script.js","severity":"spirit/type/number/probability/script.js","testHash":"spirit/type/string/hex/script.js?","ms":"spirit/type/number/count/script.js?","slow":"spirit/type/boolean/script.js?"};
 const FULL = {"script":"","suite":"","test":"not described yet","verified":false,"severity":0,"testHash":"0","ms":0};
 
 let T = null;

@@ -712,7 +712,7 @@ function jobEnded(j) {
   suiteTable.judge(j.script, j.suite, 'red', Date.now());
   suiteTable.reason(j.script, j.suite, GAP.reasonOf(j));
   tell('suite', serve.suite(suiteTable.get(j.script, j.suite)), 'updated');
-  try { setResult(j.script, j.suite, ENDS, false, ENDS_SEVERITY, j.scriptHash, j.suiteHash); }
+  try { setResult(j.script, j.suite, ENDS, false, ENDS_SEVERITY, j.scriptHash, j.suiteHash, '', 0, !!j.timedOut); }
   catch (e) { logError('jobEnded: the row ' + ENDS + ' of ' + j.script + ' ' + j.suite, e); }
 }
 function classifierRow(script, suiteHash) {
@@ -927,7 +927,7 @@ function judgeLeftovers(j) {
     catch (e) { logError('judgeLeftovers ' + x.script + ' ' + x.suite, e); }
   });
 }
-function setResult(script, suite, name, verified, severity, scriptHash, suiteHash, testHash, runMs) {
+function setResult(script, suite, name, verified, severity, scriptHash, suiteHash, testHash, runMs, slow) {
   jobDebit(script, suite, name);
   const ownHash = String(testHash || '');
   const now = Date.now();
@@ -939,11 +939,11 @@ function setResult(script, suite, name, verified, severity, scriptHash, suiteHas
   let shedRows = [];
   db.exec('BEGIN');
   try {
-    if (same) { id = Number(was.id); testTable.tested(id, { tested: now, judged: scriptHash, severity: severity, suiteHash: suiteHash, testHash: ownHash, ms: ms }); }
+    if (same) { id = Number(was.id); testTable.tested(id, { tested: now, judged: scriptHash, severity: severity, suiteHash: suiteHash, testHash: ownHash, ms: ms, slow: !verified && !!slow }); }
     else {
       if (was) testTable.retire(Number(was.id));
       shedRows = testTable.shed(script, suite, name, FLIPS_KEPT);
-      id = testTable.add(script, suite, name, { verified: verified ? 1 : 0, tested: now, judged: scriptHash, severity: severity, suiteHash: suiteHash, testHash: ownHash, ms: ms });
+      id = testTable.add(script, suite, name, { verified: verified ? 1 : 0, tested: now, judged: scriptHash, severity: severity, suiteHash: suiteHash, testHash: ownHash, ms: ms, slow: !verified && !!slow });
     }
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
@@ -1475,20 +1475,14 @@ const CRASH_TITLE = 'it ran without a crash';
 const CRASH_SEVERITY = 0.95;
 const CRASH_SCAN_MS = 5000;
 function crashedScripts() {
+  const CRASH = spirit.requireScript('spirit/crashFile/script.js');
   const found = [];
-  const add = function (dir, script) { if (there(script) && fs.existsSync(path.join(dir, 'crash.json'))) found.push({ script: script, dir: dir }); };
-  add(path.join(RUN, 'spirit', 'state'), 'spirit/server/script.js');
-  const apps = path.join(RUN, 'spirit', 'state', 'app');
-  const walk = function (dir, rel) {
-    let names = [];
-    try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
-    if (names.some(function (n) { return n.isFile() && n.name === 'crash.json'; })) {
-      const app = 'spirit/app/' + rel;
-      add(dir, there(app + '/server/script.js') ? app + '/server/script.js' : app + '/cgi/script.js');
-    }
-    names.forEach(function (n) { if (n.isDirectory() && n.name !== 'data' && n.name !== 'cache') walk(path.join(dir, n.name), rel ? rel + '/' + n.name : n.name); });
-  };
-  walk(apps, '');
+  const seen = new Set();
+  const add = function (dir, script) { if (!seen.has(dir) && there(script) && CRASH.read(dir)) { seen.add(dir); found.push({ script: script, dir: dir }); } };
+  add(CRASH.nodeState(), 'spirit/server/script.js');
+  const servers = [], cgis = [];
+  scripts.all().forEach(function (r) { if (r.deleted) return; if (/\/server\/script\.js$/.test(r.name)) servers.push(r.name); else if (/\/cgi\/script\.js$/.test(r.name)) cgis.push(r.name); });
+  servers.concat(cgis).forEach(function (name) { if (there(path.posix.join(path.posix.dirname(path.posix.dirname(name)), 'manifest.json'))) add(CRASH.appStateOf(name), name); });
   return found;
 }
 function crashScan() {
@@ -1822,7 +1816,7 @@ function testSet(a) {
     const late = own ? null : killed.get(script + '|' + suite);
     const isLate = !!late && late.scriptHash === scriptHash && late.suiteHash === suiteHash;
     if (late && !isLate) killed.delete(script + '|' + suite);
-    const out = setResult(script, suite, name, GAP.written(a.verified, !slow, isLate), severity, scriptHash, suiteHash, String(a.testHash || ''), a.ms);
+    const out = setResult(script, suite, name, GAP.written(a.verified, !slow, isLate), severity, scriptHash, suiteHash, String(a.testHash || ''), a.ms, a.slow === true || slow);
     if (isCognitive(suite) && suiteTable.get(script, suite)) {
       suiteTable.judge(script, suite, a.verified === true ? 'green' : 'red', Date.now());
       tell('suite', serve.suite(suiteTable.get(script, suite)), 'updated');
@@ -1853,6 +1847,7 @@ function testSearch(a) {
   const words = String(a.text || '').trim();
   if (a.due === true) return dueSearch(a, words);
   const kept = function (row) {
+    if (a.slow === true && !(!row.verified && row.slow)) return false;
     return a.result === undefined || row.verified === (a.result === 'green');
   };
   if (a.test !== undefined) return mostSevereFirst(testTable.history(a.script, a.suite, a.test).map(serve.test).filter(kept));

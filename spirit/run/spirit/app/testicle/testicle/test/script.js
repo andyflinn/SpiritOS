@@ -25,12 +25,12 @@ test.run('spirit/app/testicle/testicle/script.js exists and loads, handing out o
   try { E = LOADER.requireScript(SUBJECT); } catch (e) { E = null; }
   return (!!E && typeof E.open === 'function') || false;
 }, test.limit.quick);
-test.run('open makes the table testicle (id, script, suite, test, current, verified, tested, judged, severity, suiteHash, testHash, ms) with its two indexes when it is not there, and answers every verb of the doc; it holds no hand limit', 0.4, function () {
+test.run('open makes the table testicle (id, script, suite, test, current, verified, tested, judged, severity, suiteHash, testHash, ms, slow) with its two indexes when it is not there, and answers every verb of the doc; it holds no hand limit', 0.4, function () {
   if (!E) return false;
   const f = fresh();
   const cols = f.db.prepare('PRAGMA table_info(testicle)').all().map(function (c) { return c.name; }).sort().join();
   const idx = f.db.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'testicle' AND name LIKE 'testicle_%'").all().map(function (r) { return r.name; }).sort().join();
-  return (cols === 'current,id,judged,ms,script,severity,suite,suiteHash,test,testHash,tested,verified' && typeof f.x.setLimit === 'undefined' && idx === 'testicle_current,testicle_key' && VERBS.every(function (k) { return typeof f.x[k] === 'function'; })) || false;
+  return (cols === 'current,id,judged,ms,script,severity,slow,suite,suiteHash,test,testHash,tested,verified' && typeof f.x.setLimit === 'undefined' && idx === 'testicle_current,testicle_key' && VERBS.every(function (k) { return typeof f.x[k] === 'function'; })) || false;
 }, test.limit.quick);
 test.run('open adds testHash and ms to a table of the oldest shape, and keeps its rows; it adds no limitMs', 0.6, function () {
   if (!E) return false;

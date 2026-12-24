@@ -324,7 +324,7 @@ function one(t) {
     const cut = gapCut();
     const limit = Math.min(limitOf(t), cut);
     const unsaid = Number(t.limit) > test.limit.quick && !t.why;
-    const hung = function () { settle(t, { pass: false, crash: true, hung: true }); };
+    const hung = function () { if (!t.done) t.tookMs = Math.max(1, Date.now() - began); settle(t, { pass: false, crash: true, hung: true }); };
     const over = t.setup ? function () { t.late = true; } : hung;
     let timer = ownTimeout(over, limit);
     wall = t.setup ? null : ownTimeout(hung, cut);
@@ -469,7 +469,8 @@ async function runAll() {
       if (rowSuite !== SUITE_FILE) { const key = rowScript + '\n' + rowSuite; foreign[key] = !pass ? false : (foreign[key] === false ? false : true); }
       else if (!pass) held[rowScript] = false;
       const result = { script: rowScript, suite: rowSuite, test: title, verified: !!pass, severity: rowSeverity, testHash: testHash };
-      if ((pass || v.late) && t.tookMs > 0) result.ms = t.tookMs;
+      if ((pass || v.late || v.hung) && t.tookMs > 0) result.ms = t.tookMs;
+      if (!pass && (v.late || v.hung)) result.slow = true;
       const sent = reportToTesticle(result, undefined, reportGate);
       if (!firstSent) firstSent = sent;
     };

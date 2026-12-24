@@ -12,14 +12,15 @@
     drop('heldBy');
     drop('heldSince');
     if (!has('ms')) db.exec('ALTER TABLE testicle ADD COLUMN ms INTEGER NOT NULL DEFAULT 0');
+    if (!has('slow')) db.exec('ALTER TABLE testicle ADD COLUMN slow INTEGER NOT NULL DEFAULT 0');
     drop('limitMs');
     db.exec('CREATE INDEX IF NOT EXISTS testicle_current ON testicle (verified, severity DESC, tested DESC) WHERE current = 1');
     db.exec('CREATE INDEX IF NOT EXISTS testicle_key ON testicle (script, suite, test, id)');
     const p = function (sql) { return db.prepare(sql); };
     const S = {
       current: p('SELECT * FROM testicle WHERE script = ? AND suite = ? AND test = ? AND current = 1'),
-      add: p('INSERT INTO testicle (script, suite, test, current, verified, tested, judged, severity, suiteHash, testHash, ms) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?)'),
-      tested: p('UPDATE testicle SET tested = ?, judged = ?, severity = ?, suiteHash = ?, testHash = ?, ms = ? WHERE id = ?'),
+      add: p('INSERT INTO testicle (script, suite, test, current, verified, tested, judged, severity, suiteHash, testHash, ms, slow) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)'),
+      tested: p('UPDATE testicle SET tested = ?, judged = ?, severity = ?, suiteHash = ?, testHash = ?, ms = ?, slow = ? WHERE id = ?'),
       timed: p('SELECT script, test, ms, judged, suiteHash, testHash, verified FROM testicle WHERE suite = ? AND current = 1 AND ms > 0'),
       testMs: p('SELECT AVG(ms) AS a, COUNT(*) AS n FROM testicle WHERE current = 1 AND ms > 0 AND suite != ?'),
       retire: p('UPDATE testicle SET current = 0 WHERE id = ?'),
@@ -57,8 +58,8 @@
     };
     const one = function (r) { return r || null; };
     return {
-      add: function (script, suite, title, o) { return Number(S.add.run(script, suite, title, o.verified, o.tested, o.judged, o.severity, o.suiteHash, o.testHash, o.ms).lastInsertRowid); },
-      tested: function (id, o) { S.tested.run(o.tested, o.judged, o.severity, o.suiteHash, o.testHash, o.ms, id); },
+      add: function (script, suite, title, o) { return Number(S.add.run(script, suite, title, o.verified, o.tested, o.judged, o.severity, o.suiteHash, o.testHash, o.ms, o.slow ? 1 : 0).lastInsertRowid); },
+      tested: function (id, o) { S.tested.run(o.tested, o.judged, o.severity, o.suiteHash, o.testHash, o.ms, o.slow ? 1 : 0, id); },
       retire: function (id) { S.retire.run(id); },
       shedAll: function (keep) { return Number(S.shedAll.run(keep).changes); },
       shed: function (script, suite, title, keep) { const old = S.pastFlips.all(script, suite, title, keep); old.forEach(function (r) { S.dropRow.run(r.id); }); return old; },
