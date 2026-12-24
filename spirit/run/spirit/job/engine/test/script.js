@@ -675,8 +675,9 @@ MOUNTED.forEach(function (n) {
 async function handedStates() {
   const handed = [];
   const list = await sask('spirit.job.search', { q: '' });
+  const jobs = await streamedJobs(SL.base);
   for (const it of ((list.body && list.body.items) || [])) {
-    const job = (await streamedJobs(SL.base)).filter(function (j) { return j.id === it.key; })[0] || {};
+    const job = jobs.filter(function (j) { return j.id === it.key; })[0] || {};
     const args = (job.data && job.data.args) || job.args || [];
     const i = args.indexOf('--state');
     if (i !== -1) handed.push(path.relative(SL.run, String(args[i + 1])).split(path.sep).join('/'));
