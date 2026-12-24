@@ -21,10 +21,10 @@ names on a scratch root. No public host is reached.
 ## The one outbound client
 
 Andy, 2026-12-24, goal/G49.75: *"5 places are exempt. some none general test will assert that require('http') or
-require("http") is forbidden in all product scripts."* The five: `spirit/server/script.js` and
+require("http") is forbidden in all product scripts."* The five, now six: `spirit/server/script.js` and
 `spirit/server/app/script.js` (they listen), this script (the one outbound client, its `request(url, options,
 answer)` picking http or https), `spirit/app/testicle/engine/script.js` and `spirit/testicle/headLessChrome/script.js`
-(their small doors). One check here walks every product script (`spirit/path` `isScript`; tests and state are not
+(their small doors), and `spirit/script.js` (Andy, 2026-12-24: *"spirit/script.js needs an http exception, too"*). One check here walks every product script (`spirit/path` `isScript`; tests and state are not
 product) and is red naming each other one that requires `http` or `https`, either quote, `node:` prefix too.
 
 ## What its test must try to break
