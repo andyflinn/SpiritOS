@@ -819,7 +819,7 @@ const STARTS_NOTHING = VERDICT.TITLES.STARTS_NOTHING;
 const STARTS_SEVERITY = 0.8;
 const FLIPS_KEPT = 10;
 let lastSurvival = Promise.resolve();
-const RESTART_SUITE = 'spirit/testicle/restart/test/script.js';
+const RESTART_SUITE = ownTestOf('spirit/testicle/restart/script.js');
 function judgeSurvival(j) {
   if (!j || j.classify || j.stopped || j.wholeLab || !j.worldAsk || j.suite === RESTART_SUITE) return;
   const at = j.worldAsk;
