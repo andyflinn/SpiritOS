@@ -6,3 +6,7 @@ Its test, `./script.js`, asks only the testicle-provided node, never the node te
 
 - There testicle sees only its fakes folder, so the test puts one empty fake script in it, `spirit/app/testicle/temp/zzHold/script.js`, and takes it away at its end (Andy, 2026-12-23, Q60: *"yes"*).
 - Holding that script, which has no red, is refused `no-current-red`, and no hold is taken.
+
+## Crashes go red (goal/G49.75, the box section "Crash files", green from Andy 2026-12-24)
+
+Every 5 s the engine reads its node's crash files (spirit/crashFile): spirit/state/crash.json for the node, spirit/state/app/<name>/crash.json for each app. Each becomes a red row 'it ran without a crash', severity 0.95, on the crashed script, spirit/server/script.js or the app's server (else cgi) script, under that script's own suite. When a run of that suite passes and the crash came before the run started, the crash file goes, and the row with the run's unreported titles; a crash file still there turns red again at the next read.

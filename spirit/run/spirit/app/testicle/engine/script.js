@@ -1469,6 +1469,44 @@ function tellTtl() {
   if (said) appServer.publish({ testicle: said });
 }
 setInterval(tellTtl, 1000).unref();
+
+const CRASH_TITLE = 'it ran without a crash';
+const CRASH_SEVERITY = 0.95;
+const CRASH_SCAN_MS = 5000;
+function crashedScripts() {
+  const found = [];
+  const add = function (dir, script) { if (there(script) && fs.existsSync(path.join(dir, 'crash.json'))) found.push({ script: script, dir: dir }); };
+  add(path.join(RUN, 'spirit', 'state'), 'spirit/server/script.js');
+  const apps = path.join(RUN, 'spirit', 'state', 'app');
+  const walk = function (dir, rel) {
+    let names = [];
+    try { names = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+    if (names.some(function (n) { return n.isFile() && n.name === 'crash.json'; })) {
+      const app = 'spirit/app/' + rel;
+      add(dir, there(app + '/server/script.js') ? app + '/server/script.js' : app + '/cgi/script.js');
+    }
+    names.forEach(function (n) { if (n.isDirectory() && n.name !== 'data' && n.name !== 'cache') walk(path.join(dir, n.name), rel ? rel + '/' + n.name : n.name); });
+  };
+  walk(apps, '');
+  return found;
+}
+function crashScan() {
+  crashedScripts().forEach(function (c) {
+    const suite = ownTestOf(c.script);
+    if (!suite || !there(suite)) return;
+    const rows = testTable.rowsOf(c.script, suite, CRASH_TITLE);
+    if (rows.some(function (r) { return r.current && !r.verified; })) return;
+    try { setResult(c.script, suite, CRASH_TITLE, false, CRASH_SEVERITY, (scripts.get(c.script) || {}).hash || hashOf(c.script), (suiteTable.get(c.script, suite) || {}).hash || hashOf(suite)); } catch (e) { logError('crashScan ' + c.script, e); }
+  });
+}
+function crashCleared(script, since) {
+  crashedScripts().filter(function (c) { return c.script === script; }).forEach(function (c) {
+    let at = 0;
+    try { at = Number(JSON.parse(fs.readFileSync(path.join(c.dir, 'crash.json'), 'utf8')).at) || 0; } catch (e) { at = 0; }
+    if (at && at < since) { try { fs.rmSync(path.join(c.dir, 'crash.json'), { force: true }); } catch (e) {  } }
+  });
+}
+setInterval(function () { try { crashScan(); } catch (e) { logError('crashScan', e); } }, CRASH_SCAN_MS).unref();
 function runAllEnds() {
   const was = runAllNow;
   runAllNow = null;
@@ -1687,6 +1725,7 @@ function suiteSuccess(a) {
     suiteTable.ms(script, suite, Math.max(0, now - (job.lastVerdict || job.launchedAt || job.started || now)));
     job.lastVerdict = now;
     if (job.script === script) job.gotVerdict = true;
+    if (job.script === script && a.success && ownTestOf(script) === suite) crashCleared(script, Number(job.launchedAt || job.started) || 0);
     if (job.script === script && VERDICT.cleansUnheard({ batch: job.batch, whole: job.whole, killed: job.killed, reason: a.reason, ownSuite: ownTestOf(script) === suite })) dropUnheard(script, suite, Number(job.launchedAt || job.started) || 0);
   }
   const broke = !a.success && (a.reason === 'crashed' || a.reason === 'hung');
