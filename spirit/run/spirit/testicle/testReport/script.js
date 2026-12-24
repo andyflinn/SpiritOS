@@ -286,7 +286,14 @@ function gapCut() {
   const engine = engineLimits();
   return Math.max(0, Number(resultsGiven ? engine.betweenResultsMs() : engine.firstResultMs()) - GAP_MARGIN_MS);
 }
-function silentCut() { return Math.max(0, Number(engineLimits().firstResultMs()) - GAP_MARGIN_MS); }
+function holdSilence(title) {
+  return Promise.all(reportsLanded.slice()).then(function () {
+    return SPIRIT.requireScript('spirit/app/testicle/script.js');
+  }).then(function (f) {
+    if (!f || f instanceof Error) return null;
+    return f.setup({ script: SCRIPT, suite: SUITE_FILE, test: title });
+  }).then(null, function () { return null; });
+}
 const LATE_SEVERITY = 0.9;
 let timesHeld = null;
 function bestTimes() {
@@ -320,7 +327,7 @@ function one(t) {
     const hung = function () { settle(t, { pass: false, crash: true, hung: true }); };
     const over = t.setup ? function () { t.late = true; } : hung;
     let timer = ownTimeout(over, limit);
-    wall = ownTimeout(hung, t.setup ? silentCut() : cut);
+    wall = t.setup ? null : ownTimeout(hung, cut);
     let began = Date.now();
     let waits = 0;
     let since = 0;
@@ -447,7 +454,7 @@ async function runAll() {
     if (seen[once]) { dupTitles[script] = true; held[script] = false; }
     if (firstSent && !firstLanded) { await firstSent; firstLanded = true; } else await new Promise(function (r) { ownImmediate(r); });
     if (titleProblem(title) || typeof t.severity !== 'number' || !(sev >= 0 && sev <= 1) || typeof t.body !== 'function') t.verdict = { pass: false, crash: true };
-    else { await one(t); ranHere[script] = true; }
+    else { if (t.setup) await holdSilence(title); await one(t); ranHere[script] = true; }
     seen[once] = true;
     const v = t.verdict || { pass: false };
     const severity = v.late ? LATE_SEVERITY : v.crash ? 0.7 : (sev >= 0 && sev <= 1 ? sev : 0.7);

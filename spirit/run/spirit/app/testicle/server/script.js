@@ -28,6 +28,7 @@ appServer.serve(module.exports = {
   'run.limit.set': verb(function (a) { return engine.runLimitSet(a); }),
   red: verb(function () { return engine.redVerb(); }),
   permit: verb(function (a) { return engine.permit(a); }),
+  setup: verb(function (a) { return engine.setupStarts(a); }),
   'script.hold': { accepts: anObject, handler: function (a, caller) { return engine.hold(a, caller); } },
   run: {
     accepts: anObject,

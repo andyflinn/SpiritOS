@@ -1780,6 +1780,15 @@ function testTitle(a) {
   if (!there(suite)) throw refused('no-such-file');
   return renameTitle(script, suite, old, title);
 }
+function setupStarts(a) {
+  const script = posix(String(a.script || '')).replace(/^\.?\//, '');
+  const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');
+  const name = String(a.test || '');
+  if (!script || !suite || !name) throw refused('bad-request');
+  const ours = !!job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.whole || job.script === script);
+  const held = ours && !!job.timer && !job.killed && !job.stopped && job.timer.hold();
+  return !!held;
+}
 function testSet(a) {
   const script = posix(String(a.script || '')).replace(/^\.?\//, '');
   const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');
@@ -1901,4 +1910,4 @@ const CODES = {
 };
 
 module.exports = { wholeLab: wholeLab, runRed: runRed, exposedSet: exposedSet, exposedGet: exposedGet, clearScriptJson: clearScriptJson, scriptSearch: scriptSearch, redVerb: redVerb, run: run, runAll: runAll, runAllCancel: runAllCancel, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
-  suiteSuccess: suiteSuccess, testTitle: testTitle, testSet: testSet, testSearch: testSearch, reds: reds, hold: hold, permit: permit, refused: refused, CODES: CODES };
+  suiteSuccess: suiteSuccess, testTitle: testTitle, testSet: testSet, setupStarts: setupStarts, testSearch: testSearch, reds: reds, hold: hold, permit: permit, refused: refused, CODES: CODES };

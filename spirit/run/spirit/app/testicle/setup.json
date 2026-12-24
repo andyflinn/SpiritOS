@@ -1,0 +1,5 @@
+{
+  "description": "A setup check starts (goal/G49.75, the box section \"Setups run to their end\"; Andy, 2026-12-24: \"A SETUP SHOULD BE COMPLETED SO THAT A SUITES TESTS CAN RUN\"). It takes {script, suite, test}, the script and suite of the running suite and the setup check's title, sent by the reporter as the check starts. If that suite is the one testicle is running, testicle holds its silence kill for the run until the next result arrives; then its limits apply again. It answers true when it held the kill, false when that suite is not running or its run has ended. A missing field is refused bad-request.",
+  "request": "spirit/type/object/testicleSetupAsk/script.js",
+  "reply": "spirit/type/boolean/script.js"
+}
