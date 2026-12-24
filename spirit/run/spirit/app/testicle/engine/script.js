@@ -616,6 +616,13 @@ function scriptAt(j) {
 function killJob(j) {
   if (job !== j) { logError('killJob: the job had already ended', null); return; }
   j.killed = true;
+  if (!j.launchedAt) {
+    j.stopped = true;
+    logError('runner: ' + j.suite + (j.script ? ' for ' + j.script : '') + ' not started: its world was not ready in ' + (j.limitMs || jobLimitMs()) + ' ms; it stays flagged', null);
+    if (j.classify) classifyPressed = true;
+    else front.unshift(j.batch ? { resume: true, script: '', suite: j.suite, title: '' } : { script: j.script, suite: j.suite, title: j.title || '' });
+    return;
+  }
   if (j.classify) { if (j.kid) killTree(j, 'killJob'); return; }
   const at = scriptAt(j);
   j.killedAt = at;

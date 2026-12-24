@@ -13,6 +13,7 @@ function open(options) {
   if (o.readOnly && !fs.existsSync(at)) return null;
   const db = new DatabaseSync(at, o.readOnly ? { readOnly: true, timeout: 5000 } : {});
   db.exec('PRAGMA busy_timeout = ' + (Number(o.busyMs) > 0 ? Math.floor(Number(o.busyMs)) : 5000));
+  if (!o.readOnly) { db.exec('PRAGMA journal_mode = WAL'); db.exec('PRAGMA synchronous = NORMAL'); }
   return db;
 }
 

@@ -4,7 +4,9 @@ The one place testicle's database is named and opened (goal/G49.75, Andy: *"asse
 
     file(dir) -> the path of testicle.db in dir, or in testicle's data folder of this run when dir is left out
     open({ dir, readOnly, busyMs }) -> a DatabaseSync on that file, its busy timeout busyMs (5000 when left out);
-                                       with readOnly, null when the file is not there, and nothing is made
+                                       with readOnly, null when the file is not there, and nothing is made;
+                                       a writable open sets WAL and synchronous NORMAL, as spirit/nodeStore does: a commit
+                                       waits on no disk flush (one per committed result made every suite wait on the disk)
 
 Node only.
 
