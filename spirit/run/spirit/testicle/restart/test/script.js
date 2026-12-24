@@ -55,3 +55,19 @@ test.run('the provided node\'s restart stops it and brings it back on the same a
   const up = await (RS.busy = RS.r.restart());
   return (up && (await answersAt(RS.n.base)) && pidOf(RS.n) !== before) || false;
 }, test.limit.slow, { why: 'it restarts the provided node and waits until it answers' });
+
+const AGENT = 'spirit.app.agent';
+const call = function (base, verb, args) { return H.labCall(new URL(base).port, verb, args); };
+const debugAnswers = function (r) { return r.status === 200 && !!r.body && typeof r.body.debug === 'boolean'; };
+const serverUp = function (base) { return H.until(function () { return call(base, AGENT + '.debug', {}).then(debugAnswers); }, 30000); };
+test.after(async function () {
+  if (!RS.n || !RS.n.base || RS.agentWasOn !== false) return;
+  await call(RS.n.base, 'spirit.app.active', { key: AGENT, active: false });
+});
+test.run('a restarted node starts the active agent\'s server', 0.2, async function () {
+  if (!RS.started) return false;
+  RS.agentWasOn = debugAnswers(await call(RS.n.base, AGENT + '.debug', {}));
+  await call(RS.n.base, 'spirit.app.active', { key: AGENT, active: true });
+  await serverUp(RS.n.base);
+  return (await (RS.busy = RS.r.restart()) && await serverUp(RS.n.base)) ? true : false;
+}, test.limit.slow, { why: 'it restarts the provided node' });

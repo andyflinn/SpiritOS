@@ -260,13 +260,6 @@ async function rowShows(name) { const hit = await tool(name); return !!(hit && a
     await selector('tiles');
     return ((await settled(shown)).indexOf('Agent') === -1) ? true : false;
   }, test.limit.slow, { why: 'it waits for the tiles to stop changing' });
-  test.run('a restarted node starts the active agent\'s server', 0.2, async function () {
-    if (STOP) return false;
-
-    await call(N.base, 'spirit.app.active', { key: MODULE, active: true });
-    await serverUp(N.base);
-    return (await N.restart() && await serverUp(N.base)) ? true : false;
-  }, test.limit.slow, { why: 'it restarts the provided node' });
   test.run('after the restart, the agent\'s tile opens the app', 0.2, async function () {
     if (STOP) return false;
     await open();
