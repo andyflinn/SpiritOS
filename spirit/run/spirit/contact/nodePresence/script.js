@@ -249,7 +249,9 @@ function createPresence(opts) {
     if (!ask) return Promise.resolve([]);
     return Promise.resolve()
       .then(function () {
-        return ownerBadge.probe(rootDir, ask, identity.publicKey);
+        return ownerBadge.probe(rootDir, ask, identity.publicKey, function (badge) {
+          if (badge.owned || badge.claimed) openTo(badge.url);
+        });
       })
       .then(function (summary) {
         const urls = (summary && summary.claimedUrls) || [];

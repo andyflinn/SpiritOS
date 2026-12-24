@@ -101,7 +101,7 @@ function summarize(rows) {
   };
 }
 
-function probe(rootDir, request, myKey) {
+function probe(rootDir, request, myKey, onBadge) {
   var relays = loadRelays(rootDir);
 
   var seated = Object.create(null);
@@ -145,6 +145,7 @@ function probe(rootDir, request, myKey) {
           badge.claimedLabel = relayKeys ? relayKeys.seatLabel(rootDir, relay.url) : '';
         }
         if (!badge.owned && !badge.claimed) badge.error = 'no row here';
+        if (typeof onBadge === 'function') { try { onBadge(badge); } catch (e) {  } }
         return badge;
       })
       .catch(function (err) {
