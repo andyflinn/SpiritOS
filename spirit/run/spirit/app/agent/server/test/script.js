@@ -260,16 +260,6 @@ async function rowShows(name) { const hit = await tool(name); return !!(hit && a
     await selector('tiles');
     return ((await settled(shown)).indexOf('Agent') === -1) ? true : false;
   }, test.limit.slow, { why: 'it waits for the tiles to stop changing' });
-  test.run('after the restart, the agent\'s tile opens the app', 0.2, async function () {
-    if (STOP) return false;
-    await open();
-    return (await openTile()) ? true : false;
-  }, test.limit.slow, { why: 'it reloads the page and opens the tile' });
-  test.run('the persona row made before the restart is there', 0.2, async function () {
-    if (STOP) return false;
-    await tool('persona');
-    return (await shows(ROWS.persona)) ? true : false;
-  }, test.limit.slow, { why: 'it opens the persona tool in Chrome and waits for the row' });
   test.run('after all that, no sidecar of the agent stands anywhere', 0.2, async function () {
     if (STOP) return false;
 

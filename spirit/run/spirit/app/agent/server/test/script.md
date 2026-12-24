@@ -1,6 +1,6 @@
 # spirit/app/agent/server/script.js
 
-The Agent in `spirit/app/agent/`, as Andy sees it (goal/G43.13). Its test is `./agent.js`: the node its runner provides (goal/G49.70), the agent switched off on it first, its node.json kept by the planter and put back at the end, the node restarted then, and the rows it added deleted; and real clicks in a real Chrome on the appSelector, made as the shell app (`spirit/element/script.js`) makes it.
+The Agent in `spirit/app/agent/`, as Andy sees it (goal/G43.13). Its test is `./agent.js`: the node its runner provides (goal/G49.70), the agent switched off on it first, its node.json kept by the planter and put back at the end, and the rows it added deleted; it never restarts the node (its restart checks are in spirit/testicle/restart); and real clicks in a real Chrome on the appSelector, made as the shell app (`spirit/element/script.js`) makes it.
 
 `agent.js` is a few lines: on a page it loads `browserAgent.js`, in a node `agent/server/server.js`. Their own suites are `./browserAgent.md` and `./server/server.md`.
 
@@ -11,7 +11,6 @@ The Agent in `spirit/app/agent/`, as Andy sees it (goal/G43.13). Its test is `./
 - `active` in `spirit/state/app/agent/node.json` is its one switch. Before Activate no server job runs, its verbs are not answered, its row is in the pane and it has no tile.
 - Activate on its row starts the server, under the job id `spirit.app.agent`, with its rows in `spirit/state/app/agent/data/`.
 - Deactivate stops the server. Its row stays in the pane and its tile goes.
-- A restarted node starts it while it is active, and the rows made before are there.
 
 ### What Andy sees
 

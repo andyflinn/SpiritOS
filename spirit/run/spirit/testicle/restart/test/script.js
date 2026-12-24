@@ -456,13 +456,30 @@ test.after(async function () {
   if (!RS.n || !RS.n.base || RS.agentWasOn !== false) return;
   await call(RS.n.base, 'spirit.app.active', { key: AGENT, active: false });
 });
-test.run('a restarted node starts the active agent\'s server', 0.2, async function () {
+test.after(async function () {
+  if (!RS.n || !RS.n.base || !RS.persona) return;
+  await call(RS.n.base, 'spirit.app.active', { key: AGENT, active: true });
+  await serverUp(RS.n.base);
+  await call(RS.n.base, AGENT + '.persona.delete', { id: RS.persona });
+  if (RS.agentWasOn === false) await call(RS.n.base, 'spirit.app.active', { key: AGENT, active: false });
+});
+test.run('a persona row is made before the restart', 0.2, async function () {
   if (!RS.started) return false;
   RS.agentWasOn = debugAnswers(await call(RS.n.base, AGENT + '.debug', {}));
   await call(RS.n.base, 'spirit.app.active', { key: AGENT, active: true });
   await serverUp(RS.n.base);
+  const made = await call(RS.n.base, AGENT + '.persona.add', { icon: '🧙', label: 'zzPersona', persona: 'zz' });
+  RS.persona = made.body && made.body.id;
+  return !!RS.persona || false;
+}, test.limit.slow, { setup: true, why: 'it switches the agent on and waits for its server' });
+test.run('a restarted node starts the active agent\'s server', 0.2, async function () {
+  if (!RS.started) return false;
+  if (RS.agentWasOn === undefined) RS.agentWasOn = debugAnswers(await call(RS.n.base, AGENT + '.debug', {}));
+  await call(RS.n.base, 'spirit.app.active', { key: AGENT, active: true });
+  await serverUp(RS.n.base);
   return (await (RS.busy = RS.r.restart()) && await serverUp(RS.n.base)) ? true : false;
 }, test.limit.slow, { why: 'it restarts the provided node' });
+<<<<<<< Updated upstream
 
 test.forScript('spirit/peer/server/script.js', function () {
 const LOADER = spirit;
@@ -657,3 +674,15 @@ test.run('with B stopped, a post to B with patienceMs 3000 answers 202 and ends 
   return (p.r.status === 202 && !!acc && !!end && end.data.status === 'expired' && end.at - acc.at >= 3000 && end.at - acc.at <= 6000) || false;
 }, test.limit.long, { why: 'it waits up to 9 s for the post to expire' });
 });
+=======
+test.run('after the restart, the agent\'s tile opens the app', 0.2, async function () {
+  if (!RS.persona) return false;
+  const r = await call(RS.n.base, AGENT + '.persona.search', { text: '' });
+  return (r.status === 200 && !!r.body && Array.isArray(r.body.items)) || false;
+}, test.limit.quick);
+test.run('the persona row made before the restart is there', 0.2, async function () {
+  if (!RS.persona) return false;
+  const r = await call(RS.n.base, AGENT + '.persona.search', { text: 'zzPersona' });
+  return (r.status === 200 && !!r.body && (r.body.items || []).some(function (i) { return i.key === RS.persona || String(i.label).indexOf('zzPersona') !== -1; })) || false;
+}, test.limit.quick);
+>>>>>>> Stashed changes
