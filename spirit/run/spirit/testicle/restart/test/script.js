@@ -489,6 +489,15 @@ test.run('the persona row made before the restart is there', 0.2, async function
   const r = await call(RS.n.base, AGENT + '.persona.search', { text: 'zzPersona' });
   return (r.status === 200 && !!r.body && (r.body.items || []).some(function (i) { return i.key === RS.persona || String(i.label).indexOf('zzPersona') !== -1; })) || false;
 }, test.limit.quick);
+test.run('the server starts with DEBUG on after the node restarts too', 0.2, async function () {
+  if (!RS.persona) return false;
+  await call(RS.n.base, AGENT + '.debug', { on: true });
+  if (!(await (RS.busy = RS.r.restart()))) return false;
+  await serverUp(RS.n.base);
+  const on = (((await call(RS.n.base, AGENT + '.debug', {})).body) || {}).debug === true;
+  await call(RS.n.base, AGENT + '.debug', { on: false });
+  return on || false;
+}, test.limit.slow, { why: 'it restarts the node and waits for the server' });
 
 test.forScript('spirit/peer/server/script.js', function () {
 const LOADER = spirit;

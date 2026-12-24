@@ -20,7 +20,7 @@ A server's DEBUG, as a rowFormToggle (goal/G43.15). Its test is `./script.js`: a
 ### Kept across a restart (Q2, Q3)
 
 - Switched, the node writes `debug` into `spirit/state/<name>/node.json`.
-- A killed server comes back with the DEBUG it had, and so after a restart of the node.
+- A killed server comes back with the DEBUG it had. That it also does after a restart of the node is checked in spirit/testicle/restart, on the agent app.
 
 ### In the appSelector's detail
 

@@ -9,6 +9,7 @@ The one place a node handed to a suite is stopped, started or restarted (Andy, 2
 
 - Moved from spirit/element/search: On a reconnect a search runs once more by itself (box v148): a search on the provided node's page, the node restarted, asks again with nothing typed, and its new row is drawn beside the one it held.
 - Moved from spirit/app/agent/server: a restarted node starts the agent's server while it is active. A persona row is made through its verbs before the restart (setup), and after it the agent answers persona.search and still lists that row; asked through its verbs, not its page (Andy, 2026-12-24, Q89: *"yes to those minor changes in suites"*).
+- Moved from spirit/element/search/app/serverDEBUG: a server switched to DEBUG starts with DEBUG on after the node restarts too; checked on the agent app, not a planted one (Andy, 2026-12-24, Q89), and DEBUG switched off again after.
 
 ## The relay server's scratch-node checks (moved from spirit/relay/server/test, goal/G49.75, Q88, Andy 2026-12-24: yes)
 

@@ -122,12 +122,6 @@ test.run('the server comes back with DEBUG on, as kept', 0.2, async function () 
   if (!nodeUp()) return false;
   return (((await call(N.base, ID + '.debug', {})).body) || {}).debug === true ? true : false;
 }, test.limit.quick);
-test.run('the server starts with DEBUG on after the node restarts too', 0.2, async function () {
-  if (!nodeUp()) return false;
-  if (!(await N.restart())) return false;
-  await until(function () { return call(N.base, ID + '.pid').then(function (r) { return r.status === 200; }); }, 30000);
-  return (((await call(N.base, ID + '.debug', {})).body) || {}).debug === true ? true : false;
-}, test.limit.slow, { why: 'it restarts the node and waits for the server' });
 test.run('with DEBUG switched off, node.json says debug false', 0.2, async function () {
   if (!nodeUp()) return false;
   await call(N.base, ID + '.debug', { on: false });
