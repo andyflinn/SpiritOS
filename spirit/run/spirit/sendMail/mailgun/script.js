@@ -1,4 +1,5 @@
 'use strict';
+(function () {
 
 
 function create(settings, fetchImpl) {
@@ -28,4 +29,5 @@ function create(settings, fetchImpl) {
   return { send: send };
 }
 
-module.exports = { create: create };
+if (typeof module !== 'undefined' && module) module.exports = { create: create };
+}());
