@@ -129,8 +129,9 @@ const HANDS = '(function () {' +
 
 let own = null, id = {}, src = '', s = null, N = null, c = null, made = '', bare = [], rows = [], files = [], want1 = [], d1 = { rows: [] }, t1 = {}, two = [], etaBefore = null, clicked = false, goneShown = null, before = 0;
 let P = null;
-const T = function (expr) { return c.evaluate('window.__t.' + expr); };
-const waitFor = function (expr, ms) { return until(function () { return c.evaluate('(function () { with (window.__t) { return !!(' + expr + '); } }())'); }, ms || 10000); };
+const slowLog = function (what, t0) { const ms = Date.now() - t0; if (ms > 30) { try { require('fs').appendFileSync('D:/lab/tmp/spirit-cw-diag.txt', new Date().toISOString() + ' ' + ms + 'ms ' + String(what).slice(0, 80) + '\n'); } catch (x) {  } } };
+const T = function (expr) { const t0 = Date.now(); return c.evaluate('window.__t.' + expr).then(function (v) { slowLog('T ' + expr, t0); return v; }); };
+const waitFor = function (expr, ms) { return until(function () { const t0 = Date.now(); return c.evaluate('(function () { with (window.__t) { return !!(' + expr + '); } }())').then(function (v) { slowLog('W ' + expr + ' ' + v, t0); return v; }); }, ms || 10000); };
 const named = function (rows, suite) { return rows.some(function (r) { return r.key === suite || r.key === SHOWN[0] + '|' + suite || String(r.text).indexOf(suite) !== -1; }); };
 const F1 = SHOWN[0];
 const F2 = SHOWN[1];
