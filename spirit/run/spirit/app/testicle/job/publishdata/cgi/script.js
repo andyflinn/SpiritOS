@@ -14,31 +14,35 @@ const STEPS = 5;
 const ENDED = new Error('publishdata ended');
 
 function git(args, cwd, more) { return runSync(Object.assign({ command: 'git', args: args, cwd: cwd }, more || {})); }
-function shownAll(clone, base, paths) {
+function shownAll(clone, ref, paths) {
+  const names = [ref].concat(paths.map(function (p) { return ref + ':' + p; }));
+  const b = git(['cat-file', '--batch'], clone, { input: names.join('\n') + '\n', encoding: 'buffer' }).stdout;
   const held = {};
-  if (!paths.length) return held;
-  const r = git(['cat-file', '--batch'], clone, { input: paths.map(function (p) { return base + ':' + p; }).join('\n') + '\n', encoding: 'buffer' });
-  const b = r.stdout;
+  let base = '';
   let at = 0;
-  for (const p of paths) {
+  for (let i = 0; i < names.length; i++) {
     const nl = b.indexOf(10, at);
     if (nl === -1) break;
     const head = b.slice(at, nl).toString('utf8').split(' ');
     at = nl + 1;
-    if (head[1] !== 'blob') continue;
+    if (head.length !== 3 || !/^\d+$/.test(head[2])) continue;
     const size = Number(head[2]);
-    held[p] = b.slice(at, at + size).toString('utf8');
+    if (i === 0) base = head[0];
+    else if (head[1] === 'blob') held[paths[i - 1]] = b.slice(at, at + size).toString('utf8');
     at += size + 1;
   }
-  return held;
+  return { base: base, held: held };
 }
-function stageAll(clone, dir, puts, more) {
-  if (!puts.length) return;
+function stageAll(clone, dir, ops, zero, more) {
+  if (!ops.length) return;
   fs.mkdirSync(dir, { recursive: true });
+  const puts = ops.filter(function (x) { return x[1] !== null; });
   const files = puts.map(function (x, i) { const f = path.join(dir, 'blob-' + i); fs.writeFileSync(f, x[1]); return f; });
-  const shas = (git(['hash-object', '-w', '--no-filters', '--stdin-paths'], clone, Object.assign({ input: files.join('\n') + '\n' }, more)).stdout || '').trim().split('\n');
+  const shas = files.length ? (git(['hash-object', '-w', '--no-filters', '--stdin-paths'], clone, Object.assign({ input: files.join('\n') + '\n' }, more)).stdout || '').trim().split('\n') : [];
   files.forEach(function (f) { try { fs.unlinkSync(f); } catch (e) {  } });
-  git(['update-index', '--index-info'], clone, Object.assign({ input: puts.map(function (x, i) { return '100644 ' + shas[i] + '\t' + x[0]; }).join('\n') + '\n' }, more));
+  let k = 0;
+  const lines = ops.map(function (x) { return x[1] === null ? '0 ' + zero + '\t' + x[0] : '100644 ' + shas[k++] + '\t' + x[0]; });
+  git(['update-index', '--index-info'], clone, Object.assign({ input: lines.join('\n') + '\n' }, more));
 }
 function median(a) { if (!a.length) return 0; const s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.floor(s.length / 2)]; }
 function max(a) { return a.length ? Math.max.apply(null, a) : 0; }
@@ -302,6 +306,7 @@ function main(argvGiven, opts) {
   const startedAt = Date.now();
   const stamps = {};
   let filedPerFile = 0;
+  let originFetched = false;
   let loopFrom = 0;
   const STORED_PER_FILE = times.perFile(root);
   function saveTimes() {
@@ -348,7 +353,9 @@ function main(argvGiven, opts) {
     return Promise.race([asked, lateBy]).then(function (r) { clearTimeout(late); return r && r.status === 200 ? r : null; }, function () { clearTimeout(late); return null; });
   }
   function filedRecords(clone) {
-    if (!spirit.requireScript('spirit/git/owner/script.js').nodeOwnsSpiritRepo(clone, root)) { say('script records: not filed, this node is not the repo owner'); return { told: { written: 0, left: 0 }, dir: '', files: [], notOwner: true }; }
+    const owns = spirit.requireScript('spirit/git/owner/script.js').nodeOwnsSpiritRepo(clone, root);
+    originFetched = true;
+    if (!owns) { say('script records: not filed, this node is not the repo owner'); return { told: { written: 0, left: 0 }, dir: '', files: [], notOwner: true }; }
     const db = openTesticle(root, { readOnly: true, busyMs: 30000 });
     if (!db) return { told: { written: 0, left: 0 }, dir: '', files: [] };
     const tmp = spirit.requireScript('spirit/tempFolder/script.js').tempFolder('spirit.app.testicle.job.publishdata/records-' + process.pid);
@@ -479,56 +486,52 @@ function main(argvGiven, opts) {
     const blobs = index + '-blobs';
     const startedOnMaster = (git(['rev-parse', '--abbrev-ref', 'HEAD'], clone).stdout || '').trim() === 'master';
     if (startedOnMaster) {
-      git(['fetch', '--quiet', 'origin', 'master'], clone);
+      if (!originFetched) { git(['fetch', '--quiet', 'origin', 'master'], clone); originFetched = true; }
       const ahead = Number((git(['rev-list', '--count', 'origin/master..HEAD'], clone).stdout || '0').trim()) || 0;
       if (ahead > 0) {
         const sent = await spirit.requireScript('spirit/git/push/script.js').push({ repo: clone, to: 'master' });
         if (!sent || !sent.ok) end(1, 'publishdata: the clone\'s own commits did not reach origin master: ' + ((sent && sent.reason) || 'unknown'));
+        originFetched = false;
       }
     }
+    const platformsDir = path.posix.dirname(rel);
     let toldAt = Date.now();
     let pushed = null;
     let landed = '';
     for (let attempt = 0; attempt < LIST_TRIES && !(pushed && pushed.ok); attempt++) {
-      const fetched = git(['fetch', '--quiet', 'origin', 'master'], clone);
-      if (fetched.exitCode !== 0) { pushed = { ok: false, reason: 'fetch of origin master failed: ' + (fetched.stderr || fetched.stdout).trim() }; break; }
-      const base = (git(['rev-parse', 'origin/master'], clone).stdout || '').trim();
+      if (attempt > 0 || !originFetched) {
+        const fetched = git(['fetch', '--quiet', 'origin', 'master'], clone);
+        if (fetched.exitCode !== 0) { pushed = { ok: false, reason: 'fetch of origin master failed: ' + (fetched.stderr || fetched.stdout).trim() }; break; }
+      }
+      const shown = shownAll(clone, 'refs/remotes/origin/master', records.files.map(function (f) { return 'spirit/run/' + f; }).concat([LIMITS_REL]));
+      const base = shown.base;
+      if (!base) { pushed = { ok: false, reason: 'origin master was not found after its fetch' }; break; }
+      const tracked = (git(['ls-tree', '-r', '--name-only', base, 'spirit/run/', platformsDir + '/'], clone).stdout || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
       try { fs.rmSync(index, { force: true }); } catch (e) {  }
       git(['read-tree', base], clone, withIndex);
-      let puts = [];
-      const put = function (relPath, text) { puts.push([relPath, text]); };
+      const ops = [];
+      const put = function (relPath, text) { ops.push([relPath, text]); };
       mine.forEach(function (f) { put(rel + '/' + f, fs.readFileSync(path.join(out, f))); });
       let seen = 0;
       loopFrom = Date.now();
-      const heldAll = shownAll(clone, base, records.files.map(function (f) { return 'spirit/run/' + f; }));
       for (const f of records.files) {
         seen += 1;
         if (Date.now() - toldAt >= 3000) { toldAt = Date.now(); await tell(5, 'committing and pushing platform/' + platform + '/: ' + seen + ' of ' + records.files.length + ' script records', seen, records.files.length); }
         const repoPath = 'spirit/run/' + f;
-        const was = Object.prototype.hasOwnProperty.call(heldAll, repoPath) ? heldAll[repoPath] : '';
+        const was = Object.prototype.hasOwnProperty.call(shown.held, repoPath) ? shown.held[repoPath] : '';
         let text = was;
         try { text = RECORD.mergeText(was, { fact: JSON.parse(fs.readFileSync(path.join(records.dir, f), 'utf8')).fact }); } catch (e) { continue; }
         if (text !== was) put(repoPath, text);
       }
       if (records.files.length) filedPerFile = Math.round((Date.now() - loopFrom) / records.files.length * 1000) / 1000;
-      stageAll(clone, blobs, puts, withIndex);
-      puts = [];
-      if (!records.notOwner) {
-        const gone = RECORD.orphans((git(['ls-tree', '-r', '--name-only', base, 'spirit/run/'], clone).stdout || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean), 'spirit/run/');
-        if (gone.length) git(['update-index', '--force-remove', '--stdin'], clone, Object.assign({ input: gone.join('\n') + '\n' }, withIndex));
-      }
-      const platformsDir = path.posix.dirname(rel);
-      const under = new Set((git(['ls-tree', '-r', '--name-only', base, platformsDir + '/'], clone).stdout || '').split('\n').map(function (l) { return l.trim(); }));
-      const listed = (git(['ls-tree', '--name-only', base, platformsDir + '/'], clone).stdout || '').split('\n')
-        .map(function (l) { return l.trim().split('/').pop(); })
-        .filter(function (p) { return p && under.has(platformsDir + '/' + p + '/README.md'); });
+      if (!records.notOwner) RECORD.orphans(tracked.filter(function (p) { return p.indexOf('spirit/run/') === 0; }), 'spirit/run/').forEach(function (p) { ops.push([p, null]); });
+      const listed = tracked.map(function (p) { const m = /^([^/]+)\/([^/]+)\/README\.md$/.exec(p); return m && m[1] === platformsDir ? m[2] : ''; }).filter(Boolean);
       put(listRel, README.listOf(listed.concat([platform])));
-      if (memberIdleBytes > 0) {
-        const now = git(['show', base + ':' + LIMITS_REL], clone);
-        const text = now.exitCode === 0 ? limits.memberCostText(now.stdout, platform, memberIdleBytes) : null;
+      if (memberIdleBytes > 0 && Object.prototype.hasOwnProperty.call(shown.held, LIMITS_REL)) {
+        const text = limits.memberCostText(shown.held[LIMITS_REL], platform, memberIdleBytes);
         if (text !== null) put(LIMITS_REL, text);
       }
-      stageAll(clone, blobs, puts, withIndex);
+      stageAll(clone, blobs, ops, base.replace(/./g, '0'), withIndex);
       const tree = (git(['write-tree'], clone, withIndex).stdout || '').trim();
       const made = git(['commit-tree', tree, '-p', base, '-m', message], clone);
       const sha = (made.stdout || '').trim();
@@ -540,10 +543,7 @@ function main(argvGiven, opts) {
     }
     try { fs.rmSync(index, { force: true }); fs.rmSync(blobs, { recursive: true, force: true }); } catch (e) {  }
     if (!pushed || !pushed.ok) end(1, 'publishdata: ' + ((pushed && pushed.reason) || 'the push did not finish'));
-    const onMaster = (git(['rev-parse', '--abbrev-ref', 'HEAD'], clone).stdout || '').trim() === 'master';
-    if (onMaster && landed && git(['merge-base', '--is-ancestor', 'HEAD', landed], clone).exitCode === 0) {
-      git(['merge', '--ff-only', '--quiet', landed], clone);
-    }
+    if (startedOnMaster && landed) git(['merge', '--ff-only', '--quiet', landed], clone);
     saveTimes();
     end(0, 'publishdata: published platform/' + platform + '/');
   }
