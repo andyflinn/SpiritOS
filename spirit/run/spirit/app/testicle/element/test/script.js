@@ -61,7 +61,7 @@ const filesIn = function (dir, keep) {
   return out;
 };
 async function provided() {
-  const n = await providedNode({});
+  const n = await providedNode({ servers: ['spirit.app.testicle'] });
   if (!n.up || !n.run) return { up: false };
   P = planter(n.run, test);
   Object.keys(PLANT).forEach(function (f) { P.plant(f, PLANT[f]); });
