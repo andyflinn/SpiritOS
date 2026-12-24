@@ -755,7 +755,7 @@ test.run('testicle has brought its tables up to date, classified its scope and i
   if (!face()) return false;
   const idle = await until(function () { return call(N.base, 'spirit.app.testicle.busy', {}).then(function (r) { return r.status === 200 && r.body === false; }); }, 55000);
   return !!idle || false;
-}, test.limit.slow, { why: 'it waits for testicle to classify its scope' });
+}, test.limit.slow, { setup: true, why: 'it waits for testicle to classify its scope' });
 let iotaRows = [], iotaKey = '', searchBefore = 0;
 const searchRows = function () { return T('shown()').then(function (d) { return ((d && d.rows) || []).map(function (r) { return r.key; }); }); };
 test.run('iota.js\'s tab is opened and lists its suites', 0.2, async function () {
@@ -1246,18 +1246,19 @@ async function endsAfterFive(job, want) {
   const back = await pubRow();
   return (!!gone && total >= 4000 && total <= 8000 && !!back && back.text.trim() === '' && back.buttons.some(function (b) { return /^publish data/i.test(b); }) && !back.buttons.some(function (b) { return CANCELLING.test(b); })) || false;
 }
-test.run('a finished publishdata job shows finished for five seconds, then the row form is as it was before the run', 0.8, function () {
-  return endsAfterFive({ id: PUBJOB, status: 'completed', updatedAt: Date.now() + 10, app: { job: { state: 'progress', done: 4, total: 4, text: 'zzdone' } } }, 'finished');
-}, test.limit.slow, { why: 'it waits out the five seconds' });
+test.run('a finished publishdata job shows nothing: the row form is at once as it was before the run', 0.8, async function () {
+  if (!(await startedPub())) return false;
+  if (!(await feedPub({ id: PUBJOB, status: 'completed', updatedAt: Date.now() + 10, app: { job: { state: 'progress', done: 4, total: 4, text: 'zzdone' } } }))) return false;
+  const back = await until(function () { return pubRow().then(function (r) { return !!r && r.text.trim() === '' && r.buttons.some(function (b) { return /^publish data/i.test(b); }) && !r.buttons.some(function (b) { return CANCELLING.test(b); }); }); }, 10000);
+  const seen = await pubRow();
+  return (!!back && !!seen && seen.text.indexOf('finished') === -1) || false;
+}, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
 test.run('a cancelled publishdata job shows cancelled for five seconds, then the row form is as it was before the run', 0.8, function () {
   return endsAfterFive({ id: PUBJOB, status: 'cancelled', updatedAt: Date.now() + 20, app: { job: { state: 'progress', done: 2, total: 4, text: 'zzcut' } } }, 'cancelled');
 }, test.limit.slow, { why: 'it waits out the five seconds' });
 test.run('a failed publishdata job shows failed for five seconds, then the row form is as it was before the run', 0.8, function () {
   return endsAfterFive({ id: PUBJOB, status: 'failed', updatedAt: Date.now() + 30, error: 'zzbroke', app: { job: { state: 'progress', done: 3, total: 4, text: 'zzbroke' } } }, 'failed');
 }, test.limit.slow, { why: 'it waits out the five seconds' });
-test.run('the Publish data row says finished when the publishdata job completes', 0.8, async function () {
-  return pubRowSays({ id: PUBJOB, status: 'completed', updatedAt: Date.now() + 2, app: { job: { state: 'progress', done: 4, total: 4, text: 'zzdone' } } }, 'finished');
-}, test.limit.slow, { why: 'it feeds the job to the page and reads the row' });
 const RUNJOB = 'spirit.app.testicle.job.run';
 const RUNROW = '(function () { var l = window.__t.left(); if (!l) return null; var f = Array.prototype.slice.call(l.querySelectorAll(".shell-row-form")).filter(function (x) { return String(x.textContent || "").indexOf("\ud83c\udfc3") !== -1; })[0]; if (!f) return null; var span = f.querySelector(".shell-row-form-span"); var seen = function (e) { return e.getClientRects().length > 0; }; return { text: String((span && span.textContent) || ""), buttons: Array.prototype.slice.call(f.querySelectorAll("button")).filter(seen).map(function (b) { return String(b.innerText || b.textContent || "").trim(); }) }; }())';
 const runRow = function () { return c.evaluate(RUNROW); };

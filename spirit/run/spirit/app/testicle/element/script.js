@@ -233,7 +233,7 @@
           } else if (j && (st.seen || (st.stamp !== j.updatedAt && Date.now() - Number(j.updatedAt || 0) < 5000))) {
             st.seen = false;
             st.stamp = j.updatedAt;
-            st.text = j.status === 'failed' ? 'failed' : j.status === 'completed' ? 'finished' : 'cancelled';
+            st.text = j.status === 'failed' ? 'failed' : j.status !== 'completed' ? 'cancelled' : id === 'spirit.app.testicle.job.publishdata' ? '' : 'finished';
             st.until = Date.now() + 5000;
             arm();
           }
