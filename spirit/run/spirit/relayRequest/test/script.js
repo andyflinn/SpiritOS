@@ -207,3 +207,27 @@ test.run('at the end the planted servers close and the scratch root is removed',
   if (W.root) S.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(W);
   return !(W.root && fs.existsSync(W.root)) || false;
 }, test.limit.quick);
+
+const HTTP_ALLOWED = ['spirit/server/script.js', 'spirit/server/app/script.js', 'spirit/relayRequest/script.js', 'spirit/app/testicle/engine/script.js', 'spirit/testicle/headLessChrome/script.js'];
+const HTTP_REQUIRE = /require\(\s*['"](?:node:)?https?['"]\s*\)/;
+function httpRequirers() {
+  const PATH = S.requireScript('spirit/path/script.js');
+  const found = [];
+  (function walk(rel) {
+    let entries = [];
+    try { entries = fs.readdirSync(path.join(RUN, rel), { withFileTypes: true }); } catch (e) { return; }
+    entries.forEach(function (d) {
+      const sub = rel + '/' + d.name;
+      if (d.isDirectory()) { walk(sub); return; }
+      if (!PATH.isScript(sub)) return;
+      let text = '';
+      try { text = fs.readFileSync(path.join(RUN, sub), 'utf8'); } catch (e) { return; }
+      if (HTTP_REQUIRE.test(text)) found.push(sub);
+    });
+  }('spirit'));
+  return found.sort();
+}
+test.run('no product script but the five exempt requires http or https: the node, the app server, this outbound client, the testicle engine and the world', 0.6, function () {
+  const bad = httpRequirers().filter(function (f) { return HTTP_ALLOWED.indexOf(f) === -1; });
+  return bad.length === 0 || false;
+}, test.limit.quick);

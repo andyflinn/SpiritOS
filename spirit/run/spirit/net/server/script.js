@@ -1,6 +1,5 @@
 'use strict';
-const http = require('http');
-const https = require('https');
+const outbound = spirit.requireScript('spirit/relayRequest/script.js');
 const netFence = spirit.requireScript('spirit/net/fence/script.js');
 
 function verbs(node) {
@@ -37,8 +36,7 @@ function verbs(node) {
           res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
           res.end(text);
         }
-        const lib = target.protocol === 'https:' ? https : http;
-        const out = lib.request(target, { method: method, headers: headers, lookup: netFence.lookup }, function (reply) {
+        const out = outbound.request(target, { method: method, headers: headers, lookup: netFence.lookup }, function (reply) {
           if (answered) { reply.resume(); return; }
           answered = true;
           const type = String(reply.headers['content-type'] || 'application/octet-stream');

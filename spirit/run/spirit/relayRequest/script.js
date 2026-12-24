@@ -10,6 +10,11 @@ const assertRelayUrl = spirit.requireScript('spirit/relayUrl/script.js').assertR
 
 const RELAY_ANSWER_DEADLINE_MS = 30000;
 
+function request(target, options, answer) {
+  var url = typeof target === 'string' ? new URL(target) : target;
+  return (url.protocol === 'https:' ? https : http).request(url, options || {}, answer);
+}
+
 
 function relayRequest(relayUrl, method, pathname, bodyObj, extraHeaders, opts) {
   var o = opts && typeof opts === 'object' ? opts : {};
@@ -123,6 +128,7 @@ function relayUpload(relayUrl, pathname, extraHeaders) {
 }
 
 module.exports = {
+  request: request,
   pipeRequest: pipeRequest,
   relayRequest: relayRequest,
   relayUpload: relayUpload,

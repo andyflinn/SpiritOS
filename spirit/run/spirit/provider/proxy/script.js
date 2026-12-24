@@ -1,7 +1,6 @@
 'use strict';
 const path = require('path');
-const http = require('http');
-const https = require('https');
+const outbound = spirit.requireScript('spirit/relayRequest/script.js');
 const nodeStore = spirit.requireScript('spirit/nodeStore/script.js');
 
 const MEMORY_EVERY_MS = 30000;
@@ -12,8 +11,7 @@ function parsed(text) { try { const v = JSON.parse(text); return v && typeof v =
 function asked(url, ask, headers) {
   return new Promise(function (done, failed) {
     const target = new URL(url);
-    const lib = target.protocol === 'https:' ? https : http;
-    const out = lib.request(target, { method: ask.method, headers: headers, agent: false }, done);
+    const out = outbound.request(target, { method: ask.method, headers: headers, agent: false }, done);
     out.on('error', failed);
     out.end(ask.body);
   });

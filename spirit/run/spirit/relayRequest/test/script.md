@@ -18,6 +18,15 @@ names on a scratch root. No public host is reached.
 - `relayUpload`: a chunked octet-stream POST, Host the target's, writes arriving whole, no length; a refused address
   said on the stream's `error`, no socket opened.
 
+## The one outbound client
+
+Andy, 2026-12-24, goal/G49.75: *"5 places are exempt. some none general test will assert that require('http') or
+require("http") is forbidden in all product scripts."* The five: `spirit/server/script.js` and
+`spirit/server/app/script.js` (they listen), this script (the one outbound client, its `request(url, options,
+answer)` picking http or https), `spirit/app/testicle/engine/script.js` and `spirit/testicle/headLessChrome/script.js`
+(their small doors). One check here walks every product script (`spirit/path` `isScript`; tests and state are not
+product) and is red naming each other one that requires `http` or `https`, either quote, `node:` prefix too.
+
 ## What its test must try to break
 
 A second size figure beside `limits.BODY_MAX`; an idle timer standing in for the deadline; the explicit `Host` dropped
