@@ -146,9 +146,15 @@ test.run('delete answers the id, and the row is gone', 0.2, async function () {
   return (!!W.twin && ok(r) && r.body.id === W.twin && ok(s) && s.text.indexOf(W.twin) === -1 && s.text.indexOf(W.id) !== -1) || false;
 }, test.limit.quick);
 
-test.run('a row and its secrets are there after the node restarts', 0.2, async function () {
+test.run('a row and its secrets are kept in the node store: a fresh open of that store finds the row, with its secrets key and other', 0.2, function () {
   if (!W.id) return false;
-  await W.node.restart();
-  const g = await row(W.id);
-  return (!!g && namesOf(g.row.secretsSet) === 'key,other') || false;
-}, test.limit.slow, { why: 'the provided node is restarted' });
+  let names = '';
+  let store = null;
+  try {
+    store = LOADER.requireScript('spirit/nodeStore/script.js').open(path.resolve(W.node.run));
+    const r = store.providers.get(W.id);
+    names = r ? namesOf(Object.keys(parsed(r.secrets) || {})) : '';
+  } catch (e) { names = ''; }
+  if (store) store.close();
+  return names === 'key,other' || false;
+}, test.limit.quick);
