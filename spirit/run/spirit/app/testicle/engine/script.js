@@ -1794,7 +1794,7 @@ function testSet(a) {
   const severity = Math.max(0, Math.min(1, Number(a.severity) || 0));
   let slow = false;
   if (job && job.classify && suite === CLASSIFY && job.timer && !job.killed && !job.stopped && job.scripts.indexOf(script) !== -1) armLimit(job, silentLimitMs());
-  if (job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.whole || job.script === script)) { job.tested = (job.tested || 0) + 1; job.lastRecordAt = Date.now(); recordedAt = job.lastRecordAt; if (job.timer && !job.killed && !job.stopped && armLimit(job, silentLimitMs()) === false) slow = true; job.last = { script: script, test: name, ok: a.verified === true && !slow }; told(); }
+  if (job && !job.classify && job.suite === suite && (!job.batch || job.scripts.indexOf(script) !== -1)) { job.tested = (job.tested || 0) + 1; job.lastRecordAt = Date.now(); recordedAt = job.lastRecordAt; if (job.timer && !job.killed && !job.stopped && armLimit(job, silentLimitMs()) === false) slow = true; job.last = { script: script, test: name, ok: a.verified === true && !slow }; told(); }
   const row = scripts.get(script);
   if (!there(script)) throw refused('no-such-file');
   const stale = !row || (there(script) && row.hash !== hashOf(script));
