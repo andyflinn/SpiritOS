@@ -245,7 +245,7 @@ function main(argvGiven, opts) {
   const callOutcome = o.callOutcome || spirit.callOutcome;
   const timers = o.timers || { setTimeout: setTimeout, clearTimeout: clearTimeout };
   const pause = o.pause || function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
-  const exit = o.exit || function (code) { process.exit(code); };
+  const exit = o.exit || function () { process.exit(2); };
   const printErr = o.printErr || function (text) { console.error(text); };
   const times = spirit.requireScript('spirit/app/testicle/job/publishdata/times/script.js');
   const NODE_STATE = path.join(root, 'spirit/state');
