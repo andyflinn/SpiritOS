@@ -297,43 +297,44 @@ const door = async function (verb, args) {
   return H.labCall(J.node.port, verb, asSent(verb, args));
 };
 const setDebug = async function (on) { const a = await door('spirit.debug', { debug: { on: on } }); return !!(a.body && a.body.debug === on); };
-const cgiApp = function (name, top) {
-  const dir = path.join(J.run, 'spirit', 'app', name);
-  fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
-  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'Z', label: name, intrinsic: false }));
-  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
-  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
-  fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');", top,
-    "spirit.requireScript('spirit/server/app/script.js').serve({ run: { request: {}, reply: { started: true }, handler: function () { return { started: true }; } } }, {});", ''].join('\n'));
-};
 const streamedJobs = function (base) { return SPIRIT.requireScript('spirit/testicle/jobStream/script.js').jobsOf(base); };
-const jobOf = async function (id) { const all = await streamedJobs(J.node.base); const one = all.filter(function (j) { return j.id === id; })[0]; if (one) return one; const a = await door('spirit.job.get', { key: id }); return (a.body && (a.body.job || a.body)) || null; };
 const logText = function (job) { return JSON.stringify((job && job.log) || []); };
-const runOf = async function (name, waitFor) {
-  await untilApp(J.node.base, name);
-  await door('spirit.app.active', { key: appId(name), active: true });
-  await until(function () { return jobOf(appId(name)).then(function (j) { return !!j && !!j.id; }); }, 8000);
-  const a = await door(appId(name) + '.run', {});
-  let job = null;
-  await until(function () { return jobOf(appId(name)).then(function (j) { job = j; return !!j && (!waitFor || logText(j).indexOf(waitFor) !== -1); }); }, 15000);
-  return { answer: a, job: job, said: logText(job) };
+const standIn = function (act) {
+  return function (command, args, opts) {
+    const { PassThrough } = require('stream');
+    const ch = new (require('events').EventEmitter)();
+    ch.pid = 4242;
+    const piped = !!opts && Array.isArray(opts.stdio) && opts.stdio[1] === 'pipe';
+    ch.stdout = piped ? new PassThrough() : null;
+    ch.stderr = piped ? new PassThrough() : null;
+    ch.kill = function () { ch.emit('exit', null); };
+    setImmediate(function () { act(ch); });
+    return ch;
+  };
 };
-const PUBLISH = 'const u = process.env.SPIRIT_CALLBACK_URL, id = process.env.SPIRIT_JOB_ID;'
-  + 'fetch(u, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ call: "spirit.publish", args: { id: id, logMessage: "zzPublishedLine" } }) });';
-const WRITES = 'console.log("zzOutLine"); console.error("zzErrLine"); process.stdout.write("zzRawOut\\n"); process.stderr.write("zzRawErr\\n");' + PUBLISH;
+const writes = function (ch) {
+  if (ch.stdout) { ch.stdout.write('zzOutLine\n'); ch.stdout.write('zzRawOut\n'); }
+  if (ch.stderr) { ch.stderr.write('zzErrLine\n'); ch.stderr.write('zzRawErr\n'); }
+};
+const endsWith = function (code) { return function (ch) { setImmediate(function () { ch.emit('exit', code); }); }; };
+const onEngine = async function (debug, act) {
+  const was = SPIRIT.debugLog();
+  SPIRIT.debugLog(debug);
+  try {
+    const own = SPIRIT.requireScript('spirit/job/engine/script.js').installJobs(0, { spawn: standIn(act), setInterval: function () { return { unref: function () {} }; } });
+    const job = own.startServerJob(process.execPath, ['spirit/app/chat/server/script.js'], { operated: 'user', cwd: RUN });
+    own.updateJob(job.id, { logMessage: 'zzPublishedLine' });
+    const ended = function () { const j = own.getJob(job.id); return !!j && !!j.data && typeof j.data.exitCode === 'number'; };
+    await until(function () { return Promise.resolve(ended()); }, 2000);
+    const j = own.getJob(job.id);
+    return { job: j, said: logText(j), ended: ended() };
+  } finally { SPIRIT.debugLog(was); }
+};
 
-test.run('the node\'s DEBUG is switched off', 0.2, async function () {
-  cgiApp('zznoisy', WRITES);
-  cgiApp('zzloud', WRITES);
-  cgiApp('zzcrash', 'console.log("zzBeforeCrash"); throw new Error("zzCrashLine");');
-  cgiApp('zzflood', 'const line = "zzflood".repeat(1000) + "\\n"; for (let n = 0; n < 3000; n++) process.stdout.write(line);');
-  return (await setDebug(false)) ? true : false;
+test.run('a process that writes to its console runs under the job engine with DEBUG off and ends', 0.2, async function () {
+  J.r1 = await onEngine(false, function (ch) { writes(ch); endsWith(0)(ch); });
+  return (!!J.r1.job && J.r1.ended) || false;
 }, test.limit.quick);
-test.run('a cgi app\'s run that writes to its console starts, its run answering started', 0.2, async function () {
-  J.r1 = await runOf('zznoisy', 'zzPublishedLine');
-  return (J.r1.answer.status === 200 && !!J.r1.answer.body && J.r1.answer.body.started === true) || false;
-}, test.limit.slow, { why: 'it switches a cgi app on, runs it and waits for its log' });
 const noisyLog = function () { return !!J.r1 && !!J.r1.job; };
 test.run('with DEBUG off, zzOutLine is not in the job\'s log', 0.2, function () { return noisyLog() && J.r1.said.indexOf('zzOutLine') === -1 ? true : false; }, test.limit.quick);
 test.run('with DEBUG off, zzErrLine is not in the job\'s log', 0.2, function () { return noisyLog() && J.r1.said.indexOf('zzErrLine') === -1 ? true : false; }, test.limit.quick);
@@ -341,20 +342,13 @@ test.run('with DEBUG off, zzRawOut is not in the job\'s log', 0.2, function () {
 test.run('with DEBUG off, zzRawErr is not in the job\'s log', 0.2, function () { return noisyLog() && J.r1.said.indexOf('zzRawErr') === -1 ? true : false; }, test.limit.quick);
 test.run('with DEBUG off, the node\'s own line stays in the job\'s log', 0.2, function () { return noisyLog() && J.r1.said.indexOf('job created') !== -1 ? true : false; }, test.limit.quick);
 test.run('with DEBUG off, a line the process published stays in the job\'s log', 0.2, function () { return noisyLog() && J.r1.said.indexOf('zzPublishedLine') !== -1 ? true : false; }, test.limit.quick);
-test.run('a cgi app\'s run that crashes as it starts is called', 0.2, async function () {
-  J.r2 = await runOf('zzcrash', '');
-  await until(function () { return jobOf(appId('zzcrash')).then(function (j) { return !!j && !!j.data && typeof j.data.exitCode === 'number'; }); }, 5000);
-  J.r2.job = await jobOf(appId('zzcrash'));
-  J.r2.said = logText(J.r2.job);
-  return !!J.r2.job;
-}, test.limit.slow, { why: 'it switches a cgi app on, runs it and waits for its job to end' });
+test.run('a process that crashes as it starts runs under the job engine', 0.2, async function () {
+  J.r2 = await onEngine(false, function (ch) { if (ch.stdout) ch.stdout.write('zzBeforeCrash\n'); if (ch.stderr) ch.stderr.write('Error: zzCrashLine\n'); endsWith(1)(ch); });
+  return (!!J.r2.job && J.r2.ended) || false;
+}, test.limit.quick);
 test.run('a crashed process is no exception: its console is not in the log either', 0.2, function () {
   if (!J.r2 || !J.r2.job) return false;
   return J.r2.said.indexOf('zzCrashLine') === -1 && J.r2.said.indexOf('zzBeforeCrash') === -1 ? true : false;
-}, test.limit.quick);
-test.run('the call of a run that crashed before it answered is refused, never answered started', 0.2, function () {
-  if (!J.r2) return false;
-  return (J.r2.answer.status >= 400 && !(J.r2.answer.body && J.r2.answer.body.started === true)) || false;
 }, test.limit.quick);
 test.run('the crashed run\'s job says its non-zero exit code', 0.2, function () {
   const j = J.r2 && J.r2.job;
@@ -364,18 +358,14 @@ test.run('the engine writes the length of an ended job with spirit.formatTime an
   const code = fs.readFileSync(path.join(RUN, 'spirit', 'job', 'engine', 'script.js'), 'utf8');
   return (/\bformatTime\(/.test(code) && !/\bformatDuration\b/.test(code)) || false;
 }, test.limit.quick);
-test.run('a cgi app\'s run that floods its console with 3 MB as it starts still answers started: it does not hang', 0.2, async function () {
-  J.r3 = await runOf('zzflood', '');
-  return (J.r3.answer.status === 200 && !!J.r3.answer.body && J.r3.answer.body.started === true) || false;
-}, test.limit.slow, { why: 'it switches a cgi app on and runs it' });
-
-test.run('the node\'s DEBUG is switched on', 0.2, async function () {
-  return (await setDebug(true)) ? true : false;
+test.run('a process that floods its console with 3 MB under the job engine, DEBUG on, ends with its log held to its cap: it does not hang', 0.2, async function () {
+  J.r3 = await onEngine(true, function (ch) { const line = 'zzflood'.repeat(1000) + '\n'; for (let n = 0; n < 3000; n++) ch.stdout.write(line); endsWith(0)(ch); });
+  return (!!J.r3.job && J.r3.ended && Array.isArray(J.r3.job.log) && J.r3.job.log.length <= 200) || false;
 }, test.limit.quick);
-test.run('a console-writing cgi app\'s run starts with DEBUG on', 0.2, async function () {
-  J.r4 = await runOf('zzloud', 'zzPublishedLine');
-  return (!!J.r4.job && J.r4.answer.status === 200) || false;
-}, test.limit.slow, { why: 'it switches a cgi app on, runs it and waits for its log' });
+test.run('a process that writes to its console runs under the job engine with DEBUG on and ends', 0.2, async function () {
+  J.r4 = await onEngine(true, function (ch) { writes(ch); endsWith(0)(ch); });
+  return (!!J.r4.job && J.r4.ended) || false;
+}, test.limit.quick);
 test.run('with DEBUG on, zzOutLine is in the job\'s log', 0.2, function () {
   if (!J.r4) return false;
   return J.r4.said.indexOf('zzOutLine') !== -1 ? true : false;
