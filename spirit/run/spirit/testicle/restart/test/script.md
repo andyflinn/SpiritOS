@@ -1,0 +1,8 @@
+# spirit/testicle/restart/script.js
+
+The one place a node handed to a suite is stopped, started or restarted (Andy, 2026-12-24, goal/G49.75: *"why are not all tests that START/STOP A NODE IN ONE SUITE YET?????"*; earlier: *"can all restart-node-tests be a general suite with node-(re)start rule exemption?"*, *"consider the elimination of a restart-interface for lab nodes a target-achievement of this item"*).
+
+- `restarter(node)`: handed a node providedNode gave, answers `stop()`, `start()` and `restart()` for it. Stop leaves its address answering nothing; start brings it back on the same run and the same address, its process noted as the lab node's pid, so the world's release still stops it, and switches DEBUG on again; restart is the two.
+- Its own suite, `spirit/testicle/restart/test/script.js`, is the only suite whose checks stop, start or restart a node, and the only one testicle does not judge on the three survival rows (the run node, browser and app servers survive it). Every other suite keeps them.
+- After its checks the suite waits for any stop, start or restart still in flight and starts the node again if it does not answer, so the world is never left with its node stopped.
+- The checks moved here keep their titles and asserts as they were in the suites they came from.
