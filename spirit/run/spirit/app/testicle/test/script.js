@@ -30,7 +30,7 @@ const TABLE_VERBS = Object.keys(SHAPES);
 const LAB_SLOT = 'id state holder port folder since';
 const LAB = { 'lab.hand': ['files', LAB_SLOT], 'lab.give': ['id', LAB_SLOT] };
 const LAB_VERBS = Object.keys(LAB);
-const VERBS = TABLE_VERBS.concat(LAB_VERBS, ['suite.whole.lab', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.all', 'run.red', 'script.json.clear', 'exposed.set', 'exposed.get', 'busy', 'preferences', 'run.all.cancel']);
+const VERBS = TABLE_VERBS.concat(LAB_VERBS, ['suite.whole.lab', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.all', 'run.red', 'script.json.clear', 'exposed.set', 'exposed.get', 'busy', 'preferences', 'run.all.cancel', 'permit']);
 const OLD = ['script', 'suite', 'testicle', 'hold', 'script.classify', 'suite.success', 'testicle.set', 'testicle.title'];
 const KEY = { script: 'spirit/seal/script.js', suite: 'spirit/seal/test/script.js', test: 'a title' };
 
@@ -61,7 +61,7 @@ test.run("every rule is one of spirit.js's standard rules or a type's path, a tr
   });
   return bad === 0 || false;
 }, test.limit.quick);
-test.run('script.js names exactly the nine table verbs, lab.hand and lab.give, suite.whole.lab, the run limits, red, run, runAll, run.red, scriptJson.clear, exposed.set, exposed.get, busy, preferences and run.all.cancel', 0.2, function () {
+test.run('script.js names exactly the nine table verbs, lab.hand and lab.give, suite.whole.lab, the run limits, red, run, runAll, run.red, scriptJson.clear, exposed.set, exposed.get, busy, preferences, run.all.cancel and permit', 0.2, function () {
   if (!W.api) return false;
   return W.names.slice().sort().join() === VERBS.slice().sort().join() || false;
 }, test.limit.quick);

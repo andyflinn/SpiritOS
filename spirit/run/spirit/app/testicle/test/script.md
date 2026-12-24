@@ -38,3 +38,7 @@ an old file left, a moved file missing, the engine left inside the server.
 
 - `suite.whole.lab { suite }` answers `{ started }`: the running suite asks for the whole lab; its request type is spirit/type/object/suiteWholeLabAsk, its reply spirit/type/object/started.
 - `suite.set` declares script, suite, success and reason?; it takes no requires, a script's requires being what its own code names.
+
+## permit, the signed time grants (goal/G49.75; Andy, 2026-12-24: "shape agreed. build it", Q85: "yes")
+
+`permit` {suite, title} signs a time grant for one current row on the repo owner's node: its measured ms, its code hash, grantMs its ms times 1.5 (spirit/testPermit). It writes the grant into spirit/repo/testPermits.json, commits that file alone and pushes it, and answers {suite, title, ms, grantMs, at}. Off the owner's node it is refused owner-only, a row it does not find no-such-test, a failed push push-failed. The verb lists of this suite and of the server's include it.

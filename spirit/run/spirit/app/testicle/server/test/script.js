@@ -39,7 +39,7 @@ const UNSERVABLE_SCRIPT = FAKES + 'server/script.js';
 const UNSERVABLE_SUITE = FAKES + 'server/test/script.js';
 const FAKE = "'use strict';\nmodule.exports = {};\n";
 const TITLE = 'zz a result the server test sets';
-const SERVED = ['script.get', 'script.search', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'script.hold', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.red', 'busy', 'preferences', 'subscribe', 'unsubscribe'];
+const SERVED = ['script.get', 'script.search', 'script.set', 'suite.search', 'suite.set', 'testicle.search', 'testicle.result', 'testicle.rename', 'script.hold', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.red', 'busy', 'preferences', 'subscribe', 'unsubscribe', 'permit'];
 const W = { node: null, on: '', P: null, base: '', up: false, none: null };
 const ask = function (verb, args) { return call(W.base, 'spirit.app.testicle.' + verb, args || {}); };
 const KEY = 'spirit.app.testicle';

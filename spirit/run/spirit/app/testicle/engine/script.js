@@ -1741,6 +1741,30 @@ function suiteSuccess(a) {
   tell('suite', serve.suite(suiteTable.get(script, suite)), 'updated');
   return { script: script, suite: suite, success: a.success };
 }
+function permit(a) {
+  const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');
+  const title = String(a.title || '');
+  if (!suite || !title) throw refused('bad-request');
+  const row = db.prepare('SELECT * FROM testicle WHERE suite = ? AND test = ? AND current = 1').get(suite, title);
+  if (!row) throw refused('no-such-test');
+  const me = spirit.requireScript('spirit/relayAuth/script.js').loadIdentity(RUN);
+  const P = spirit.requireScript('spirit/testPermit/script.js');
+  if (!me || !me.privateKey || me.publicKey !== P.ownerKeyOf(RUN)) throw refused('owner-only');
+  const e = P.make({ suite: suite, title: title, testHash: row.testHash, ms: row.ms }, me.privateKey);
+  P.put(e, RUN);
+  const rel = posix(path.relative(REPO_ROOT, P.fileOf(RUN)));
+  return git(['add', '--', rel])
+    .then(function () { return git(['commit', '-q', '-m', 'testicle: a time grant of ' + e.grantMs + ' ms for "' + title + '" in ' + suite, '--', rel]); })
+    .then(function () { return git(['rev-parse', '--abbrev-ref', 'HEAD']); })
+    .then(function (b) {
+      const target = String(b).trim() === 'HEAD' ? 'master' : String(b).trim();
+      return git(['push', '-q', 'origin', 'HEAD:refs/heads/' + target]).catch(function () {
+        return git(['fetch', '-q', 'origin']).then(function () { return git(['rebase', '-q', 'origin/' + target]); })
+          .then(function () { return git(['push', '-q', 'origin', 'HEAD:refs/heads/' + target]); });
+      });
+    })
+    .then(function () { return { suite: e.suite, title: e.title, ms: e.ms, grantMs: e.grantMs, at: e.at }; }, function () { throw refused('push-failed'); });
+}
 function testTitle(a) {
   const script = posix(String(a.script || '')).replace(/^\.?\//, '');
   const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');
@@ -1873,7 +1897,8 @@ const CODES = {
   'no-current-red': { status: 404, text: 'the script has no current red' },
   'not-the-asker': { status: 400, text: 'holder must be the asker\'s own ID' },
   'held': { status: 409, text: 'the script is held, and the hold has not expired' },
+  'owner-only': { status: 403, text: 'only the repo owner\'s node grants time' },
 };
 
 module.exports = { wholeLab: wholeLab, runRed: runRed, exposedSet: exposedSet, exposedGet: exposedGet, clearScriptJson: clearScriptJson, scriptSearch: scriptSearch, redVerb: redVerb, run: run, runAll: runAll, runAllCancel: runAllCancel, runLimitGet: runLimitGet, runLimitSet: runLimitSet, setPreferences: setPreferences, classify: classify, busy: busy, scriptGet: scriptGet, suiteSearch: suiteSearch,
-  suiteSuccess: suiteSuccess, testTitle: testTitle, testSet: testSet, testSearch: testSearch, reds: reds, hold: hold, refused: refused, CODES: CODES };
+  suiteSuccess: suiteSuccess, testTitle: testTitle, testSet: testSet, testSearch: testSearch, reds: reds, hold: hold, permit: permit, refused: refused, CODES: CODES };

@@ -300,7 +300,10 @@ function bestTimes() {
 function bodyHash(t) { return require('crypto').createHash('sha256').update(String(t.over ? t.judge : t.body)).digest('hex').slice(0, 32); }
 function limitOf(t) {
   const best = Number(bestTimes()[bodyHash(t)]);
-  return best > 0 ? Math.max(LEAST_MS, Math.ceil(best * TIMED_FACTOR)) : test.limit.quick;
+  const own = best > 0 ? Math.max(LEAST_MS, Math.ceil(best * TIMED_FACTOR)) : test.limit.quick;
+  let granted = 0;
+  try { granted = SPIRIT.requireScript('spirit/testPermit/script.js').grantFor(t.suite || SUITE_FILE, cutTitle(t.title), bodyHash(t)); } catch (e) { granted = 0; }
+  return Math.max(own, granted);
 }
 
 function one(t) {
