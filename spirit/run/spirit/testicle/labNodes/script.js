@@ -245,10 +245,13 @@ async function resetTree(name, dir, sha) {
   throw new Error('lab node ' + name + ' could not be reset: ' + String(last && (last.stderr || last.message)).slice(0, 300));
 }
 function slashed(p) { return String(p).split('\\').join('/').toLowerCase(); }
+let listerIdle = null;
 async function endInFolder(dir) {
   const P = spirit.requireScript('spirit/app/testicle/engine/processes/script.js');
+  if (listerIdle) { clearTimeout(listerIdle); listerIdle = null; }
   const rows = await P.list();
-  P.close();
+  listerIdle = setTimeout(function () { listerIdle = null; P.close(); }, 2000);
+  if (listerIdle.unref) listerIdle.unref();
   if (!rows) return 0;
   const inside = slashed(dir) + '/';
   const byPid = new Map(rows.map(function (r) { return [r.pid, r]; }));
