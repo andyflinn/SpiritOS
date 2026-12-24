@@ -172,8 +172,7 @@ function takeNode() {
   if (!at) return Promise.resolve(true);
   const mark = process.env.SPIRIT_TESTICLE_RUN;
   if (!takenNode) takenNode = fetch(at, { method: 'POST', body: mark }).then(function (r) { return r.json(); }).then(function (a) { return !!(a && a.up); }, function () { return false; });
-  const r = reporter();
-  return r && typeof r.waits === 'function' ? r.waits(takenNode) : takenNode;
+  return takenNode;
 }
 async function handed(opts) {
   const ready = await takeNode();

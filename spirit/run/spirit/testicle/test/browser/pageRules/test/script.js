@@ -78,14 +78,14 @@ test.run('the browser runner is called inside this test on six elements with the
   W.list = SIX;
   const up = ['the shared scratch node comes up', 'the shared Chrome comes up'];
   const said = function () { return W.R.verdicts.filter(function (v) { return up.indexOf(v.title) !== -1; }); };
-  return test.waits(W.R.until(function () { return W.R.ended || said().length === up.length; })).then(function () {
+  return W.R.until(function () { return W.R.ended || said().length === up.length; }).then(function () {
     return (said().length === up.length && said().every(function (v) { return v.pass; })) || false;
   });
 }, test.limit.quick);
 function judgedInTurn(script) {
   const R = W.R;
   if (!R) return Promise.resolve(false);
-  return test.waits(R.until(function () { return R.ended || R.of(script).length > 0; })).then(function () {
+  return R.until(function () { return R.ended || R.of(script).length > 0; }).then(function () {
     if (script === ELEMENTS[0] && R.of(script).length && !R.ended) W.firstAt = Date.now();
     return R.of(script).length > 0;
   });
@@ -100,7 +100,7 @@ test.run('the hung script is judged red', 0.4, async function () {
   const R = W.R;
   if (!R) return false;
   const red = function () { return R.of(HANG).some(function (v) { return v.cut && !v.pass; }); };
-  await test.waits(R.until(function () { return R.ended || red() || R.of(ELEMENTS[2]).length > 0; }));
+  await R.until(function () { return R.ended || red() || R.of(ELEMENTS[2]).length > 0; });
   return red() || false;
 }, test.limit.quick);
 test.run('the first of the four elements after the hung script is judged in its turn', 0.4, async function () {
@@ -120,7 +120,7 @@ test.run('the real tree holds no plant after the run: none of the planted paths 
 }, test.limit.quick);
 test.run('the run ends by itself, within four minutes', 0.4, async function () {
   if (!W.R) return false;
-  await test.waits(W.R.until(function () { return W.R.ended; }));
+  await W.R.until(function () { return W.R.ended; });
   return (W.endAt - W.startAt < 240000) || false;
 }, test.limit.quick);
 test.run('the whole run starts no node: it takes the one provided', 0.4, function () {
@@ -147,7 +147,7 @@ test.run('the browser runner holds no fixed sleep, nor the page modules it runs'
 
 function ranOn(rel) {
   const R = called([rel], {});
-  return test.waits(R.done).then(function () { return R.verdicts; });
+  return R.done.then(function () { return R.verdicts; });
 }
 function verdictOf(verdicts, title) {
   const v = verdicts.filter(function (x) { return x.title.indexOf(title) !== -1; })[0];

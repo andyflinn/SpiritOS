@@ -13,10 +13,10 @@ const saying = function (words) { return M.said.some(function (s) { return s ===
 const settled = function () { return M.threw || !!M.got; };
 function reaches(words) {
   if (!M.run) return Promise.resolve(false);
-  return test.waits(new Promise(function (resolve) {
+  return new Promise(function (resolve) {
     const again = function () { if (saying(words) || settled()) resolve(); else M.hear.push(again); };
     again();
-  })).then(function () { return saying(words) || false; });
+  }).then(function () { return saying(words) || false; });
 }
 test.after(async function () { if (M.got && !M.released) { try { await M.got.release(); } catch (e) {  } } });
 
@@ -47,12 +47,12 @@ test.run('lab node e sends one card request to each of the five others, and each
 test.run('lab node f sends one card request to each of the five others, and each answers', 0.2, function () { return reaches('lab node f has a card from each of the five others'); }, test.limit.quick);
 test.run('the setup answers its six lab nodes and its relay', 0.2, async function () {
   if (!M.run) return false;
-  await test.waits(M.run);
+  await M.run;
   return (!!M.got && !M.threw && Array.isArray(M.got.nodes) && M.got.nodes.length === 6 && !!M.got.relay) || false;
 }, test.limit.quick);
 test.run('every lab node and relay the setup took is free again once it is released', 0.2, async function () {
   if (!M.got) return false;
-  await test.waits(M.got.release());
+  await M.got.release();
   M.released = true;
   let held = [];
   try {

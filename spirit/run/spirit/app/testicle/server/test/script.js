@@ -47,7 +47,7 @@ const answering = function () { return call(W.base, 'spirit.app.testicle.prefere
 const switched = async function (on) {
   const r = await call(W.base, 'spirit.app.active', { key: KEY, active: on });
   if (r.status !== 200) return false;
-  return !!(await test.waits(until(function () { return answering().then(function (a) { return a === on; }); }, 30000)));
+  return !!(await until(function () { return answering().then(function (a) { return a === on; }); }, 30000));
 };
 test.after(async function () {
   if (!W.P) return;

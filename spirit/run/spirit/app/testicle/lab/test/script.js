@@ -87,7 +87,7 @@ test.run('reap takes back the slot of a holder whose process has ended, and leav
   const mine = H.all[4];
   if (!M || !gone || !mine || !H.holder) return false;
   H.holder.kill();
-  await test.waits(H.holder.done);
+  await H.holder.done;
   H.holder = null;
   await M.reap();
   H.reaped = gone;

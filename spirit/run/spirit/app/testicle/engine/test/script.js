@@ -16,7 +16,7 @@ const answering = function () { return ask(KEY + '.preferences').then(function (
 const switched = async function (on) {
   const r = await ask('spirit.app.active', { key: KEY, active: on });
   if (r.status !== 200) return false;
-  return !!(await test.waits(LABH.until(function () { return answering().then(function (a) { return a === on; }); }, 30000)));
+  return !!(await LABH.until(function () { return answering().then(function (a) { return a === on; }); }, 30000));
 };
 const under = function (dir) {
   const out = [];

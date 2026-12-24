@@ -101,7 +101,7 @@ const digitRow = function (rel, want) { const s = verdictsOf(rel, DIGIT_TITLE); 
 function judged(rel) {
   const R = W.R;
   if (!R) return Promise.resolve(false);
-  return test.waits(R.until(function () { return R.ended || verdictsOf(rel, TITLE).length > 0; })).then(function () { return verdictsOf(rel, TITLE).length > 0; });
+  return R.until(function () { return R.ended || verdictsOf(rel, TITLE).length > 0; }).then(function () { return verdictsOf(rel, TITLE).length > 0; });
 }
 
 test.run('the scripts to classify are planted in the provided node\'s tree, with a test/<name>.json beside the node script', 0.2, async function () {
@@ -115,7 +115,7 @@ test.run('the classifier is called inside this test on the handed scripts, on th
   if (!SCR.plants) return false;
   W.R = classifying(HANDED);
   if (!W.R) return false;
-  await test.waits(W.R.until(function () { return W.R.ended || W.R.verdicts.length > 0; }));
+  await W.R.until(function () { return W.R.ended || W.R.verdicts.length > 0; });
   return W.R.verdicts.length > 0 || false;
 }, test.limit.quick);
 
@@ -217,7 +217,7 @@ test.run('a script that calls setImmediate as it loads, which a page lacks, is r
 
 test.run('the classifier called on the handed scripts ends by itself', 0.4, async function () {
   if (!W.R) return false;
-  await test.waits(W.R.until(function () { return W.R.ended; }));
+  await W.R.until(function () { return W.R.ended; });
   return W.R.ended || false;
 }, test.limit.quick);
 test.run('nothing is reported for a script it was not handed', 0.4, function () {
@@ -232,7 +232,7 @@ test.run('the node script classified a second time leaves its test/<name>.json a
   const before = exposedOf(NODE).length;
   const R = classifying([NODE]);
   if (!R) return false;
-  await test.waits(R.done);
+  await R.done;
   const j = jsonOf(file);
   return (R.ended && fs.readFileSync(file, 'utf8') === was && !!j && j.fact === undefined && exposedOf(NODE).length === before + 1) || false;
 }, test.limit.quick);
@@ -244,13 +244,13 @@ test.run('the classifier classifies a script as soon as its own load on the node
   dropMarks();
   QS.R = classifying([QUICK, SLOW]);
   if (!QS.R) return false;
-  await test.waits(QS.R.until(function () { return QS.R.ended || classOf(QUICK).length > 0; }));
+  await QS.R.until(function () { return QS.R.ended || classOf(QUICK).length > 0; });
   QS.told = classOf(QUICK)[0] || null;
   return !!QS.told || false;
 }, test.limit.quick);
 test.run('the classifier classifies a script as soon as its own load on the node is done: the quick one was told its class before the slow load ended', 0.6, async function () {
   if (!QS.R) return false;
-  await test.waits(QS.R.done);
+  await QS.R.done;
   const at = marks();
   dropMarks();
   return (!!QS.told && isFinite(at['slow.end']) && QS.told.at < at['slow.end']) || false;
@@ -261,17 +261,17 @@ test.run('the classifier loads one script at a time: handed two scripts that eac
   dropMarks();
   SPANS.R = classifying(ONE_AT_A_TIME);
   if (!SPANS.R) return false;
-  await test.waits(SPANS.R.until(function () { return SPANS.R.ended || classOf(ONE_AT_A_TIME[0]).length > 0; }));
+  await SPANS.R.until(function () { return SPANS.R.ended || classOf(ONE_AT_A_TIME[0]).length > 0; });
   return classOf(ONE_AT_A_TIME[0]).length > 0 || false;
 }, test.limit.quick);
 test.run('the classifier loads one script at a time: the second is told its class', 0.6, async function () {
   if (!SPANS.R) return false;
-  await test.waits(SPANS.R.until(function () { return SPANS.R.ended || classOf(ONE_AT_A_TIME[1]).length > 0; }));
+  await SPANS.R.until(function () { return SPANS.R.ended || classOf(ONE_AT_A_TIME[1]).length > 0; });
   return classOf(ONE_AT_A_TIME[1]).length > 0 || false;
 }, test.limit.quick);
 test.run('the classifier loads one script at a time: the second load starts only after the first has ended', 0.6, async function () {
   if (!SPANS.R) return false;
-  await test.waits(SPANS.R.done);
+  await SPANS.R.done;
   const at = marks();
   dropMarks();
   const spans = ['first', 'second'].map(function (n) { return { start: at[n + '.start'], end: at[n + '.end'] }; });
@@ -285,7 +285,7 @@ function appTold(rel, first) {
   if (!SCR.plants) return Promise.resolve(false);
   if (first) APPS.R = classifying(APP_ELEMENTS);
   if (!APPS.R) return Promise.resolve(false);
-  return test.waits(APPS.R.until(function () { return APPS.R.ended || classOf(rel).length > 0; })).then(function () { return classOf(rel).length === 1; });
+  return APPS.R.until(function () { return APPS.R.ended || classOf(rel).length > 0; }).then(function () { return classOf(rel).length === 1; });
 }
 test.run('the desk app element, classified inside this test, is told a class', 0.6, async function () {
   return (await appTold(APP_ELEMENTS[0], true)) || false;
@@ -295,7 +295,7 @@ test.run('the contact app element, classified inside this test, is told a class'
 }, test.limit.quick);
 test.run('the classifier called on the two app elements ends by itself', 0.6, async function () {
   if (!APPS.R) return false;
-  await test.waits(APPS.R.done);
+  await APPS.R.done;
   return APPS.R.ended || false;
 }, test.limit.quick);
 test.run('no run of the classifier in this suite starts a node or a Chrome: it takes the ones provided', 0.9, function () {

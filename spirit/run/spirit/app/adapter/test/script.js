@@ -103,9 +103,9 @@ test.run('the provided node, started again with zzbig and zzcgi planted in its t
   W.iconsWas = iconsActive();
   W.P = planter(W.n.run, test);
   plant(W.P);
-  const on = await test.waits(Promise.all([switchOn(ID, true), switchOn(CGI_ID, true), switchOn('spirit.app.icons', true)]));
+  const on = await Promise.all([switchOn(ID, true), switchOn(CGI_ID, true), switchOn('spirit.app.icons', true)]);
   if (!on.every(Boolean)) return false;
-  W.up = await test.waits(H.until(function () { return post(ID + '.big', {}).then(function (r) { return r.status === 200; }); }, 60000));
+  W.up = await H.until(function () { return post(ID + '.big', {}).then(function (r) { return r.status === 200; }); }, 60000);
   return W.up || false;
 }, test.limit.slow, { why: 'it plants zzbig and zzcgi in the provided node, switches them on and waits for zzbig' });
 test.after(async function () {
