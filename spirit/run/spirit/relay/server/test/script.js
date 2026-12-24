@@ -34,10 +34,9 @@ async function letBothGo() {
 test.after(letBothGo);
 const nodeUp = providedNode();
 const SAME = { R: null, N: null };
+const started = Promise.all([bothUp, nodeUp]).then(function (r) { SAME.R = BOTH.F; SAME.N = r[1]; return r[0]; }, function () { return false; });
 test.run('a scratch relay with a face and the provided node come up', 0.2, async function () {
-  const up = await bothUp;
-  SAME.R = BOTH.F;
-  SAME.N = await nodeUp;
+  const up = await started;
   return (up && !!SAME.R && SAME.R.up && !!SAME.N && SAME.N.up) || false;
 }, test.limit.quick);
 test.run('the relay keeps no list of the files it serves: no FACE_FILES', 0.2, function () {
@@ -54,6 +53,7 @@ function getOf(port, host, p) {
   });
 }
 async function sameAsNode(p) {
+  await started;
   if (!SAME.R || !SAME.R.up || !SAME.N || !SAME.N.up) return false;
   const H = SAME.R.members && SAME.R.members.harbour;
   if (!H) return false;
@@ -78,6 +78,7 @@ test.run('the relay refuses /spirit/state/face.json, its own state, as the node 
 test.run('the relay serves face.html at / as the node does', 0.2, function () { return sameAsNode('/'); }, test.limit.quick);
 let tokened = null;
 test.run('the face page asked with a token in its address serves face.html', 0.2, async function () {
+  await started;
   if (!SAME.R || !SAME.R.up || !SAME.R.members || !SAME.R.members.harbour) return false;
   tokened = await new Promise(function (resolve) {
     const q = http.request({ host: '127.0.0.1', port: SAME.R.port, path: '/?AbCdEfGhIjKlMnOpQrStUvWx', method: 'GET', headers: { Host: SAME.R.members.harbour.host } }, function (r) {
@@ -94,6 +95,7 @@ test.run('the face page asked with a token in its address sets no login cookie',
 const INDEX = '<!DOCTYPE html><title>zz the owner\'s own page</title>\n';
 let indexed = null;
 test.run('with a run://index.html in the relay\'s tree, a face serves it at /index.html', 0.2, async function () {
+  await started;
   if (!SAME.R || !SAME.R.up || !SAME.R.members || !SAME.R.members.harbour || !SAME.R.run) return false;
   fs.writeFileSync(path.join(SAME.R.run, 'index.html'), INDEX);
   const H = SAME.R.members.harbour.host;
@@ -113,6 +115,7 @@ test.run('with a run://index.html in the relay\'s tree, "/" asked under the rela
   return (r.status === 200 && r.body.toString('utf8') === INDEX) || false;
 }, test.limit.quick);
 test.run('asked under the relay\'s own name, /spirit/state/identity.json is refused', 0.8, async function () {
+  await started;
   if (!SAME.R || !SAME.R.up || !SAME.R.run || !fs.existsSync(path.join(SAME.R.run, 'spirit', 'state', 'identity.json'))) return false;
   const r = await getOf(SAME.R.port, 'zzrelay.example.org', '/spirit/state/identity.json');
   return (r.status >= 400 && r.status < 500) || false;
@@ -120,11 +123,13 @@ test.run('asked under the relay\'s own name, /spirit/state/identity.json is refu
 test.after(function () { try { if (SAME.R && SAME.R.run) fs.rmSync(path.join(SAME.R.run, 'index.html'), { force: true }); } catch (e) {  } });
 const askedAt = function (p) { return getOf(SAME.R.port, '127.0.0.1:' + SAME.R.port, p); };
 test.run('asked at 127.0.0.1, GET /face/allowed?domain=<a face\'s host> answers 200', 0.4, async function () {
+  await started;
   if (!SAME.R || !SAME.R.up || !SAME.R.members || !SAME.R.members.harbour) return false;
   const r = await askedAt('/face/allowed?domain=' + encodeURIComponent(SAME.R.members.harbour.host));
   return r.status === 200 || false;
 }, test.limit.quick);
 test.run('asked at 127.0.0.1, GET /face/allowed?domain=<a name it serves no face at> answers 404', 0.8, async function () {
+  await started;
   if (!SAME.R || !SAME.R.up) return false;
   const r = await askedAt('/face/allowed?domain=' + encodeURIComponent('zznoface.example.org'));
   return r.status === 404 || false;
@@ -146,29 +151,35 @@ function refusedThere(r) { return (r.status >= 400 && r.status < 500 && r.status
 const OLD_RELAY = function (verb) { return '/' + 'api' + '/relay/' + verb; };
 const OLD_ROUTE = function (verb) { return '/' + 'spirit' + '/relay/' + verb; };
 test.run('the relay has its post verb, spirit.relay.post at POST /spirit: bad arguments are refused there, not as no such verb', 0.2, async function () {
+  await started;
   if (!SAME.R || !SAME.R.up) return false;
   return refusedThere(await callOf('post'));
 }, test.limit.quick);
 test.run('the relay has its reply verb, spirit.relay.reply at POST /spirit: bad arguments are refused there, not as no such verb', 0.2, async function () {
+  await started;
   if (!SAME.R || !SAME.R.up) return false;
   return refusedThere(await callOf('reply'));
 }, test.limit.quick);
 test.run('the old post route, under api, is no route: 404 or 405', 0.8, async function () {
+  await started;
   if (!SAME.R || !SAME.R.up) return false;
   const s = (await postTo(OLD_RELAY('post'))).status;
   return (s === 404 || s === 405) || false;
 }, test.limit.quick);
 test.run('the old reply route, under api, is no route: 404 or 405', 0.8, async function () {
+  await started;
   if (!SAME.R || !SAME.R.up) return false;
   const s = (await postTo(OLD_RELAY('reply'))).status;
   return (s === 404 || s === 405) || false;
 }, test.limit.quick);
 test.run('the post route the one door replaced, /spirit/relay/post, is no route: 404 or 405', 0.8, async function () {
+  await started;
   if (!SAME.R || !SAME.R.up) return false;
   const s = (await postTo(OLD_ROUTE('post'))).status;
   return (s === 404 || s === 405) || false;
 }, test.limit.quick);
 test.run('the reply route the one door replaced, /spirit/relay/reply, is no route: 404 or 405', 0.8, async function () {
+  await started;
   if (!SAME.R || !SAME.R.up) return false;
   const s = (await postTo(OLD_ROUTE('reply'))).status;
   return (s === 404 || s === 405) || false;
@@ -204,6 +215,7 @@ async function faceRefused(o) {
   return (r.status >= 400 && r.status < 500 && !ev.length) || false;
 }
 test.run('a scratch relay comes up with two faces, present and logged in', 0.2, async function () {
+  await started;
   FP.R = BOTH.F;
   return (!!FP.R && FP.R.up && !!FP.R.members.harbour && !!FP.R.members.quay) || false;
 }, test.limit.quick);
@@ -629,7 +641,7 @@ test.run('the scratch relay is still running and answers', 0.2, async function (
 }, test.limit.slow, { why: 'it asks the scratch relay a plain request' });
 
 const BA = { R: null, got: {} };
-async function fresh() { BA.R = BOTH.F; return !!BA.R && !!BA.R.up && running(BA.R.child); }
+async function fresh() { await started; BA.R = BOTH.F; return !!BA.R && !!BA.R.up && running(BA.R.child); }
 async function answered(headers) {
   const R = BA.R;
   const m = R.members.harbour;
@@ -702,6 +714,7 @@ const cardAsk = function (relay) {
   return { A: A, who: who, body: { from: who.publicKey, text: text, sig: A.sign(who.privateKey, A.postMessage(who.publicKey, '', text)) } };
 };
 test.run('two scratch relays come up, and a signed card ask is posted to one as it is and to the other with hints beside it', 0.2, async function () {
+  await started;
   HN.R = BOTH.P;
   HN.R2 = BOTH.F;
   if (!HN.R.up || !HN.R2.up) return false;
