@@ -355,6 +355,17 @@ test.run('a second Ask while one is in flight is refused at once, 409 already-in
   await first;
   return (!!second.body && second.status === 409 && second.body.code === 'already-in-flight' && /already in flight, wait \d+ seconds/.test(whyOf(second)) && !!second.body.extra && second.body.extra.seconds > 0 && second.body.extra.seconds <= 60 && names(await models()) === 'm-one,m-other') || false;
 }, test.limit.slow, { why: 'the provider is asked' });
+test.run('with the agent\'s DEBUG on, Ask gives up on a silent provider after 600 ms, not 60 s: it is refused provider-failed, saying why, its models kept', 0.2, async function () {
+  await agent('debug', { on: true });
+  STAND.slow = '/v1/models';
+  const t0 = Date.now();
+  const r = await askFill(N.p);
+  const took = Date.now() - t0;
+  STAND.slow = '';
+  letGo();
+  await agent('debug', { on: false });
+  return (failed(r) && whyOf(r).length > 0 && took >= 600 && took < 1000 && names(await models()) === 'm-one,m-other') || false;
+}, test.limit.slow, { why: 'it waits out a silent provider for 600 ms' });
 test.run('with nothing picked, a provider that refuses is named in failed with why, its models kept, and the others\' arrive', 0.2, async function () {
   STAND.refuse = '/v1/models';
   STAND.lists['/other/v1/models'] = ['m-other', 'm-extra'];

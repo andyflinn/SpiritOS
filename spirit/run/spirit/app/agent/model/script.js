@@ -8,6 +8,7 @@ const PROVIDER = spirit.requireScript('spirit/provider/script.js');
 const CHAT = spirit.requireScript('spirit/api/openaichat/script.js');
 const LIST_WAIT_MS = 60000;
 
+function waitMs() { return spirit.debugLog() === true ? LIST_WAIT_MS / 100 : LIST_WAIT_MS; }
 function refuse(code, why) { const e = new Error(why); e.refusal = code; e.extra = { why: why }; return e; }
 const { onNode, whyOf, within } = spirit.requireScript('spirit/app/agent/answer/script.js');
 function namesIn(r) {
@@ -113,7 +114,7 @@ function table(ctx) {
     const answers = await Promise.all(offers.map(async function (offer) {
       icons[offer.id] = String(offer.icon || '');
       const list = onNode(CHAT, function (chat) { return chat.models({ offer: offer.id }); });
-      const got = namesIn(await within(LIST_WAIT_MS, list));
+      const got = namesIn(await within(waitMs(), list));
       return { offer: offer, got: got, who: got.models ? '' : (await providerName(offer.provider)) || String(offer.label || '') };
     }));
     const done = { added: 0, removed: gone, failed: [] };
@@ -143,7 +144,7 @@ function table(ctx) {
         busy.extra.seconds = seconds;
         throw busy;
       }
-      asking = Date.now() + LIST_WAIT_MS;
+      asking = Date.now() + waitMs();
       return fill(a.provider || '').finally(function () { asking = 0; });
     },
   };
