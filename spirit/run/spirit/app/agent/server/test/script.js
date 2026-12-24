@@ -70,7 +70,7 @@ function filesUnder(dir) {
     if (fs.existsSync(at)) P.plant(STATE, fs.readFileSync(at)); else P.remove(STATE);
     await call(N.base, 'spirit.app.active', { key: MODULE, active: false });
     return (await until(function () { return call(N.base, MODULE + '.debug', {}).then(function (r) { return !answers(r); }); }, 15000)) ? true : false;
-  }, test.limit.slow, { why: 'it switches the agent off on the provided node and waits for its server to stop' });
+  }, test.limit.slow, { setup: true, why: 'it switches the agent off on the provided node and waits for its server to stop' });
   test.run('a Chrome page opens on the node and has its spirit', 0.2, async function () {
     if (STOP) return false;
     if (!N.up) { STOP = true; return false; }
@@ -86,7 +86,7 @@ function filesUnder(dir) {
       return up;
     };
     return (await open()) ? true : false;
-  }, test.limit.slow, { why: 'it opens a page in Chrome and waits for spirit' });
+  }, test.limit.slow, { setup: true, why: 'it opens a page in Chrome and waits for spirit' });
   test.run('before the agent is activated, no server job of it runs', 0.2, async function () {
     if (STOP) return false;
     selector = function (face) {
