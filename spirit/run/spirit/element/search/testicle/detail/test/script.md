@@ -34,3 +34,7 @@ test row is clicked. Owed since the rule *"every production script has its own t
 The oldest flip first; a shortened title; the current row alone; a history that does not follow the stream; a destroyed
 detail that still draws; a title input that takes more than 128 bytes; a rename that asks without the old title; a refusal
 nobody sees.
+
+## Grant time (goal/G49.75, the box section "Signed time grants"; Andy, 2026-12-24: "THE BUTTON MAY EXIST FOR ALL TEST ROWS THAT FAIL BECAUSE OF TIMING/PERFORMANCE")
+
+When the test's current row is red at severity 0.7 or more, a check cut or late, a ⏱️ Grant time row form appears at the end of the detail, after the history table. Its press asks spirit.app.testicle.permit for the suite and title, and the detail says the granted ms, the measured ms times 1.5, or the refusal (owner-only off the repo owner's node). For any other row no such form is made.

@@ -28,7 +28,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
     container.innerHTML = '<div class="testicle-history fill" style="overflow:auto"><div data-history="runForm"></div>' +
       '<div data-history="titleForm"></div><div class="testicle-path shell-bubble" data-history="script"></div>' +
       '<div class="testicle-path shell-bubble" data-history="suite"></div><div class="testicle-said" data-history="said"></div>' +
-      '<table class="testicle-flips" data-history="rows"><thead><tr><th style="text-align:left">Last run</th><th style="text-align:left">Result</th><th style="text-align:left">Severity</th></tr></thead><tbody></tbody></table></div>';
+      '<table class="testicle-flips" data-history="rows"><thead><tr><th style="text-align:left">Last run</th><th style="text-align:left">Result</th><th style="text-align:left">Severity</th></tr></thead><tbody></tbody></table><div data-history="grantForm"></div></div>';
     container.querySelector('[data-history="script"]').textContent = script;
     container.querySelector('[data-history="suite"]').textContent = suite;
     var titleLine = document.createElement('span');
@@ -37,6 +37,20 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
     titleLine.textContent = test;
     var body = container.querySelector('tbody');
 
+    var grantMade = false;
+    function grantForm() {
+      var RF = window.spirit.requireScript('spirit/element/rowForm/script.js');
+      var at = container.querySelector('[data-history="grantForm"]');
+      if (!RF || RF instanceof Error || typeof RF.create !== 'function' || !at) return;
+      grantMade = true;
+      var grant = RF.create(container.querySelector('[data-history="grantForm"]'), { icon: '⏱️', button: 'Grant time', press: function () {
+        said('');
+        return Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js').permit({ suite: suite, title: test })).then(function (r) {
+          if (!gone) said('granted ' + ((r && r.grantMs) || '?') + ' ms, its ' + ((r && r.ms) || '?') + ' ms times 1.5, signed and pushed');
+        }, function (e) { if (!gone) said((e && e.message) || String(e)); });
+      } });
+      grant.button.title = 'grant this check its measured time times 1.5, signed with the repo owner\'s key';
+    }
     var drawn = [];
     function draw(rows) {
       if (gone) return;
@@ -49,6 +63,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
         return '<tr data-key="' + esc(r.key) + '"' + (r.current ? ' data-current="true" style="font-weight:bold"' : '') + '><td data-field="tested">' + esc(ran) + '</td>' +
           el.cells().filter(function (c) { return c.name !== 'test' && c.name !== 'script' && c.name !== 'suite'; }).map(function (c) { return '<td data-field="' + esc(c.name) + '">' + c.html + '</td>'; }).join('') + '</tr>';
       }).join('') || '<tr><td colspan="3">' + esc('No row of this test.') + '</td></tr>';
+      if (!grantMade && rows.some(function (r) { return r.current && !r.verified && Number(r.severity) >= 0.7; })) grantForm();
     }
     var prefix = script + '|' + suite + '|' + test + '|';
     function fromBranch() {
