@@ -28,12 +28,11 @@ The check that searched server code for a `request:` or `reply:` beside a handle
 
 ## The branch part uses the node its run is handed
 
-goal/G47.1; folded here from the old spirit-sibling-general test of spirit/test (goal/G49.27: one test file per module). It runs the runner, the old -general runner of spirit/test/, and stands here because the part being run is this module's. Andy: *"are the tests not ordered in the general test so that all tests requiring a scratch node can use the same one?"*, then *"fix it, with red and code"*. Handed a list, the runner runs every part once a script; its branch part booted a node of its own for each.
+goal/G47.1; folded here from the old spirit-sibling-general test of spirit/test (goal/G49.27: one test file per module). It stands here because the part judged is this module's. Andy: *"are the tests not ordered in the general test so that all tests requiring a scratch node can use the same one?"*, then *"fix it, with red and code"*. Handed a list, the runner runs every part once a script; its branch part booted a node of its own for each.
 
-The runner is run on `spirit/bundle/script.js` and `spirit/zznewshape/script.js`, handed a node as testicle hands one (`SPIRIT_MOUNT_BASE`, `SPIRIT_MOUNT_RUN`): an address in front of the provided node that counts what reaches it; `spirit/zznewshape/` is planted in that node's tree with the planter, the node restarted to serve it, and at the end the tree is put back and the node restarted again (goal/G49.70).
+The rule's own checks run in the suite's process on a real branch, `spirit/bundle`, handed the provided node as it is behind an address that counts what reaches it (goal/G49.75, Andy, Q70: *"yes"* to judging a real branch on the provided node as it is, the reds from an altered copy of that one folder, instead of copying the tree, planting, restarting and running whole runners). No node is restarted, nothing is planted in its tree, and no runner is run.
 
-- The node handed to each script's run is up.
-- Each script uses the node it is handed, so calls naming `spirit.bundle` and calls naming `spirit.zznewshape` both reach it.
+- The rule uses the node it is handed: its calls naming `spirit.bundle` reach that address.
 
 ## Its contract, as the old runner's spec said it (moved here, goal/G49.27, step 3: the runners of spirit/testicle/run/ have no part of their own)
 
@@ -155,9 +154,8 @@ The node its runner provides (goal/G49.70); an app branch switched on first (`ap
 - A handler reached by a call its own declaration refuses.
 - A manager the node does not serve at its path.
 - The AGENTS.md rule judges branches only, a folder with `script.js` and `client/script.js`: a folder of the old format, its
-  `<name>.json` alone, is no branch and is not judged. The node part runs on two new-shape branches: bundle, a trunk branch every
-  node serves, and `spirit/zznewshape/`, planted in a copy of the tracked tree the runner judges and in the provided node's tree
-  before it starts; the old shape went with goal/G49.38.
+  `<name>.json` alone, is no branch and is not judged. The node part runs on bundle, a trunk branch every node serves, and on
+  copies of its one folder with one thing changed; the old shape went with goal/G49.38.
 
 ## The node part on a new-shape branch (goal/G49.35)
 
@@ -165,9 +163,8 @@ The node part judges a branch of `script.js` and `client/script.js` by its `scri
 serves is its `script.js`, word for word; it serves exactly the verbs its `script.js` declares; the shell downloads its
 `client/script.js`. The tree holds, the FS set and the broken calls judge it too.
 
-This test plants `spirit/zznewshape/`, its `script.js`, `client/script.js`, `server/script.js` (the node work that serves its one verb),
-`ping.json` and `AGENTS.md`, the same in the runner's copy and on the node: the four checks are green on it. A second copy declares a
-verb, pong, the node does not serve: its placing, its interface and its verbs are red.
+On the real `spirit/bundle` the four checks are green. A copy of its one folder whose `script.js` declares one more
+verb, zzpong, the node does not serve: its placing and its verbs are red.
 
 ## Both sides of the wire refuse alike (goal/G49.42)
 
@@ -185,9 +182,8 @@ wire....."*, *"i need asserted type checking for everything that goes on the wir
 
 #### What its test must try to break
 
-On the planted `spirit/zznewshape/`, judged alone against the provided node: from the copy whose `script.js` is the node's, the
-rule keeps; from a copy whose `ping` takes `spirit/type/number/integer/script.js` where the node's takes a word, the sender's
-script.js drifted from the receiver's, it is red.
+On the real `spirit/bundle`, judged against the provided node, the rule keeps; from a copy of its one folder whose `get`
+takes the request `search` takes, the sender's description drifted from the receiver's, it is red.
 
 ## One place for a verb's request and reply (goal/G49.42)
 
@@ -201,6 +197,5 @@ part is obviously the json format for both sides of verbs"*.
 
 #### What its test must try to break
 
-The planted `spirit/zznewshape/` as it stands, its ping's arguments in its `script.js` and server code as well as in `ping.json`
-and no reply described, breaks both; a copy where `ping.json` alone describes the request and the reply, its `script.js`
-naming the verb alone (`verbs: ['ping']`) keeps both.
+The real `spirit/bundle`, each `<verb>.json` describing the request and the reply and its `script.js` naming its verbs
+alone, keeps both; a copy of its one folder with its verbs' arguments in its `script.js` and no reply described breaks both.
