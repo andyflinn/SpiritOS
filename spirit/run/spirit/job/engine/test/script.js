@@ -683,7 +683,7 @@ test.run('after an app server is switched off and on, the state layout holds wit
   return layoutHolds();
 }, test.limit.slow, { why: 'it switches a server off and on and waits for it' });
 
-const serverPid = function (name) { return sask('spirit.job.get', { key: appId(name) }).then(function (r) { const j = r.body && r.body.job; return j && (j.status === 'running' || j.status === 'pending') && j.data ? Number(j.data.pid) || 0 : 0; }); };
+const serverPid = function (name) { return streamedJobs(SL.base).then(function (all) { const j = all.filter(function (x) { return x.id === appId(name); })[0]; return j && j.status === 'running' && j.data ? Number(j.data.pid) || 0 : 0; }); };
 test.run('an app server\'s process killed, the node starts it again as a new process, no restart of the node', 0.2, async function () {
   const one = SL.servers[0];
   if (!one) return false;
@@ -729,6 +729,7 @@ test.run('with an app server\'s folder gone, the state layout holds with nothing
 
 function bootPart() {
   const B = {};
+  SPIRIT.requireScript('spirit/fs/dataset/script.js').ready();
   function bootTree(active, door) {
     const run = path.join(ownTemp('boot-'), 'spirit', 'run');
     const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
