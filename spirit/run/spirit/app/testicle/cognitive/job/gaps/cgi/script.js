@@ -117,12 +117,15 @@ async function ask(script, agent) {
 const heard = {};
 
 let gaveUp = '';
+const wakers = [];
+function wake() { wakers.splice(0).forEach(function (w) { w(); }); }
+function nap(ms) { return new Promise(function (r) { const t = setTimeout(r, ms); wakers.push(function () { clearTimeout(t); r(); }); }); }
 function hearAgent() {
   spirit.eventStream.subscribe({ onUpdate: function (job) {
     const said = job && job.app && job.app.agentGaveUp;
-    if (said && said.call === APP + '.complain') gaveUp = String(said.why || 'the callback was refused');
+    if (said && said.call === APP + '.complain') { gaveUp = String(said.why || 'the callback was refused'); wake(); }
     const own = job && job.id === APP && job.app && job.app.job;
-    if (own && typeof own.heard === 'string' && own.heard) heard[own.heard] = Date.now();
+    if (own && typeof own.heard === 'string' && own.heard) { heard[own.heard] = Date.now(); wake(); }
   } });
 }
 
@@ -151,19 +154,24 @@ async function cancelled() {
 
 async function waitedFor(script, since) {
   try { fileObject(script); } catch (e) { return true; }
-  const until = Date.now() + WAIT_MS;
-  for (let n = 1; Date.now() < until; n += 1) {
-    await new Promise(function (r) { setTimeout(r, 1000); });
+  const began = Date.now();
+  const until = began + WAIT_MS;
+  for (let n = 1; Date.now() < until;) {
+    if (arrived(script, since)) return true;
+    await nap(began + n * 1000 - Date.now());
     if (arrived(script, since)) return true;
     if (await cancelled()) return true;
     if (gaveUp) {
-      await new Promise(function (r) { setTimeout(r, LATE_MS); });
+      const late = Date.now() + LATE_MS;
+      while (!arrived(script, since) && Date.now() < late) await nap(late - Date.now());
       if (arrived(script, since)) return true;
       note(script, { state: 'failed', by: 'the agent app, its callback refused', why: gaveUp });
       tell('progress', script + ' failed: the answer was refused: ' + gaveUp);
       return false;
     }
+    if (Date.now() < began + n * 1000) continue;
     tell('progress', script + ': waiting for the model, ' + n + ' second' + (n === 1 ? '' : 's'));
+    n += 1;
   }
   note(script, { state: 'failed', by: 'the job', why: 'no answer came back in ' + Math.round(WAIT_MS / 1000) + ' seconds' });
   tell('progress', script + ' failed: no answer came back in ' + Math.round(WAIT_MS / 1000) + ' seconds');

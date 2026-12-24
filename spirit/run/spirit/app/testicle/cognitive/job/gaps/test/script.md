@@ -2,7 +2,7 @@
 
 goal/G49.58, step 5 (box v31, part B); Andy: *"each cognitive jobs is it's own cgi-one-shot-job-branch"*. Its test is `./script.js`.
 
-It runs on the node its runner provides (goal/G49.70): it stops it, plants its scripts, the verb file it narrows and a testicle state of its own through spirit/testicle/planter, removes every test/script.md the same way, starts it again, and at its end deletes the provider, offer and model it added, makes the old default offer the default again, and puts every planted file back. The stand-in model holds a slow answer only while the test that watches the file before the answer asks it to.
+It runs on the node its runner provides (goal/G49.70), never stopping or restarting it (goal/G49.75): it switches testicle off, plants its scripts, the verb file it narrows and a testicle state of its own through spirit/testicle/planter, removes every test/script.md the same way, switches testicle on again, and at its end deletes the provider, offer and model it added, makes the old default offer the default again, and puts every planted file back. The stand-in model holds a slow answer only while the test that watches the file before the answer asks it to.
 
 ## Requirements
 
@@ -26,7 +26,7 @@ It runs on the node its runner provides (goal/G49.70): it stops it, plants its s
 
 - Its manifest label is `Gaps` (Andy: *"IT's MOTHERFUCKING G.A.P.S"*), the word the Run panel shows.
 
-- Pressing Run on a node where testicle runs and the gaps job was never switched on is answered, never `app-not-served` (Andy: *"no app by that name runs a server here"*; *"LOTS OF FUCKING GAPS IN THE TESTS"*): the earlier tests all started the app by naming it in the node's servers; the test takes the job's node.json away and restarts the provided node, presses Run, then puts it back and restarts it again.
+- Pressing Run on a node where testicle runs and the gaps job was never switched on is answered, never `app-not-served` (Andy: *"no app by that name runs a server here"*; *"LOTS OF FUCKING GAPS IN THE TESTS"*): the earlier tests all started the app by naming it in the node's servers; the test switches the gaps job off and takes its node.json away, presses Run, then puts it back and switches the job on again.
 
 ## The file is one scriptJson (goal/G49.60, issue 15)
 

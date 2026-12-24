@@ -202,7 +202,12 @@ const failedWith = function (name, script) { const j = jsonOf(name); const a = j
 const attemptOf = function (name) { const j = jsonOf(name); return JSON.stringify((j && j[FIELD] && j[FIELD].attempt) || null); };
 const served = function (rel, words) { return until(function () { return door('spirit.fs.load', { path: rel }).then(function (r) { return r.ok && String(r.body.text || '').indexOf(words) !== -1; }); }, 10000); };
 const quiet = function (ms) { return until(function () { return Promise.resolve(STAND.inFlight === 0 && STAND.held.length === 0); }, ms || 30000); };
-const ROWS = { oldDefault: '', offer: '', provider: '', model: '' };
+const ROWS = { oldDefault: '', offer: '', provider: '', model: '', testicle: false };
+const TESTICLE = 'spirit.app.testicle';
+const testicleOff = async function () {
+  await door('spirit.app.active', { key: TESTICLE, active: false });
+  return until(function () { return door(TESTICLE + '.busy', {}).then(function (r) { return !r.ok; }); }, 10000);
+};
 test.after(async function () {
   STAND.hold = false;
   try { STAND.release(); } catch (e) {  }
@@ -213,22 +218,23 @@ test.after(async function () {
     if (ROWS.provider) await door('spirit.provider.delete', { id: ROWS.provider });
   }
   try { if (STAND.server) STAND.server.close(); } catch (e) {  }
-  if (!P || !N.node || !N.node.stop) return;
-  await N.node.stop();
+  if (!P || !N.node || !N.node.up) return;
+  await testicleOff();
   P.restore();
-  await N.node.start();
+  if (ROWS.testicle) await door('spirit.app.active', { key: TESTICLE, active: true });
 });
 
-test.run('the provided node comes up again over planted scripts with their tests and docs, the agent and the app on, a stand-in model rated', 0.2, async function () {
+test.run('the provided node serves planted scripts with their tests and docs, testicle switched off and on again around the planting, the agent and the app on, a stand-in model rated', 0.2, async function () {
   if (!has(DIR + '/cgi/script.js')) return false;
   STAND.server = require('http').createServer(standIn);
   await new Promise(function (r) { STAND.server.listen(0, '127.0.0.1', r); });
   const n = await providedNode({});
-  if (!n.up || !n.run || !(await n.stop())) return false;
+  if (!n.up || !n.run) return false;
+  N.node = n;
+  ROWS.testicle = (await door(TESTICLE + '.busy', {})).ok;
+  if (!(await testicleOff())) return false;
   P = planter(n.run, test);
   plant(n.run);
-  if (!(await n.start())) return false;
-  N.node = n;
   await providedNode({ servers: ['spirit.app.agent', 'spirit.app.testicle', APP] });
   await until(async function () { return (await door('spirit.app.agent.model.search', {})).ok; }, 30000);
   const offers = await door('spirit.provider.offer.search', { text: '', api: 'spirit/api/openaichat' });
@@ -240,7 +246,7 @@ test.run('the provided node comes up again over planted scripts with their tests
   const m = await door('spirit.app.agent.model.add', { label: 'm-doc', offer: o.body.id, useProbability: 1 });
   ROWS.model = (m.body && m.body.id) || '';
   return (!!m.ok && !!m.body.id) || false;
-}, test.limit.long, { why: 'a node and two app servers are started' });
+}, test.limit.long, { why: 'testicle is switched off and on and two app servers are switched on' });
 
 const filedGaps = function (name, n) { return until(function () { const f = fieldOf(name); return !!f && Array.isArray(f.gaps) && f.gaps.length === n; }, 30000); };
 test.run('run on a script answers {} at once', 0.4, async function () {
@@ -581,16 +587,14 @@ test.run('on a node where testicle runs and nobody switched the gaps job on, pre
   const rel = SPIRIT.statePath(SPIRIT.slashedPath(APP)) + '/node.json';
   const abs = path.join(N.node.run, ...rel.split('/'));
   const was = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : null;
+  await door('spirit.app.active', { key: APP, active: false });
   P.remove(rel);
-  if (!(await N.node.restart())) return false;
-  let r = null;
   const x = await NODE.labCall(N.node.port, APP + '.run', {});
-  r = x.status ? { status: x.status, body: x.body || {} } : null;
+  const r = x.status ? { status: x.status, body: x.body || {} } : null;
   if (was !== null) P.plant(rel, was);
-  await N.node.restart();
-  await providedNode({ servers: ['spirit.app.agent', 'spirit.app.testicle', APP] });
+  await providedNode({ servers: [APP] });
   return (!!r && r.status === 200 && !(r.body && r.body.code === 'app-not-served')) || false;
-}, test.limit.long, { why: 'it restarts the node with the gaps job never switched on, presses Run, and restarts it as it was' });
+}, test.limit.long, { why: 'it switches the gaps job off and takes its node.json away, presses Run, and switches it on as it was' });
 const etasIn = function (text) { const out = []; const re = /"eta"\s*:\s*(\d+(?:\.\d+)?)/g; let m; while ((m = re.exec(text))) out.push(Number(m[1])); return out; };
 const plantOne = function (name, md, earlier) {
   P.plant(ZREL(name, 'script.js'), "'use strict';\nmodule.exports = {};\n");
