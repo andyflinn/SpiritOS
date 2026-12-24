@@ -102,16 +102,9 @@ function plainEnv() {
   Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && test.runVariables.indexOf(k) === -1) delete env[k]; });
   return env;
 }
-function worldUp(ms) {
-  return new Promise(function (resolve) {
-    const kid = childNode.start({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), cwd: NONE.RUN, env: plainEnv() });
-    let text = '';
-    let said = false;
-    const say = function (w) { if (said) return; said = true; clearTimeout(late); resolve({ kid: kid, world: w }); };
-    const late = setTimeout(function () { say(null); }, ms);
-    kid.onStdout(function (c) { text += c; const m = /@@WORLD (.*)\n/.exec(text); if (m) { let w = null; try { w = JSON.parse(m[1]); } catch (e) {  } say(w); } });
-    kid.done.then(function () { say(null); });
-  });
+function providedWorld() {
+  const e = process.env;
+  return e.SPIRIT_MOUNT_BASE && e.SPIRIT_CHROME_PORT ? { base: e.SPIRIT_MOUNT_BASE, run: e.SPIRIT_MOUNT_RUN, chromePort: e.SPIRIT_CHROME_PORT } : null;
 }
 function runnerWatched(scripts, w, ms) {
   return new Promise(function (resolve) {
@@ -138,10 +131,8 @@ function runnerWatched(scripts, w, ms) {
 }
 test.run('handed one node and one Chrome, the runner and every rule it runs start no other node and no other Chrome: two app elements\' scripts run, its processes hold neither', 0.9, async function () {
   const began = Date.now();
-  const up = await worldUp(test.limit.slow);
-  try {
-    if (!up.world || !up.world.base || !up.world.chromePort) return false;
-    const r = await runnerWatched(['spirit/app/desk/element/script.js', 'spirit/app/contact/element/script.js'], up.world, test.limit.long - (Date.now() - began) - 2000);
-    return (!r.cut && r.nodes === 0 && r.chromes === 0) || false;
-  } finally { try { up.kid.closeInput(); } catch (e) {  } }
-}, test.limit.long, { why: 'it starts a node and a Chrome to hand over, then runs the browser rules on two app elements and watches every process the runner starts' });
+  const world = providedWorld();
+  if (!world) return false;
+  const r = await runnerWatched(['spirit/app/desk/element/script.js', 'spirit/app/contact/element/script.js'], world, test.limit.long - (Date.now() - began) - 2000);
+  return (!r.cut && r.nodes === 0 && r.chromes === 0) || false;
+}, test.limit.long, { why: 'it hands the testicle-provided node and Chrome to the runner, runs the browser rules on two app elements and watches every process the runner starts' });
