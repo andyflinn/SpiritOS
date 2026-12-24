@@ -24,7 +24,8 @@ Judged on the node its runner provides with the agent on (goal/G49.70), its agen
   the chat api is asked. It answers `{added, removed, failed}` (box point 11). A model row keeps `offer`, the pairing it
   came from, and is shown with `offerIcon`. A model no longer listed is removed; a provider that lists none takes none
   away. A deleted pairing's models stay until the next fill, also one that finds no chat provider left.
-- A provider that refuses, or whose list is not in within a few seconds, is named in `failed` with why, its models kept.
+- A provider that refuses, or whose list is not in within 60 s, is named in `failed` with why, its models kept.
+- One Ask at a time, all providers or one: a second while one is in flight is refused at once, 409 `already-in-flight`, the seconds left in its words and in `extra.seconds` (Andy, 2026-12-24).
   A fill in which none answered, or one naming no provider of the chat api, is refused `provider-failed`.
 - A model keeps `task`, the provider's word for its task, empty when it names none, written by Ask, and shown with a
   searched row. An agent table made before `task` gets the column at start, its rows kept.

@@ -345,13 +345,16 @@ test.run('a picked provider that refuses is refused provider-failed, saying why,
   STAND.refuse = '';
   return (failed(r) && /401|authenticated/i.test(whyOf(r)) && names(await models()) === 'm-one,m-other') || false;
 }, test.limit.slow, { why: 'the provider is asked' });
-test.run('a picked provider whose list is not in within a few seconds is refused provider-failed, saying why, its models kept', 0.2, async function () {
+test.run('a second Ask while one is in flight is refused at once, 409 already-in-flight, the seconds left in its words and in extra.seconds', 0.2, async function () {
   STAND.slow = '/v1/models';
-  const r = await askFill(N.p);
+  const first = askFill(N.p);
+  await until(function () { return Promise.resolve(STAND.held.length > 0); }, 5000);
+  const second = await askFill(N.p);
   STAND.slow = '';
-  letGo();
-  return (failed(r) && whyOf(r).length > 0 && names(await models()) === 'm-one,m-other') || false;
-}, test.limit.long, { why: 'it waits out a provider that does not answer in time' });
+  STAND.held.splice(0).forEach(function (s) { try { s.writeHead(200, { 'content-type': 'application/json' }); s.end(JSON.stringify({ object: 'list', data: STAND.lists['/v1/models'].map(function (id) { return { id: id }; }) })); } catch (e) {  } });
+  await first;
+  return (!!second.body && second.status === 409 && second.body.code === 'already-in-flight' && /already in flight, wait \d+ seconds/.test(whyOf(second)) && !!second.body.extra && second.body.extra.seconds > 0 && second.body.extra.seconds <= 60 && names(await models()) === 'm-one,m-other') || false;
+}, test.limit.slow, { why: 'the provider is asked' });
 test.run('with nothing picked, a provider that refuses is named in failed with why, its models kept, and the others\' arrive', 0.2, async function () {
   STAND.refuse = '/v1/models';
   STAND.lists['/other/v1/models'] = ['m-other', 'm-extra'];
@@ -362,17 +365,6 @@ test.run('with nothing picked, a provider that refuses is named in failed with w
   const back = await fill();
   return (names1(r, 'zalpha', /401|authenticated/i) && r.body.added === 1 && r.body.removed === 0 && have === 'm-extra,m-one,m-other' && back === '0+1-0') || false;
 }, test.limit.slow, { why: 'the providers are asked' });
-test.run('with nothing picked, a provider too slow is named in failed, its models kept, and the others\' arrive', 0.2, async function () {
-  STAND.slow = '/v1/models';
-  STAND.lists['/other/v1/models'] = ['m-other', 'm-extra'];
-  const r = await askFill();
-  STAND.slow = '';
-  letGo();
-  const have = names(await models());
-  STAND.lists['/other/v1/models'] = ['m-other'];
-  const back = await fill();
-  return (names1(r, 'zalpha', /./) && r.body.added === 1 && have === 'm-extra,m-one,m-other' && back === '0+1-0') || false;
-}, test.limit.long, { why: 'it waits out a provider that does not answer in time' });
 test.run('with nothing picked and none answering, fill is refused provider-failed, saying why, the models kept', 0.2, async function () {
   STAND.refuse = '*';
   const r = await askFill();

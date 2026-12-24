@@ -6,7 +6,7 @@ const API = 'spirit/api/openaichat';
 const OFFER = spirit.requireScript('spirit/provider/offer/script.js');
 const PROVIDER = spirit.requireScript('spirit/provider/script.js');
 const CHAT = spirit.requireScript('spirit/api/openaichat/script.js');
-const LIST_WAIT_MS = 8000;
+const LIST_WAIT_MS = 60000;
 
 function refuse(code, why) { const e = new Error(why); e.refusal = code; e.extra = { why: why }; return e; }
 const { onNode, whyOf, within } = spirit.requireScript('spirit/app/agent/answer/script.js');
@@ -102,6 +102,7 @@ function table(ctx) {
     return removed;
   }
 
+  let asking = 0;
   async function fill(providerId) {
     const gone = await dropGone();
     const ask = providerId ? { text: '', api: API, provider: providerId } : { text: '', api: API };
@@ -136,7 +137,14 @@ function table(ctx) {
     handler: function (a) {
       const bad = spirit.checkArgs('model.fill', { provider: 'key?' }, a);
       if (bad) throw refuse(bad.code === 'no-such-argument' ? 'no-such-argument' : 'bad-request', bad.message);
-      return fill(a.provider || '');
+      if (asking) {
+        const seconds = Math.max(1, Math.ceil((asking - Date.now()) / 1000));
+        const busy = refuse('already-in-flight', 'already in flight, wait ' + seconds + ' seconds');
+        busy.extra.seconds = seconds;
+        throw busy;
+      }
+      asking = Date.now() + LIST_WAIT_MS;
+      return fill(a.provider || '').finally(function () { asking = 0; });
     },
   };
   return table;
