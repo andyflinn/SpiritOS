@@ -57,7 +57,7 @@ const handedOut = H.providedNode({ servers: ['spirit.app.chat', 'spirit.app.icon
 test.run('the testicle-provided node is handed to this suite as it stands, the chat app server and the icons app switched on', 0.2, async function () {
   await handedOut;
   return J.node.up || false;
-}, test.limit.quick);
+}, test.limit.quick, { setup: true, why: 'it is handed the testicle-provided node with chat and icons switched on, which every check after it uses' });
 test.run('spirit/job/engine/script.js exposes an object holding installJobs, never a bare function', 0.2, async function () {
   await handedOut;
   const P = require('path');

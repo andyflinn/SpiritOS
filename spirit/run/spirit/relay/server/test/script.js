@@ -38,7 +38,7 @@ const started = Promise.all([bothUp, nodeUp]).then(function (r) { SAME.R = BOTH.
 test.run('a scratch relay with a face and the provided node come up', 0.2, async function () {
   const up = await started;
   return (up && !!SAME.R && SAME.R.up && !!SAME.N && SAME.N.up) || false;
-}, test.limit.quick);
+}, test.limit.quick, { setup: true, why: 'it brings up the two relays and the provided node, which the checks after it use' });
 test.run('the relay keeps no list of the files it serves: no FACE_FILES', 0.2, function () {
   return (src.length > 0 && !/\bFACE_FILES\b/.test(src)) || false;
 }, test.limit.quick);

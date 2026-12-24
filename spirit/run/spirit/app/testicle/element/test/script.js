@@ -178,7 +178,7 @@ test.run('the provided node is handed to this suite as it stands, its plants wri
   mountFace();
   await handOut();
   return N.up || false;
-}, test.limit.quick);
+}, test.limit.quick, { setup: true, why: 'it is handed the testicle-provided node with its plants, which every check after it uses' });
 test.run('spirit/app/testicle/manifest.json is there and is JSON', 0.2, function () {
   own = readJson(path.join(APP, 'manifest.json'));
   id = own || {};
@@ -223,11 +223,11 @@ test.run('it draws the script search in its left pane, by create', 0.2, function
 
 test.run('the node\'s face page opens in Chrome and has its spirit', 0.2, async function () {
   return (await openFace()) || false;
-}, test.limit.long, { why: 'it opens the face page in Chrome' });
+}, test.limit.long, { setup: true, why: 'it opens the face page in Chrome, which every face check after it uses' });
 
 test.run('it loads through spirit.requireScript and mounts with create(container), answering { destroy }', 0.2, async function () {
   return (await mountFace()) || false;
-}, test.limit.slow, { why: 'it loads the face in the page and mounts it' });
+}, test.limit.slow, { setup: true, why: 'it loads the face in the page and mounts it, which every face check after it uses' });
 
 test.run('once the face is mounted, each part stands at spirit.element.<name> with a create', 0.4, async function () {
   await mountFace();
