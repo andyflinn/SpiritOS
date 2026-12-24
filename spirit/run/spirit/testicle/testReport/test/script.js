@@ -79,6 +79,18 @@ const SERIAL = [
   "test.run('serial, the second', 0.2, held('second'), test.limit.quick);",
   "test.run('serial, the third', 0.2, held('third'), test.limit.quick);",
 ].join('\n');
+const SETUP_LATE = 'function () { return wait(100).then(function () { made.setup = true; return true; }); }';
+const CUT_LATE = 'function () { return wait(100).then(function () { made.cut = true; return true; }); }';
+const SETUP = [
+  "'use strict';",
+  "const test = " + REPORTER + ";",
+  "const wait = function (ms) { return new Promise(function (r) { setTimeout(function () { r(true); }, ms); }); };",
+  "const made = {};",
+  "test.run('setup, past its limit', 0.2, " + SETUP_LATE + ", test.limit.quick, { setup: true, why: 'it stands up what the next check needs' });",
+  "test.run('setup, what it made is there', 0.2, function () { return made.setup === true; }, test.limit.quick);",
+  "test.run('no setup, past its limit', 0.2, " + CUT_LATE + ", test.limit.quick);",
+  "test.run('no setup, what it was making is not there', 0.2, function () { return made.cut !== true; }, test.limit.quick);",
+].join('\n');
 const bodyHash = function (body) { return require('crypto').createHash('sha256').update(body).digest('hex').slice(0, 32); };
 const waits = function (ms) { return 'function () { return wait(' + ms + '); }'; };
 const TIMES = {};
@@ -258,6 +270,8 @@ function probeTree(port) {
   put('spirit/zzprobe/test/own.js', OWN_OVER);
   put('spirit/zzprobe/test/timed.js', TIMED);
   put('spirit/zzprobe/test/serial.js', SERIAL);
+  put('spirit/zzprobe/test/setup.js', SETUP);
+  put('spirit/zzprobe/setupTimes.json', JSON.stringify({ [bodyHash(SETUP_LATE)]: 20, [bodyHash(CUT_LATE)]: 20 }));
   put('spirit/zzprobe/times.json', JSON.stringify(TIMES));
   put('spirit/zzprobe/test/stepped.js', STEPPED);
   put('spirit/zzprobe/test/waited.js', WAITED);
@@ -703,6 +717,26 @@ test.run('a suite runs one test at a time: handed three tests that each take 200
   const expect = ['first start', 'first end', 'second start', 'second end', 'third start', 'third end'];
   return (/Test completed\./.test(r.out) && lines.every(function (l, i) { return l[0] + ' ' + l[1] === expect[i]; })) || false;
 }, test.limit.slow, { why: 'it runs a planted suite as a process' });
+
+const setupSets = function (title) { return ((W.node && W.node.sets) || []).filter(function (x) { return x && x.suite === 'spirit/zzprobe/test/setup.js' && x.test === title; }); };
+test.run('a suite with a setup check past its limit runs to its end', 0.4, async function () {
+  W.setup = await runSuite(W.tree.run, 'spirit/zzprobe/test/setup.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'setupTimes.json') });
+  return /Test completed\./.test(W.setup.out) || false;
+}, test.limit.slow, { why: 'it runs a planted suite as a process' });
+test.run('a check marked setup that runs past its limit is red, its line saying the ms it needed: 100 ms against the least limit of 50', 0.6, function () {
+  const l = W.setup ? lineOf(W.setup.out, 'setup, past its limit') : '';
+  return (l.indexOf('setup, past its limit ❌ (needed ') === 0) || false;
+}, test.limit.quick);
+test.run('a late setup check is reported red at 0.9, with the ms it needed', 0.6, function () {
+  const r = setupSets('setup, past its limit');
+  return (r.length === 1 && r[0].verified === false && r[0].severity === 0.9 && Number(r[0].ms) >= 100) || false;
+}, test.limit.quick);
+test.run('the check after a late setup runs on what the setup made, and passes', 0.6, function () {
+  return !!W.setup && markIn(W.setup.out, 'setup, what it made is there') === '✅';
+}, test.limit.quick);
+test.run('a check not marked setup is still cut at its limit: red, and the check after it finds nothing it was making', 0.6, function () {
+  return !!W.setup && markIn(W.setup.out, 'no setup, past its limit') === '❌' && markIn(W.setup.out, 'no setup, what it was making is not there') === '✅';
+}, test.limit.quick);
 
 test.run('a suite given its tests best times runs to its end', 0.4, async function () {
   W.timed = await runSuite(W.tree.run, 'spirit/zzprobe/test/timed.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'times.json') });

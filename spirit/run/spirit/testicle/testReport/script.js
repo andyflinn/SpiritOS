@@ -220,7 +220,7 @@ test.run = function (title, severity, body, limitMs, opts) {
   const ruleModule = opts && typeof opts.module === 'string' ? opts.module : '';
   const why = opts && typeof opts.why === 'string' ? opts.why.trim() : '';
   const ownSuite = opts && typeof opts.suite === 'string' ? opts.suite : '';
-  queue.push({ title: title, severity: severity, body: body, limit: limitMs, why: why, script: own, module: ruleModule, suite: ownSuite });
+  queue.push({ title: title, severity: severity, body: body, limit: limitMs, why: why, script: own, module: ruleModule, suite: ownSuite, setup: !!opts && opts.setup === true });
   start();
   wake();
 };
@@ -281,10 +281,13 @@ const TIMED_FACTOR = 1.5;
 const LEAST_MS = 50;
 const GAP_MARGIN_MS = 100;
 let resultsGiven = 0;
+function engineLimits() { return SPIRIT.requireScript('spirit/app/testicle/engine/limits/script.js'); }
 function gapCut() {
-  const engine = SPIRIT.requireScript('spirit/app/testicle/engine/limits/script.js');
+  const engine = engineLimits();
   return Math.max(0, Number(resultsGiven ? engine.betweenResultsMs() : engine.firstResultMs()) - GAP_MARGIN_MS);
 }
+function silentCut() { return Math.max(0, Number(engineLimits().firstResultMs()) - GAP_MARGIN_MS); }
+const LATE_SEVERITY = 0.9;
 let timesHeld = null;
 function bestTimes() {
   if (timesHeld) return timesHeld;
@@ -315,8 +318,9 @@ function one(t) {
     const limit = Math.min(limitOf(t), cut);
     const unsaid = Number(t.limit) > test.limit.quick && !t.why;
     const hung = function () { settle(t, { pass: false, crash: true, hung: true }); };
-    let timer = ownTimeout(hung, limit);
-    wall = ownTimeout(hung, cut);
+    const over = t.setup ? function () { t.late = true; } : hung;
+    let timer = ownTimeout(over, limit);
+    wall = ownTimeout(hung, t.setup ? silentCut() : cut);
     let began = Date.now();
     let waits = 0;
     let since = 0;
@@ -324,18 +328,20 @@ function one(t) {
       waits -= 1;
       if (waits > 0 || t.done) return;
       began += Date.now() - since;
-      timer = ownTimeout(hung, Math.max(0, limit - (Date.now() - began)));
+      timer = ownTimeout(over, Math.max(0, limit - (Date.now() - began)));
     };
     t.waits = function (p) {
       if (waits === 0) { since = Date.now(); clearTimeout(timer); }
       waits += 1;
-      const late = ownTimeout(hung, Math.min(WAIT_MAX_MS, cut));
+      const late = ownTimeout(over, Math.min(WAIT_MAX_MS, cut));
       p.then(function () { clearTimeout(late); on(); }, function () { clearTimeout(late); on(); });
     };
     const late = function () { return Date.now() - began > limit; };
     let answered;
     try { answered = Promise.resolve(t.body()); } catch (e) { answered = Promise.reject(e); }
     answered.then(function (v) {
+      clearTimeout(timer);
+      if (t.setup && (t.late || late())) { t.tookMs = Math.max(1, Date.now() - began); t.needed = 'needed ' + t.tookMs + ' ms, past its limit of ' + limit + ' ms'; settle(t, { pass: false, late: true }); return; }
       if (late()) { hung(); return; }
       t.tookMs = Math.max(1, Date.now() - began);
       if (v === true && t.tookMs > limit) t.needed = 'needed ' + t.tookMs + ' ms, past its fixed ' + limit + ' ms';
@@ -444,19 +450,19 @@ async function runAll() {
     else { await one(t); ranHere[script] = true; }
     seen[once] = true;
     const v = t.verdict || { pass: false };
-    const severity = v.crash ? 0.7 : (sev >= 0 && sev <= 1 ? sev : 0.7);
+    const severity = v.late ? LATE_SEVERITY : v.crash ? 0.7 : (sev >= 0 && sev <= 1 ? sev : 0.7);
     const testHash = bodyHash(t);
     const row = function (rowScript, pass, rowSeverity) {
       if (pass) { test.successCount++; line(title + ' ' + ICON.SUCCESS + (t.needed ? ' (' + t.needed + ')' : '')); }
       else {
-        test.failureCount++; line(title + ' ' + ICON.ERROR);
+        test.failureCount++; line(title + ' ' + ICON.ERROR + (t.needed ? ' (' + t.needed + ')' : ''));
         if (t.module) process.stderr.write(ICON.ERROR + ' ' + rowScript + ' | ' + t.module + ' | ' + title + '\n');
       }
       const rowSuite = t.suite || SUITE_FILE;
       if (rowSuite !== SUITE_FILE) { const key = rowScript + '\n' + rowSuite; foreign[key] = !pass ? false : (foreign[key] === false ? false : true); }
       else if (!pass) held[rowScript] = false;
       const result = { script: rowScript, suite: rowSuite, test: title, verified: !!pass, severity: rowSeverity, testHash: testHash };
-      if (pass && t.tookMs > 0) result.ms = t.tookMs;
+      if ((pass || v.late) && t.tookMs > 0) result.ms = t.tookMs;
       const sent = reportToTesticle(result, undefined, reportGate);
       if (!firstSent) firstSent = sent;
     };
