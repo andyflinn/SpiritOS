@@ -52,7 +52,7 @@ goal/G43.20, its box. Andy: *"they're supposed to identify a "route" in the spir
 (spirit.app.<name>)"*, *"a job cannot start if it is already running"*, and *"cw, box that only jobs in the app folder
 with node:run:true can be started with jobs.create"*.
 
-The provided node (goal/G49.70: a suite starts no lab node; everything it writes into the node's tree goes through the planter for the whole suite and is put back at its end), its planted server `zzserve` switched on; throwaway apps planted in its tree (`zzRun`, a cgi
+The provided node (goal/G49.70: a suite starts no lab node; everything it writes into the node's tree goes through the planter for the whole suite and is put back at its end), the chat app server switched on (Q68, 2026-12-24: no planted server); throwaway apps planted in its tree (`zzRun`, a cgi
 app; `zzMount`, a face app) and a script in no app folder. Never a live node.
 
 ### Requirements
@@ -101,7 +101,7 @@ Never a live node.
 
 ### Requirements
 
-- The node starts on a fresh tree, and every app server switched on starts again after a kill.
+- The testicle-provided node is handed with no `relay-state` in its tree, and is never restarted by this suite (goal/G49.75, Q68, Andy, 2026-12-24: yes). An app server whose process is killed is started again by the node as a new process, its `node.json` still `active` true.
 - Each app switched on has its folder in `spirit/state/` (the box: "spirit/state/<name>/ holds node.json, cache/, data/,
   and on Linux door.sock"; Andy: "so far, so good."); an app with apps nested in its folder (testicle holds cognitive/job/gaps and job/publishdata) also holds their state homes there, under the same folder names, as statePath mirrors the app path. On Linux each server's `door.sock` is `spirit/state/<name>/door.sock`, waited for up to 10 s and judged once per app server, reported for its own script `spirit/app/<name>/<name>.js` (goal/G47.6: "the key then names the item that failed").
 - That each app server starts and answers its interface, and that its own folder holds only `node.json`, `cache/`,
@@ -120,7 +120,7 @@ Never a live node.
 After each, the layout holds (every app's folder only `node.json`, `cache/`, `data/`, `door.sock`; no `run:/relay-state`):
 - an app server switched off and on again (the first the tree's manifests give, none named);
   its server stopped, the node's app client is told it is served no more (goal/G49.70), and spirit.branch leaves it out;
-- the node killed (SIGKILL) and started again on the same tree, every app server starting again;
+- an app server's process killed: the node starts it again, no restart of the node;
 - `app.active` with names of no app (`..`, `../..`, `relay-state`, `process`, `../relay-state`, `zzserve/../../x`, `.`,
   empty, `con`, `zzserve/`, `a b`, `__proto__`): every one refused, and no folder appears at the run root;
 - an app's folder taken away while it runs: the node still answers.
@@ -130,72 +130,12 @@ After each, the layout holds (every app's folder only `node.json`, `cache/`, `da
 They left job for the fs branch (goal/G49.15, box v16): their checks are `spirit/fs/server/test/script.js`, spec
 `spirit/fs/server/test/script.md`.
 
-## The mount part: the node starts a server from spirit/app/<name>/ (once in ./appServer.js, goal/G47.1)
+## The boot: the node starts the app servers switched on
 
-The node starts a server from `spirit/app/<name>/` (goal/G43.12). Its test, once `./appServer-mount.js`, is a section of `./appServer.js`. It runs on the provided node, restarted with throwaway apps planted in its tree (`probe` with `server/script.js`, `quiet` a face alone, so neither a server nor a cgi app, `always` intrinsic with a server; all in the new format, goal/G49.38). The tree's own server app (`agent`) is not what it judges. Nothing is kept in the repo.
+At boot the node starts, through the job engine, every app server whose `spirit/state/app/<name>/node.json` says `active` true, and no other (goal/G43.12). This is checked in the suite's own process, never by restarting the testicle-provided node and never with an app planted in it (goal/G49.75, Q68, Andy, 2026-12-24: *"yes"* to dropping the planted probe app and the node restarts, boot checked in the suite with the process start stood in, the checks that only a planted app could make dropped). The job engine is installed there with its process start stood in, on a scratch tree holding a node identity, the chat app's own manifest and server script, and chat's `node.json`; once the tree as the suite sees it lists the chat app, its `startNodeServers` runs.
 
-Andy: *"JUST loading functional server and associating the <name> as "branch" name, in the new namespace"*.
+- Chat switched on is started: its job has the module id `spirit.app.chat`, it runs on the node's own node binary (`process.execPath`), never on a bare `node` looked up on the PATH, and it is handed `spirit/state/app/chat/data` of that tree as `--state`.
+- Chat switched off is not started, and no job of it is made.
+- On POSIX, a door left behind by a server that died (a file at the path `pipePathFor` names) does not keep it from starting.
 
-### Requirements
-
-#### Starting and stopping
-
-- It starts only if its folder holds `server/script.js` and `spirit/state/<name>/node.json` says `active` true. Neither alone starts it.
-- `active` starts and stops it while the node runs, through `app.active`, with no restart of the node.
-- `active` is the one switch. `node.json` holds no `running`. A killed server comes back and `active` stays true.
-- `active` true starts it at every boot, after a clean stop and after a power cut that left its door behind. `active` false does not.
-- Turning `active` off keeps the row in the list, with `active` false. A stopped server stays stopped.
-
-#### What it is in the node
-
-- `<name>` is its branch in the flat table, and its verb answers through the node.
-- its branch is at its top, `api.js` beside `<name>.js`, as `spirit/<branch>/` has it (goal/G43.27). The interface reads the app folder, and so does `fs.load` of a path in it; the branch carries no FS set (goal/G43.20). A `branch/` folder beside it is ignored.
-- `<name>.json` has no `kind` or `operated`. The node operates the server.
-- The node starts an app server on its own node binary (`process.execPath`), never on a bare `node` looked up on the PATH: a node upgraded to a newer node otherwise runs its apps, testicle among them, on the older one still first on the PATH (Ubuntu, 2026-12-21: the node on 24, its apps on 22).
-- Its module id is `spirit.app.<name>`.
-- Its door is a socket in `spirit/state/<name>/`, on POSIX. None is in its `data/`.
-- The node hands it `spirit/state/<name>/data` as `--state`.
-
-#### Pages and processes
-
-- A page binds the branch by its name, and its verb answers.
-- `data.js` beside `<name>.js` is loaded and run by its api.js, the one script that requires it (goal/G47.1), on a page
-  (binding the branch) and in a process (requiring the api.js; a tree app's too, the first with an api.js found, none named), and found for a client's cache: what a client kept of a sender in the new branch comes back at its start, as it does for a node branch (contact).
-- The one `<name>.js` also runs on a page.
-
-#### The start rule (goal/G43.20: "jobs.create starts only an app's own script, spirit/app/<name>/<name>.js, of an app whose <name>.json says node run true")
-
-- A script of an app is refused and does not run, its server script included when its json says node mount and not node run.
-- A helper of an active app is refused too: *"A second script in an app folder is therefore never started."*
-- Refused and not run: a script of the shell, a file at the top of `spirit/app`, the same path in another tree, and a way out of an app's folder by dots.
-
-#### What stays
-
-- A script outside `spirit/app/` is refused `not-a-process`.
-- A member without a grant is refused and no server is asked. A member granted `<name>.ping` reaches it.
-
-#### Intrinsic (goal/G43.14)
-
-- A server app whose `<name>.json` says `identity.intrinsic` true does not run from the boot, and nothing is written to its `node.json` (goal/G49.36: an intrinsic app server is installed but off by default).
-- `app.active` with true starts it; with false it stops.
-
-### The length of an ended job
-
-goal/G49.70 (Andy: *"all time formatters will switch to that"*): the closing line of a job's log, `Job <status> at <time>, running for <duration>`, writes its duration with `spirit.formatTime`: milliseconds below a second (`'12 ms'`), the two largest units from a second up (`'1h 2m'`, `'0m 5s'`). The engine keeps no formatter of its own: `formatDuration` is gone and its old reading (`'5s'`, `'1h 2m 3s'`) with it. The test is `./script.js`, one test on the engine's own file: it calls `formatTime` and holds no `formatDuration`. A job that ends, to read the line itself, is not reached by the cgi runs of this file: a crashed process leaves its job running with an exit code.
-
-### Not judged here
-
-- What the box puts out of this item: bundles, the process-less face-app, the app key, faces and puppets, and a name in both places.
-
-### The tick of a running job
-
-goal/G49.70 (Andy: *"for jobs it knows are running it sends a tick every second to tell browsers the job is running"*, *"KISS!"*; box v52): for each job the engine holds running it sends, once a second, the message `{id, alive: true}` (two members, nothing else) on the stream; none for an id that is no job. The test reads the stream of the provided node until three ticks came, at most four and a half seconds, and counts three or more ticks of the running server app `spirit.app.zzserve`, none of `spirit.app.zznobody`. No tick for an ended job is judged here: the page drops a job five seconds after its last tick (`spirit/job/client/test`).
-
-### No tick for a process that is gone (goal/G49.70, Andy: the node should know the process is not running and send no ticks)
-
-A one-shot app (a cgi job: publishdata, gaps) keeps its own row at status running after its process has ended. The node knows its process: it ticks a job only while that job has something alive, a server app's process or a cgi run's. The test starts a one-shot app that lives six seconds: ticks while it lives (two or more within six seconds); its process has ended once a beat of the engine's tick loop (every running job ticks in the same loop) ticks the planted server and not the app; after that, none of the app while the server ticks three times more.
-
-A one-shot app whose process exits and that is run again within two seconds never has its row say end in between (Andy: the gaps row left for a second between two scripts): once the row of an earlier run says end, the app that lives six seconds is run, run again as soon as a beat shows its process gone (within a second of the exit), and the stream from that beat holds no end for it until the second run ticked twice, past the two seconds the end waits; the row of an app that is not run again is ended two seconds after its process exits.
-
-A server's report of its DEBUG writes `debug` into its app's `node.json` only when it differs from what that file holds, an absent `debug` counting as off: switched, the node keeps it (goal/G43.15, Q2 and Q3), and a server that starts with DEBUG off writes nothing, so a first activate leaves `node.json` with active, icon and label alone (Andy, Q7: *"it just holds active (boolean), icon (glyph), label(string)"*).
-- Every program the job engine starts is hidden (`windowsHide`): on Windows a server a scratch node starts opened a terminal window of its own once testicle stopped preloading its old hidden module (cw, goal/G49.75, 2026-12-21).
+Switching on and off while the node runs, and the state layout through it, are the attacker's above and the cgi checks', on the tree's own apps.

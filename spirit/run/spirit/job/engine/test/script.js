@@ -470,15 +470,15 @@ const rask = function (call, args) {
   return H.labCall(RT.node.port, call, asSent(call, args));
 };
 
-test.run('the provided node, restarted, comes up for the job routes', 0.2, async function () {
+test.run('the testicle-provided node comes up for the job routes', 0.2, async function () {
   RT.node = await H.providedNode({});
   if (!RT.node.up) return false;
   RT.run = RT.node.run;
   return true;
-}, test.limit.slow, { why: 'it restarts the provided node' });
-test.run('the planted app server is switched on', 0.2, async function () {
+}, test.limit.slow, { why: 'it is handed the testicle-provided node' });
+test.run('the chat app server is switched on', 0.2, async function () {
   const on = await rask('spirit.app.active', { key: appId('chat'), active: true });
-  await H.until(function () { return rask('spirit.job.search', { q: '' }).then(function (l) { return ((l.body && l.body.items) || []).some(function (i) { return String(i.key).indexOf('zzserve') !== -1; }); }); }, 15000);
+  await H.until(function () { return rask('spirit.job.search', { q: '' }).then(function (l) { return ((l.body && l.body.items) || []).some(function (i) { return String(i.key) === appId('chat'); }); }); }, 15000);
   return on.status === 200 ? true : false;
 }, test.limit.slow, { why: 'it switches a server on and waits for its job' });
 test.run('the node lists five or more jobs', 0.2, async function () {
@@ -609,17 +609,16 @@ const answersApi = function (name) {
   return H.until(function () { return sask('spirit.verb', { branch: appId(name), which: '' }).then(function (r) { return r.status === 200 && !!r.body && Array.isArray(r.body.verbs) && r.body.verbs.length > 0; }); }, 30000);
 };
 
-test.run('the provided node starts again with no relay-state folder in its tree', 0.2, async function () {
+test.run('the testicle-provided node is handed with no relay-state folder in its tree', 0.2, async function () {
   SL.servers = appServers();
   SL.node = await H.providedNode();
-  if (!SL.node.run || !(await SL.node.stop())) return false;
+  if (!SL.node.run || !SL.node.up) return false;
   SL.run = SL.node.run;
   SL.state = path.join(SL.run, 'spirit', 'state');
   SL.apps = path.join(SL.state, 'app');
-  fs.rmSync(path.join(SL.run, 'relay-state'), { recursive: true, force: true });
   SL.base = SL.node.base;
-  return (await SL.node.start()) ? true : false;
-}, test.limit.slow, { why: 'it stops the provided node and starts it again' });
+  return !fs.existsSync(path.join(SL.run, 'relay-state'));
+}, test.limit.slow, { why: 'it is handed the testicle-provided node' });
 
 test.run('there are apps that say node.mount true', 0.2, async function () {
   for (const name of SL.servers) await sask('spirit.app.active', { key: appId(name), active: true });
@@ -684,16 +683,21 @@ test.run('after an app server is switched off and on, the state layout holds wit
   return layoutHolds();
 }, test.limit.slow, { why: 'it switches a server off and on and waits for it' });
 
-test.run('the node comes back after a kill', 0.2, async function () {
-  if (!(await SL.node.stop())) return false;
-  return (await SL.node.start()) ? true : false;
-}, test.limit.slow, { why: 'it kills the node and waits for it to come back' });
-test.run('every switched-on app server starts again after the kill', 0.2, async function () {
-  const again = [];
-  for (const name of SL.servers) { if (await answersApi(name)) again.push(name); }
-  return again.length === SL.servers.length ? true : false;
+const serverPid = function (name) { return sask('spirit.job.get', { key: appId(name) }).then(function (r) { const j = r.body && r.body.job; return j && (j.status === 'running' || j.status === 'pending') && j.data ? Number(j.data.pid) || 0 : 0; }); };
+test.run('an app server\'s process killed, the node starts it again as a new process, no restart of the node', 0.2, async function () {
+  const one = SL.servers[0];
+  if (!one) return false;
+  SL.killed = await serverPid(one);
+  if (!SL.killed) return false;
+  try { process.kill(SL.killed); } catch (e) { return false; }
+  const again = await H.until(function () { return serverPid(one).then(function (p) { return p > 0 && p !== SL.killed; }); }, 15000);
+  return (again && await answersApi(one)) || false;
+}, test.limit.slow, { why: 'it kills an app server and waits for the node to start it again' });
+test.run('through the kill, its node.json says active true', 0.2, function () {
+  const one = SL.servers[0];
+  try { return JSON.parse(fs.readFileSync(path.join(SL.apps, one, 'node.json'), 'utf8')).active === true; } catch (e) { return false; }
 }, test.limit.quick);
-test.run('after a kill and a restart, the state layout holds with nothing out of place', 0.2, function () { return layoutHolds(); }, test.limit.quick);
+test.run('after the kill, the state layout holds with nothing out of place', 0.2, function () { return layoutHolds(); }, test.limit.quick);
 
 test.run('app.active refuses every name of no app', 0.2, async function () {
   const evil = ['..', '../..', 'relay-state', 'process', '../relay-state', 'zzserve/../../x', '.', '', 'con', 'zzserve/', 'a b', '__proto__'];
@@ -723,539 +727,61 @@ test.run('with an app server\'s folder gone, the state layout holds with nothing
 
 
 
-function mountPart() {
-
-  const fs = require('fs');
-  const os = require('os');
-  const path = require('path');
-  const { spawn, spawnSync, execSync } = require('child_process');
-  const RUN = spirit.runRoot;
-  const REPO = path.resolve(RUN, '..', '..');
-  let answer, freePort, until, sleep, providedPage, findChrome;
-
-  function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
-  function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
-  const POSIX = process.platform !== 'win32';
-
-  const NAME = 'probe';
-  const MODULE = 'spirit.app.' + NAME;
-  const NOTE = 'what the app folder holds';
-  const INTERFACE = '// the interface at the top of the app folder';
-  const OLD_FOLDER = 'branch';
-
-  function plantApp(run, name, server, intrinsic) {
-    const dir = path.join(run, 'spirit', 'app', name);
-    ['', OLD_FOLDER, 'client', 'element', 'server'].forEach(function (d) { fs.mkdirSync(path.join(dir, d), { recursive: true }); });
-    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify(Object.assign({ icon: '🧪', label: name }, intrinsic === undefined ? { intrinsic: false } : { intrinsic: intrinsic })));
-    fs.writeFileSync(path.join(dir, 'script.js'), INTERFACE + "\nif (typeof window !== 'undefined') window.spirit.requireScript('spirit/app/" + name + "/client/script.js'); else require('../../script.js').requireScript('spirit/app/" + name + "/client/script.js');\nmodule.exports = { verbs: { ping: {} } };\n");
-    fs.writeFileSync(path.join(dir, 'client', 'script.js'), [
-      '(function branch() {',
-      "  var D = typeof window !== 'undefined' ? window.spirit.client : require('../../../script.js').requireScript('spirit/client/script.js');",
-      "  if (!D) { Promise.resolve(window.spirit.requireScript('spirit/client/script.js')).then(branch); return; }",
-      "  var OUT = D.makeStore({}, '" + appId(name) + "', function () { return {}; });",
-      "  if (typeof module !== 'undefined' && module && typeof window === 'undefined') module.exports = OUT || {};",
-      "  (typeof window !== 'undefined' ? window : global).__appData = '" + name + "';",
-      '}());',
-    ].join('\n') + '\n');
-    fs.writeFileSync(path.join(dir, 'element', 'script.js'), "'use strict';\nif (typeof window !== 'undefined') window.__appOnPage = '" + name + "';\nif (typeof module !== 'undefined' && module) module.exports = { create: function () { return { destroy: function () {} }; } };\n");
-    if (server) {
-      fs.writeFileSync(path.join(dir, 'server', 'script.js'), [
-        "'use strict';",
-        "require('../../../script.js');",
-        "const fs = require('fs'), path = require('path');",
-        "const STATE = process.argv[process.argv.indexOf('--state') + 1];",
-        "fs.mkdirSync(STATE, { recursive: true });",
-        "fs.writeFileSync(path.join(STATE, 'started.txt'), String(process.pid));",
-        "require('../../../server/app/script.js').serve({ ping: { request: {}, reply: {}, handler: function () { return { pid: process.pid, state: STATE }; } } }, {});",
-      ].join('\n') + '\n');
-    } else fs.rmSync(path.join(dir, 'server'), { recursive: true, force: true });
-    fs.writeFileSync(path.join(dir, 'helper.js'), "require('fs').writeFileSync(process.argv[2], 'ran');\n");
-    fs.writeFileSync(path.join(dir, 'note.txt'), NOTE);
-    fs.writeFileSync(path.join(dir, OLD_FOLDER, 'script.js'), '// the decoy\nmodule.exports = { verbs: { decoy: {} } };\n');
-    fs.writeFileSync(path.join(dir, OLD_FOLDER, 'note.txt'), 'the decoy');
+function bootPart() {
+  const B = {};
+  function bootTree(active, door) {
+    const run = path.join(ownTemp('boot-'), 'spirit', 'run');
+    const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
+    auth.saveIdentity(run, auth.generateIdentity('zzboot'));
+    const app = path.join(run, 'spirit', 'app', 'chat');
+    fs.mkdirSync(path.join(app, 'server'), { recursive: true });
+    fs.copyFileSync(path.join(RUN, 'spirit', 'app', 'chat', 'manifest.json'), path.join(app, 'manifest.json'));
+    fs.copyFileSync(path.join(RUN, 'spirit', 'app', 'chat', 'server', 'script.js'), path.join(app, 'server', 'script.js'));
+    const st = path.join(run, ...SPIRIT.statePath('spirit/app/chat').split('/'));
+    fs.mkdirSync(st, { recursive: true });
+    fs.writeFileSync(path.join(st, 'node.json'), JSON.stringify({ active: active }));
+    if (door) { const p = SPIRIT.requireScript('spirit/app/adapter/script.js').pipePathFor(run, 'spirit/app/chat', process.platform); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, ''); }
+    return run;
   }
-  function plantAll(run) {
-    plantApp(run, NAME, true);
-    plantApp(run, 'quiet', false);
-    plantApp(run, 'always', true, true);
-    const follow = path.join(run, 'spirit', 'app', NAME);
-    fs.writeFileSync(path.join(follow, 'followerRows.js'), [
-      "const D = require('../../script.js').requireScript('spirit/client/script.js');",
-      "D.addTranslator({ onJob: function (job) { if (job && job.app) require('fs').writeFileSync(process.env.ROW_SEEN, JSON.stringify(job.app)); } });",
-    ].join('\n') + '\n');
-    fs.writeFileSync(path.join(follow, 'follower.js'), [
-      "require('../../script.js');",
-      "const path = require('path');",
-      "require('../../server/app/script.js').serve({}, { stream: { translator: 'spirit/app/" + NAME + "/followerRows.js', cache: true, module: process.env.FOLLOW_MODULE || 'a.test' } });",
-    ].join('\n') + '\n');
-    plantFake(run);
+  function booted(run) {
+    const spawned = [];
+    const quiet = standIn(function () {});
+    const engine = SPIRIT.requireScript('spirit/job/engine/script.js').installJobs(0, { spawn: function (command, args, opts) { spawned.push({ command: command, args: args || [] }); return quiet(command, args, opts); }, setInterval: function () { return { unref: function () {} }; } });
+    engine.startNodeServers(run, { register: function () {}, serve: function () {} });
+    const chat = spawned.filter(function (x) { return x.args.join(' ').indexOf('spirit/app/chat/server/script.js') !== -1; })[0] || null;
+    return { engine: engine, chat: chat };
   }
-  function plantFake(run) {
-    const dir = path.join(run, 'spirit', 'zzelsewhere', 'zzfake');
-    ['client', 'server'].forEach(function (d) { fs.mkdirSync(path.join(dir, d), { recursive: true }); });
-    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🧪', label: 'zzfake', intrinsic: false }));
-    fs.writeFileSync(path.join(dir, 'server', 'script.js'), [
-      "'use strict';",
-      "require('../../../script.js');",
-      "require('../../../server/app/script.js').serve({ ping: { request: {}, reply: {}, handler: function () { return { pid: process.pid }; } } }, {});",
-      "setInterval(function () { spirit.eventStream.publish({ fake: 'streamed' }); }, 300);",
-    ].join('\n') + '\n');
-    fs.writeFileSync(path.join(dir, 'script.js'), "if (typeof window !== 'undefined') window.spirit.requireScript('spirit/zzelsewhere/zzfake/client/script.js'); else require('../../script.js').requireScript('spirit/zzelsewhere/zzfake/client/script.js');\nmodule.exports = { verbs: { ping: {} } };\n");
-    fs.writeFileSync(path.join(dir, 'client', 'script.js'), "module.exports = {};\n");
-  }
-  async function call(base, verb, args) {
-    return H.labCall(new URL(base).port, verb, asSent(verb, args));
-  }
-  let PN = null;
-  async function reboot() {
-    if (!(await PN.stop())) return { child: null, base: PN.base, up: false, at: Date.now() };
-    const up = await PN.start();
-    return { child: null, base: PN.base, up: !!up, at: Date.now() };
-  }
-
-  const asked = {};
-  const askAll = function (group) {
-    Object.keys(group).forEach(function (k) { if (!asked[k]) asked[k] = { at: Date.now(), r: group[k]() }; });
-  };
-  const askedRan = async function (k) {
-    const a = asked[k];
-    const r = await a.r;
-    await controlSince(a.at, N.base);
-    return r;
-  };
-  function stop(c) { return new Promise(function (r) { if (!c || c.exitCode !== null) return r(); c.once('exit', function () { r(); }); c.kill(); setTimeout(r, 6000); }); }
-  function alive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return false; } }
-  async function jobsOf(base) {
-    const found = await call(base, 'spirit.job.search', { q: '' });
-    const items = (found.body && found.body.items) || [];
-    const keys = items.map(function (i) { return i.key; });
-    return (await streamedJobs(base)).filter(function (j) { return keys.indexOf(j.id) !== -1; });
-  }
-  async function liveJob(base, module) {
-    return (await jobsOf(base)).filter(function (j) { return j.kind === 'server' && j.module === module && (j.status === 'running' || j.status === 'pending'); })[0] || null;
-  }
-  async function rowOf(base, name) {
-    const r = await call(base, 'spirit.app.search', { q: '' });
-    const item = ((r.body && r.body.items) || []).filter(function (i) { return i.key === name; })[0];
-    return item ? parsed(item.label) : null;
-  }
-  function pingOf(base, name) { return call(base, appId(name || NAME) + '.ping', {}); }
-  function answers(r) { return r.status === 200 && !!r.body && Number(r.body.pid) > 0; }
-  function upAgain(base) { return until(function () { return pingOf(base).then(answers); }, 30000); }
-
-  const live = [];
-  let keptNothing = null;
-  let chrome = null;
-  let s = null;
-  let N = { up: false, base: 'http://127.0.0.1:0' };
-  let ranHelper = '', ranElsewhere = '', elsewhere = '', first = {}, job = null, before = 0;
-  const state = function () { return path.join(s.run, 'spirit', 'state', 'app', NAME); };
-  const nodeJson = function () { return readJson(path.join(state(), 'node.json')); };
-  const started = function () { return path.join(state(), 'data', 'started.txt'); };
-  const startIt = function (script, arg) { return call(N.base, 'spirit.job.create', { command: 'node', args: [script].concat(arg ? [arg] : []), type: 'red' }); };
-  const refused = function (r) { return r.status >= 400 && !!r.body && r.body.ok === false; };
-  const noNode = function () { return !s || !N.up; };
-  test.after(function () {
-    live.forEach(function (c) { try { c.kill(); } catch (e) {  } });
-    if (chrome && chrome.kid) { try { chrome.kid.kill(); } catch (e) {  } }
-  });
-
-  test.run('the provided node comes up with the throwaway app planted', 0.2, async function () {
-    ({ answer } = SPIRIT.requireScript('spirit/peer/door/script.js'));
-    ({ freePort, until, sleep, providedPage, findChrome } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js'));
-    PN = await H.providedNode({ before: plantAll });
-    if (!PN.run) return false;
-    s = { root: PN.root, run: PN.run, marks: ownTemp('mount-marks-') };
-    ranHelper = path.join(s.marks, 'helper-ran.txt');
-    ranElsewhere = path.join(s.marks, 'elsewhere-ran.txt');
-    elsewhere = path.join(s.marks, 'other', 'spirit', 'app', NAME, NAME + '.js');
-    N = { child: null, base: PN.base, up: PN.up, at: Date.now() };
-    keptNothing = kept('noSuchBranch', 'followerNone');
-    return N.up || false;
-  }, test.limit.slow, { why: 'it plants into the provided node and restarts it' });
-  test.run('the throwaway app is a row of the app branch', 0.2, async function () {
-    return (!noNode() && !!(await rowOf(N.base, MODULE))) || false;
+  test.run('at boot, the job engine starts an app server switched on: chat, on in its node.json', 0.2, async function () {
+    const D = SPIRIT.requireScript('spirit/fs/dataset/script.js');
+    if (!(await H.until(function () { const c = D.file('spirit/app/chat'); return Promise.resolve(!!c && c.app === true); }, 5000))) return false;
+    B.run = bootTree(true, false);
+    B.on = booted(B.run);
+    return !!B.on.chat;
   }, test.limit.quick);
-
-  test.run('an app that is not active has no server job', 0.2, async function () {
-    if (noNode()) return false;
-    if (!(await beats(2, N.base))) return false;
-    return !(await liveJob(N.base, MODULE)) || false;
-  }, test.limit.slow, { why: 'it waits until the boot\'s planted server ticked twice, its servers started' });
-  test.run('the script of an app that is not active did not run', 0.2, function () {
-    return (!noNode() && !fs.existsSync(started())) || false;
+  test.run('started at boot, its job has the module id spirit.app.chat', 0.2, function () {
+    if (!B.on) return false;
+    return B.on.engine.listJobs().some(function (j) { return j.kind === 'server' && j.module === 'spirit.app.chat'; });
   }, test.limit.quick);
-  test.run('the verb of an app that is not active is not answered', 0.2, async function () {
-    return (!noNode() && !answers(await pingOf(N.base))) || false;
+  test.run('started at boot, it runs on the node\'s own node binary, never on whichever node comes first on the PATH', 0.2, function () {
+    return (!!B.on && !!B.on.chat && B.on.chat.command === process.execPath) || false;
   }, test.limit.quick);
-
-  test.run('an intrinsic server does not run from the boot: with nothing pressed it answers nothing', 0.2, async function () {
-    if (noNode()) return false;
-    if (!(await beats(3, N.base))) return false;
-    return !answers(await pingOf(N.base, 'always')) || false;
-  }, test.limit.slow, { why: 'it waits until the boot\'s planted server ticked three times, its servers started' });
-  test.run('no active flag was written to the intrinsic server\'s node.json', 0.2, function () {
-    if (noNode()) return false;
-    return !('active' in (readJson(path.join(s.run, 'spirit', 'state', 'app', 'always', 'node.json')) || {})) || false;
+  test.run('started at boot, it is handed spirit/state/app/chat/data of its tree as --state', 0.2, function () {
+    if (!B.on || !B.on.chat) return false;
+    const a = B.on.chat.args;
+    const i = a.indexOf('--state');
+    return i !== -1 && path.resolve(String(a[i + 1])) === path.resolve(B.run, ...SPIRIT.statePath('spirit/app/chat').split('/'), 'data');
   }, test.limit.quick);
-  test.run('app.active true starts the intrinsic server', 0.2, async function () {
-    if (noNode()) return false;
-    await call(N.base, 'spirit.app.active', { key: appId('always'), active: true });
-    return (await until(function () { return pingOf(N.base, 'always').then(answers); }, 30000)) || false;
-  }, test.limit.slow, { why: 'it switches the server on and waits for it to answer' });
-  test.run('app.active false stops the intrinsic server', 0.2, async function () {
-    if (noNode()) return false;
-    const alwaysPid = Number(((await pingOf(N.base, 'always')).body || {}).pid);
-    if (!(alwaysPid > 0)) return false;
-    await call(N.base, 'spirit.app.active', { key: appId('always'), active: false });
-    const gone = function () { return pingOf(N.base, 'always').then(function (r) { return !answers(r) && !alive(alwaysPid); }); };
-    await until(gone, 3000);
-    return (await gone()) || false;
-  }, test.limit.slow, { why: 'it switches the server off and waits up to 3 s for it to stop' });
-
-  const INACTIVE = {
-    helper: function () { return startIt('spirit/app/' + NAME + '/helper.js', ranHelper); },
-    main: function () { return startIt('spirit/app/' + NAME + '/server/script.js'); },
-  };
-  test.run('a helper of an app is refused, and does not run', 0.8, async function () {
-    if (noNode()) return false;
-    askAll(INACTIVE);
-    const inactive = await askedRan('helper');
-    return (refused(inactive) && !fs.existsSync(ranHelper)) || false;
-  }, test.limit.slow, { why: 'it asks the node, then waits for a one-shot app\'s round trip' });
-  test.run('its server script, server/script.js, is refused too, and does not run', 0.8, async function () {
-    if (noNode()) return false;
-    askAll(INACTIVE);
-    const inactiveMain = await askedRan('main');
-    return (refused(inactiveMain) && !fs.existsSync(started())) || false;
-  }, test.limit.slow, { why: 'it asks the node, then waits for a one-shot app\'s round trip' });
-  test.run('the scripts outside the two places are planted', 0.2, function () {
-    if (!s) return false;
-    fs.mkdirSync(path.dirname(elsewhere), { recursive: true });
-    fs.writeFileSync(elsewhere, "require('fs').writeFileSync(" + JSON.stringify(ranElsewhere) + ", 'ran');\n");
-    fs.mkdirSync(path.join(s.run, 'shell'), { recursive: true });
-    fs.writeFileSync(path.join(s.run, 'shell', 'planted.js'), "require('fs').writeFileSync(" + JSON.stringify(ranElsewhere) + ", 'ran');\n");
-    fs.writeFileSync(path.join(s.run, 'spirit', 'app', 'planted.js'), "require('fs').writeFileSync(" + JSON.stringify(ranElsewhere) + ", 'ran');\n");
-    return true;
+  test.run('at boot, the job engine does not start an app server switched off: chat, off in its node.json', 0.2, function () {
+    const off = booted(bootTree(false, false));
+    return !off.chat && !off.engine.listJobs().some(function (j) { return j.module === 'spirit.app.chat'; });
   }, test.limit.quick);
-  const OUTSIDE = {
-    shell: function () { return startIt('shell/planted.js'); },
-    top: function () { return startIt('spirit/app/planted.js'); },
-    tree: function () { return startIt(elsewhere); },
-    out: function () { return startIt('spirit/app/' + NAME + '/../../../shell/planted.js'); },
-  };
-  const outside = async function (k) {
-    if (noNode()) return false;
-    askAll(OUTSIDE);
-    const r = await askedRan(k);
-    return (refused(r) && !fs.existsSync(ranElsewhere)) || false;
-  };
-  test.run('a script of the shell is refused, and does not run', 0.8, function () { return outside('shell'); }, test.limit.slow, { why: 'it asks the node, then waits for a one-shot app\'s round trip' });
-  test.run('a file at the top of spirit/app is refused, and does not run', 0.8, function () { return outside('top'); }, test.limit.slow, { why: 'it asks the node, then waits for a one-shot app\'s round trip' });
-  test.run('the same path in another tree is refused, and does not run', 0.8, function () { return outside('tree'); }, test.limit.slow, { why: 'it asks the node, then waits for a one-shot app\'s round trip' });
-  test.run('a way out of an app\'s folder is refused, and does not run', 0.8, function () { return outside('out'); }, test.limit.slow, { why: 'it asks the node, then waits for a one-shot app\'s round trip' });
-
-  test.run('an app with no server/script.js is activated', 0.2, async function () {
-    if (noNode()) return false;
-    const quietOn = await call(N.base, 'spirit.app.active', { key: appId('quiet'), active: true });
-    return quietOn.status === 200 || false;
-  }, test.limit.quick);
-  test.run('an active app with no server/script.js and no cgi/script.js has no server job', 0.2, async function () {
-    if (noNode()) return false;
-    if (!(await controlSince(Date.now(), N.base))) return false;
-    return !(await liveJob(N.base, 'spirit.app.quiet')) || false;
-  }, test.limit.slow, { why: 'it waits for a one-shot app\'s round trip, a process started after the switch' });
-  test.run('the quiet app\'s verb is not answered', 0.2, async function () {
-    return (!noNode() && !answers(await pingOf(N.base, 'quiet'))) || false;
-  }, test.limit.quick);
-  test.run('a script outside spirit/app is refused by name', 0.8, async function () {
-    if (noNode()) return false;
-    const otherPlace = await call(N.base, 'spirit.job.create', { command: 'node', args: ['shell/planted.js'], type: 'red' });
-    return (otherPlace.status >= 400 && !!otherPlace.body && otherPlace.body.code === 'not-a-process') || false;
-  }, test.limit.quick);
-
-
-  const SENDER = 'MCowBQYDK2VwAyEAgrEcBu0FkTzmGKs+oBS+OllzvZh+d/0Rr6fO/fXD+0c=';
-  const kept = async function (module, name) {
-    const who = name || 'follower';
-    const folder = path.join(s.run, 'spirit', 'state', 'app', who, 'cache');
-    fs.rmSync(folder, { recursive: true, force: true });
-    fs.mkdirSync(folder, { recursive: true });
-    const id = SPIRIT.requireScript('spirit/client/script.js').nodeId(SENDER);
-    fs.writeFileSync(path.join(folder, id + '.json'), JSON.stringify({ key: SENDER, run: 'r', n: 1, rows: [{ kept: module }] }));
-    const seen = path.join(s.marks, who + '-row-seen.json');
-    fs.rmSync(seen, { force: true });
-    const pipe = require(path.join(s.run, 'spirit', 'app', 'adapter', 'script.js')).pipePathFor(s.root, 'spirit/app/' + who, process.platform);
-    if (POSIX) fs.mkdirSync(path.dirname(pipe), { recursive: true });
-    const kid = spawn(process.execPath, [path.join('spirit', 'app', NAME, 'follower.js'), '--pipe', pipe, '--state', path.join(s.run, 'spirit', 'state', 'app', who, 'data')], { cwd: s.run, stdio: 'ignore', env: Object.assign({}, process.env, { ROW_SEEN: seen, FOLLOW_MODULE: module }) });
-    live.push(kid);
-    await until(function () { return Promise.resolve(fs.existsSync(seen)); }, 6000);
-    await stop(kid);
-    return readJson(seen);
-  };
-  test.run('a client gets back what it kept of a node branch', 0.2, async function () {
-    if (!s) return false;
-    const keptOld = await kept('spirit.contact');
-    return (!!keptOld && keptOld.kept === 'spirit.contact') || false;
-  }, test.limit.quick);
-  test.run('a client gets back nothing of a branch with no client here', 0.2, async function () {
-    if (!s || !keptNothing) return false;
-    const keptNone = await keptNothing;
-    return !keptNone || false;
-  }, test.limit.slow, { why: 'it waits for the follower started at the boot, which waits 6 s for a row' });
-  test.run('a client gets back what it kept of the new branch', 0.2, async function () {
-    if (!s) return false;
-    const keptNew = await kept(MODULE);
-    return (!!keptNew && keptNew.kept === MODULE) || false;
-  }, test.limit.quick);
-
-  test.run('the app is activated by the verb its element presses', 0.2, async function () {
-    if (noNode()) return false;
-    const on = await call(N.base, 'spirit.app.active', { key: MODULE, active: true });
-    return on.status === 200 || false;
-  }, test.limit.quick);
-  test.run('activated, the server starts and answers its verb, with no restart of the node', 0.2, async function () {
-    if (noNode()) return false;
-    const up = await upAgain(N.base);
-    first = (await pingOf(N.base)).body || {};
-    return up || false;
-  }, test.limit.slow, { why: 'it waits for the server it just switched on to answer' });
-  test.run('the pid the server gave is a live process', 0.2, function () {
-    if (!first.pid) return false;
-    return alive(Number(first.pid)) || false;
-  }, test.limit.quick);
-
-  let verbs = [];
-  test.run('the node\'s api list names probe, and its branch the verb ping', 0.2, async function () {
-    if (noNode()) return false;
-    const got = (await call(N.base, 'spirit.branch')).body;
-    const list = got && Array.isArray(got.branches) ? got.branches : null;
-    const own = (await call(N.base, 'spirit.verb', { branch: MODULE, which: '' })).body;
-    verbs = own && Array.isArray(own.verbs) ? own.verbs : [];
-    return (!!list && list.indexOf(MODULE) !== -1 && verbs.indexOf('ping') !== -1) || false;
-  }, test.limit.quick);
-  test.run('its verbs are the script.js\'s at the top of the app folder, never the decoy\'s in branch/', 0.2, function () {
-    return (verbs.indexOf('ping') !== -1 && verbs.indexOf('decoy') === -1) || false;
-  }, test.limit.quick);
-  test.run('its branch carries no FS set', 0.2, function () {
-    if (!verbs.length) return false;
-    return !verbs.some(function (v) { return /^FS\./.test(v); }) || false;
-  }, test.limit.quick);
-  test.run('its folder is spirit/app/probe/, read through spirit.fs by that path', 0.2, async function () {
-    if (noNode()) return false;
-    const note = (await call(N.base, 'spirit.fs.load', { path: 'spirit/app/' + NAME + '/note.txt' })).body || {};
-    return note.text === NOTE || false;
-  }, test.limit.quick);
-
-  test.run('its server job has the module id spirit.app.probe', 0.2, async function () {
-    if (noNode()) return false;
-    job = await liveJob(N.base, MODULE);
-    return !!job || false;
-  }, test.limit.quick);
-
-  test.run('the probe app\'s manifest.json has neither kind nor operated, and its server/script.js runs', 0.2, function () {
-    if (!s) return false;
-    const own = readJson(path.join(s.run, 'spirit', 'app', NAME, 'manifest.json')) || {};
-    return (fs.existsSync(path.join(s.run, 'spirit', 'app', NAME, 'server', 'script.js')) && !!own.label && !('kind' in own) && !('operated' in own) && !!job) || false;
-  }, test.limit.quick);
-  test.run('the node operates the probe server', 0.2, function () {
-    return (!!job && job.data && job.data.operated === 'node') || false;
-  }, test.limit.quick);
-  test.run('the probe server runs on the node\'s own node binary, never on whichever node comes first on the PATH', 0.2, function () {
-    if (!job || !job.data || !path.isAbsolute(String(job.data.command || ''))) return false;
-    try { return fs.realpathSync(job.data.command) === fs.realpathSync(process.execPath); } catch (e) { return false; }
-  }, test.limit.quick);
-
-  if (POSIX) {
-    test.run('its door is the socket pipePathFor names in the temp folder, outside its state folder', 0.2, function () {
-      if (!s) return false;
-      const door = doorOf(s.run, 'probe');
-      return (fs.existsSync(door) && fs.statSync(door).isSocket() && !fs.existsSync(path.join(state(), 'door.sock'))) || false;
-    }, test.limit.quick);
-    test.run('there is no door socket in its data/ folder', 0.2, function () {
-      if (!s) return false;
-      return !fs.existsSync(path.join(state(), 'data', 'door.sock')) || false;
+  if (process.platform !== 'win32') {
+    test.run('at boot, a door left behind by a server that died does not keep it from starting', 0.2, function () {
+      return !!booted(bootTree(true, true)).chat;
     }, test.limit.quick);
   }
-  test.run('the node hands it spirit/state/app/probe/data as --state', 0.2, function () {
-    if (!s) return false;
-    return path.resolve(String(first.state)) === path.join(state(), 'data') || false;
-  }, test.limit.quick);
-  test.run('what it writes there is on disc', 0.2, function () {
-    if (!s) return false;
-    return fs.existsSync(started()) || false;
-  }, test.limit.quick);
-
-  test.run('node.json says active true, and holds no running', 0.2, function () {
-    if (!s) return false;
-    const j1 = nodeJson() || {};
-    return (j1.active === true && !('running' in j1)) || false;
-  }, test.limit.quick);
-  test.run('killed, the node starts it again', 0.2, async function () {
-    if (noNode()) return false;
-    if (!first.pid) return false;
-    process.kill(Number(first.pid), 'SIGKILL');
-    await until(function () { return Promise.resolve(!alive(Number(first.pid))); }, 5000);
-    return (await until(function () { return pingOf(N.base).then(function (r) { return answers(r) && Number(r.body.pid) !== Number(first.pid); }); }, 30000)) || false;
-  }, test.limit.slow, { why: 'it kills the server and waits for its restart' });
-  test.run('active stays true in node.json through the kill and restart', 0.2, function () {
-    if (!s) return false;
-    const j2 = nodeJson() || {};
-    return (j2.active === true && !('running' in j2)) || false;
-  }, test.limit.quick);
-
-  test.run('a helper of an active app is refused, and does not run', 0.8, async function () {
-    if (noNode()) return false;
-    const askedAt = Date.now();
-    const activeHelper = await startIt('spirit/app/' + NAME + '/helper.js', ranHelper);
-    if (!(await controlSince(askedAt, N.base))) return false;
-    return (refused(activeHelper) && !fs.existsSync(ranHelper)) || false;
-  }, test.limit.slow, { why: 'it asks the node' });
-
-  const onPage = function (expr) { return chrome.evaluate('Promise.resolve().then(function () { return ' + expr + '; }).then(function (v) { return JSON.stringify({ v: v }); }, function () { return \'{}\'; })').then(parsed); };
-  const noPage = function () { return !chrome || !!chrome.error; };
-  test.run('Chrome is here and opens the node\'s page', 0.2, async function () {
-    if (noNode()) return false;
-    const where = findChrome();
-    if (!where) return false;
-    chrome = await providedPage(where);
-    if (chrome.error) return false;
-    await chrome.send('Page.navigate', { url: N.base + '/' });
-    return true;
-  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
-  test.run('the page has its spirit object', 0.2, async function () {
-    if (noPage()) return false;
-    return (await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 20000)) || false;
-  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
-  test.run('a page binds the new branch by its name, and its verb answers', 0.2, async function () {
-    if (noPage()) return false;
-    const pinged = await onPage("spirit.readyPromise.then(function () { return spirit.requireScript('spirit/app/" + NAME + "/script.js'); }).then(function (f) { return f.ping({}); })");
-    return (!!pinged && !!pinged.v && Number(pinged.v.pid) > 0) || false;
-  }, test.limit.quick);
-  test.run('on a page, binding the branch by its script.js loads and runs its client/script.js', 0.2, async function () {
-    if (noPage()) return false;
-    const managed = await onPage("spirit.readyPromise.then(function () { return spirit.requireScript('spirit/app/" + NAME + "/script.js'); }).then(function () { return window.__appData; })");
-    return (!!managed && managed.v === NAME) || false;
-  }, test.limit.quick);
-  const inNode = function (branch) {
-    const r = spawnSync(process.execPath, ['-e', "require('./spirit/script.js'); require(" + JSON.stringify('./spirit/app/' + branch + '/script.js') + "); console.log(JSON.stringify({ stands: !!(global.spirit.app && global.spirit.app[" + JSON.stringify(branch) + "] && (global.spirit.app[" + JSON.stringify(branch) + "].client)), mark: global.__appData || '' }));"], { cwd: s.run, encoding: 'utf8', timeout: 30000 });
-    return parsed(String(r.stdout || '').trim()) || {};
-  };
-  test.run('in a process, requiring a tree app\'s script.js loads its client', 0.2, function () {
-    if (!s) return false;
-    const apps = path.join(RUN, 'spirit', 'app');
-    const one = fs.readdirSync(apps).filter(function (a) { return a !== 'test' && a !== NAME && fs.existsSync(path.join(apps, a, 'script.js')) && fs.existsSync(path.join(apps, a, 'client', 'script.js')); })[0];
-    if (!one) return false;
-    return inNode(one).stands === true || false;
-  }, test.limit.quick);
-  test.run('in a process, requiring the new branch\'s script.js loads and runs its client', 0.2, function () {
-    if (!s) return false;
-    const found = inNode(NAME);
-    return (found.stands === true && found.mark === NAME) || false;
-  }, test.limit.quick);
-
-  test.run('the app is deactivated', 0.2, async function () {
-    if (noNode()) return false;
-    before = Number(((await pingOf(N.base)).body || {}).pid);
-    const off = await call(N.base, 'spirit.app.active', { key: MODULE, active: false });
-    return off.status === 200 || false;
-  }, test.limit.quick);
-  test.run('deactivated, the server process stops', 0.2, async function () {
-    if (noNode()) return false;
-    return (await until(function () { return Promise.resolve(!alive(before)); }, 15000)) || false;
-  }, test.limit.quick);
-  test.run('deactivated, no server job of the app stays live', 0.2, async function () {
-    if (noNode()) return false;
-    return (await until(function () { return liveJob(N.base, MODULE).then(function (j) { return !j; }); }, 10000)) || false;
-  }, test.limit.quick);
-  test.run('deactivated, the app\'s verb is not answered', 0.2, async function () {
-    return (!noNode() && !answers(await pingOf(N.base))) || false;
-  }, test.limit.quick);
-  test.run('deactivated, the server does not come back by itself', 0.2, async function () {
-    if (noNode()) return false;
-    const heard = await beats(3, N.base);
-    if (!heard) return false;
-    return (ticksOf(heard.text, MODULE) === 0 && !answers(await pingOf(N.base)) && !alive(before)) || false;
-  }, test.limit.slow, { why: 'it listens while the planted server ticks three times, past the engine\'s restart wait' });
-  test.run('its row stays in the list, active false', 0.2, async function () {
-    if (noNode()) return false;
-    const offRow = await rowOf(N.base, MODULE);
-    return (!!offRow && offRow.active === false) || false;
-  }, test.limit.quick);
-  test.run('node.json says active false', 0.2, function () {
-    if (!s) return false;
-    return (nodeJson() || {}).active === false || false;
-  }, test.limit.quick);
-  test.run('activated again, it starts again', 0.2, async function () {
-    if (noNode()) return false;
-    await call(N.base, 'spirit.app.active', { key: MODULE, active: true });
-    return (await upAgain(N.base)) || false;
-  }, test.limit.quick);
-
-  test.run('a restarted node starts it', 0.2, async function () {
-    if (!s) return false;
-    N = await reboot();
-    return (N.up && await upAgain(N.base)) || false;
-  }, test.limit.slow, { why: 'it restarts the node and waits for the server' });
-  test.run('after the node restarts, active stays true', 0.2, function () {
-    if (!s) return false;
-    return (nodeJson() || {}).active === true || false;
-  }, test.limit.quick);
-  test.run('after the node restarts, its job is there under its module id', 0.2, async function () {
-    if (noNode()) return false;
-    return !!(await liveJob(N.base, MODULE)) || false;
-  }, test.limit.quick);
-  test.run('after a power cut, its door left behind, the node starts it', 0.2, async function () {
-    if (!s) return false;
-    const cutPid = Number(((await pingOf(N.base)).body || {}).pid);
-    await PN.stop();
-    try { process.kill(cutPid, 'SIGKILL'); } catch (e) {  }
-    N = { child: null, base: PN.base, up: !!(await PN.start()), at: Date.now() };
-    return (N.up && await until(function () { return pingOf(N.base).then(function (r) { return answers(r) && Number(r.body.pid) !== cutPid; }); }, 30000)) || false;
-  }, test.limit.slow, { why: 'it kills and restarts the node and its server' });
-  const FAKE = 'spirit.zzelsewhere.zzfake';
-  test.run('the app planted at spirit/zzelsewhere/zzfake/ is a row of the app branch under spirit.zzelsewhere.zzfake', 0.2, async function () {
-    return (!noNode() && !!(await rowOf(N.base, FAKE))) || false;
-  }, test.limit.quick);
-  let fakeJob = null;
-  test.run('app.active with the key spirit.zzelsewhere.zzfake starts its server under the job id spirit.zzelsewhere.zzfake', 0.4, async function () {
-    if (noNode()) return false;
-    await call(N.base, 'spirit.app.active', { key: FAKE, active: true });
-    fakeJob = await until(function () { return liveJob(N.base, FAKE); }, 30000);
-    return !!fakeJob || false;
-  }, test.limit.slow, { why: 'it switches a server on and waits for its job' });
-  test.run('its verb is answered as spirit.zzelsewhere.zzfake.ping', 0.2, async function () {
-    if (noNode()) return false;
-    return (await until(function () { return call(N.base, FAKE + '.ping', {}).then(answers); }, 30000)) || false;
-  }, test.limit.slow, { why: 'it waits for a server just switched on to answer' });
-  test.run('what it publishes streams under the job id spirit.zzelsewhere.zzfake', 0.2, async function () {
-    if (!fakeJob) return false;
-    const heard = await until(function () { return jobsOf(N.base).then(function (all) { return all.some(function (j) { return j.id === FAKE && !!j.app && j.app.fake === 'streamed'; }); }); }, 15000);
-    return !!heard || false;
-  }, test.limit.slow, { why: 'it waits for the server to stream its row' });
-  test.run('nothing of it goes by a name: no job spirit.app.zzfake, and spirit.job.get of zzfake finds none', 0.2, async function () {
-    if (!fakeJob) return false;
-    const bare = await call(N.base, 'spirit.job.get', { key: 'zzfake' });
-    return (!(await liveJob(N.base, 'spirit.app.zzfake')) && !(bare.body && bare.body.job)) || false;
-  }, test.limit.slow, { why: "it reads the node's jobs from its stream" });
-  test.run('its switch is kept at spirit/state/zzelsewhere/zzfake/node.json', 0.2, function () {
-    if (!s) return false;
-    return (readJson(path.join(s.run, 'spirit', 'state', 'zzelsewhere', 'zzfake', 'node.json')) || {}).active === true || false;
-  }, test.limit.quick);
-
-  test.run('deactivated, a restarted node does not start it', 0.2, async function () {
-    if (!s) return false;
-    await call(N.base, 'spirit.app.active', { key: MODULE, active: false });
-    await until(function () { return liveJob(N.base, MODULE).then(function (j) { return !j; }); }, 15000);
-    await PN.stop();
-    fs.rmSync(started(), { force: true });
-    N = { child: null, base: PN.base, up: !!(await PN.start()), at: Date.now() };
-    await beats(3, N.base);
-    const notStarted = N.up && !fs.existsSync(started()) && !(await liveJob(N.base, MODULE));
-    return notStarted || false;
-  }, test.limit.slow, { why: 'it restarts the node and waits until its planted server ticked three times' });
 }
-mountPart();
+bootPart();
 
 function code(text) { return String(text).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1'); }
 
