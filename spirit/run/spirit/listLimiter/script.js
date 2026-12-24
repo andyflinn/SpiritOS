@@ -3,8 +3,11 @@
 (function () {
 
 
+var WIDE = /[^\x00-\x7f]/;
+
 function utf8Bytes(text) {
   var s = String(text);
+  if (!WIDE.test(s)) return s.length;
   var n = 0;
   for (var i = 0; i < s.length; i += 1) {
     var c = s.charCodeAt(i);
