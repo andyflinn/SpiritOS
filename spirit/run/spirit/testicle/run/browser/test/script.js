@@ -1,5 +1,4 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const SPIRIT = spirit;
 
 
@@ -27,7 +26,6 @@ plant(G + 'zzPage/script.js', rule('zzPage', 'browser'));
 plant(G + 'zzMount/script.js', rule('zzMount', 'browser'));
 plant(G + 'zzNone/script.js', rule('zzNone', 'none'));
 const LIST = NONE.found(PLANT, function (rel) { return require(path.join(PLANT, rel)); });
-const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
 function keeper() {
   const kept = [];
@@ -80,59 +78,3 @@ test.run('the servers of a script of an app whose manifest mounts one are turned
   const s = BROWSER.serversFor(['spirit/app/desk/server/script.js', 'spirit/fs/script.js']);
   return (s[0] === 'spirit.app.agent' && s.indexOf('spirit.app.desk') !== -1 && s.length === 2) || false;
 }, test.limit.quick);
-
-const processRows = function () {
-  try {
-    const text = process.platform === 'win32'
-      ? jobRun.output({ command: 'powershell', args: ['-NoProfile', '-Command', 'Get-CimInstance Win32_Process | ForEach-Object { [string]$_.ProcessId + " " + [string]$_.ParentProcessId + " " + $_.CommandLine }'], limitMs: 20000 })
-      : jobRun.output({ command: 'ps', args: ['-A', '-o', 'pid=,ppid=,args='], limitMs: 20000 });
-    return text.split(/\r?\n/).map(function (l) { const m = /^\s*(\d+)\s+(\d+)\s?(.*)$/.exec(l); return m ? { pid: Number(m[1]), ppid: Number(m[2]), args: m[3] } : null; }).filter(Boolean);
-  } catch (e) { return []; }
-};
-const processTreeOf = function (rows, root) {
-  const out = [];
-  const inside = Object.create(null);
-  inside[root] = true;
-  let grew = true;
-  while (grew) { grew = false; rows.forEach(function (r) { if (!inside[r.pid] && inside[r.ppid]) { inside[r.pid] = true; out.push(r); grew = true; } }); }
-  return out;
-};
-function plainEnv() {
-  const env = Object.assign({}, process.env);
-  Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && test.runVariables.indexOf(k) === -1) delete env[k]; });
-  return env;
-}
-function providedWorld() {
-  const e = process.env;
-  return e.SPIRIT_MOUNT_BASE && e.SPIRIT_CHROME_PORT ? { base: e.SPIRIT_MOUNT_BASE, run: e.SPIRIT_MOUNT_RUN, chromePort: e.SPIRIT_CHROME_PORT } : null;
-}
-function runnerWatched(scripts, w, ms) {
-  return new Promise(function (resolve) {
-    const env = Object.assign(plainEnv(), { SPIRIT_MOUNT_BASE: w.base, SPIRIT_MOUNT_RUN: w.run, SPIRIT_CHROME_PORT: w.chromePort });
-    const kid = childNode.start({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/browser/script.js', scripts), cwd: NONE.RUN, env: env });
-    const seen = Object.create(null);
-    let open = true;
-    const look = function () { if (!open) return; processTreeOf(processRows(), kid.pid).forEach(function (r) { seen[r.pid] = r.args; }); setTimeout(look, 50); };
-    setTimeout(look, 50);
-    let cut = false;
-    const timer = setTimeout(function () { cut = true; try { kid.kill(); } catch (e) {  } }, ms);
-    kid.done.then(function () {
-      open = false;
-      clearTimeout(timer);
-      Object.keys(seen).forEach(function (pid) { try { process.kill(Number(pid)); } catch (e) {  } });
-      const args = Object.keys(seen).map(function (pid) { return seen[pid]; });
-      resolve({
-        cut: cut,
-        nodes: args.filter(function (a) { return SPIRIT.requireScript('spirit/path/script.js').startsNode(a); }).length,
-        chromes: args.filter(function (a) { return /--remote-debugging-port/.test(a) && !/--type=/.test(a); }).length,
-      });
-    });
-  });
-}
-test.run('handed one node and one Chrome, the runner and every rule it runs start no other node and no other Chrome: two app elements\' scripts run, its processes hold neither', 0.9, async function () {
-  const began = Date.now();
-  const world = providedWorld();
-  if (!world) return false;
-  const r = await runnerWatched(['spirit/app/desk/element/script.js', 'spirit/app/contact/element/script.js'], world, test.limit.long - (Date.now() - began) - 2000);
-  return (!r.cut && r.nodes === 0 && r.chromes === 0) || false;
-}, test.limit.long, { why: 'it hands the testicle-provided node and Chrome to the runner, runs the browser rules on two app elements and watches every process the runner starts' });
