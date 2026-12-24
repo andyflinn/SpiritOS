@@ -54,7 +54,7 @@ async function reapMarked() {
 const J = {};
 test.run('the testicle-provided node is handed to this suite as it stands, the chat app server and the icons app switched on', 0.2, async function () {
   J.marks = ownTemp('spirit-jobs-marks-');
-  J.node = await test.waits(H.providedNode({ servers: ['spirit.app.chat', 'spirit.app.icons'] }));
+  J.node = await H.providedNode({ servers: ['spirit.app.chat', 'spirit.app.icons'] });
   if (!J.node.up) return false;
   J.run = J.node.run;
   return true;

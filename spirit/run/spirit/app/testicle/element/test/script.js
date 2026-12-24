@@ -146,7 +146,7 @@ test.after(async function () {
 });
 
 test.run('the provided node is handed to this suite as it stands, its plants written into its tree', 0.2, async function () {
-  N = await test.waits(provided());
+  N = await provided();
   s = { run: N.run };
   return N.up || false;
 }, test.limit.quick);
