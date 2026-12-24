@@ -101,7 +101,7 @@ Never a live node.
 
 ### Requirements
 
-- The testicle-provided node is handed with no `relay-state` in its tree, and is never restarted by this suite (goal/G49.75, Q68, Andy, 2026-12-24: yes). An app server whose process is killed is started again by the node as a new process, its `node.json` still `active` true.
+- The testicle-provided node is handed with no `relay-state` in its tree, and is never restarted by this suite (goal/G49.75, Q68, Andy, 2026-12-24: yes). The chat app server, switched on, whose process is killed is started again by the node as a new process, its `node.json` still `active` true.
 - Each app switched on has its folder in `spirit/state/` (the box: "spirit/state/<name>/ holds node.json, cache/, data/,
   and on Linux door.sock"; Andy: "so far, so good."); an app with apps nested in its folder (testicle holds cognitive/job/gaps and job/publishdata) also holds their state homes there, under the same folder names, as statePath mirrors the app path. On Linux each server's `door.sock` is `spirit/state/<name>/door.sock`, waited for up to 10 s and judged once per app server, reported for its own script `spirit/app/<name>/<name>.js` (goal/G47.6: "the key then names the item that failed").
 - That each app server starts and answers its interface, and that its own folder holds only `node.json`, `cache/`,

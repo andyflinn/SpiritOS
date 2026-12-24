@@ -685,17 +685,16 @@ test.run('after an app server is switched off and on, the state layout holds wit
 
 const serverPid = function (name) { return streamedJobs(SL.base).then(function (all) { const j = all.filter(function (x) { return x.id === appId(name); })[0]; return j && j.status === 'running' && j.data ? Number(j.data.pid) || 0 : 0; }); };
 test.run('an app server\'s process killed, the node starts it again as a new process, no restart of the node', 0.2, async function () {
-  const one = SL.servers[0];
-  if (!one) return false;
-  SL.killed = await serverPid(one);
+  const one = 'chat';
+  SL.killed = 0;
+  await H.until(function () { return serverPid(one).then(function (p) { SL.killed = p; return p > 0; }); }, 5000);
   if (!SL.killed) return false;
   try { process.kill(SL.killed); } catch (e) { return false; }
   const again = await H.until(function () { return serverPid(one).then(function (p) { return p > 0 && p !== SL.killed; }); }, 15000);
   return (again && await answersApi(one)) || false;
 }, test.limit.slow, { why: 'it kills an app server and waits for the node to start it again' });
 test.run('through the kill, its node.json says active true', 0.2, function () {
-  const one = SL.servers[0];
-  try { return JSON.parse(fs.readFileSync(path.join(SL.apps, one, 'node.json'), 'utf8')).active === true; } catch (e) { return false; }
+  try { return JSON.parse(fs.readFileSync(path.join(SL.apps, 'chat', 'node.json'), 'utf8')).active === true; } catch (e) { return false; }
 }, test.limit.quick);
 test.run('after the kill, the state layout holds with nothing out of place', 0.2, function () { return layoutHolds(); }, test.limit.quick);
 
