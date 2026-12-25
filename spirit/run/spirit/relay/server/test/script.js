@@ -19,22 +19,34 @@ const FILES = [path.join(spirit.runRoot, 'spirit/relay/server/script.js'), path.
 const src = FILES.map(function (f) { return fs.readFileSync(f, 'utf8'); }).join('\n');
 
 const FACE_DOMAIN = 'relay.example';
-const BOTH = { F: null, P: null, let: false };
-const bothUp = Promise.all([scratchFaceRelay({ members: ['harbour', 'quay'], faceDomain: FACE_DOMAIN }), scratchRelay({ debug: true, faceDomain: FACE_DOMAIN })])
-  .then(function (r) { BOTH.F = r[0]; BOTH.P = r[1]; return !!r[0].up && !!r[1].up; }, function () { return false; });
+const BOTH = { F: null, P: null, letF: false, letP: false };
+const faceUp = scratchFaceRelay({ members: ['harbour', 'quay'], faceDomain: FACE_DOMAIN })
+  .then(function (r) { BOTH.F = r; return !!r.up; }, function () { return false; });
+let plainUp = null;
+function plainRelay() {
+  if (!plainUp) plainUp = scratchRelay({ debug: true, faceDomain: FACE_DOMAIN }).then(function (r) { BOTH.P = r; return !!r.up; }, function () { return false; });
+  return plainUp;
+}
+async function letFaceGo() {
+  if (BOTH.letF) return true;
+  BOTH.letF = true;
+  await faceUp;
+  try { if (BOTH.F) await BOTH.F.stop(); } catch (e) { return false; }
+  return true;
+}
 async function letBothGo() {
-  if (BOTH.let) return true;
-  BOTH.let = true;
-  await bothUp;
-  let ok = true;
-  try { if (BOTH.F) await BOTH.F.stop(); } catch (e) { ok = false; }
-  try { if (BOTH.P) await BOTH.P.release(); } catch (e) { ok = false; }
+  let ok = await letFaceGo();
+  if (plainUp && !BOTH.letP) {
+    BOTH.letP = true;
+    await plainUp;
+    try { if (BOTH.P) await BOTH.P.release(); } catch (e) { ok = false; }
+  }
   return ok;
 }
 test.after(letBothGo);
 const nodeUp = providedNode();
 const SAME = { R: null, N: null };
-const started = Promise.all([bothUp, nodeUp]).then(function (r) { SAME.R = BOTH.F; SAME.N = r[1]; return r[0]; }, function () { return false; });
+const started = Promise.all([faceUp, plainRelay(), nodeUp]).then(function (r) { SAME.R = BOTH.F; SAME.N = r[2]; return r[0] && r[1]; }, function () { return false; });
 test.run('a scratch relay with a face and the provided node come up', 0.2, async function () {
   const up = await started;
   return (up && !!SAME.R && SAME.R.up && !!SAME.N && SAME.N.up) || false;
@@ -306,6 +318,75 @@ function broke(r) {
   return false;
 }
 
+const BA = { R: null, got: {} };
+async function fresh() { await started; BA.R = BOTH.F; return !!BA.R && !!BA.R.up && running(BA.R.child); }
+async function answered(headers, alone) {
+  const R = BA.R;
+  const m = R.members.harbour;
+  const from = R.lines.length;
+  let asked = null;
+  const viewer = new Promise(function (resolve) {
+    const b = JSON.stringify({ call: 'spirit.relay.face.call', args: { request: JSON.stringify({ call: 'spirit.card', args: {} }) } });
+    const q = asked = http.request({ host: '127.0.0.1', port: R.port, path: '/spirit', method: 'POST', headers: { Host: m.host, Origin: 'https://' + m.host, Cookie: 'spirit_face=' + m.sid, 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(b) } }, function (r) { r.resume(); resolve(r.statusCode); });
+    q.setTimeout(3000, function () { resolve(0); q.destroy(); });
+    q.on('error', function () { resolve(0); });
+    q.end(b);
+  });
+  let line = null;
+  for (let i = 0; i < 100 && !line; i++) { await sleep(20); line = R.lines.slice(from).filter(function (l) { return /^event: face\n/.test(l.line); })[0]; }
+  const id = line ? (/"id":"([^"]+)"/.exec(line.line) || [])[1] : '';
+  if (!id) return { viewer: 0, noCall: true };
+  const sig = R.auth.sign(m.privateKey, R.auth.faceMessage(m.publicKey, R.relayKey, id));
+  let head = 'POST /spirit HTTP/1.1\r\nHost: ' + new URL(R.base).host + '\r\nConnection: close\r\nX-Spirit-Call: spirit.relay.face.answer\r\nX-Spirit-Id: ' + id + '\r\nX-Spirit-From: ' + m.publicKey + '\r\nX-Spirit-Sig: ' + sig + '\r\n';
+  Object.keys(headers).forEach(function (k) { head += k + ': ' + headers[k] + '\r\n'; });
+  head += 'Content-Length: 1\r\n\r\n';
+  await raw(R.base, head, 'x', { ms: 3000 });
+  if (alone) { try { asked.destroy(); } catch (e) {  } return { viewer: null }; }
+  return { viewer: await viewer };
+}
+async function ready() { return !!BA.R && !!BA.R.up && running(BA.R.child); }
+async function survives() { const r = await getOf(BA.R.port, new URL(BA.R.base).host, '/'); return (r.status !== 0 && running(BA.R.child)) || false; }
+async function badStatus(status) {
+  if (!BA.R || !BA.R.up) return false;
+  if (!(await ready())) return false;
+  BA.got[status] = await answered({ 'X-Spirit-Status': status, 'X-Spirit-Type': 'text/plain' });
+  return await survives();
+}
+function viewerGot(status) {
+  const got = BA.got[status];
+  if (!got) return false;
+  return got.viewer === 502 || false;
+}
+test.run('a scratch relay comes up with one face, present and logged in', 0.2, async function () {
+  return (await fresh()) || false;
+}, test.limit.quick);
+test.run('an answer with x-spirit-status 99 leaves the relay still running', 0.2, function () { return badStatus('99'); }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
+test.run('an answer with x-spirit-status 99 gets the viewer a 502', 0.2, function () { return viewerGot('99'); }, test.limit.quick);
+test.run('an answer with x-spirit-status 1000 leaves the relay still running', 0.2, function () { return badStatus('1000'); }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
+test.run('an answer with x-spirit-status 1000 gets the viewer a 502', 0.2, function () { return viewerGot('1000'); }, test.limit.quick);
+test.run('an answer with x-spirit-status abc leaves the relay still running', 0.2, function () { return badStatus('abc'); }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
+test.run('an answer with x-spirit-status abc gets the viewer a 502', 0.2, function () { return viewerGot('abc'); }, test.limit.quick);
+test.run('an answer with x-spirit-status -1 leaves the relay still running', 0.2, function () { return badStatus('-1'); }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
+test.run('an answer with x-spirit-status -1 gets the viewer a 502', 0.2, function () { return viewerGot('-1'); }, test.limit.quick);
+test.run('an answer with x-spirit-status 0 leaves the relay still running', 0.2, function () { return badStatus('0'); }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
+test.run('an answer with x-spirit-status 0 gets the viewer a 502', 0.2, function () { return viewerGot('0'); }, test.limit.quick);
+test.run('an answer with x-spirit-status 600 leaves the relay still running', 0.2, function () { return badStatus('600'); }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
+test.run('an answer with x-spirit-status 600 gets the viewer a 502', 0.2, function () { return viewerGot('600'); }, test.limit.quick);
+test.run('an answer with x-spirit-status 1.5 leaves the relay still running', 0.2, function () { return badStatus('1.5'); }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
+test.run('an answer with x-spirit-status 1.5 gets the viewer a 502', 0.2, function () { return viewerGot('1.5'); }, test.limit.quick);
+test.run('an answer with a bad x-spirit-type leaves the relay still running', 0.2, async function () {
+  if (!BA.R || !BA.R.up) return false;
+  if (!(await ready())) return false;
+  await answered({ 'X-Spirit-Status': '200', 'X-Spirit-Type': 'text/\x7fbad' }, true);
+  return await survives();
+}, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
+test.run('a good status, 201, still reaches the viewer as it is', 0.2, async function () {
+  if (!BA.R || !BA.R.up) return false;
+  if (!(await ready())) return false;
+  const good = await answered({ 'X-Spirit-Status': '201', 'X-Spirit-Type': 'text/plain' });
+  return good.viewer === 201 || false;
+}, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
+
 const HN = { R: null, R2: null, plain: null, hinted: null };
 const cardAsk = function (relay) {
   const A = relay.auth;
@@ -315,6 +396,7 @@ const cardAsk = function (relay) {
 };
 test.run('two scratch relays come up, and a signed card ask is posted to one as it is and to the other with hints beside it', 0.2, async function () {
   await started;
+  await plainRelay();
   HN.R = BOTH.P;
   HN.R2 = BOTH.F;
   if (!HN.R.up || !HN.R2.up) return false;
@@ -325,6 +407,7 @@ test.run('two scratch relays come up, and a signed card ask is posted to one as 
   const hints = ['MCowBQYDK2VwAyEAHINTHINTHINTHINTHINTHINTHINTHINTHINTHINTHINT='];
   const hintSig = typeof c.A.hintMessage === 'function' ? c.A.sign(c.who.privateKey, c.A.hintMessage(c.body.sig, hints)) : 'AAAA';
   HN.hinted = await post(HN.R2.base, 'card', Object.assign({}, c.body, { hints: hints, hintSig: hintSig }));
+  await letFaceGo();
   return (!!HN.plain && !!HN.hinted && !!HN.plain.status && !!HN.hinted.status) || false;
 }, test.limit.slow, { why: 'it posts a card ask to each of two scratch relays' });
 test.run('a post with no hints is taken', 0.2, function () {
@@ -683,75 +766,6 @@ test.run('the scratch relay is still running and answers', 0.2, async function (
   const relay = G.relay;
   return (running(relay.child) && await G.plain()) || false;
 }, test.limit.slow, { why: 'it asks the scratch relay a plain request' });
-
-const BA = { R: null, got: {} };
-async function fresh() { await started; BA.R = BOTH.F; return !!BA.R && !!BA.R.up && running(BA.R.child); }
-async function answered(headers, alone) {
-  const R = BA.R;
-  const m = R.members.harbour;
-  const from = R.lines.length;
-  let asked = null;
-  const viewer = new Promise(function (resolve) {
-    const b = JSON.stringify({ call: 'spirit.relay.face.call', args: { request: JSON.stringify({ call: 'spirit.card', args: {} }) } });
-    const q = asked = http.request({ host: '127.0.0.1', port: R.port, path: '/spirit', method: 'POST', headers: { Host: m.host, Origin: 'https://' + m.host, Cookie: 'spirit_face=' + m.sid, 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(b) } }, function (r) { r.resume(); resolve(r.statusCode); });
-    q.setTimeout(3000, function () { resolve(0); q.destroy(); });
-    q.on('error', function () { resolve(0); });
-    q.end(b);
-  });
-  let line = null;
-  for (let i = 0; i < 100 && !line; i++) { await sleep(20); line = R.lines.slice(from).filter(function (l) { return /^event: face\n/.test(l.line); })[0]; }
-  const id = line ? (/"id":"([^"]+)"/.exec(line.line) || [])[1] : '';
-  if (!id) return { viewer: 0, noCall: true };
-  const sig = R.auth.sign(m.privateKey, R.auth.faceMessage(m.publicKey, R.relayKey, id));
-  let head = 'POST /spirit HTTP/1.1\r\nHost: ' + new URL(R.base).host + '\r\nConnection: close\r\nX-Spirit-Call: spirit.relay.face.answer\r\nX-Spirit-Id: ' + id + '\r\nX-Spirit-From: ' + m.publicKey + '\r\nX-Spirit-Sig: ' + sig + '\r\n';
-  Object.keys(headers).forEach(function (k) { head += k + ': ' + headers[k] + '\r\n'; });
-  head += 'Content-Length: 1\r\n\r\n';
-  await raw(R.base, head, 'x', { ms: 3000 });
-  if (alone) { try { asked.destroy(); } catch (e) {  } return { viewer: null }; }
-  return { viewer: await viewer };
-}
-async function ready() { return !!BA.R && !!BA.R.up && running(BA.R.child); }
-async function survives() { const r = await getOf(BA.R.port, new URL(BA.R.base).host, '/'); return (r.status !== 0 && running(BA.R.child)) || false; }
-async function badStatus(status) {
-  if (!BA.R || !BA.R.up) return false;
-  if (!(await ready())) return false;
-  BA.got[status] = await answered({ 'X-Spirit-Status': status, 'X-Spirit-Type': 'text/plain' });
-  return await survives();
-}
-function viewerGot(status) {
-  const got = BA.got[status];
-  if (!got) return false;
-  return got.viewer === 502 || false;
-}
-test.run('a scratch relay comes up with one face, present and logged in', 0.2, async function () {
-  return (await fresh()) || false;
-}, test.limit.quick);
-test.run('an answer with x-spirit-status 99 leaves the relay still running', 0.2, function () { return badStatus('99'); }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
-test.run('an answer with x-spirit-status 99 gets the viewer a 502', 0.2, function () { return viewerGot('99'); }, test.limit.quick);
-test.run('an answer with x-spirit-status 1000 leaves the relay still running', 0.2, function () { return badStatus('1000'); }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
-test.run('an answer with x-spirit-status 1000 gets the viewer a 502', 0.2, function () { return viewerGot('1000'); }, test.limit.quick);
-test.run('an answer with x-spirit-status abc leaves the relay still running', 0.2, function () { return badStatus('abc'); }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
-test.run('an answer with x-spirit-status abc gets the viewer a 502', 0.2, function () { return viewerGot('abc'); }, test.limit.quick);
-test.run('an answer with x-spirit-status -1 leaves the relay still running', 0.2, function () { return badStatus('-1'); }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
-test.run('an answer with x-spirit-status -1 gets the viewer a 502', 0.2, function () { return viewerGot('-1'); }, test.limit.quick);
-test.run('an answer with x-spirit-status 0 leaves the relay still running', 0.2, function () { return badStatus('0'); }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
-test.run('an answer with x-spirit-status 0 gets the viewer a 502', 0.2, function () { return viewerGot('0'); }, test.limit.quick);
-test.run('an answer with x-spirit-status 600 leaves the relay still running', 0.2, function () { return badStatus('600'); }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
-test.run('an answer with x-spirit-status 600 gets the viewer a 502', 0.2, function () { return viewerGot('600'); }, test.limit.quick);
-test.run('an answer with x-spirit-status 1.5 leaves the relay still running', 0.2, function () { return badStatus('1.5'); }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
-test.run('an answer with x-spirit-status 1.5 gets the viewer a 502', 0.2, function () { return viewerGot('1.5'); }, test.limit.quick);
-test.run('an answer with a bad x-spirit-type leaves the relay still running', 0.2, async function () {
-  if (!BA.R || !BA.R.up) return false;
-  if (!(await ready())) return false;
-  await answered({ 'X-Spirit-Status': '200', 'X-Spirit-Type': 'text/\x7fbad' }, true);
-  return await survives();
-}, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
-test.run('a good status, 201, still reaches the viewer as it is', 0.2, async function () {
-  if (!BA.R || !BA.R.up) return false;
-  if (!(await ready())) return false;
-  const good = await answered({ 'X-Spirit-Status': '201', 'X-Spirit-Type': 'text/plain' });
-  return good.viewer === 201 || false;
-}, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
 
 const BAN = { R: null, last: null, sent: 0 };
 test.run('a stranger that posts too early a thousand and more times is told to wait a finite time, an hour at most', 0.4, async function () {
