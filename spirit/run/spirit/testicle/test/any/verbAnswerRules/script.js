@@ -17,6 +17,23 @@ function besideOf(RUN, script) {
   const dir = path.posix.dirname(script);
   try { return fs.readdirSync(path.join(RUN, ...dir.split('/'))).map(function (n) { return dir + '/' + n; }).filter(function (rel) { return !!verbIn(RUN, rel); }); } catch (e) { return []; }
 }
+const PAYLOAD = 'spirit/type/object/payload/script.js';
+const OPEN = 'spirit/publish.json';
+function membersOf(RUN, at) {
+  try { const T = require(path.join(RUN, ...at.split('/'))); return T && typeof T === 'object' && T.members ? T.members : null; } catch (e) { return null; }
+}
+function holdsPayload(RUN, m, seen) {
+  if (typeof m === 'string') {
+    const at = m.replace(/\?$/, '');
+    if (at === PAYLOAD) return true;
+    if (seen.has(at) || !TYPE.test(at)) return false;
+    seen.add(at);
+    return holdsPayload(RUN, membersOf(RUN, at), seen);
+  }
+  if (Array.isArray(m)) return m.some(function (x) { return holdsPayload(RUN, x, seen); });
+  if (m && typeof m === 'object') return Object.keys(m).some(function (k) { return holdsPayload(RUN, m[k], seen); });
+  return false;
+}
 function appliesTo(scriptPath) {
   const p = String(scriptPath || '');
   return !p || (/^spirit\/.+\.js$/.test(p) && besideOf(HOME, p).length > 0);
@@ -38,12 +55,18 @@ function checks(scriptPath, tools) {
     if (!v) return true;
     return isType(v.request);
   };
+  const asksTyped = function (rel) {
+    const v = verbOf(rel);
+    if (!v || rel === OPEN) return true;
+    return !holdsPayload(RUN, v.request, new Set());
+  };
   const files = function () {
     const out = (asked ? besideOf(RUN, asked) : tools.files().all.filter(function (rel) { return !!verbOf(rel); })).sort();
     return out.length ? out : null;
   };
   test.over('every verb file asks one defined type: its request is the path of a spirit/type script that is there, never a list of fields', 0.6, files, asksAType, test.limit.quick);
   test.over('every verb file answers one defined type: its reply is the path of a type script that is there, under spirit/type/ or the type/ folder of a branch, never a list of fields', 0.6, files, answersAType, test.limit.quick);
+  test.over('every verb file asks a typed request: no member of its request type, at any depth, is the untyped payload type, spirit.publish alone excepted', 0.6, files, asksTyped, test.limit.quick);
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };
