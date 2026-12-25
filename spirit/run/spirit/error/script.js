@@ -403,6 +403,12 @@ define('app-intrinsic', {
   note: 'goal/G43.15: app.active on an app whose manifest.json says intrinsic true and that has no server (goal/G49.36). Its ' +
     'development team keeps it on; nothing is written.',
 });
+define('app-off', {
+  status: 409, presence: NONE, retry: 'no', fault: 'caller',
+  texts: ['the app is off on this node'],
+  note: 'goal/G49.75, box section App and branch state: a call to a verb of an app whose folder row in the fs tree says not ' +
+    'live, the owner having switched it off. Refused by the node with nothing loaded, not as no-such-verb: the verb exists.',
+});
 define('app-not-served', {
   status: 404, presence: NONE, retry: 'no', fault: 'caller',
   texts: ['no app by that name runs a server here'],

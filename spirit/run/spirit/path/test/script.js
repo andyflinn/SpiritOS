@@ -98,5 +98,5 @@ test.run('isStarted is true for the script --run started, also as its stand-in c
 test.run('startsNode: a command line running the server script as a node or relay is one, with --app or --run it is not, nor any other script', 0.4, function () {
   return (P.startsNode('/usr/bin/node spirit/server/script.js --port 45441') && P.startsNode('node /x/spirit/server/script.js') && P.startsNode('node C:\\x\\spirit\\server\\script.js --relay') &&
     !P.startsNode('node spirit/server/script.js --app spirit/app/x/server/script.js {}') && !P.startsNode('node spirit/server/script.js --run spirit/zz/script.js') &&
-    !P.startsNode('node spirit/zz/script.js') && !P.startsNode('')) || false;
+    !P.startsNode('node spirit/zz/script.js') && !P.startsNode('') && !P.startsNode('node -e const s = require(process.argv[1]); /x/spirit/server/script.js')) || false;
 });

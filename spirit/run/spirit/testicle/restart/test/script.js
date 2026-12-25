@@ -914,3 +914,169 @@ test.run('with B stopped, a post to B with patienceMs 3000 answers 202 and ends 
   return (p.r.status === 202 && !!acc && !!end && end.data.status === 'expired' && end.at - acc.at >= 3000 && end.at - acc.at <= 6000) || false;
 }, { why: 'it waits up to 9 s for the post to expire' });
 });
+
+test.forScript('spirit/server/script.js', function () {
+const fs = require('fs');
+const path = require('path');
+const RUN = spirit.runRoot;
+const PLANTER = spirit.requireScript('spirit/testicle/planter/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
+const L = { kids: [], node: null, down: false };
+const common = async function () { if (!L.node) L.node = await H.providedNode(); return L.node; };
+function launch(run, args) {
+  const env = Object.assign({}, process.env);
+  Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
+  const kid = childNode.start({ args: ['spirit/server/script.js'].concat(args), cwd: run, env: env });
+  kid.closeInput();
+  const r = { kid: kid, code: null };
+  kid.done.then(function (d) { r.code = d.exitCode; });
+  L.kids.push(kid);
+  return r;
+}
+async function launchOnCommon(args) {
+  const n = await common();
+  if (!n.run) return null;
+  if (!L.down) { if (!(await n.stop())) return null; L.down = true; }
+  return { n: n, port: n.port, r: launch(n.run, args.concat(['--port', String(n.port)])) };
+}
+function answers(port) { return fetch('http://127.0.0.1:' + port + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.branch', args: {} }) }).then(function (r) { return r.status === 200; }, function () { return false; }); }
+async function nodeComesUp(modeArgs) {
+  const l = await launchOnCommon(modeArgs);
+  if (!l) return false;
+  const up = await H.until(function () { return l.r.code !== null ? Promise.resolve(false) : answers(l.port); }, 60000);
+  await done(l);
+  return !!up;
+}
+async function done(l) {
+  try { if (l.r.code === null) l.r.kid.kill(); } catch (e) {  }
+  await H.until(function () { return l.r.code !== null; }, 15000);
+  return true;
+}
+test.after(async function () {
+  L.kids.forEach(function (k) { try { k.kill(); } catch (e) {  } });
+  if (L.down && L.node && !(await answers(L.node.port))) await L.node.start();
+});
+test.run('the launcher, spirit/server/script.js, with no mode and --port, starts a node on that port', 0.4, async function () {
+  return (await nodeComesUp([])) || false;
+}, { why: 'it stops the provided node, launches it again in its tree and waits for it' });
+test.run('the launcher, spirit/server/script.js, with --node and --port, starts a node on that port', 0.4, async function () {
+  return (await nodeComesUp(['--node'])) || false;
+}, { why: 'it stops the provided node, launches it again in its tree and waits for it' });
+const debugCall = function (port, on) {
+  return fetch('http://127.0.0.1:' + port + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.debug', args: { debug: on === undefined ? {} : { on: on } } }) })
+    .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; });
+};
+test.run('a node started with --no-debug refuses spirit.debug turning debug on, and a read still answers debug false', 0.9, async function () {
+  const l = await launchOnCommon(['--no-debug']);
+  if (!l) return false;
+  const port = l.port;
+  const up = await H.until(function () { return l.r.code !== null ? Promise.resolve(false) : answers(port); }, 60000);
+  const on = up ? await debugCall(port, true) : null;
+  const read = up ? await debugCall(port) : null;
+  await done(l);
+  return (!!up && !!on && !(on.status === 200 && on.body && on.body.debug === true) && !!read && read.status === 200 && read.body && read.body.debug === false) || false;
+}, { why: 'it stops the provided node, launches it again in its tree and waits for it' });
+test.run('--no-debug is a known option: the launcher accepts it, and --help names it', 0.6, function () {
+  const out = childNode.run({ args: ['spirit/server/script.js', '--help'], cwd: RUN, limitMs: 30000 });
+  return (out.exitCode === 0 && /--no-debug/.test(String(out.stdout) + String(out.stderr))) || false;
+}, { why: 'it starts the launcher for its help text' });
+const runWith = function (args) { return childNode.run({ args: ['spirit/server/script.js'].concat(args), cwd: RUN, limitMs: 60000 }); };
+test.run('--run stands first: after another word it is refused', 0.6, function () {
+  const out = runWith(['--port', '1', '--run', 'spirit/path/script.js']);
+  return (out.exitCode > 0 && /--run stands first/.test(String(out.stderr))) || false;
+}, { why: 'it starts the server script as a process' });
+test.run('the launcher refuses a mode it does not know: it exits, with a code that is not 0, and serves nothing', 0.8, async function () {
+  const l = await launchOnCommon(['--zznosuchmode']);
+  if (!l) return false;
+  await H.until(function () { return Promise.resolve(l.r.code !== null); }, 15000);
+  const served = await answers(l.port);
+  const code = l.r.code;
+  await done(l);
+  return (code !== null && code !== 0 && !served) || false;
+}, { why: 'it stops the provided node, launches the server in its tree and waits for it to exit' });
+test.run('a relay the launcher starts with --relay, whose store cannot open, exits 78 for systemd', 0.8, async function () {
+  const n = await common();
+  if (!n.run || !(await n.stop())) return false;
+  const p = PLANTER.planter(n.run, test);
+  p.remove('spirit/state/node.db-wal');
+  p.remove('spirit/state/node.db-shm');
+  p.remove('spirit/state/node.db-journal');
+  p.plant('spirit/state/node.db', 'not a database at all, so the store refuses to open');
+  const l = { n: n, port: n.port, r: launch(n.run, ['--relay', '--port', String(n.port)]) };
+  await H.until(function () { return Promise.resolve(l.r.code !== null); }, 30000);
+  const code = l.r.code;
+  try { if (l.r.code === null) l.r.kid.kill(); } catch (e) {  }
+  await H.until(function () { return l.r.code !== null; }, 15000);
+  ['spirit/state/node.db-wal', 'spirit/state/node.db-shm', 'spirit/state/node.db-journal'].forEach(function (j) { p.remove(j); });
+  p.restore();
+  await n.start();
+  return code === 78 || false;
+}, { why: 'it stops the provided node, launches a relay in its tree on a broken store and waits for it to exit' });
+});
+
+test.forScript('spirit/server/script.js', function () {
+const S = spirit;
+const fs = require('fs');
+const path = require('path');
+const net = require('net');
+const RUN = spirit.runRoot;
+function branchList(b) { return b && Array.isArray(b.branches) ? b.branches : null; }
+const SERVERS = (function () {
+  const apps = path.join(RUN, 'spirit', 'app');
+  return fs.readdirSync(apps).filter(function (n) {
+    try { const m = JSON.parse(fs.readFileSync(path.join(apps, n, n + '.json'), 'utf8')); return !!(m && m.node && m.node.mount === true) && fs.existsSync(path.join(apps, n, n + '.js')); }
+    catch (e) { return false; }
+  });
+}());
+const SERVER_IDS = SERVERS.map(function (n) { return S.dottedPath('spirit/app/' + n); });
+const ASK_MS = 10000;
+const PLAIN_MS = 3000;
+const BATCH = 20;
+const LANES = 4;
+let HOST = '127.0.0.1';
+function raw(base, head, body, opts) {
+  const u = new URL(base);
+  const o = opts || {};
+  let stop = function () {};
+  const p = new Promise(function (resolve) {
+    let got = '';
+    let done = false;
+    const s = net.connect(Number(u.port), u.hostname);
+    const finish = function (r) { if (done) return; done = true; clearTimeout(timer); s.destroy(); resolve(r); };
+    const timer = setTimeout(function () { finish(got ? answer() : { hung: true }); }, o.ms || ASK_MS);
+    stop = function () { finish(got ? answer() : { hung: true }); };
+    function answer() { const m = /^HTTP\/1\.[01] (\d{3})/.exec(got); const at = got.indexOf('\r\n\r\n') + 4; let body = got.slice(at, at + 400); if (/\r\ntransfer-encoding:\s*chunked/i.test(got.slice(0, at))) body = body.replace(/^[0-9a-fA-F]+\r\n/, ''); return { status: m ? Number(m[1]) : 0, text: body.slice(0, 300) }; }
+    s.on('connect', function () { s.write(head); if (body) s.write(body); });
+    s.on('data', function (d) { got += d.toString('latin1'); if (/\r\n\r\n/.test(got) && o.keepOpen) { clearTimeout(timer); finish(answer()); } });
+    s.on('end', function () { clearTimeout(timer); finish(got ? answer() : { status: 0, text: '' }); });
+    s.on('error', function (e) { clearTimeout(timer); finish(got ? answer() : { error: true }); });
+  });
+  p.stop = function () { stop(); return p; };
+  return p;
+}
+async function upNode() {
+  const node = await H.providedNode({ servers: SERVERS.map(function (n) { return S.dottedPath('spirit/app/' + n); }) });
+  if (!node.up) return { node: node, base: '', plain: null };
+  const base = node.base;
+  const host = new URL(base).host;
+  const plain = async function () { const r = await raw(base, 'POST /spirit HTTP/1.1\r\nHost: ' + host + '\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: 34\r\n\r\n', '{"call":"spirit.branch","args":{}}', { ms: PLAIN_MS }); return r && r.status === 200; };
+  let t = null;
+  await H.until(async function () {
+    t = await fetch(base + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.branch', args: {} }) }).then(function (r) { return r.json(); }).catch(function () { return null; });
+    return SERVER_IDS.every(function (s) { return branchList(t) && branchList(t).indexOf(s) !== -1; });
+  }, 30000);
+  const missing = SERVER_IDS.filter(function (s) { return !(branchList(t) && branchList(t).indexOf(s) !== -1); });
+  return { node: node, base: base, plain: plain, missing: missing };
+}
+const G = { node: null, tree: null };
+let B = null;
+test.run('the node, restarted for the verbs that act, comes up, with every app server it turned on named in its api', 0.2, async function () {
+  G.node = await H.providedNode({ servers: SERVER_IDS }); G.tree = G.node.up ? true : null;
+  if (!G.tree) return false;
+  if (!(await G.node.restart())) return false;
+  B = await upNode();
+  if (!B.plain) return false;
+  HOST = new URL(B.base).host;
+  return !B.missing.length || false;
+}, { why: 'it restarts the node and turns its app servers on' });
+});

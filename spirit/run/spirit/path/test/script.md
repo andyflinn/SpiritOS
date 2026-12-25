@@ -17,7 +17,7 @@ it is not part of `spirit/script.js`.
 - `isTool` (`TOOLS`): testReport, testModule, headLessChrome. `isSpecial` (`SPECIAL`): scriptClassify.
 - `isStarter` (`STARTERS`): spirit/server/script.js and spirit/console/script.js, the two scripts a person starts and the only ones that load spirit/script.js themselves (goal/G49.75).
 - `startArgs(script, args)`: how any other node process is started, `['spirit/server/script.js', '--run', script, ...args]`, every argument a string; the one place that says so.
-- `startsNode(commandLine)`: whether a process's command line runs the server script as a node or relay, not with --app or --run; a test counting the nodes a run started counts these.
+- `startsNode(commandLine)`: whether a process's command line runs the server script as a node or relay, not with --app or --run; a line where node runs code given with -e, --eval, -p or --print is none, though the server's path stands among its arguments (Andy, 2026-12-25, Q126: "yes"); a test counting the nodes a run started counts these.
 - `isStarted(script)`: whether `script`, a full spirit path, is the one --run started, read from `process.argv[1]`, also when it is the stand-in copy under `STAND_IN`. A script that acts only when started asks this, not `require.main`, which under --run is the server script.
 - `isProduction`: a `.js` that is none of: under test, vendored, in a state folder, a runner, a tool, the special one.
 - `inRun`: inside the run folder; no `..` step, not absolute, not empty.

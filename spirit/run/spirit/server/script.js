@@ -274,11 +274,13 @@ function writeEnvironment(rootDir, port) {
 function loadFs(rootDir, jobs) {
   return spirit.requireScript('spirit/fs/server/script.js').start(rootDir, jobs || null);
 }
+function isTrunkBranch(p, row) {
+  return /^spirit\/[^/]+(\/[^/]+)*$/.test(p) && p.indexOf('spirit/app/') !== 0 && !!row && row.kind === 'folder' && row.branch === true && row.app !== true;
+}
 function trunkBranches() {
   const files = spirit.requireScript('spirit/fs/dataset/script.js').files();
   return Object.keys(files).filter(function (p) {
-    const row = files[p];
-    return /^spirit\/[^/]+(\/[^/]+)*$/.test(p) && p.indexOf('spirit/app/') !== 0 && !!row && row.kind === 'folder' && row.branch === true && row.app !== true;
+    return isTrunkBranch(p, files[p]);
   }).sort(function (a, b) { return a === 'spirit/fs' ? -1 : b === 'spirit/fs' ? 1 : (a < b ? -1 : (a > b ? 1 : 0)); }).map(function (p) {
     return { dir: p };
   });
@@ -288,24 +290,42 @@ function loadBranches(opts) {
   if (o.root && typeof o.mount === 'function') {
     o.mount('spirit', path.join(o.rootDir, 'spirit'), typeof o.check === 'function' ? o.check('spirit', { verbs: spirit.verbs, replies: spirit.verbReplies }, o.root) : o.root);
   }
-  return Promise.all(trunkBranches().map(function (t) {
-    const name = spirit.dottedPath(t.dir);
-    const parts = spirit.appParts(t.dir);
+  const held = new Map();
+  const bind = function (dir) {
+    const name = spirit.dottedPath(dir);
+    const parts = spirit.appParts(dir);
     const workPath = parts.server;
     const scriptPath = parts.script;
+    const served = fs.existsSync(path.join(o.rootDir, workPath));
+    held.set(dir, { served: served });
     return Promise.resolve().then(function () {
-      const work = fs.existsSync(path.join(o.rootDir, workPath)) ? spirit.requireScript(workPath) : null;
+      const work = served ? spirit.requireScript(workPath) : null;
       const declared = work && typeof work.verbs === 'function' && o.node ? work.verbs(o.node) : {};
       return Promise.resolve(spirit.requireScript(scriptPath)).then(function (branch) {
         const verbs = typeof o.check === 'function' ? o.check(name, branch, declared) : declared;
-        if (typeof o.mount === 'function') o.mount(name, path.join(o.rootDir, t.dir), verbs);
+        if (typeof o.mount === 'function' && held.has(dir)) o.mount(name, path.join(o.rootDir, dir), verbs);
         return name;
       });
     }).then(null, function (e) {
       console.error('the ' + name + ' branch could not be bound: ' + ((e && e.message) || e));
       return null;
     });
-  })).then(function (names) { return names.filter(Boolean); });
+  };
+  const dataset = spirit.requireScript('spirit/fs/dataset/script.js');
+  if (o.live === true && typeof dataset.watch === 'function') {
+    dataset.watch(function (p, row) {
+      const at = String(p || '');
+      if (isTrunkBranch(at, row)) { if (!held.has(at)) bind(at); return; }
+      if (held.has(at) && !isTrunkBranch(at, row)) {
+        held.delete(at);
+        if (typeof o.unmount === 'function') o.unmount(spirit.dottedPath(at));
+        return;
+      }
+      const work = /^(.+)\/server\/script\.js$/.exec(at);
+      if (work && row && held.has(work[1]) && !held.get(work[1]).served) bind(work[1]);
+    });
+  }
+  return Promise.all(trunkBranches().map(function (t) { return bind(t.dir); })).then(function (names) { return names.filter(Boolean); });
 }
 
 function answered(res, a) {
@@ -606,6 +626,12 @@ const loopbackVerbs = (function nodeBranches() {
     });
     if (dir) folders[ns] = String(dir);
   }
+  function unmount(branch) {
+    const ns = String(branch || '');
+    Object.keys(shapes[ns] || {}).forEach(function (v) { delete answer[ns + '.' + v]; });
+    delete shapes[ns];
+    delete folders[ns];
+  }
   function handlerFor(verb) {
     const name = String(verb || '');
     return Object.prototype.hasOwnProperty.call(answer, name) ? answer[name] : null;
@@ -650,6 +676,22 @@ const loopbackVerbs = (function nodeBranches() {
       ids.forEach(function (id) { if (id.length > best.length && name.length > id.length + 1 && name.indexOf(id + '.') === 0) best = id; });
       return best;
     }
+    function offApp(name) {
+      const files = spirit.requireScript('spirit/fs/dataset/script.js').files();
+      let best = '';
+      Object.keys(files).forEach(function (p) {
+        const row = files[p];
+        if (!row || row.kind !== 'folder' || row.app !== true) return;
+        const id = spirit.dottedPath(p);
+        if (id.length > spirit.dottedPath(best).length && name.length > id.length + 1 && name.indexOf(id + '.') === 0) best = p;
+      });
+      if (!best) return '';
+      return spirit.requireScript('spirit/app/manager/script.js').isActive(spirit.runRoot, best) ? '' : spirit.dottedPath(best);
+    }
+    function offBody(name) {
+      const off = offApp(name);
+      return off ? { ok: false, code: 'app-off', error: 'the app ' + off + ' is off on this node', app: off } : null;
+    }
     function askOf(name, app, args) {
       const asked = {};
       asked[app] = {};
@@ -669,7 +711,7 @@ const loopbackVerbs = (function nodeBranches() {
           });
         }
         const app = servedApp(name);
-        if (!app) return Promise.resolve({ status: 400, body: { ok: false, code: 'no-such-verb', error: 'no such verb: ' + name } });
+        if (!app) { const off = offBody(name); return Promise.resolve(off ? { status: 409, body: off } : { status: 400, body: { ok: false, code: 'no-such-verb', error: 'no such verb: ' + name } }); }
         return Promise.resolve(apps.ask(askOf(name, app, args), caller));
       },
     };
@@ -677,7 +719,15 @@ const loopbackVerbs = (function nodeBranches() {
       const name = String(verb || '');
       const own = handlerFor(name);
       if (own) return own;
-      if (!servedApp(name)) return null;
+      if (!servedApp(name)) {
+        const off = offBody(name);
+        if (!off) return null;
+        return function (rq, rs) {
+          rq.resume();
+          rs.writeHead(409, { 'Content-Type': 'application/json; charset=utf-8' });
+          rs.end(JSON.stringify(off));
+        };
+      }
       return function (rq, rs) {
         return readBody(rq).then(function (body) {
           const own2 = ownerOf();
@@ -692,7 +742,7 @@ const loopbackVerbs = (function nodeBranches() {
     d.call = function (verb, args) {
       const name = String(verb || '');
       if (handlerFor(name)) return call(name, args);
-      if (!servedApp(name)) return Promise.resolve({ ok: false, status: 400, code: 'no-such-verb', error: 'no such verb', verb: name });
+      if (!servedApp(name)) { const off = offBody(name); return Promise.resolve(off ? Object.assign({ status: 409 }, off) : { ok: false, status: 400, code: 'no-such-verb', error: 'no such verb', verb: name }); }
       return Promise.resolve(d.ask({ call: name, args: plain(args) }, ownerOf())).then(function (a) {
         const status = (a && a.status) || 500;
         return { ok: status < 400, status: status, body: a ? a.body : null };
@@ -700,7 +750,7 @@ const loopbackVerbs = (function nodeBranches() {
     };
     return d;
   }
-  return { mount: mount, call: call, tree: tree, door: door, handlerFor: handlerFor, namespaces: namespaces };
+  return { mount: mount, unmount: unmount, call: call, tree: tree, door: door, handlerFor: handlerFor, namespaces: namespaces };
 }());
 let nodeDoor = null;
 function servedTree() {
@@ -1264,7 +1314,8 @@ catch (e) {
   const checkBranch = function (name, branch, verbs) {
     return relayAt && name === RELAY_BRANCH ? relayAt.check(name, branch, verbs) : checkedVerbs(name, branch, asRelay(name, verbs));
   };
-  common.loadBranches({ rootDir: ROOT_DIR, node: branchNode, mount: mountBranch, check: checkBranch, root: rootVerbs });
+  const unmountBranch = function (name) { loopbackVerbs.unmount(name); };
+  common.loadBranches({ rootDir: ROOT_DIR, node: branchNode, live: true, mount: mountBranch, unmount: unmountBranch, check: checkBranch, root: rootVerbs });
 }
 
 

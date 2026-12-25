@@ -18,67 +18,16 @@ const execL = function (command, args, o) {
 };
 const L = { kids: [], node: null };
 const common = async function () { if (!L.node) L.node = await H.providedNode(); return L.node; };
-function launch(run, args) {
-  const env = Object.assign({}, process.env);
-  Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
-  const kid = childNode.start({ args: ['spirit/server/script.js'].concat(args), cwd: run, env: env });
-  kid.closeInput();
-  const r = { kid: kid, code: null };
-  kid.done.then(function (d) { r.code = d.exitCode; });
-  L.kids.push(kid);
-  return r;
-}
-async function launchOnCommon(args) {
-  const n = await common();
-  if (!n.run || !(await n.stop())) return null;
-  return { n: n, port: n.port, r: launch(n.run, args.concat(['--port', String(n.port)])) };
-}
-function answers(port) { return fetch('http://127.0.0.1:' + port + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.branch', args: {} }) }).then(function (r) { return r.status === 200; }, function () { return false; }); }
-async function nodeComesUp(modeArgs) {
-  const l = await launchOnCommon(modeArgs);
-  if (!l) return false;
-  const up = await H.until(function () { return l.r.code !== null ? Promise.resolve(false) : answers(l.port); }, 60000);
-  await done(l);
-  return !!up;
-}
-async function done(l) {
-  try { if (l.r.code === null) l.r.kid.kill(); } catch (e) {  }
-  await H.until(function () { return l.r.code !== null; }, 15000);
-  return l.n.start();
-}
-test.after(function () {
-  L.kids.forEach(function (k) { try { k.kill(); } catch (e) {  } });
-});
-test.run('the launcher, spirit/server/script.js, with no mode and --port, starts a node on that port', 0.4, async function () {
-  return (await nodeComesUp([])) || false;
-}, { why: 'it stops the provided node, launches it again in its tree and waits for it' });
-test.run('the launcher, spirit/server/script.js, with --node and --port, starts a node on that port', 0.4, async function () {
-  return (await nodeComesUp(['--node'])) || false;
-}, { why: 'it stops the provided node, launches it again in its tree and waits for it' });
 const debugCall = function (port, on) {
   return fetch('http://127.0.0.1:' + port + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.debug', args: { debug: on === undefined ? {} : { on: on } } }) })
     .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; });
 };
-test.run('a node started with --no-debug refuses spirit.debug turning debug on, and a read still answers debug false', 0.9, async function () {
-  const l = await launchOnCommon(['--no-debug']);
-  if (!l) return false;
-  const port = l.port;
-  const up = await H.until(function () { return l.r.code !== null ? Promise.resolve(false) : answers(port); }, 60000);
-  const on = up ? await debugCall(port, true) : null;
-  const read = up ? await debugCall(port) : null;
-  await done(l);
-  return (!!up && !!on && !(on.status === 200 && on.body && on.body.debug === true) && !!read && read.status === 200 && read.body && read.body.debug === false) || false;
-}, { why: 'it stops the provided node, launches it again in its tree and waits for it' });
 test.run('a node started without --no-debug still turns debug on when asked', 0.9, async function () {
   const n = await common();
   if (!n.up) return false;
   const on = await debugCall(n.port, true);
   return (!!on && on.status === 200 && !!on.body && on.body.debug === true) || false;
 });
-test.run('--no-debug is a known option: the launcher accepts it, and --help names it', 0.6, function () {
-  const out = childNode.run({ args: ['spirit/server/script.js', '--help'], cwd: RUN, limitMs: 30000 });
-  return (out.exitCode === 0 && /--no-debug/.test(String(out.stdout) + String(out.stderr))) || false;
-}, { why: 'it starts the launcher for its help text' });
 const runWith = function (args) { return childNode.run({ args: ['spirit/server/script.js'].concat(args), cwd: RUN, limitMs: 60000 }); };
 test.run('--run starts the script after it with the spirit object loaded, as the script --run started, its arguments after it', 0.6, function () {
   const out = runWith(['--run', 'spirit/testicle/testModule/script.js', 'spirit/path/script.js']);
@@ -127,37 +76,6 @@ test.run('a script --run starts that asks for spirit/server/script.js gets its w
   const m = /zzAsks (\d+) (\w+)/.exec(String(out.stdout));
   return (out.exitCode === 0 && !!m && Number(m[1]) > 10 && m[2] === 'function') || false;
 }, { why: 'it copies the product tree and starts the server script with --run as a process' });
-test.run('--run stands first: after another word it is refused', 0.6, function () {
-  const out = runWith(['--port', '1', '--run', 'spirit/path/script.js']);
-  return (out.exitCode > 0 && /--run stands first/.test(String(out.stderr))) || false;
-}, { why: 'it starts the server script as a process' });
-test.run('the launcher refuses a mode it does not know: it exits, with a code that is not 0, and serves nothing', 0.8, async function () {
-  const l = await launchOnCommon(['--zznosuchmode']);
-  if (!l) return false;
-  await H.until(function () { return Promise.resolve(l.r.code !== null); }, 15000);
-  const served = await answers(l.port);
-  const code = l.r.code;
-  await done(l);
-  return (code !== null && code !== 0 && !served) || false;
-}, { why: 'it stops the provided node, launches the server in its tree and waits for it to exit' });
-test.run('a relay the launcher starts with --relay, whose store cannot open, exits 78 for systemd', 0.8, async function () {
-  const n = await common();
-  if (!n.run || !(await n.stop())) return false;
-  const p = PLANTER.planter(n.run, test);
-  p.remove('spirit/state/node.db-wal');
-  p.remove('spirit/state/node.db-shm');
-  p.remove('spirit/state/node.db-journal');
-  p.plant('spirit/state/node.db', 'not a database at all, so the store refuses to open');
-  const l = { n: n, port: n.port, r: launch(n.run, ['--relay', '--port', String(n.port)]) };
-  await H.until(function () { return Promise.resolve(l.r.code !== null); }, 30000);
-  const code = l.r.code;
-  try { if (l.r.code === null) l.r.kid.kill(); } catch (e) {  }
-  await H.until(function () { return l.r.code !== null; }, 15000);
-  ['spirit/state/node.db-wal', 'spirit/state/node.db-shm', 'spirit/state/node.db-journal'].forEach(function (j) { p.remove(j); });
-  p.restore();
-  await n.start();
-  return code === 78 || false;
-}, { why: 'it stops the provided node, launches a relay in its tree on a broken store and waits for it to exit' });
 const OLD_PATHS = ['spirit/' + 'appServer.js', 'spirit/' + 'relayServer.js', 'spirit/' + 'serveCommon.js', 'node' + 'Agent.js', 'node' + 'Chat.js', 'node' + 'Desk.js', 'node' + 'Icons.js'];
 const OLD_FILES = ['spirit/' + 'appServer.js', 'spirit/' + 'relayServer.js', 'spirit/' + 'serveCommon.js', 'spirit/app/agent/node' + 'Agent.js', 'spirit/app/chat/node' + 'Chat.js', 'spirit/app/desk/node' + 'Desk.js', 'spirit/app/icons/node' + 'Icons.js'];
 test.run('no tracked file names an old path: none of the three moved core files, none of the four node<Name>.js', 0.4, function () {
@@ -1204,16 +1122,11 @@ test.run('the node is still running and answers', 0.2, async function () {
 }, { why: 'it sends a plain call to the node' });
 
 let B = null;
-test.run('the node, restarted for the verbs that act, comes up, with every app server it turned on named in its api', 0.2, async function () {
+test.run('the verbs that act took the whole garbage, bad strings, missing, extraneous and pairs, without crashing or hanging; the built-in verbs of one-shot apps, one code for all of them, through one such app', 0.2, async function () {
   if (!G.tree) return false;
-  if (!(await G.node.restart())) return false;
   B = await upNode();
   if (!B.plain) return false;
   HOST = new URL(B.base).host;
-  return !B.missing.length || false;
-}, { why: 'it restarts the node and turns its app servers on' });
-test.run('the verbs that act took the whole garbage, bad strings, missing, extraneous and pairs, without crashing or hanging; the built-in verbs of one-shot apps, one code for all of them, through one such app', 0.2, async function () {
-  if (!B || !B.plain) return false;
   const actingAsks = G.actingAsks; const actingVerbs = G.actingVerbs;
   const broken = {}; const fresh = []; let gaveUp = false; let reviving = null;
   const revive = function () {

@@ -52,7 +52,7 @@
   function startsNode(commandLine) {
     var c = ' ' + slashed(commandLine) + ' ';
     var at = c.indexOf(STARTERS[0] + ' ');
-    return at !== -1 && !/^\s*--(app|run)\s/.test(c.slice(at + STARTERS[0].length));
+    return at !== -1 && !/\s(-e|--eval|-p|--print)\s/.test(c.slice(0, at)) && !/^\s*--(app|run)\s/.test(c.slice(at + STARTERS[0].length));
   }
   function isStarted(p) {
     if (typeof process !== 'object' || !process || !Array.isArray(process.argv) || !p) return false;
