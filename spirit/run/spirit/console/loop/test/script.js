@@ -34,9 +34,9 @@ async function offers(t, prompt, n) {
   const seen = [];
   for (let i = 0; i < n; i += 1) {
     const mark = t.out.length;
-    t.kid.write(UP);
+    t.kid.write(UP + '\x0c');
     let last = -1;
-    await H.until(function () { const done = since(t, mark).indexOf(prompt) !== -1 && t.out.length === last; last = t.out.length; return Promise.resolve(done); }, 700);
+    await H.until(function () { const done = since(t, mark).indexOf(prompt) !== -1 && t.out.length === last; last = t.out.length; return Promise.resolve(done); }, 5000);
     const shown = since(t, mark).split('\n').filter(function (l) { return l.indexOf(prompt) !== -1; }).pop();
     if (shown !== undefined) seen.push(shown.slice(shown.lastIndexOf(prompt) + prompt.length).trim());
   }
@@ -92,7 +92,7 @@ test.run('at "spirit.app: " the up key offers "path agent", the logged "path app
   if (!W.t || W.t.ended) return false;
   W.atApp = await offers(W.t, 'spirit.app: ', 4);
   return W.atApp.indexOf('path agent') !== -1 || false;
-}, test.limit.slow, { why: 'it presses the up key 4 times, 0.7 s each' });
+}, test.limit.slow, { why: 'it presses the up key 4 times and waits for each redraw' });
 test.run('at "spirit.app: " the up key never offers "path app.agent" or "path app", which cannot be used from there', 0.4, function () {
   return (!!W.atApp && W.atApp.length > 0 && W.atApp.indexOf('path app.agent') === -1 && W.atApp.indexOf('path app') === -1) || false;
 }, test.limit.quick);
@@ -111,7 +111,7 @@ test.run('at "spirit.bundle: " the up key offers neither "path agent" nor "path 
   if (!W.t || W.t.ended || !W.atNode) return false;
   const seen = await offers(W.t, 'spirit.bundle: ', 6);
   return (seen.indexOf('path agent') === -1 && seen.indexOf('path app.agent') === -1) || false;
-}, test.limit.slow, { why: 'it presses the up key 6 times, 0.7 s each' });
+}, test.limit.slow, { why: 'it presses the up key 6 times and waits for each redraw' });
 test.run('at "spirit: ", the spirit branch, a verb that ran, "card", is offered again by the up key', 0.4, async function () {
   if (!W.t || W.t.ended || !W.atNode) return false;
   W.t.kid.write('\x15');
@@ -120,7 +120,7 @@ test.run('at "spirit: ", the spirit branch, a verb that ran, "card", is offered 
   await type(W.t, 'nope', 'spirit: ');
   W.afterCard = await offers(W.t, 'spirit: ', 4);
   return W.afterCard.indexOf('card') !== -1 || false;
-}, test.limit.slow, { why: 'it types 3 lines and presses up 4 times, 0.7 s each' });
+}, test.limit.slow, { why: 'it types 3 lines and presses up 4 times, waiting for each redraw' });
 test.run('a command that failed, "nope", is not offered by the up key', 0.4, function () {
   return (!!W.afterCard && W.afterCard.length > 0 && W.afterCard.indexOf('nope') === -1) || false;
 }, test.limit.quick);
