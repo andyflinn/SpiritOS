@@ -30,7 +30,13 @@ function idOf(dir) { return spirit.dottedPath(dir); }
 function baseOf(dir) { const d = String(dir); return d.slice(d.lastIndexOf('/') + 1); }
 
 function stateOfApp(rootDir, dir) {
-  try { const s = JSON.parse(fs.readFileSync(path.join(rootDir, ...spirit.statePath(dir).split('/'), 'node.json'), 'utf8')); return s && typeof s === 'object' ? s : {}; } catch (e) { return {}; }
+  const row = tree().file(String(dir)) || {};
+  const s = {};
+  if (row.live === true) s.active = true;
+  if (row.debug === true) s.debug = true;
+  if (typeof row.label === 'string' && row.label) s.label = row.label;
+  if (typeof row.icon === 'string' && row.icon) s.icon = row.icon;
+  return s;
 }
 function appFactsOf(rootDir, dir) { return spirit.requireScript('spirit/fs/coreFiles/script.js').appFacts(path.resolve(rootDir, '..', '..'), dir); }
 function isActive(rootDir, dir, facts, state) {
@@ -101,6 +107,7 @@ function createApp(opts) {
     if (state.icon === '') delete state.icon;
     fs.mkdirSync(path.dirname(stateFile(dir)), { recursive: true });
     fs.writeFileSync(stateFile(dir), JSON.stringify(state, null, 2) + '\n');
+    spirit.requireScript('spirit/fs/server/script.js').stateChanged(dir);
     publish();
     if (o.jobs && typeof o.jobs.followApp === 'function') o.jobs.followApp(o.rootDir, dir);
     return { status: 200 };
@@ -133,4 +140,4 @@ function createApp(opts) {
   return { search: search, active: active, label: label, icon: icon };
 }
 
-module.exports = { createApp: createApp, isActive: isActive };
+module.exports = { createApp: createApp, isActive: isActive, stateOfApp: stateOfApp };

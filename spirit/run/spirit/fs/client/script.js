@@ -22,7 +22,9 @@
           Object.keys(V.branch(FILES)).forEach(function (k) { if (k.indexOf(p + '/') === 0) V.del(FILES + '/' + k); });
         } else {
           var was = V.branch(FILES)[p] || {};
-          V.set(FILES + '/' + p, { kind: cmd.op === 'createDirectory' ? 'folder' : was.kind || 'file', size: cmd.size, modified: cmd.modified, core: cmd.core === true, branch: cmd.branch === true, app: cmd.app === true, live: cmd.live === true });
+          var row = { kind: cmd.op === 'createDirectory' ? 'folder' : was.kind || 'file', size: cmd.size, modified: cmd.modified, core: cmd.core === true, branch: cmd.branch === true, app: cmd.app === true, live: cmd.live === true };
+          if (row.kind === 'folder') { row.debug = cmd.debug === true; row.label = typeof cmd.label === 'string' ? cmd.label : ''; row.icon = typeof cmd.icon === 'string' ? cmd.icon : ''; }
+          V.set(FILES + '/' + p, row);
         }
       },
     });

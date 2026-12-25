@@ -8,10 +8,15 @@ const store = spirit.requireScript('spirit/client/script.js');
 const FLAG_BRANCH = spirit.isBranchPath;
 const FLAG_APP = spirit.isAppPath;
 const FLAG_LIVE = spirit.requireScript('spirit/fs/filter/live/script.js').live;
+const FLAG_DEBUG = spirit.requireScript('spirit/fs/filter/debug/script.js').debug;
+const FLAG_LABEL = spirit.requireScript('spirit/fs/filter/label/script.js').label;
+const FLAG_ICON = spirit.requireScript('spirit/fs/filter/icon/script.js').icon;
 
 const FS_OPS = { add: 'createFile', addDir: 'createDirectory', change: 'changeFile', unlink: 'deleteFile', unlinkDir: 'deleteDirectory' };
 const RUN_ROOT = spirit.runRoot;
 let fsWatching = null;
+let restate = null;
+function stateChanged(dir) { if (restate) restate(String(dir || '')); }
 function fsDataset() { return spirit.requireScript('spirit/fs/dataset/script.js'); }
 function fsWrite(command) {
   store.takeJob({ id: 'spirit.fs', data: { command: command } });
@@ -27,10 +32,10 @@ function folderFlags(dir, has, read) {
   const relayHidden = !spirit.IS_RELAY && dir === RELAY_BRANCH;
   const app = FLAG_APP(dir, has, read);
   const heavy = spirit.IS_RELAY && app && appServer(dir, read);
-  return { branch: !relayHidden && !heavy && FLAG_BRANCH(dir, has), app: app && !heavy, live: FLAG_LIVE(dir, read) };
+  return { branch: !relayHidden && !heavy && FLAG_BRANCH(dir, has), app: app && !heavy, live: FLAG_LIVE(dir, read), debug: FLAG_DEBUG(dir, read), label: FLAG_LABEL(dir, read), icon: FLAG_ICON(dir, read) };
 }
 function sameFlags(a, row) {
-  return a.branch === (row.branch === true) && a.app === (row.app === true) && a.live === (row.live === true);
+  return a.branch === (row.branch === true) && a.app === (row.app === true) && a.live === (row.live === true) && a.debug === (row.debug === true) && a.label === String(row.label || '') && a.icon === String(row.icon || '');
 }
 function isHome(p, held) {
   return !!held && held.kind === 'folder' && ((/^spirit\/[^/]+$/.test(p) && held.branch === true) || held.app === true);
@@ -58,10 +63,45 @@ function heldOf(p, full, kind) {
   if (kind === 'file' && coreFiles.isCore('spirit/run/' + p)) held.core = true;
   return held;
 }
-function commandOf(op, p, at, held) { return fsDataset().CommandOf(op, p, at, held); }
-function mapEntry(entry, rootDir) {
-  const full = path.join(entry.parentPath, entry.name);
-  return { fullPath: full, relativePath: path.relative(rootDir, full).replace(/\\/g, '/'), kind: entry.isDirectory() ? 'folder' : 'file' };
+let datasetModule = null;
+function commandOf(op, p, at, held) { if (!datasetModule) datasetModule = fsDataset(); return datasetModule.CommandOf(op, p, at, held); }
+
+function watchRun(rootDir, folders) {
+  if (process.platform !== 'linux') return fs.watch(rootDir, { recursive: true, persistent: true });
+  const events = new (require('events').EventEmitter)();
+  const open = new Map();
+  const watchOne = function (rel) {
+    if (open.has(rel)) return;
+    let w = null;
+    try { w = fs.watch(rel ? rootDir + '/' + rel : rootDir, { persistent: true }); } catch (e) { return; }
+    open.set(rel, w);
+    w.on('change', function (type, name) {
+      if (!name) return;
+      const p = rel ? rel + '/' + name : String(name);
+      let st = null;
+      try { st = fs.statSync(rootDir + '/' + p); } catch (e) { st = null; }
+      if (st && st.isDirectory() && name !== '.git') { watchOne(p); walkIn(p); }
+      if (!st) closeUnder(p);
+      events.emit('change', type, p);
+    });
+    w.on('error', function (err) { closeUnder(rel); events.emit('error', err); });
+  };
+  const walkIn = function (rel) {
+    let names = [];
+    try { names = fs.readdirSync(rootDir + '/' + rel, { withFileTypes: true }); } catch (e) { return; }
+    names.forEach(function (e) { if (e.isDirectory() && e.name !== '.git') { watchOne(rel + '/' + e.name); walkIn(rel + '/' + e.name); } });
+  };
+  const closeUnder = function (rel) {
+    Array.from(open.keys()).forEach(function (k) {
+      if (k !== rel && k.indexOf(rel + '/') !== 0) return;
+      try { open.get(k).close(); } catch (e) { }
+      open.delete(k);
+    });
+  };
+  watchOne('');
+  folders.forEach(watchOne);
+  events.close = function () { open.forEach(function (w) { try { w.close(); } catch (e) { } }); open.clear(); };
+  return events;
 }
 
 function start(rootDir, jobs) {
@@ -73,16 +113,30 @@ function start(rootDir, jobs) {
   const read = readRun(rootDir);
   Object.keys(tree.files()).sort().reverse().forEach(function (p) { const was = tree.file(p); if (was) fsWrite({ op: was.kind === 'folder' ? 'deleteDirectory' : 'deleteFile', path: p }); });
   const seed = new Map();
-  fileSystem.scanFolder(rootDir, [], true).forEach(function (entry) { const m = mapEntry(entry, rootDir); seed.set(m.relativePath, heldOf(m.relativePath, m.fullPath, m.kind)); });
+  const seedWalk = function (rel) {
+    let names = [];
+    try { names = fs.readdirSync(rel ? rootDir + '/' + rel : rootDir, { withFileTypes: true }); } catch (e) { return; }
+    for (const e of names) {
+      const isDir = e.isDirectory();
+      if (isDir && e.name === '.git') continue;
+      if (!isDir && !e.isFile()) continue;
+      const p = rel ? rel + '/' + e.name : e.name;
+      seed.set(p, heldOf(p, rootDir + '/' + p, isDir ? 'folder' : 'file'));
+      if (isDir) seedWalk(p);
+    }
+  };
+  seedWalk('');
   const seedAt = Date.now();
   const homes = new Set();
   const servers = new Set();
   const seedHas = function (q) { return seed.has(q); };
+  const seen = new Map();
+  const seedRead = function (rel) { if (!seen.has(rel)) seen.set(rel, read(rel)); return seen.get(rel); };
   Array.from(seed.keys()).sort().forEach(function (p) {
     const held = seed.get(p);
-    if (held.kind === 'folder') Object.assign(held, folderFlags(p, seedHas, read));
+    if (held.kind === 'folder') Object.assign(held, folderFlags(p, seedHas, seedRead));
     if (isHome(p, held)) homes.add(p);
-    if (spirit.IS_RELAY && held.kind === 'folder' && FLAG_APP(p, seedHas, read) && appServer(p, read)) servers.add(p);
+    if (spirit.IS_RELAY && held.kind === 'folder' && FLAG_APP(p, seedHas, seedRead) && appServer(p, seedRead)) servers.add(p);
     if (kept(p, held, function (d) { return homes.has(d); }, function (d) { return servers.has(d); })) fsWrite(commandOf(held.kind === 'folder' ? 'createDirectory' : 'createFile', p, seedAt, held));
   });
   store.takeJob({ id: 'spirit.fs', data: { treeComplete: true } });
@@ -106,7 +160,7 @@ function start(rootDir, jobs) {
   };
   const job = jobs ? jobs.ownJob('spirit.fs') : { id: 'spirit.fs' };
   const relOf = function (full) { return path.relative(rootDir, full).split(path.sep).join('/'); };
-  const watcher = fs.watch(rootDir, { recursive: true, persistent: true });
+  const watcher = watchRun(rootDir, Array.from(seed.keys()).filter(function (p) { return seed.get(p).kind === 'folder'; }));
   const send = function (command) { fsWrite(command); if (jobs) jobs.updateJob(job.id, { data: { command: command } }); };
   const reflag = function (dir) {
     const row = tree.file(dir);
@@ -138,6 +192,7 @@ function start(rootDir, jobs) {
     const flags = folderFlags(dir, has, read);
     if (!sameFlags(flags, row)) send(commandOf('createDirectory', dir, Date.now(), Object.assign({}, row, flags)));
   };
+  restate = function (dir) { if (fsWatching === own) reflag(dir); };
   const heard = function (event, full) {
     const op = FS_OPS[event];
     const rel = full ? relOf(full) : '';
@@ -164,10 +219,10 @@ function start(rootDir, jobs) {
       if (up > 0) reflag(dir.slice(0, up));
     }
     if (dir && op === 'changeFile' && /\/manifest\.json$/.test(rel)) reflag(dir);
-    if (/^spirit\/state\/app\/[^/]+\/node\.json$/.test(rel) && op !== 'createDirectory' && op !== 'deleteDirectory') {
+    if (/^spirit\/state\/app\/.+\/node\.json$/.test(rel) && op !== 'createDirectory' && op !== 'deleteDirectory') {
       const home = rel.slice(0, rel.lastIndexOf('/'));
       Object.keys(tree.files()).forEach(function (p) {
-        if (/^spirit\/app\/[^/]+$/.test(p) && tree.file(p).kind === 'folder' && spirit.statePath(p) === home) reflag(p);
+        if (/^spirit\/app\/.+$/.test(p) && tree.file(p).kind === 'folder' && spirit.statePath(p) === home) reflag(p);
       });
     }
     const app = /^(.+)\/manifest\.json$/.exec(rel);
@@ -311,4 +366,4 @@ function verbs(node) {
   };
 }
 
-module.exports = { start: start, verbs: verbs };
+module.exports = { start: start, verbs: verbs, stateChanged: stateChanged };

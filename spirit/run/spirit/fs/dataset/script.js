@@ -21,6 +21,9 @@ function CommandOf(op, p, at, row) {
   if (row && row.branch === true) c.branch = true;
   if (row && row.app === true) c.app = true;
   if (row && row.live === true) c.live = true;
+  if (row && row.debug === true) c.debug = true;
+  if (row && typeof row.label === 'string' && row.label) c.label = row.label;
+  if (row && typeof row.icon === 'string' && row.icon) c.icon = row.icon;
   return c;
 }
 
