@@ -87,7 +87,7 @@ test.after(function () { takeAway(); dropMarks(); });
 
 function classifying(scripts) {
   if (SCR.runs.some(function (r) { return !r.ended; })) return null;
-  const R = CALLED.called(CLS.main, scripts, { limit: test.limit, run: SCR.run, testicle: SCR.testicle });
+  const R = CALLED.called(CLS.main, scripts, { run: SCR.run, testicle: SCR.testicle });
   SCR.runs.push(R);
   R.done.then(function () { R.started.forEach(function (s) { SCR.started.push(s); }); });
   return R;
@@ -109,7 +109,7 @@ test.run('the scripts to classify are planted in the provided node\'s tree, with
   Object.keys(PLANTED).forEach(function (rel) { SCR.plants.plant(rel, PLANTED[rel]); });
   SCR.plants.plant(path.relative(SCR.run, recordOf(SCR.run, NODE)), JSON.stringify({ spec: { title: 'kept' } }));
   return HANDED.concat([UNHANDED]).every(function (rel) { return fs.existsSync(path.join(SCR.run, rel)); }) || false;
-}, test.limit.slow, { why: 'it waits for the provided node' });
+}, { why: 'it waits for the provided node' });
 
 test.run('the classifier is called inside this test on the handed scripts, on the provided node and browser', 0.4, async function () {
   if (!SCR.plants) return false;
@@ -117,113 +117,113 @@ test.run('the classifier is called inside this test on the handed scripts, on th
   if (!W.R) return false;
   await W.R.until(function () { return W.R.ended || W.R.verdicts.length > 0; });
   return W.R.verdicts.length > 0 || false;
-}, test.limit.quick);
+});
 
 test.run('a script that is never loaded (one under a test folder) is handed by exposed.set with the keys of its module.exports, read from its text without running it: unused, later, shorthand and nested, no inner key', 0.8, async function () {
   if (!(await judged(NEVER))) return false;
   const e = exposedOf(NEVER);
   const want = ['unused', 'later', 'shorthand', 'nested'].map(function (k) { return 'spirit.zzclassify.test.never.' + k; });
   return (e.length === 1 && Array.isArray(e[0].exposed) && JSON.stringify(e[0].exposed) === JSON.stringify(want)) || false;
-}, test.limit.quick);
+});
 
 test.run('the node script is reported classifyable and told node-only', 0.8, async function () {
   if (!(await judged(NODE))) return false;
   const c = classOf(NODE);
   return (reportedOnce(NODE, true) && c.length === 1 && c[0].nodeOnly === true && c[0].browserOnly === false) || false;
-}, test.limit.quick);
+});
 test.run('the node script\'s members, cpus and pid, are handed to testicle by exposed.set as exact spirit paths: spirit.zzclassify.nodeside.cpus and spirit.zzclassify.nodeside.pid, once', 0.8, function () {
   const e = exposedOf(NODE);
   const list = e.length === 1 && Array.isArray(e[0].exposed) ? e[0].exposed.slice().sort() : null;
   return (!!list && JSON.stringify(list) === JSON.stringify(['spirit.zzclassify.nodeside.cpus', 'spirit.zzclassify.nodeside.pid'])) || false;
-}, test.limit.quick);
+});
 test.run('exposed.set is told the script as it was loaded: its name, the hash the node named for that file, and its size in bytes', 0.8, function () {
   const e = exposedOf(NODE);
   const sz = SCR.run ? fs.statSync(path.join(SCR.run, NODE)).size : -1;
   return (e.length === 1 && e[0].script.name === NODE && e[0].script.hash === 'abc123' && e[0].script.size === sz) || false;
-}, test.limit.quick);
+});
 test.run('the classifier writes no file: the node script\'s test/<name>.json is as it was planted, spec only, byte for byte', 0.8, function () {
   const file = SCR.run ? recordOf(SCR.run, NODE) : null;
   return (!!file && fs.readFileSync(file, 'utf8') === JSON.stringify({ spec: { title: 'kept' } })) || false;
-}, test.limit.quick);
+});
 
 test.run('the page script is reported classifyable and told browser-only', 0.8, async function () {
   if (!(await judged(PAGE))) return false;
   const c = classOf(PAGE);
   return (reportedOnce(PAGE, true) && c.length === 1 && c[0].browserOnly === true && c[0].nodeOnly === false) || false;
-}, test.limit.quick);
+});
 test.run('the page script, which fails to load on the node, has the scripts its code names filed as its requires: its helper, named in a call, is among them', 0.8, function () {
   const c = classOf(PAGE)[0];
   let got = null;
   try { got = JSON.parse(String((c && c.requires) || 'null')); } catch (e) { got = null; }
   return (Array.isArray(got) && got.indexOf(PAGE_HELPER) !== -1 && got.indexOf(PAGE) === -1) || false;
-}, test.limit.quick);
+});
 test.run('the page script is handed to testicle by exposed.set with the names its page load answered, as exact spirit paths: spirit.zzclassify.pageSide.title, once', 0.8, function () {
   const e = exposedOf(PAGE);
   const list = e.length === 1 && Array.isArray(e[0].exposed) ? e[0].exposed.slice().sort() : null;
   return (!!list && list.length === 1 && list[0] === 'spirit.zzclassify.pageSide.title') || false;
-}, test.limit.quick);
+});
 
 test.run('the script that fails to load is reported not classifyable and told no class', 0.8, async function () {
   if (!(await judged(BROKEN))) return false;
   return (reportedOnce(BROKEN, false) && classOf(BROKEN).length === 0) || false;
-}, test.limit.quick);
+});
 test.run('the script that fails to load gets no file and no exposed.set', 0.8, function () {
   if (!SCR.run) return false;
   return (!fs.existsSync(recordOf(SCR.run, BROKEN)) && exposedOf(BROKEN).length === 0) || false;
-}, test.limit.quick);
+});
 test.run('a member whose name holds a digit is allowed (Andy: "a function is allowed digits"): the script with base64 has that test verified', 0.8, async function () {
   if (!(await judged(DIGIT))) return false;
   return (digitRow(DIGIT, true) && reportedOnce(DIGIT, true)) || false;
-}, test.limit.quick);
+});
 test.run('a script in folders with no digit has that test verified, whatever the case of its members', 0.8, async function () {
   if (!(await judged(CAMEL))) return false;
   return (digitRow(CAMEL, true) && digitRow(NODE, true) && reportedOnce(CAMEL, true)) || false;
-}, test.limit.quick);
+});
 test.run('a script in a folder whose name holds a digit gets a test of its own, "no folder of its path is named with a digit", at severity 0.9, not verified (Andy: "a digit in a folder name is 0.9")', 0.8, async function () {
   if (!(await judged(FOLDER))) return false;
   return digitRow(FOLDER, false) || false;
-}, test.limit.quick);
+});
 
 test.run('a script whose names exist only once it is loaded (built by code, written nowhere in its text) has them handed by exposed.set from the loaded object: spirit.zzclassify.builtName.alpha and spirit.zzclassify.builtName.beta', 0.8, async function () {
   if (!(await judged(BUILT))) return false;
   const e = exposedOf(BUILT);
   const list = e.length === 1 && Array.isArray(e[0].exposed) ? e[0].exposed.slice().sort() : null;
   return (!!list && JSON.stringify(list) === JSON.stringify(['spirit.zzclassify.builtName.alpha', 'spirit.zzclassify.builtName.beta'])) || false;
-}, test.limit.quick);
+});
 test.run('a server script that gives appServer.serve the verbs item.get and model.add has them handed by exposed.set as the exact spirit paths spirit.zzclassify.served.item.get and spirit.zzclassify.served.model.add: its path, then the verb name as it is written', 0.8, async function () {
   if (!(await judged(SERVED))) return false;
   const e = exposedOf(SERVED);
   const list = e.length === 1 && Array.isArray(e[0].exposed) ? e[0].exposed.slice().sort() : null;
   return (!!list && JSON.stringify(list) === JSON.stringify(['spirit.zzclassify.served.item.get', 'spirit.zzclassify.served.model.add'])) || false;
-}, test.limit.quick);
+});
 test.run('a script that names one helper for the node and one for a page has both filed as its requires, though each load pulls in only one', 0.8, async function () {
   if (!(await judged(BOTH))) return false;
   const c = classOf(BOTH)[0];
   let got = null;
   try { got = JSON.parse(String((c && c.requires) || 'null')); } catch (e) { got = null; }
   return (Array.isArray(got) && got.indexOf(NODE_ONLY_HELPER) !== -1 && got.indexOf(PAGE_ONLY_HELPER) !== -1) || false;
-}, test.limit.quick);
+});
 test.run('a script that loads on the node and in a page has both loads\' exposed names filed, joined, each once', 0.8, function () {
   const e = exposedOf(BOTH)[0];
   const names = ((e && e.exposed) || []).map(function (x) { return String(x).split('.').pop(); });
   return (names.indexOf('onNode') !== -1 && names.indexOf('inPage') !== -1 && names.filter(function (n) { return n === 'both'; }).length === 1) || false;
-}, test.limit.quick);
+});
 test.run('a script that calls setImmediate as it loads, which a page lacks, is reported classifyable, told node-only and has its names handed: spirit.zzclassify.immediate.soon', 0.8, async function () {
   if (!(await judged(IMMEDIATE))) return false;
   const c = classOf(IMMEDIATE);
   const e = exposedOf(IMMEDIATE);
   return (reportedOnce(IMMEDIATE, true) && c.length === 1 && c[0].nodeOnly === true && c[0].browserOnly === false && e.length === 1 && e[0].exposed.indexOf('spirit.zzclassify.immediate.soon') !== -1) || false;
-}, test.limit.quick);
+});
 
 test.run('the classifier called on the handed scripts ends by itself', 0.4, async function () {
   if (!W.R) return false;
   await W.R.until(function () { return W.R.ended; });
   return W.R.ended || false;
-}, test.limit.quick);
+});
 test.run('nothing is reported for a script it was not handed', 0.4, function () {
   const all = SCR.testicle.classify.concat(SCR.testicle.exposed.map(function (e) { return { script: e.script && e.script.name }; }), W.R ? W.R.verdicts : []);
   return (!!W.R && W.R.ended && all.length > 0 && all.every(function (r) { return r && HANDED.indexOf(r.script) !== -1; })) || false;
-}, test.limit.quick);
+});
 
 test.run('the node script classified a second time leaves its test/<name>.json as it was and has exposed.set told its list again', 0.8, async function () {
   if (!SCR.plants) return false;
@@ -235,7 +235,7 @@ test.run('the node script classified a second time leaves its test/<name>.json a
   await R.done;
   const j = jsonOf(file);
   return (R.ended && fs.readFileSync(file, 'utf8') === was && !!j && j.fact === undefined && exposedOf(NODE).length === before + 1) || false;
-}, test.limit.quick);
+});
 
 
 const QS = { R: null, told: null };
@@ -247,14 +247,14 @@ test.run('the classifier classifies a script as soon as its own load on the node
   await QS.R.until(function () { return QS.R.ended || classOf(QUICK).length > 0; });
   QS.told = classOf(QUICK)[0] || null;
   return !!QS.told || false;
-}, test.limit.quick);
+});
 test.run('the classifier classifies a script as soon as its own load on the node is done: the quick one was told its class before the slow load ended', 0.6, async function () {
   if (!QS.R) return false;
   await QS.R.done;
   const at = marks();
   dropMarks();
   return (!!QS.told && isFinite(at['slow.end']) && QS.told.at < at['slow.end']) || false;
-}, test.limit.quick);
+});
 const SPANS = { R: null };
 test.run('the classifier loads one script at a time: handed two scripts that each hold their node load 300 ms, the first is told its class', 0.6, async function () {
   if (!SCR.plants) return false;
@@ -263,12 +263,12 @@ test.run('the classifier loads one script at a time: handed two scripts that eac
   if (!SPANS.R) return false;
   await SPANS.R.until(function () { return SPANS.R.ended || classOf(ONE_AT_A_TIME[0]).length > 0; });
   return classOf(ONE_AT_A_TIME[0]).length > 0 || false;
-}, test.limit.quick);
+});
 test.run('the classifier loads one script at a time: the second is told its class', 0.6, async function () {
   if (!SPANS.R) return false;
   await SPANS.R.until(function () { return SPANS.R.ended || classOf(ONE_AT_A_TIME[1]).length > 0; });
   return classOf(ONE_AT_A_TIME[1]).length > 0 || false;
-}, test.limit.quick);
+});
 test.run('the classifier loads one script at a time: the second load starts only after the first has ended', 0.6, async function () {
   if (!SPANS.R) return false;
   await SPANS.R.done;
@@ -278,7 +278,7 @@ test.run('the classifier loads one script at a time: the second load starts only
   if (!spans.every(function (s) { return isFinite(s.start) && isFinite(s.end); })) return false;
   spans.sort(function (x, y) { return x.start - y.start; });
   return spans[1].start >= spans[0].end || false;
-}, test.limit.quick);
+});
 
 const APPS = { R: null };
 function appTold(rel, first) {
@@ -289,22 +289,22 @@ function appTold(rel, first) {
 }
 test.run('the desk app element, classified inside this test, is told a class', 0.6, async function () {
   return (await appTold(APP_ELEMENTS[0], true)) || false;
-}, test.limit.quick);
+});
 test.run('the contact app element, classified inside this test, is told a class', 0.6, async function () {
   return (await appTold(APP_ELEMENTS[1], false)) || false;
-}, test.limit.quick);
+});
 test.run('the classifier called on the two app elements ends by itself', 0.6, async function () {
   if (!APPS.R) return false;
   await APPS.R.done;
   return APPS.R.ended || false;
-}, test.limit.quick);
+});
 test.run('no run of the classifier in this suite starts a node or a Chrome: it takes the ones provided', 0.9, function () {
   const ended = SCR.runs.length > 0 && SCR.runs.every(function (R) { return R.ended; });
   const PATHS = SPIRIT.requireScript('spirit/path/script.js');
   return (ended && !SCR.started.some(function (s) { return PATHS.startsNode(s) || (/chrom/i.test(s) && /--headless/.test(s)); })) || false;
-}, test.limit.quick);
+});
 test.run('the suite leaves the provided node\'s tree as it found it: no spirit/zzclassify left', 0.4, function () {
   if (!SCR.plants) return false;
   takeAway();
   return !fs.existsSync(path.join(SCR.run, OWN_FOLDER)) || false;
-}, test.limit.quick);
+});

@@ -27,15 +27,15 @@ test.after(async function () {
 
 test.run('its element file is there', 0.2, function () {
   return !!code(path.join(APP, 'element', 'script.js')) || false;
-}, test.limit.quick);
+});
 test.run('it names neither the old shell nor a shell/ path', 0.2, function () {
   const own = code(path.join(APP, 'element', 'script.js'));
   return !!own && !/shell\/|spirit\.shell\b|\.shell\./.test(own) ? true : false;
-}, test.limit.quick);
+});
 test.run('it loads the files list it draws its picker with', 0.2, function () {
   const own = code(path.join(APP, 'element', 'script.js'));
   return !!own && /spirit\/element\/search\/file\/script\.js/.test(own) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('the provided node is up for this suite', 0.2, async function () {
   const N = W.N = await providedNode();
@@ -45,7 +45,7 @@ test.run('the provided node is up for this suite', 0.2, async function () {
     W.keptActive = !!(readJson(W.STATE) || {}).active;
   }
   return N.up || false;
-}, test.limit.slow, { why: 'it waits for the provided node to answer' });
+}, { why: 'it waits for the provided node to answer' });
 test.run('a Chrome page opens', 0.2, async function () {
   if (!W.N || !W.N.up) return false;
   const where = findChrome();
@@ -53,80 +53,80 @@ test.run('a Chrome page opens', 0.2, async function () {
   W.c = await providedPage(where);
   if (W.c.error) { W.c = null; return false; }
   return true;
-}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('the face shell has its spirit', 0.2, async function () {
   if (!W.c) return false;
   await W.c.send('Page.navigate', { url: W.N.base + '/' });
   W.page = !!(await until(function () { return W.c.evaluate('!!(window.spirit && window.spirit.readyPromise && window.spirit.eventStream && document.body && document.readyState !== "loading")'); }, 20000));
   return W.page || false;
-}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 
 test.run('its element\'s create, handed a container, answers an object with a destroy', 0.2, async function () {
   if (!W.page) return false;
   const made = await W.c.evaluate('(function () { var b = document.createElement("div"); b.id = "zzBox"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;flex-direction:column"; document.body.appendChild(b); return Promise.resolve(spirit.requireScript("spirit/app/' + NAME + '/element/script.js")).then(function (E) { if (!E || typeof E.create !== "function") return false; window.__m = E.create(b); return window.__m && typeof window.__m.destroy === "function" ? "ok" : false; }, function () { return false; }); }())');
   return made === 'ok' || false;
-}, test.limit.quick);
+});
 test.run('mounted with no file, it shows the file picker', 0.2, async function () {
   if (!W.page) return false;
   W.picker = await until(function () { return W.c.evaluate('Array.prototype.some.call(document.querySelectorAll("#zzBox button[id$=field]"), function (b) { return b.getClientRects().length > 0; })'); }, 10000);
   return !!W.picker || false;
-}, test.limit.quick);
+});
 test.run('the picker sits in a bubble of the kind rowForm uses', 0.2, async function () {
   if (!W.page) return false;
   const bubbled = await W.c.evaluate('Array.prototype.filter.call(document.querySelectorAll("#zzBox button[id$=field]"), function (b) { return b.getClientRects().length > 0; }).every(function (b) { return !!b.closest(".shell-bubble"); })');
   return !!W.picker && bubbled ? true : false;
-}, test.limit.quick);
+});
 test.run('in a narrow pane the row folds, with nothing past its edge', 0.2, async function () {
   if (!W.page) return false;
   const folded = await W.c.evaluate('(function () { var b = document.getElementById("zzBox"); b.style.width = "120px"; return new Promise(function (r) { setTimeout(r, 400); }).then(function () { var row = (document.querySelector("#zzBox button[id$=field]") || {}).closest ? document.querySelector("#zzBox button[id$=field]").closest(".shell-bubble") : null; if (!row) return false; var w = row.getBoundingClientRect(), o = b.getBoundingClientRect(); var out = row.scrollWidth > row.clientWidth + 1 || w.right > o.right + 1; b.style.width = "100%"; return out ? false : "ok"; }); }())');
   return folded === 'ok' || false;
-}, test.limit.quick);
+});
 test.run('destroy leaves its container empty', 0.2, async function () {
   if (!W.page) return false;
   const gone = await W.c.evaluate('(function () { if (!window.__m) return false; window.__m.destroy(); return document.getElementById("zzBox").innerHTML === "" ? "ok" : false; }())');
   return gone === 'ok' || false;
-}, test.limit.quick);
+});
 
 test.run('mounted with a file, it shows that file loaded', 0.2, async function () {
   if (!W.page) return false;
   await W.c.evaluate('(function () { var b = document.getElementById("zzBox"); return Promise.resolve(spirit.requireScript("spirit/app/' + NAME + '/element/script.js")).then(function (E) { window.__m = E.create(b, { path: "spirit/app/text/manifest.json" }); return "made"; }); }())');
   W.loaded = !!(await until(function () { return W.c.evaluate('(document.querySelector("#zzBox [data-text=status]") || {}).textContent === "loaded"'); }, 15000));
   return W.loaded || false;
-}, test.limit.quick);
+});
 test.run('Save is busy in the instant after its press, while the node has not answered', 0.2, async function () {
   if (!W.loaded) return false;
   W.busy = await W.c.evaluate('(function () { var F = window.spirit.fs; window.__real = F.saveFile; F.saveFile = function () { return new Promise(function (r) { window.__answer = function () { r({ ok: true }); }; }); }; var b = document.querySelector("#zzBox [data-text=save]"); b.click(); return b.disabled === true; }())');
   return W.busy === true || false;
-}, test.limit.quick);
+});
 test.run('Save is plain again once the answer has come', 0.2, async function () {
   if (W.busy !== true) return false;
   await W.c.evaluate('(function () { if (window.__answer) window.__answer(); window.spirit.fs.saveFile = window.__real; return true; }())');
   const plain = await until(function () { return W.c.evaluate('(document.querySelector("#zzBox [data-text=save]") || {}).disabled === false'); }, 5000);
   await W.c.evaluate('(function () { if (window.__m) window.__m.destroy(); return true; }())');
   return !!plain || false;
-}, test.limit.quick);
+});
 
 test.run('app.active switches the app on', 0.2, async function () {
   if (!W.N || !W.N.up) return false;
   const on = (await labCall(W.N.port, 'spirit.app.active', { key: KEY, active: true })).status;
   return on === 200 || false;
-}, test.limit.quick);
+});
 test.run('its tile is there and is pressed', 0.2, async function () {
   if (!W.page) return false;
   await W.c.evaluate('(function () { var b = document.createElement("div"); b.id = "zzSel"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:10000;display:flex;flex-direction:column"; document.body.appendChild(b); return Promise.resolve(spirit.requireScript("spirit/element/script.js")).then(function (E) { window.__sel = E.create(b, { face: "tiles" }); return "made"; }); }())');
   const pressed = await until(function () { return W.c.evaluate('(function () { var t = document.querySelector("#zzSel .app-icon[data-key=\\"' + KEY + '\\"]"); if (!t) return false; t.click(); return true; }())'); }, 15000);
   return !!pressed || false;
-}, test.limit.quick);
+});
 test.run('with no file picked, the one bar in view reads its icon and its label', 0.2, async function () {
   if (!W.page) return false;
   const readBar = function () { return W.c.evaluate('(function () { var x = Array.prototype.filter.call(document.querySelectorAll("#zzSel button"), function (b) { return b.getClientRects().length > 0 && String(b.textContent).trim() === "✕" && !/clear$/.test(b.id || ""); }); return x.length === 1 ? String(x[0].parentElement.innerText || "").replace("✕", "").replace(/\\s+/g, " ").trim() : ""; }())'); };
   await until(readBar, 10000);
   const bar = await readBar();
   return !!ICON && typeof bar === 'string' && bar.indexOf(ICON + ' ' + LABEL) === 0 ? true : false;
-}, test.limit.quick);
+});
 
 test.run('no uncaught error on the page', 0.2, async function () {
   if (!W.c) return false;
   const thrown = W.c.heard.filter(function (m) { return m.method === 'Runtime.exceptionThrown'; });
   return !thrown.length || false;
-}, test.limit.quick);
+});

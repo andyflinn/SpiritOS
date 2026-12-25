@@ -17,7 +17,7 @@ fs.mkdirSync(PLANT, { recursive: true });
 const RULE_TITLE = 'no product file calls a verb by its old name, jobs.* or events.*, nor spirit.jobs or spirit.events';
 async function verdict(scriptPath, title) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks(scriptPath, { test: T, run: PLANT, files: function () { return SPIRIT.requireScript('spirit/testicle/run/none/script.js').filesOf(PLANT); }, spirit: SPIRIT, forbids: {} });
   const one = kept.filter(function (t) { return t.title === title; })[0];
   if (!one) return null;
@@ -26,25 +26,25 @@ async function verdict(scriptPath, title) {
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('a planted product file that calls a verb by its new name keeps the rule', 0.4, async function () {
   plant('spirit/zz/keeps/script.js', "'use strict';\nmodule.exports = { go: function () { return spirit.job.search({}); } };\n");
   return (await verdict('', RULE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted product file that calls spirit.jobs is red', 0.4, async function () {
   plant('spirit/zz/breaks/script.js', "'use strict';\nmodule.exports = { go: function () { return spirit.jobs.search({}); } };\n");
   return (await verdict('', RULE_TITLE)) === false;
-}, test.limit.quick);
+});
 
 test.run('a planted rule module that names spirit.jobs, in its forbids, keeps the rule once the breaking file is gone', 0.4, async function () {
   fs.rmSync(path.join(PLANT, 'spirit', 'zz', 'breaks'), { recursive: true, force: true });
   plant('spirit/testicle/test/zzRule/script.js', "'use strict';\nmodule.exports = { title: 'no spirit.jobs' };\n");
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks('', { test: T, run: PLANT, files: function () { return SPIRIT.requireScript('spirit/testicle/run/none/script.js').filesOf(PLANT); }, spirit: SPIRIT, forbids: { 'spirit/testicle/test/zzRule': ['spirit.jobs'] } });
   const one = kept.filter(function (t) { return t.title === RULE_TITLE; })[0];
   return (!!one && (await one.body()) === true) || false;
-}, test.limit.quick);
+});
 
 test.run('it starts no git for the tree: it reads the files it is handed in tools.files', 0.2, async function () {
   const jobs = spirit.requireScript('spirit/job/run/script.js');
@@ -60,7 +60,7 @@ test.run('it starts no git for the tree: it reads the files it is handed in tool
     const tools = { files: function () { listed += 1; return S.requireScript('spirit/testicle/run/none/script.js').filesOf(RUN_AT); }, run: RUN_AT, spirit: S, node: { node: null }, batch: batch, forbids: {} };
     for (const one of TWO) {
       const bodies = [];
-      tools.test = { limit: test.limit, run: function (t, sev, body) { bodies.push(body); }, over: function (t, sev, files, judgeOne) { bodies.push(async function () { const l = typeof files === 'function' ? await files() : files; if (Array.isArray(l)) for (const f of l.slice(0, 3)) await judgeOne(f); }); }, hold: function () {}, release: function () {}, after: function () {}, forScript: function (s, fn) { fn(); } };
+      tools.test = { run: function (t, sev, body) { bodies.push(body); }, over: function (t, sev, files, judgeOne) { bodies.push(async function () { const l = typeof files === 'function' ? await files() : files; if (Array.isArray(l)) for (const f of l.slice(0, 3)) await judgeOne(f); }); }, hold: function () {}, release: function () {}, after: function () {}, forScript: function (s, fn) { fn(); } };
       try { RULE.checks(one, tools); } catch (e) {  }
       for (const b of bodies) { try { await b(); } catch (e) {  } }
     }
@@ -69,4 +69,4 @@ test.run('it starts no git for the tree: it reads the files it is handed in tool
     await judge(true); await judge(false);
     return (asked === 0 && listed > 0) || false;
   } finally { Object.assign(jobs, was); }
-}, test.limit.slow, { why: 'it judges two scripts of the checkout four times, reading the tree' });
+}, { why: 'it judges two scripts of the checkout four times, reading the tree' });

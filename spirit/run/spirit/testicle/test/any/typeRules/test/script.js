@@ -23,7 +23,7 @@ const LOADER = { requireScript: function (rel) { return require(path.join(PLANT,
 const RULE_TITLE = 'for every type file, isValid throws an error for null and for undefined';
 async function verdict(scriptPath, title, forbids) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks(scriptPath, { test: T, run: PLANT, spirit: LOADER, node: { node: null }, forbids: forbids || {} });
   const one = kept.filter(function (t) { return t.title === title; })[0];
   if (!one) return null;
@@ -43,34 +43,34 @@ plant('spirit/zzcore/do.json', JSON.stringify({ description: 'a verb', request: 
 const OWN_TITLE = 'a type under a branch\'s own type/ folder belongs to a branch that is not intrinsic: the types of an intrinsic branch stand under spirit/type/';
 const TOP_TITLE = 'a type under spirit/type/ is not used by one non-intrinsic branch alone, in its verb files, its code or its types: such a type stands in that branch\'s own type/ folder';
 test.run('judged alone, a type stands under one placement check only: an app\'s own type under the own-folder check, a spirit/type type under the spirit/type check, so neither stands red with nothing to judge', 0.6, function () {
-  const titles = function (rel) { const kept = []; RULE.checks(rel, { test: { limit: test.limit, run: function () {}, over: function (t) { kept.push(t); } }, run: PLANT, spirit: LOADER, node: { node: null }, forbids: {} }); return kept; };
+  const titles = function (rel) { const kept = []; RULE.checks(rel, { test: { run: function () {}, over: function (t) { kept.push(t); } }, run: PLANT, spirit: LOADER, node: { node: null }, forbids: {} }); return kept; };
   const own = titles(OUT_OWN), top = titles(SHARED);
   return (own.indexOf(OWN_TITLE) !== -1 && own.indexOf(TOP_TITLE) === -1 && top.indexOf(TOP_TITLE) !== -1 && top.indexOf(OWN_TITLE) === -1) || false;
-}, test.limit.quick);
+});
 test.run('a type in the own type/ folder of an intrinsic app is red: an intrinsic branch keeps its types under spirit/type/', 0.6, async function () {
   return (await verdict(IN_OWN, OWN_TITLE)) === false;
-}, test.limit.quick);
+});
 test.run('a type in the own type/ folder of an app that is not intrinsic keeps the rule', 0.6, async function () {
   return (await verdict(OUT_OWN, OWN_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a type under spirit/type/ that only a non-intrinsic app uses is red: it belongs in that app\'s own type/ folder', 0.6, async function () {
   return (await verdict(ONLY_OUT, TOP_TITLE)) === false;
-}, test.limit.slow, { why: 'it reads every verb file and type of a planted tree' });
+}, { why: 'it reads every verb file and type of a planted tree' });
 test.run('a type under spirit/type/ that a non-intrinsic app and a core branch both use keeps the rule', 0.6, async function () {
   return (await verdict(SHARED, TOP_TITLE)) === true;
-}, test.limit.slow, { why: 'it reads every verb file and type of a planted tree' });
+}, { why: 'it reads every verb file and type of a planted tree' });
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('it applies to a type file and to no script outside spirit/type/', 0.4, function () {
   return (RULE.appliesTo(KEEPS) === true && RULE.appliesTo('spirit/fs/script.js') === false) || false;
-}, test.limit.quick);
+});
 test.run('a planted type file whose isValid throws for null and undefined keeps the rule', 0.4, async function () {
   return (await verdict(KEEPS, RULE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted type file whose isValid answers false for null is red', 0.4, async function () {
   return (await verdict(BREAKS, RULE_TITLE)) === false;
-}, test.limit.quick);
+});
 
 const FACE_TITLE = 'for every type file that names a face, the face is an element script that exists';
 const FACE_KEEPS = 'spirit/type/zz/faceKeeps/script.js';
@@ -81,13 +81,13 @@ plant(FACE_KEEPS, faced('spirit/element/zzFaceThere/script.js'));
 plant(FACE_BREAKS, faced('spirit/element/zzFaceGone/script.js'));
 test.run('a planted type that names a face that is an element script there keeps the face rule', 0.4, async function () {
   return (await verdict(FACE_KEEPS, FACE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted type that names no face keeps the face rule: the member is optional', 0.4, async function () {
   return (await verdict(KEEPS, FACE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted type that names a face with no element script there is red', 0.4, async function () {
   return (await verdict(FACE_BREAKS, FACE_TITLE)) === false;
-}, test.limit.quick);
+});
 
 const APP_KEEPS = 'spirit/app/zzapp/type/string/keeps/script.js';
 const APP_BREAKS = 'spirit/app/zzapp/type/string/breaks/script.js';
@@ -95,13 +95,13 @@ plant(APP_KEEPS, fs.readFileSync(path.join(PLANT, KEEPS), 'utf8'));
 plant(APP_BREAKS, fs.readFileSync(path.join(PLANT, BREAKS), 'utf8'));
 test.run('it applies to a type file under an app\'s own type folder', 0.4, function () {
   return (RULE.appliesTo(APP_KEEPS) === true && RULE.appliesTo('spirit/app/zzapp/script.js') === false) || false;
-}, test.limit.quick);
+});
 test.run('a planted app type whose isValid throws for null and undefined keeps the rule', 0.4, async function () {
   return (await verdict(APP_KEEPS, RULE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted app type whose isValid answers false for null is red', 0.4, async function () {
   return (await verdict(APP_BREAKS, RULE_TITLE)) === false;
-}, test.limit.quick);
+});
 
 const NAME_TITLE = 'no script of the tree names spirit.type.string.line or spirit.type.string.lineSelect';
 const OWN = { dir: 'spirit/testicle/test/zzRule' };
@@ -109,14 +109,14 @@ const GIT = { made: false };
 try { jobRun.output({ command: 'git', args: ['init', '-q'], cwd: PLANT }); GIT.made = true; } catch (e) { GIT.made = false; }
 test.run('the planted run is a git tree', 0.2, function () {
   return GIT.made || false;
-}, test.limit.quick);
+});
 test.run('a planted rule module that names a type it forbids, in its forbids, keeps the name rule', 0.4, async function () {
   plant(OWN.dir + '/script.js', "'use strict';\n// it forbids spirit.type.string.line\nmodule.exports = {};\n");
   const forbids = {}; forbids[OWN.dir] = ['spirit.type.string.line'];
   return (await verdict('', NAME_TITLE, forbids)) === true;
-}, test.limit.quick);
+});
 test.run('the same name in a script outside that module is red', 0.4, async function () {
   plant('spirit/zz/other/script.js', "'use strict';\n// it names spirit.type.string.line\nmodule.exports = {};\n");
   const forbids = {}; forbids[OWN.dir] = ['spirit.type.string.line'];
   return (await verdict('', NAME_TITLE, forbids)) === false;
-}, test.limit.quick);
+});

@@ -43,7 +43,7 @@ function checks(scriptPath, tools) {
   test.over('a suite starts a child node only through spirit/testicle/child, never writing command: process.execPath itself, the job system\'s own suites apart', 0.8, judged, function (rel) {
     const text = read(rel);
     return text !== null && !launches(text);
-  }, test.limit.quick);
+  });
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks, launches: launches };

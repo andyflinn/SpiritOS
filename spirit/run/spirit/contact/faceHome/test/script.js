@@ -110,61 +110,61 @@ function sentAndRefused(worldKey, makeWorld, url, makeReq) {
 
 
 const noFaceWorld = function () { return world(onlyMine); };
-test.run('from a relay with no face of mine, an allowed verb never reaches the door', 0.8, sentAndHeld('o1', 'w', noFaceWorld, OTHER, function () { return CARD; }), test.limit.quick);
-test.run('from a relay with no face of mine, an allowed verb is answered a refusal with a code', 0.8, wasRefused('o1'), test.limit.quick);
-test.run('from a relay with no face of mine, spirit.job.create with a shell never reaches the door', 0.8, sentAndHeld('o2', 'w', noFaceWorld, OTHER, function () { return SHELL; }), test.limit.quick);
-test.run('from a relay with no face of mine, spirit.job.create with a shell is answered a refusal with a code', 0.8, wasRefused('o2'), test.limit.quick);
-test.run('from a relay with no face of mine, a sealed spirit.job.create with a shell never reaches the door', 0.8, sentAndHeld('o3', 'w', noFaceWorld, OTHER, function () { return sealed(SHELL); }), test.limit.quick);
-test.run('from a relay with no face of mine, a sealed spirit.job.create with a shell is answered a refusal with a code', 0.8, wasRefused('o3'), test.limit.quick);
-test.run('from a relay with no face of mine, a spirit.job.create with a shell sent in pieces never reaches the door', 0.8, sentAndHeld('o4', 'w', noFaceWorld, OTHER, function () { return pieced(SHELL); }), test.limit.quick);
-test.run('from a relay with no face of mine, a spirit.job.create with a shell sent in pieces is answered a refusal with a code', 0.8, wasRefused('o4'), test.limit.quick);
+test.run('from a relay with no face of mine, an allowed verb never reaches the door', 0.8, sentAndHeld('o1', 'w', noFaceWorld, OTHER, function () { return CARD; }));
+test.run('from a relay with no face of mine, an allowed verb is answered a refusal with a code', 0.8, wasRefused('o1'));
+test.run('from a relay with no face of mine, spirit.job.create with a shell never reaches the door', 0.8, sentAndHeld('o2', 'w', noFaceWorld, OTHER, function () { return SHELL; }));
+test.run('from a relay with no face of mine, spirit.job.create with a shell is answered a refusal with a code', 0.8, wasRefused('o2'));
+test.run('from a relay with no face of mine, a sealed spirit.job.create with a shell never reaches the door', 0.8, sentAndHeld('o3', 'w', noFaceWorld, OTHER, function () { return sealed(SHELL); }));
+test.run('from a relay with no face of mine, a sealed spirit.job.create with a shell is answered a refusal with a code', 0.8, wasRefused('o3'));
+test.run('from a relay with no face of mine, a spirit.job.create with a shell sent in pieces never reaches the door', 0.8, sentAndHeld('o4', 'w', noFaceWorld, OTHER, function () { return pieced(SHELL); }));
+test.run('from a relay with no face of mine, a spirit.job.create with a shell sent in pieces is answered a refusal with a code', 0.8, wasRefused('o4'));
 test.run('a file asked by it is not served, and refused', 0.8, async function () {
   const w = lazy('w', noFaceWorld);
   const file = await send(w, OTHER, { get: 'face.html' });
   return (!w.files.length && refused(file)) || false;
-}, test.limit.quick);
+});
 test.run('the keys asked by it are refused', 0.8, async function () {
   const keys = await send(lazy('w', noFaceWorld), OTHER, { keys: 1 });
   return refused(keys) || false;
-}, test.limit.quick);
+});
 test.run('face-open from it starts no stream of this node\'s events', 0.8, function () {
   const w = lazy('w', noFaceWorld);
   let opened = null;
   try { w.home.open(OTHER, ''); opened = !!w.uploads[FEED]; } catch (e) { opened = null; }
   try { w.home.close(OTHER); } catch (e) {  }
   return opened === false || false;
-}, test.limit.quick);
+});
 
 test.run('a face home told of no face takes no call', 0.8, async function () {
   const none = await send(world(null), MINE, CARD);
   return (!none.reached.length && refused(none)) || false;
-}, test.limit.quick);
+});
 
 const starredWorld = function () { return world(onlyMine, onlyMine); };
 test.run('spirit.card reaches the door', 0.2, async function () {
   const card = await send(lazy('m', starredWorld), MINE, CARD);
   return (card.reached.indexOf('spirit.card') !== -1 && card.status === 200) || false;
-}, test.limit.quick);
+});
 test.run('a sealed spirit.card reaches the door too', 0.2, async function () {
   const cardSealed = await send(lazy('m', starredWorld), MINE, sealed(CARD));
   return (cardSealed.reached.indexOf('spirit.card') !== -1 && cardSealed.status === 200) || false;
-}, test.limit.quick);
+});
 test.run('a file it asks is served (the face loads its parts so)', 0.2, async function () {
   const m = lazy('m', starredWorld);
   const f = await send(m, MINE, { get: 'face.html' });
   return (m.files.indexOf('face.html') !== -1 && f.status === 200) || false;
-}, test.limit.quick);
+});
 test.run('the keys are answered', 0.2, async function () {
   const k = await send(lazy('m', starredWorld), MINE, { keys: 1 });
   return (k.status === 200 && !!k.body && k.body.publicKey === ME.publicKey) || false;
-}, test.limit.quick);
+});
 test.run('face-open starts the stream', 0.2, function () {
   const m = lazy('m', starredWorld);
   let streaming = false;
   try { m.home.open(MINE, ''); streaming = !!m.uploads[FEED]; } catch (e) { streaming = false; }
   try { m.home.close(MINE); } catch (e) {  }
   return streaming || false;
-}, test.limit.quick);
+});
 
 test.run('a quiet face stream carries a beat each second: no gap of more than 1.5 s in 4 s', 0.8, async function () {
   const clock = require('node:test').mock.timers;
@@ -186,7 +186,7 @@ test.run('a quiet face stream carries a beat each second: no gap of more than 1.
     for (let i = 1; i < marks.length; i++) worst = Math.max(worst, marks[i] - marks[i - 1]);
     return worst <= 1500 || false;
   } finally { clock.reset(); }
-}, test.limit.quick);
+});
 
 const allBranches = function () {
   const has = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };
@@ -196,14 +196,14 @@ const allBranches = function () {
 const verbsOf = function (file) { return Object.keys(require(path.join(RUN, file)).verbs); };
 
 const plainWorld = function () { return world(onlyMine, never); };
-test.run('with no star, spirit.card is refused and never reaches the door', 0.8, sentAndRefused('plain', plainWorld, MINE, function () { return CARD; }), test.limit.quick);
+test.run('with no star, spirit.card is refused and never reaches the door', 0.8, sentAndRefused('plain', plainWorld, MINE, function () { return CARD; }));
 
-test.run('only true counts as a star, so a truthy answer opens nothing', 0.8, sentAndRefused('loose', function () { return world(onlyMine, function () { return 'yes'; }); }, MINE, function () { return CARD; }), test.limit.quick);
-test.run('a starred relay where this node set no face gets nothing', 0.8, sentAndRefused('noFace', function () { return world(never, function () { return true; }); }, MINE, function () { return CARD; }), test.limit.quick);
+test.run('only true counts as a star, so a truthy answer opens nothing', 0.8, sentAndRefused('loose', function () { return world(onlyMine, function () { return 'yes'; }); }, MINE, function () { return CARD; }));
+test.run('a starred relay where this node set no face gets nothing', 0.8, sentAndRefused('noFace', function () { return world(never, function () { return true; }); }, MINE, function () { return CARD; }));
 
 const OWN_CALL = { call: 'spirit.contact.faceable', args: { key: 'K', faceable: true } };
-test.run('an unsealed spirit.contact.faceable on a relay this node owns is refused with a code and never reaches the door', 0.8, sentAndRefused('ownMine', starredWorld, MINE, function () { return OWN_CALL; }), test.limit.quick);
-test.run('a sealed spirit.contact.faceable on a relay this node owns is refused with a code and never reaches the door', 0.8, sentAndRefused('ownMine', starredWorld, MINE, function () { return sealed(OWN_CALL); }), test.limit.quick);
+test.run('an unsealed spirit.contact.faceable on a relay this node owns is refused with a code and never reaches the door', 0.8, sentAndRefused('ownMine', starredWorld, MINE, function () { return OWN_CALL; }));
+test.run('a sealed spirit.contact.faceable on a relay this node owns is refused with a code and never reaches the door', 0.8, sentAndRefused('ownMine', starredWorld, MINE, function () { return sealed(OWN_CALL); }));
 
 const PRIORITIES_TODAY = { fs: 2, presence: 3, app: 4, stats: 5 };
 const STARRED = 'https://a-relay-i-starred.example';
@@ -270,25 +270,25 @@ test.run('the starred face has its stream open', 0.2, async function () {
   sx.home.open(PLAIN, '');
   await settle();
   return !!sx.ups[STARRED] || false;
-}, test.limit.quick);
+});
 test.run('face-open on a relay with no faceable mark starts no stream', 0.8, function () {
   const sx = W.sx; if (!sx) return false;
   return !sx.ups[PLAIN] || false;
-}, test.limit.quick);
-test.run('the home side subscribes to the node\'s events', 0.2, function () { if (!W.sx) return false; return W.sx.subs.length > 0 || false; }, test.limit.quick);
-test.run('when starred, a bundle arrives whole, once', 0.2, arrivesOnce(0), test.limit.quick);
-test.run('when starred, a branch arrives whole, once', 0.2, arrivesOnce(1), test.limit.quick);
-test.run('when starred, a grant arrives whole, once', 0.2, arrivesOnce(2), test.limit.quick);
-test.run('when starred, a deleted job arrives whole, once', 0.2, arrivesOnce(3), test.limit.quick);
-test.run('when starred, a running job of a process arrives whole, once', 0.2, arrivesOnce(4), test.limit.quick);
-test.run('when starred, a running job of no module arrives whole, once', 0.2, arrivesOnce(5), test.limit.quick);
-test.run('when starred, a job of an id nobody has listed arrives whole, once', 0.2, arrivesOnce(6), test.limit.quick);
-test.run('when starred, a server\'s job as a whole arrives whole, once', 0.2, arrivesOnce(7), test.limit.quick);
-test.run('when starred, the join steps arrive whole, once', 0.2, arrivesOnce(8), test.limit.quick);
-test.run('when starred, a post among the monitor\'s relay events arrives whole, once', 0.2, arrivesOnce(9), test.limit.quick);
-test.run('when starred, a reply among the monitor\'s relay events arrives whole, once', 0.2, arrivesOnce(10), test.limit.quick);
-test.run('when starred, a refusal among the monitor\'s relay events arrives whole, once', 0.2, arrivesOnce(11), test.limit.quick);
-test.run('when starred, a relay\'s status arrives whole, once', 0.2, arrivesOnce(12), test.limit.quick);
+});
+test.run('the home side subscribes to the node\'s events', 0.2, function () { if (!W.sx) return false; return W.sx.subs.length > 0 || false; });
+test.run('when starred, a bundle arrives whole, once', 0.2, arrivesOnce(0));
+test.run('when starred, a branch arrives whole, once', 0.2, arrivesOnce(1));
+test.run('when starred, a grant arrives whole, once', 0.2, arrivesOnce(2));
+test.run('when starred, a deleted job arrives whole, once', 0.2, arrivesOnce(3));
+test.run('when starred, a running job of a process arrives whole, once', 0.2, arrivesOnce(4));
+test.run('when starred, a running job of no module arrives whole, once', 0.2, arrivesOnce(5));
+test.run('when starred, a job of an id nobody has listed arrives whole, once', 0.2, arrivesOnce(6));
+test.run('when starred, a server\'s job as a whole arrives whole, once', 0.2, arrivesOnce(7));
+test.run('when starred, the join steps arrive whole, once', 0.2, arrivesOnce(8));
+test.run('when starred, a post among the monitor\'s relay events arrives whole, once', 0.2, arrivesOnce(9));
+test.run('when starred, a reply among the monitor\'s relay events arrives whole, once', 0.2, arrivesOnce(10));
+test.run('when starred, a refusal among the monitor\'s relay events arrives whole, once', 0.2, arrivesOnce(11));
+test.run('when starred, a relay\'s status arrives whole, once', 0.2, arrivesOnce(12));
 
 const today = [['the file tree', 'job-updated', { id: 'spirit.fs', kind: 'permanent', status: 'running', data: { command: { op: 'zz' } } }],
   ['a row of the one table', 'job-updated', { id: 'spirit.contact', kind: 'permanent', status: 'running', data: { row: 1 } }],
@@ -301,15 +301,15 @@ function todayArrives(i) {
     return sx.got(STARRED, c[1], c[2]) === 1 || false;
   };
 }
-test.run('when starred, the file tree arrives, once', 0.2, todayArrives(0), test.limit.quick);
-test.run('when starred, a row of the one table arrives, once', 0.2, todayArrives(1), test.limit.quick);
-test.run('when starred, a renamed contact arrives, once', 0.2, todayArrives(2), test.limit.quick);
+test.run('when starred, the file tree arrives, once', 0.2, todayArrives(0));
+test.run('when starred, a row of the one table arrives, once', 0.2, todayArrives(1));
+test.run('when starred, a renamed contact arrives, once', 0.2, todayArrives(2));
 const minted = { kind: 'invite-minted', relay: STARRED, invite: 'zz' };
 test.run('when starred, an owner\'s relay event arrives once', 0.2, function () {
   const sx = W.sx; if (!sx) return false;
   sx.emit('relay-event', minted);
   return sx.got(STARRED, 'relay-event', minted) === 1 || false;
-}, test.limit.quick);
+});
 
 
 const SNAPSHOT = [jobEvents[0][2], jobEvents[4][2], jobEvents[5][2], jobEvents[6][2], jobEvents[8][2]];
@@ -326,11 +326,11 @@ const onWire = function (sn, url, id) { return JSON.stringify(sn.lines(url)).ind
 function onOpening(id) {
   return async function () { const sn = await snapshotStreams(); return onWire(sn, STARRED, id) || false; };
 }
-test.run('when starred, the job spirit.auth is there on opening', 0.2, onOpening('spirit.auth'), test.limit.quick);
-test.run('when starred, the job spirit.app.zz is there on opening', 0.2, onOpening('spirit.app.zz'), test.limit.quick);
-test.run('when starred, the job spirit.app.zzother is there on opening', 0.2, onOpening('spirit.app.zzother'), test.limit.quick);
-test.run('when starred, the job spirit.zzneverseen is there on opening', 0.2, onOpening('spirit.zzneverseen'), test.limit.quick);
-test.run('when starred, the job spirit is there on opening', 0.2, onOpening('spirit'), test.limit.quick);
+test.run('when starred, the job spirit.auth is there on opening', 0.2, onOpening('spirit.auth'));
+test.run('when starred, the job spirit.app.zz is there on opening', 0.2, onOpening('spirit.app.zz'));
+test.run('when starred, the job spirit.app.zzother is there on opening', 0.2, onOpening('spirit.app.zzother'));
+test.run('when starred, the job spirit.zzneverseen is there on opening', 0.2, onOpening('spirit.zzneverseen'));
+test.run('when starred, the job spirit is there on opening', 0.2, onOpening('spirit'));
 
 test.run('while the sink is busy only one event is written, and the rest wait for it', 0.2, async function () {
   const q = W.q = streams(starAt);
@@ -345,15 +345,15 @@ test.run('while the sink is busy only one event is written, and the rest wait fo
   q.busy = false;
   q.drains.splice(0).forEach(function (fn) { fn(); });
   return whileBusy === 1 || false;
-}, test.limit.quick);
+});
 test.run('after the drain every waiting event has gone out', 0.2, function () {
   const q = W.q; if (!q) return false;
   return (q.got(STARRED, 'job-deleted', 'job_while_busy') === 1 && q.got(STARRED, 'job-updated', jobEvents[0][2]) === 1 && q.got(STARRED, 'relay-event', jobEvents[9][2]) === 1) || false;
-}, test.limit.quick);
+});
 test.run('the queue\'s levels are as they were', 0.2, function () {
   const P = SPIRIT.requireScript('spirit/contact/faceHome/script.js').FACE_PRIORITY;
   return JSON.stringify(P) === JSON.stringify(PRIORITIES_TODAY) || false;
-}, test.limit.quick);
+});
 
 test.run('every verb of every branch reaches the door, unsealed and sealed', 0.2, async function () {
   const free = lazy('free', starredWorld);
@@ -370,25 +370,25 @@ test.run('every verb of every branch reaches the door, unsealed and sealed', 0.2
     }
   }
   return !shut || false;
-}, test.limit.slow, { why: 'it sends every verb of every branch, twice' });
+}, { why: 'it sends every verb of every branch, twice' });
 const THROUGH = { call: 'relay.face', args: { url: MINE, name: 'zz' } };
 const FACE_POST = { call: 'peer.post', args: { to: 'RELAYKEY', text: JSON.stringify({ body: { face: 'zz' } }) } };
 test.run('when starred, an unsealed relay.face on the relay it is called through reaches the door', 0.2, async function () {
   const on = await send(lazy('free', starredWorld), MINE, THROUGH);
   return on.reached.indexOf('relay.face') !== -1 || false;
-}, test.limit.quick);
+});
 test.run('when starred, a sealed relay.face on the relay it is called through reaches the door', 0.2, async function () {
   const on = await send(lazy('free', starredWorld), MINE, sealed(THROUGH));
   return on.reached.indexOf('relay.face') !== -1 || false;
-}, test.limit.quick);
+});
 test.run('when starred, an unsealed peer.post to that relay carrying a face name reaches the door', 0.2, async function () {
   const on = await send(lazy('free', starredWorld), MINE, FACE_POST);
   return on.reached.indexOf('peer.post') !== -1 || false;
-}, test.limit.quick);
+});
 test.run('when starred, a sealed peer.post to that relay carrying a face name reaches the door', 0.2, async function () {
   const on = await send(lazy('free', starredWorld), MINE, sealed(FACE_POST));
   return on.reached.indexOf('peer.post') !== -1 || false;
-}, test.limit.quick);
+});
 
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
@@ -512,7 +512,7 @@ test.run('the node says its key', 0.2, async function () {
   await until(function () { return home(N.base, 'spirit.app.search', { q: 'zzstar' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === 'spirit.app.zzstar'; }); }); }, 30000);
   const on = await home(N.base, 'spirit.app.active', { key: 'spirit.app.zzstar', active: true });
   return on.status === 200 || false;
-}, test.limit.slow, { why: 'it starts a scratch node and asks its card' });
+}, { why: 'it starts a scratch node and asks its card' });
 
 test.run('a real relay comes up', 0.2, async function () {
   const both = await Promise.all([scratchFaceRelay({ members: [] }), scratchFaceRelay({ members: [] })]);
@@ -520,47 +520,47 @@ test.run('a real relay comes up', 0.2, async function () {
   S.S = both[1];
   S.relays.push(R, S.S);
   return R.up || false;
-}, test.limit.slow, { why: 'it starts two scratch face relays' });
+}, { why: 'it starts two scratch face relays' });
 test.run('the node joins it by its mail and sets a face', 0.2, async function () {
   if (!S.me || !S.R || !S.R.up) return false;
   const St = S.S;
   const mine = await join(S.N, S.R) && await setFace(S.N, S.R, 'harbour');
   S.joinS = (async function () { return !!St.up && await join(S.N, St) && await setFace(S.N, St, 'stream'); }());
   return mine || false;
-}, test.limit.long, { why: 'it joins the relay and sets a face on it' });
+}, { why: 'it joins the relay and sets a face on it' });
 test.run('the face logs in by the mailed token', 0.2, async function () {
   if (!S.me || !S.R || !S.R.up) return false;
   S.L = await logIn(S.R, 'harbour');
   return !!S.L.sid || false;
-}, test.limit.quick);
+});
 
 test.run('the relay has no star', 0.8, async function () {
   if (!S.me || !S.R) return false;
   return !(await starOf(S.R.relayKey)) || false;
-}, test.limit.quick);
-test.run('with no faceable mark on the relay, a call from the face is refused and never reaches the door', 0.8, faceRefused({ call: 'spirit.card', args: {} }), test.limit.quick);
+});
+test.run('with no faceable mark on the relay, a call from the face is refused and never reaches the door', 0.8, faceRefused({ call: 'spirit.card', args: {} }));
 
 test.run('spirit.contact.faceable at home puts the star on the relay\'s row', 0.2, async function () {
   if (!S.me || !S.R) return false;
   const on = await home(S.N.base, 'spirit.contact.faceable', { key: S.R.relayKey, faceable: true });
   return (on.status === 200 && (await starOf(S.R.relayKey))) || false;
-}, test.limit.quick);
+});
 test.run('owner.command from the face reaches the door', 0.2, async function () {
   if (!loggedIn()) return false;
   const o1 = await face(OWNER);
   return (o1.status !== 0 && !/not-from-the-face|no-face-here/.test(o1.text)) || false;
-}, test.limit.quick);
+});
 test.run('spirit.fs.save from the face writes the file', 0.2, async function () {
   if (!loggedIn()) return false;
   const s1 = await face(SAVE);
   return (s1.status >= 200 && s1.status < 300 && fs.existsSync(S.savedAt)) || false;
-}, test.limit.quick);
+});
 test.run('a cgi app\'s run called from the face runs it', 0.2, async function () {
   if (!loggedIn()) return false;
   const j1 = await face(JOB);
   await until(function () { return fs.existsSync(S.mark); }, 5000);
   return (j1.status === 200 && fs.existsSync(S.mark)) || false;
-}, test.limit.slow, { why: 'it waits up to 5 s for the run to leave its mark' });
+}, { why: 'it waits up to 5 s for the run to leave its mark' });
 test.run('spirit.job.create of /bin/sh is still refused, starred or not', 0.8, async function () {
   if (!loggedIn()) return false;
   const shMark = path.join(S.marks, 'sh');
@@ -568,35 +568,35 @@ test.run('spirit.job.create of /bin/sh is still refused, starred or not', 0.8, a
   fs.rmSync(S.mark, { force: true });
   await until(async function () { if (!fs.existsSync(S.mark)) await face(JOB); return fs.existsSync(S.mark); }, 5000);
   return (fs.existsSync(S.mark) && sh.status >= 400 && sh.status < 500 && !fs.existsSync(shMark)) || false;
-}, test.limit.slow, { why: 'it runs an app after the refused job, and waits for that run' });
+}, { why: 'it runs an app after the refused job, and waits for that run' });
 test.run('spirit.contact.faceable from the face is refused even here, and the star stays', 0.8, async function () {
   if (!loggedIn()) return false;
   const self = await face({ call: 'spirit.contact.faceable', args: { key: S.R.relayKey, faceable: false } });
   return (self.status >= 400 && self.status < 500 && (await starOf(S.R.relayKey))) || false;
-}, test.limit.quick);
+});
 
 test.run('the node holds a face on the relay', 0.2, async function () {
   if (!S.me || !S.R) return false;
   fs.rmSync(S.savedAt, { force: true }); fs.rmSync(S.mark, { force: true });
   S.before = await faceName(S.R.relayKey);
   return !!S.before || false;
-}, test.limit.quick);
+});
 test.run('spirit.contact.faceable at home takes the star away', 0.2, async function () {
   if (!S.me || !S.R) return false;
   const off = await home(S.N.base, 'spirit.contact.faceable', { key: S.R.relayKey, faceable: false });
   return (off.status === 200 && !(await starOf(S.R.relayKey))) || false;
-}, test.limit.quick);
+});
 test.run('the node holds no face on that relay any more', 0.8, async function () {
   if (!S.before) return false;
   return (await until(function () { return faceName(S.R.relayKey).then(function (n) { return n === ''; }); }, 8000)) || false;
-}, test.limit.quick);
-test.run('with the star off, spirit.card through it is refused', 0.8, faceRefused({ call: 'spirit.card', args: {} }), test.limit.quick);
+});
+test.run('with the star off, spirit.card through it is refused', 0.8, faceRefused({ call: 'spirit.card', args: {} }));
 test.run('the star put back opens nothing, because the face is gone, not hidden', 0.8, async function () {
   if (!loggedIn()) return false;
   await home(S.N.base, 'spirit.contact.faceable', { key: S.R.relayKey, faceable: true });
   const back = await face({ call: 'spirit.card', args: {} });
   return starRefused(back) || false;
-}, test.limit.quick);
+});
 
 const hears = function (word) { return S.got.some(function (l) { return l.indexOf(word) !== -1; }); };
 const heardEvent = function (kind, id) { return S.got.some(function (l) { const v = parsed(l); return !!v && v.event === kind && (kind === 'job-deleted' ? v.data === id : !!v.data && v.data.id === id); }); };
@@ -619,17 +619,17 @@ test.run('a relay for the stream is joined and a face is set on it', 0.2, async 
   if (!S.me || !S.joinS) return false;
   S.ok4 = (await S.joinS) === true;
   return S.ok4 || false;
-}, test.limit.long, { why: 'it waits for the relay started and joined beside the first' });
+}, { why: 'it waits for the relay started and joined beside the first' });
 test.run('the face logs in', 0.2, async function () {
   if (!S.S || S.ok4 !== true) return false;
   S.LS = await logIn(S.S, 'stream');
   return !!S.LS.sid || false;
-}, test.limit.quick);
+});
 test.run('the star is put on at home', 0.2, async function () {
   if (!S.LS || !S.LS.sid) return false;
   const sOn = await home(S.N.base, 'spirit.contact.faceable', { key: S.S.relayKey, faceable: true });
   return sOn.status === 200 || false;
-}, test.limit.quick);
+});
 test.run('the stream opens and carries the node\'s file tree', 0.2, async function () {
   if (!S.LS || !S.LS.sid) return false;
   plantCgi(S.run, 'zzstream', "Promise.resolve(JOB.fail('zzstream failed on purpose')).then(function () { process.exit(4); }, function () { process.exit(4); });");
@@ -644,71 +644,71 @@ test.run('the stream opens and carries the node\'s file tree', 0.2, async functi
   S.q.on('error', function () {  });
   S.q.end(opening);
   return (await until(function () { return hears('spirit.fs'); }, 8000)) || false;
-}, test.limit.slow, { why: 'it waits for the relay stream to carry the tree' });
+}, { why: 'it waits for the relay stream to carry the tree' });
 test.run('when starred, a job runs and is deleted at home', 0.2, async function () {
   if (!streamUp()) return false;
   S.j1b = await runOne();
   return !!S.j1b.id || false;
-}, test.limit.quick);
+});
 test.run('when starred, the running job reaches the face', 0.2, async function () {
   if (!streamUp() || !S.j1b) return false;
   await until(function () { return heardEvent('job-deleted', S.j1b.id); }, 5000);
   return (!!S.j1b.id && heardEvent('job-updated', S.j1b.id)) || false;
-}, test.limit.quick);
+});
 test.run('when starred, the bundle reaches the face', 0.2, async function () {
   if (!streamUp()) return false;
   const b1 = await bundle('zzafter');
   await until(function () { return hears('zzafter'); }, 5000);
   return (b1.status < 300 && hears('zzafter')) || false;
-}, test.limit.quick);
+});
 test.run('when starred, a first contact appears at home', 0.2, async function () {
   if (!streamUp()) return false;
   const someone = auth.generateIdentity('zz').publicKey;
   const blocked = await home(S.N.base, 'spirit.contact.block', { publicKey: someone });
   return blocked.status < 300 || false;
-}, test.limit.quick);
+});
 test.run('when starred, the join steps reach the face as the join news of the spirit job', 0.2, async function () {
   if (!streamUp()) return false;
   await until(function () { return hears('"join":'); }, 5000);
   return hears('"join":') || false;
-}, test.limit.quick);
+});
 
 test.run('the first relay\'s star is taken off again', 0.2, async function () {
   if (!streamUp() || !S.R) return false;
   const rOff = await home(S.N.base, 'spirit.contact.faceable', { key: S.R.relayKey, faceable: false });
   return rOff.status === 200 || false;
-}, test.limit.quick);
+});
 test.run('starring another relay from it is refused, and no star lands', 0.8, async function () {
   if (!streamUp() || !S.R) return false;
   const anotherStar2 = await sface({ call: 'spirit.contact.faceable', args: { key: S.R.relayKey, faceable: true } });
   return (starRefused(anotherStar2) && !(await starOf(S.R.relayKey))) || false;
-}, test.limit.quick);
+});
 test.run('taking its own star off from it is refused, and the star stays', 0.8, async function () {
   if (!streamUp()) return false;
   const ownOff = await sface({ call: 'spirit.contact.faceable', args: { key: S.S.relayKey, faceable: false } });
   return (starRefused(ownOff) && (await starOf(S.S.relayKey))) || false;
-}, test.limit.quick);
+});
 test.run('when starred, spirit.contact.face on the relay it is called through is not refused by the face\'s rule', 0.2, async function () {
   if (!streamUp()) return false;
   const renamed = await sface({ call: 'spirit.contact.face', args: { key: S.S.relayKey, name: 'renamed' } });
   return (!/not-from-the-face/.test(renamed.text) && renamed.status < 400) || false;
-}, test.limit.quick);
+});
 test.run('the face has its new name on the relay', 0.2, async function () {
   if (!streamUp()) return false;
   const moved = await until(function () { return page(S.S, 'renamed', 'spirit.relay.face.state', {}).then(function (a) { return a.status === 200; }); }, 8000);
   return !!moved || false;
-}, test.limit.quick);
+});
 test.run('the star is taken off at home while the stream is open', 0.2, async function () {
   if (!streamUp()) return false;
   const sOff = await home(S.N.base, 'spirit.contact.faceable', { key: S.S.relayKey, faceable: false });
   return sOff.status === 200 || false;
-}, test.limit.quick);
+});
 test.run('on the real stream, the node holds no face on that relay any more', 0.8, async function () {
   if (!streamUp()) return false;
   const gone = await until(function () { return faceName(S.S.relayKey).then(function (n) { return n === ''; }); }, 8000);
   try { S.q.destroy(); } catch (e) {  }
   return gone || false;
-}, test.limit.quick);
+});
 
 test.run('a relay whose owner mark is this node\'s key is joined and a face is set on it', 0.2, async function () {
   if (!S.me) return false;
@@ -722,37 +722,37 @@ test.run('a relay whose owner mark is this node\'s key is joined and a face is s
   if (ok2 && !(await O.becomeOwned(S.me))) ok2 = false;
   S.ok2 = ok2;
   return ok2 || false;
-}, test.limit.long, { why: 'it starts a relay, joins it and sets a face' });
+}, { why: 'it starts a relay, joins it and sets a face' });
 test.run('the relay has sent this node its owner\'s report', 0.2, async function () {
   if (!S.O || S.ok2 !== true) return false;
   let owned = false;
   await until(function () { return home(S.N.base, 'spirit.contact.get', { key: S.O.relayKey }).then(function (a) { owned = !!(a.body && a.body.relay && a.body.relay.owned === true); return owned; }); }, 20000);
   S.report = owned;
   return S.report || false;
-}, test.limit.slow, { why: 'it waits for the relay to send its report' });
+}, { why: 'it waits for the relay to send its report' });
 test.run('the face logs in there', 0.2, async function () {
   if (!S.O || S.ok2 !== true) return false;
   S.L2 = await logIn(S.O, 'mine');
   return !!S.L2.sid || false;
-}, test.limit.quick);
+});
 test.run('owner.command from that face is refused, because the relay\'s word opens nothing', 0.8, async function () {
   if (!S.L2 || !S.L2.sid) return false;
   const a = await page(S.O, 'mine', 'spirit.relay.face.call', { request: JSON.stringify(OWNER) }, S.L2.sid);
   return starRefused(a) || false;
-}, test.limit.quick);
+});
 
 test.run('a third relay is joined and no face is asked for', 0.2, async function () {
   if (!S.me || !S.joinD) return false;
   letGo(S.O);
   S.ok3 = (await S.joinD) === true;
   return S.ok3 || false;
-}, test.limit.slow, { why: 'it waits for the third relay started and joined beside the owner one' });
+}, { why: 'it waits for the third relay started and joined beside the owner one' });
 test.run('the relay has made a face this node never asked for, and logged in to it', 0.2, async function () {
   if (!S.D || S.ok3 !== true) return false;
   S.D.setFace(S.me, 'forged', MAIL);
   S.L3 = await logIn(S.D, 'forged');
   return !!S.L3.sid || false;
-}, test.limit.slow, { why: 'it waits and logs in to the forged face' });
+}, { why: 'it waits and logs in to the forged face' });
 function forgedRefused(q) {
   return async function () {
     if (!S.L3 || !S.L3.sid) return false;
@@ -760,13 +760,13 @@ function forgedRefused(q) {
     return (a.status === 403 && !!a.body && a.body.code === 'no-face-here') || false;
   };
 }
-test.run('spirit.card through it is refused with no-face-here', 0.8, forgedRefused({ call: 'spirit.card', args: {} }), test.limit.quick);
+test.run('spirit.card through it is refused with no-face-here', 0.8, forgedRefused({ call: 'spirit.card', args: {} }));
 test.run('a star does not open it, because with no face of mine nothing opens', 0.8, async function () {
   if (!S.L3 || !S.L3.sid) return false;
   const on3 = await home(S.N.base, 'spirit.contact.faceable', { key: S.D.relayKey, faceable: true });
   const a3 = await page(S.D, 'forged', 'spirit.relay.face.call', { request: JSON.stringify(JOB) }, S.L3.sid);
   return (on3.status === 200 && a3.status === 403 && !!a3.body && a3.body.code === 'no-face-here') || false;
-}, test.limit.quick);
+});
 test.run('no job ran through any of this', 0.8, async function () {
   if (!S.mark) return false;
   if (fs.existsSync(S.mark)) return false;
@@ -775,7 +775,7 @@ test.run('no job ran through any of this', 0.8, async function () {
   let ran = '';
   try { ran = fs.readFileSync(S.mark, 'utf8'); } catch (e) { return false; }
   return ran === 'ran' || false;
-}, test.limit.slow, { why: 'it runs an app after the refused job, and waits for that run' });
+}, { why: 'it runs an app after the refused job, and waits for that run' });
 
 
 const DOMAIN = 'localhost';
@@ -845,7 +845,7 @@ test.run('a real node has a real face, logged in', 0.2, async function () {
   if (!(await on(SPIRIT.dottedPath('spirit/app/text'))) || !(await on(SPIRIT.dottedPath('spirit/app/media')))) return false;
   A.F = await faceOf(A.N, A.R);
   return !!A.F.sid || false;
-}, test.limit.long, { why: 'it starts a scratch node and relay and logs in' });
+}, { why: 'it starts a scratch node and relay and logs in' });
 test.run('the browser holds the login', 0.2, async function () {
   if (!A.F || !A.F.sid) return false;
   const where = findChrome();
@@ -856,13 +856,13 @@ test.run('the browser holds the login', 0.2, async function () {
   A.FACE = 'http://' + NAME + '.' + DOMAIN + ':' + A.R.port + '/';
   const set = await chrome.send('Network.setCookie', { name: 'spirit_face', value: A.F.sid, url: A.FACE, path: '/' });
   return !!(set.result && set.result.success) || false;
-}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('at home the desktop shows Text Editor and Media Viewer', 0.2, async function () {
   if (!browsing()) return false;
   const both = function (names) { return names.indexOf('Text Editor') !== -1 && names.indexOf('Media Viewer') !== -1; };
   A.atHome = await desktop(A.chrome, A.N.base + '/', both);
   return (A.atHome.indexOf('Text Editor') !== -1 && A.atHome.indexOf('Media Viewer') !== -1) || false;
-}, test.limit.slow, { why: 'it opens the home desktop in Chrome, waits 6 s' });
+}, { why: 'it opens the home desktop in Chrome, waits 6 s' });
 
 function noApp(names) { return !!names && A.atHome && A.atHome.length > 0 && !A.atHome.some(function (n) { return OWN.indexOf(n) === -1 && names.indexOf(n) !== -1; }); }
 
@@ -870,13 +870,13 @@ test.run('the star is put on at home to check every app', 0.2, async function ()
   if (!browsing()) return false;
   const on = await home(A.N.base, 'spirit.contact.faceable', { key: A.R.relayKey, faceable: true });
   return on.status === 200 || false;
-}, test.limit.quick);
+});
 test.run('every app on the home desktop is on the starred face', 0.2, async function () {
   if (!browsing() || !A.atHome) return false;
   A.starred = await desktop(A.chrome, A.FACE, function (names) { return names.length > 0 && !missing(A.atHome, names).length; });
   const gap = missing(A.atHome, A.starred);
   return (A.starred.length > 0 && !gap.length) || false;
-}, test.limit.slow, { why: 'it opens the face desktop in Chrome, waits 6 s' });
+}, { why: 'it opens the face desktop in Chrome, waits 6 s' });
 
 test.run('the tile of an app it shows is there to press', 0.2, async function () {
   if (!browsing()) return false;
@@ -884,25 +884,25 @@ test.run('the tile of an app it shows is there to press', 0.2, async function ()
   A.unpressed = await A.chrome.evaluate('document.body.innerText');
   A.opened = await A.chrome.evaluate('(function () { var all = Array.prototype.slice.call(document.querySelectorAll("*")); var hit = all.filter(function (e) { return e.children.length === 0 && e.textContent.trim() === "Text Editor"; })[0]; if (!hit) return false; hit.click(); return true; }())');
   return A.opened === true || false;
-}, test.limit.quick);
+});
 test.run('pressing that tile throws nothing in the page', 0.2, async function () {
   if (!browsing()) return false;
   await until(function () { return A.chrome.evaluate('document.body.innerText').then(function (x) { return x !== A.unpressed; }); }, DRAWN_MS / 2);
   const threw = A.chrome.heard.slice(A.pageErrors || 0).filter(function (m) { return m.method === 'Runtime.exceptionThrown'; });
   return (A.opened === true && !threw.length) || false;
-}, test.limit.slow, { why: 'it waits up to 3 s for the pressed tile to draw' });
+}, { why: 'it waits up to 3 s for the pressed tile to draw' });
 
 test.run('the star is taken off at home', 0.2, async function () {
   if (!browsing()) return false;
   const off = await home(A.N.base, 'spirit.contact.faceable', { key: A.R.relayKey, faceable: false });
   return off.status === 200 || false;
-}, test.limit.quick);
+});
 test.run('with the star off again, the face draws none of the apps of the home desktop', 0.8, async function () {
   if (!browsing()) return false;
   return noApp(await desktop(A.chrome, A.FACE)) || false;
-}, test.limit.slow, { why: 'it opens the face desktop in Chrome, waits 6 s' });
+}, { why: 'it opens the face desktop in Chrome, waits 6 s' });
 
 test.run('the face refuses spirit.contact.faceable', 0.2, function () {
   const { faceRefuses } = SPIRIT.requireScript('spirit/contact/faceHome/script.js');
   return faceRefuses({ call: 'spirit.contact.faceable', args: { key: 'k', faceable: true } }) !== '' || false;
-}, test.limit.quick);
+});

@@ -79,7 +79,7 @@ test.run('the plugin\'s script is a file of the tree, and it loads with somethin
   if (!require('fs').existsSync(file)) return false;
   const m = LOADER.requireScript('spirit/provider/plugin/anthropic/script.js');
   return (!!m && typeof m === 'object' && Object.keys(m).length > 0) || false;
-}, test.limit.quick);
+});
 
 test.run('a scratch node comes up, and a stand-in Anthropic with a row of plugin anthropic and a pairing', 0.2, async function () {
   W.node = await providedNode();
@@ -89,13 +89,13 @@ test.run('a scratch node comes up, and a stand-in Anthropic with a row of plugin
   W.provider = idOf(await call('spirit.provider.add', { icon: '🅰', label: 'anthropic', url: 'http://127.0.0.1:' + W.port + '/v1', plugin: 'anthropic', secrets: { key: KEY } }));
   W.offer = idOf(await call('spirit.provider.offer.add', { api: API, provider: W.provider, icon: '💬', label: 'anthropic chat', default: true }));
   return (!!W.node && W.node.up === true && W.provider !== '' && W.offer !== '') || false;
-}, test.limit.slow, { why: 'a node is started' });
+}, { why: 'a node is started' });
 
 test.run('effort.json beside the plugin lists the names off, low, medium, high, extraHigh and max, in that order', 0.2, function () {
   const file = require('path').join(spirit.runRoot, 'spirit/provider/plugin/anthropic/effort.json');
   const names = require('fs').existsSync(file) ? parsed(require('fs').readFileSync(file, 'utf8')) : null;
   return (Array.isArray(names) && names.join(',') === 'off,low,medium,high,extraHigh,max') || false;
-}, test.limit.quick);
+});
 
 test.run('models asks the provider\'s model list with the key in x-api-key and an anthropic-version, and no Bearer', 0.2, async function () {
   W.asked = [];
@@ -105,7 +105,7 @@ test.run('models asks the provider\'s model list with the key in x-api-key and a
   return (W.asked.length === 1 && !!a && a.method === 'GET' && /\/models$/.test(a.url) && a.headers['x-api-key'] === KEY &&
     typeof a.headers['anthropic-version'] === 'string' && a.headers['anthropic-version'] !== '' && !a.headers.authorization &&
     !!b && b.status === 200 && b.body.indexOf(NEWER) !== -1) || false;
-}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+}, { why: 'a process is started and the call goes out and back' });
 
 test.run('complete sends Anthropic\'s native message to its messages path, the key in x-api-key, the model and a max_tokens above 0', 0.2, async function () {
   const c = await chat(NEWER, null);
@@ -113,102 +113,102 @@ test.run('complete sends Anthropic\'s native message to its messages path, the k
   return (c.count === 1 && !!a && a.method === 'POST' && /\/messages$/.test(a.url) && a.headers['x-api-key'] === KEY && !a.headers.authorization &&
     typeof a.headers['anthropic-version'] === 'string' && a.body.model === NEWER && typeof a.body.max_tokens === 'number' && a.body.max_tokens > 0 &&
     Array.isArray(a.body.messages) && a.body.messages.length === 1 && a.body.messages[0].role === 'user') || false;
-}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+}, { why: 'a process is started and the call goes out and back' });
 test.run('a system message of the caller goes to Anthropic\'s top-level system, not into its messages', 0.2, async function () {
   const c = await chat(NEWER, null, { messages: [{ role: 'system', content: 'be brief' }, { role: 'user', content: 'hello' }] });
   const a = c.sent;
   return (!!a && JSON.stringify(a.body.system || '').indexOf('be brief') !== -1 && a.body.messages.every(function (m) { return m.role !== 'system'; }) && a.body.messages.length === 1) || false;
-}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+}, { why: 'a process is started and the call goes out and back' });
 test.run('the caller\'s max_tokens goes as given when thinking is off', 0.2, async function () {
   const c = await chat(NEWER, null, { max_tokens: 77 });
   return (native(c) && c.sent.body.max_tokens === 77 && answered(c)) || false;
-}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+}, { why: 'a process is started and the call goes out and back' });
 test.run('the answer comes back in the OpenAI shape, the model\'s text in choices[0].message.content', 0.2, async function () {
   const c = await chat(NEWER, null);
   const o = c.got ? parsed(c.got.body) : null;
   return (!!c.got && c.got.status === 200 && c.got.finished === true && !!o && Array.isArray(o.choices) && o.choices[0].message.content === ANSWER) || false;
-}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+}, { why: 'a process is started and the call goes out and back' });
 test.run('the key is nowhere in what the caller gets', 0.2, async function () {
   const c = await chat(NEWER, null);
   return (answered(c) && c.r.text.indexOf(KEY) === -1) || false;
-}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+}, { why: 'a process is started and the call goes out and back' });
 
 test.run('effort off: no thinking and no effort are sent, and the thinking text comes back empty', 0.2, async function () {
   const c = await chat(NEWER, { effort: 'off' });
   return (!!c.sent && !('thinking' in c.sent.body) && !(c.sent.body.output_config && c.sent.body.output_config.effort) && !!c.got && c.got.thinking === '') || false;
-}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+}, { why: 'a process is started and the call goes out and back' });
 test.run('a chat with no thinking field comes back with the thinking text empty', 0.2, async function () {
   const c = await chat(NEWER, null);
   return (!!c.got && c.got.thinking === '') || false;
-}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+}, { why: 'a process is started and the call goes out and back' });
 test.run('effort off with a budget is off: nothing of thinking is sent', 0.2, async function () {
   const c = await chat(OLDER, { effort: 'off', budget: 2000 });
   return (!!c.sent && !('thinking' in c.sent.body) && !!c.got && c.got.thinking === '') || false;
-}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+}, { why: 'a process is started and the call goes out and back' });
 
 test.run('a newer model with effort high is sent adaptive thinking and the effort high, and the thinking text comes back', 0.2, async function () {
   const c = await chat(NEWER, { effort: 'high' });
   const a = c.sent;
   return (!!a && !!a.body.thinking && a.body.thinking.type === 'adaptive' && !!a.body.output_config && a.body.output_config.effort === 'high' && !!c.got && c.got.status === 200 && c.got.thinking === THINK) || false;
-}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+}, { why: 'a process is started and the call goes out and back' });
 test.run('the answer\'s own text is still the answer when its thinking is read out', 0.2, async function () {
   const c = await chat(NEWER, { effort: 'high' });
   const o = c.got ? parsed(c.got.body) : null;
   return (!!o && o.choices[0].message.content === ANSWER && c.got.body.indexOf(THINK) === -1) || false;
-}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+}, { why: 'a process is started and the call goes out and back' });
 test.run('the name extraHigh is sent as Anthropic\'s xhigh, and low, medium and max as they are', 0.2, async function () {
   const sent = {};
   for (const n of ['low', 'medium', 'extraHigh', 'max']) { const c = await chat(NEWER, { effort: n }); sent[n] = c.sent && c.sent.body.output_config ? c.sent.body.output_config.effort : null; }
   return (sent.low === 'low' && sent.medium === 'medium' && sent.extraHigh === 'xhigh' && sent.max === 'max') || false;
-}, test.limit.slow, { why: 'four processes are started and each call goes out and back' });
+}, { why: 'four processes are started and each call goes out and back' });
 test.run('a newer model is never sent a budget: effort with a budget gets the effort alone, and the answer comes', 0.2, async function () {
   const c = await chat(NEWER, { effort: 'high', budget: 3000 });
   const a = c.sent;
   return (!!a && !!a.body.thinking && a.body.thinking.type === 'adaptive' && !('budget_tokens' in a.body.thinking) && a.body.output_config.effort === 'high' && !!c.got && c.got.status === 200) || false;
-}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+}, { why: 'a process is started and the call goes out and back' });
 test.run('thinking on, a temperature the caller gave is not sent changed, and the caller is not refused', 0.2, async function () {
   const c = await chat(NEWER, { effort: 'high' }, { temperature: 0.2 });
   const t = c.sent ? c.sent.body.temperature : null;
   return (!!c.sent && (t === undefined || t === 1) && !!c.got && c.got.status === 200) || false;
-}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+}, { why: 'a process is started and the call goes out and back' });
 
 test.run('an older model with a budget is sent enabled thinking with that budget, a max_tokens above it, and the thinking text comes back', 0.2, async function () {
   const c = await chat(OLDER, { budget: 2000 }, { max_tokens: 100 });
   const a = c.sent;
   return (!!a && !!a.body.thinking && a.body.thinking.type === 'enabled' && a.body.thinking.budget_tokens === 2000 && a.body.max_tokens > 2000 &&
     !!c.got && c.got.status === 200 && c.got.thinking === THINK) || false;
-}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+}, { why: 'a process is started and the call goes out and back' });
 test.run('an older model with a temperature of the caller\'s and a budget is not refused, the temperature not sent changed', 0.2, async function () {
   const c = await chat(OLDER, { budget: 2000 }, { temperature: 0.2 });
   const t = c.sent ? c.sent.body.temperature : null;
   return (!!c.sent && (t === undefined || t === 1) && !!c.got && c.got.status === 200) || false;
-}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+}, { why: 'a process is started and the call goes out and back' });
 
 test.run('an effort name Anthropic\'s list does not hold is refused, and nothing goes to Anthropic', 0.2, async function () {
   const c = await chat(NEWER, { effort: 'on' });
   return (c.count === 0 && refused(c) && JSON.stringify(c.r.out || '').toLowerCase().indexOf('effort') !== -1) || false;
-}, test.limit.slow, { why: 'a process is started and the call is refused' });
+}, { why: 'a process is started and the call is refused' });
 test.run('a wrong key is a refusal that names the key, not an empty answer, and no key with it', 0.2, async function () {
   await call('spirit.provider.set', { id: W.provider, secrets: { key: WRONG } });
   const c = await chat(NEWER, null);
   const said = JSON.stringify(c.r.out || '').toLowerCase();
   return (c.count === 1 && !!c.sent && /\/messages$/.test(c.sent.url) && c.sent.headers['x-api-key'] === WRONG && refused(c) && said.indexOf('key') !== -1 && c.r.text.indexOf(WRONG) === -1 && c.r.text.indexOf(KEY) === -1) || false;
-}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+}, { why: 'a process is started and the call goes out and back' });
 test.run('a row with no key is a refusal that names the key, and nothing goes to Anthropic', 0.2, async function () {
   await call('spirit.provider.set', { id: W.provider, secrets: { key: '' } });
   const c = await chat(NEWER, null);
   const said = JSON.stringify(c.r.out || '').toLowerCase();
   return (c.count === 0 && refused(c) && said.indexOf('key') !== -1) || false;
-}, test.limit.slow, { why: 'a process is started and the call is refused' });
+}, { why: 'a process is started and the call is refused' });
 test.run('an answer with nothing in it is a refusal with its reason, never an empty text', 0.2, async function () {
   await call('spirit.provider.set', { id: W.provider, secrets: { key: KEY } });
   const c = await chat('empty-model', null);
   return (c.count === 1 && native(c) && refused(c) && JSON.stringify(c.r.out || '').toLowerCase().indexOf('key') === -1) || false;
-}, test.limit.slow, { why: 'a process is started and the call goes out and back' });
+}, { why: 'a process is started and the call goes out and back' });
 test.run('a provider that cannot be reached is a refusal, not an empty text', 0.2, async function () {
   const dead = idOf(await call('spirit.provider.add', { icon: '🅰', label: 'dead', url: 'http://127.0.0.1:1/v1', plugin: 'anthropic', secrets: { key: KEY } }));
   const off = idOf(await call('spirit.provider.offer.add', { api: API, provider: dead, icon: '💬', label: 'dead chat' }));
   const r = await ask({ offer: off, body: { model: NEWER, messages: [{ role: 'user', content: 'hi' }] } });
   const o = r.out;
   return (dead !== '' && off !== '' && !!o && (o.status >= 400 || (o.body && o.body.status >= 400) || !!o.refused || !!o.code)) || false;
-}, test.limit.slow, { why: 'a process is started and the call is refused' });
+}, { why: 'a process is started and the call is refused' });

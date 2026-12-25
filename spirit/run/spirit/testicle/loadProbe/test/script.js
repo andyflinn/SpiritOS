@@ -47,50 +47,50 @@ async function probed(rel) {
 
 test.run('it hands out askOf, measure, spawned and placeKeys', 0.4, function () {
   return (typeof LOAD.askOf === 'function' && typeof LOAD.measure === 'function' && typeof LOAD.spawned === 'function' && typeof LOAD.placeKeys === 'function') || false;
-}, test.limit.quick);
+});
 test.run('placeKeys gives the keys under spirit of a script, without a last script', 0.4, function () {
   return (JSON.stringify(LOAD.placeKeys('spirit/zz/keeps/script.js')) === '["zz","keeps"]' && JSON.stringify(LOAD.placeKeys('spirit/zz/api.js')) === '["zz","api"]') || false;
-}, test.limit.quick);
+});
 test.run('askOf says a branch script and an api.js are interfaces, and a plain script is not', 0.4, function () {
   return (LOAD.askOf(RUN, 'spirit/app/desk/script.js').iface === true && LOAD.askOf(RUN, 'spirit/element/busyButton/script.js').iface === false) || false;
-}, test.limit.quick);
+});
 test.run('a clean script loads without error, stands at spirit.<path minus spirit>, prints nothing, leaves no timer, no connection, no new name but spirit and no new file beside spirit/', 0.4, async function () {
   const r = await probed(KEEPS);
   return (!r.err && r.placed === true && r.printed === '' && r.timers === 0 && r.wire === 0 && !!r.names && r.names.g.every(function (n) { return n === 'spirit'; }) && !r.names.p.length && Array.isArray(r.runNew) && !r.runNew.length) || false;
-}, test.limit.slow, { why: 'it starts node on a planted script' });
+}, { why: 'it starts node on a planted script' });
 test.run('a script that throws is told as an error, with its message', 0.4, async function () {
   const r = await probed(BREAKS);
   return (r.err === true && !!r.names && /zz broken/.test(r.names.errText)) || false;
-}, test.limit.slow, { why: 'it starts node on a planted script' });
+}, { why: 'it starts node on a planted script' });
 test.run('a script that puts a name on the global object and on process is told those names', 0.4, async function () {
   const r = await probed(LEAKS);
   return (!!r.names && r.names.g.indexOf('zzLeak') !== -1 && r.names.p.indexOf('zzLeak') !== -1) || false;
-}, test.limit.slow, { why: 'it starts node on a planted script' });
+}, { why: 'it starts node on a planted script' });
 test.run('a script that puts a name on the global object only after it has loaded, in a timer, is told that name', 0.4, async function () {
   const r = await probed(LATE);
   return (!!r.names && r.names.g.indexOf('zzLate') !== -1) || false;
-}, test.limit.slow, { why: 'it starts node on a planted script' });
+}, { why: 'it starts node on a planted script' });
 test.run('a script that ends the process while it loads is told the names it put on the global object until then', 0.4, async function () {
   const r = await probed(ENDS);
   return (r.program === true && !!r.names && r.names.g.indexOf('zzEnd') !== -1) || false;
-}, test.limit.slow, { why: 'it starts node on a planted script' });
+}, { why: 'it starts node on a planted script' });
 test.run('a script that prints is told what it printed', 0.4, async function () {
   const r = await probed(PRINTS);
   return (r.printed === 'zz said') || false;
-}, test.limit.slow, { why: 'it starts node on a planted script' });
+}, { why: 'it starts node on a planted script' });
 test.run('a script that leaves a timer running is told its timer', 0.4, async function () {
   const r = await probed(TIMES);
   return (r.timers > 0) || false;
-}, test.limit.slow, { why: 'it starts node on a planted script' });
+}, { why: 'it starts node on a planted script' });
 test.run('a script that opens a connection not through spirit is told its connection', 0.4, async function () {
   const r = await probed(WIRES);
   return (r.wire > 0) || false;
-}, test.limit.slow, { why: 'it starts node on a planted script' });
+}, { why: 'it starts node on a planted script' });
 test.run('a script that writes a file beside spirit/ is told that file', 0.4, async function () {
   const r = await probed(WRITES);
   return (Array.isArray(r.runNew) && r.runNew.indexOf('zzWritten.txt') !== -1) || false;
-}, test.limit.slow, { why: 'it starts node on a planted script' });
+}, { why: 'it starts node on a planted script' });
 test.run('a plain script that hands back a promise is told so', 0.4, async function () {
   const r = await probed(PROMISES);
   return (r.promise === true) || false;
-}, test.limit.slow, { why: 'it starts node on a planted script' });
+}, { why: 'it starts node on a planted script' });

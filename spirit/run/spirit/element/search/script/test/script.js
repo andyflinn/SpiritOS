@@ -37,7 +37,7 @@ test.run('the script selector makes the search over the script table of testicle
   await later();
   const o = (w.made[0] || {}).o || {};
   return (w.made.length === 1 && w.made[0].box === w.box.firstElementChild && o.data === w.handle && o.verb === 'script.search' && o.branch === 'spirit/app/testicle/script.js' && o.face === 'dropdown' && o.placeholder === 'p' && o.all === true && typeof o.element === 'function') || false;
-}, test.limit.quick);
+});
 test.run('what the search asks is testicle\'s script.search with the words as typed, answered as {status, body: {items, more}}, the rows kept in the script table', 0.4, async function () {
   const w = world(ROWS);
   w.L.create(w.box, {});
@@ -47,14 +47,14 @@ test.run('what the search asks is testicle\'s script.search with the words as ty
   const got = await o.search({ text: 'spirit/a' });
   return (first === 1 && w.asked[0].text === '' && w.asked[1].text === 'spirit/a' && got.status === 200 && got.body.items.length === 1 && got.body.more === true
     && w.kept.length === 2 && w.kept[1].t === 'script' && w.kept[1].rows[0].name === 'spirit/a/script.js') || false;
-}, test.limit.quick);
+});
 test.run('the first payload is asked once when the list opens, with no words, and nothing more is asked until the user types', 0.4, async function () {
   const w = world(ROWS);
   w.L.create(w.box, {});
   await later();
   await later();
   return (w.asked.length === 1 && w.asked[0].text === '') || false;
-}, test.limit.quick);
+});
 test.run('a row is drawn by the script row, and the name a dropdown shows for a pick is the script\'s path', 0.4, async function () {
   const w = world(ROWS);
   w.L.create(w.box, {});
@@ -62,7 +62,7 @@ test.run('a row is drawn by the script row, and the name a dropdown shows for a 
   const o = w.made[0].o;
   const row = { name: 'spirit/a/script.js' };
   return (o.element(row) === row && o.name(row) === 'spirit/a/script.js' && o.name(null) === '') || false;
-}, test.limit.quick);
+});
 test.run('a pick goes to the caller\'s pick with the row and its key', 0.4, async function () {
   const w = world(ROWS);
   const picked = [];
@@ -71,21 +71,21 @@ test.run('a pick goes to the caller\'s pick with the row and its key', 0.4, asyn
   const row = { name: 'x' };
   w.made[0].o.pick(row, 'spirit/a/script.js');
   return (picked.length === 1 && picked[0][0] === row && picked[0][1] === 'spirit/a/script.js') || false;
-}, test.limit.quick);
+});
 test.run('destroy empties the container and destroys the search', 0.4, async function () {
   const w = world(ROWS);
   const h = w.L.create(w.box, {});
   await later();
   h.destroy();
   return (w.box.innerHTML === '') || false;
-}, test.limit.quick);
+});
 test.run('it hands out create and nothing else', 0.2, function () {
   return (Object.keys(world(ROWS).L).join(',') === 'create') || false;
-}, test.limit.quick);
+});
 test.run('the script list built on the file list is gone: spirit/element/search/script/list/script.js does not exist', 0.2, function () {
   return !fs.existsSync(path.join(RUN, 'spirit', 'element', 'search', 'script', 'list', 'script.js'));
-}, test.limit.quick);
+});
 test.run('the script search asks testicle.script.search', 0.4, function () {
   const src = fs.readFileSync(FILE, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\'"])\/\/.*$/gm, '$1');
   return /script\.search/.test(src) || false;
-}, test.limit.quick);
+});

@@ -30,12 +30,12 @@ const f = path.join(RUN, 'spirit', 'peer', 'post', 'script.js');
 test.run('peerPost.js is read, and its code, comments left out, still holds a line of code', 0.2, function () {
   const c = code(f);
   return (c !== null && /module\.exports/.test(c)) || false;
-}, test.limit.quick);
+});
 test.run('peerPost.js\'s code names no admitted mark', 0.2, function () {
   const h = hits(f, /admit/i);
   if (h === null) return false;
   return !h.length || false;
-}, test.limit.quick);
+});
 
 let posted = null;
 test.run('a post is handed hints, and the body that leaves for the relay is kept', 0.2, async function () {
@@ -53,15 +53,15 @@ test.run('a post is handed hints, and the body that leaves for the relay is kept
       .map(function (b) { return b.args; })[0] || null;
   } catch (e) { return false; } finally { try { fs.rmSync(home, { recursive: true, force: true }); } catch (e) {  } }
   return !!posted || false;
-}, test.limit.slow, { why: 'it posts through a peer post with a 500 ms wait' });
+}, { why: 'it posts through a peer post with a 500 ms wait' });
 test.run('a post carries no hints', 0.2, function () {
   if (!posted) return false;
   return posted.hints === undefined || false;
-}, test.limit.quick);
+});
 test.run('a post carries no hint signature', 0.2, function () {
   if (!posted) return false;
   return posted.hintSig === undefined || false;
-}, test.limit.quick);
+});
 
 function scratchPost(request, extra) {
   const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
@@ -91,14 +91,14 @@ test.run('a post the relay took granting 60 ms, no receipt coming, ends failed, 
   while (Date.now() < until && !end) { await pause(20); end = G.w.events.filter(function (e) { return e.status === 'failed' || e.status === 'expired' || e.status === 'delivered'; })[0] || null; }
   G.end = end;
   return (!!end && end.status === 'failed' && end.why === 'no-answer' && end.at - t0 < 1000) || false;
-}, test.limit.slow, { why: 'it waits up to 3 s for the post to end' });
+}, { why: 'it waits up to 3 s for the post to end' });
 test.run('once that post ended no-answer, a second post to the same peer goes out to the relay', 0.2, async function () {
   if (!G.end) return false;
   Promise.resolve(G.w.pp.post('https://relay.example', G.peer, 'hello two')).catch(function () {});
   const until = Date.now() + 2000;
   while (Date.now() < until && G.sent.length < 2) await pause(20);
   return (G.sent.length === 2 && G.sent[1].text === 'hello two') || false;
-}, test.limit.slow, { why: 'it waits up to 2 s for the second post to leave' });
+}, { why: 'it waits up to 2 s for the second post to leave' });
 function cardAskTo(w) {
   const from = w.auth.generateIdentity('asker');
   const text = JSON.stringify({ v: 1, body: { card: true } });
@@ -116,7 +116,7 @@ test.run('a card ask that brought no card does not hold off the next: a second p
   const one = await Promise.resolve(w.pp.post('https://relay.example', peer, 'hello one')).catch(function (e) { return { ok: false, error: String(e) }; });
   const two = await Promise.resolve(w.pp.post('https://relay.example', peer, 'hello two')).catch(function (e) { return { ok: false, error: String(e) }; });
   return (!!one && one.status === 428 && !!two && asks.length === 2) || false;
-}, test.limit.slow, { why: 'each post waits for its card ask to end with no answer' });
+}, { why: 'each post waits for its card ask to end with no answer' });
 test.run('a receipt the relay refuses is written down: dir out, kind reply, outcome refused, the relay\'s code and status, its hash', 0.2, async function () {
   const w = scratchPost(function (url, method, route, body) {
     if (body && body.call === 'spirit.relay.reply') return Promise.resolve({ status: 410, text: JSON.stringify({ ok: false, code: 'no-way-back', error: 'the way back is gone' }) });
@@ -126,7 +126,7 @@ test.run('a receipt the relay refuses is written down: dir out, kind reply, outc
   await Promise.resolve(w.pp.onRequest('https://relay.example', ask.body));
   await pause(50);
   return w.notes.some(function (n) { return n.dir === 'out' && n.kind === 'reply' && n.outcome === 'refused' && n.code === 'no-way-back' && n.status === 410 && n.hash === ask.hash; }) || false;
-}, test.limit.quick);
+});
 test.run('a receipt whose post to the relay fails outright is written down: dir out, kind reply, outcome refused, status 0, its hash', 0.2, async function () {
   const w = scratchPost(function (url, method, route, body) {
     if (body && body.call === 'spirit.relay.reply') return Promise.reject(new Error('socket hang up'));
@@ -136,7 +136,7 @@ test.run('a receipt whose post to the relay fails outright is written down: dir 
   await Promise.resolve(w.pp.onRequest('https://relay.example', ask.body));
   await pause(50);
   return w.notes.some(function (n) { return n.dir === 'out' && n.kind === 'reply' && n.outcome === 'refused' && n.status === 0 && n.hash === ask.hash; }) || false;
-}, test.limit.quick);
+});
 
 function relayNodeCard(relay, owner, breakSig) {
   const nodeCard = SPIRIT.requireScript('spirit/nodeCard/script.js');
@@ -174,15 +174,15 @@ test.run('a relay\'s node card read by the node is kept on the relay\'s contact 
   let card = null;
   try { const E = SPIRIT.requireScript('spirit/contact/engine/script.js'); card = E.cardOf(E.byPublicKey(RN.w.home, RN.relay.publicKey)); } catch (e) { card = null; }
   return (!!card && card.publicKey === RN.relay.publicKey) || false;
-}, test.limit.slow, { why: 'the card read waits out the stranger gap before it is sent' });
+}, { why: 'the card read waits out the stranger gap before it is sent' });
 test.run('the relay\'s cipher key is read back from its row on disc by a process that never read the card', 0.4, function () {
   if (!RN.w) return false;
   return sealKeyOnDisc(RN.w.home, RN.relay.publicKey) === RN.relay.sealPublicKey || false;
-}, test.limit.slow, { why: 'it reads the row in a node process of its own' });
+}, { why: 'it reads the row in a node process of its own' });
 test.run('a relay\'s node card whose signature fails is not kept on its row', 0.4, async function () {
   const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
   const relay = auth.generateIdentity('zzforged');
   const w = keepingPost(auth, relay, relayNodeCard(relay, '', true));
   try { await w.pp.relayKey('https://zzforged.example'); } catch (e) {  }
   return sealKeyOnDisc(w.home, relay.publicKey) === '' || false;
-}, test.limit.slow, { why: 'the card read waits out the stranger gap, then a process of its own reads the row' });
+}, { why: 'the card read waits out the stranger gap, then a process of its own reads the row' });

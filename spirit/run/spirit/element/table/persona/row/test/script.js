@@ -41,11 +41,11 @@ test.run('the file runs on a window of its own, with a stand-in for the row elem
   world();
   W.up = true;
   return true;
-}, test.limit.quick);
+});
 test.run('before it runs, the page has no persona row element', 0.2, function () {
   if (!W.up) return false;
   return at('spirit.element.table.persona.row') === undefined || false;
-}, test.limit.quick);
+});
 test.run('it places spirit.element.table.persona.row, with create', 0.2, async function () {
   if (!W.up) return false;
   W.from = W.required.length;
@@ -53,12 +53,12 @@ test.run('it places spirit.element.table.persona.row, with create', 0.2, async f
   await settle();
   E.row = at('spirit.element.table.persona.row');
   return (!!E.row && typeof E.row.create === 'function') || false;
-}, test.limit.quick);
+});
 test.run('as it loads, it requires the agent branch\'s interface, spirit/app/agent/script.js, and no data.js', 0.2, function () {
   if (!W.up) return false;
   const own = W.required.slice(W.from);
   return (own.indexOf('spirit/app/agent/script.js') !== -1 && !own.some(function (p) { return /data\.js$/.test(p); })) || false;
-}, test.limit.quick);
+});
 
 test.run('create, given a container, an id, added as true and the detail pane, makes the tables\' row element in that container', 0.2, async function () {
   if (!E.row) return false;
@@ -67,53 +67,53 @@ test.run('create, given a container, an id, added as true and the detail pane, m
   await settle();
   E.m = W.made[W.made.length - 1];
   return (!!E.m && E.m.container === E.box) || false;
-}, test.limit.quick);
+});
 test.run('it loads the row element itself, spirit/element/table/row/script.js', 0.2, function () {
   if (!W.up) return false;
   return W.required.indexOf(ROW) !== -1 || false;
-}, test.limit.quick);
+});
 test.run('the row element is told its table, persona, and the row\'s id', 0.2, function () {
   if (!E.m) return false;
   return (E.m.o.table === 'persona' && E.m.o.id === 'ID1') || false;
-}, test.limit.quick);
+});
 test.run('a row just made by Add is told to the row element as added, true', 0.2, function () {
   if (!E.m) return false;
   return E.m.o.added === true || false;
-}, test.limit.quick);
+});
 test.run('the title row\'s look is the detail pane\'s look of the persona table', 0.2, function () {
   if (!E.m) return false;
   return (looks.indexOf('persona') !== -1 && !!E.m.o.look && E.m.o.look.name === 'the persona look') || false;
-}, test.limit.quick);
+});
 test.run('its fields are the persona table\'s label, persona and model, and no bundle', 0.2, function () {
   if (!E.m) return false;
   return JSON.stringify(plain(E.m.o.fields).filter(function (f) { return f.field !== 'temperature'; })) === JSON.stringify([{'field':'label','kind':'name'},{'field':'persona','kind':'code'},{'field':'model','kind':'pick','pick':'model'}]) || false;
-}, test.limit.quick);
+});
 test.run('its model is chosen by the same model pick the job\'s detail has', 0.2, function () {
   if (!E.m) return false;
   const m = fieldOf('model');
   return (!!m && m.kind === 'pick' && m.pick === 'model' && !fieldOf('provider')) || false;
-}, test.limit.quick);
+});
 test.run('it has a field Temperature, for temperature', 0.2, function () {
   if (!E.m) return false;
   const f = fieldOf('temperature');
   return (!!f && /temperature/i.test(String(f.label || ''))) || false;
-}, test.limit.quick);
+});
 test.run('its mandatory fields are icon and label, as its server names them', 0.2, function () {
   if (!E.m) return false;
   return JSON.stringify(E.m.o.required) === JSON.stringify(["icon", "label"]) || false;
-}, test.limit.quick);
+});
 test.run('its destroy destroys the row element it made', 0.2, function () {
   if (!E.made || !E.m) return false;
   E.made.destroy();
   return E.m.destroyed === true || false;
-}, test.limit.quick);
+});
 test.run('an added flag that is anything but true is told as false, and with no detail pane there is no look', 0.2, async function () {
   if (!E.row) return false;
   E.row.create({ id: 'box2' }, 'ID2', 'yes');
   await settle();
   const m = W.made[W.made.length - 1];
   return (!!m && m.o.id === 'ID2' && m.o.added === false && m.o.look === null) || false;
-}, test.limit.quick);
+});
 test.run('destroyed before the row element has loaded, it makes none', 0.2, async function () {
   if (!E.row) return false;
   let open = null;
@@ -124,7 +124,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
   open(W.row); W.held = null;
   await settle();
   return W.made.length === n || false;
-}, test.limit.quick);
+});
 
 (function () {
   const { providedNode, providedPage, findChrome, until, labCall } = S.requireScript('spirit/testicle/headLessChrome/script.js');
@@ -157,14 +157,14 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     const drawn = await page("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/element/table/persona/row/script.js'); }).then(function (R) { var d = document.createElement('div'); d.id = 'row'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;overflow:auto'; document.body.appendChild(d); R.create(d, '" + made.id + "', false, { look: function (t) { return { icon: '•', name: t }; } }); return true; }, function () { return false; })");
     const opened = await until(function () { return page("(function () { var b = Array.prototype.filter.call(document.querySelectorAll('#row button'), function (x) { return /Pick a model/.test(x.textContent); })[0]; if (!b) return false; b.click(); return true; })()"); }, 8000);
     return (drawn === true && !!opened) || false;
-  }, test.limit.long, { why: 'a node, the agent server and a browser are started' });
+  }, { why: 'a node, the agent server and a browser are started' });
   test.run('its model dropdown leaves out a model with a task named', 0.2, async function () {
     const t = function () { return page("(document.getElementById('row') || {}).innerText || ''"); };
     const idle = function () { return page("(function () { var l = document.querySelectorAll('#row [data-idle]'); return l.length > 0 && Array.prototype.every.call(l, function (x) { return x.getAttribute('data-idle') === 'yes'; }); })()"); };
     const shown = await until(async function () { return String(await t()).indexOf('m-plain') !== -1 && !!(await idle()); }, 8000);
     const painted = String(await t()).indexOf('m-painter') !== -1;
     return (!!shown && !painted) || false;
-  }, test.limit.slow, { why: 'the page draws the dropdown' });
+  }, { why: 'the page draws the dropdown' });
 
   const SLIDER = "document.querySelector('#row input[type=range]')";
   const draw = function () {
@@ -186,29 +186,29 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     const s = await slider();
     const r = await call('spirit.app.agent.persona.get', { id: B.persona });
     return (!!shown && !!s && s.min === 0 && s.max === 2 && /model default/.test(s.text) && !!r && r.temperature === -1) || false;
-  }, test.limit.slow, { why: 'the page draws the row' });
+  }, { why: 'the page draws the row' });
   test.run('the slider\'s track runs from blue to red', 0.2, async function () {
     if (!B.persona) return false;
     const ok = await page("(function () { var all = document.querySelectorAll('#row, #row *'); for (var k = 0; k < all.length; k++) { var g = getComputedStyle(all[k]).backgroundImage || ''; if (g.indexOf('gradient') === -1) continue; var c = g.match(/rgba?\\(\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*\\d+/g) || []; if (c.length < 2) continue; var n = function (t) { return t.match(/\\d+/g).map(Number); }; var a = n(c[0]), z = n(c[c.length - 1]); if (a[2] > a[0] && z[0] > z[2]) return true; } return false; })()");
     return ok === true || false;
-  }, test.limit.slow, { why: 'the page draws the row' });
+  }, { why: 'the page draws the row' });
   test.run('moved to 1.2 and left, it shows 1.2 in place of "model default", and the persona holds 1.2', 0.2, async function () {
     if (!B.persona || (await slid(1.2)) !== true) return false;
     const s = await slider();
     return (!!s && s.value === 1.2 && /1\.2/.test(s.text) && s.text.indexOf('model default') === -1 && !!(await held(1.2))) || false;
-  }, test.limit.slow, { why: 'the page saves the row' });
+  }, { why: 'the page saves the row' });
   test.run('drawn again, the slider stands on 1.2 and does not say "model default"', 0.2, async function () {
     if (!B.persona || !(await held(1.2)) || (await draw()) !== true) return false;
     const shown = await until(async function () { const s = await slider(); return !!s && /Temperature/.test(s.text); }, 8000);
     const s = await slider();
     return (!!shown && !!s && s.value === 1.2 && /1\.2/.test(s.text) && s.text.indexOf('model default') === -1) || false;
-  }, test.limit.slow, { why: 'the page draws the row' });
+  }, { why: 'the page draws the row' });
   test.run('reset makes it unset again: the slider says "model default" and the persona holds -1', 0.2, async function () {
     if (!B.persona || !(await held(1.2)) || (await reset()) !== true) return false;
     const back = await held(-1);
     const s = await slider();
     return (!!back && !!s && /model default/.test(s.text)) || false;
-  }, test.limit.slow, { why: 'the page saves the row' });
+  }, { why: 'the page saves the row' });
 }());
 
 (function () {
@@ -253,12 +253,12 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     const mounted = await rPage("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/element/table/persona/row/script.js'); }).then(function (M) { var d = document.createElement('div'); d.id = 'pr'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;overflow:auto'; document.body.appendChild(d); M.create(d, " + JSON.stringify(R.persona) + ", false, { look: function (t) { return { icon: '🧠', name: t }; } }); return true; }, function () { return false; })");
     await until(async function () { return !!(await rPage("Array.from(document.querySelectorAll('#pr button')).some(function (x) { return /Pick a model|gemma|other-a/.test(x.innerText) && /field$/.test(x.id); })")); }, 8000);
     return (mounted === true) || false;
-  }, test.limit.long, { why: 'a node, the agent server and a browser are started' });
+  }, { why: 'a node, the agent server and a browser are started' });
   test.run('the opened Model picker has a provider dropdown, and lists every model', 0.2, async function () {
     await open();
     await until(async function () { return await providerFields() === 1 && await offered() === 'gemma-a,gemma-b,other-a'; }, 8000);
     return (await providerFields() === 1 && await offered() === 'gemma-a,gemma-b,other-a') || false;
-  }, test.limit.slow, { why: 'a page is driven' });
+  }, { why: 'a page is driven' });
   test.run('with Bprov picked in it the picker lists only gemma-b', 0.2, async function () {
     const before = Number(await shownWords('Bprov')) || 0;
     await openFilter();
@@ -266,7 +266,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     await pressWords('Bprov');
     await until(async function () { return await offered() === 'gemma-b'; }, 5000);
     return (await offered() === 'gemma-b') || false;
-  }, test.limit.slow, { why: 'a page is driven' });
+  }, { why: 'a page is driven' });
   test.run('with Aprov picked in it the picker lists gemma-a and other-a', 0.2, async function () {
     const before = Number(await shownWords('Aprov')) || 0;
     await openFilter();
@@ -274,7 +274,7 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     await pressWords('Aprov');
     await until(async function () { return await offered() === 'gemma-a,other-a'; }, 5000);
     return (await offered() === 'gemma-a,other-a') || false;
-  }, test.limit.slow, { why: 'a page is driven' });
+  }, { why: 'a page is driven' });
   test.run('in the opened Model picker a rated model carries 🟢 and an unrated one none (the two of Aprov are listed, gemma-a rated)', 0.2, async function () {
     const found = await rCall('spirit.app.agent.model.search', { text: '' });
     const it = ((found || {}).items || []).filter(function (i) { try { return JSON.parse(i.label).label === 'gemma-a'; } catch (e) { return false; } })[0];
@@ -283,5 +283,5 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     const marked = function (name) { return rPage("(function () { var e = Array.from(document.querySelectorAll('#pr *')).filter(function (x) { return String(x.textContent).trim() === " + JSON.stringify(name) + " && !Array.from(x.children).some(function (k) { return String(k.textContent).trim() === " + JSON.stringify(name) + "; }); })[0]; var row = e ? (e.closest('tr') || e.parentElement) : null; return row ? row.innerText.indexOf('🟢') !== -1 : null; }())"); };
     await until(async function () { return await marked('gemma-a') === true && await marked('other-a') === false; }, 8000);
     return (await marked('gemma-a') === true && await marked('other-a') === false) || false;
-  }, test.limit.slow, { why: 'a page is read' });
+  }, { why: 'a page is read' });
 }());

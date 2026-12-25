@@ -19,14 +19,14 @@ test.run('spirit/grant/script.js is there and loads', 0.2, function () {
   if (!fs.existsSync(SUBJECT)) return false;
   try { iface = require(SUBJECT); } catch (e) { iface = null; }
   return (!!iface && typeof iface === 'object') || false;
-}, test.limit.quick);
+});
 test.run('spirit/grant/client/script.js is there', 0.2, function () {
   return fs.existsSync(path.join(RUN, 'spirit', 'grant', 'client', 'script.js')) || false;
-}, test.limit.quick);
+});
 test.run('its verbs are exactly add, delete, get and search', 0.2, function () {
   const verbs = iface && iface.verbs;
   return (!!verbs && (Array.isArray(verbs) ? verbs.slice() : Object.keys(verbs)).sort().join() === 'add,delete,get,search') || false;
-}, test.limit.quick);
+});
 
 const W = { node: null, tree: null };
 test.after(function () {
@@ -41,15 +41,15 @@ test.run('a scratch node comes up, and its api is read', 0.2, async function () 
   const list = (await ask(W.node.base, 'spirit.branch', {})).body;
   W.list = list && Array.isArray(list.branches) ? list.branches : null;
   return (!!W.list && W.list.length > 0) || false;
-}, test.limit.slow, { why: 'it starts a scratch node and asks its api' });
+}, { why: 'it starts a scratch node and asks its api' });
 test.run('the node serves spirit.grant with its four verbs', 0.2, async function () {
   if (!W.list || W.list.indexOf(TABLE) === -1) return false;
   const v = await verbsOf(TABLE);
   return ['add', 'delete', 'get', 'search'].every(function (x) { return v.indexOf(x) !== -1; }) || false;
-}, test.limit.quick);
+});
 test.run('the node serves no auth branch any more', 0.2, function () {
   return (!!W.list && W.list.indexOf('auth') === -1 && W.list.indexOf('spirit.auth') === -1) || false;
-}, test.limit.quick);
+});
 
 const KEY = 'MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=';
 const PATH = 'spirit.card';
@@ -57,26 +57,26 @@ const holds = function (r) { const items = (r.body && r.body.items) || []; retur
 test.run('spirit.grant.add gives a key a served path', 0.2, async function () {
   if (!W.node || !W.node.up) return false;
   return (await ask(W.node.base, 'spirit.grant.add', { key: KEY, path: PATH })).status === 200 || false;
-}, test.limit.quick);
+});
 test.run('spirit.grant.search finds that grant', 0.2, async function () {
   if (!W.node || !W.node.up) return false;
   return holds(await ask(W.node.base, 'spirit.grant.search', { text: PATH })) || false;
-}, test.limit.quick);
+});
 test.run('spirit.grant.delete takes it back, and search no longer finds it', 0.2, async function () {
   if (!W.node || !W.node.up) return false;
   const del = await ask(W.node.base, 'spirit.grant.delete', { key: KEY, path: PATH });
   return (del.status === 200 && !holds(await ask(W.node.base, 'spirit.grant.search', { text: PATH }))) || false;
-}, test.limit.quick);
+});
 test.run('the old auth.grant is no verb of the node any more', 0.2, async function () {
   if (!W.node || !W.node.up) return false;
   const r = await ask(W.node.base, 'auth.grant', { key: KEY, path: PATH });
   return (r.status >= 400 && r.status < 500) || false;
-}, test.limit.quick);
+});
 
 test.run('the node serves spirit.contact with faceable, and no branch named contact', 0.2, async function () {
   if (!W.list || W.list.indexOf('spirit.contact') === -1 || W.list.indexOf('contact') !== -1) return false;
   return (await verbsOf('spirit.contact')).indexOf('faceable') !== -1 || false;
-}, test.limit.quick);
+});
 test.run('spirit.grant.add grants spirit.contact.faceable to a key, search finds it, and delete takes it back', 0.2, async function () {
   if (!W.node || !W.node.up) return false;
   const FACEABLE = 'spirit.contact.faceable';
@@ -86,4 +86,4 @@ test.run('spirit.grant.add grants spirit.contact.faceable to a key, search finds
   const del = await ask(W.node.base, 'spirit.grant.delete', { key: KEY, path: FACEABLE });
   return (r.status === 200 && !!r.body && r.body.code !== 'owner-only' && found && del.status === 200 &&
     !has(await ask(W.node.base, 'spirit.grant.search', { text: FACEABLE }))) || false;
-}, test.limit.quick);
+});

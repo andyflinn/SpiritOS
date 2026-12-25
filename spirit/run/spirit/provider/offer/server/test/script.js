@@ -22,35 +22,35 @@ test.run('verbs answers search, get, add, set and delete, and JOB names the bran
   W.provider = providers.add.handler({ icon: 'a', label: 'zhost', url: 'http://x/v1' }).id;
   W.v = O.verbs(node());
   return (Object.keys(W.v).sort().join(',') === 'add,delete,get,search,set' && O.JOB === 'spirit.provider.offer' && !!W.provider) || false;
-}, test.limit.quick);
+});
 test.run('an api\'s first row is its default', 0.2, function () {
   W.one = ask('add', { api: API, provider: W.provider, icon: 'a', label: 'zone' }).id;
   return (!!W.one && isDefault(W.one) === true) || false;
-}, test.limit.quick);
+});
 test.run('marking a second row moves the default to it', 0.2, function () {
   W.two = ask('add', { api: API, provider: W.provider, icon: 'a', label: 'ztwo' }).id;
   const before = isDefault(W.two);
   ask('set', { id: W.two, default: true });
   return (!!W.two && before === false && isDefault(W.two) === true && isDefault(W.one) === false) || false;
-}, test.limit.quick);
+});
 test.run('the default row is not unmarked while its api has other rows', 0.2, function () {
   return (ask('set', { id: W.two, default: false }).refusal === 'default-needed' && isDefault(W.two) === true) || false;
-}, test.limit.quick);
+});
 test.run('the default row is not deleted while its api has other rows', 0.2, function () {
   return (ask('delete', { id: W.two }).refusal === 'default-needed' && isDefault(W.two) === true) || false;
-}, test.limit.quick);
+});
 test.run('a row for an api that is no folder is refused', 0.2, function () {
   return ask('add', { api: 'spirit/api/zznone', provider: W.provider, icon: 'a', label: 'z' }).refusal === 'no-such-branch' || false;
-}, test.limit.quick);
+});
 test.run('a row naming a provider that is not there is refused', 0.2, function () {
   return ask('add', { api: API, provider: 'nobody', icon: 'a', label: 'z' }).refusal === 'bad-request' || false;
-}, test.limit.quick);
+});
 test.run('search is narrowed by api and by provider', 0.2, function () {
   return (ask('search', { api: API, provider: W.provider }).items.length === 2 && ask('search', { api: 'spirit/api/zznone' }).items.length === 0 && ask('search', { provider: 'nobody' }).items.length === 0) || false;
-}, test.limit.quick);
+});
 test.run('a deleted row is told gone on the branch\'s job, as shown draws it', 0.2, function () {
   W.news.length = 0;
   ask('delete', { id: W.one });
   const n = W.news.filter(function (x) { return x.job === O.JOB && x.data.row.id === W.one; })[0];
   return (!!n && n.data.gone === true && n.data.row['default'] === false && JSON.stringify(O.shown({ id: 'i', api: 'a', provider: 'p', icon: 'x', label: 'l', default: 1, settings: 'no json' })) === JSON.stringify({ id: 'i', api: 'a', provider: 'p', icon: 'x', label: 'l', default: true, settings: {} })) || false;
-}, test.limit.quick);
+});

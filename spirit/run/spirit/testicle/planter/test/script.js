@@ -29,7 +29,7 @@ test.run('a planted file over an old one, a new file in new folders, and a remov
   T.end();
   q.restore();
   return (planted && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' && !fs.existsSync(path.join(TREE, 'a')) && fs.readFileSync(path.join(TREE, 'kept', 'gone.js'), 'utf8') === 'there') || false;
-}, test.limit.quick);
+});
 test.run('a file planted twice is put back to what stood before the first plant', 0.4, function () {
   seed();
   const p = P.planter(TREE);
@@ -37,7 +37,7 @@ test.run('a file planted twice is put back to what stood before the first plant'
   p.plant('kept/old.js', 'two');
   p.restore();
   return fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' || false;
-}, test.limit.quick);
+});
 test.run('keep writes nothing, and a file kept and then changed by another hand is put back as it was kept', 0.4, function () {
   seed();
   const file = path.join(TREE, 'kept', 'old.js');
@@ -48,20 +48,20 @@ test.run('keep writes nothing, and a file kept and then changed by another hand 
   fs.writeFileSync(file, 'changed elsewhere');
   p.restore();
   return (untouched && fs.readFileSync(file, 'utf8') === 'old') || false;
-}, test.limit.quick);
+});
 test.run('it plants nothing outside the tree it is given', 0.4, function () {
   seed();
   const p = P.planter(TREE);
   let refused = false;
   try { p.plant('../escaped.js', 'x'); } catch (e) { refused = true; }
   return (refused && !fs.existsSync(path.join(path.dirname(TREE), 'escaped.js'))) || false;
-}, test.limit.quick);
+});
 test.run('a process that ends without its clean-up step, even by an error, still puts its plants back', 0.6, function () {
   seed();
   const code = "const P = require(" + JSON.stringify(path.join(spirit.runRoot, 'spirit/testicle/planter/script.js')) + "); const p = P.planter(" + JSON.stringify(TREE) + "); p.plant('kept/old.js', 'crash'); p.plant('x/y.js', 'z'); throw new Error('zz crash');";
   childNode.run({ args: ['-e', code], encoding: 'buffer' });
   return (fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' && !fs.existsSync(path.join(TREE, 'x'))) || false;
-}, test.limit.slow, { why: 'it runs a child process that plants and throws' });
+}, { why: 'it runs a child process that plants and throws' });
 test.run('planted runs a plant step of plain file writes, a new app folder with its files and an old file overwritten, and puts all of it back when the suite ends', 0.6, function () {
   seed();
   const T = fake();
@@ -79,7 +79,7 @@ test.run('planted runs a plant step of plain file writes, a new app folder with 
   try { fs.rmSync(outside, { force: true }); } catch (e) {  }
   T.end();
   return (planted && left && !fs.existsSync(path.join(TREE, 'app')) && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' && fs.writeFileSync.name !== '') || false;
-}, test.limit.quick);
+});
 test.run('a link to a folder, a link to a file and a second name of a file are taken away when the suite ends, and what they point at stays', 0.6, function () {
   seed();
   const T = fake();
@@ -92,7 +92,7 @@ test.run('a link to a folder, a link to a file and a second name of a file are t
   const seen = fs.readFileSync(path.join(TREE, 'links', 'folder', 'secret.json'), 'utf8') === 'zz' && fs.readFileSync(path.join(TREE, 'links', 'hard.json'), 'utf8') === 'zz' && (fileLinked === null || fs.readFileSync(path.join(TREE, 'links', 'file.json'), 'utf8') === 'zz');
   T.end();
   return (seen && fileLinked !== false && !fs.existsSync(path.join(TREE, 'links')) && !fs.existsSync(path.join(TREE, 'kept', 'secret.json')) && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old') || false;
-}, test.limit.quick);
+});
 test.run('during routes every write inside the tree, files, folders, links and removals, through a planter for the rest of the suite, and at its end puts all of it back and the file functions with it', 0.6, function () {
   seed();
   const T = fake();
@@ -109,7 +109,7 @@ test.run('during routes every write inside the tree, files, folders, links and r
   const left = fs.existsSync(outside);
   try { fs.rmSync(outside, { force: true }); } catch (e) {  }
   return (seen && left && !fs.existsSync(path.join(TREE, 'app')) && !fs.existsSync(path.join(TREE, 'zzlink')) && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' && fs.writeFileSync === writeBefore) || false;
-}, test.limit.quick);
+});
 test.run('a folder removed, with files in folders under it, comes back whole when the suite ends', 0.4, function () {
   seed();
   fs.mkdirSync(path.join(TREE, 'kept', 'deep'), { recursive: true });
@@ -119,7 +119,7 @@ test.run('a folder removed, with files in folders under it, comes back whole whe
   const gone = !fs.existsSync(path.join(TREE, 'kept'));
   T.end();
   return (gone && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' && fs.readFileSync(path.join(TREE, 'kept', 'deep', 'inner.js'), 'utf8') === 'inner') || false;
-}, test.limit.quick);
+});
 test.run('during leaves alone the folders it is told to, and routes the rest', 0.4, function () {
   seed();
   const T = fake();
@@ -130,4 +130,4 @@ test.run('during leaves alone the folders it is told to, and routes the rest', 0
   T.end();
   const stays = fs.existsSync(path.join(TREE, 'state', 'own.json'));
   return (stays && !fs.existsSync(path.join(TREE, 'kept', 'zz.js'))) || false;
-}, test.limit.quick);
+});

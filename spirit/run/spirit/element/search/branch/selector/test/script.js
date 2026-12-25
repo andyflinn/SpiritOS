@@ -92,30 +92,30 @@ let w, made, box, fam, seen, vl, fl, verbBox;
 
 test.run('spirit/element/search/branch/selector/script.js is there', 0.2, function () {
   return fs.existsSync(FILE) ? true : false;
-}, test.limit.quick);
+});
 test.run('spirit/element/apiBranchSelector.js is gone, so the rename leaves no copy', 0.2, function () {
   return !fs.existsSync(OLD) ? true : false;
-}, test.limit.quick);
+});
 test.run('it names no shellCreateListSearch', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
   const names = /shellCreateListSearch/.test(fs.readFileSync(FILE, 'utf8').replace(/\/\/.*$/gm, ''));
   return !names ? true : false;
-}, test.limit.quick);
+});
 test.run('it registers the branch selector with a create at its path, and createApiBranchSelector no more', 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
   w = world();
   await settle();
   made = w.E.search.branch.selector;
   return made && typeof made.create === 'function' && !('createApiBranchSelector' in w.E) ? true : false;
-}, test.limit.quick);
+});
 test.run('it loads its two halves itself, the branch list search/branch/list and the verb selector', 0.2, function () {
   if (!made || typeof made.create !== 'function') return false;
   return w.required.indexOf('spirit/element/search/branch/list/script.js') !== -1 && w.required.indexOf('spirit/element/search/branch/verb/script.js') !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('its halves load the fs branch\'s script, spirit/fs/script.js, and no data script', 0.2, function () {
   if (!made || typeof made.create !== 'function') return false;
   return w.asked.indexOf('spirit/fs/script.js') !== -1 && !w.asked.some(function (p) { return /data\.js$/.test(p); }) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('create appends the control to the container it is given and answers it', 0.2, function () {
   if (!made || typeof made.create !== 'function') return false;
@@ -124,63 +124,63 @@ test.run('create appends the control to the container it is given and answers it
   seen = [];
   fam.addEventListener('change', function () { seen.push(fam.value); });
   return box.kids.length === 1 && box.kids[0] === fam ? true : false;
-}, test.limit.quick);
+});
 test.run('it draws two probabilitySearch dropdowns', 0.2, async function () {
   if (!fam) return false;
   await settle();
   return w.lists.length === 2 && w.lists.every(function (l) { return l.opts.face === 'dropdown'; }) ? true : false;
-}, test.limit.quick);
+});
 test.run('it has BRANCH half and a verb half', 0.2, function () {
   if (!fam) return false;
   vl = w.lists.filter(function (l) { return l.opts.all === 'All Verbs'; })[0];
   fl = w.lists.filter(function (l) { return l !== vl; })[0];
   if (vl) verbBox = vl.host;
   return w.lists.length >= 2 && vl && fl ? true : false;
-}, test.limit.quick);
+});
 test.run('the option all is what the branch half reads when nothing is chosen', 0.2, function () {
   if (!vl || !fl) return false;
   return fl.opts.all === 'every branch' ? true : false;
-}, test.limit.quick);
+});
 test.run("its branches are the fs cache's branch folders, each by its dotted path", 0.2, function () {
   if (!vl || !fl) return false;
   return short(names(fl)) === short(['spirit.app.desk', 'spirit.fs']) ? true : false;
-}, test.limit.quick);
+});
 test.run('with nothing chosen, the verb half is hidden and branch, verb and value are empty', 0.2, function () {
   if (!vl || !fl) return false;
   return verbBox.hidden === true && fam.branch === '' && fam.verb === '' && fam.value === '' ? true : false;
-}, test.limit.quick);
+});
 test.run('a branch pick sets branch to it and value to the branch alone, with one change', 0.2, function () {
   if (!vl || !fl) return false;
   fl.opts.pick({ key: 'spirit/fs', path: 'spirit/fs', kind: 'folder', branch: true }, 'spirit/fs');
   return fam.branch === 'spirit.fs' && fam.verb === '' && fam.value === 'spirit.fs' && seen[seen.length - 1] === 'spirit.fs' ? true : false;
-}, test.limit.quick);
+});
 test.run("after a branch pick the verb half shows the verbs its script.js hands out", 0.2, async function () {
   if (!vl || !fl) return false;
   await settle();
   return verbBox.hidden === false && short(names(vl)) === short(['load', 'search']) ? true : false;
-}, test.limit.quick);
+});
 test.run('a verb pick sets verb to it and value to branch.verb', 0.2, function () {
   if (!vl || !fl) return false;
   vl.opts.pick({ key: 'search', name: 'search' }, 'search');
   return fam.verb === 'search' && fam.value === 'spirit.fs.search' ? true : false;
-}, test.limit.quick);
+});
 test.run('All Verbs picks the empty verb, and value is the branch again', 0.2, function () {
   if (!vl || !fl) return false;
   vl.opts.pick(null, '');
   return fam.verb === '' && fam.value === 'spirit.fs' ? true : false;
-}, test.limit.quick);
+});
 test.run('another branch clears the verb and lists its own verbs', 0.2, async function () {
   if (!vl || !fl) return false;
   fl.opts.pick({ key: 'spirit/app/desk', path: 'spirit/app/desk', kind: 'folder', branch: true }, 'spirit/app/desk');
   await settle();
   return fam.branch === 'spirit.app.desk' && fam.verb === '' && short(names(vl)) === short(['list', 'read']) ? true : false;
-}, test.limit.quick);
+});
 test.run("load lists the fs cache's branches another party's answer names, clears the choice and hides the verb half", 0.2, async function () {
   if (!vl || !fl) return false;
   await fam.load(function () { return Promise.resolve(OTHER); }); await settle();
   const flNow = w.lists.filter(function (l) { return l !== vl; }).pop();
   return fam.branch === '' && fam.value === '' && verbBox.hidden === true && short(names(flNow)) === short(['spirit.fs']) ? true : false;
-}, test.limit.quick);
+});
 
 let pane, paneList, paneSeen;
 test.run("given face pane, it draws the branch list alone, as a pane filling its box, and no verb half", 0.2, async function () {
@@ -194,20 +194,20 @@ test.run("given face pane, it draws the branch list alone, as a pane filling its
   const mine = w.lists.slice(n);
   paneList = mine[0] || null;
   return host.kids[0] === pane && mine.length === 1 && paneList.opts.face === 'pane' && / fill( |$)/.test(pane.className) && pane.style.overflow === 'hidden' ? true : false;
-}, test.limit.quick);
+});
 test.run("in the pane, a branch pressed is its branch and its value, with one change", 0.2, function () {
   if (!paneList) return false;
   paneList.opts.pick({ key: 'spirit/fs', path: 'spirit/fs', kind: 'folder', branch: true }, 'spirit/fs');
   return pane.branch === 'spirit.fs' && pane.value === 'spirit.fs' && paneSeen.length === 1 && paneSeen[0] === 'spirit.fs' ? true : false;
-}, test.limit.quick);
+});
 test.run("the pane, destroyed, leaves its box", 0.2, function () {
   if (!pane) return false;
   let removed = false;
   pane.parentNode = { removeChild: function (c) { removed = c === pane; } };
   pane.destroy();
   return removed ? true : false;
-}, test.limit.quick);
+});
 test.run('the api search and its branch list never ask the node for its api tree (spirit.apiTree)', 0.4, function () {
   if (!w) return false;
   return !w.treeAsked || false;
-}, test.limit.quick);
+});

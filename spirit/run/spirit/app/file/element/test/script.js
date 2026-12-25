@@ -95,49 +95,49 @@ const partThere = function (rel) { return fs.existsSync(path.join(RUN, rel)); };
 
 test.run('shell/files/ is gone', 0.2, function () {
   return !fs.existsSync(path.join(RUN, 'shell', 'files')) || false;
-}, test.limit.quick);
+});
 test.run('spirit/app/file/element/script.js is there', 0.2, function () {
   return fs.existsSync(path.join(APP, 'element', 'script.js')) || false;
-}, test.limit.quick);
+});
 test.run('no code names shell/files', 0.2, function () {
   const oldApp = codeNaming(/shell\/files\b/);
   return !oldApp.length || false;
-}, test.limit.quick);
+});
 
 test.run('it has an icon', 0.2, function () {
   const id = OWN();
   return (typeof id.icon === 'string' && id.icon.trim() !== '') || false;
-}, test.limit.quick);
+});
 test.run('its label is Files', 0.2, function () {
   const id = OWN();
   return id.label === 'Files' || false;
-}, test.limit.quick);
+});
 test.run('it is intrinsic', 0.2, function () {
   const id = OWN();
   return id.intrinsic === true || false;
-}, test.limit.quick);
+});
 test.run('it mounts on the shell, as a tile: its face is element/script.js', 0.2, function () {
   return partThere(PARTS.face) || false;
-}, test.limit.quick);
+});
 test.run('it has no server: no server/script.js, no cgi/script.js, and no api folder', 0.2, function () {
   return (!partThere(PARTS.server) && !partThere(PARTS.cgi) && !fs.existsSync(path.join(RUN, 'spirit', 'app', 'file', 'api'))) || false;
-}, test.limit.quick);
+});
 
 test.run('no script of spirit/app/file/ names the old shell or a shell/ path', 0.2, function () {
   const mine = filesUnder(APP).filter(function (f) { return /\.js$/.test(f) && f.split(path.sep).indexOf('test') === -1; });
   const old = mine.filter(function (f) { return /shell\/|spirit\.shell\b|\.shell\./.test(code(f)); }).map(function (f) { return path.relative(RUN, f); });
   return mine.length > 0 && !old.length ? true : false;
-}, test.limit.quick);
+});
 test.run('file.js draws with the shared list, spirit/element/search/file/script.js, which stays where it is', 0.2, function () {
   return (/spirit\/element\/search\/file\/script\.js/).test(code(path.join(APP, 'element', 'script.js'))) && fs.existsSync(path.join(RUN, 'spirit', 'element', 'search', 'file', 'script.js'))
     ? true : false;
-}, test.limit.quick);
+});
 
 test.run('the provided node is up for this suite, the files planted in its tree', 0.2, async function () {
   const N = await providedNode({ before: plant });
   W.N = N;
   return N.up && !!W.planted ? true : false;
-}, test.limit.slow, { setup: true, why: 'it plants files in the provided tree and waits until the node has taken them in' });
+}, { setup: true, why: 'it plants files in the provided tree and waits until the node has taken them in' });
 test.run('a Chrome page opens for this suite', 0.2, async function () {
   if (!W.N || !W.N.up) return false;
   const where = findChrome();
@@ -145,14 +145,14 @@ test.run('a Chrome page opens for this suite', 0.2, async function () {
   W.c = await providedPage(where);
   if (W.c.error) { W.c = null; return false; }
   return true;
-}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('the face shell opens in that page with its spirit ready', 0.2, async function () {
   if (!W.c) return false;
   await W.c.send('Page.navigate', { url: W.N.base + '/' });
   W.page = !!(await until(function () { return W.c.evaluate('!!(window.spirit && window.spirit.readyPromise && window.spirit.eventStream && document.body && document.readyState !== "loading")'); }, 20000));
   if (W.page) await W.c.evaluate(HANDS);
   return W.page || false;
-}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 const T = function (expr) { return W.c.evaluate('window.__t.' + expr); };
 const waitFor = function (expr, ms) { return until(function () { return W.c.evaluate('(function () { with (window.__t) { return !!(' + expr + '); } }())'); }, ms || 8000); };
 const selector = function (face) {
@@ -163,32 +163,32 @@ test.run('create(container) draws into it and answers { destroy }, and destroy l
   if (!W.page) return false;
   const made = await W.c.evaluate('(function () { var b = document.createElement("div"); b.id = "zzOwn"; b.style.cssText = "position:absolute;left:0;top:0;width:50%;height:50%"; document.body.appendChild(b); return Promise.resolve(spirit.requireScript("spirit/app/file/element/script.js")).then(function (E) { if (!E || typeof E.create !== "function") return false; var m = E.create(b); if (!m || typeof m.destroy !== "function") return false; return new Promise(function (r) { setTimeout(r, 2500); }).then(function () { var full = b.innerHTML.length > 0; m.destroy(); var empty = b.innerHTML === ""; b.remove(); return full && empty ? "ok" : false; }); }, function () { return false; }); }())');
   return made === 'ok' || false;
-}, test.limit.slow, { setup: true, why: 'it loads the element in Chrome and draws it' });
+}, { setup: true, why: 'it loads the element in Chrome and draws it' });
 
 test.run('the tiles show Files, with nothing pressed', 0.2, async function () {
   if (!W.page) return false;
   await selector('tiles');
   return await until(function () { return W.c.evaluate('(document.getElementById("zzBox").innerText || "").indexOf("Files") !== -1'); }, 8000) ? true : false;
-}, test.limit.quick);
+});
 test.run('its tile opens the list of files, the planted folder in it', 0.2, async function () {
   if (!W.page) return false;
   await W.c.evaluate('(function () { var t = Array.prototype.slice.call(document.querySelectorAll("#zzBox .app-icon")).filter(function (e) { return String(e.innerText).indexOf("Files") !== -1; })[0]; if (t) t.click(); return !!t; }())');
   return await waitFor('rows().indexOf("zzFiles") !== -1', 10000) ? true : false;
-}, test.limit.quick);
+});
 test.run('Files covers all of the tiles, with one bar in view reading 📁 Files', 0.2, async function () {
   if (!W.page) return false;
   return barIs(await T('bars()'), '📁 Files') || false;
-}, test.limit.quick);
+});
 test.run('Files has no title line and is named only once, in its bar', 0.2, async function () {
   if (!W.page) return false;
   return times(await T('text()'), /\bFiles\b/g) === 1 || false;
-}, test.limit.quick);
+});
 
 test.run('the pane has the Name, Size and Changed headers, each a sort', 0.2, async function () {
   if (!W.page) return false;
   const heads = await T('heads()');
   return ['Name*', 'Size*', 'Changed*'].every(function (h) { return heads.indexOf(h) !== -1; }) || false;
-}, test.limit.quick);
+});
 test.run('pressing Name again turns the order round', 0.2, async function () {
   if (!W.page) return false;
   const before = await T('rows()');
@@ -198,29 +198,29 @@ test.run('pressing Name again turns the order round', 0.2, async function () {
   await T('head("Name")');
   await waitFor('rows().join("|") === ' + JSON.stringify(before.join('|')), 5000);
   return before.length > 1 && short(after) === short(before.slice().reverse()) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('with no words a folder starts shut, its files not shown', 0.2, async function () {
   if (!W.page) return false;
   return (await T('rows()')).indexOf('zzFiles') !== -1 && (await T('rows()')).indexOf('zzFiles/notes.txt') === -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('a shut folder is 📁', 0.2, async function () {
   if (!W.page) return false;
   return String(await T('rowText("zzFiles")')).indexOf('📁') !== -1 || false;
-}, test.limit.quick);
+});
 test.run('a press opens it, and its files show', 0.2, async function () {
   if (!W.page) return false;
   await T('press("zzFiles")');
   return await waitFor('rows().indexOf("zzFiles/notes.txt") !== -1') ? true : false;
-}, test.limit.quick);
+});
 test.run('an open folder is 📂', 0.2, async function () {
   if (!W.page) return false;
   return String(await T('rowText("zzFiles")')).indexOf('📂') !== -1 || false;
-}, test.limit.quick);
+});
 test.run('a folder\'s press opens nothing over the list', 0.2, async function () {
   if (!W.page) return false;
   return barIs(await T('bars()'), '📁 Files') || false;
-}, test.limit.quick);
+});
 
 test.run('in the pane a text file shows 📜, a video 📹, an image 🌇, an audio file 🔊, a folder 📁 and any other file ❔', 0.2, async function () {
   if (!W.page) return false;
@@ -228,39 +228,39 @@ test.run('in the pane a text file shows 📜, a video 📹, an image 🌇, an au
   for (const k of Object.keys(ICON)) paneIcons[k] = String(await T('rowText(' + JSON.stringify(k) + ')'));
   const paneWrong = Object.keys(ICON).filter(function (k) { return paneIcons[k].indexOf(ICON[k]) === -1; });
   return !paneWrong.length || false;
-}, test.limit.quick);
+});
 test.run('a file of unknown kind is no longer 📄', 0.2, function () {
   if (!W.paneIcons) return false;
   const blob = W.paneIcons['zzFiles/blob.zzq'];
   return blob !== 'null' && blob.indexOf('📄') === -1 ? true : false;
-}, test.limit.quick);
+});
 
 test.run('the list has the toggle', 0.2, async function () {
   if (!W.page) return false;
   W.toggled = await T('toggle()');
   return W.toggled || false;
-}, test.limit.quick);
+});
 test.run('the toggle turns the rows into tiles', 0.2, async function () {
   if (!W.page) return false;
   return W.toggled && await waitFor('tiles().indexOf("zzFiles/notes.txt") !== -1') ? true : false;
-}, test.limit.quick);
+});
 test.run('the tiles show the same icons as the pane', 0.2, async function () {
   if (!W.page) return false;
   const tileIcons = {};
   for (const k of Object.keys(ICON)) tileIcons[k] = String(await T('rowText(' + JSON.stringify(k) + ')'));
   const tileWrong = Object.keys(ICON).filter(function (k) { return tileIcons[k].indexOf(ICON[k]) === -1; });
   return !tileWrong.length || false;
-}, test.limit.quick);
+});
 test.run('the toggle turns the tiles back into the pane', 0.2, async function () {
   if (!W.page) return false;
   return W.toggled && await T('toggle()') && await waitFor('rows().indexOf("zzFiles/notes.txt") !== -1 && tiles().length === 0') ? true : false;
-}, test.limit.quick);
+});
 
 test.run('a name is found while its folder is shut', 0.2, async function () {
   if (!W.page) return false;
   await T('type("deep")');
   return await waitFor('rows().indexOf("zzFiles/inner/deep.txt") !== -1') ? true : false;
-}, test.limit.slow, { why: 'it types a name and waits for the rows' });
+}, { why: 'it types a name and waits for the rows' });
 test.run('in contents both files holding the word are found, ranked above the files it misses', 0.2, async function () {
   if (!W.page) return false;
   await T('filter("in", "contents")');
@@ -268,44 +268,44 @@ test.run('in contents both files holding the word are found, ranked above the fi
   await T('search()');
   const hits = 'rows().indexOf("zzFiles/notes.txt") !== -1 && rows().indexOf("zzFiles/inner/deep.txt") !== -1 && rows().slice(0, 3).indexOf("zzFiles/notes.txt") !== -1 && rows().slice(0, 3).indexOf("zzFiles/inner/deep.txt") !== -1';
   return await waitFor(hits, 15000) ? true : false;
-}, test.limit.slow, { setup: true, why: 'it searches the contents on the node and waits' });
+}, { setup: true, why: 'it searches the contents on the node and waits' });
 test.run('the file with two matches ranks above the one with one', 0.2, async function () {
   if (!W.page) return false;
   const ranked = await T('rows()');
   return ranked.indexOf('zzFiles/notes.txt') !== -1 && ranked.indexOf('zzFiles/notes.txt') < ranked.indexOf('zzFiles/inner/deep.txt') ? true : false;
-}, test.limit.quick);
+});
 
 test.run('the text opens with the words marked', 0.2, async function () {
   if (!W.page) return false;
   await T('press("zzFiles/notes.txt")');
   return await waitFor('marked().length > 0', 15000) ? true : false;
-}, test.limit.quick, { setup: true, why: "it opens what the next checks read" });
+}, { setup: true, why: "it opens what the next checks read" });
 test.run('what is marked is the word searched', 0.2, async function () {
   if (!W.page) return false;
   return (await T('marked()')).length > 0 && (await T('marked()')).every(function (m) { return /zzquokka/i.test(m); }) ? true : false;
-}, test.limit.quick);
+});
 test.run('the opened text covers all of Files, with one bar in view reading ✏️ Text Editor: notes.txt', 0.2, async function () {
   if (!W.page) return false;
   return barIs(await T('bars()'), '✏️ Text Editor: notes.txt') || false;
-}, test.limit.quick);
+});
 test.run('the list is out of view while the file is over it', 0.2, async function () {
   if (!W.page) return false;
   W.overList = barIs(await T('bars()'), /notes\.txt$/);
   return W.overList && (await T('rows()')).length === 0 ? true : false;
-}, test.limit.quick);
+});
 test.run('the opened text shows its whole self, the file picker too, also when launched from Files', 0.2, async function () {
   if (!W.page) return false;
   return W.overList && (await T('pickers()')) === 1 ? true : false;
-}, test.limit.quick);
+});
 test.run('its ✕ shows the list again', 0.2, async function () {
   if (!W.page) return false;
   await T('close("notes.txt")');
   return await waitFor('rows().indexOf("zzFiles/notes.txt") !== -1') ? true : false;
-}, test.limit.quick);
+});
 test.run('the list is as it was left, its words kept', 0.2, async function () {
   if (!W.page) return false;
   return (await T('rows()')).indexOf('zzFiles/notes.txt') !== -1 && (await T('words()')) === 'zzquokka' ? true : false;
-}, test.limit.quick);
+});
 
 async function mediaOpens(file, tag) {
   if (!W.page) return false;
@@ -331,25 +331,25 @@ async function mediaApart(name) {
   await waitFor('rows().length > 0');
   return apart ? true : false;
 }
-test.run('pic.png opens in the media viewer, as an img', 0.2, function () { return mediaOpens('zzFiles/pic.png', 'img'); }, test.limit.quick, { setup: true, why: "it opens what the next checks read" });
-test.run('pic.png has one bar, 🌇 Media Viewer: pic.png, with the file\'s own icon', 0.2, function () { return mediaBar('pic.png', '🌇'); }, test.limit.quick);
-test.run('pic.png shows its whole self, the file picker too, and no text', 0.2, function () { return mediaWhole('pic.png'); }, test.limit.quick);
-test.run('pic.png is shown apart from fstat, its name only in the bar and no facts', 0.2, function () { return mediaApart('pic.png'); }, test.limit.quick);
-test.run('clip.mp4 opens in the media viewer, as a video', 0.2, function () { return mediaOpens('zzFiles/clip.mp4', 'video'); }, test.limit.quick, { setup: true, why: "it opens what the next checks read" });
-test.run('clip.mp4 has one bar, 📹 Media Viewer: clip.mp4, with the file\'s own icon', 0.2, function () { return mediaBar('clip.mp4', '📹'); }, test.limit.quick);
-test.run('clip.mp4 shows its whole self, the file picker too, and no text', 0.2, function () { return mediaWhole('clip.mp4'); }, test.limit.quick);
-test.run('clip.mp4 is shown apart from fstat, its name only in the bar and no facts', 0.2, function () { return mediaApart('clip.mp4'); }, test.limit.quick);
-test.run('song.mp3 opens in the media viewer, as an audio', 0.2, function () { return mediaOpens('zzFiles/song.mp3', 'audio'); }, test.limit.quick);
-test.run('song.mp3 has one bar, 🔊 Media Viewer: song.mp3, with the file\'s own icon', 0.2, function () { return mediaBar('song.mp3', '🔊'); }, test.limit.quick);
-test.run('song.mp3 shows its whole self, the file picker too, and no text', 0.2, function () { return mediaWhole('song.mp3'); }, test.limit.quick);
-test.run('song.mp3 is shown apart from fstat, its name only in the bar and no facts', 0.2, function () { return mediaApart('song.mp3'); }, test.limit.quick);
+test.run('pic.png opens in the media viewer, as an img', 0.2, function () { return mediaOpens('zzFiles/pic.png', 'img'); }, { setup: true, why: "it opens what the next checks read" });
+test.run('pic.png has one bar, 🌇 Media Viewer: pic.png, with the file\'s own icon', 0.2, function () { return mediaBar('pic.png', '🌇'); });
+test.run('pic.png shows its whole self, the file picker too, and no text', 0.2, function () { return mediaWhole('pic.png'); });
+test.run('pic.png is shown apart from fstat, its name only in the bar and no facts', 0.2, function () { return mediaApart('pic.png'); });
+test.run('clip.mp4 opens in the media viewer, as a video', 0.2, function () { return mediaOpens('zzFiles/clip.mp4', 'video'); }, { setup: true, why: "it opens what the next checks read" });
+test.run('clip.mp4 has one bar, 📹 Media Viewer: clip.mp4, with the file\'s own icon', 0.2, function () { return mediaBar('clip.mp4', '📹'); });
+test.run('clip.mp4 shows its whole self, the file picker too, and no text', 0.2, function () { return mediaWhole('clip.mp4'); });
+test.run('clip.mp4 is shown apart from fstat, its name only in the bar and no facts', 0.2, function () { return mediaApart('clip.mp4'); });
+test.run('song.mp3 opens in the media viewer, as an audio', 0.2, function () { return mediaOpens('zzFiles/song.mp3', 'audio'); });
+test.run('song.mp3 has one bar, 🔊 Media Viewer: song.mp3, with the file\'s own icon', 0.2, function () { return mediaBar('song.mp3', '🔊'); });
+test.run('song.mp3 shows its whole self, the file picker too, and no text', 0.2, function () { return mediaWhole('song.mp3'); });
+test.run('song.mp3 is shown apart from fstat, its name only in the bar and no facts', 0.2, function () { return mediaApart('song.mp3'); });
 
 test.run('the 2400 by 1600 picture pic.png is opened and drawn', 0.2, async function () {
   if (!W.page) return false;
   await T('press("zzFiles/pic.png")');
   W.drawn = await until(function () { return W.c.evaluate('(function () { var i = document.querySelector("#zzBox img"); return !!i && i.complete && i.naturalWidth === 2400; }())'); }, 10000);
   return W.drawn ? true : false;
-}, test.limit.quick);
+});
 async function sizedInside(w, h) {
   if (!W.page) return false;
   const m = W.m = W.drawn ? await T('sized("img", ' + w + ', ' + h + ')') : { none: true };
@@ -360,31 +360,31 @@ function sizedShrunk() {
   const m = W.m || { none: true };
   return !m.none && m.fit !== 'cover' ? true : false;
 }
-test.run('in a pane 300 by 200 the picture stays inside it both ways, under its bar, still in view', 0.2, function () { return sizedInside(300, 200); }, test.limit.quick);
-test.run('in a pane 300 by 200 it is shrunk, not cropped', 0.2, function () { return sizedShrunk(300, 200); }, test.limit.quick);
-test.run('in a pane 1200 by 300 the picture stays inside it both ways, under its bar, still in view', 0.2, function () { return sizedInside(1200, 300); }, test.limit.quick);
-test.run('in a pane 1200 by 300 it is shrunk, not cropped', 0.2, function () { return sizedShrunk(1200, 300); }, test.limit.quick);
-test.run('in a pane 300 by 900 the picture stays inside it both ways, under its bar, still in view', 0.2, function () { return sizedInside(300, 900); }, test.limit.quick);
+test.run('in a pane 300 by 200 the picture stays inside it both ways, under its bar, still in view', 0.2, function () { return sizedInside(300, 200); });
+test.run('in a pane 300 by 200 it is shrunk, not cropped', 0.2, function () { return sizedShrunk(300, 200); });
+test.run('in a pane 1200 by 300 the picture stays inside it both ways, under its bar, still in view', 0.2, function () { return sizedInside(1200, 300); });
+test.run('in a pane 1200 by 300 it is shrunk, not cropped', 0.2, function () { return sizedShrunk(1200, 300); });
+test.run('in a pane 300 by 900 the picture stays inside it both ways, under its bar, still in view', 0.2, function () { return sizedInside(300, 900); });
 test.run('in a pane 300 by 900 it is shrunk, not cropped', 0.2, async function () {
   const r = sizedShrunk(300, 900);
   if (W.page) { await T('unsized()'); await T('close("pic.png")'); await waitFor('rows().length > 0'); }
   return r;
-}, test.limit.quick);
+});
 
 test.run('notes.txt opens in text, no media', 0.2, async function () {
   if (!W.page) return false;
   await T('press("zzFiles/notes.txt")');
   return await waitFor('count(".CodeMirror") > 0', 10000) && (await T('count("img, video, audio")')) === 0 ? true : false;
-}, test.limit.quick);
+});
 test.run('notes.txt is named only in the bar, with no title line and no facts', 0.2, async function () {
   if (!W.page) return false;
   const textLayer = String(await T('text()'));
   return times(textLayer, /notes\.txt/g) === 1 && textLayer.indexOf('MIME type') === -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('Save sits in a bubble of the kind rowForm uses', 0.2, async function () {
   if (!W.page) return false;
   return (await T('inBubble("Save")')) === true || false;
-}, test.limit.quick);
+});
 test.run('the Save row is inline and folds: in a pane 120px wide nothing of it goes past its edge', 0.2, async function () {
   if (!W.page) return false;
   const folded = await T('folds("Save", 120)');
@@ -392,46 +392,46 @@ test.run('the Save row is inline and folds: in a pane 120px wide nothing of it g
   await T('close("notes.txt")');
   await waitFor('rows().length > 0');
   return r;
-}, test.limit.quick);
+});
 
 test.run('blob.zzq opens in fstat, its facts shown', 0.2, async function () {
   if (!W.page) return false;
   await T('press("zzFiles/blob.zzq")');
   W.facts = await waitFor('text().indexOf("MIME type") !== -1', 10000);
   return W.facts ? true : false;
-}, test.limit.quick);
+});
 test.run('blob.zzq is shown under one bar in view, ending in its name', 0.2, async function () {
   if (!W.page) return false;
   return W.facts && barIs(await T('bars()'), /blob\.zzq$/) ? true : false;
-}, test.limit.quick);
+});
 test.run('blob.zzq shows in fstat alone, with no text and no media', 0.2, async function () {
   if (!W.page) return false;
   return W.facts && (await T('count(".CodeMirror, img, video, audio")')) === 0 ? true : false;
-}, test.limit.quick);
+});
 test.run('fstat has no name line: blob.zzq is named once, in the bar', 0.2, async function () {
   if (!W.page) return false;
   return W.facts && times(await T('text()'), /blob\.zzq/g) === 1 ? true : false;
-}, test.limit.quick);
+});
 test.run('the facts read top down as MIME type, size, changed and created', 0.2, async function () {
   if (!W.page) return false;
   await waitFor('text().indexOf("Created") !== -1', 10000);
   const fstatText = W.fstatText = String(await T('text()'));
   const order = ['MIME type', 'Size', 'Changed', 'Created'].map(function (w) { return fstatText.indexOf(w); });
   return order.every(function (n, i) { return n !== -1 && (!i || n > order[i - 1]); }) ? true : false;
-}, test.limit.quick);
+});
 test.run('fstat shows no annotations', 0.2, function () {
   if (W.fstatText === undefined) return false;
   return W.fstatText.indexOf('More Information') === -1 || false;
-}, test.limit.quick);
+});
 test.run('fstat has no Open with in it', 0.2, async function () {
   if (W.fstatText === undefined) return false;
   const r = W.facts && !/Open with/i.test(W.fstatText) ? true : false;
   await T('close("blob.zzq")');
   return r;
-}, test.limit.quick);
+});
 
 test.run('the page throws no uncaught error, all the way through', 0.2, async function () {
   if (!W.c) return false;
   const thrown = W.c.heard.filter(function (m) { return m.method === 'Runtime.exceptionThrown'; });
   return !thrown.length || false;
-}, test.limit.quick);
+});

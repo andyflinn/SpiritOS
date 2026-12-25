@@ -106,9 +106,9 @@ An item that names one file therefore gets the right tests without listing them.
   prints the lines of the old one (the testSupport reporter, deleted 2026-11-08 in `e9c6cb8c1`) without requiring anything of `spirit/test/`, so the
   verifier records it as it records any suite.
 - **One call per test** (goal/G47.2; Andy: *"Every test inside every suite has its unique (within the suite) title. Every
-  test supplies its severity and reports itself to testicle"*): `test.run(title, severity, body, limit)`, its title one
+  test supplies its severity and reports itself to testicle"*): `test.run(title, severity, body, opts)`, its title one
   plain string unique in its suite, its severity 0.2 by default, 0.4 for a general rule broken, 0.8 for a security hole
-  (a crash or a hang is 0.7, set by the reporter), its time limit one of the reporter's named limits, `test.limit.quick`, `.slow` or `.long`. The body
+  (a crash or a hang is 0.7, set by the reporter); its time limit is the reporter's alone, 1.5 times its best time, or 1 s before it has one, and a check names none (goal/G49.75, Andy's yes to Q119, 2026-12-25). The body
   answers `true` or `false`, nothing else (below, *A test has one string: its title*). Setup goes into a "the world:" test, cleanup into `test.after(fn)`. Each test is
   reported by itself to `testicle.testicle.set` of the node of the checkout it runs in, and the suite's success for each script it judged to `testicle.suite.success` once it is through with that script (none for a run with `--test`; testicle never sums a suite's result from its test rows); `--test <title>` runs the tests up
   to that one. The title rules (`spirit/testicle/test/any/titleRules/script.js`) hold every suite to it. Its contract: `../testicle/testReport/test/script.md`.

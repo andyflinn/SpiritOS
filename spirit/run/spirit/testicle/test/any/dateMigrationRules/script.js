@@ -32,8 +32,8 @@ function code(src) {
   return src.replace(/\/\*[\s\S]*?\*\//g, function (c) { return c.replace(/[^\n]/g, ' '); }).replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
 }
 const GONE = new RegExp(['migrate' + 'Times', 'from' + 'Texts', 'before' + '-dates'].join('|'));
-test.run('there are scripts to judge', 0.2, function () { return FILES.length > 0 || false; }, test.limit.quick);
-test.over('no script names the migration of times, its helper of old texts, or its copy', 0.4, function () { return FILES.length ? FILES : null; }, function (f) { return !GONE.test(code(read(f))); }, test.limit.quick);
+test.run('there are scripts to judge', 0.2, function () { return FILES.length > 0 || false; });
+test.over('no script names the migration of times, its helper of old texts, or its copy', 0.4, function () { return FILES.length ? FILES : null; }, function (f) { return !GONE.test(code(read(f))); });
 }
 
 const FORBIDS_NAMES = [];

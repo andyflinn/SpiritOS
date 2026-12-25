@@ -104,7 +104,7 @@ async function open(rel, tools) {
   OPENED.push(page);
   drawing = P;
   if (page.error) { P.fail = true; return P; }
-  await loadMount(P, page, node, rel, tools.test.limit.quick);
+  await loadMount(P, page, node, rel);
   if (P.hung) { try { page.kid.kill(); } catch (e) {  } P.fail = true; return P; }
   return staged(P);
 }
@@ -315,27 +315,27 @@ function reporter(P, batched) {
   G.mount = function () {
     test.run('a scratch node with its DEBUG on and a Chrome page are ready', 0.2, function () {
       return !P.fail || false;
-    }, test.limit.quick);
+    });
     test.run('the node answers its DEBUG page for it', 0.4, function () {
       return !before() && P.debugStatus === 200;
-    }, test.limit.quick);
+    });
     if (P.noElement) {
-      test.run('with no element installed, nothing it runs throws', 0.8, function () { return !noMount() && !P.thrown.length; }, test.limit.quick);
-      test.run('with no element installed, every file it asks for is there', 0.4, function () { return !noMount() && !P.missing.length; }, test.limit.quick);
-      test.run('with no element installed, it says no error on the console', 0.4, function () { return !noMount() && !P.errors.length; }, test.limit.quick);
-      test.run('with no element installed, it does not pollute the window namespace: no name of its own lands on the window', 0.7, function () { return Array.isArray(P.leaked) && !P.leaked.length; }, test.limit.quick);
-      test.run('with no element installed, the page it is loaded on holds no name on the window but spirit', 0.7, function () { return Array.isArray(P.pageLeaked) && !P.pageLeaked.length; }, test.limit.quick);
+      test.run('with no element installed, nothing it runs throws', 0.8, function () { return !noMount() && !P.thrown.length; });
+      test.run('with no element installed, every file it asks for is there', 0.4, function () { return !noMount() && !P.missing.length; });
+      test.run('with no element installed, it says no error on the console', 0.4, function () { return !noMount() && !P.errors.length; });
+      test.run('with no element installed, it does not pollute the window namespace: no name of its own lands on the window', 0.7, function () { return Array.isArray(P.leaked) && !P.leaked.length; });
+      test.run('with no element installed, the page it is loaded on holds no name on the window but spirit', 0.7, function () { return Array.isArray(P.pageLeaked) && !P.pageLeaked.length; });
       Object.keys(G).forEach(function (n) { told[n] = true; });
       return;
     }
     test.run('it mounts by itself on a bare page that loads spirit.js and then this file alone', 0.8, function () {
       return !noMount() && !!P.report && P.report.state === 'mounted';
-    }, test.limit.quick);
-    test.run('nothing it runs throws', 0.8, function () { return !noMount() && !P.thrown.length; }, test.limit.quick);
-    test.run('every file it asks for is there', 0.4, function () { return !noMount() && !P.missing.length; }, test.limit.quick);
-    test.run('it says no error on the console', 0.4, function () { return !noMount() && !P.errors.length; }, test.limit.quick);
-    test.run('it does not pollute the window namespace: no name of its own lands on the window', 0.7, function () { return Array.isArray(P.leaked) && !P.leaked.length; }, test.limit.quick);
-    test.run('the page it is mounted on holds no name on the window but spirit', 0.7, function () { return Array.isArray(P.pageLeaked) && !P.pageLeaked.length; }, test.limit.quick);
+    });
+    test.run('nothing it runs throws', 0.8, function () { return !noMount() && !P.thrown.length; });
+    test.run('every file it asks for is there', 0.4, function () { return !noMount() && !P.missing.length; });
+    test.run('it says no error on the console', 0.4, function () { return !noMount() && !P.errors.length; });
+    test.run('it does not pollute the window namespace: no name of its own lands on the window', 0.7, function () { return Array.isArray(P.leaked) && !P.leaked.length; });
+    test.run('the page it is mounted on holds no name on the window but spirit', 0.7, function () { return Array.isArray(P.pageLeaked) && !P.pageLeaked.length; });
   };
   G.layout = function (mounted) {
     const notDrawn = function () { return noMount() || !mounted; };
@@ -343,26 +343,26 @@ function reporter(P, batched) {
     else test.run('mounted empty, the box it puts into its container declares a constraint: overflow not visible', 0.4, function () {
       if (notDrawn()) return false;
       return !P.unbounded.length || false;
-    }, test.limit.quick);
+    });
     if (mounted && !P.inputCount) {}
     else {
       test.run('mounted empty, every input it draws has a maxlength', 0.4, function () {
         if (notDrawn()) return false;
         return !P.noMax.length || false;
-      }, test.limit.quick);
+      });
     }
     if (mounted && !P.pressableCount) {}
     else {
       test.run('mounted empty, every input and button it draws has a listener on itself or on a node between it and its box', 0.6, function () {
         if (notDrawn()) return false;
         return !P.deaf.length || false;
-      }, test.limit.quick);
+      });
     }
     test.run('mounted empty, no node of it carries margin, padding or gap in its style attribute, and no <style> block it adds sets them', 0.4, function () {
       if (notDrawn()) return false;
       const bad = (P.spacedNodes || []).concat(P.spacedRules || []);
       return !bad.length || false;
-    }, test.limit.quick);
+    });
   };
   G.sizes = function (mounted) {
     const notDrawn = function () { return noMount() || !mounted; };
@@ -373,16 +373,16 @@ function reporter(P, batched) {
           const p = P.boxes[k];
           return !p.tall.kept || !p.wide.kept || !p.tall.inside || !p.wide.inside || p.tall.spilt || p.wide.spilt;
         }));
-      }, test.limit.quick);
+      });
     }
     test.run('every pictograph it draws lies inside the icon element', 0.4, function () {
       if (notDrawn()) return false;
       return (!!P.iconMark && !P.loose.length) || false;
-    }, test.limit.quick);
+    });
     test.run('it never grows its box, and the page never scrolls sideways', 0.4, function () {
       if (notDrawn()) return false;
       return P.spills === false || false;
-    }, test.limit.quick);
+    });
   };
   G.fields = function (mounted) {
     const notDrawn = function () { return noMount() || !mounted; };
@@ -392,7 +392,7 @@ function reporter(P, batched) {
         if (notDrawn()) return false;
         const free = P.fields.filter(function (f) { return f.kept > MOST_BYTES; });
         return !free.length || false;
-      }, test.limit.quick);
+      });
     }
   };
   G.wire = function (mounted) {
@@ -402,21 +402,21 @@ function reporter(P, batched) {
       if (notDrawn()) return false;
       const own = W.net.filter(function (c) { return !c.spirit; });
       return !own.length || false;
-    }, test.limit.quick);
+    });
     if (mounted && !W.writes.length) {}
     else {
       test.run('it sent writes and watches the store\'s paths for them', 0.4, function () {
         if (notDrawn()) return false;
         const watching = W.subs.filter(function (x) { return x.mine && x.live && x.kind === 'data.watch'; }).length;
         return watching > 0 || false;
-      }, test.limit.quick);
+      });
     }
     if (mounted && !W.writes.length) {}
     else {
       test.run('while its writes were out it changed only busy marks, disabled buttons and fine print', 0.4, function () {
         if (notDrawn()) return false;
         return !W.moved.length || false;
-      }, test.limit.quick);
+      });
     }
     const made = (W.searches || []).filter(function (x) { return !x.mount; });
     if (mounted && !made.length) {}
@@ -425,7 +425,7 @@ function reporter(P, batched) {
         if (notDrawn()) return false;
         const off = made.filter(function (x) { return !x.data || x.rows; });
         return !off.length || false;
-      }, test.limit.quick);
+      });
     }
   };
   G.watch = function (mounted) {
@@ -439,13 +439,13 @@ function reporter(P, batched) {
         const p = OWN_PROOF[ownRel];
         const said = jobRun.runSync({ command: process.execPath, args: [path.join(RUN, p.test)], cwd: RUN, limitMs: 120000 }).stdout || '';
         return said.split('\n').some(function (l) { return l.indexOf(p.check + ' \u2705') !== -1; }) || false;
-      }, test.limit.long, { why: 'it runs its own test in a child process' });
+      }, { why: 'it runs its own test in a child process' });
     }
     else {
       test.run('a change written into what it watches redraws it', 0.4, function () {
         if (notDrawn()) return false;
         return seenProbe.some(function (x) { return x.redrew; }) || false;
-      }, test.limit.quick);
+      });
     }
   };
   G.branches = function (mounted) {
@@ -455,11 +455,11 @@ function reporter(P, batched) {
       test.run('every BRANCH it calls or watches, it required that BRANCH\'s interface itself, before the call or the watch', 0.8, function () {
         if (notDrawn()) return false;
         return (!P.unloaded.length && !(P.unrequired || []).length) || false;
-      }, test.limit.quick);
+      });
       test.run('every BRANCH it calls or watches could be judged: no BRANCH\'s interface was asked by other scripts past the watch\'s count before it asked itself', 0.4, function () {
         if (notDrawn()) return false;
         return !(P.unjudged || []).length || false;
-      }, test.limit.quick);
+      });
     }
   };
   G.outside = function (mounted) {
@@ -472,24 +472,24 @@ function reporter(P, batched) {
         if (notDrawn()) return false;
         const strays = outside.filter(function (x) { return x.outside.length; });
         return !strays.length || false;
-      }, test.limit.quick);
+      });
     }
   };
   G.rows = function (mounted) {
     const notDrawn = function () { return noMount() || !mounted; };
     if (P.rowPanels && P.rowPanels.judged) {
-      test.run('a row pressed in it opens its detail in a panel of its own, not in another row\'s', 0.4, function () { return P.rowPanels.own === true || false; }, test.limit.quick);
-      test.run('a row pressed again shows its own panel as it was left, not a new one', 0.4, function () { return P.rowPanels.left === true || false; }, test.limit.quick);
+      test.run('a row pressed in it opens its detail in a panel of its own, not in another row\'s', 0.4, function () { return P.rowPanels.own === true || false; });
+      test.run('a row pressed again shows its own panel as it was left, not a new one', 0.4, function () { return P.rowPanels.left === true || false; });
     }
   };
   G.destroy = function (mounted) {
     const notDrawn = function () { return noMount() || !mounted; };
-    if (mounted && P.destroyed === 'none') test.run('it has no destroy of its own (an app is closed by the face)', 0.4, function () { return P.destroyed === 'none' || false; }, test.limit.quick);
+    if (mounted && P.destroyed === 'none') test.run('it has no destroy of its own (an app is closed by the face)', 0.4, function () { return P.destroyed === 'none' || false; });
     else {
       test.run('destroyed, its box is empty', 0.4, function () {
         if (notDrawn()) return false;
         return P.destroyed === 'empty' || false;
-      }, test.limit.quick);
+      });
       const mine = (P.after || []).filter(function (x) { return x.mine; });
       if (mounted && !mine.length) {}
       else {
@@ -497,13 +497,13 @@ function reporter(P, batched) {
           if (notDrawn()) return false;
           const held = mine.filter(function (x) { return x.live; });
           return !held.length || false;
-        }, test.limit.quick);
+        });
       }
       test.run('created once more and destroyed, it leaves no listener on window or document, no interval and no element on the page', 0.4, function () {
         if (notDrawn()) return false;
         const c = P.cycle;
         return (!!c && !c.error && c.emptied && c.after.listeners <= c.before.listeners && c.after.intervals <= c.before.intervals && c.after.nodes <= c.before.nodes) || false;
-      }, test.limit.quick);
+      });
     }
   };
   const tell = function (name, m) {
@@ -518,8 +518,8 @@ function pageAfter(P) {
   test.after(closeOf(P));
 }
 
-function handedMissing() { test.run('the file it was handed is there', 0.2, function () { return false; }, test.limit.quick); }
-function handedNoPage() { test.run('the file it was handed is a page script of the tree', 0.2, function () { return false; }, test.limit.quick); }
+function handedMissing() { test.run('the file it was handed is there', 0.2, function () { return false; }); }
+function handedNoPage() { test.run('the file it was handed is a page script of the tree', 0.2, function () { return false; }); }
 
 function checks(scriptPath, tools) {
   test = tools.test;

@@ -55,24 +55,24 @@ test.run('the file list runs on a bare window, with the page\'s data set real', 
   F = fsBranch.client;
   loaded = required.slice();
   return true;
-}, test.limit.quick);
+});
 
 test.run('it requires its row element, the search element and the file viewer', 0.2, function () {
   if (!required) return false;
   return ['spirit/element/search/file/row/script.js', 'spirit/element/search/script.js', 'spirit/element/fstat/script.js'].every(function (p) { return required.indexOf(p) !== -1; }) ? true : false;
-}, test.limit.quick);
+});
 test.run('as it loads, it requires no data script, as only an api.js requires its data.js', 0.2, function () {
   if (!loaded) return false;
   return !loaded.some(function (p) { return /data\.js$/.test(p); }) ? true : false;
-}, test.limit.quick);
+});
 test.run('it requires the fs branch\'s interface, spirit/fs/script.js, which puts the fs branch\'s data on the page', 0.2, function () {
   if (!loaded) return false;
   return loaded.indexOf('spirit/fs/script.js') !== -1 && F && typeof F.file === 'function' ? true : false;
-}, test.limit.quick);
+});
 test.run('it registers spirit.element.search.file.list.create', 0.2, function () {
   if (!F || typeof F.file !== 'function') return false;
   return E.search.file && E.search.file.list && typeof E.search.file.list.create === 'function' ? true : false;
-}, test.limit.quick);
+});
 
 test.run('it draws one probabilitySearch into a fill box of its host', 0.2, async function () {
   if (!F || typeof F.file !== 'function') return false;
@@ -84,80 +84,80 @@ test.run('it draws one probabilitySearch into a fill box of its host', 0.2, asyn
   l = lists[0];
   if (l) o = l.o;
   return !!l && l.host === host.inner && /files-tree/.test(host.innerHTML) && /fill/.test(host.innerHTML) ? true : false;
-}, test.limit.quick);
+});
 test.run('it is a view of the fs branch\'s file tree at its client\'s branch, in path order, filled as it is drawn', 0.2, function () {
   if (!l) return false;
   return typeof F.branch === 'string' && F.branch !== '' && !!o.data && typeof o.data.whole === 'function' && o.data.path === F.branch && l.refreshes === 1 && JSON.stringify(l.sorted) === '["name","asc"]' ? true : false;
-}, test.limit.quick);
+});
 test.run('its columns are name, size and changed', 0.2, function () {
   if (!l) return false;
   return JSON.stringify((o.columns || []).map(function (c) { return c.field; })) === '["name","size","changed"]' ? true : false;
-}, test.limit.quick);
+});
 test.run('each row is a fileElement of its path', 0.2, function () {
   if (!l) return false;
   const el = o.element({ kind: 'file' }, 'docs/a.md');
   return el && el.kind === 'file' && el.row.path === 'docs/a.md' ? true : false;
-}, test.limit.quick);
+});
 test.run('a picked file is shown by its path', 0.2, function () {
   if (!l) return false;
   return o.name({ path: 'docs/a.md' }) === 'docs/a.md' ? true : false;
-}, test.limit.quick);
+});
 test.run('a pick reaches opts.pick', 0.2, function () {
   if (!l) return false;
   o.pick({ path: 'docs/a.md' }, 'docs/a.md');
   return picked.length === 1 && picked[0] === 'docs/a.md' ? true : false;
-}, test.limit.quick);
+});
 
 let found;
 test.run('a search of names asks the node nothing: the mirror answers it', 0.2, async function () {
   if (!l) return false;
   const none = await o.search(o.args('a', { in: 'names' }), 'search');
   return asked.length === 0 && none.body && none.body.items.length === 0 ? true : false;
-}, test.limit.quick);
+});
 test.run('a search by contents asks fs.search with the words as q and contents set to yes', 0.2, async function () {
   if (!l) return false;
   D.takeJob({ id: 'spirit.fs', data: { command: { op: 'createFile', path: 'docs/a.md', size: 5, modified: '2030-01-01T00:00:00Z' } } });
   found = await o.search(o.args('hello', { in: 'contents' }), 'search');
   return asked.length === 1 && asked[0].q === 'hello' && asked[0].contents === true ? true : false;
-}, test.limit.quick);
+});
 test.run('each find carries its facts from the file tree and its matched line; a folder comes without its trailing slash', 0.2, function () {
   if (!found) return false;
   const items = (found.body && found.body.items) || [];
   let first = null; try { first = JSON.parse(items[0].label); } catch (e) { first = null; }
   return first && first.path === 'docs/a.md' && first.size === 5 && first.line === 3 && items[1] && JSON.parse(items[1].label).kind === 'folder' && items[1].key === 'docs' ? true : false;
-}, test.limit.quick);
+});
 test.run('searched by contents a file ranks by the node\'s score, and searched by names the list ranks it', 0.2, function () {
   if (!l) return false;
   return o.score({ path: 'docs/a.md' }, { in: 'contents' }) === 0.9 && o.score({ path: 'docs/a.md' }, { in: 'names' }) === null ? true : false;
-}, test.limit.quick);
+});
 test.run('a search by contents with no words still asks fs.search, which answers every file: the empty words fit all', 0.2, async function () {
   if (!l) return false;
   const before = asked.length;
   await o.search(o.args('', { in: 'contents' }), 'search');
   return asked.length === before + 1 && asked[asked.length - 1].q === '' && asked[asked.length - 1].contents === true ? true : false;
-}, test.limit.quick);
+});
 
 test.run('the tree filter is drawn as no button', 0.2, function () {
   if (!l) return false;
   tree = (o.filters || []).filter(function (f) { return f.name === 'tree'; })[0];
   return !!tree && tree.when() === false ? true : false;
-}, test.limit.quick);
+});
 test.run('with no words typed a folder shows, and what is inside a folded one does not', 0.2, function () {
   if (!tree) return false;
   return tree.test({ path: 'docs', kind: 'folder' }) === 1 && tree.test({ path: 'docs/a.md', kind: 'file' }) === 0 ? true : false;
-}, test.limit.quick);
+});
 test.run('a folder\'s press opens it, and is never a pick', 0.2, function () {
   if (!tree) return false;
   return o.fold({ kind: 'folder' }, 'docs') === true && tree.test({ path: 'docs/a.md', kind: 'file' }) === 1 ? true : false;
-}, test.limit.quick);
+});
 test.run('opts.accept hides the files of other types, never a folder', 0.2, function () {
   if (!tree) return false;
   return tree.test({ path: 'docs/b.png', kind: 'file' }) === 0 && tree.test({ path: 'top.md', kind: 'file' }) === 1 ? true : false;
-}, test.limit.quick);
+});
 test.run('a file\'s press is no fold', 0.2, function () {
   if (!tree) return false;
   return o.fold({ kind: 'file' }, 'top.md') === false ? true : false;
-}, test.limit.quick);
+});
 
 test.run('a list made with flat on draws its own search', 0.2, async function () {
   if (!l) return false;
@@ -168,47 +168,47 @@ test.run('a list made with flat on draws its own search', 0.2, async function ()
   const good = !!last && last !== l && last.host === flatHost.inner;
   if (last && last !== l) { fl = last; fo = fl.o; }
   return good ? true : false;
-}, test.limit.quick);
+});
 test.run('flat draws no button, so its drawn filters are those of the default list', 0.2, function () {
   if (!fl) return false;
   return JSON.stringify(drawn(fo)) === JSON.stringify(drawn(o)) ? true : false;
-}, test.limit.quick);
+});
 test.run('with flat on and an empty field no folder row shows', 0.2, function () {
   if (!fl) return false;
   fl.typed = '';
   return !shows(fo, { path: 'docs', kind: 'folder' }) && !shows(fo, { path: 'docs/deep', kind: 'folder' }) ? true : false;
-}, test.limit.quick);
+});
 test.run('with flat on and an empty field every accepted file shows, however deep, no folder opened', 0.2, function () {
   if (!fl) return false;
   return shows(fo, { path: 'docs/deep/a.md', kind: 'file' }) && shows(fo, { path: 'top.md', kind: 'file' }) ? true : false;
-}, test.limit.quick);
+});
 test.run('with flat on a file the app does not accept never shows', 0.2, function () {
   if (!fl) return false;
   return !shows(fo, { path: 'docs/b.png', kind: 'file' }) ? true : false;
-}, test.limit.quick);
+});
 test.run('with flat on the list starts without the indented tree, so each row shows its path', 0.2, function () {
   if (!fl) return false;
   return !/files-tree/.test(flatHost.innerHTML) || flatHost.inner.classList.on === false ? true : false;
-}, test.limit.quick);
+});
 test.run('with flat on an empty field never brings the indented tree back', 0.2, function () {
   if (!fl) return false;
   (flatHost.heard.input || []).forEach(function (fn) { fn(); });
   return flatHost.inner.classList.on === false ? true : false;
-}, test.limit.quick);
+});
 test.run('with flat on and words typed no folder row shows, and the files still do', 0.2, function () {
   if (!fl) return false;
   fl.typed = 'a';
   (flatHost.heard.input || []).forEach(function (fn) { fn(); });
   return !shows(fo, { path: 'docs', kind: 'folder' }) && shows(fo, { path: 'docs/deep/a.md', kind: 'file' }) ? true : false;
-}, test.limit.quick);
+});
 test.run('with flat on a file\'s press is no fold', 0.2, function () {
   if (!fl) return false;
   const r = fo.fold({ kind: 'file' }, 'top.md') === false;
   fl.typed = '';
   return r ? true : false;
-}, test.limit.quick);
+});
 
 test.run('without flat the list starts as the tree, its folders shown', 0.2, function () {
   if (!l) return false;
   return /files-tree/.test(host.innerHTML) && shows(o, { path: 'docs', kind: 'folder' }) ? true : false;
-}, test.limit.quick);
+});

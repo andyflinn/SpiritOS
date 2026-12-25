@@ -23,14 +23,14 @@ const ev = function (expr) { return X.page.evaluate(expr).catch(function () { re
 test.run('its manifest.json is there, with an icon and a label', 0.2, function () {
   const m = readJson(path.join(APP, 'manifest.json'));
   return (!!m && typeof m.icon === 'string' && m.icon.length > 0 && typeof m.label === 'string' && m.label.length > 0) || false;
-}, test.limit.quick);
+});
 test.run('its face, element/script.js, is there', 0.2, function () {
   return !!code(path.join(APP, 'element', 'script.js')) || false;
-}, test.limit.quick);
+});
 test.run('its face is a shell: it loads the editor element, spirit/element/cognitiveJobEditor/script.js, and holds no editor of its own', 0.2, function () {
   const c = code(path.join(APP, 'element', 'script.js'));
   return (/spirit\/element\/cognitiveJobEditor\/script\.js/.test(c) && !/CodeMirror|codeMirror|temperature|maxTokens|saveFile/.test(c)) || false;
-}, test.limit.quick);
+});
 test.run('a scratch node comes up and its face page opens in Chrome', 0.2, async function () {
   const chrome = H.findChrome();
   if (!chrome) return false;
@@ -42,19 +42,19 @@ test.run('a scratch node comes up and its face page opens in Chrome', 0.2, async
   await page.send('Page.navigate', { url: node.base + '/' });
   X.ready = await H.until(function () { return page.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);
   return X.ready ? true : false;
-}, test.limit.slow, { why: 'it starts a node and a browser' });
+}, { why: 'it starts a node and a browser' });
 test.run('its create(container), handed a container, answers an object with a destroy', 0.2, async function () {
   if (!X.ready) return false;
   const r = await ev('(function () { var c = document.createElement("div"); c.id = "zzJob"; c.style.cssText = "width:700px;height:500px;position:relative"; document.body.appendChild(c);' +
     ' return window.spirit.readyPromise.then(function () { return spirit.requireScript(' + JSON.stringify(FACE) + '); }).then(function (E) { window.__job = E.create(c, {}); return !!window.__job && typeof window.__job.destroy === "function"; }); }())');
   return r === true || false;
-}, test.limit.slow, { why: 'it loads the app face in the page' });
+}, { why: 'it loads the app face in the page' });
 test.run('mounted, it shows the editor\'s file picker, a search field', 0.2, async function () {
   if (!X.ready) return false;
   return (await H.until(function () { return ev('!!document.querySelector("#zzJob input[id$=text]")').then(Boolean); }, H.WAIT)) || false;
-}, test.limit.slow, { why: 'it waits for the editor to be drawn' });
+}, { why: 'it waits for the editor to be drawn' });
 test.run('destroy leaves its container empty', 0.2, async function () {
   if (!X.ready) return false;
   const r = await ev('(function () { window.__job.destroy(); return document.getElementById("zzJob").innerHTML; }())');
   return r === '' || false;
-}, test.limit.quick);
+});

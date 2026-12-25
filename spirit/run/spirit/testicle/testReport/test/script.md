@@ -21,13 +21,10 @@ then said once per script, and the same title for two scripts is no repeat.
 
 `body()` returns `true` to pass and `false` to fail; it may be async. A test's one string is its title (goal/G47.1, Andy:
 *"A TEST ANSWERS SUCCESS OR FAILURE WITH IT's FUCKING TITLE STRING, THE FUCKING FAILURE STRING GETS DELETED FROM EVERY FUCKING
-TEST"*): anything a body returns but `true` is a fail, and its text is thrown away, printed and reported nowhere. `limit` is the
-test's time limit, one of the reporter's named limits, `test.limit.quick` (1 s, a test that asks and answers, and the limit of a test given none),
-`.slow` (15 s, one that starts a scratch node, a desk or a Chrome page) or `.long` (30 s, a whole world end to end); a test has one try: past its limit it is red, hung, at once;
-they sit in the reporter alone, so one change there moves every suite (Andy, 2026-11-11: *"i hope you have those as
-relatively central constants"*). A limit catches a hang, not a slow machine. A test given more than quick says why in
-`opts.why`, or it fails whatever its body answers, its title as it is (goal/G49.27, Q5, Andy: *"good idea!"* to every
-check a second or less, a slower one red until it says why). `test.after(fn)` runs once every test has run, whatever
+TEST"*): anything a body returns but `true` is a fail, and its text is thrown away, printed and reported nowhere. A test names no time limit
+(goal/G49.75, Andy's yes to Q119, 2026-12-25: quick, slow and long leave every check): the reporter gives it 1.5 times its best
+time, at least 50 ms, or 1 s before it has one; a test has one try: past its limit it is red, hung, at once. A limit catches a
+hang, not a slow machine. `opts.why` stays for a setup check, saying what it stands up. `test.after(fn)` runs once every test has run, whatever
 they did. The tests run one at a time in the order given; the reporter prints the script as a heading where it changes,
 a line for each test, its title and its mark (✅ or ❌), reports each, then prints the completion line and ends the
 process, its exit code 1 when a test failed.
@@ -98,7 +95,7 @@ Andy: *"the system needs to keep track of single-test-performance, and once a su
 - What a test waits for testicle's world is not its own time: `test.waits(promise)` stops its clock until the promise settles, never past the gap above. The world's node is reset when the first test of a run asks for it, about 2 s, and that test would be cut by a best time from a run that found the node clean.
 - A test whose body changed has no best time, whatever its title had.
 - Judged: past 1.5 times the best time is red, a changed body gets 1 s and not its title's old time, 1.3 times passes, a tiny best time is held to the least limit of 50 ms, and past it is red, a written 30 s and a reason buy nothing over 1.5 times the best, and a test with no best time is red past 1 s whatever it was written with.
-- The suite itself gives a result at least every second, as every suite must (Andy, 2026-12-22: *"at least one test completed every second"*, *"WHY THE FUCK CAN A PLANTED HANG NOT BE 100ms???"*): every planted hang, slow body and busy loop takes 300 ms or less, against a limit of 30 ms or 60 ms that its planted suite is handed as a best time. That a test with no best time gets 1 s, whatever it was written with, is judged on the limit the reporter computes for a body it never timed (`test.limitFor(body)`), not by waiting a second. The planted node answers each report of the five-script suite after 30 ms.
+- The suite itself gives a result at least every second, as every suite must (Andy, 2026-12-22: *"at least one test completed every second"*, *"WHY THE FUCK CAN A PLANTED HANG NOT BE 100ms???"*): every planted hang, slow body and busy loop takes 300 ms or less, against a limit of 30 ms or 60 ms that its planted suite is handed as a best time. That a test with no best time gets 1 s is judged on the limit the reporter computes for a body it never timed (`test.limitFor(body)`), not by waiting a second. The planted node answers each report of the five-script suite after 30 ms.
 
 ## A row filed under a suite of its own has its own verdict (goal/G49.70)
 

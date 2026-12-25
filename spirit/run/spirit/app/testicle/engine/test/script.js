@@ -44,4 +44,4 @@ test.run('the testicle-provided node, its testicle switched on, refuses to hold 
   const asked = await ask(KEY + '.script.hold', { script: FAKE, holder: NOBODY });
   const after = await ask(KEY + '.script.hold', { script: FAKE });
   return (codeOf(asked) === 'no-current-red' && codeOf(after) === 'no-current-red') || false;
-}, test.limit.long, { why: 'it switches testicle on in the testicle-provided node and waits for it to answer' });
+}, { why: 'it switches testicle on in the testicle-provided node and waits for it to answer' });

@@ -87,7 +87,7 @@ test.run('spirit/element/codeEditor/script.js exists', 0.2, function () {
   S.there = fs.existsSync(FILE);
   S.src = S.there ? fs.readFileSync(FILE, 'utf8') : '';
   return S.there || false;
-}, test.limit.quick);
+});
 test.run('it puts itself on window.spirit.element as codeEditor, with create', 0.2, async function () {
   const made = world();
   S.w = made.w; S.win = made.win;
@@ -95,84 +95,84 @@ test.run('it puts itself on window.spirit.element as codeEditor, with create', 0
   await settle();
   S.E = (S.win.spirit.element || {}).codeEditor;
   return (!!S.E && typeof S.E.create === 'function') || false;
-}, test.limit.quick);
+});
 
 test.run('it makes a read view with the CodeMirror face.html put on the page', 0.2, async function () {
   if (!S.E) return false;
   S.read = await S.E.create({ id: 'host-1', appendChild: function (e) { return e; } }, { mode: 'read', text: 'alpha beta\ngamma beta', words: 'beta', path: 'notes.md' });
   await settle();
   return (!!S.w && S.w.made.length > 0) || false;
-}, test.limit.quick);
+});
 test.run('it requires, reads and puts on the page no file of spirit/element/codeMirror/', 0.2, function () {
   if (!S.w) return false;
   return !asked(S.w).some(function (p) { return String(p).replace(/^\/+/, '').indexOf(CM) === 0; }) || false;
-}, test.limit.quick);
+});
 test.run('its code names no file of spirit/element/codeMirror/', 0.2, function () {
   const c = S.src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
   return (S.there && c.indexOf(CM) === -1) || false;
-}, test.limit.quick);
+});
 test.run('nothing of it reads or asks for index.html', 0.2, function () {
   return (S.there && !!S.w && !asked(S.w).some(function (p) { return /index\.html/.test(p); }) && !/index\.html/.test(S.src.replace(/\/\/.*$/gm, ''))) || false;
-}, test.limit.quick);
+});
 
 test.run('a read view is a read-only CodeMirror', 0.2, function () {
   const r = S.w && S.w.made[0];
   return (!!S.read && S.read.mode === 'read' && !!r && r.cfg.readOnly === true) || false;
-}, test.limit.quick);
+});
 test.run('it shows the text it was given', 0.2, function () {
   const r = S.w && S.w.made[0];
   return (!!r && r.cfg.value === 'alpha beta\ngamma beta') || false;
-}, test.limit.quick);
+});
 test.run('typing into a read view changes nothing', 0.2, function () {
   const r = S.w && S.w.made[0];
   if (!r) return false;
   r.type('changed');
   return (S.read && S.read.value() === 'alpha beta\ngamma beta') || false;
-}, test.limit.quick);
+});
 test.run('a read view has line numbers and wrapping on, and the theme material-darker', 0.2, function () {
   const r = S.w && S.w.made[0];
   return (!!r && r.cfg.lineNumbers === true && r.cfg.lineWrapping === true && r.cfg.theme === 'material-darker') || false;
-}, test.limit.quick);
+});
 test.run('a .md file is coloured as markdown', 0.2, function () {
   const r = S.w && S.w.made[0];
   return (!!r && r.cfg.mode === 'markdown') || false;
-}, test.limit.quick);
+});
 
 test.run('every match is marked with the class text-view-match', 0.2, function () {
   const r = S.w && S.w.made[0];
   const live = r ? r.marks.filter(function (m) { return !m.cleared; }) : [];
   return (live.length === 2 && live.every(function (m) { return m.o && m.o.className === 'text-view-match'; })) || false;
-}, test.limit.quick);
+});
 test.run('the first match gets the cursor', 0.2, function () {
   const r = S.w && S.w.made[0];
   return (!!r && !!r.cursor && r.cursor.line === 0 && r.cursor.ch === 6) || false;
-}, test.limit.quick);
+});
 test.run('the first match is scrolled into view', 0.2, function () {
   const r = S.w && S.w.made[0];
   return (!!r && r.scrolled.some(function (p) { return p.line === 0 && p.ch === 6; })) || false;
-}, test.limit.quick);
+});
 test.run('CodeMirror is refreshed after the turn it was made in (a hidden box measures nothing)', 0.2, function () {
   const r = S.w && S.w.made[0];
   return (!!r && r.refreshed > 0) || false;
-}, test.limit.quick);
+});
 test.run('mark, handed new words, marks again with the old marks cleared, and answers how many it marked', 0.2, function () {
   const r = S.w && S.w.made[0];
   if (!r || !S.read) return false;
   const n = S.read.mark('gamma');
   const live = r.marks.filter(function (m) { return !m.cleared; }).length;
   return (n === 1 && live === 1) || false;
-}, test.limit.quick);
+});
 test.run('a line asked for wins over the first match (line 4 is put in view)', 0.2, async function () {
   if (!S.E) return false;
   S.atLine = await S.E.create({ id: 'host-2', appendChild: function (e) { return e; } }, { mode: 'read', text: 'one\ntwo beta\nthree\nfour', words: 'beta', line: 4, path: 'a.txt' });
   await settle();
   const l = S.w.made[1];
   return (!!S.atLine && !!l && !!l.cursor && l.cursor.line === 3) || false;
-}, test.limit.quick);
+});
 test.run('a .txt file has no mode', 0.2, function () {
   const l = S.w && S.w.made[1];
   return (!!l && (l.cfg.mode == null || l.cfg.mode === '')) || false;
-}, test.limit.quick);
+});
 
 test.run('an edit view is an editable CodeMirror', 0.2, async function () {
   if (!S.E) return false;
@@ -180,49 +180,49 @@ test.run('an edit view is an editable CodeMirror', 0.2, async function () {
   await settle();
   const e3 = S.w.made[2];
   return (!!S.edit && S.edit.mode === 'edit' && !!e3 && e3.cfg.readOnly !== true) || false;
-}, test.limit.quick);
+});
 test.run('an edit view\'s value answers the text as typed', 0.2, function () {
   const e3 = S.w && S.w.made[2];
   if (!e3 || !S.edit) return false;
   e3.type('{"a":2}');
   return S.edit.value() === '{"a":2}' || false;
-}, test.limit.quick);
+});
 test.run('a .json file is coloured as javascript with its json flag set', 0.2, function () {
   const e3 = S.w && S.w.made[2];
   return (!!e3 && !!e3.cfg.mode && e3.cfg.mode.name === 'javascript' && e3.cfg.mode.json === true) || false;
-}, test.limit.quick);
+});
 test.run('the view hands its CodeMirror as cm', 0.2, function () {
   const e3 = S.w && S.w.made[2];
   return (!!S.edit && !!e3 && S.edit.cm === e3) || false;
-}, test.limit.quick);
+});
 test.run('a view given no mode is a read view, and one given no text shows the empty string', 0.2, async function () {
   if (!S.E) return false;
   S.bare = await S.E.create({ id: 'host-4', appendChild: function (e) { return e; } }, { path: 'y.js' });
   await settle();
   const b = S.w.made[3];
   return (!!S.bare && S.bare.mode === 'read' && !!b && b.cfg.readOnly === true && b.cfg.value === '') || false;
-}, test.limit.quick);
+});
 test.run('a .js file is coloured as javascript', 0.2, function () {
   const b = S.w && S.w.made[3];
   return (!!b && b.cfg.mode === 'javascript') || false;
-}, test.limit.quick);
+});
 const colouredAs = async function (p, mode) {
   if (!S.E) return false;
   const v = await S.E.create({ id: p, appendChild: function (e) { return e; } }, { mode: 'read', text: '', path: p });
   const c = v && v.cm;
   return (!!c && c.cfg.mode === mode) || false;
 };
-test.run('a .mjs file is coloured as javascript', 0.2, function () { return colouredAs('a.mjs', 'javascript'); }, test.limit.quick);
-test.run('a .css file is coloured as css', 0.2, function () { return colouredAs('a.css', 'css'); }, test.limit.quick);
-test.run('a .html file is coloured as htmlmixed', 0.2, function () { return colouredAs('a.html', 'htmlmixed'); }, test.limit.quick);
-test.run('a .htm file is coloured as htmlmixed', 0.2, function () { return colouredAs('a.htm', 'htmlmixed'); }, test.limit.quick);
-test.run('an .xml file is coloured as xml', 0.2, function () { return colouredAs('a.xml', 'xml'); }, test.limit.quick);
-test.run('an .svg file is coloured as xml', 0.2, function () { return colouredAs('a.svg', 'xml'); }, test.limit.quick);
+test.run('a .mjs file is coloured as javascript', 0.2, function () { return colouredAs('a.mjs', 'javascript'); });
+test.run('a .css file is coloured as css', 0.2, function () { return colouredAs('a.css', 'css'); });
+test.run('a .html file is coloured as htmlmixed', 0.2, function () { return colouredAs('a.html', 'htmlmixed'); });
+test.run('a .htm file is coloured as htmlmixed', 0.2, function () { return colouredAs('a.htm', 'htmlmixed'); });
+test.run('an .xml file is coloured as xml', 0.2, function () { return colouredAs('a.xml', 'xml'); });
+test.run('an .svg file is coloured as xml', 0.2, function () { return colouredAs('a.svg', 'xml'); });
 
 test.run('shell.css lets CodeMirror in a fill box take the box and scroll inside it', 0.2, function () {
   const css = fs.readFileSync(path.join(RUN, 'spirit', 'shell', 'shell.css'), 'utf8');
   return /\.text-view\.fill\s*>\s*\.CodeMirror\s*\{[^}]*flex:\s*1 1 0[^}]*min-height:\s*0/.test(css) || false;
-}, test.limit.quick);
+});
 
 
 const REPO = path.resolve(RUN, '../..');
@@ -234,14 +234,14 @@ test.run('the library\'s 15 files, licence included, stand in spirit/element/cod
   L.inRun = L.tracked.filter(function (f) { return f.indexOf('spirit/run/') === 0; }).map(function (f) { return f.slice('spirit/run/'.length); });
   const lib = L.inRun.filter(function (f) { return f.indexOf('spirit/element/codeMirror/') === 0; });
   return (lib.indexOf('spirit/element/codeMirror/lib/codemirror.js') !== -1 && lib.indexOf('spirit/element/codeMirror/LICENSE') !== -1 && lib.length === 15) || false;
-}, test.limit.slow, { why: 'it lists the tracked tree with git ls-files' });
+}, { why: 'it lists the tracked tree with git ls-files' });
 test.run('no product file but face.html names the library\'s folder', 0.2, function () {
   const allowed = ['spirit/run/spirit/shell/face.html'];
   const asking = L.tracked.filter(function (f) { return /\.(js|html|css)$/.test(f) && f.indexOf('spirit/run/') === 0 && !/\/test\//.test(f) && allowed.indexOf(f) === -1 && f.indexOf('spirit/run/spirit/element/codeMirror/') !== 0; }).filter(function (f) {
     return fs.existsSync(path.join(REPO, f)) && /element\/codeMirror\//.test(fs.readFileSync(path.join(REPO, f), 'utf8').split('\n').map(function (l) { const cut = l.search(/(^|[^:'"])\/\//); return cut === -1 ? l : l.slice(0, cut + 1); }).join('\n'));
   });
   return (L.tracked.length > 100 && !asking.length) || false;
-}, test.limit.slow, { why: 'it reads every tracked product file' });
+}, { why: 'it reads every tracked product file' });
 test.run('the provided node answers, with a Chrome page on it', 0.2, async function () {
   const chrome = H.findChrome();
   if (!chrome) return false;
@@ -253,22 +253,22 @@ test.run('the provided node answers, with a Chrome page on it', 0.2, async funct
   const ready = await H.until(function () { return L.page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);
   await H.until(function () { return L.page.evaluate('document.readyState === "complete" && typeof window.CodeMirror === "function" && !!(window.spirit.element && window.spirit.element.search) && typeof window.spirit.element.search.matchRanges === "function"').then(Boolean); }, H.WAIT);
   return !!ready || false;
-}, test.limit.long, { why: 'it opens the provided node\'s face page in Chrome' });
+}, { why: 'it opens the provided node\'s face page in Chrome' });
 test.run('the page starts with CodeMirror on it, from face.html\'s script tags', 0.2, async function () {
   if (!L.page || L.page.error) return false;
   try { L.at = JSON.parse(await L.page.evaluate('JSON.stringify({ library: typeof window.CodeMirror })')); } catch (e) { L.at = {}; }
   return L.at.library === 'function' || false;
-}, test.limit.quick);
+});
 test.run('the element draws from that folder, with its sheet, its marks and its search keys', 0.2, async function () {
   if (!L.page || L.page.error) return false;
   await L.page.evaluate('Promise.resolve(window.spirit.requireScript("spirit/element/codeEditor/script.js")).then(function () { return true; }, function () { return false; })');
   try { L.cm = JSON.parse(await L.page.evaluate('(function () { var d = document.body.appendChild(document.createElement("div")); return window.spirit.element.codeEditor.create(d, { mode: "edit", text: "one needle", words: "needle" }).then(function () { return JSON.stringify({ drawn: !!d.querySelector(".CodeMirror"), marks: d.querySelectorAll(".text-view-match").length, cssLoaded: getComputedStyle(d.querySelector(".CodeMirror")).position === "relative", search: !!(window.CodeMirror.commands && window.CodeMirror.commands.find) }); }); })()')); } catch (e) { L.cm = {}; }
   L.fromHere = await L.page.evaluate('performance.getEntriesByType("resource").map(function (r) { return r.name; }).filter(function (u) { return /codemirror/i.test(u); }).join(" ")').catch(function () { return ''; });
   return (L.cm.drawn === true && L.cm.marks === 1 && L.cm.cssLoaded === true && L.cm.search === true) || false;
-}, test.limit.slow, { why: 'it loads the element and draws it in Chrome' });
+}, { why: 'it loads the element and draws it in Chrome' });
 test.run('the page asked the library\'s new place only', 0.2, function () {
   return (/spirit\/element\/codeMirror\/lib\/codemirror\.js/.test(L.fromHere) && !/shell\/node_modules/.test(L.fromHere)) || false;
-}, test.limit.quick);
+});
 
 test.after(function () {
   try { if (L.page && L.page.sock) L.page.sock.close(); } catch (e) {  }
@@ -293,7 +293,7 @@ test.run('a view made in a hidden box is refreshed again when its box becomes vi
   await settle();
   delete S.win.IntersectionObserver; delete S.win.ResizeObserver;
   return (!!cm && watched.length > 0 && cm.refreshed > before) || false;
-}, test.limit.quick);
+});
 
 test.run('the box CodeMirror is drawn in is marked fill, the element\'s own mark and not its caller\'s: a caller wraps nothing and the view takes all the room', 0.8, async function () {
   if (!S.E) return false;
@@ -306,4 +306,4 @@ test.run('the box CodeMirror is drawn in is marked fill, the element\'s own mark
   const box = cm && cm.host;
   const marked = !!box && (/(^|\s)fill(\s|$)/.test(String(box.className || '')) || (box.classList && box.classList.contains('fill')));
   return (S.w.made.length === before + 1 && marked) || false;
-}, test.limit.quick);
+});

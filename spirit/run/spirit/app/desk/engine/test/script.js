@@ -30,14 +30,14 @@ function deskFiles(dir) { const out = []; (function walk(d) { fs.readdirSync(d, 
 test.run('the desk server has no bundled() of its own', 0.2, function () {
   const deskJs = code(path.join(DESK, 'engine', 'script.js'));
   return (!!deskJs && !/function\s+bundled\s*\(/.test(deskJs)) || false;
-}, test.limit.quick);
+});
 test.run('nothing in the desk folder names DEPENDENCIES or hands serve() a dependencies list', 0.2, function () {
   const named = deskFiles(DESK).filter(function (f) {
     const t = code(f);
     return /DEPENDENCIES/.test(t) || /\bdependencies\s*:/.test(t) || /opts\.dependencies|withDependencies|checkDependencies/.test(t);
   });
   return named.length === 0 || false;
-}, test.limit.quick);
+});
 
 test.run('nothing in the desk folder works out whether a file is core: no coreFiles, no isCore, no core mark on a file', 0.2, function () {
   const named = deskFiles(DESK).filter(function (f) {
@@ -45,20 +45,20 @@ test.run('nothing in the desk folder works out whether a file is core: no coreFi
     return /coreFiles|isCore|data-core|CORE_GRANT|coreGrant/.test(t) || /\bcore:\s*(true|false|isCore|e\.core|o\.row\.core)/.test(t);
   });
   return named.length === 0 || false;
-}, test.limit.quick);
+});
 
-test.run('the desk app\'s plugins folder is gone', 0.2, function () { return folderGone('spirit/run/spirit/app/desk/plugins'); }, test.limit.quick);
-test.run('the desk element\'s plugins folder is gone', 0.2, function () { return folderGone('spirit/run/spirit/app/desk/element/desk/plugins'); }, test.limit.quick);
-test.run('the old shell\'s stackFrameCheckDetail folder is gone', 0.2, function () { return folderGone('spirit/run/shell/stackFrameCheckDetail'); }, test.limit.quick);
+test.run('the desk app\'s plugins folder is gone', 0.2, function () { return folderGone('spirit/run/spirit/app/desk/plugins'); });
+test.run('the desk element\'s plugins folder is gone', 0.2, function () { return folderGone('spirit/run/spirit/app/desk/element/desk/plugins'); });
+test.run('the old shell\'s stackFrameCheckDetail folder is gone', 0.2, function () { return folderGone('spirit/run/shell/stackFrameCheckDetail'); });
 
 test.run('desk.js mounts no plugin and asks none for a refusal', 0.2, function () {
   const desk = code(path.join(DESK, 'engine', 'script.js'));
   return (!!desk && !/plugins|PLUGIN/.test(desk)) || false;
-}, test.limit.quick);
+});
 test.run('desk.js knows no team chat goal, goal/G0', 0.2, function () {
   const desk = code(path.join(DESK, 'engine', 'script.js'));
   return (!!desk && !/goal\/G0['"]/.test(desk)) || false;
-}, test.limit.quick);
+});
 
 test.run('a scratch desk answers, and its interface names its verbs, item.get among them', 0.2, async function () {
   const scratch = W.scratch = ownTemp('spn');
@@ -77,7 +77,7 @@ test.run('a scratch desk answers, and its interface names its verbs, item.get am
   try { const at = require.resolve(path.join(DESK, 'script.js')); delete require.cache[at]; const v = require(at).verbs; own = Array.isArray(v) ? v.slice() : []; } catch (e) { own = []; }
   const verbs = W.verbs = on ? own : [];
   return (verbs.length > 5 && verbs.indexOf('item.get') !== -1) || false;
-}, test.limit.slow, { why: 'it starts a desk server as a process' });
+}, { why: 'it starts a desk server as a process' });
 test.run('a desk.db holding the old tables claims, agents and files has them dropped at start, and keeps the items table', 0.2, async function () {
   const scratch = ownTemp('dead');
   const state = path.join(scratch, 'state');
@@ -98,23 +98,23 @@ test.run('a desk.db holding the old tables claims, agents and files has them dro
   }
   try { kid.kill(); } catch (e) {  }
   return (names.indexOf('items') !== -1 && ['claims', 'agents', 'files'].every(function (n) { return names.indexOf(n) === -1; })) || false;
-}, test.limit.slow, { why: 'it starts a desk server on an old db' });
+}, { why: 'it starts a desk server on an old db' });
 test.run('its api serves no verb of a plugin', 0.2, function () {
   const verbs = W.verbs || [];
   const plug = verbs.filter(function (v) { return /^(stackFrameChecks|vision|fallout)\./.test(v); });
   return (verbs.length > 5 && !plug.length) || false;
-}, test.limit.quick);
+});
 test.run('its api serves no search of an item\'s box versions', 0.2, function () {
   const verbs = W.verbs || [];
   return (verbs.length > 5 && verbs.indexOf('item.box.search') === -1 && verbs.indexOf('item.box') !== -1) || false;
-}, test.limit.quick);
+});
 test.run('a fresh desk holds no goal/G0', 0.2, async function () {
   const verbs = W.verbs || [];
   if (!(verbs.length > 5) || !W.ask) return false;
   const g0 = await W.ask({ [ID]: { 'item.get': { id: 'goal/G0' } } });
   const held = !!(g0.body && g0.body.item);
   return !held || false;
-}, test.limit.quick);
+});
 
 {
 const ANDY = { owner: true, loopback: true };
@@ -132,31 +132,31 @@ test.run('on the scratch desk, a line of the owner saying add item lets an agent
   G.goal = (g.body && g.body.id) || '';
   const said = await andySays('add item');
   return (G.goal !== '' && said.ok && (await agentAddsItem()).ok) || false;
-}, test.limit.slow, { why: 'the desk is asked' });
+}, { why: 'the desk is asked' });
 test.run('a line opening from: that says add item lets no agent add one', 0.2, async function () {
   if (!G.goal) return false;
   await andySays('nothing to add');
   const said = await andySays(FROM + 'MISSING: add item for the screen');
   return (said.ok && notGranted(await agentAddsItem())) || false;
-}, test.limit.quick);
+});
 test.run('a line opening from: that says add items lets no agent add one', 0.2, async function () {
   if (!G.goal) return false;
   await andySays('nothing to add');
   const said = await andySays(FROM + 'add items');
   return (said.ok && notGranted(await agentAddsItem())) || false;
-}, test.limit.quick);
+});
 test.run('a line opening from: that says add goal lets no agent add a goal', 0.2, async function () {
   if (!G.goal) return false;
   await andySays('nothing to add');
   const said = await andySays(FROM + 'add goal');
   return (said.ok && notGranted(await agentAddsGoal())) || false;
-}, test.limit.quick);
+});
 test.run('a line opening from: ends no grant: after add item and then a job\'s line, the agent still adds one', 0.2, async function () {
   if (!G.goal) return false;
   await andySays('add item');
   const said = await andySays(FROM + 'nothing found');
   return (said.ok && (await agentAddsItem()).ok) || false;
-}, test.limit.quick);
+});
 const HEAD = { job: 'Box review', model: 'm-run', provider: 'local', mode: 'answered', startTime: Date.UTC(2026, 11, 6, 4, 0, 0), executionTime: 1200 };
 const replied = function (answer) { return desk('chat.reply', { id: G.goal, answer: answer }, ANDY); };
 const lastLine = async function () { const r = await desk('item.chat', { id: G.goal }, ANDY); const l = (r.body && r.body.chat) || []; return l[l.length - 1] || {}; };
@@ -164,39 +164,39 @@ test.run('chat.reply writes a line opening from: job/model/provider, a blank lin
   if (!G.goal) return false;
   const said = await replied({ head: HEAD, reply: 'the finding' });
   return (said.ok && (await lastLine()).text === FROM + 'the finding') || false;
-}, test.limit.quick);
+});
 test.run('chat.reply posts the line as Andy, the job\'s owner, as chat.add does a from: line', 0.2, async function () {
   if (!G.goal) return false;
   const said = await replied({ head: HEAD, reply: 'another finding' });
   return (said.ok && (await lastLine()).by === 'andy') || false;
-}, test.limit.quick);
+});
 test.run('chat.reply of a not answered head writes the from: line and Not answered: and its why, with no answer text', 0.2, async function () {
   if (!G.goal) return false;
   const said = await replied({ head: Object.assign({}, HEAD, { mode: 'not answered', why: 'busy' }), reply: 'text that must not show' });
   return (said.ok && (await lastLine()).text === FROM + 'Not answered: busy') || false;
-}, test.limit.quick);
+});
 test.run('chat.reply of a cut short head writes the from: line and the answer text that came', 0.2, async function () {
   if (!G.goal) return false;
   const said = await replied({ head: Object.assign({}, HEAD, { mode: 'cut short' }), reply: 'half an answ' });
   return (said.ok && (await lastLine()).text === FROM + 'half an answ') || false;
-}, test.limit.quick);
+});
 test.run('chat.reply of a reply that says add item lets no agent add one', 0.2, async function () {
   if (!G.goal) return false;
   await andySays('nothing to add');
   const said = await replied({ head: HEAD, reply: 'add item' });
   return (said.ok && notGranted(await agentAddsItem())) || false;
-}, test.limit.quick);
+});
 test.run('chat.reply ends no grant: after add item and then a reply, the agent still adds one', 0.2, async function () {
   if (!G.goal) return false;
   await andySays('add item');
   const said = await replied({ head: HEAD, reply: 'nothing found' });
   return (said.ok && (await agentAddsItem()).ok) || false;
-}, test.limit.quick);
+});
 test.run('chat.add still writes a plain line as it is given, its text untouched', 0.2, async function () {
   if (!G.goal) return false;
   const said = await andySays('a plain line');
   return (said.ok && (await lastLine()).text === 'a plain line') || false;
-}, test.limit.quick);
+});
 }
 
 test.after(async function () {

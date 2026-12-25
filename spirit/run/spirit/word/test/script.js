@@ -69,7 +69,7 @@ const cases = [
 
 test.run('the hard-coded words are read from word.js itself, spirit among them', 0.2, function () {
   return (HARD.indexOf('spirit') !== -1 && !!A_HARD) || false;
-}, test.limit.quick);
+});
 test.run('word.js runs from a scratch copy of the run tree with word.json files planted, and answers the checks', 0.2, function () {
   W.scratch = ownTemp('spirit-word-');
   W.run = path.join(W.scratch, 'run');
@@ -84,35 +84,35 @@ test.run('word.js runs from a scratch copy of the run tree with word.json files 
   plant('contact', ['sibling']);
   W.got = asks(W.run, cases.map(function (c) { return [c[1], c[2]]; }));
   return Array.isArray(W.got.answers) || false;
-}, test.limit.slow, { why: 'it copies the whole run tree into a scratch folder' });
+}, { why: 'it copies the whole run tree into a scratch folder' });
 
 function checked(i) {
   if (!W.got || !Array.isArray(W.got.answers)) return false;
   const c = cases[i]; const a = W.got.answers[i];
   return a === c[3] || false;
 }
-test.run('checking item at spirit.app.table.add answers item, from the word.json at the path itself', 0.2, function () { return checked(0); }, test.limit.quick);
-test.run('checking thing at spirit.app.table.add answers thing, from one level up', 0.2, function () { return checked(1); }, test.limit.quick);
-test.run('checking activate at spirit.app.table.add answers activate, from two levels up', 0.2, function () { return checked(2); }, test.limit.quick);
-test.run('checking thing at spirit.app.table.none answers thing, as a level with no word.json of its own still looks up', 0.2, function () { return checked(3); }, test.limit.quick);
-test.run('checking a hard-coded word in mixed case at spirit.app.table.add answers null, a capital is no word', 0.2, function () { return checked(4); }, test.limit.quick);
-test.run('checking a hard-coded word in upper case at spirit answers null, a capital is no word', 0.2, function () { return checked(5); }, test.limit.quick);
-test.run('checking thing at spirit.app answers null, as a word lower down is not seen from above', 0.2, function () { return checked(6); }, test.limit.quick);
-test.run('checking sibling at spirit.app.table.add answers null, as a word in another branch is not seen', 0.2, function () { return checked(7); }, test.limit.quick);
-test.run('checking nothing at spirit.app.table.add answers null, as no level holds that word', 0.2, function () { return checked(8); }, test.limit.quick);
-test.run('checking app1 at spirit.app answers null, as a digit makes it no word', 0.2, function () { return checked(9); }, test.limit.quick);
-test.run('checking an empty word at spirit.app answers null, as empty is no word', 0.2, function () { return checked(10); }, test.limit.quick);
-test.run('checking constructor at spirit.app answers null, as a word an object inherits is no reserved word', 0.2, function () { return checked(11); }, test.limit.quick);
+test.run('checking item at spirit.app.table.add answers item, from the word.json at the path itself', 0.2, function () { return checked(0); });
+test.run('checking thing at spirit.app.table.add answers thing, from one level up', 0.2, function () { return checked(1); });
+test.run('checking activate at spirit.app.table.add answers activate, from two levels up', 0.2, function () { return checked(2); });
+test.run('checking thing at spirit.app.table.none answers thing, as a level with no word.json of its own still looks up', 0.2, function () { return checked(3); });
+test.run('checking a hard-coded word in mixed case at spirit.app.table.add answers null, a capital is no word', 0.2, function () { return checked(4); });
+test.run('checking a hard-coded word in upper case at spirit answers null, a capital is no word', 0.2, function () { return checked(5); });
+test.run('checking thing at spirit.app answers null, as a word lower down is not seen from above', 0.2, function () { return checked(6); });
+test.run('checking sibling at spirit.app.table.add answers null, as a word in another branch is not seen', 0.2, function () { return checked(7); });
+test.run('checking nothing at spirit.app.table.add answers null, as no level holds that word', 0.2, function () { return checked(8); });
+test.run('checking app1 at spirit.app answers null, as a digit makes it no word', 0.2, function () { return checked(9); });
+test.run('checking an empty word at spirit.app answers null, as empty is no word', 0.2, function () { return checked(10); });
+test.run('checking constructor at spirit.app answers null, as a word an object inherits is no reserved word', 0.2, function () { return checked(11); });
 test.run('checking each hard-coded word word.js holds at spirit answers that word', 0.2, function () {
   return (HARD.length > 0 && HARD.every(function (w, k) { return checked(12 + k); })) || false;
-}, test.limit.quick);
+});
 
 test.run('a word written to the file answers', 0.2, function () {
   if (!W.run) return false;
   plant('app', ['activate', 'later']);
   const after = asks(W.run, [['spirit.app', 'later']]);
   return (Array.isArray(after.answers) && after.answers[0] === 'later') || false;
-}, test.limit.quick);
+});
 
 function patched(run, list) {
   const code = 'require(' + JSON.stringify(path.join(run, 'spirit', 'script.js')) + ');' +
@@ -129,18 +129,18 @@ test.run('a word of 33 letters in a word.json is not found by check, one of 32 l
   plant('zzlong', ['a'.repeat(33), 'a'.repeat(32)]);
   const r = asks(W.run, [['spirit.zzlong', 'a'.repeat(33)], ['spirit.zzlong', 'a'.repeat(32)]]);
   return (Array.isArray(r.answers) && r.answers[0] === null && r.answers[1] === 'a'.repeat(32)) || false;
-}, test.limit.quick);
+});
 test.run('check answers a planted word while the word type is not touched', 0.2, function () {
   if (!W.run) return false;
   plant('zzshort', ['abc']);
   const r = asks(W.run, [['spirit.zzshort', 'abc']]);
   return (Array.isArray(r.answers) && r.answers[0] === 'abc') || false;
-}, test.limit.quick);
+});
 test.run('check answers null for a planted word and for a hard-coded word when spirit.type.string.word refuses every word', 0.2, function () {
   if (!W.run) return false;
   const r = patched(W.run, [['spirit.zzshort', 'abc'], ['spirit', A_HARD]]);
   return (Array.isArray(r.answers) && r.answers[0] === null && r.answers[1] === null) || false;
-}, test.limit.quick);
+});
 
 function wordsIn(dir) {
   try { return JSON.parse(fs.readFileSync(path.join(W.run, 'spirit', dir, 'word.json'), 'utf8')); } catch (e) { return null; }
@@ -163,93 +163,93 @@ test.run('adding the new word activate at spirit.app answers true', 0.2, functio
   if (!W.run) return false;
   plant('app', ['later']);
   return firstOf('example', [['spirit.app', 'activate'], ['spirit.app', 'activate']], true);
-}, test.limit.quick);
+});
 test.run('adding activate at spirit.app again answers false, as the word already exists', 0.2, function () {
   return added('example', 1, false);
-}, test.limit.quick);
+});
 test.run('the word stands in spirit/app/word.json with the value true', 0.2, function () {
   if (!W.run) return false;
   const app = wordsIn('app') || {};
   return app.activate === true || false;
-}, test.limit.quick);
+});
 test.run('the words already in that file stay', 0.2, function () {
   if (!W.run) return false;
   const app = wordsIn('app') || {};
   return app.later === true || false;
-}, test.limit.quick);
+});
 let seen = null;
 test.run('check finds the added word at its level', 0.2, function () {
   if (!W.run) return false;
   seen = asks(W.run, [['spirit.app', 'activate'], ['spirit.app.table.add', 'activate'], ['spirit.contact', 'activate']]);
   return (Array.isArray(seen.answers) && seen.answers[0] === 'activate') || false;
-}, test.limit.quick);
+});
 test.run('check finds the added word below its level too', 0.2, function () {
   return (!!seen && Array.isArray(seen.answers) && seen.answers[1] === 'activate') || false;
-}, test.limit.quick);
+});
 test.run('check does not find the added word in another branch', 0.2, function () {
   return (!!seen && Array.isArray(seen.answers) && seen.answers[2] === null) || false;
-}, test.limit.quick);
+});
 
 let before = null;
 test.run('adding app1, which holds a digit, at spirit.app answers false', 0.2, function () {
   if (!W.run) return false;
   before = JSON.stringify([wordsIn('app'), wordsIn('app/table'), wordsIn('app/table/add')]);
   return firstOf('noWord', [['spirit.app', 'app1'], ['spirit.app', ''], ['spirit.app', 'a b'], ['spirit.app', 'new-word']], false);
-}, test.limit.quick);
-test.run('adding an empty word at spirit.app answers false', 0.2, function () { return added('noWord', 1, false); }, test.limit.quick);
-test.run('adding "a b", which holds a space, at spirit.app answers false', 0.2, function () { return added('noWord', 2, false); }, test.limit.quick);
-test.run('adding new-word, which holds a dash, at spirit.app answers false', 0.2, function () { return added('noWord', 3, false); }, test.limit.quick);
+});
+test.run('adding an empty word at spirit.app answers false', 0.2, function () { return added('noWord', 1, false); });
+test.run('adding "a b", which holds a space, at spirit.app answers false', 0.2, function () { return added('noWord', 2, false); });
+test.run('adding new-word, which holds a dash, at spirit.app answers false', 0.2, function () { return added('noWord', 3, false); });
 test.run('adding a hard-coded word in mixed case at spirit.app.table answers false', 0.2, function () {
   return firstOf('rootward', [['spirit.app.table', mixed(A_HARD)], ['spirit.app.table.add', 'thing'], ['spirit.app.table.add', 'later']], false);
-}, test.limit.quick);
-test.run('adding thing at spirit.app.table.add answers false, as the word stands one level toward the root', 0.2, function () { return added('rootward', 1, false); }, test.limit.quick);
-test.run('adding later at spirit.app.table.add answers false, as the word stands two levels toward the root', 0.2, function () { return added('rootward', 2, false); }, test.limit.quick);
+});
+test.run('adding thing at spirit.app.table.add answers false, as the word stands one level toward the root', 0.2, function () { return added('rootward', 1, false); });
+test.run('adding later at spirit.app.table.add answers false, as the word stands two levels toward the root', 0.2, function () { return added('rootward', 2, false); });
 test.run('adding thing at spirit.app answers false, as the word stands one level below', 0.2, function () {
   return firstOf('below', [['spirit.app', 'thing'], ['spirit.app', 'item']], false);
-}, test.limit.quick);
-test.run('adding item at spirit.app answers false, as the word stands two levels below', 0.2, function () { return added('below', 1, false); }, test.limit.quick);
+});
+test.run('adding item at spirit.app answers false, as the word stands two levels below', 0.2, function () { return added('below', 1, false); });
 test.run('a refused add writes nothing', 0.2, function () {
   if (!W.run || before === null) return false;
   const now = JSON.stringify([wordsIn('app'), wordsIn('app/table'), wordsIn('app/table/add')]);
   return now === before || false;
-}, test.limit.quick);
+});
 
 test.run('adding sibling at spirit.app answers true, as a word in another branch does not stop it', 0.2, function () {
   return firstOf('writes', [['spirit.app', 'sibling'], ['spirit.app', 'constructor'], ['spirit.fs', 'fresh']], true);
-}, test.limit.quick);
-test.run('adding constructor at spirit.app answers true, as a word an object inherits is a word like any other', 0.2, function () { return added('writes', 1, true); }, test.limit.quick);
-test.run('adding fresh at spirit.fs answers true, and the level with no word.json yet gets one', 0.2, function () { return added('writes', 2, true); }, test.limit.quick);
+});
+test.run('adding constructor at spirit.app answers true, as a word an object inherits is a word like any other', 0.2, function () { return added('writes', 1, true); });
+test.run('adding fresh at spirit.fs answers true, and the level with no word.json yet gets one', 0.2, function () { return added('writes', 2, true); });
 test.run('adding made at spirit.nosuch.level, a level with no folder, answers false', 0.2, function () {
   return firstOf('noFolder', [['spirit.nosuch.level', 'made']], false);
-}, test.limit.quick);
+});
 test.run('spirit/nosuch stays absent after that add', 0.2, function () {
   if (!W.run) return false;
   return !fs.existsSync(path.join(W.run, 'spirit', 'nosuch')) || false;
-}, test.limit.quick);
+});
 test.run('adding word at spirit.Capital, a path with a capital, answers false', 0.2, function () {
   return firstOf('capital', [['spirit.Capital', 'word']], false);
-}, test.limit.quick);
+});
 test.run('adding at spirit.Capital makes no folder of it', 0.2, function () {
   if (!W.run) return false;
   return !fs.existsSync(path.join(W.run, 'spirit', 'Capital')) || false;
-}, test.limit.quick);
+});
 test.run('adding a word of 33 letters at spirit.app answers false, one of 32 letters answers true', 0.2, function () {
   return firstOf('longword', [['spirit.app', 'b'.repeat(33)], ['spirit.app', 'b'.repeat(32)]], false) && added('longword', 1, true);
-}, test.limit.quick);
+});
 test.run('the word of 33 letters is not in spirit/app/word.json and the one of 32 letters is', 0.2, function () {
   if (!W.run) return false;
   const app = wordsIn('app') || {};
   return (!Object.prototype.hasOwnProperty.call(app, 'b'.repeat(33)) && app['b'.repeat(32)] === true) || false;
-}, test.limit.quick);
+});
 test.run('both words stand in spirit/app/word.json', 0.2, function () {
   if (!W.run) return false;
   const app = wordsIn('app') || {};
   return (app.sibling === true && Object.prototype.hasOwnProperty.call(app, 'constructor') && app.constructor === true) || false;
-}, test.limit.quick);
+});
 test.run('the new spirit/fs/word.json holds that word and nothing else', 0.2, function () {
   if (!W.run) return false;
   return JSON.stringify(wordsIn('fs')) === '{"fresh":true}' || false;
-}, test.limit.quick);
+});
 test.run('on a page what spirit.requireScript hands back of spirit/word/script.js has check and no add', 0.2, async function () {
   const win = { Promise: Promise, JSON: JSON, Object: Object, Array: Array, String: String };
   win.window = win;
@@ -258,16 +258,16 @@ test.run('on a page what spirit.requireScript hands back of spirit/word/script.j
   let onPage = null;
   try { onPage = await win.spirit.requireScript('spirit/word/script.js'); } catch (e) { onPage = null; }
   return (!!onPage && typeof onPage.check === 'function' && onPage.add === undefined) || false;
-}, test.limit.quick);
+});
 test.run('add of a word in capitals answers a boolean', 0.2, function () {
   if (!W.run) return false;
   const mixed = adds(W.run, [['spirit.contact', 'MiXeD']]);
   return (Array.isArray(mixed.answers) && typeof mixed.answers[0] === 'boolean') || false;
-}, test.limit.quick);
+});
 test.run('no key but a to z lands in the word file', 0.2, function () {
   if (!W.run) return false;
   return Object.keys(wordsIn('contact') || {}).every(function (k) { return /^[a-z]+$/.test(k); }) || false;
-}, test.limit.quick);
+});
 
 const SPIRIT = path.join(RUN, 'spirit');
 function walk(dir, rel, out) {
@@ -310,7 +310,7 @@ test.run('no word stands twice along a path', 0.2, function () {
     Object.keys(here).forEach(function (w) { if (here[w].length > 1) twice.push(w); });
   });
   return (!T.notJson.length && !twice.length) || false;
-}, test.limit.quick);
+});
 const BORROWS = { data: /\.makeStore\(/ };
 function borrows(e) { const re = BORROWS[stem(e.name)]; return !!re && !e.dir && re.test(fs.readFileSync(path.join(SPIRIT, e.rel), 'utf8')); }
 test.run('no folder or file below takes a word reserved above it', 0.2, function () {
@@ -324,7 +324,7 @@ test.run('no folder or file below takes a word reserved above it', 0.2, function
     });
   });
   return !taken.length || false;
-}, test.limit.quick);
+});
 
 test.run('a browser opens the page of a scratch node, for the asks below', 0.2, async function () {
   const chrome = H.findChrome();
@@ -336,7 +336,7 @@ test.run('a browser opens the page of a scratch node, for the asks below', 0.2, 
   await H.until(function () { return page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);
   await page.evaluate('window.spirit.readyPromise.then(function () { return true; })').catch(function () { return false; });
   return true;
-}, test.limit.slow, { why: 'it starts a scratch node and opens it in Chrome' });
+}, { why: 'it starts a scratch node and opens it in Chrome' });
 
 let onPage = null;
 test.run('the planted spirit/app/word.json is read, and its word is found at spirit.app and below', 0.2, async function () {
@@ -359,16 +359,16 @@ test.run('the planted spirit/app/word.json is read, and its word is found at spi
   try { got = JSON.parse(asked); } catch (e) { got = { threw: true }; }
   onPage = got;
   return (!!got && !got.threw && got.appSees === 'zzword' && got.under === 'zzword') || false;
-}, test.limit.slow, { why: 'it reloads the page and waits on its word asks' });
+}, { why: 'it reloads the page and waits on its word asks' });
 function sentWord() { return (onPage && onPage.sent) || []; }
 test.run('of 80 checks along 8 paths, none asks for a word.json the file list does not hold', 0.2, function () {
   const other = sentWord().filter(function (b) { return !/spirit\/app\/word\.json/.test(b); });
   return (!!onPage && !onPage.threw && !other.length) || false;
-}, test.limit.quick);
+});
 test.run('the one word.json the file list holds, spirit/app/word.json, is asked once at most', 0.2, function () {
   const once = sentWord().filter(function (b) { return /spirit\/app\/word\.json/.test(b); });
   return (!!onPage && !onPage.threw && once.length <= 1) || false;
-}, test.limit.quick);
+});
 
 test.after(function () {
   const page = W.page; const node = W.node;

@@ -55,18 +55,18 @@ test.run('the file runs on a window of its own, with stand-ins for its parts pla
   world();
   W.up = true;
   return true;
-}, test.limit.quick);
+});
 test.run('before it runs, the page has no model table element', 0.2, function () {
   if (!W.up) return false;
   return at('spirit.element.table.model.list') === undefined || false;
-}, test.limit.quick);
+});
 test.run('it places spirit.element.table.model.list, with create', 0.2, async function () {
   if (!W.up) return false;
   load(FILE);
   await settle();
   E.table = at('spirit.element.table.model.list');
   return (!!E.table && typeof E.table.create === 'function') || false;
-}, test.limit.quick);
+});
 
 test.run('create, handed a container and the detail pane, makes the tables\' shared element in it', 0.2, async function () {
   if (!E.table) return false;
@@ -79,22 +79,22 @@ test.run('create, handed a container and the detail pane, makes the tables\' sha
   E.pick = W.picks[W.picks.length - 1];
   E.note = W.notes[had];
   return (!!E.t && E.t.container === E.box) || false;
-}, test.limit.quick);
+});
 test.run('it loads what it uses itself: the shared element, its row editor, the row form and the provider search', 0.2, function () {
   if (!W.up) return false;
   return [SHARED, ROW, ROWFORM, PROVIDER].every(function (p) { return W.required.indexOf(p) !== -1; }) || false;
-}, test.limit.quick);
+});
 test.run('the shared element is told its table, model, and the page\'s detail pane', 0.2, function () {
   if (!E.t) return false;
   return (E.t.o.table === 'model' && E.t.o.detail === detail) || false;
-}, test.limit.quick);
+});
 test.run('it has no Add, since a model comes from its provider\'s list', 0.2, function () {
   if (!E.t) return false;
   return E.t.o.add === false || false;
-}, test.limit.quick);
+});
 test.run('it names no columns of its own, so the shared table\'s columns for model stand', 0.2, function () {
   return (!!E.t && E.t.o.columns === undefined) || false;
-}, test.limit.quick);
+});
 test.run('picking a row opens the model row editor in the detail pane, made for that row\'s box, id and added flag', 0.2, function () {
   if (!E.t) return false;
   if (typeof E.t.o.row !== 'function') return false;
@@ -102,21 +102,21 @@ test.run('picking a row opens the model row editor in the detail pane, made for 
   const got = E.t.o.row(b, 'M7', false);
   const r = W.rows[W.rows.length - 1];
   return (!!r && got === r && r.box === b && r.id === 'M7' && r.added === false && r.detail === detail) || false;
-}, test.limit.quick);
+});
 
 test.run('under its title stands a row form with a question mark and an Ask button', 0.2, function () {
   const f = form();
   return (!!f && /[?❓]/.test(String(f.o.icon)) && f.o.button === 'Ask' && typeof f.o.press === 'function' && E.box.put.indexOf(f.host) !== -1) || false;
-}, test.limit.quick);
+});
 test.run('in the row is the provider dropdown, its chat api filter set by this screen', 0.2, function () {
   return (!!E.pick && !!form() && E.pick.host === form().span && E.pick.o.ofApi === 'spirit/api/openaichat' && E.pick.o.face !== 'pane') || false;
-}, test.limit.quick);
+});
 test.run('the shared table is given no button of its own', 0.2, function () {
   return (!!E.t && !(E.t.o.buttons && E.t.o.buttons.length)) || false;
-}, test.limit.quick);
+});
 test.run('making the list asks nothing', 0.2, function () {
   return (!!E.t && W.asks.length === 0) || false;
-}, test.limit.quick);
+});
 test.run('Ask with nothing picked asks the verb model.fill with no provider, and is held until the answer comes', 0.2, async function () {
   if (!form()) return false;
   let open = null, done = false;
@@ -129,10 +129,10 @@ test.run('Ask with nothing picked asks the verb model.fill with no provider, and
   open({ added: 3, removed: 1, failed: [] });
   await settle();
   return (!!held && typeof held.then === 'function' && early === false && done === true && JSON.stringify(W.asks) === JSON.stringify([['model.fill', {}]])) || false;
-}, test.limit.quick);
+});
 test.run('while it waits it says it is asking, and after it how many were added and removed', 0.2, function () {
   return (!!E.waiting && /asking/i.test(E.waiting) && /\b3\b/.test(said()) && /\b1\b/.test(said())) || false;
-}, test.limit.quick);
+});
 test.run('Ask with a provider picked asks the fill for that provider', 0.2, async function () {
   if (!form() || !E.pick) return false;
   E.pick.value = 'P1';
@@ -140,27 +140,27 @@ test.run('Ask with a provider picked asks the fill for that provider', 0.2, asyn
   await press();
   await settle();
   return JSON.stringify(W.asks[W.asks.length - 1]) === JSON.stringify(['model.fill', { provider: 'P1' }]) || false;
-}, test.limit.quick);
+});
 test.run('a provider that did not answer is named under the row, beside what was added', 0.2, async function () {
   if (!form()) return false;
   W.answer = { added: 2, removed: 0, failed: ['zalpha: it is down'] };
   await press();
   await settle();
   return (/\b2\b/.test(said()) && said().indexOf('zalpha: it is down') !== -1) || false;
-}, test.limit.quick);
+});
 test.run('a refusal is said with its reason', 0.2, async function () {
   if (!form()) return false;
   W.answer = { refused: 'the provider is down' };
   await press();
   await settle();
   return /the provider is down/.test(said()) || false;
-}, test.limit.quick);
+});
 
 test.run('its refresh refreshes the shared table', 0.2, function () {
   if (!E.made || !E.t) return false;
   E.made.refresh();
   return E.t.refreshed === 1 || false;
-}, test.limit.quick);
+});
 test.run('its destroy destroys the shared table and the dropdown and empties its container, and an ask answered late says nothing', 0.2, async function () {
   if (!E.made || !form()) return false;
   let open = null;
@@ -173,7 +173,7 @@ test.run('its destroy destroys the shared table and the dropdown and empties its
   open({ added: 1, removed: 0, failed: [] });
   await settle();
   return (E.t.destroyed === true && E.pick.destroyed === true && E.box.innerHTML === '' && said() === was) || false;
-}, test.limit.quick);
+});
 test.run('before its parts have loaded, refresh throws nothing; destroyed then, it makes no table', 0.2, async function () {
   if (!E.table) return false;
   let open = null;
@@ -185,7 +185,7 @@ test.run('before its parts have loaded, refresh throws nothing; destroyed then, 
   open(true); W.held = null;
   await settle();
   return W.tables.length === n || false;
-}, test.limit.quick);
+});
 
 const R = { node: null, chrome: null, server: null };
 test.after(async function () {
@@ -233,23 +233,23 @@ test.run('a scratch node with the agent holds two providers with models, and the
   await PAGE_LOAD.until(function () { return rPage('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   const mounted = await rPage("window.spirit.readyPromise.then(function (s) { return s.requireScript('spirit/element/table/model/list/script.js'); }).then(function (M) { var d = document.createElement('div'); d.id = 'ml'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:700px;background:#fff;z-index:99999;overflow:auto'; document.body.appendChild(d); M.create(d, { look: function (t) { return { icon: '🧠', name: t }; } }); return true; }, function () { return false; })");
   return (mounted === true && await rShows('gemma-a,gemma-b,other-a')) || false;
-}, test.limit.long, { why: 'a node, the agent server and a browser are started' });
+}, { why: 'a node, the agent server and a browser are started' });
 test.run('the list shows every model with no provider picked, and the search\'s 🪣 row has a provider dropdown beside Ask\'s', 0.2, async function () {
   const fields = await rPage("Array.from(document.querySelectorAll('#ml button')).filter(function (b) { return /^probsearch-\\d+-field$/.test(b.id); }).length");
   return (await rShown() === 'gemma-a,gemma-b,other-a' && fields === 2 && /🪣/.test(String(await rPage("document.getElementById('ml').innerText")))) || false;
-}, test.limit.slow, { why: 'a page is read' });
+}, { why: 'a page is read' });
 test.run('with Aprov picked the list shows only its models', 0.2, async function () {
   await rPick('Aprov');
   return (await rShows('gemma-a,other-a')) || false;
-}, test.limit.slow, { why: 'a page is driven' });
+}, { why: 'a page is driven' });
 test.run('with Bprov picked the list shows only gemma-b', 0.2, async function () {
   await rPick('Bprov');
   return (await rShows('gemma-b')) || false;
-}, test.limit.slow, { why: 'a page is driven' });
+}, { why: 'a page is driven' });
 test.run('with none picked again the list shows every model', 0.2, async function () {
   await rNone();
   return (await rShows('gemma-a,gemma-b,other-a')) || false;
-}, test.limit.slow, { why: 'a page is driven' });
+}, { why: 'a page is driven' });
 const rOrder = async function () { return String(await rPage("(document.getElementById('ml').innerText.match(/gemma-[ab]|other-a/g) || []).join(',')")); };
 test.run('with ratings set, the list with no words and no sorted column puts the higher rating first and the unrated last', 0.2, async function () {
   await rNone();
@@ -260,11 +260,11 @@ test.run('with ratings set, the list with no words and no sorted column puts the
   await rCall('spirit.app.agent.model.set', { id: o, useProbability: 0.5 });
   await rCall('spirit.app.agent.model.set', { id: b, useProbability: 0.9 });
   return (await PAGE_LOAD.until(async function () { return await rOrder() === 'gemma-b,other-a,gemma-a'; }, 8000)) || false;
-}, test.limit.slow, { why: 'a page is driven' });
+}, { why: 'a page is driven' });
 const rMarked = async function (name) { return rPage("(function () { var e = Array.from(document.querySelectorAll('#ml *')).filter(function (x) { return String(x.textContent).trim() === " + JSON.stringify(name) + " && !Array.from(x.children).some(function (k) { return String(k.textContent).trim() === " + JSON.stringify(name) + "; }); })[0]; var row = e ? (e.closest('tr') || e.parentElement) : null; return row ? row.innerText.indexOf('🟢') !== -1 : null; }())"); };
 test.run('a model with a rating shows 🟢 in its row', 0.2, async function () {
   return (await rMarked('gemma-b') === true && await rMarked('other-a') === true) || false;
-}, test.limit.slow, { why: 'a page is read' });
+}, { why: 'a page is read' });
 test.run('a model with no rating shows no 🟢 in its row', 0.2, async function () {
   return (await rMarked('gemma-a') === false) || false;
-}, test.limit.slow, { why: 'a page is read' });
+}, { why: 'a page is read' });

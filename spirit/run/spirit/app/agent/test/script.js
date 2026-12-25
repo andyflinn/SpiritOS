@@ -17,7 +17,7 @@ const X = { tracked: null, verbs: [] };
 test.run('the tracked files on disk are read', 0.2, function () {
   X.tracked = jobRun.output({ command: 'git', args: ['ls-files'], cwd: REPO }).split('\n').filter(Boolean).filter(function (f) { return fs.existsSync(path.join(REPO, f)); });
   return X.tracked.length > 100 ? true : false;
-}, test.limit.quick);
+});
 
 const top = path.join(RUN, 'spirit', 'app', 'agent', 'script.js');
 const NOW = ['persona.add', 'persona.set', 'persona.delete', 'persona.get', 'persona.search',
@@ -28,19 +28,19 @@ test.run('spirit/app/agent/script.js is there, in git, with a verb for each acti
   try { delete require.cache[top]; const v = require(top).verbs; X.verbs = Array.isArray(v) ? v.slice() : []; } catch (e) { X.verbs = []; }
   return X.tracked.indexOf('spirit/run/spirit/app/agent/script.js') !== -1 && JSON.stringify(X.verbs.slice().sort()) === JSON.stringify(NOW.slice().sort())
     ? true : false;
-}, test.limit.quick);
+});
 test.run('spirit/app/agent/api/ is gone', 0.2, function () {
   return !fs.existsSync(path.join(RUN, 'spirit', 'app', 'agent', 'api')) ? true : false;
-}, test.limit.quick);
+});
 test.run('no app keeps an ./api/ folder', 0.2, function () {
   if (!X.tracked) return false;
   const sub = X.tracked.filter(function (f) { return (/^spirit\/run\/spirit\/app\/[^/]+\/api\//).test(f); });
   return !sub.length ? true : false;
-}, test.limit.quick);
+});
 
 test.run('spirit/job/get.json is there to serve as the shape', 0.2, function () {
   return fs.existsSync(path.join(RUN, 'spirit', 'job', 'get.json')) ? true : false;
-}, test.limit.quick);
+});
 function membersOf(spec) { if (typeof spec !== 'string') return spec; try { return S.requireScript(spec.replace(/\?$/, '')).members || {}; } catch (e) { return null; } }
 function verbJson(v) { let d = null; try { d = JSON.parse(read('spirit/app/agent/' + v + '.json')); d.request = membersOf(d.request); d.reply = membersOf(d.reply); } catch (e) { d = null; } return d; }
 function describes(d) { return !!d && typeof d.description === 'string' && d.description.trim().length > 0; }
@@ -62,71 +62,71 @@ function declares(v, request, reply, exact) {
 }
 test.run('the verb persona.add declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('persona.add', { icon: NEED, label: NEED, persona: MAY, model: MAY, temperature: MAY }, ['id'], true);
-}, test.limit.quick);
+});
 test.run('the verb persona.set declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('persona.set', { id: NEED, icon: MAY, label: MAY, persona: MAY, model: MAY, temperature: MAY }, ['id'], true);
-}, test.limit.quick);
+});
 test.run('the verb persona.delete declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('persona.delete', { id: NEED }, ['id'], true);
-}, test.limit.quick);
+});
 test.run('the verb persona.get declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('persona.get', { id: NEED }, ['id', 'icon', 'label', 'persona', 'model', 'temperature'], false);
-}, test.limit.quick);
+});
 test.run('the verb persona.search declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('persona.search', { text: MAY, icon: MAY, label: MAY, persona: MAY, model: MAY, temperature: MAY }, ['items', 'more'], true);
-}, test.limit.quick);
+});
 test.run('the verb model.add declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('model.add', { icon: MAY, label: MAY, offer: MAY, capabilities: MAY, task: MAY, useProbability: MAY }, ['id'], true);
-}, test.limit.quick);
+});
 test.run('the verb model.set declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('model.set', { id: NEED, icon: MAY, label: MAY, offer: MAY, capabilities: MAY, task: MAY, useProbability: MAY }, ['id'], true);
-}, test.limit.quick);
+});
 test.run('the verb model.delete declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('model.delete', { id: NEED }, ['id'], true);
-}, test.limit.quick);
+});
 test.run('the verb model.get declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('model.get', { id: NEED }, ['id', 'icon', 'label', 'offer', 'capabilities', 'task', 'useProbability'], false);
-}, test.limit.quick);
+});
 test.run('the verb model.search declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('model.search', { text: MAY, icon: MAY, label: MAY, offer: MAY, capabilities: MAY, task: MAY, useProbability: MAY }, ['items', 'more'], true);
-}, test.limit.quick);
+});
 test.run('the verb model.fill declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('model.fill', { provider: MAY }, ['added', 'removed', 'failed'], true);
-}, test.limit.quick);
+});
 test.run('the verb job.run declares in its own file its request, field by field, and its reply', 0.2, function () {
   return declares('job.run', { job: NEED, values: NEED, files: NEED, timeBudget: MAY, json: MAY, callback: { call: NEED, args: NEED, into: NEED } }, ['run'], true);
-}, test.limit.quick);
+});
 const PROB = 'spirit/type/number/probability/script.js';
 test.run('model.add, model.set and model.search declare useProbability as the type spirit.type.number.probability, a key the call may leave out', 0.2, function () {
   return ['model.add', 'model.set', 'model.search'].every(function (v) { const d = verbJson(v); return !!d && !!d.request && d.request.useProbability === PROB + '?'; }) ? true : false;
-}, test.limit.quick);
+});
 test.run('model.get declares useProbability, the type spirit.type.number.probability, in its reply', 0.2, function () {
   const d = verbJson('model.get');
   return !!d && !!d.reply && d.reply.useProbability === PROB ? true : false;
-}, test.limit.quick);
+});
 test.run('no job verb names a model in its request or its reply', 0.2, function () {
   return ['job.run'].every(function (v) { const d = verbJson(v); return !!d && !('model' in (d.request || {})) && !('model' in (d.reply || {})); }) ? true : false;
-}, test.limit.quick);
+});
 const TEMP = 'spirit/type/number/temperature/script.js';
 test.run('persona.add, persona.set and persona.search declare temperature as the type spirit.type.number.temperature, a key the call may leave out', 0.2, function () {
   return ['persona.add', 'persona.set', 'persona.search'].every(function (v) { const d = verbJson(v); return !!d && !!d.request && d.request.temperature === TEMP + '?'; }) ? true : false;
-}, test.limit.quick);
+});
 test.run('persona.get declares temperature, the type spirit.type.number.temperature, in their reply', 0.2, function () {
   return ['persona.get'].every(function (v) { const d = verbJson(v); return !!d && !!d.reply && d.reply.temperature === TEMP; }) ? true : false;
-}, test.limit.quick);
+});
 test.run('persona.add and persona.set still declare a model', 0.2, function () {
   return ['persona.add', 'persona.set'].every(function (v) { const d = verbJson(v); return !!d && !!d.request && /^spirit\/type\/string\/IDNew\/script\.js\??$/.test(String(d.request.model || '')); }) ? true : false;
-}, test.limit.quick);
+});
 test.run('job.run takes what it takes today, and its description says agent picks the model and into takes the wrapped reply', 0.2, function () {
   const d = verbJson('job.run');
   return describes(d) && /picks the model/i.test(d.description) && /wrapped reply/i.test(d.description) && !/to its model/i.test(d.description) ? true : false;
-}, test.limit.quick);
+});
 test.run('the old verbs persona, model and job are gone, their verb files with them', 0.2, function () {
   return X.verbs.length > 0 && ['persona', 'model', 'job'].every(function (v) { return X.verbs.indexOf(v) === -1 && !fs.existsSync(path.join(RUN, 'spirit', 'app', 'agent', v + '.json')); }) ? true : false;
-}, test.limit.quick);
+});
 test.run('the op types tableOp, modelOp and jobOp are gone', 0.2, function () {
   return ['tableOp', 'modelOp', 'jobOp'].every(function (t) { return !fs.existsSync(path.join(RUN, 'spirit', 'app', 'agent', 'type', 'string', t, 'script.js')); }) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('no file names spirit/app/agent/api/', 0.2, function () {
   if (!X.tracked) return false;
@@ -134,7 +134,7 @@ test.run('no file names spirit/app/agent/api/', 0.2, function () {
   const naming = X.tracked.filter(function (f) { return !SELF.test(f) && !REPORT.test(f) && /\.(js|md|json|html|txt)$/.test(f); })
     .filter(function (f) { return (/spirit\/app\/agent\/api\/|app\/agent\/api\b(?!\.js)|'agent', 'api'/).test(fs.readFileSync(path.join(REPO, f), 'utf8')); });
   return !naming.length ? true : false;
-}, test.limit.slow, { why: 'it reads every tracked file of the repo' });
+}, { why: 'it reads every tracked file of the repo' });
 
 const A = 'spirit/app/agent/';
 const MOVED = [
@@ -151,37 +151,37 @@ const MOVED = [
 const there = function (rel) { return fs.existsSync(path.join(RUN, A + rel)); };
 test.run('every file v19 moves is gone from its old place in spirit/app/agent', 0.2, function () {
   return MOVED.every(function (m) { return !there(m[0]); }) || false;
-}, test.limit.quick);
+});
 test.run('every file v19 moves stands at its new place in spirit/app/agent', 0.2, function () {
   return MOVED.every(function (m) { return there(m[1]); }) || false;
-}, test.limit.quick);
+});
 test.run('each moved test\'s .md stands beside it, as script.md, and none is left at the old place', 0.2, function () {
   const tests = MOVED.filter(function (m) { return /\/test\//.test('/' + m[0]); });
   return tests.every(function (m) { return there(m[1].replace(/script\.js$/, 'script.md')) && !there(m[0].replace(/\.js$/, '.md')); }) || false;
-}, test.limit.quick);
+});
 test.run('spirit/app/agent/manifest.json is the box\'s: icon 🤖, label Agent, intrinsic true, and a valid manifest', 0.2, function () {
   let m = null;
   try { m = JSON.parse(read(A + 'manifest.json')); } catch (e) { m = null; }
   let valid = false;
   try { valid = S.requireScript('spirit/type/object/manifest/script.js').isValid(m) === true; } catch (e) { valid = false; }
   return (!!m && m.icon === '🤖' && m.label === 'Agent' && m.intrinsic === true && valid) || false;
-}, test.limit.quick);
+});
 test.run('spirit.isAppPath takes spirit/app/agent by its folders, with no agent.json in it', 0.2, function () {
   const has = function (p) { return fs.existsSync(path.join(RUN, p)); };
   const readOf = function (p) { return read(p) || null; };
   return (!has(A + 'agent.json') && S.isAppPath('spirit/app/agent', has, readOf) === true) || false;
-}, test.limit.quick);
+});
 const OWN_TYPES = ['providerOp', 'secret'];
 test.run('providerOp and secret are gone from spirit/type/string/', 0.2, function () {
   return OWN_TYPES.every(function (t) { return !fs.existsSync(path.join(RUN, 'spirit', 'type', 'string', t)); }) || false;
-}, test.limit.quick);
+});
 test.run('no tracked file names spirit/type/string/providerOp or spirit/type/string/secret any more', 0.2, function () {
   let tracked = [];
   try { tracked = jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run'], cwd: REPO }).split('\n').filter(Boolean); } catch (e) { return false; }
   const old = /spirit\/type\/string\/(providerOp|secret)\//;
   return (tracked.length > 0 && !tracked.filter(function (f) { return /\.(js|json|md)$/.test(f) && !SELF.test(f) && fs.existsSync(path.join(REPO, f)); })
     .some(function (f) { return old.test(fs.readFileSync(path.join(REPO, f), 'utf8')); })) || false;
-}, test.limit.slow, { why: 'it reads every tracked file of the run folder' });
+}, { why: 'it reads every tracked file of the run folder' });
 
 const { providedNode, until, labCall } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const { planter } = S.requireScript('spirit/testicle/planter/script.js');
@@ -279,50 +279,50 @@ test.run('the provided node is up with the agent on, its agent table new, and tw
   N.one = idOf(await call('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: p, icon: '🅰', label: 'one', default: true }));
   N.other = idOf(await call('spirit.provider.offer.add', { api: 'spirit/api/openaichat', provider: q, icon: '🅱', label: 'two' }));
   return (!!up && N.one !== '' && N.other !== '') || false;
-}, test.limit.long, { why: 'it restarts the provided node with a new agent table and waits for the agent server' });
+}, { why: 'it restarts the provided node with a new agent table and waits for the agent server' });
 test.run('the agent answers no provider verb any more', 0.2, async function () {
   const up = ok(await agent('debug', {}));
   return (up && refused(await agent('provider.search', { text: '' }))) || false;
-}, test.limit.slow, { why: 'the first asks after the node restarted: the agent server answers them cold, past 500 ms on Windows' });
+}, { why: 'the first asks after the node restarted: the agent server answers them cold, past 500 ms on Windows' });
 test.run('fill of a picked provider adds its models alone, and answers added, removed and no failure', 0.2, async function () {
   const said = await fill(N.p);
   return (said === '2+0-0' && names(await models()) === 'm-one,m-two') || false;
-}, test.limit.slow, { why: 'the provider is asked' });
+}, { why: 'the provider is asked' });
 test.run('fill of the other provider adds its models and leaves the first\'s', 0.2, async function () {
   const said = await fill(N.q);
   return (said === '1+0-0' && names(await models()) === 'm-one,m-other,m-two') || false;
-}, test.limit.slow, { why: 'the provider is asked' });
+}, { why: 'the provider is asked' });
 test.run('a model row keeps offer, the pairing it came from, and no providerId', 0.2, async function () {
   const m = await models();
   return (!!m && !!m['m-one'] && !!m['m-other'] && m['m-one'].offer === N.one && m['m-other'].offer === N.other && !('providerId' in m['m-one'])) || false;
-}, test.limit.quick);
+});
 test.run('a model shown in a search carries offerIcon, its pairing\'s icon', 0.2, async function () {
   const m = await models();
   return (!!m && !!m['m-one'] && !!m['m-other'] && m['m-one'].found.offerIcon === '🅰' && m['m-other'].found.offerIcon === '🅱') || false;
-}, test.limit.quick);
+});
 test.run('a second fill with the same list adds and removes nothing', 0.2, async function () {
   const was = await models();
   const said = await fill(N.p);
   const is = await models();
   return (said === '0+0-0' && !!was && !!is && !!was['m-one'] && !!is['m-one'] && was['m-one'].id === is['m-one'].id) || false;
-}, test.limit.slow, { why: 'the provider is asked' });
+}, { why: 'the provider is asked' });
 test.run('a model the picked provider no longer lists is removed by fill', 0.2, async function () {
   STAND.lists['/v1/models'] = ['m-one'];
   const said = await fill(N.p);
   return (said === '0+1-0' && names(await models()) === 'm-one,m-other') || false;
-}, test.limit.slow, { why: 'the provider is asked' });
+}, { why: 'the provider is asked' });
 test.run('fill asks no other provider than the picked one', 0.2, async function () {
   const from = STAND.asked.length;
   const said = await fill(N.p);
   const asked = STAND.asked.slice(from).map(function (x) { return x.url; });
   return (said === '0+0-0' && asked.join(',') === '/v1/models') || false;
-}, test.limit.slow, { why: 'the provider is asked' });
+}, { why: 'the provider is asked' });
 test.run('a provider that lists no model keeps the models it had', 0.2, async function () {
   STAND.lists['/v1/models'] = [];
   const said = await fill(N.p);
   STAND.lists['/v1/models'] = ['m-one'];
   return (said === '0+0-0' && names(await models()) === 'm-one,m-other') || false;
-}, test.limit.slow, { why: 'the provider is asked' });
+}, { why: 'the provider is asked' });
 test.run('fill with nothing picked asks every chat provider, and adds what each lists', 0.2, async function () {
   STAND.lists['/v1/models'] = ['m-one', 'm-more'];
   STAND.lists['/other/v1/models'] = ['m-other', 'm-extra'];
@@ -334,17 +334,17 @@ test.run('fill with nothing picked asks every chat provider, and adds what each 
   STAND.lists['/other/v1/models'] = ['m-other'];
   const back = await fill();
   return (said === '2+0-0' && asked.join(',') === '/other/v1/models,/v1/models' && have === 'm-extra,m-more,m-one,m-other' && back === '0+2-0') || false;
-}, test.limit.slow, { why: 'the providers are asked' });
+}, { why: 'the providers are asked' });
 test.run('a fill naming no provider of the chat api is refused, provider-failed', 0.2, async function () {
   const stray = S.requireScript('spirit/relayAuth/script.js').generateIdentity('').publicKey;
   return failed(await askFill(stray)) || false;
-}, test.limit.quick);
+});
 test.run('a picked provider that refuses is refused provider-failed, saying why, its models kept', 0.2, async function () {
   STAND.refuse = '/v1/models';
   const r = await askFill(N.p);
   STAND.refuse = '';
   return (failed(r) && /401|authenticated/i.test(whyOf(r)) && names(await models()) === 'm-one,m-other') || false;
-}, test.limit.slow, { why: 'the provider is asked' });
+}, { why: 'the provider is asked' });
 test.run('a second Ask while one is in flight is refused at once, 409 already-in-flight, the seconds left in its words and in extra.seconds', 0.2, async function () {
   STAND.slow = '/v1/models';
   const first = askFill(N.p);
@@ -354,7 +354,7 @@ test.run('a second Ask while one is in flight is refused at once, 409 already-in
   STAND.held.splice(0).forEach(function (s) { try { s.writeHead(200, { 'content-type': 'application/json' }); s.end(JSON.stringify({ object: 'list', data: STAND.lists['/v1/models'].map(function (id) { return { id: id }; }) })); } catch (e) {  } });
   await first;
   return (!!second.body && second.status === 409 && second.body.code === 'already-in-flight' && /already in flight, wait \d+ seconds/.test(whyOf(second)) && !!second.body.extra && second.body.extra.seconds > 0 && second.body.extra.seconds <= 60 && names(await models()) === 'm-one,m-other') || false;
-}, test.limit.slow, { why: 'the provider is asked' });
+}, { why: 'the provider is asked' });
 test.run('with the agent\'s DEBUG on, Ask gives up on a silent provider after 600 ms, not 60 s: it is refused provider-failed, saying why, its models kept', 0.2, async function () {
   await agent('debug', { on: true });
   STAND.slow = '/v1/models';
@@ -365,7 +365,7 @@ test.run('with the agent\'s DEBUG on, Ask gives up on a silent provider after 60
   letGo();
   await agent('debug', { on: false });
   return (failed(r) && whyOf(r).length > 0 && took >= 600 && took < 1000 && names(await models()) === 'm-one,m-other') || false;
-}, test.limit.slow, { why: 'it waits out a silent provider for 600 ms' });
+}, { why: 'it waits out a silent provider for 600 ms' });
 test.run('with nothing picked, a provider that refuses is named in failed with why, its models kept, and the others\' arrive', 0.2, async function () {
   STAND.refuse = '/v1/models';
   STAND.lists['/other/v1/models'] = ['m-other', 'm-extra'];
@@ -375,37 +375,37 @@ test.run('with nothing picked, a provider that refuses is named in failed with w
   STAND.lists['/other/v1/models'] = ['m-other'];
   const back = await fill();
   return (names1(r, 'zalpha', /401|authenticated/i) && r.body.added === 1 && r.body.removed === 0 && have === 'm-extra,m-one,m-other' && back === '0+1-0') || false;
-}, test.limit.slow, { why: 'the providers are asked' });
+}, { why: 'the providers are asked' });
 test.run('with nothing picked and none answering, fill is refused provider-failed, saying why, the models kept', 0.2, async function () {
   STAND.refuse = '*';
   const r = await askFill();
   STAND.refuse = '';
   return (failed(r) && /401|authenticated/i.test(whyOf(r)) && names(await models()) === 'm-one,m-other') || false;
-}, test.limit.slow, { why: 'the providers are asked' });
+}, { why: 'the providers are asked' });
 const IMG = { id: 'm-img', task: 'text-to-image' };
 test.run('a model keeps the task its provider names for it, empty when it names none', 0.2, async function () {
   STAND.lists['/v1/models'] = ['m-one', IMG];
   const said = await fill(N.p);
   const m = await models();
   return (said === '1+0-0' && !!m && !!m['m-img'] && !!m['m-one'] && m['m-img'].task === 'text-to-image' && m['m-one'].task === '') || false;
-}, test.limit.slow, { why: 'the provider is asked' });
+}, { why: 'the provider is asked' });
 test.run('a model shown in a search carries task', 0.2, async function () {
   const m = await models();
   return (!!m && !!m['m-img'] && !!m['m-one'] && m['m-img'].found.task === 'text-to-image' && m['m-one'].found.task === '') || false;
-}, test.limit.quick);
+});
 test.run('a task the provider names for a model already listed is written by the next Ask, the row kept', 0.2, async function () {
   const was = await models();
   STAND.lists['/v1/models'] = [{ id: 'm-one', task: 'text-generation' }, IMG];
   const said = await fill(N.p);
   const is = await models();
   return (said === '0+0-0' && !!was && !!is && !!was['m-one'] && !!is['m-one'] && is['m-one'].id === was['m-one'].id && is['m-one'].task === 'text-generation') || false;
-}, test.limit.slow, { why: 'the provider is asked' });
+}, { why: 'the provider is asked' });
 test.run('a task the provider names no more is emptied by the next Ask', 0.2, async function () {
   STAND.lists['/v1/models'] = ['m-one', IMG];
   await fill(N.p);
   const m = await models();
   return (!!m && !!m['m-one'] && m['m-one'].task === '' && !!m['m-img'] && m['m-img'].task === 'text-to-image') || false;
-}, test.limit.slow, { why: 'the provider is asked' });
+}, { why: 'the provider is asked' });
 const dbFile = function (dir) {
   for (const e of require('fs').readdirSync(dir, { withFileTypes: true })) {
     const p = require('path').join(dir, e.name);
@@ -430,7 +430,7 @@ test.run('an agent table made before task gets the column at start, its rows kep
   const has = columns(db).indexOf('task') !== -1;
   db.close();
   return (has && !!is && !!is['m-img'] && is['m-img'].id === was['m-img'].id && is['m-img'].task === '') || false;
-}, test.limit.long, { why: 'the agent is switched off and on' });
+}, { why: 'the agent is switched off and on' });
 test.run('the next Ask writes the task into it', 0.2, async function () {
   const said = await fill(N.p);
   const m = await models();
@@ -438,18 +438,18 @@ test.run('the next Ask writes the task into it', 0.2, async function () {
   STAND.lists['/v1/models'] = ['m-one'];
   const back = await fill(N.p);
   return (said === '0+0-0' && has && back === '0+1-0') || false;
-}, test.limit.slow, { why: 'the provider is asked' });
+}, { why: 'the provider is asked' });
 test.run('a persona takes a model', 0.2, async function () {
   const m = await models();
   if (!m || !m['m-other']) return false;
   N.persona = idOf(await agent('persona.add', { icon: '🧙', label: 'zz', persona: 'zz', model: m['m-other'].id }));
   const g = await agent('persona.get', { id: N.persona });
   return (N.persona !== '' && ok(g) && g.body.model === m['m-other'].id) || false;
-}, test.limit.quick);
+});
 test.run('every model a fill added has useProbability 0', 0.2, async function () {
   const m = await models();
   return (!!m && Object.keys(m).length > 0 && Object.keys(m).every(function (k) { return m[k].useProbability === 0; })) || false;
-}, test.limit.quick);
+});
 test.run('a model keeps the useProbability it is set, and get and search both answer it', 0.2, async function () {
   const m = await models();
   if (!m || !m['m-one']) return false;
@@ -458,7 +458,7 @@ test.run('a model keeps the useProbability it is set, and get and search both an
   const found = await agent('model.search', { text: 'm-one' });
   const row = ok(found) ? found.body.items.map(shownRow).filter(function (r) { return r.id === m['m-one'].id; })[0] : null;
   return (ok(set) && ok(got) && got.body.useProbability === 0.75 && !!row && row.useProbability === 0.75) || false;
-}, test.limit.quick);
+});
 test.run('a useProbability below 0, above 1 or no number is refused, and the model keeps the one it had', 0.2, async function () {
   const m = await models();
   if (!m || !m['m-one']) return false;
@@ -466,7 +466,7 @@ test.run('a useProbability below 0, above 1 or no number is refused, and the mod
   for (const v of [-0.1, 1.5, 'high']) bad.push(await agent('model.set', { id: m['m-one'].id, useProbability: v }));
   const got = await agent('model.get', { id: m['m-one'].id });
   return (bad.every(refused) && ok(got) && got.body.useProbability === 0.75) || false;
-}, test.limit.quick);
+});
 test.run('a model added with no useProbability starts at 0, and keeps the one it is added with', 0.2, async function () {
   const plain = idOf(await agent('model.add', { label: 'zz-prob-plain' }));
   const rated = idOf(await agent('model.add', { label: 'zz-prob-rated', useProbability: 1 }));
@@ -475,25 +475,25 @@ test.run('a model added with no useProbability starts at 0, and keeps the one it
   if (plain) await agent('model.delete', { id: plain });
   if (rated) await agent('model.delete', { id: rated });
   return (!!a && !!b && a.body.useProbability === 0 && b.body.useProbability === 1) || false;
-}, test.limit.quick);
+});
 
 test.run('a persona naming a provider is refused', 0.2, async function () {
   return (N.persona !== '' && refused(await agent('persona.set', { id: N.persona, provider: N.persona }))) || false;
-}, test.limit.quick);
+});
 test.run('a deleted pairing leaves its model listed until the next fill', 0.2, async function () {
   const d = await call('spirit.provider.offer.delete', { id: N.other });
   const m = await models();
   return (ok(d) && !!m && !!m['m-other']) || false;
-}, test.limit.quick);
+});
 test.run('the next fill, of another provider, removes the models of what is gone', 0.2, async function () {
   const said = await fill(N.p);
   return (said === '0+1-0' && names(await models()) === 'm-one') || false;
-}, test.limit.slow, { why: 'the provider is asked' });
+}, { why: 'the provider is asked' });
 test.run('with no chat provider left, fill with nothing picked removes the gone models', 0.2, async function () {
   const d = await call('spirit.provider.offer.delete', { id: N.one });
   const said = await fill();
   return (ok(d) && said === '0+1-0' && names(await models()) === '') || false;
-}, test.limit.quick);
+});
 
 const asOld = async function (change) {
   if (!(await agentOff())) return false;
@@ -514,14 +514,14 @@ test.run('an agent model table made before useProbability gets the column at sta
   const has = columns(look).indexOf('useProbability') !== -1;
   look.close();
   return (has && !!got && ok(got) && got.body.label === 'zz-old-model' && got.body.useProbability === 0) || false;
-}, test.limit.long, { why: 'the agent is switched off and on' });
+}, { why: 'the agent is switched off and on' });
 
 const TEMP_OF = { job: { icon: '🧰', job: 'zz' }, persona: { icon: '🧙', persona: 'zz' } };
 test.run('a persona added with no temperature holds -1, and get answers it', 0.2, async function () {
   const p = idOf(await agent('persona.add', { icon: '🧙', label: 'zz-temp-plain-persona', persona: 'zz' }));
   const b = p ? await agent('persona.get', { id: p }) : null;
   return (!!b && ok(b) && b.body.temperature === -1) || false;
-}, test.limit.slow, { why: 'the first asks after the node restarted: the agent server answers them cold, past 500 ms on Windows' });
+}, { why: 'the first asks after the node restarted: the agent server answers them cold, past 500 ms on Windows' });
 test.run('a persona keeps the temperature it is added with and set to, 0 and -1 included, and get and search answer it', 0.2, async function () {
   const out = [];
   for (const kind of ['persona']) {
@@ -538,7 +538,7 @@ test.run('a persona keeps the temperature it is added with and set to, 0 and -1 
     out.push(!!first && ok(first) && first.body.temperature === 0.3 && seen.every(Boolean) && !!row && row.temperature === 1.5);
   }
   return out.every(Boolean) || false;
-}, test.limit.slow, { why: 'the first asks after the node restarted: the agent server answers them cold, past 500 ms on Windows' });
+}, { why: 'the first asks after the node restarted: the agent server answers them cold, past 500 ms on Windows' });
 test.run('a temperature of 3 or below 0 other than -1, or no number, is refused naming the field, by add and by set, and the persona keeps its own', 0.2, async function () {
   const out = [];
   for (const kind of ['persona']) {
@@ -554,7 +554,7 @@ test.run('a temperature of 3 or below 0 other than -1, or no number, is refused 
     out.push(bad.every(function (r) { return refused(r) && JSON.stringify(r.body).indexOf('temperature') !== -1; }) && ok(got) && got.body.temperature === 0.7 && ok(none) && !none.body.items.some(function (i) { return JSON.stringify(i).indexOf('rr9bad-' + kind) !== -1; }));
   }
   return out.every(Boolean) || false;
-}, test.limit.slow, { why: 'the first asks after the node restarted: the agent server answers them cold, past 500 ms on Windows' });
+}, { why: 'the first asks after the node restarted: the agent server answers them cold, past 500 ms on Windows' });
 test.run('a persona table made before temperature gets the column at start, its rows kept, at -1', 0.2, async function () {
   const p = idOf(await agent('persona.add', { icon: '🧙', label: 'zz-old-temp-persona', persona: 'zz', temperature: 1 }));
   if (!p) return false;
@@ -569,24 +569,24 @@ test.run('a persona table made before temperature gets the column at start, its 
   const has = ['persona'].every(function (t) { return look.prepare('PRAGMA table_info("' + t + '")').all().some(function (c) { return c.name === 'temperature'; }); });
   look.close();
   return (has && !!b && ok(b) && b.body.label === 'zz-old-temp-persona' && b.body.temperature === -1) || false;
-}, test.limit.long, { why: 'the agent is switched off and on' });
+}, { why: 'the agent is switched off and on' });
 
 test.run('The Agent app\'s manifest says intrinsic: true', 0.2, function () {
   let manifest = {};
   try { manifest = JSON.parse(read('spirit/app/agent/manifest.json')); } catch (e) { manifest = {}; }
   return manifest.intrinsic === true || false;
-}, test.limit.quick);
+});
 
 test.run('the agent has no job verb but run: job.add, set, delete, get and search have no verb file and are not in its verbs, and job.run stays', 0.5, function () {
   const verbs = (/verbs: \[([^\]]*)\]/.exec(read('spirit/app/agent/script.js')) || [])[1] || '';
   const gone = ['add', 'set', 'delete', 'get', 'search'];
   return (gone.every(function (v) { return !fs.existsSync(path.join(RUN, 'spirit/app/agent/job.' + v + '.json')) && verbs.indexOf("'job." + v + "'") === -1; })
     && fs.existsSync(path.join(RUN, 'spirit/app/agent/job.run.json')) && verbs.indexOf("'job.run'") !== -1) || false;
-}, test.limit.quick);
+});
 test.run('the agent has no job table: its job module is gone', 0.5, function () {
   return !fs.existsSync(path.join(RUN, 'spirit/app/agent/job/script.js')) || false;
-}, test.limit.quick);
+});
 test.run('the Agent app shows no Jobs tab, and the Jobs list and row elements are gone', 0.5, function () {
   const tabs = read('spirit/app/agent/element/script.js');
   return (tabs.indexOf("name: 'job'") === -1 && !fs.existsSync(path.join(RUN, 'spirit/element/table/job'))) || false;
-}, test.limit.quick);
+});

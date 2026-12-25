@@ -39,22 +39,22 @@ if (!String(ARGS[0] || '')) {
   const products = function () { const files = productCode(); return files.length < 100 ? null : files; };
   test.over('spirit/fieldRules/ is gone, and no product script names it', 0.6, function () {
     return shFs.existsSync(shPath.join(SH.run, 'spirit', 'fieldRules')) ? null : products();
-  }, function (f) { return !/fieldRules/.test(unforbidden(f, rawText(f))); }, test.limit.quick);
+  }, function (f) { return !/fieldRules/.test(unforbidden(f, rawText(f))); });
   test.over('spirit/buildStamp/ is gone, and no product script names it', 0.6, function () {
     return shFs.existsSync(shPath.join(SH.run, 'spirit', 'buildStamp')) ? null : products();
-  }, function (f) { return !/buildStamp/.test(unforbidden(f, rawText(f))); }, test.limit.quick);
+  }, function (f) { return !/buildStamp/.test(unforbidden(f, rawText(f))); });
   test.over('no product script requires spirit/client/packet.js; the spirit object requires spirit/peer/packet/script.js', 0.2, function () {
     return /requireScript\(\s*['"]spirit\/peer\/packet\/script\.js['"]\s*\)/.test(codeText('spirit/script.js')) ? products() : null;
-  }, function (f) { return unforbidden(f, codeText(f)).indexOf('spirit/client/packet.js') === -1; }, test.limit.quick);
-  test.over('no product script names faceable by its old name, contact.faceable, only spirit.contact.faceable', 0.2, products, function (f) { return !(/['"]contact\.faceable['"]/.test(unforbidden(f, codeText(f)))); }, test.limit.quick);
-  test.over('no product script names the relabel verb or the auth peer verb', 0.2, products, function (f) { const c = unforbidden(f, codeText(f)); return !(/\brelabel\b/.test(c) || /['"]peer['"]\s*:\s*\{\s*request/.test(c)); }, test.limit.quick);
-  test.over('no product script reaches processJob as a member: none names .processJob', 0.4, products, function (f) { return !(/\.processJob\b/.test(unforbidden(f, codeText(f)))); }, test.limit.quick);
+  }, function (f) { return unforbidden(f, codeText(f)).indexOf('spirit/client/packet.js') === -1; });
+  test.over('no product script names faceable by its old name, contact.faceable, only spirit.contact.faceable', 0.2, products, function (f) { return !(/['"]contact\.faceable['"]/.test(unforbidden(f, codeText(f)))); });
+  test.over('no product script names the relabel verb or the auth peer verb', 0.2, products, function (f) { const c = unforbidden(f, codeText(f)); return !(/\brelabel\b/.test(c) || /['"]peer['"]\s*:\s*\{\s*request/.test(c)); });
+  test.over('no product script reaches processJob as a member: none names .processJob', 0.4, products, function (f) { return !(/\.processJob\b/.test(unforbidden(f, codeText(f)))); });
   const fs = require('fs');
   const path = require('path');
   const RUN = tools.run;
   const REPO = path.join(RUN, '..', '..');
 function gitIn(cwd, args) { return jobRun.output({ command: 'git', args: args, cwd: cwd }).split('\n').filter(Boolean); }
-  test.over('no <verb>.warning.txt is left', 0.4, function () { return gitIn(REPO, ['ls-files']); }, function (f) { return !/\.warning\.txt$/.test(f); }, test.limit.quick);
+  test.over('no <verb>.warning.txt is left', 0.4, function () { return gitIn(REPO, ['ls-files']); }, function (f) { return !/\.warning\.txt$/.test(f); });
   const top = function () { return jobRun.output({ command: 'git', args: ['rev-parse', '--show-toplevel'], cwd: RUN }).trim(); };
   const quotedOnly = function (f, holds) {
     if (!TITLES.quotes(f)) return false;
@@ -76,13 +76,13 @@ function gitIn(cwd, args) { return jobRun.output({ command: 'git', args: args, c
     apiHits = grepped(['-I', '-E', '(^|[^:/])' + old.replace(/\//g, '\\/') + '(spirit|relay/)']);
     const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
     return repoFiles().map(asRun).filter(function (f) { return !isVendored(f); });
-  }, function (f) { return !apiHits.has(f); }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
+  }, function (f) { return !apiHits.has(f); }, { why: 'it greps every tracked file of the repository' });
   const word = ['desk', 'Verify'].join('');
   let verifierHits = new Set();
   test.over('no tracked file names the deleted verifier, by path or by content', 0.4, function () {
     verifierHits = grepped(['-i', '-I', word]);
     return repoFiles().map(asRun).filter(function (f) { return !aside(f); });
-  }, function (f) { return (!verifierHits.has(f) || quotedOnly(f, function (t) { return t.toLowerCase().indexOf(word.toLowerCase()) !== -1; })) && f.toLowerCase().indexOf(word.toLowerCase()) === -1; }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
+  }, function (f) { return (!verifierHits.has(f) || quotedOnly(f, function (t) { return t.toLowerCase().indexOf(word.toLowerCase()) !== -1; })) && f.toLowerCase().indexOf(word.toLowerCase()) === -1; }, { why: 'it greps every tracked file of the repository' });
   const SIX = [['openai', 'Chat'], ['pull', 'Origin'], ['push', 'Origin'], ['publish', 'Data'], ['peer', 'Branch', 'Search'], ['head', 'Less', 'Browser']].map(function (p) { return p.join(''); });
   let sixHits = new Set();
   let sixPaths = null;
@@ -90,14 +90,14 @@ function gitIn(cwd, args) { return jobRun.output({ command: 'git', args: args, c
     sixHits = grepped(['-I', '-F'].concat(SIX.reduce(function (a, n) { return a.concat(['-e', n]); }, [])));
     const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
     return repoFiles().map(asRun).filter(function (f) { return !isVendored(f); });
-  }, function (f) { return (!sixHits.has(f) || quotedOnly(f, function (t) { return SIX.some(function (n) { return t.indexOf(n) !== -1; }); })) && !SIX.some(function (n) { return f.indexOf(n) !== -1; }); }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
+  }, function (f) { return (!sixHits.has(f) || quotedOnly(f, function (t) { return SIX.some(function (n) { return t.indexOf(n) !== -1; }); })) && !SIX.some(function (n) { return f.indexOf(n) !== -1; }); }, { why: 'it greps every tracked file of the repository' });
   const OWN_RULE = ['spirit/testicle/test/any/oldNameRules/script.js', 'spirit/testicle/test/any/oldNameRules/test/script.js', 'spirit/testicle/test/any/oldNameRules/test/script.md', 'spirit/testicle/test/any/oldNameRules/test/script.json'];
   const aside = function (f) { return OWN_RULE.indexOf(f) !== -1 || f.indexOf('spirit/element/codeMirror/') === 0; };
   let gone = new Set();
   test.over('no tracked file mentions backup, in any case, by path or by content (this rule\'s own three files and the third-party codeMirror folder apart)', 0.5, function () {
     gone = grepped(['-i', '-I', '-F', 'backup']);
     return repoFiles().map(asRun).filter(function (f) { return !aside(f); });
-  }, function (f) { return (!gone.has(f) || quotedOnly(f, function (t) { return /backup/i.test(t); })) && f.toLowerCase().indexOf('backup') === -1; }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
+  }, function (f) { return (!gone.has(f) || quotedOnly(f, function (t) { return /backup/i.test(t); })) && f.toLowerCase().indexOf('backup') === -1; }, { why: 'it greps every tracked file of the repository' });
   const FAM = 'fam' + 'ily';
   const famFree = function (text) { return String(text).replace(new RegExp('(font-|voice-|font)' + FAM, 'gi'), '').replace(new RegExp(FAM + "\\s*:\\s*['\"]ipv[46]['\"]", 'gi'), ''); };
   let famHits = new Set();
@@ -112,16 +112,16 @@ function gitIn(cwd, args) { return jobRun.output({ command: 'git', args: args, c
     try { text = fs.readFileSync(fs.existsSync(inRun) ? inRun : path.join(top(), f), 'utf8'); } catch (e) { return false; }
     if (TITLES.quotes(f)) text = TITLES.out(text);
     return famFree(text).toLowerCase().indexOf(FAM) === -1;
-  }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
+  }, { why: 'it greps every tracked file of the repository' });
   let commitHits = new Set();
   test.over('the types commit and commitSelect are gone: no tracked path holds them and no tracked file names their path', 0.5, function () {
     commitHits = grepped(['-I', '-F', '-e', 'type/string/commit', '-e', 'type.string.commit']);
     return repoFiles().map(asRun).filter(function (f) { return !aside(f); });
-  }, function (f) { return (!commitHits.has(f) || quotedOnly(f, function (t) { return /type[/.]string[/.]commit/.test(t); })) && f.indexOf('type/string/commit') === -1; }, test.limit.slow, { why: 'it greps every tracked file of the repository' });
+  }, function (f) { return (!commitHits.has(f) || quotedOnly(f, function (t) { return /type[/.]string[/.]commit/.test(t); })) && f.indexOf('type/string/commit') === -1; }, { why: 'it greps every tracked file of the repository' });
   test.run('the six folders stand in lower case, each a folder of the repository', 0.4, function () {
     sixPaths = repoFiles().map(asRun);
     return SIX.every(function (n) { return sixPaths.some(function (f) { return ('/' + f).indexOf('/' + n.toLowerCase() + '/') !== -1; }); }) || false;
-  }, test.limit.quick);
+  });
 }
 }
 

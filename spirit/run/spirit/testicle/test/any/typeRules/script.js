@@ -87,20 +87,20 @@ function unforbidden(rel, text) {
   };
   const OWN_TYPES = TARGETS.filter(function (rel) { return !!branchTypeOwner(rel); });
   const TOP_TYPES = TARGETS.filter(function (rel) { return rel.indexOf('spirit/type/') === 0; });
-  if (OWN_TYPES.length) test.over('a type under a branch\'s own type/ folder belongs to a branch that is not intrinsic: the types of an intrinsic branch stand under spirit/type/', 0.6, function () { return OWN_TYPES; }, function (rel) { return branchTypeOwner(rel).intrinsic === false; }, test.limit.quick);
+  if (OWN_TYPES.length) test.over('a type under a branch\'s own type/ folder belongs to a branch that is not intrinsic: the types of an intrinsic branch stand under spirit/type/', 0.6, function () { return OWN_TYPES; }, function (rel) { return branchTypeOwner(rel).intrinsic === false; });
   if (TOP_TYPES.length) test.over('a type under spirit/type/ is not used by one non-intrinsic branch alone, in its verb files, its code or its types: such a type stands in that branch\'s own type/ folder', 0.6, function () { return TOP_TYPES; }, function (rel) {
     const u = users()[rel] || [];
     if (!u.length) return true;
     const branches = u.map(function (x) { return x.intrinsic ? '' : x.branch; });
     return !(branches.every(function (b) { return b !== '' && b === branches[0]; }));
-  }, test.limit.slow, { why: 'it reads every verb file and every type of the tree' });
-  test.over('every type file, under spirit/type/ or any folder\'s own type/, is an object holding defaultValue, isValid and ruleDescription', 0.4, targets, eachType(function (T) { return typeof T === 'object' && typeof T.defaultValue === 'function' && typeof T.isValid === 'function' && typeof T.ruleDescription === 'function'; }), test.limit.quick);
-  test.over('for every type file, isValid answers true for its own defaultValue()', 0.4, targets, eachType(function (T) { try { return T.isValid(T.defaultValue()) === true; } catch (e) { return false; } }), test.limit.quick);
-  test.over('for every type file, isValid throws an error for null and for undefined', 0.4, targets, eachType(function (T) { return throws(T, null) && throws(T, undefined); }), test.limit.quick);
+  }, { why: 'it reads every verb file and every type of the tree' });
+  test.over('every type file, under spirit/type/ or any folder\'s own type/, is an object holding defaultValue, isValid and ruleDescription', 0.4, targets, eachType(function (T) { return typeof T === 'object' && typeof T.defaultValue === 'function' && typeof T.isValid === 'function' && typeof T.ruleDescription === 'function'; }));
+  test.over('for every type file, isValid answers true for its own defaultValue()', 0.4, targets, eachType(function (T) { try { return T.isValid(T.defaultValue()) === true; } catch (e) { return false; } }));
+  test.over('for every type file, isValid throws an error for null and for undefined', 0.4, targets, eachType(function (T) { return throws(T, null) && throws(T, undefined); }));
   test.over('for every type file that names a face, the face is an element script that exists', 0.4, targets, eachType(function (T) {
     if (T.face === undefined) return true;
     return typeof T.face === 'string' && /^spirit\/([A-Za-z][A-Za-z0-9]*\/)+script\.js$/.test(T.face) && at(T.face);
-  }), test.limit.quick);
+  }));
   const D = load('spirit/type/string/description/script.js');
   test.over('for every type file, ruleDescription() answers a short description of what isValid checks: a description of 1 to 128 bytes', 0.4, function () {
     return D ? targets() : null;
@@ -109,7 +109,7 @@ function unforbidden(rel, text) {
     let d = null;
     try { d = T.ruleDescription(); } catch (e) { return false; }
     try { return typeof d === 'string' && D.isValid(d) === true; } catch (e) { return false; }
-  }), test.limit.quick);
+  }));
 
   const SELECTS = TARGETS.filter(function (rel) { return /Select$/.test(nameOf(rel)); });
   const siblingOf = function (rel, end) { return rel.replace(new RegExp(end + '(/script\\.js)$'), '$1'); };
@@ -124,22 +124,22 @@ function unforbidden(rel, text) {
   if (!asked || /Select$/.test(nameOf(asked))) {
     test.run('the search and file filters are selects: spirit/type/string/descriptionSelect/script.js and fileSelect/script.js are there', 0.4, function () {
       return (at('spirit/type/string/descriptionSelect/script.js') && at('spirit/type/string/fileSelect/script.js')) || false;
-    }, test.limit.quick);
+    });
     test.run('spirit/type/string/line.js and lineSelect.js are gone', 0.4, function () {
       return !(at('spirit/type/string/line.js') || at('spirit/type/string/line/script.js') || at('spirit/type/string/lineSelect.js') || at('spirit/type/string/lineSelect/script.js')) || false;
-    }, test.limit.quick);
+    });
     test.over('no script of the tree names spirit.type.string.line or spirit.type.string.lineSelect', 0.4, function () {
       const files = jobRun.output({ command: 'git', args: ['ls-files', '--cached', '--others', '--exclude-standard'], cwd: RUN }).split('\n').filter(function (f) { return /^spirit\/.+\.(js|json)$/.test(f) && !underTest(f); });
       return files.length ? files : null;
-    }, function (f) { let c = ''; try { c = unforbidden(f, fs.readFileSync(path.join(RUN, f), 'utf8')); } catch (e) { return true; } return !/spirit\.type\.string\.line(Select)?\b/.test(c); }, test.limit.quick);
-    test.over('every <type>Select.js has its <type>.js beside it and requires it', 0.4, selects, eachSelect(function (T, B, rel) { return requiresSibling(rel, 'Select'); }), test.limit.quick);
-    test.over('every <type>Select.js takes "", and its defaultValue() is ""', 0.4, selects, eachSelect(function (T) { try { return T.isValid('') === true && T.defaultValue() === ''; } catch (e) { return false; } }), test.limit.quick);
+    }, function (f) { let c = ''; try { c = unforbidden(f, fs.readFileSync(path.join(RUN, f), 'utf8')); } catch (e) { return true; } return !/spirit\.type\.string\.line(Select)?\b/.test(c); });
+    test.over('every <type>Select.js has its <type>.js beside it and requires it', 0.4, selects, eachSelect(function (T, B, rel) { return requiresSibling(rel, 'Select'); }));
+    test.over('every <type>Select.js takes "", and its defaultValue() is ""', 0.4, selects, eachSelect(function (T) { try { return T.isValid('') === true && T.defaultValue() === ''; } catch (e) { return false; } }));
     test.over('every <type>Select.js takes what its <type>.js takes, and throws where it throws', 0.4, selects, eachSelect(function (T, B) {
         let ok = false;
         try { ok = B.isValid(B.defaultValue()) === true && T.isValid(B.defaultValue()) === true; } catch (e) { return false; }
         return ok && [5, {}, true].every(function (v) { return throws(B, v) && throws(T, v); });
-      }), test.limit.quick);
-    test.over('every <type>Select.js has a ruleDescription() of its own, not its <type>.js\'s', 0.4, selects, eachSelect(function (T, B) { try { return typeof T.ruleDescription() === 'string' && T.ruleDescription() !== B.ruleDescription(); } catch (e) { return false; } }), test.limit.quick);
+      }));
+    test.over('every <type>Select.js has a ruleDescription() of its own, not its <type>.js\'s', 0.4, selects, eachSelect(function (T, B) { try { return typeof T.ruleDescription() === 'string' && T.ruleDescription() !== B.ruleDescription(); } catch (e) { return false; } }));
   }
 
   const NEWS = TARGETS.filter(function (rel) { return /New$/.test(nameOf(rel)); });
@@ -148,14 +148,14 @@ function unforbidden(rel, text) {
   if (!asked || /New$/.test(nameOf(asked))) {
     test.run('the key type for adding is a New: spirit/type/string/IDNew/script.js is there', 0.4, function () {
       return at('spirit/type/string/IDNew/script.js') || false;
-    }, test.limit.quick);
-    test.over('every <type>New.js has its <type>.js beside it and requires it', 0.4, news, eachNew(function (T, B, rel) { return requiresSibling(rel, 'New'); }), test.limit.quick);
+    });
+    test.over('every <type>New.js has its <type>.js beside it and requires it', 0.4, news, eachNew(function (T, B, rel) { return requiresSibling(rel, 'New'); }));
     test.over('every <type>New.js takes what its <type>.js takes, and throws for a number, an object and true', 0.4, news, eachNew(function (T, B) {
         let ok = false;
         try { ok = B.isValid(B.defaultValue()) === true && T.isValid(B.defaultValue()) === true; } catch (e) { return false; }
         return ok && [5, {}, true].every(function (v) { return throws(T, v); });
-      }), test.limit.quick);
-    test.over('every <type>New.js has a ruleDescription() of its own, not its <type>.js\'s', 0.4, news, eachNew(function (T, B) { try { return typeof T.ruleDescription() === 'string' && T.ruleDescription() !== B.ruleDescription(); } catch (e) { return false; } }), test.limit.quick);
+      }));
+    test.over('every <type>New.js has a ruleDescription() of its own, not its <type>.js\'s', 0.4, news, eachNew(function (T, B) { try { return typeof T.ruleDescription() === 'string' && T.ruleDescription() !== B.ruleDescription(); } catch (e) { return false; } }));
   }
 }
 

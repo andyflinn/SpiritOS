@@ -49,23 +49,23 @@ test.run('a scratch node comes up with two providers and a pairing, and Chrome o
   await page('window.spirit.readyPromise.then(function () { return true; })');
   await page(HELPERS);
   return (W.alpha !== '' && W.beta !== '' && W.pair !== '') || false;
-}, test.limit.slow, { why: 'a node and a browser are started' });
+}, { why: 'a node and a browser are started' });
 
 test.run('it shows the row\u2019s label and url, and tells title its icon and label', 0.2, async function () {
   await mountOne('a', W.alpha);
   const ok = await soon(async function () { const i = await inputs('a'); return !!i && i.some(function (x) { return x[1] === 'zalpha'; }) && i.some(function (x) { return x[1] === 'http://127.0.0.1:8881/v1'; }); });
   const t = await page('T.mounts.a.titles.slice(-1)[0]');
   return (!!ok && !!t && t.label === 'zalpha' && t.icon === '\u{1F170}') || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('a label left with another text is saved', 0.2, async function () {
   await type('a', 'zalpha', 'zalpha2');
   return (!!(await soon(async function () { return ((await held(W.alpha)) || {}).label === 'zalpha2'; }))) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 const picker = "var s = T.shown('a', 'select').filter(function (x) { return Array.prototype.some.call(x.options, function (o) { return o.value === 'anthropic'; }); })[0];";
 test.run('the plugin is a dropdown, none first and then anthropic, and no text line stands for it', 0.2, async function () {
   const ok = await soon(function () { return page('(function () { ' + picker + ' var plain = T.shown("a", "input").some(function (i) { return i.getAttribute("data-secret") !== "key" && i.type === "text" && /plugin/i.test((i.parentElement || {}).innerText || ""); }); return !!s && s.options.length === 2 && s.options[0].value === "" && s.options[1].value === "anthropic" && s.value === "" && !plain; }())'); });
   return !!ok || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('picking anthropic saves the row\'s plugin, and picking none takes it away', 0.2, async function () {
   const pick = function (v) { return page('(function () { ' + picker + ' if (!s) return false; s.value = ' + JSON.stringify(v) + '; s.dispatchEvent(new Event("input", { bubbles: true })); s.dispatchEvent(new Event("change", { bubbles: true })); return true; }())'); };
   await pick('anthropic');
@@ -74,11 +74,11 @@ test.run('picking anthropic saves the row\'s plugin, and picking none takes it a
   await pick('');
   const gone = await soon(async function () { return ((await held(W.alpha)) || {}).plugin === ''; });
   return (!!set && shown === true && !!gone) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('the key field is no password field: plain text shown as dots, autocomplete off, empty', 0.2, async function () {
   const plain = 'var all = T.shown("a", "input"); var i = all.filter(function (x) { return x.getAttribute("data-secret") === "key"; })[0]; return !!i && i.type === "text" && getComputedStyle(i).webkitTextSecurity === "disc" && i.getAttribute("autocomplete") === "off" && i.value === "" && !all.some(function (x) { return x.type === "password"; });';
   return (!!(await soon(function () { return page('(function () { ' + plain + ' }())'); }))) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('the key says not set, and a key typed is saved, the field emptied and saying set', 0.2, async function () {
   const before = ((await inputs('a')) || []).filter(function (x) { return x[3] === 'key'; })[0];
   await type('a', null, 'zsecretkey123');
@@ -86,7 +86,7 @@ test.run('the key says not set, and a key typed is saved, the field emptied and 
   const after = await soon(async function () { const k = ((await inputs('a')) || []).filter(function (x) { return x[3] === 'key'; })[0]; return !!k && k[1] === '' && /^set/.test(k[2]); });
   const html = await page('T.mounts.a.box.innerHTML');
   return (!!before && before[2] === 'not set' && !!saved && !!after && String(html).indexOf('zsecretkey123') === -1) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('removing the key takes two presses', 0.2, async function () {
   await press('a', 'Remove key');
   await soon(function () { return page("!!T.shown('a', 'button[data-armed]')[0]"); });
@@ -94,7 +94,7 @@ test.run('removing the key takes two presses', 0.2, async function () {
   await page("(function () { var b = T.shown('a', 'button[data-armed]')[0]; if (b) b.click(); })()");
   const gone = await soon(async function () { return (((await held(W.alpha)) || {}).secretsSet || ['x']).length === 0; });
   return (still === 'key' && !!gone) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 const tick = function (n) { return page('(function () { var t = T.shown(' + JSON.stringify(n) + ', "input[type=checkbox]")[0]; return t ? t.checked : null; }())'); };
 const click = function (n) { return page('(function () { var t = T.shown(' + JSON.stringify(n) + ', "input[type=checkbox]")[0]; if (!t) return false; t.click(); return true; }())'); };
 const refuses = async function () { return ((await held(W.alpha)) || {}).refuseMultipleRequests; };
@@ -105,18 +105,18 @@ test.run('it has a tick, off by default, that saves refuseMultipleRequests on an
   if (!on) return false;
   await click('a');
   return (!!(await soon(async function () { return (await refuses()) === false && (await tick('a')) === false; }))) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('a delete the node refuses says why', 0.2, async function () {
   await arm('a', 'Delete');
   const said = await says('a', 'a pairing row names this provider');
   return (!!said && !!(await held(W.alpha))) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('a provider deleted calls close', 0.2, async function () {
   await mountOne('b', W.beta);
   await soon(async function () { return ((await inputs('b')) || []).some(function (x) { return x[1] === 'zbeta'; }); });
   await arm('b', 'Delete');
   return (!!(await soon(function () { return page('T.mounts.b.closed > 0'); }))) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('destroy empties its host', 0.2, async function () {
   return (await page('(function () { var m = T.mounts.a; if (!m || !m.made) return false; m.made.destroy(); return m.box.innerHTML === ""; }())')) === true;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });

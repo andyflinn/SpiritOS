@@ -229,7 +229,7 @@ if (!String(ARGS[0] || '')) {
     let m;
     while ((m = re.exec(c))) { if (shapeOf(c).inStr[m.index]) continue; if (!wholeArg(c, String(argsAt(c, m.index + m[0].length - 1)[0] || ''), m.index, 0, {})) return false; }
     return true;
-  }, test.limit.quick);
+  });
   test.over('every call of spirit.slashedPath, dottedPath and statePath in product code takes one name or path held whole, never joined from pieces', 0.6, function () {
     const files = productCode();
     return files.length < 100 ? null : files;
@@ -243,11 +243,11 @@ if (!String(ARGS[0] || '')) {
       if (!wholeArg(c, a, m.index, 0, {})) return false;
     }
     return true;
-  }, test.limit.quick);
+  });
   test.over('no server serves an address from another file: serveCommon has no PAGE_FILES and no pageFile, and nothing calls one', 0.6, function () {
     const files = productCode();
     return files.length < 100 ? null : files;
-  }, function (f) { return !(/\bPAGE_FILES\b|\bpageFile\s*\(/.test(unforbidden(f, codeText(f)))); }, test.limit.quick);
+  }, function (f) { return !(/\bPAGE_FILES\b|\bpageFile\s*\(/.test(unforbidden(f, codeText(f)))); });
   const FULL = /^(['"])spirit\/[^'"+`$]+\.(js|css|json)\1$/;
   const literalArgsOf = function (c, fn) {
     const out = [];
@@ -335,7 +335,7 @@ if (!String(ARGS[0] || '')) {
   test.over('every spirit.requireScript in product code is handed a full path, \'spirit/<...>.js\', written out as one string or held whole in a name', 0.6, function () {
     const files = productCode();
     return files.length < 100 ? null : files;
-  }, function (f) { return !(unfull(f).length > 0); }, test.limit.quick);
+  }, function (f) { return !(unfull(f).length > 0); });
   test.over('spirit.requireScript is the only way a product script requires a module of the tree: its one plain require is the spirit object, the rest are node\'s own', 0.6, function () {
     const files = productCode();
     return files.length < 100 ? null : files;
@@ -356,16 +356,16 @@ if (!String(ARGS[0] || '')) {
       return false;
     }
     return true;
-  }, test.limit.quick);
+  });
   const WORD_TO_PATH = /['"`]spirit\/(?:app\/)?['"`]\s*\+|path\.join\([^)]*['"]spirit['"]\s*,\s*(?:['"]app['"]\s*,\s*)?(?!['"])[A-Za-z_$][\w$.()]*/;
   test.over('no product script makes a branch path from a single word: nothing joins spirit/ or spirit/app/ with a name', 0.6, function () {
     const files = productCode();
     return files.length < 100 ? null : files;
-  }, function (f) { const c = codeText(f); return !(c.split('\n').some(function (l) { return WORD_TO_PATH.test(l); }) || gluedTo(c, 'spirit/') || gluedTo(c, 'spirit/app/')); }, test.limit.quick);
+  }, function (f) { const c = codeText(f); return !(c.split('\n').some(function (l) { return WORD_TO_PATH.test(l); }) || gluedTo(c, 'spirit/') || gluedTo(c, 'spirit/app/')); });
   test.over('no product script turns a dotted name into a path: no .split(\'.\') joined with \'/\'', 0.6, function () {
     const files = productCode();
     return files.length < 100 ? null : files;
-  }, function (f) { return !(/\.split\(\s*['"]\.['"]\s*\)(?:\.slice\([^)]*\))?\.join\(\s*['"]\/['"]\s*\)/.test(codeText(f))); }, test.limit.quick);
+  }, function (f) { return !(/\.split\(\s*['"]\.['"]\s*\)(?:\.slice\([^)]*\))?\.join\(\s*['"]\/['"]\s*\)/.test(codeText(f))); });
   test.over('no product script builds a path to a type file or a script.js from pieces: no spirit/type/ joined with a name, no \'script.js\' appended or joined on', 0.6, function () {
     const files = productCode();
     return files.length < 100 ? null : files;
@@ -375,30 +375,30 @@ if (!String(ARGS[0] || '')) {
       /path\.join\([^)]*['"]type['"]\s*,/.test(c) ||
       /\+\s*['"]\/?script\.js['"]/.test(c) || /`[^`]*\$\{[^}]*\}\/script\.js`/.test(c) ||
       /path\.join\([^)]*,\s*['"]script\.js['"]\s*\)/.test(c) || gluedTo(c, 'spirit/type/') || scriptGlued(c));
-  }, test.limit.quick);
+  });
   test.run('the face page loads the spirit object by its own path, /spirit/script.js', 0.6, function () {
     let t = '';
     try { t = shFs.readFileSync(shPath.join(SH.run, 'spirit', 'shell', 'face.html'), 'utf8'); } catch (e) { return false; }
     return (/<script src="\/spirit\/script\.js"><\/script>/.test(t) && !/src="\/spirit\.js"/.test(t)) || false;
-  }, test.limit.quick);
+  });
   test.run('the face boots the shell by its own path, spirit/shell/boot/script.js', 0.6, function () {
     const c = codeText('spirit/script.js');
     return (/var FACE = \['spirit\/shell\/boot\/script\.js'\]/.test(c) && !/['"]shell\/boot\.js['"]/.test(c)) || false;
-  }, test.limit.quick);
+  });
   test.over('no product script but the spirit object makes a state path from a name: each asks spirit.statePath', 0.6, function () {
     const files = productCode();
     return files.length < 100 ? null : files;
   }, function (f) {
     let c = codeText(f);
     return !(/['"`]spirit\/state\/['"`]?\s*\+/.test(c) || /path\.join\([^)]*['"]spirit['"]\s*,\s*['"]state['"]\s*,\s*(?!['"])[A-Za-z_$]/.test(c) || gluedTo(c, 'spirit/state/'));
-  }, test.limit.quick);
+  });
   test.over('no product script builds an app\'s path from a name: no \'spirit/app/\' + a name, no path.join of \'app\' with one', 0.6, function () {
     const files = productCode();
     return files.length < 100 ? null : files;
   }, function (f) {
     const c = codeText(f);
     return !(/['"`]spirit\/app\/['"`]?\s*\+/.test(c) || /path\.join\([^)]*['"]app['"]\s*,\s*(?!['"])[A-Za-z_$]/.test(c) || gluedTo(c, 'spirit/app/'));
-  }, test.limit.quick);
+  });
 }
 }
 

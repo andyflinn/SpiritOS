@@ -18,7 +18,7 @@ function plant(side, rel, text) { return write(path.join(runOf(side), rel), text
 function plantRepo(side, rel, text) { return write(path.join(ROOT, side, rel), text); }
 async function verdict(side, scriptPath, title) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks(scriptPath, { test: T, run: runOf(side), spirit: SPIRIT, node: { node: null }, forbids: {} });
   const one = kept.filter(function (t) { return t.title === title; })[0];
   if (!one) return null;
@@ -52,27 +52,27 @@ const MADE = { keeps: gitTree('keeps'), breaks: gitTree('breaks'), typed: gitTre
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('the planted runs are git trees', 0.2, function () {
   return (MADE.keeps && MADE.breaks) || false;
-}, test.limit.quick);
+});
 const RULE_TITLE = 'every argument of every branch\'s verbs is a type script by its path';
 test.run('three planted branches whose every argument is a type script by its path keep the rule', 0.4, async function () {
   return (await verdict('keeps', '', RULE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('the same with one argument named by a word of its own is red', 0.4, async function () {
   return (await verdict('breaks', '', RULE_TITLE)) === false;
-}, test.limit.quick);
+});
 const JSON_TITLE = 'every argument of a verb\'s .json names its type file by its full path, spirit/type/<...>/script.js, and that file is there';
 test.run('verb .json files naming an app\'s own type file, there, keep the rule', 0.4, async function () {
   return (await verdict('keeps', '', JSON_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('verb .json files naming an app\'s own type file that is not there are red', 0.4, async function () {
   return (await verdict('breaks', '', JSON_TITLE)) === false;
-}, test.limit.quick);
+});
 test.run('three planted branches whose every verb names one request type by its path, its members type scripts, keep the rule', 0.4, async function () {
   return MADE.typed && (await verdict('typed', '', RULE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('the same with one verb naming a type file that is not there is red', 0.4, async function () {
   return MADE.typeGone && (await verdict('typeGone', '', RULE_TITLE)) === false;
-}, test.limit.quick);
+});

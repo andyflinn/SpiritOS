@@ -22,7 +22,7 @@ if (!String(ARGS[0] || '')) {
     const missing = want.filter(function (n) { return inLab.indexOf(n) === -1; });
     const left = all.filter(function (f) { return /^spirit\/test\/labMaster\//.test(f); });
     return (!missing.length && !left.length) || false;
-  }, test.limit.quick);
+  });
   test.run('the old test folder\'s tools are in repo://lab/, its unused fixture and its visual json are gone', 0.4, function () {
     const all = trackedAll();
     const tools = ['inspect.js', 'runsHome.js', 'wirePaths.js'];
@@ -30,16 +30,16 @@ if (!String(ARGS[0] || '')) {
     const bad = tools.filter(function (n) { return inLab.indexOf(n) === -1; })
       .concat(all.filter(function (f) { return /^spirit\/test\/(tools|fixtures|visual)\//.test(f); }));
     return !bad.length;
-  }, test.limit.quick);
+  });
   test.run('.gitignore keeps the lab nodes folder out of git, and git holds nothing under it', 0.4, function () {
     let ignored = false;
     try { jobRun.output({ command: 'git', args: ['check-ignore', '-q', (function (L) { return path.relative(L.REPO, path.join(L.NODES, 'zzProbe', 'x.js')); }(SPIRIT.requireScript('spirit/testicle/labNodes/script.js'))).split(path.sep).join('/')], cwd: top() }); ignored = true; } catch (e) { ignored = false; }
     const held = trackedAll().filter(function (f) { return /^lab\/node\//.test(f); });
     return (ignored && !held.length) || false;
-  }, test.limit.quick);
+  });
   test.run('repo://README/ holds no tracked file', 0.4, function () {
     return !trackedAll().some(function (f) { return /^README\//.test(f); }) || false;
-  }, test.limit.quick);
+  });
   const root = top();
   test.over('no test starts spirit/server/script.js itself: every node a test uses comes from scratchNode', 0.4, function () {
     return trackedAll().filter(function (f) { return /^spirit\/run\/.*\/test\/[^/]+\.js$/.test(f) && !/\/test\/headLessChrome\.js$/.test(f) && !/\/test\/test\/headLessChrome\.js$/.test(f); })
@@ -48,7 +48,7 @@ if (!String(ARGS[0] || '')) {
     let c = ''; try { c = fs.readFileSync(path.join(root, 'spirit', 'run', f), 'utf8'); } catch (e) { return true; }
     c = c.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
     return !(/spawn\s*\([^;]*['"]spirit\/server\/script\.js['"]/.test(c) || /spawn\s*\([^;]*path\.join\([^;]*['"]server\.js['"]/.test(c));
-  }, test.limit.slow, { why: 'it reads every tracked test file' });
+  }, { why: 'it reads every tracked test file' });
   const STARTERS = ['scratchNode', 'scratchTree', 'startNodeOn', 'scratchRelay', 'scratchFaceRelay', 'sharedChrome', 'renewChrome', 'chromePage', 'handOut', 'ensure'];
   const SELF = 'spirit/testicle/test/any/labRules/script.js';
   test.over('no general test names a function that starts a lab node, a lab tree or a browser: no file under spirit/testicle/test/ holds scratchNode, scratchTree, startNodeOn, scratchRelay, scratchFaceRelay, sharedChrome, renewChrome, chromePage, handOut or ensure, anywhere in it', 0.8, function () {
@@ -57,7 +57,7 @@ if (!String(ARGS[0] || '')) {
   }, function (f) {
     let c = ''; try { c = fs.readFileSync(path.join(root, 'spirit', 'run', f), 'utf8'); } catch (e) { return false; }
     return !STARTERS.some(function (w) { return new RegExp('\\b' + w + '\\b').test(c); });
-  }, test.limit.slow, { why: 'it reads every tracked general test file' });
+  }, { why: 'it reads every tracked general test file' });
   const LEFT_OUT = SPIRIT.requireScript('spirit/testicle/labNodes/script.js').STARTS_ALLOWED.concat(['spirit/testicle/test/any/labRules/test/']);
   test.over('no suite names a function that starts a lab node, a lab tree or a browser, but the relay suites, publishdata and the lab tool\'s own suites: no file in a test folder holds one of those words, anywhere in it', 0.8, function () {
     return trackedAll().filter(function (f) { return /^spirit\/run\/spirit\/(.*\/)?test\/[^/]+\.js$/.test(f); })
@@ -66,7 +66,7 @@ if (!String(ARGS[0] || '')) {
   }, function (f) {
     let c = ''; try { c = fs.readFileSync(path.join(root, 'spirit', 'run', f), 'utf8'); } catch (e) { return false; }
     return !STARTERS.some(function (w) { return new RegExp('\\b' + w + '\\b').test(c); });
-  }, test.limit.slow, { why: 'it reads every tracked suite' });
+  }, { why: 'it reads every tracked suite' });
 }
 }
 

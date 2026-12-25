@@ -26,7 +26,7 @@ function checks(scriptPath, tools) {
     let code = '';
     try { code = fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return false; }
     return !SPINS.test(code);
-  }, test.limit.quick);
+  });
 }
 
 const FORBIDS_NAMES = [];

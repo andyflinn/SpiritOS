@@ -24,36 +24,36 @@ test.after(function () {
 
 test.run('spirit/app/job/manifest.json is there', 0.2, function () {
   return !!OWN() || false;
-}, test.limit.quick);
+});
 test.run('it has an icon', 0.2, function () {
   const id = OWN() || {};
   return (typeof id.icon === 'string' && id.icon.trim() !== '') || false;
-}, test.limit.quick);
+});
 test.run('its name stays Job Monitor', 0.2, function () {
   const id = OWN() || {};
   return id.label === 'Job Monitor' || false;
-}, test.limit.quick);
+});
 test.run('it is intrinsic', 0.2, function () {
   const id = OWN() || {};
   return id.intrinsic === true || false;
-}, test.limit.quick);
+});
 test.run('its shell mount and its tile are both on, its face element/script.js', 0.2, function () {
   return partThere(PARTS.face) || false;
-}, test.limit.quick);
+});
 test.run('its node mount is off: no server, nothing run: no server/script.js and no cgi/script.js', 0.2, function () {
   return (!!OWN() && !partThere(PARTS.server) && !partThere(PARTS.cgi)) || false;
-}, test.limit.quick);
+});
 test.run('no api.js, data.js, script.js or client/script.js in its folder: the jobs branch stays spirit/job/', 0.2, function () {
   return fs.existsSync(path.join(APP, 'element', 'script.js')) && !fs.existsSync(path.join(APP, 'api.js')) && !fs.existsSync(path.join(APP, 'data.js')) && !partThere(PARTS.script) && !partThere(PARTS.client) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('element.js brings the job search, spirit/element/search/job/script.js', 0.2, function () {
   return (/spirit\/element\/search\/job\/script\.js/).test(code(path.join(APP, 'element', 'script.js'))) || false;
-}, test.limit.quick);
+});
 test.run('element.js draws nothing itself: no innerHTML, no old shell helper', 0.2, function () {
   const src = code(path.join(APP, 'element', 'script.js'));
   return src !== '' && !(/innerHTML|activateApp|callDialog|factRow/).test(src) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('a scratch node of its own comes up with a Chrome page on its face', 0.2, async function () {
   W.node = await providedNode();
@@ -63,28 +63,28 @@ test.run('a scratch node of its own comes up with a Chrome page on its face', 0.
   await until(function () { return W.chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   W.page = true;
   return true;
-}, test.limit.slow, { why: 'it starts a scratch node and opens a page in Chrome' });
+}, { why: 'it starts a scratch node and opens a page in Chrome' });
 
 test.run('it registers its element on the spirit object at its path, and its create answers destroy', 0.2, async function () {
   if (!W.page) return false;
   const made = await W.chrome.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/app/job/element/script.js"); }).then(function (J) { if (!J || typeof J.create !== "function") return false; var c = document.createElement("div"); c.id = "alone"; c.style.cssText = "position:fixed;left:0;top:0;width:900px;height:600px;display:flex;flex-direction:column"; document.body.appendChild(c); window.alone = J.create(c, {}); return window.alone && typeof window.alone.destroy === "function" ? "made" : false; }, function () { return false; })');
   W.made = made === 'made';
   return W.made || false;
-}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('mounted, it draws the node\'s jobs, spirit.fs among them', 0.2, async function () {
   if (!W.made) return false;
   return await until(function () { return W.chrome.evaluate('String(document.getElementById("alone").innerText).indexOf("spirit.fs") !== -1'); }, 10000) ? true
     : false;
-}, test.limit.quick);
+});
 test.run('destroy empties its container', 0.2, async function () {
   if (!W.made) return false;
   return await W.chrome.evaluate('(function () { window.alone.destroy(); var c = document.getElementById("alone"); var n = c.children.length; c.remove(); return n === 0; }())') ? true : false;
-}, test.limit.quick);
+});
 test.run('the page finds the jobs cache at spirit/job/client/script.js, never spirit/app/job/data.js', 0.2, async function () {
   if (!W.page) return false;
   const asked = JSON.parse(await W.chrome.evaluate('JSON.stringify(performance.getEntriesByType("resource").map(function (e) { return e.name; }).filter(function (n) { return /\\/data\\.js|\\/client\\/script\\.js/.test(n); }))'));
   return W.made && asked.some(function (n) { return (/spirit\/job\/client\/script\.js/).test(n); }) && !asked.some(function (n) { return (/spirit\/app\/job\/data\.js/).test(n); }) ? true : false;
-}, test.limit.quick);
+});
 
 const TILE = 'Array.prototype.filter.call(document.querySelectorAll("#faces .app-icon"), function (t) { return t.offsetParent !== null && String(t.textContent).indexOf("Job Monitor") !== -1; })[0]';
 const LAYERS = 'Array.prototype.filter.call(document.querySelectorAll("#faces .app-container"), function (c) { return c.offsetParent !== null; })';
@@ -94,27 +94,27 @@ test.run('the app selector draws its tiles', 0.2, async function () {
   const tiles = await W.chrome.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/script.js"); }).then(function (E) { var c = document.createElement("div"); c.id = "faces"; c.style.cssText = "position:fixed;left:0;top:0;width:1100px;height:760px;display:flex;flex-direction:column;background:#111;z-index:9"; document.body.appendChild(c); window.fsel = E.create(c, { face: "tiles" }); if (window.fsel.parentNode !== c) c.appendChild(window.fsel); return "made"; }, function () { return false; })');
   W.tiles = tiles === 'made';
   return W.tiles || false;
-}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('Job Monitor has a tile, intrinsic and on', 0.2, async function () {
   if (!W.tiles) return false;
   return await until(function () { return W.chrome.evaluate('!!' + TILE); }, 10000) ? true
     : false;
-}, test.limit.quick);
+});
 test.run('its tile opens it, the node\'s jobs listed', 0.2, async function () {
   if (!W.tiles) return false;
   await W.chrome.evaluate('(function () { var t = ' + TILE + '; if (t) t.click(); return !!t; }())');
   return await until(function () { return W.chrome.evaluate('(function () { var l = ' + LAYERS + '.pop(); return !!l && String(l.innerText).indexOf("spirit.fs") !== -1; }())'); }, 10000) ? true
     : false;
-}, test.limit.quick);
+});
 test.run('a row press opens its detail as a layer over Jobs, in the app selector\'s stack', 0.2, async function () {
   if (!W.tiles) return false;
   await W.chrome.evaluate('(function () { var l = ' + LAYERS + '.pop(); var r = Array.prototype.filter.call(l.querySelectorAll("tr, .list-row"), function (x) { return x.getClientRects().length && String(x.textContent).indexOf("spirit.fs") !== -1; })[0]; if (!r) return false; var leaf = Array.prototype.filter.call(r.querySelectorAll("*"), function (e) { return !e.children.length && e.getClientRects().length; })[0] || r; leaf.click(); return true; }())');
   return await until(function () { return W.chrome.evaluate(OVER).then(function (v) { return v === 'over'; }); }, 8000) ? true
     : false;
-}, test.limit.quick);
+});
 test.run('its ✕ goes one step back, to Jobs', 0.2, async function () {
   if (!W.tiles) return false;
   await W.chrome.evaluate('(function () { var c = Array.prototype.filter.call(document.querySelectorAll("#faces .app-container-close"), function (x) { return x.offsetParent !== null; }).pop(); if (c) c.click(); return !!c; }())');
   return await until(function () { return W.chrome.evaluate('(function () { var l = ' + LAYERS + '.pop(); return !!l && String(l.innerText).indexOf("spirit.fs") !== -1 && !/Updated[\\s\\S]*Events/.test(String(l.innerText)); }())'); }, 8000) ? true
     : false;
-}, test.limit.quick);
+});

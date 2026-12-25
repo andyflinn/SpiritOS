@@ -57,7 +57,7 @@ test.run('given no repo, or a folder that is no clone, it answers ok false with 
     if (!r || r.ok !== false || !r.reason) return false;
   }
   return true;
-}, test.limit.slow, { why: 'it runs pullorigin on folders that are no clone' });
+}, { why: 'it runs pullorigin on folders that are no clone' });
 
 test.run('its owner\'s edited and new files are committed and pushed, and the clone ends at the front of master', 0.4, async function () {
   const p = lib(); if (!p) return false;
@@ -67,7 +67,7 @@ test.run('its owner\'s edited and new files are committed and pushed, and the cl
   const r = await p({ repo: w.clone });
   const there = (git(['show', 'master:shared.txt'], w.origin).stdout || '') === 'line one, his\n' && (git(['show', 'master:new.txt'], w.origin).stdout || '') === 'new of his\n';
   return (!!r && r.ok === true && there && w.atFront()) || false;
-}, test.limit.slow, { why: 'it makes a git origin and clone and syncs' });
+}, { why: 'it makes a git origin and clone and syncs' });
 
 test.run('behind origin, it takes origin\'s newest and lays its owner\'s change on top', 0.4, async function () {
   const p = lib(); if (!p) return false;
@@ -76,7 +76,7 @@ test.run('behind origin, it takes origin\'s newest and lays its owner\'s change 
   fs.writeFileSync(path.join(w.clone, 'mine.txt'), 'mine\n');
   const r = await p({ repo: w.clone });
   return (!!r && r.ok === true && w.read(w.clone, 'theirs.txt') === 'theirs\n' && w.read(w.clone, 'mine.txt') === 'mine\n' && w.atFront()) || false;
-}, test.limit.slow, { why: 'it makes a git origin and clone and syncs' });
+}, { why: 'it makes a git origin and clone and syncs' });
 
 test.run('with nothing of its own and nothing new on origin, it ends well and makes no commit', 0.2, async function () {
   const p = lib(); if (!p) return false;
@@ -84,7 +84,7 @@ test.run('with nothing of its own and nothing new on origin, it ends well and ma
   const was = w.originHead();
   const r = await p({ repo: w.clone });
   return (!!r && r.ok === true && w.originHead() === was && w.atFront()) || false;
-}, test.limit.slow, { why: 'it makes a git origin and clone and syncs' });
+}, { why: 'it makes a git origin and clone and syncs' });
 
 test.run('where its owner and origin changed the same line, its owner\'s line wins, and it is pushed', 0.4, async function () {
   const p = lib(); if (!p) return false;
@@ -93,7 +93,7 @@ test.run('where its owner and origin changed the same line, its owner\'s line wi
   fs.writeFileSync(path.join(w.clone, 'shared.txt'), 'line one, his\n');
   const r = await p({ repo: w.clone });
   return (!!r && r.ok === true && (git(['show', 'master:shared.txt'], w.origin).stdout || '') === 'line one, his\n' && w.atFront()) || false;
-}, test.limit.slow, { why: 'it makes a git origin and clone and syncs' });
+}, { why: 'it makes a git origin and clone and syncs' });
 
 test.run('a rebase left in progress is ended, and the clone ends at the front of master', 0.4, async function () {
   const p = lib(); if (!p) return false;
@@ -105,7 +105,7 @@ test.run('a rebase left in progress is ended, and the clone ends at the front of
   if (stuck.exitCode === 0 || !fs.existsSync(path.join(w.clone, '.git', 'rebase-merge')) && !fs.existsSync(path.join(w.clone, '.git', 'rebase-apply'))) return false;
   const r = await p({ repo: w.clone });
   return (!!r && r.ok === true && w.atFront()) || false;
-}, test.limit.slow, { why: 'it makes a git clone mid-rebase and syncs' });
+}, { why: 'it makes a git clone mid-rebase and syncs' });
 
 test.run('a merge left in progress is ended, and the clone ends at the front of master', 0.4, async function () {
   const p = lib(); if (!p) return false;
@@ -117,7 +117,7 @@ test.run('a merge left in progress is ended, and the clone ends at the front of 
   if (stuck.exitCode === 0 || !fs.existsSync(path.join(w.clone, '.git', 'MERGE_HEAD'))) return false;
   const r = await p({ repo: w.clone });
   return (!!r && r.ok === true && w.atFront()) || false;
-}, test.limit.slow, { why: 'it makes a git clone mid-merge and syncs' });
+}, { why: 'it makes a git clone mid-merge and syncs' });
 
 test.run('a detached HEAD goes back to master, its own commit kept on a branch of its own', 0.4, async function () {
   const p = lib(); if (!p) return false;
@@ -128,7 +128,7 @@ test.run('a detached HEAD goes back to master, its own commit kept on a branch o
   const r = await p({ repo: w.clone });
   const kept = w.branches().some(function (b) { return /^pullorigin-/.test(b) && w.head(w.clone) !== lone && (git(['rev-parse', b], w.clone).stdout || '').trim() === lone; });
   return (!!r && r.ok === true && kept && w.atFront()) || false;
-}, test.limit.slow, { why: 'it makes a detached git clone and syncs' });
+}, { why: 'it makes a detached git clone and syncs' });
 
 test.run('a clash no side wins leaves master at origin\'s, its owner\'s commit kept on a branch, and says so', 0.4, async function () {
   const p = lib(); if (!p) return false;
@@ -139,7 +139,7 @@ test.run('a clash no side wins leaves master at origin\'s, its owner\'s commit k
   const kept = w.branches().filter(function (b) { return /^pullorigin-/.test(b); }).some(function (b) { return (git(['show', b + ':gone.txt'], w.clone).stdout || '') === 'changed by him\n'; });
   const said = !!r && (r.did || []).some(function (d) { return /kept on the branch pullorigin-/.test(d); });
   return (!!r && r.ok === true && kept && said && w.atFront()) || false;
-}, test.limit.slow, { why: 'it makes a git origin and clone and syncs' });
+}, { why: 'it makes a git origin and clone and syncs' });
 
 test.run('run with no argument it syncs the clone it lives in, and its line says ok', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
@@ -162,7 +162,7 @@ test.run('run with no argument it syncs the clone it lives in, and its line says
   fs.copyFileSync(FILE, copy);
   const r = childNode.run({ args: S.requireScript('spirit/path/script.js').startArgs('spirit/app/pullorigin/engine/script.js'), cwd: path.join(w.clone, 'spirit', 'run'), limitMs: 120000 });
   return (r.exitCode === 0 && /^pullorigin: ok/.test(r.stdout || '') && w.atFront() && (git(['ls-tree', '-r', '--name-only', 'master'], w.origin).stdout || '').indexOf('spirit/run/spirit/app/pullorigin/engine/script.js') !== -1) || false;
-}, test.limit.long, { why: 'it copies the scripts pullorigin loads and the verb files, and runs it in the clone' });
+}, { why: 'it copies the scripts pullorigin loads and the verb files, and runs it in the clone' });
 
 const OWNER = S.requireScript('spirit/git/owner/script.js');
 const REC = 'spirit/run/spirit/zz/test/script.json';
@@ -188,16 +188,16 @@ test.run('on a node that is not the repo owner it throws away every local test/s
   try { R.r = await p({ repo: R.w.clone }); } catch (e) { R.r = null; }
   const w = R.w;
   return (!!R.r && R.r.ok === true && w.read(w.clone, REC) === '{"origin":true}\n' && w.read(w.clone, REC_NEW) === null && w.read(w.clone, REC_STAGED) === null) || false;
-}, test.limit.slow, { why: 'it makes a git origin and clone and syncs' });
+}, { why: 'it makes a git origin and clone and syncs' });
 test.run('on a node that is not the repo owner origin keeps its own test/script.json, and gets the rest of the clone\'s changes', 0.9, function () {
   const w = R.w; if (!w || !R.r) return false;
   const rec = git(['show', 'master:' + REC], w.origin).stdout || '';
   const files = git(['ls-tree', '-r', '--name-only', 'master'], w.origin).stdout || '';
   return (rec === '{"origin":true}\n' && files.indexOf(REC_NEW) === -1 && files.indexOf(REC_STAGED) === -1 && (git(['show', 'master:shared.txt'], w.origin).stdout || '') === 'line one, his\n' && w.atFront()) || false;
-}, test.limit.quick);
+});
 test.run('on a node that is not the repo owner it says how many local test/script.json changes it threw away', 0.4, function () {
   return (!!R.r && (R.r.did || []).some(function (d) { return /^3 local test\/script\.json changes were thrown away/.test(d); })) || false;
-}, test.limit.quick);
+});
 test.run('on the repo owner\'s node its local test/script.json changes are committed and pushed like any file', 0.8, async function () {
   const p = lib(); if (!p) return false;
   const key = 'zzThisNodesKey';
@@ -207,4 +207,4 @@ test.run('on the repo owner\'s node its local test/script.json changes are commi
   fs.writeFileSync(path.join(w.clone, 'spirit', 'run', 'spirit', 'state', 'identity.json'), JSON.stringify({ publicKey: key }));
   let r = null; try { r = await p({ repo: w.clone }); } catch (e) { r = null; }
   return (!!r && r.ok === true && (git(['show', 'master:' + REC], w.origin).stdout || '') === '{"local":true}\n' && (git(['show', 'master:' + REC_NEW], w.origin).stdout || '') === '{}\n') || false;
-}, test.limit.slow, { why: 'it makes a git origin and clone and syncs' });
+}, { why: 'it makes a git origin and clone and syncs' });

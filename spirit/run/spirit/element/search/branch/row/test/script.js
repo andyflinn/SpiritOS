@@ -31,14 +31,14 @@ test.run('the row runs on a bare window, with a stand-in for the shared row elem
   R = PAGE_LOAD.runAsPage(FILE);
   await settle();
   return true;
-}, test.limit.quick);
+});
 test.run('it places itself on the spirit object at its path, spirit.element.search.branch.row, with a create', 0.2, function () {
   return R && typeof R.create === 'function' ? true : false;
-}, test.limit.quick);
+});
 test.run('it loads the shared row element itself', 0.2, function () {
   if (!required) return false;
   return required.indexOf('spirit/element/row/script.js') !== -1 ? true : false;
-}, test.limit.quick);
+});
 
 test.run('it makes a row of kind branch, keyed and named by the branch, with no actions', 0.2, function () {
   if (!R || typeof R.create !== 'function') return false;
@@ -46,15 +46,15 @@ test.run('it makes a row of kind branch, keyed and named by the branch, with no 
   R.create({ key: '<x>' });
   a = specs[0]; b = specs[1];
   return a && a.kind === 'branch' && a.key === 'fs' && a.row.name === 'fs' && Array.isArray(a.actions) && !a.actions.length ? true : false;
-}, test.limit.quick);
+});
 test.run('its one field is the branch\'s name', 0.2, function () {
   if (!a) return false;
   return a.fields.length === 1 && a.fields[0].name === 'name' && a.fields[0].paint(a.row) === 'fs' ? true : false;
-}, test.limit.quick);
+});
 test.run('a row handed only a key is named by it, and what it paints is escaped', 0.2, function () {
   return b && b.key === '<x>' && b.fields[0].paint(b.row) === '&lt;x>' ? true : false;
-}, test.limit.quick);
+});
 test.run('its rows share one index', 0.2, function () {
   if (!a || !b) return false;
   return indexes === 1 && a.index === b.index ? true : false;
-}, test.limit.quick);
+});

@@ -37,51 +37,51 @@ test.run('a stream is fetched that sends two events with a heartbeat between the
   A = client([streamed([':hb\n\n', 'event: route\ndata: {"key":"k1"}\n\n', ':\n\n', 'event: note\ndata: line one\ndata: line two\n\n'])]);
   await settle();
   return A.fetched.length >= 1 || false;
-}, test.limit.quick);
+});
 test.run('it fetches its url with the headers its function gives', 0.2, function () {
   if (!A) return false;
   const f = A.fetched[0] || {};
   return (f.url === 'https://relay.example/stream' && f.headers && f.headers['X-Spirit-Sig'] === 'sig0') || false;
-}, test.limit.quick);
+});
 test.run('an open stream is said once', 0.2, function () {
   if (!A) return false;
   return A.opens === 1 || false;
-}, test.limit.quick);
+});
 test.run('each event comes with its name, JSON data parsed', 0.2, function () {
   if (!A) return false;
   const e = A.events[0] || {};
   return (e.event === 'route' && e.data && e.data.key === 'k1') || false;
-}, test.limit.quick);
+});
 test.run('data lines of one event are joined, and a heartbeat is no event', 0.2, function () {
   if (!A) return false;
   return (A.events.length === 2 && A.events[1].event === 'note' && A.events[1].data === 'line one\nline two') || false;
-}, test.limit.quick);
+});
 test.run('a stream that ends is said as ended, and a reconnect is asked after the first wait', 0.2, function () {
   if (!A) return false;
   return ((A.closes[0] || {}).reason === 'ended' && A.timers.length >= 1 && A.timers[0].ms === 1000) || false;
-}, test.limit.quick);
+});
 
 test.run('a refusal is said with its status, and the code and error of its JSON body', 0.2, async function () {
   const said = client([{ ok: false, status: 403, headers: { get: function () { return null; } }, text: function () { return Promise.resolve('{"code":"bad-stream-signature","error":"bad stream signature"}'); } }]);
   await settle();
   const c = said.closes[0] || {};
   return (c.reason === 'refused: 403' && c.detail && c.detail.status === 403 && c.detail.code === 'bad-stream-signature' && c.detail.error === 'bad stream signature') || false;
-}, test.limit.quick);
+});
 test.run('a refusal with Retry-After waits that long before it asks again', 0.2, async function () {
   const said = client([{ ok: false, status: 503, headers: { get: function (h) { return h === 'retry-after' ? '5' : null; } }, text: function () { return Promise.resolve(''); } }]);
   await settle();
   return (said.timers[0] || {}).ms === 5000 || false;
-}, test.limit.quick);
+});
 test.run('a 429 with no Retry-After waits at least twenty seconds', 0.2, async function () {
   const said = client([{ ok: false, status: 429, headers: { get: function () { return null; } }, text: function () { return Promise.resolve(''); } }]);
   await settle();
   return (said.timers[0] || {}).ms >= 20000 || false;
-}, test.limit.quick);
+});
 test.run('a fetch that throws is said as unreachable, and asked again', 0.2, async function () {
   const said = client([function () { return Promise.reject(new Error('ECONNREFUSED')); }]);
   await settle();
   return (/^unreachable: ECONNREFUSED/.test((said.closes[0] || {}).reason) && said.timers.length === 1) || false;
-}, test.limit.quick);
+});
 
 test.run('each failed attempt doubles the wait, capped at eight seconds', 0.2, async function () {
   const said = client([function () { return Promise.reject(new Error()); }]);
@@ -89,18 +89,18 @@ test.run('each failed attempt doubles the wait, capped at eight seconds', 0.2, a
   await settle();
   const waits = said.timers.map(function (t) { return t.ms; }).slice(0, 5);
   return JSON.stringify(waits) === JSON.stringify([1000, 2000, 4000, 8000, 8000]) || false;
-}, test.limit.quick);
+});
 test.run('the wait is spread by its randomness, between half and all of it', 0.2, async function () {
   const said = client([function () { return Promise.reject(new Error()); }], { randomImpl: function () { return 0; } });
   await settle();
   return (said.timers[0] || {}).ms === 500 || false;
-}, test.limit.quick);
+});
 test.run('bytes read set the wait back to the first', 0.2, async function () {
   const said = client([function () { return Promise.reject(new Error()); }, streamed(['event: x\ndata: 1\n\n'])]);
   await settle(); said.timers[0].fn(); await settle();
   const waits = said.timers.map(function (t) { return t.ms; });
   return (waits[0] === 1000 && waits[1] === 1000) || false;
-}, test.limit.quick);
+});
 
 test.run('silence past its idle wait aborts the stream, which is said and asked again', 0.2, async function () {
   let idle = null;
@@ -117,7 +117,7 @@ test.run('silence past its idle wait aborts the stream, which is said and asked 
   idle();
   await settle();
   return (said.closes.length === 1 && /read failed|ended/.test(said.closes[0].reason) && said.timers.length === 1) || false;
-}, test.limit.quick);
+});
 test.run('close stops it: a retry already due fetches nothing more', 0.2, async function () {
   const said = client([function () { return Promise.reject(new Error()); }]);
   await settle();
@@ -126,4 +126,4 @@ test.run('close stops it: a retry already due fetches nothing more', 0.2, async 
   if (said.timers[0]) said.timers[0].fn();
   await settle();
   return said.fetched.length === before || false;
-}, test.limit.quick);
+});

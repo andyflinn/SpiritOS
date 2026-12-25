@@ -20,7 +20,7 @@ function runOf(side) { return path.join(ROOT, side, 'spirit', 'run'); }
 function gitTree(side) { return gitOk(side, ['init', '-q']) && gitOk(side, ['add', '-A']); }
 async function verdict(side, rel, title) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { return true; } }); } };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { return true; } }); } };
   RULE.checks(rel, { test: T, run: runOf(side), spirit: SPIRIT, node: { node: null }, forbids: {} });
   const one = kept.filter(function (t) { return t.title === title; })[0];
   if (!one) return null;
@@ -36,20 +36,20 @@ const MADE = { good: gitTree('good'), syntax: gitTree('syntax'), runtime: gitTre
 const REL = 'spirit/app/testicle/zz/script.js';
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('it applies to a product script under spirit/app/testicle, and not to a test file, a temp file, another branch or a file that is no .js', 0.4, function () {
   return (RULE.appliesTo('spirit/app/testicle/zz/script.js') === true && RULE.appliesTo('spirit/app/testicle/test/script.js') === false && RULE.appliesTo('spirit/app/testicle/temp/x/script.js') === false &&
     RULE.appliesTo('spirit/element/zz/script.js') === false && RULE.appliesTo('spirit/app/testicle/zz/note.md') === false && RULE.appliesTo('') === false) || false;
-}, test.limit.quick);
+});
 test.run('the planted repositories are git trees', 0.2, function () {
   return Object.keys(MADE).every(function (k) { return MADE[k]; }) || false;
-}, test.limit.quick);
+});
 test.run('a script node can read passes "node --check" even if it throws when run, and one with a syntax error, or none there, is red', 0.8, async function () {
   const t = 'node reads it as a script: node --check passes';
   return ((await verdict('good', REL, t)) === true && (await verdict('syntax', REL, t)) === false && (await verdict('runtime', REL, t)) === true && (await verdict('empty', REL, t)) === false) || false;
-}, test.limit.quick);
+});
 test.run('node --check is its one check: how a script loads spirit/script.js is judged by the module rules alone', 0.4, function () {
   const kept = [];
-  RULE.checks(REL, { test: { limit: test.limit, run: function (t) { kept.push(t); } }, run: runOf('good'), spirit: SPIRIT, node: { node: null }, forbids: {} });
+  RULE.checks(REL, { test: { run: function (t) { kept.push(t); } }, run: runOf('good'), spirit: SPIRIT, node: { node: null }, forbids: {} });
   return (kept.length === 1 && kept[0] === 'node reads it as a script: node --check passes') || false;
-}, test.limit.quick);
+});

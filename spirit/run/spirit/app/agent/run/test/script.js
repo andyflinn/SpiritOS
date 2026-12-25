@@ -14,7 +14,7 @@ test.run('it hands out runs, whose answer runs a job', 0.2, function () {
   if (!M || typeof M.runs !== 'function') return false;
   R = M.runs({ db: null, publish: function (x) { published.push(x); } });
   return (!!R && typeof R.run === 'function') || false;
-}, test.limit.quick);
+});
 const fs = require('fs');
 const path = require('path');
 const FILEJ = require('path').join(spirit.runRoot, 'spirit/app/agent/job.run.json');
@@ -24,39 +24,39 @@ const ID = 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=';
 const judged = function (a) { return S.checkArgs('job.run', REQUEST, Object.assign({ job: 'spirit/zz/cognitive/job/x.json', values: { word: 'w' }, callback: callback() }, a)); };
 test.run('job.run.json declares values by the textMap type and callback.call by the route type', 0.2, function () {
   return (REQUEST.values === 'spirit/type/object/textMap/script.js' && !!REQUEST.callback && REQUEST.callback.call === 'spirit/type/string/route/script.js') || false;
-}, test.limit.quick);
+});
 test.run('values that are no names with their texts are refused by the verb file\'s check', 0.4, function () {
   return [undefined, [], 'x', { word: 5 }].every(function (v) { const c = judged({ values: v }); return !!c && c.code === 'bad-request'; }) || false;
-}, test.limit.quick);
+});
 test.run('a callback that is not {call, args, into}, a verb by its route, is refused by the verb file\'s check', 0.4, function () {
   const bad = [undefined, {}, { call: 'chat/add', args: {}, into: 'text' }, { call: 'spirit.a.B', args: {}, into: 'text' }, { call: 'spirit.a.b', args: [], into: 'text' }, { call: 'spirit.a.b', args: {}, into: '' }];
   return bad.every(function (c) { const r = judged({ callback: c }); return !!r && (r.code === 'bad-request' || r.code === 'no-such-argument'); }) || false;
-}, test.limit.quick);
-test.run('a right values and a right callback pass the verb file\'s check', 0.4, function () { return judged({}) === null || false; }, test.limit.quick);
+});
+test.run('a right values and a right callback pass the verb file\'s check', 0.4, function () { return judged({}) === null || false; });
 test.run('the run holds no hand check of values or of the callback\'s name: they were the file\'s to say', 0.2, function () {
   return (!/typeof a\.values\[k\]/.test(SOURCE) && !/\{2,\}\)\$\/\.test\(c\.call\)/.test(SOURCE) && !/function checked\(/.test(SOURCE)) || false;
-}, test.limit.quick);
+});
 test.run('a variable given no value is refused, naming it', 0.4, function () {
   if (!R) return false;
   return refusal({ values: {}, callback: callback() }).indexOf('&word') !== -1 || false;
-}, test.limit.quick);
+});
 test.run('a job with no text is refused', 0.4, function () {
   if (!R) return false;
   return /no text/.test(refusal({ values: {}, callback: callback() }, { label: 'Empty', job: '  ' })) || false;
-}, test.limit.quick);
+});
 test.run('a run answers {run} at once, a new one each time', 0.4, function () {
   if (!R) return false;
   const one = R.run({ values: { word: 'w' }, callback: callback() }, JOB);
   const two = R.run({ values: { word: 'w' }, callback: callback('two') }, JOB);
   return (!!one.run && !!two.run && one.run !== two.run) || false;
-}, test.limit.quick);
+});
 test.run('a callback that names no verb is given up, and published as news naming it', 0.4, async function () {
   if (!R) return false;
   const until = Date.now() + 5000;
   while (published.length < 2 && Date.now() < until) await new Promise(function (r) { setTimeout(r, 50); });
   const n = published.filter(function (x) { return x.agentGaveUp && /^spirit\.zznobranch\.nothing(two)?$/.test(x.agentGaveUp.call) && /no verb/.test(x.agentGaveUp.why); });
   return (n.length === published.length && published.length >= 2 && published.length <= 4) || false;
-}, test.limit.slow, { why: 'the given-up callbacks are waited for' });
+}, { why: 'the given-up callbacks are waited for' });
 
 {
 const NODE = S.requireScript('spirit/testicle/headLessChrome/script.js');
@@ -197,14 +197,14 @@ test.run('a scratch node with the agent and the desk on, and a model of each of 
   const g = await door('spirit.app.desk.goal.add', { title: 'runs' });
   N.goal = g.body.id || '';
   return (names.every(function (n) { return !!N.models[n]; }) && N.goal !== '') || false;
-}, test.limit.long, { why: 'a node and two app servers are started and five lists filled' });
+}, { why: 'a node and two app servers are started and five lists filled' });
 
 test.run('every model the fill added starts at useProbability 0', 0.2, async function () {
   const names = ['m-run', 'm-second', 'm-busy', 'm-idle', 'm-held'];
   const got = [];
   for (const n of names) got.push(await door('spirit.app.agent.model.get', { id: N.models[n] }));
   return (got.every(function (g) { return g.ok && g.body.useProbability === 0; })) || false;
-}, test.limit.quick);
+});
 
 test.run('a run answers {run} at once, while its model still works', 0.2, async function () {
   await rate({ 'm-run': 0.5 });
@@ -216,7 +216,7 @@ test.run('a run answers {run} at once, while its model still works', 0.2, async 
   N.quick = { item: item, ran: ran };
   const quick = Date.now() - began < 5000;
   return (quick && ran.ok && !!ran.body.run && (await lines(item)).every(function (t) { return t.indexOf('from:') !== 0; })) || false;
-}, test.limit.long, { why: 'a run that wrongly waits is waited for' });
+}, { why: 'a run that wrongly waits is waited for' });
 test.run('the model is asked one message, the header with its variables filled, a value as it is; no history, no tools', 0.2, async function () {
   if (!N.quick || !N.quick.ran.ok) return false;
   await until(function () { return Promise.resolve(completions('slowjob').length > 0); }, 10000);
@@ -224,109 +224,109 @@ test.run('the model is asked one message, the header with its variables filled, 
   const b = (asked[0] && asked[0].body) || {};
   const m = b.messages || [];
   return (asked.length === 1 && b.model === 'm-run' && m.length === 1 && m[0].role === 'user' && m[0].content === 'HEAD slowjob\nTitle: the title\nDescription:\nbox with &title and &nothing' && !b.tools) || false;
-}, test.limit.slow, { why: 'the call goes out' });
+}, { why: 'the call goes out' });
 test.run('when the model is done, longer than the node gives an app, the callback lands the line: from: job/model/provider, a blank line, the answer', 0.2, async function () {
   if (!N.quick || !N.quick.ran.ok) return false;
   return ((await jobLine(N.quick.item, 40000)) === 'from: Box review/m-run/local-run\n\nanswerword') || false;
-}, test.limit.long, { why: 'the stand-in takes 14 seconds' });
+}, { why: 'the stand-in takes 14 seconds' });
 test.run('a variable of the header that gets no value refuses the run, naming it, and the model is not asked', 0.2, async function () {
   const item = await newItem();
   const job = await newJob('Lacking', 'HEAD lackjob &title and &missingword');
   if (!item || !job) return false;
   const ran = await runInto(job, item, { title: 'the title' });
   return (!ran.ok && JSON.stringify(ran.body).indexOf('missingword') !== -1 && completions('lackjob').length === 0) || false;
-}, test.limit.slow, { why: 'the run is refused before any call goes out' });
+}, { why: 'the run is refused before any call goes out' });
 test.run('a job with a token limit sends it to the model as max_tokens', 0.2, async function () {
   const r = await oneRun('Limit job', 'limitjob', { maxTokens: 50 });
   const asked = completions('limitjob');
   return (r.line !== '' && asked.length === 1 && asked[0].body.max_tokens === 50) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('a job with none sends no max_tokens', 0.2, async function () {
   const r = await oneRun('Free job', 'freejob', { maxTokens: 0 });
   const asked = completions('freejob');
   return (r.line !== '' && asked.length === 1 && !('max_tokens' in asked[0].body)) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('an answer that ended by itself is written whole, from the head and the answer', 0.2, async function () {
   const r = await oneRun('Whole job', 'wholejob', { maxTokens: 50 });
   return (r.line === 'from: Whole job/m-run/local-run\n\nanswerword') || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('a job with maxTokens 5, run on a model that answers at length: the head says "cut short", and the reply is what came', 0.2, async function () {
   const k = await keptRun('Chop job', 'chopjob', { maxTokens: 5 });
   return (!!k && !!k.head && k.head.mode === 'cut short' && k.reply === 'chopped wor') || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('the reply the callback is handed is {head, reply}: the head names job, model and provider, mode "answered", a UTC startTime and an integer executionTime of at least 0, and no why; reply is the answer', 0.2, async function () {
   const k = await keptRun('Sink job', 'sinkjob');
   const h = k && k.head;
   return (!!h && h.job === 'Sink job' && h.model === 'm-run' && h.provider === 'local-run' && h.mode === 'answered' && Number.isInteger(h.startTime) && h.startTime > 0
     && Number.isInteger(h.executionTime) && h.executionTime >= 0 && !('why' in h) && k.reply === 'answerword') || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('tokensIn and tokensOut are non-negative integers the provider reported, or both left out', 0.2, async function () {
   const plain = await keptRun('Plain job', 'plainjob');
   const counted = await keptRun('Counted job', 'tokjob');
   const h = plain && plain.head, c = counted && counted.head;
   return (!!h && !!c && ('tokensIn' in h) === ('tokensOut' in h) && c.tokensIn === 7 && c.tokensOut === 3) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('the head\'s mode is one of "answered", "cut short" and "not answered"', 0.2, async function () {
   const k = await keptRun('Words job', 'wordsjob');
   return (!!k && !!k.head && ['answered', 'cut short', 'not answered'].indexOf(k.head.mode) !== -1) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 
 test.run('with every model at 0 the line says "Not answered: no model is rated above 0", and no model is asked', 0.2, async function () {
   await rate({});
   const r = await oneRun('Zero job', 'zerojob');
   return (r.line.indexOf('Not answered: no model is rated above 0') !== -1 && STAND.asked.filter(function (x) { return JSON.stringify(x.body).indexOf('zerojob') !== -1; }).length === 0) || false;
-}, test.limit.slow, { why: 'the callback is waited for' });
+}, { why: 'the callback is waited for' });
 test.run('with every model at 0 the head says "not answered" and why, "no model is rated above 0"', 0.2, async function () {
   const k = await keptRun('Zero sink job', 'zerosinkjob');
   return (!!k && !!k.head && k.head.mode === 'not answered' && /no model is rated above 0/.test(String(k.head.why))) || false;
-}, test.limit.slow, { why: 'the callback is waited for' });
+}, { why: 'the callback is waited for' });
 test.run('a model at 0 is never used: the one rated above 0 answers, and the others are not asked', 0.2, async function () {
   await rate({ 'm-second': 0.5 });
   const r = await oneRun('Only job', 'onlyjob');
   return (r.line === 'from: Only job/m-second/second-run\n\nanswerword' && wentTo('onlyjob').join(',') === '/second') || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('two models rated differently: the line names the higher one, and only it is asked', 0.2, async function () {
   await rate({ 'm-run': 0.3, 'm-second': 0.8 });
   const r = await oneRun('Higher job', 'higherjob');
   return (r.line === 'from: Higher job/m-second/second-run\n\nanswerword' && wentTo('higherjob').join(',') === '/second') || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('the other way round, the line names the other one', 0.2, async function () {
   await rate({ 'm-run': 0.8, 'm-second': 0.3 });
   const r = await oneRun('Higher job two', 'highertwojob');
   return (r.line === 'from: Higher job two/m-run/local-run\n\nanswerword' && wentTo('highertwojob').join(',') === '') || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('two models at the same useProbability: the one with the lower label is asked first', 0.2, async function () {
   await rate({ 'm-run': 0.5, 'm-second': 0.5 });
   const a = await oneRun('Tie job', 'tiejob');
   await rate({ 'm-busy': 0.5, 'm-second': 0.5 });
   const b = await oneRun('Tie job two', 'tietwojob');
   return (a.line === 'from: Tie job/m-run/local-run\n\nanswerword' && b.line === 'from: Tie job two/m-busy/busy-run\n\nanswerword') || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('the higher model unreachable: the line names the next one', 0.2, async function () {
   await rate({ 'm-dead': 0.9, 'm-second': 0.4 });
   const r = await oneRun('Next job', 'nextjob');
   return (r.line === 'from: Next job/m-second/second-run\n\nanswerword' && wentTo('nextjob').join(',') === '/second') || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('a higher model the provider says is not loaded is followed by the next one', 0.2, async function () {
   await rate({ 'm-idle': 0.9, 'm-second': 0.4 });
   const r = await oneRun('Idle next job', 'idlenextjob');
   return (r.line === 'from: Idle next job/m-second/second-run\n\nanswerword' && wentTo('idlenextjob').join(',') === '/second') || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('every rated model unreachable or not loaded: the line says "Not answered: no rated model answered", then each one\'s why, the loaded model named, and no completion is asked', 0.2, async function () {
   await rate({ 'm-dead': 0.9, 'm-idle': 0.8 });
   const r = await oneRun('Allfail job', 'allfailjob');
   return (r.line.indexOf('Not answered: no rated model answered') !== -1 && r.line.indexOf('m-held') !== -1 && completions('allfailjob').length === 0) || false;
-}, test.limit.slow, { why: 'the callback is waited for' });
+}, { why: 'the callback is waited for' });
 test.run('a rated model whose call fails: the line says "Not answered: no rated model answered", and why', 0.2, async function () {
   await rate({ 'm-run': 0.9 });
   const r = await oneRun('Fail job', 'failjob');
   return (r.line.indexOf('from:') === 0 && r.line.indexOf('Not answered: no rated model answered') !== -1 && /boomword|500/.test(r.line)) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('a model the provider says is not loaded is not switched to: the line names the loaded one', 0.2, async function () {
   await rate({ 'm-idle': 0.9 });
   const r = await oneRun('Idle job', 'idlejob');
   return (r.line.indexOf('from: Idle job') === 0 && r.line.indexOf('m-held') !== -1 && completions('idlejob').length === 0) || false;
-}, test.limit.slow, { why: 'the provider is asked' });
+}, { why: 'the provider is asked' });
 test.run('the higher model busy with a long request, run twice: the second says "not answered, busy" at once, and no other model was asked', 0.2, async function () {
   await rate({ 'm-busy': 0.9, 'm-second': 0.4 });
   const first = await oneRunStarted('Busy first', 'busyfirst slowjob');
@@ -337,21 +337,21 @@ test.run('the higher model busy with a long request, run twice: the second says 
   const at = Date.now() - began;
   N.busyFirst = first;
   return (!!second && second.head.mode === 'not answered' && second.head.why === 'busy' && at < 12000 && completions('busysecond').length === 0 && wentTo('busyfirst').join(',') === '/busy') || false;
-}, test.limit.long, { why: 'the first request is long' });
+}, { why: 'the first request is long' });
 test.run('the busy model\'s long request still answers when it is done', 0.2, async function () {
   if (!N.busyFirst) return false;
   return ((await jobLine(N.busyFirst.item, 40000)) === 'from: Busy first/m-busy/busy-run\n\nanswerword') || false;
-}, test.limit.long, { why: 'the stand-in takes 14 seconds' });
+}, { why: 'the stand-in takes 14 seconds' });
 test.run('characters a chat line refuses are taken out of the answer, line breaks and tabs kept', 0.2, async function () {
   await rate({ 'm-run': 0.9 });
   const r = await oneRun('Dirty job', 'dirtyjob');
   return (r.line === 'from: Dirty job/m-run/local-run\n\nabc\nd\te') || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('an answer too long for a chat line is followed by one line saying it was not delivered, and why', 0.2, async function () {
   const r = await oneRun('Long job', 'longjob');
   const all = (await lines(r.item)).filter(function (t) { return t.indexOf('from:') === 0; });
   return (all.length === 1 && all[0].indexOf('from: Long job/m-run/local-run\n\n') === 0 && all[0].indexOf('Not delivered') !== -1 && all[0].indexOf('longword') === -1 && completions('longjob').length === 1) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('a callback that nothing answers is tried again, and lands when the app is back, the model asked once', 0.2, async function () {
   const item = await newItem();
   const job = await newJob('Late job', 'latejob');
@@ -362,17 +362,17 @@ test.run('a callback that nothing answers is tried again, and lands when the app
   await door('spirit.app.active', { key: 'spirit.app.desk', active: true });
   const line = ran.ok ? await jobLine(item, 45000) : '';
   return (line === 'from: Late job/m-run/local-run\n\nanswerword' && completions('latejob').length === 1) || false;
-}, test.limit.long, { why: 'the desk is switched off and on' });
+}, { why: 'the desk is switched off and on' });
 test.run('a job with temperature 0.3, run, asks the model with temperature 0.3', 0.2, async function () {
   const r = await keptRun('Warm job', 'warmjob', { temperature: 0.3 });
   const asked = completions('warmjob');
   return (r !== null && asked.length === 1 && asked[0].body.temperature === 0.3) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('a job with temperature 0 asks with temperature 0, a value', 0.2, async function () {
   const r = await keptRun('Cold job', 'coldjob', { temperature: 0 });
   const asked = completions('coldjob');
   return (r !== null && asked.length === 1 && asked[0].body.temperature === 0) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('a job with no temperature, or -1, asks the model with no temperature in the request', 0.2, async function () {
   const a = await keptRun('Plain temp job', 'plaintempjob', {});
   const b = await keptRun('Unset temp job', 'unsettempjob', { temperature: -1 });
@@ -380,7 +380,7 @@ test.run('a job with no temperature, or -1, asks the model with no temperature i
   const warm = await keptRun('Warmer temp job', 'warmertempjob', { temperature: 0.8 });
   const w = completions('warmertempjob');
   return (a !== null && b !== null && warm !== null && x.length === 1 && y.length === 1 && w.length === 1 && w[0].body.temperature === 0.8 && !('temperature' in x[0].body) && !('temperature' in y[0].body)) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 async function oneRunStarted(label, header) {
   const item = await newItem();
   const job = await newJob(label, header);
@@ -409,7 +409,7 @@ const keptRunWith = async function (label, header, more) {
 test.run('job.run.json declares files as a list of the agentJobFile type', 0.5, function () {
   const files = S.requireScript('spirit/testicle/verbRequest/script.js').shapeOf(JSON.parse(fs.readFileSync(path.join(spirit.runRoot, 'spirit/app/agent/job.run.json'), 'utf8')).request).files;
   return (Array.isArray(files) && files.length === 1 && String(files[0]).indexOf('spirit/type/object/agentJobFile/script.js') === 0) || false;
-}, test.limit.quick);
+});
 test.run('a file named in files is put in for its @word, and a value for its &word, in the one message the model is asked', 0.5, async function () {
   plants().plant('spirit/zz/docs.md', 'DOCSFILEBODY');
   await rate({ 'm-run': 0.5 });
@@ -417,7 +417,7 @@ test.run('a file named in files is put in for its @word, and a value for its &wo
   const asked = completions('filesjob');
   const m = (asked[0] && asked[0].body && asked[0].body.messages) || [];
   return (!!k && asked.length === 1 && m.length === 1 && m[0].content === 'filesjob Is DOCSFILEBODY true of CODEVALUE') || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('a .js file named in files is put in without its comments: whole-line, trailing and block gone, the code and a // inside a string kept', 0.5, async function () {
   plants().plant('spirit/zz/code.js', "// WHOLELINEGONE\nvar a = 'http://kept.example'; // TRAILINGGONE\n/* BLOCKGONE\n still BLOCKGONE */\nvar b = 1;\n");
   await rate({ 'm-run': 0.5 });
@@ -426,26 +426,26 @@ test.run('a .js file named in files is put in without its comments: whole-line, 
   const m = (asked[0] && asked[0].body && asked[0].body.messages) || [];
   const said = m.length === 1 ? String(m[0].content) : '';
   return (!!k && !!said && said.indexOf("var a = 'http://kept.example';") !== -1 && said.indexOf('var b = 1;') !== -1 && !/WHOLELINEGONE|TRAILINGGONE|BLOCKGONE/.test(said)) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('an answer that fits makes one request of the model, the cap is not asked', 0.5, async function () {
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Fits job', 'fitsjob');
   return (!!k && k.reply === 'answerword' && completions('fitsjob').length === 1) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('an answer longer than the payload limit is sent to the first model of the rated list, and the callback gets what that said', 0.5, async function () {
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Big job', 'bigjob');
   const first = completions('bigjob')[0];
   const cap = completions('bigword bigword')[0];
   return (!!k && k.reply === 'condensedword' && !!first && !!cap && cap.url === first.url && completions('bigjob').length === 1) || false;
-}, test.limit.slow, { why: 'the call goes out and back, twice' });
+}, { why: 'the call goes out and back, twice' });
 test.run('the cap goes to the first model of the rated list, not to the one that answered', 0.5, async function () {
   await rate({ 'm-idle': 0.9, 'm-second': 0.5 });
   const k = await keptRunWith('Second job', 'bigjob again');
   const capped = completions('bigword bigword');
   const text = k && typeof k.reply === 'string' ? k.reply : '';
   return (!!k && text.indexOf('bigword') === 0 && text !== 'condensedword' && !capped.some(function (x) { return /\/second\//.test(x.url); })) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('an answer still too long after that is the original, cut at a whole character to fit the payload limit', 0.5, async function () {
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Huge job', 'hugejob');
@@ -453,12 +453,12 @@ test.run('an answer still too long after that is the original, cut at a whole ch
   const original = 'あ'.repeat(30000);
   const bytes = Buffer.byteLength(text);
   return (text !== '' && original.indexOf(text) === 0 && text.indexOf('�') === -1 && bytes <= LIMITS.PAYLOAD_MAX && bytes > LIMITS.PAYLOAD_MAX / 2) || false;
-}, test.limit.slow, { why: 'the call goes out and back, twice' });
+}, { why: 'the call goes out and back, twice' });
 test.run('the cut answer with its head, as the callback is handed them, fits the payload limit together', 0.5, async function () {
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Whole job', 'hugejob whole');
   return (!!k && typeof k.reply === 'string' && k.reply !== '' && Buffer.byteLength(JSON.stringify(k)) <= LIMITS.PAYLOAD_MAX) || false;
-}, test.limit.slow, { why: 'the call goes out and back, twice' });
+}, { why: 'the call goes out and back, twice' });
 test.run('an answer that is valid JSON and longer than the payload limit stays valid JSON: its list is cut a whole element at a time, each element one the model gave', 0.5, async function () {
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('List job', 'listjob');
@@ -470,17 +470,17 @@ test.run('an answer that is valid JSON and longer than the payload limit stays v
     return !!n && JSON.stringify(g) === JSON.stringify({ sentence: 'gap number ' + n[1], severity: 0.5, confidence: 0.5, quote: 'quote of gap number ' + n[1] + ' padded out' });
   });
   return (!!k && list.length > 0 && list.length < 400 && whole && Buffer.byteLength(JSON.stringify(k)) <= LIMITS.PAYLOAD_MAX) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('an answer that is valid JSON and too long is not sent back to the model to be shortened: one request only', 0.5, async function () {
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('List again job', 'listjob again');
   return (!!k && completions('listjob again').length === 1 && completions('gap number 7').length === 0) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('an answer that is valid JSON and fits the payload limit is handed over byte for byte', 0.5, async function () {
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Small list job', 'smalllistjob');
   return (!!k && k.reply === JSON.stringify({ gaps: [{ sentence: 'small gap', severity: 0.1, confidence: 0.2, quote: 'q' }] })) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('an answer that is valid JSON wrapped in a code fence and longer than the payload limit is cut a whole list element at a time as well, and still reads as JSON once the fence is taken off', 0.5, async function () {
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Fenced job', 'fencedlistjob');
@@ -489,36 +489,36 @@ test.run('an answer that is valid JSON wrapped in a code fence and longer than t
   try { said = JSON.parse(body); } catch (e) { said = null; }
   const list = said && Array.isArray(said.gaps) ? said.gaps : [];
   return (!!k && list.length > 0 && list.length < 400 && list.every(function (g) { return /^gap number \d+$/.test(String(g && g.sentence)); }) && Buffer.byteLength(JSON.stringify(k)) <= LIMITS.PAYLOAD_MAX) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('job.run.json declares json as an optional boolean, by the boolean type', 0.5, function () {
   return REQUEST.json === 'spirit/type/boolean/script.js?' || false;
-}, test.limit.quick);
+});
 test.run('a json that is no boolean is refused by the verb file\'s check, true and false pass', 0.5, function () {
   const bad = ['yes', 1, {}, []].every(function (v) { const c = judged({ json: v }); return !!c && c.code === 'bad-request'; });
   return (bad && judged({ json: true }) === null && judged({ json: false }) === null) || false;
-}, test.limit.quick);
+});
 test.run('json true, the first model answers prose and the second JSON: the reply is the second\'s, and both were asked', 0.5, async function () {
   await rate({ 'm-run': 0.9, 'm-second': 0.4 });
   const k = await keptRunWith('Json next job', 'jsonask jsonprosefirst', { json: true });
   return (!!k && k.reply === '{"ok":1}' && k.head.model === 'm-second' && k.head.mode === 'answered' && wentTo('jsonprosefirst').join(',') === ',/second') || false;
-}, test.limit.slow, { why: 'the call goes out and back, twice' });
+}, { why: 'the call goes out and back, twice' });
 test.run('json absent, the first model answers prose: the reply is the prose, and no other model was asked', 0.5, async function () {
   await rate({ 'm-run': 0.9, 'm-second': 0.4 });
   const k = await keptRunWith('Json absent job', 'jsonask jsonproseabsent');
   return (!!k && k.reply === 'plain prose, no JSON at all' && k.head.model === 'm-run' && wentTo('jsonproseabsent').join(',') === '') || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('json false, the first model answers prose: the reply is the prose, as when json is absent', 0.5, async function () {
   await rate({ 'm-run': 0.9, 'm-second': 0.4 });
   const k = await keptRunWith('Json false job', 'jsonask jsonprosefalse', { json: false });
   return (!!k && k.reply === 'plain prose, no JSON at all' && k.head.model === 'm-run' && wentTo('jsonprosefalse').join(',') === '') || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('json true, the model is asked for JSON: its request carries response_format of type json_object', 0.8, async function () {
   await rate({ 'm-run': 0.9, 'm-second': 0.4 });
   const k = await keptRunWith('Json mode job', 'jsonask jsonmodeon', { json: true });
   const asked = completions('jsonmodeon');
   const f = (asked[0] && asked[0].body && asked[0].body.response_format) || {};
   return (!!k && asked.length === 1 && f.type === 'json_object') || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('json absent or false, the request carries no response_format', 0.6, async function () {
   await rate({ 'm-run': 0.9, 'm-second': 0.4 });
   const a = await keptRunWith('Json mode absent job', 'jsonask jsonmodeabsent');
@@ -526,27 +526,27 @@ test.run('json absent or false, the request carries no response_format', 0.6, as
   const x = completions('jsonmodeabsent');
   const y = completions('jsonmodefalse');
   return (!!a && !!b && x.length === 1 && y.length === 1 && !('response_format' in x[0].body) && !('response_format' in y[0].body)) || false;
-}, test.limit.slow, { why: 'two calls go out and back' });
+}, { why: 'two calls go out and back' });
 test.run('the openaichat complete verb declares response_format in its body', 0.6, function () {
   const body = S.requireScript('spirit/testicle/verbRequest/script.js').shapeOf(JSON.parse(fs.readFileSync(path.join(spirit.runRoot, 'spirit/api/openaichat/complete.json'), 'utf8')).request).body;
   return ('response_format' in body) || false;
-}, test.limit.quick);
+});
 test.run('json true, a reply wrapped in a code fence that holds a JSON object is taken, as the model gave it', 0.5, async function () {
   await rate({ 'm-run': 0.9, 'm-second': 0.4 });
   const k = await keptRunWith('Json fenced job', 'jsonfenced', { json: true });
   return (!!k && k.reply === '```json\n{"ok":1}\n```' && k.head.model === 'm-run' && k.head.mode === 'answered' && wentTo('jsonfenced').join(',') === '') || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('json true, a reply that is a bare number is no answer: it is a failed call, the next model is asked', 0.5, async function () {
   await rate({ 'm-run': 0.9, 'm-second': 0.4 });
   const k = await keptRunWith('Json bare job', 'jsonbare', { json: true });
   return (!!k && k.head.mode === 'not answered' && k.reply === '' && wentTo('jsonbare').join(',') === ',/second') || false;
-}, test.limit.slow, { why: 'the call goes out and back, twice' });
+}, { why: 'the call goes out and back, twice' });
 test.run('json true and every model answers prose: not answered, and the why names each model that was asked', 0.5, async function () {
   await rate({ 'm-run': 0.9, 'm-second': 0.4 });
   const k = await keptRunWith('Json all prose job', 'jsonallprose', { json: true });
   const why = String((k && k.head && k.head.why) || '');
   return (!!k && k.head.mode === 'not answered' && k.reply === '' && why.indexOf('m-run') !== -1 && why.indexOf('m-second') !== -1) || false;
-}, test.limit.slow, { why: 'the call goes out and back, twice' });
+}, { why: 'the call goes out and back, twice' });
 const TYPED = { replyType: 'spirit/type/object/textMap/script.js' };
 const typedRun = async function (label, header) {
   const job = await newJob(label, header, TYPED);
@@ -568,23 +568,23 @@ test.run('a job file naming a replyType, run with json true, an answer that pass
   await rate({ 'm-run': 0.9, 'm-second': 0.4 });
   const k = await typedRun('Typed good job', 'jsonask typedgood');
   return (!!k && JSON.stringify(k.answer) === '{"ok":"yes"}' && !('reply' in k) && k.head.mode === 'answered' && k.head.model === 'm-run') || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('a replyType and an answer of the wrong shape is a failed call as a refusal is: the next model is asked, and its answer, if it passes, is the answer', 0.6, async function () {
   await rate({ 'm-run': 0.9, 'm-second': 0.4 });
   const k = await typedRun('Typed wrong job', 'jsonask typedwrongfirst');
   return (!!k && JSON.stringify(k.answer) === '{"ok":"yes"}' && k.head.model === 'm-second' && wentTo('typedwrongfirst').join(',') === ',/second') || false;
-}, test.limit.slow, { why: 'the call goes out and back, twice' });
+}, { why: 'the call goes out and back, twice' });
 test.run('a replyType and every model answering the wrong shape: not answered, no answer, and the why names each model asked', 0.6, async function () {
   await rate({ 'm-run': 0.9, 'm-second': 0.4 });
   const k = await typedRun('Typed all wrong job', 'jsonask typedallwrong');
   const why = String((k && k.head && k.head.why) || '');
   return (!!k && k.head.mode === 'not answered' && !('answer' in k) && why.indexOf('m-run') !== -1 && why.indexOf('m-second') !== -1) || false;
-}, test.limit.slow, { why: 'the call goes out and back, twice' });
+}, { why: 'the call goes out and back, twice' });
 test.run('a job file naming no replyType gets a reply text and no answer, as it did', 0.6, async function () {
   await rate({ 'm-run': 0.9, 'm-second': 0.4 });
   const k = await keptRunWith('Untyped job', 'jsonask typedgood', { json: true });
   return (!!k && k.reply === '{"ok":"yes"}' && !('answer' in k)) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 const keptRunFile = async function (file, more) {
   N.tag += 1;
   const tag = 'file' + N.tag;
@@ -605,7 +605,7 @@ const plantJob = function (rel, o) {
 test.run('job.run.json takes a job file, named job, and no longer an id', 0.5, function () {
   const req = S.requireScript('spirit/testicle/verbRequest/script.js').shapeOf(JSON.parse(fs.readFileSync(path.join(spirit.runRoot, 'spirit/app/agent/job.run.json'), 'utf8')).request);
   return (typeof req.job === 'string' && !('id' in req)) || false;
-}, test.limit.quick);
+});
 test.run('a run of a job file asks the model its prompt with the values in, with the file\'s temperature and token limit', 0.5, async function () {
   plantJob('spirit/zz/cognitive/job/say.json', { prompt: 'filejob say &word', temperature: 0.3, maxTokens: 50 });
   await rate({ 'm-run': 0.5 });
@@ -614,14 +614,14 @@ test.run('a run of a job file asks the model its prompt with the values in, with
   const b = (asked[0] && asked[0].body) || {};
   const m = b.messages || [];
   return (!k.refused && !!k.reply && k.reply.reply === 'answerword' && asked.length === 1 && m.length === 1 && m[0].content === 'filejob say WORDVALUE' && b.temperature === 0.3 && b.max_tokens === 50) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('a job file with a prompt alone asks the model with no temperature and no token limit', 0.5, async function () {
   plantJob('spirit/zz/cognitive/job/bare.json', { prompt: 'barefilejob' });
   await rate({ 'm-run': 0.5 });
   const k = await keptRunFile('spirit/zz/cognitive/job/bare.json');
   const b = (completions('barefilejob')[0] || {}).body || {};
   return (!k.refused && !!k.reply && !('temperature' in b) && !('max_tokens' in b)) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 test.run('a right job file is taken, and a file that is no job file, a missing one, and one that is not a cognitiveJob are refused, and the model is asked nothing', 0.5, async function () {
   plantJob('spirit/zz/other/note.json', { prompt: 'notajobfile' });
   plantJob('spirit/zz/cognitive/job/empty.json', { temperature: 0.3 });
@@ -631,12 +631,12 @@ test.run('a right job file is taken, and a file that is no job file, a missing o
   const missing = await keptRunFile('spirit/zz/cognitive/job/nothere.json');
   const invalid = await keptRunFile('spirit/zz/cognitive/job/empty.json');
   return (!right.refused && outside.refused && missing.refused && invalid.refused && completions('notajobfile').length === 0) || false;
-}, test.limit.slow, { why: 'three runs are refused one after another' });
+}, { why: 'three runs are refused one after another' });
 test.run('what the callback is handed passes the agentReply type', 0.5, async function () {
   await rate({ 'm-run': 0.5 });
   const k = await keptRunWith('Typed job', 'typedjob');
   return (!!k && S.checkArgs('t', { v: 'spirit/type/object/agentReply/script.js' }, { v: k }) === null) || false;
-}, test.limit.slow, { why: 'the call goes out and back' });
+}, { why: 'the call goes out and back' });
 const startKept = function (file, tag, more) {
   return door('spirit.app.agent.job.run', Object.assign({ job: file, values: {}, callback: { call: 'spirit.sink.keep', args: { tag: tag }, into: 'reply' } }, more || {}));
 };
@@ -654,7 +654,7 @@ test.run('job.run takes an optional timeBudget in whole seconds: none is right, 
   const req = S.requireScript('spirit/testicle/verbRequest/script.js').shapeOf(JSON.parse(fs.readFileSync(FILEJ, 'utf8')).request);
   const ok = function (a) { return S.checkArgs('job.run', req, Object.assign({ job: 'spirit/zz/cognitive/job/x.json', values: { word: 'w' }, callback: callback() }, a)); };
   return ('timeBudget' in req && ok({}) === null && ok({ timeBudget: 5 }) === null && ok({ timeBudget: 1.5 }) !== null && ok({ timeBudget: 'soon' }) !== null) || false;
-}, test.limit.quick);
+});
 test.run('an agent run whose answer is not in when its time budget runs out makes its callback as not answered, too slow, with an empty reply, long before the model answers', 0.5, async function () {
   plantJob('spirit/zz/cognitive/job/budget.json', { prompt: 'budgetjob slowjob' });
   await rate({ 'm-run': 0.9 });
@@ -664,13 +664,13 @@ test.run('an agent run whose answer is not in when its time budget runs out make
   const reply = await keptReply('budget1', 12000);
   const took = Date.now() - began;
   return (!!reply && reply.head.mode === 'not answered' && /too slow/.test(String(reply.head.why)) && reply.reply === '' && took < 10000 && completions('budgetjob').length === 1) || false;
-}, test.limit.slow, { why: 'the stand-in takes 14 seconds and the budget is 2' });
+}, { why: 'the stand-in takes 14 seconds and the budget is 2' });
 test.run('once the time budget has run out, the same callback verb takes an agent run again', 0.5, async function () {
   plantJob('spirit/zz/cognitive/job/after.json', { prompt: 'afterjob' });
   let taken = false;
   await until(async function () { N.tag += 1; const r = await startKept('spirit/zz/cognitive/job/after.json', 'after' + N.tag); taken = r.ok; return taken; }, 3000);
   return taken || false;
-}, test.limit.slow, { why: 'a refused run is tried again for a few seconds' });
+}, { why: 'a refused run is tried again for a few seconds' });
 test.run('while an agent run\'s callback verb is active, another agent run for that verb, with other args, is refused at once as already-running, and its model is not asked', 0.5, async function () {
   plantJob('spirit/zz/cognitive/job/long.json', { prompt: 'activejob slowjob' });
   plantJob('spirit/zz/cognitive/job/second.json', { prompt: 'secondactivejob' });
@@ -682,7 +682,7 @@ test.run('while an agent run\'s callback verb is active, another agent run for t
   const at = Date.now() - began;
   N.activeFirst = true;
   return (!second.ok && JSON.stringify(second.body).indexOf('already-running') !== -1 && at < 3000 && completions('secondactivejob').length === 0) || false;
-}, test.limit.slow, { why: 'the first agent run is long' });
+}, { why: 'the first agent run is long' });
 test.run('while that callback verb is active, an agent run for another callback verb is taken', 0.5, async function () {
   if (!N.activeFirst) return false;
   plantJob('spirit/zz/cognitive/job/other.json', { prompt: 'otherverbjob' });
@@ -690,7 +690,7 @@ test.run('while that callback verb is active, an agent run for another callback 
   if (!item) return false;
   const ran = await door('spirit.app.agent.job.run', { job: 'spirit/zz/cognitive/job/other.json', values: {}, callback: { call: 'spirit.app.desk.chat.reply', args: { id: item }, into: 'answer' } });
   return ran.ok || false;
-}, test.limit.slow, { why: 'a run is taken while another is active' });
+}, { why: 'a run is taken while another is active' });
 test.run('once that agent run is done, the same callback verb takes an agent run again', 0.5, async function () {
   if (!N.activeFirst) return false;
   const reply = await keptReply('active1', 30000);
@@ -699,12 +699,12 @@ test.run('once that agent run is done, the same callback verb takes an agent run
   let taken = false;
   await until(async function () { N.tag += 1; const r = await startKept('spirit/zz/cognitive/job/again.json', 'again' + N.tag); taken = r.ok; return taken; }, 3000);
   return taken || false;
-}, test.limit.long, { why: 'the first agent run takes 14 seconds' });
+}, { why: 'the first agent run takes 14 seconds' });
 test.run('every file it put into its node\'s run folder is taken away again: no spirit/zz and no spirit/sink is left there', 0.5, function () {
   if (!N.planted || !N.sink) return false;
   fs.rmSync(KEPT(), { force: true });
   N.planted.restore();
   N.sink.restore();
   return (!fs.existsSync(path.join(N.node.run, 'spirit', 'zz')) && !fs.existsSync(path.join(N.node.run, 'spirit', 'sink'))) || false;
-}, test.limit.quick);
+});
 }

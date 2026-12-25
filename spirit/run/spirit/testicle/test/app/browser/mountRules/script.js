@@ -179,41 +179,41 @@ function judgeApp(a) {
     test.run('its app\'s manifest says shell.mount true: it mounts alone on a bare page', 0.4, function () {
       const r = W.reports[el];
       return (!W.fail && !!r && !r.fail && !r.none) || false;
-    }, test.limit.quick);
+    });
   });
   test.forScript(scriptOf(a.key), function () {
     if (a.mount) {
       test.run('its manifest says node.mount true: its server starts on the node and answers its interface', 0.4, function () {
         return (!!W.answered && W.answered[a.key] === true) || false;
-      }, test.limit.quick);
+      });
       test.run('its manifest says node.mount true: its folder in spirit/state/ holds only node.json, cache/, data/ and on Linux door.sock', 0.4, function () {
         const dir = W.node && W.node.run ? path.join(W.node.run, ...S.statePath('spirit/app/' + a.key).split('/')) : '';
         if (!dir || !fs.existsSync(dir)) return false;
         const may = ['node.json', 'cache', 'data'].concat(process.platform === 'win32' ? [] : ['door.sock']);
         return fs.readdirSync(dir).every(function (e) { return may.indexOf(e) !== -1; }) || false;
-      }, test.limit.quick);
+      });
     }
     if (!a.shell) {
       test.run('its manifest says no shell.mount true: the app selector, mounted with no options, shows no tile of it, though it is made active', 0.4, function () {
         if (!ok() || !Array.isArray(W.tiles)) return false;
         if (!a.run && (W.activeOff || []).indexOf(idOf(a.key)) === -1) return false;
         return !shown(W.tiles) || false;
-      }, test.limit.quick);
+      });
     }
     if (a.shell && !fs.existsSync(path.join(RUN, el))) {
-      test.run('its manifest says shell.mount true: its element.js is there', 0.4, function () { return false; }, test.limit.quick);
+      test.run('its manifest says shell.mount true: its element.js is there', 0.4, function () { return false; });
     }
     if (a.run) {
-      test.run('its manifest says node.run: the app search as a pane lists it', 0.4, function () { return (ok() && shown(W.pane)) || false; }, test.limit.quick);
-      test.run('its manifest says node.run: the app search as a dropdown does not list it', 0.4, function () { return (ok() && Array.isArray(W.drop) && !shown(W.drop)) || false; }, test.limit.quick);
-      test.run('its manifest says node.run: its detail shows a Run button', 0.4, function () { return (ok() && !!W.detail[a.key] && W.detail[a.key].run) || false; }, test.limit.quick);
-      test.run('its manifest says node.run: its detail shows no Activate', 0.4, function () { return (ok() && !!W.detail[a.key] && W.detail[a.key].run && W.detail[a.key].activates === 0) || false; }, test.limit.quick);
+      test.run('its manifest says node.run: the app search as a pane lists it', 0.4, function () { return (ok() && shown(W.pane)) || false; });
+      test.run('its manifest says node.run: the app search as a dropdown does not list it', 0.4, function () { return (ok() && Array.isArray(W.drop) && !shown(W.drop)) || false; });
+      test.run('its manifest says node.run: its detail shows a Run button', 0.4, function () { return (ok() && !!W.detail[a.key] && W.detail[a.key].run) || false; });
+      test.run('its manifest says node.run: its detail shows no Activate', 0.4, function () { return (ok() && !!W.detail[a.key] && W.detail[a.key].run && W.detail[a.key].activates === 0) || false; });
     }
   });
 }
 
 function sayWorld() {
-  test.run('there are scripts under spirit/app/ to judge, a scratch node with their apps\' servers on, and a Chrome page', 0.2, function () { return !W.fail || false; }, test.limit.quick);
+  test.run('there are scripts under spirit/app/ to judge, a scratch node with their apps\' servers on, and a Chrome page', 0.2, function () { return !W.fail || false; });
 }
 function judge(rel) {
   W.judged[rel] = true;
@@ -227,7 +227,7 @@ function judge(rel) {
       if (r.fail) return false;
       const missing = r.owed.filter(function (n) { return r.held.indexOf(n) === -1; });
       return !missing.length || false;
-    }, test.limit.quick);
+    });
   });
 }
 function appliesTo(scriptPath) {

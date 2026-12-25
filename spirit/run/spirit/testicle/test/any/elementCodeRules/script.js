@@ -59,7 +59,7 @@ function every() {
     test.over('it paints icons, and loads the icon element or hands them to one that does', 0.4, painting, function (f) {
       const src = fs.readFileSync(path.join(RUN, f), 'utf8');
       return src.indexOf('spirit/element/icon/script.js') !== -1 || src.indexOf('spirit/element/rowForm/script.js') !== -1;
-    }, test.limit.quick);
+    });
   }
 }
 
@@ -67,25 +67,25 @@ function oneFile() {
   if (!kindOf(rel)) {
     test.run('it places no element (no create in its exports): a switch, a server or a helper, not mounted', 0.4, function () {
       return !kindOf(rel) || false;
-    }, test.limit.quick);
+    });
     return;
   }
   const ownCode = fs.readFileSync(full, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
   if (/^spirit\/app\/cognitive\/job\/[^/]+\/element\/script\.js$/.test(rel)) {
     test.run("a one-shot job app's element is built on spirit/element/oneShotJobElement", 0.4, function () {
       return (/requireScript\(\s*['"]spirit\/element\/oneShotJobElement\/script\.js['"]\s*\)/.test(ownCode) && /\.create\(/.test(ownCode)) || false;
-    }, test.limit.quick);
+    });
     test.run("a one-shot job app's element draws no form, button or status of its own", 0.4, function () {
       return (!/createElement\(\s*['"](button|input|textarea|select|form)['"]\s*\)/.test(ownCode) && !/<(button|input|textarea|select|form)/i.test(ownCode)) || false;
-    }, test.limit.quick);
+    });
   }
   test.run('it reads no spirit.dataStore and asks for no client script: its rows come from the branch it requires', 0.4, function () {
     return (!/\.dataStore\b/.test(ownCode) && !/requireScript\(\s*['"][^'"]*\/client\/script\.js['"]/.test(ownCode)) || false;
-  }, test.limit.quick);
+  });
   if (rel !== 'spirit/element/search/script.js') {
     test.run('it hands no search a matched() of its own', 0.4, function () {
       return !/\bmatched\s*:/.test(ownCode) || false;
-    }, test.limit.quick);
+    });
   }
   {
     const own = ownCode;
@@ -105,19 +105,19 @@ function oneFile() {
       };
       test.run('it sends writes and watches the store', 0.4, function () {
         return (/\.watch\s*\(/.test(own) || ON_BRANCH.test(own) || child()) || false;
-      }, test.limit.quick);
+      });
     }
   }
   if (rel !== 'spirit/element/codeEditor/script.js') {
     test.run('it draws no CodeMirror itself: the CodeMirror element, spirit/element/codeEditor/script.js, is the only one that makes one', 0.4, function () {
       return !/\bCodeMirror\s*\(/.test(ownCode) || false;
-    }, test.limit.quick);
+    });
   }
   test.run('it takes no api from what it is handed', 0.4, function () {
     const own = ownCode;
     const handed = own.match(/\b(?:opts|options|o|op)\s*\.\s*api\b|(?<![.\w$])api\s*\.\s*(?:verb|escapeHtml)\b/g) || [];
     return !handed.length || false;
-  }, test.limit.quick);
+  });
 }
 
 if (!arg) every();

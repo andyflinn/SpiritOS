@@ -47,24 +47,24 @@ test.run('a clone is made with one commit its bare origin does not hold', 0.2, f
   const made = git(['commit', '-q', '-m', 'the commit to push'], clone);
   W.head = (git(['rev-parse', 'HEAD'], clone).stdout || '').trim();
   return made.exitCode === 0 && !!W.head ? true : false;
-}, test.limit.long, { why: 'it makes a git origin and clone, and copies the tree\'s 2700 files into the clone and commits them' });
+}, { why: 'it makes a git origin and clone, and copies the tree\'s 2700 files into the clone and commits them' });
 
 test.run('run with no argument it ends well', 0.2, function () {
   if (!W.head) return false;
   const r = childNode.run({ args: S.requireScript('spirit/path/script.js').startArgs('spirit/app/pushorigin/engine/script.js'), cwd: W.run, limitMs: 60000 });
   return r.exitCode === 0 ? true : false;
-}, test.limit.slow, { why: 'it runs pushorigin as a process' });
+}, { why: 'it runs pushorigin as a process' });
 test.run('origin now holds the commit of the repo it lives in', 0.2, function () {
   if (!W.head) return false;
   const there = (git(['rev-parse', 'master'], W.origin).stdout || '').trim();
   return there === W.head ? true : false;
-}, test.limit.quick);
+});
 
 const lib = function () { try { return require(FILE); } catch (e) { return null; } };
 test.run('it hands out pushorigin and ownClone, both functions', 0.2, function () {
   const m = lib();
   return (!!m && typeof m.pushorigin === 'function' && typeof m.ownClone === 'function') || false;
-}, test.limit.quick);
+});
 test.run('pushorigin given no repo answers ok false with a reason and throws nothing', 0.4, async function () {
   const m = lib(); if (!m) return false;
   const bad = [];
@@ -73,11 +73,11 @@ test.run('pushorigin given no repo answers ok false with a reason and throws not
     if (!(r && r.ok === false && typeof r.reason === 'string' && r.reason)) bad.push(a);
   }
   return !bad.length || false;
-}, test.limit.quick);
+});
 test.run('its code pushes through spirit/git/push/script.js, and holds no git push of its own', 0.4, function () {
   let c = ''; try { c = fs.readFileSync(FILE, 'utf8'); } catch (e) { return false; }
   return (c.indexOf("requireScript('spirit/git/push/script.js')") !== -1 && !/['"]push['"]\s*,\s*['"]--/.test(c) && !/['"]rebase['"]/.test(c)) || false;
-}, test.limit.quick);
+});
 
 Object.keys(process.env).forEach(function (k) { if (/^GIT_/.test(k)) delete process.env[k]; });
 function world(branch) {
@@ -105,21 +105,21 @@ test.run('pushorigin on a clone with an edited file and a new one ends ok', 0.4,
   if (!P.w) return false;
   try { P.r = await m.pushorigin({ repo: P.w.clone }); } catch (e) { P.r = null; }
   return (!!P.r && P.r.ok === true) || false;
-}, test.limit.slow, { why: 'it makes a git clone with a bare origin and pushes' });
+}, { why: 'it makes a git clone with a bare origin and pushes' });
 test.run("origin master then holds the clone's edited file as edited", 0.4, function () {
   return (!!P.w && onMaster(P.w, 'tracked.txt') === 'line one, edited\n') || false;
-}, test.limit.quick);
+});
 test.run("origin master then holds the clone's new file", 0.4, function () {
   return (!!P.w && onMaster(P.w, 'new.txt') === 'new\n') || false;
-}, test.limit.quick);
+});
 test.run('the clone then has no change left uncommitted', 0.4, function () {
   if (!P.w) return false;
   const s = git(['status', '--porcelain'], P.w.clone);
   return (s.exitCode === 0 && s.stdout.trim() === '') || false;
-}, test.limit.quick);
+});
 test.run('an ignored file is not committed, on a run that committed the others', 0.4, function () {
   return (!!P.w && onMaster(P.w, 'new.txt') === 'new\n' && onMaster(P.w, 'noise.log') === null) || false;
-}, test.limit.quick);
+});
 const B = {};
 test.run('pushorigin from a clone on another branch puts its changes on origin master', 0.4, async function () {
   const m = lib(); if (!m) return false;
@@ -127,12 +127,12 @@ test.run('pushorigin from a clone on another branch puts its changes on origin m
   if (!B.w) return false;
   try { B.r = await m.pushorigin({ repo: B.w.clone }); } catch (e) { B.r = null; }
   return (!!B.r && B.r.ok === true && onMaster(B.w, 'new.txt') === 'new\n') || false;
-}, test.limit.slow, { why: 'it makes a git clone with a bare origin and pushes' });
+}, { why: 'it makes a git clone with a bare origin and pushes' });
 test.run('pushorigin from a clone on another branch makes no such branch on origin', 0.4, function () {
   if (!B.w || !B.r || B.r.ok !== true || onMaster(B.w, 'new.txt') !== 'new\n') return false;
   const heads = (git(['for-each-ref', '--format=%(refname)', 'refs/heads'], B.w.origin).stdout || '').trim();
   return heads === 'refs/heads/master' || false;
-}, test.limit.quick);
+});
 
 function behind(file, text) {
   const w = world('');
@@ -153,10 +153,10 @@ test.run('pushorigin behind origin by a commit of another file, with unsaved edi
   if (!K.w) return false;
   try { K.r = await m.pushorigin({ repo: K.w.clone }); } catch (e) { K.r = null; }
   return (!!K.r && K.r.ok === true) || false;
-}, test.limit.slow, { why: 'it makes two git clones with a bare origin and pushes' });
+}, { why: 'it makes two git clones with a bare origin and pushes' });
 test.run("pushorigin behind origin: origin master then holds both origin's commit and the clone's edit", 0.4, function () {
   return (!!K.w && onMaster(K.w, 'theirs.txt') === 'theirs\n' && onMaster(K.w, 'tracked.txt') === 'line one, edited\n') || false;
-}, test.limit.quick);
+});
 const D = {};
 test.run('pushorigin on a detached HEAD ends ok', 0.4, async function () {
   const m = lib(); if (!m) return false;
@@ -165,10 +165,10 @@ test.run('pushorigin on a detached HEAD ends ok', 0.4, async function () {
   git(['checkout', '-q', '--detach'], D.w.clone);
   try { D.r = await m.pushorigin({ repo: D.w.clone }); } catch (e) { D.r = null; }
   return (!!D.r && D.r.ok === true) || false;
-}, test.limit.slow, { why: 'it makes a git clone with a bare origin and pushes' });
+}, { why: 'it makes a git clone with a bare origin and pushes' });
 test.run("pushorigin on a detached HEAD puts the clone's changes on origin master", 0.4, function () {
   return (!!D.w && onMaster(D.w, 'new.txt') === 'new\n' && onMaster(D.w, 'tracked.txt') === 'line one, edited\n') || false;
-}, test.limit.quick);
+});
 const M = {};
 test.run('pushorigin where origin changed the same line of a file the clone changed ends not ok', 0.4, async function () {
   const m = lib(); if (!m) return false;
@@ -179,21 +179,21 @@ test.run('pushorigin where origin changed the same line of a file the clone chan
   M.stagedBefore = (git(['diff', '--cached', '--name-only'], M.w.clone).stdout || '').trim();
   try { M.r = await m.pushorigin({ repo: M.w.clone }); } catch (e) { M.r = null; }
   return (!!M.r && M.r.ok === false) || false;
-}, test.limit.slow, { why: 'it makes two git clones with a bare origin and pushes' });
+}, { why: 'it makes two git clones with a bare origin and pushes' });
 test.run('pushorigin where a file needs merging names that file in its reason', 0.4, function () {
   return (!!M.r && M.r.ok === false && typeof M.r.reason === 'string' && M.r.reason.indexOf('tracked.txt') !== -1) || false;
-}, test.limit.quick);
+});
 test.run('pushorigin where a file needs merging leaves the clone as it was: its HEAD, its edit in the file, nothing in progress', 0.4, function () {
   if (!M.w || !M.head) return false;
   const head = (git(['rev-parse', 'HEAD'], M.w.clone).stdout || '').trim();
   let text = null; try { text = fs.readFileSync(path.join(M.w.clone, 'tracked.txt'), 'utf8'); } catch (e) { text = null; }
   const busy = ['rebase-merge', 'rebase-apply', 'MERGE_HEAD'].some(function (p) { return fs.existsSync(path.join(M.w.clone, '.git', p)); });
   return (head === M.head && text === 'line one, edited\n' && !busy) || false;
-}, test.limit.quick);
+});
 test.run('pushorigin where a file needs merging leaves staged exactly what its owner had staged: the new file, not the edited one', 0.4, function () {
   if (!M.w || M.stagedBefore !== 'new.txt') return false;
   return ((git(['diff', '--cached', '--name-only'], M.w.clone).stdout || '').trim() === 'new.txt') || false;
-}, test.limit.quick);
+});
 
 const RECORD = 'spirit/run/spirit/zz/test/script.json';
 function withRecord(w) { fs.mkdirSync(path.dirname(path.join(w.clone, RECORD)), { recursive: true }); fs.writeFileSync(path.join(w.clone, RECORD), '{}\n'); return w; }
@@ -206,16 +206,16 @@ test.run('pushorigin on a node that is not the repo owner ends ok with a test/sc
   if (!N.w) return false;
   try { N.r = await m.pushorigin({ repo: N.w.clone }); } catch (e) { N.r = null; }
   return (!!N.r && N.r.ok === true) || false;
-}, test.limit.slow, { why: 'it makes a git clone with a bare origin and pushes' });
+}, { why: 'it makes a git clone with a bare origin and pushes' });
 test.run('pushorigin on a node that is not the repo owner leaves the test/script.json out of origin master, and pushes the rest', 0.8, function () {
   return (!!N.w && onMaster(N.w, RECORD) === null && onMaster(N.w, 'new.txt') === 'new\n') || false;
-}, test.limit.quick);
+});
 test.run('pushorigin on a node that is not the repo owner keeps the test/script.json in the clone, uncommitted', 0.6, function () {
   if (!N.w) return false;
   let text = null; try { text = fs.readFileSync(path.join(N.w.clone, RECORD), 'utf8'); } catch (e) { text = null; }
   const s = (git(['status', '--porcelain', '-uall'], N.w.clone).stdout || '').trim();
   return (text === '{}\n' && s.indexOf('zz/test/script.json') !== -1) || false;
-}, test.limit.quick);
+});
 const O = {};
 test.run('pushorigin on the repo owner\'s node puts a changed test/script.json on origin master', 0.8, async function () {
   const m = lib(); if (!m) return false;
@@ -229,4 +229,4 @@ test.run('pushorigin on the repo owner\'s node puts a changed test/script.json o
   if (!O.w) return false;
   try { O.r = await m.pushorigin({ repo: O.w.clone }); } catch (e) { O.r = null; }
   return (!!O.r && O.r.ok === true && onMaster(O.w, RECORD) === '{}\n') || false;
-}, test.limit.slow, { why: 'it makes a git clone with a bare origin and pushes' });
+}, { why: 'it makes a git clone with a bare origin and pushes' });

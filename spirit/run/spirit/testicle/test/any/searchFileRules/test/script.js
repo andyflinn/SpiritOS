@@ -18,7 +18,7 @@ function plant(side, rel, text) { return write(path.join(runOf(side), rel), text
 function plantRepo(side, rel, text) { return write(path.join(ROOT, side, rel), text); }
 async function verdict(side, scriptPath, title) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks(scriptPath, { test: T, run: runOf(side), spirit: SPIRIT, node: { node: null }, forbids: {} });
   const one = kept.filter(function (t) { return t.title === title; })[0];
   if (!one) return null;
@@ -30,14 +30,14 @@ const BREAKS = plant('one', 'spirit/zzBreaks/' + 'list' + 'Element.js', '\'use s
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 const RULE_TITLE = 'its file is named by its word, never by an old search part name';
 test.run('a planted list.js keeps the rule', 0.4, async function () {
   return (await verdict('one', KEEPS, RULE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted script with an old search part name is red', 0.4, async function () {
   return (await verdict('one', BREAKS, RULE_TITLE)) === false;
-}, test.limit.quick);
+});
 
 const OLD = function (a, b) { return a + b; };
 const FOLDER_TITLE = 'no folder on its path is named by an old part name';
@@ -51,13 +51,13 @@ const NAMES_ONE = plant('two', 'spirit/zzSearch/row/script.js', '\'use strict\';
 test.run('a script in a folder elementRow, or tableElement, or tileElement is red', 0.6, async function () {
   return ((await verdict('two', IN_ROW, FOLDER_TITLE)) === false && (await verdict('two', IN_TABLE, FOLDER_TITLE)) === false &&
     (await verdict('two', IN_TILE, FOLDER_TITLE)) === false) || false;
-}, test.limit.quick);
+});
 test.run('a script in a folder tile keeps it: a tile is allowed, by its word', 0.4, async function () {
   return (await verdict('two', TILE, FOLDER_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('code naming elementTable is red', 0.4, async function () {
   return (await verdict('two', NAMES_ONE, CODE_TITLE)) === false;
-}, test.limit.quick);
+});
 const gitRepo = function (side, rel) {
   plant(side, rel, '\'use strict\';\nmodule.exports = {};\n');
   const at = path.join(ROOT, side);
@@ -68,4 +68,4 @@ gitRepo('treeKeeps', 'spirit/zzSearch/row/script.js');
 gitRepo('treeBreaks', 'spirit/zzSearch/' + OLD('row', 'Element') + '/script.js');
 test.run('given no file, a tree with a folder rowElement is red, and one without keeps it', 0.6, async function () {
   return ((await verdict('treeBreaks', '', TREE_TITLE)) === false && (await verdict('treeKeeps', '', TREE_TITLE)) === true) || false;
-}, test.limit.quick);
+});

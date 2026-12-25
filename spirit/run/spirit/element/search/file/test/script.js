@@ -37,18 +37,18 @@ test.run('the selector runs on a window of its own', 0.2, async function () {
   await settle();
   W.ran = true;
   return true;
-}, test.limit.quick);
+});
 
 test.run('as it runs it requires its own list first', 0.2, function () {
   if (!W.ran) return false;
   return W.required[0] === LIST ? true : false;
-}, test.limit.quick);
+});
 test.run('it places its create on the spirit object, by its path, spirit.element.search.file', 0.2, function () {
   if (!W.ran) return false;
   const S = (((global.window.spirit.element || {}).search || {}).file);
   W.S = S;
   return !!S && typeof S.create === 'function' ? true : false;
-}, test.limit.quick);
+});
 test.run('create draws its list in the box it is handed, with the options as they are', 0.2, function () {
   if (!W.S || typeof W.S.create !== 'function') return false;
   const host = { id: 'the box' };
@@ -56,8 +56,8 @@ test.run('create draws its list in the box it is handed, with the options as the
   W.got = W.S.create(host, opts);
   W.called = true;
   return W.made.length === 1 && W.made[0].host === host && W.made[0].opts === opts ? true : false;
-}, test.limit.quick);
+});
 test.run('create answers what its list answers', 0.2, function () {
   if (!W.called) return false;
   return W.got === W.ANSWER ? true : false;
-}, test.limit.quick);
+});

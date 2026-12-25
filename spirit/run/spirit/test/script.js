@@ -327,57 +327,57 @@ const code = SOURCE.replace(/\/\/[^\n]*/g, function (c) { return ' '.repeat(c.le
 
 test.run('in node, isNode() answers true and isBrowser() false', 0.2, function () {
   return (s.isNode() === true && s.isBrowser() === false) || false;
-}, test.limit.quick);
+});
 test.run('in node, require answers the one instance, the global spirit, every time', 0.2, function () {
   return (globalThis.spirit === s && spirit === s) || false;
-}, test.limit.quick);
+});
 test.run('a global spirit already there is the one it fills, not replaced', 0.2, function () {
   const kept = childNode.run({ args: ['-e', 'globalThis.spirit = { mark: 1 }; const s = require(process.argv[1]); console.log(String(s === globalThis.spirit && s.mark === 1 && typeof s.requireScript === "function"));', path.join(RUN, 'spirit', 'script.js')] });
   return String(kept.stdout).trim() === 'true' || false;
-}, test.limit.quick);
+});
 test.run('on a page, window.spirit is there at once, isBrowser() answers true and isNode() false', 0.2, function () {
   const w = T.w = page();
   return (!!w.spirit && w.spirit.isBrowser() === true && w.spirit.isNode() === false) || false;
-}, test.limit.quick);
+});
 test.run('the source sets the global before its first require', 0.2, function () {
   const sets = code.search(/\broot\.spirit\s*=/);
   const firstRequire = code.search(/\brequire\(/);
   return (sets !== -1 && sets < firstRequire) || false;
-}, test.limit.quick);
+});
 test.run('nothing in spirit.js but isNode() and isBrowser() asks where it runs', 0.2, function () {
   return !/typeof (window|module|process|require|TextDecoder|Buffer)/.test(code.replace(/function isNode\(\)[^\n]*\n|function isBrowser\(\)[^\n]*\n/g, '')) || false;
-}, test.limit.quick);
+});
 const MEMBERS = ['DEFAULT_SPIRIT_PORT', 'IS_RELAY', 'MIME_TYPES', 'VERSION', 'appParts', 'appPath', 'base26ToNumber', 'branch', 'callOutcome', 'checkArgs', 'checkRefusal', 'checkReply', 'childPath', 'debugLog', 'dottedPath', 'escapeHtml', 'eventStream', 'formatBytes', 'formatTime', 'isAppPath', 'isBranchPath', 'isBrowser', 'isLoopback', 'isNode', 'jsonPath', 'logError', 'nodeFacts', 'normalizeParagraph', 'normalizeString', 'numberToBase26', 'peerPost', 'readStream', 'requireScript', 'ruleNames', 'runRoot', 'slashedPath', 'statePath', 'verbNamesOf'];
 test.run('spirit.runRoot is the run folder spirit/script.js stands in, on the node, and empty on a page', 0.4, function () {
   return (s.runRoot === RUN && !!T.w && !!T.w.spirit && T.w.spirit.runRoot === '') || false;
-}, test.limit.quick);
+});
 test.run('in node the instance holds exactly its members, and the branches it binds', 0.2, function () {
   return JSON.stringify(Object.keys(s).filter(function (k) { return typeof s[k] !== 'object' || ['MIME_TYPES', 'eventStream', 'nodeFacts'].indexOf(k) !== -1 || Array.isArray(s[k]); }).sort()) === JSON.stringify(MEMBERS) || false;
-}, test.limit.quick);
+});
 test.run('no factory, no transport and no second object is handed out, in node or on a page', 0.2, function () {
   if (!T.w || !T.w.spirit) return false;
   const factories = ['createSpirit', 'assemble', 'forNode', 'forPeer', 'nodeTransport', 'pageTransport', 'peerTransport', 'loadInterface', 'spiritObject', 'call', 'port'];
   const left = factories.filter(function (k) { return k in s || k in T.w.spirit; });
   return !left.length || false;
-}, test.limit.quick);
+});
 test.run('one post and one get reach the node; two more are the relay\'s door, the login\'s and the link\'s; one is the stream reader\'s', 0.2, function () {
   const fetches = (code.match(/\bfetch\(/g) || []).length;
   const toFace = (code.match(/\bfetch\('\/spirit'/g) || []).length;
   const byAddress = (code.match(/\bfetch\(o\.url\(\)/g) || []).length;
   return (fetches === 5 && toFace === 2 && !/\/face\/(api|call)\b/.test(code) && byAddress === 1 && /function post\(verb, args(, how)?\)/.test(code) && /function get\(path\)/.test(code)) || false;
-}, test.limit.quick);
+});
 
 test.run('spirit.js hands out no spirit.core; spirit.MIME_TYPES is its own table', 0.2, function () {
   const mime = s.MIME_TYPES;
   return (!('core' in s) && !!mime && /javascript/.test(mime['.js']) && /json/.test(mime['.json'])) || false;
-}, test.limit.quick);
+});
 test.run('spirit.VERSION is 0.0.1 and spirit.DEFAULT_SPIRIT_PORT 65432', 0.2, function () {
   return (s.VERSION === '0.0.1' && s.DEFAULT_SPIRIT_PORT === 65432) || false;
-}, test.limit.quick);
+});
 test.run('spirit.debugLog is off at start, is set by a boolean and answers the state, and anything else only reads it', 0.2, function () {
   const dbg = [s.debugLog(), s.debugLog(true), s.debugLog(), s.debugLog('yes'), s.debugLog(false), s.debugLog()];
   return JSON.stringify(dbg) === JSON.stringify([false, true, true, true, false, false]) || false;
-}, test.limit.quick);
+});
 
 function helpers(where, o) {
   const e = o.logError('boom');
@@ -388,16 +388,16 @@ function statesOf(o) {
   return o.statePath('spirit/app/desk') === 'spirit/state/app/desk' && o.statePath('spirit/console') === 'spirit/state/console' &&
     o.statePath('spirit/contact') === 'spirit/state/contact' && o.statePath('spirit/app/testicle') === 'spirit/state/app/testicle';
 }
-test.run('in node, spirit.statePath answers spirit/state/ and the path without its leading spirit: spirit/app/desk is spirit/state/app/desk', 0.2, function () { return statesOf(s) || false; }, test.limit.quick);
-test.run('on a page, spirit.statePath answers the same', 0.2, function () { return T.w && T.w.spirit ? statesOf(T.w.spirit) || false : false; }, test.limit.quick);
+test.run('in node, spirit.statePath answers spirit/state/ and the path without its leading spirit: spirit/app/desk is spirit/state/app/desk', 0.2, function () { return statesOf(s) || false; });
+test.run('on a page, spirit.statePath answers the same', 0.2, function () { return T.w && T.w.spirit ? statesOf(T.w.spirit) || false : false; });
 function pathsOf(o) {
   if (!o || typeof o.dottedPath !== 'function' || typeof o.slashedPath !== 'function') return false;
   return o.dottedPath('spirit/app/desk') === 'spirit.app.desk' && o.slashedPath('spirit.app.desk') === 'spirit/app/desk' &&
     o.dottedPath('spirit/fake') === 'spirit.fake' && o.slashedPath('spirit.fake') === 'spirit/fake' &&
     o.slashedPath(o.dottedPath('spirit/job/processjob')) === 'spirit/job/processjob';
 }
-test.run('in node, spirit.dottedPath answers a slashed path in dots, spirit/app/desk is spirit.app.desk, and spirit.slashedPath answers it back', 0.2, function () { return pathsOf(s) || false; }, test.limit.quick);
-test.run('on a page, spirit.dottedPath and spirit.slashedPath answer the same', 0.2, function () { return T.w && T.w.spirit ? pathsOf(T.w.spirit) || false : false; }, test.limit.quick);
+test.run('in node, spirit.dottedPath answers a slashed path in dots, spirit/app/desk is spirit.app.desk, and spirit.slashedPath answers it back', 0.2, function () { return pathsOf(s) || false; });
+test.run('on a page, spirit.dottedPath and spirit.slashedPath answer the same', 0.2, function () { return T.w && T.w.spirit ? pathsOf(T.w.spirit) || false : false; });
 const tokenLists = (function () {
   const out = [];
   let seed = 7;
@@ -416,12 +416,12 @@ test.run('spirit.slashedPath and spirit.dottedPath keep every token of a path, i
     const slashed = ['spirit'].concat(t).join('/');
     return s.slashedPath(dotted) === slashed && s.dottedPath(slashed) === dotted && s.dottedPath(s.slashedPath(dotted)) === dotted;
   }) || false;
-}, test.limit.quick);
+});
 test.run('spirit.statePath keeps every token of a product path after its leading spirit, under spirit/state/', 0.4, function () {
   return tokenLists.every(function (t) {
     return s.statePath(['spirit'].concat(t).join('/')) === ['spirit', 'state'].concat(t).join('/');
   }) || false;
-}, test.limit.quick);
+});
 function bodyIn(src, name) {
   const at = src.indexOf('function ' + name + '(');
   if (at === -1) return '';
@@ -453,7 +453,7 @@ test.run('the spared path functions hold no path of their own, only separators, 
     if (!body) return false;
     return stringsOf(body).every(function (v) { return SPARED_STRINGS[name].indexOf(v) !== -1; });
   }) || false;
-}, test.limit.quick);
+});
 function directLoads(src) {
   const step = bodyIn(src, 'nodeScript');
   const load = bodyIn(src, 'nodeLoad');
@@ -465,14 +465,14 @@ function directLoads(src) {
 }
 test.run('spirit/script.js loads no product script but through requireScript: nodeLoad is called by its node step, nodeScript, alone, and its only other requires are fs and path', 0.6, function () {
   return directLoads(SOURCE) === 0 || false;
-}, test.limit.quick);
+});
 test.run('a copy of spirit/script.js calling nodeLoad outside requireScript\'s node step, or requiring a script itself, is red on that rule', 0.6, function () {
   const at = 'function branch() {';
   if (SOURCE.indexOf(at) === -1) return false;
   const loads = SOURCE.replace(at, at + "\n    nodeLoad('spirit/zz/script.js');");
   const requires = SOURCE.replace(at, at + "\n    require(NODE_PATH.join(RUN_ROOT, 'spirit/zz/script.js'));");
   return (directLoads(loads) > 0 && directLoads(requires) > 0) || false;
-}, test.limit.quick);
+});
 const LOADS = {
   'spirit/zzLoads/script.js': 'module.exports = { top: true };\n',
   'spirit/zzLoads/client/script.js': 'module.exports = { client: true };\n',
@@ -495,7 +495,7 @@ test.run('on a page, spirit.requireScript of a path fetches its branch parents\'
     JSON.stringify(gets) === JSON.stringify(['spirit/zzLoads/script.js', 'spirit/zzLoads/plain/deep/script.js', LEAF]) &&
     posts.length === stats.length &&
     stats.every(function (p) { return ['spirit/zzLoads/client/script.js', 'spirit/zzLoads/plain/client/script.js', 'spirit/zzLoads/plain/deep/client/script.js'].indexOf(p) !== -1; })) || false;
-}, test.limit.quick);
+});
 test.run('in node, spirit.requireScript of a path, a script.js or another file, loads that one file and nothing else', 0.4, function () {
   const root = scratchRoot(0);
   Object.keys(LOADS).forEach(function (p) { const f = path.join(root, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, LOADS[p]); });
@@ -516,7 +516,7 @@ test.run('in node, spirit.requireScript of a path, a script.js or another file, 
   let o = null;
   try { o = JSON.parse(String(r.stdout || '')); } catch (e) { o = null; }
   return (!!o && o.leaf === true && JSON.stringify(o.gained) === JSON.stringify([LEAF]) && o.other === true && JSON.stringify(o.gained2) === JSON.stringify(['spirit/zzLoads/plain/deep/leaf/other.js'])) || false;
-}, test.limit.slow, { why: 'it copies a scratch run root and starts node in it' });
+}, { why: 'it copies a scratch run root and starts node in it' });
 const AP = { out: null };
 test.run('spirit.appPath is run in a process whose file cache holds an app', 0.2, function () {
   const dir = tempFolder('spirit/test/appPath');
@@ -547,19 +547,19 @@ test.run('spirit.appPath is run in a process whose file cache holds an app', 0.2
     try { AP.out = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (e) { AP.out = null; }
     return (!!AP.out && !AP.out.none && !AP.out.threw) || false;
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
-}, test.limit.long, { why: 'it runs spirit.appPath in a child with a watcher' });
-test.run('spirit.appPath answers a promise', 0.2, function () { return (!!AP.out && AP.out.promise === true) || false; }, test.limit.quick);
-test.run('spirit.appPath of a new-style app\'s element/script.js is the app\'s id, spirit.zzApps.zzShell', 0.2, function () { return (!!AP.out && AP.out.shell === 'spirit.zzApps.zzShell') || false; }, test.limit.quick);
-test.run('spirit.appPath of an element deeper in that app is the same id', 0.2, function () { return (!!AP.out && AP.out.deeper === 'spirit.zzApps.zzShell') || false; }, test.limit.quick);
+}, { why: 'it runs spirit.appPath in a child with a watcher' });
+test.run('spirit.appPath answers a promise', 0.2, function () { return (!!AP.out && AP.out.promise === true) || false; });
+test.run('spirit.appPath of a new-style app\'s element/script.js is the app\'s id, spirit.zzApps.zzShell', 0.2, function () { return (!!AP.out && AP.out.shell === 'spirit.zzApps.zzShell') || false; });
+test.run('spirit.appPath of an element deeper in that app is the same id', 0.2, function () { return (!!AP.out && AP.out.deeper === 'spirit.zzApps.zzShell') || false; });
 function tidies(o) {
   if (!o || typeof o.normalizeString !== 'function') return false;
   const nfd = 'e\u0301';
   return o.normalizeString('  Andy \t\n  Flinn ') === 'Andy Flinn' && o.normalizeString(nfd) === '\u00e9' && o.normalizeString(5) === '' && o.normalizeString('x') === 'x';
 }
-test.run('in node, spirit.normalizeString makes one form of each letter, one space of each run of white space, and trims the ends', 0.2, function () { return tidies(s) || false; }, test.limit.quick);
-test.run('on a page, spirit.normalizeString answers the same', 0.2, function () { return T.w && T.w.spirit ? tidies(T.w.spirit) || false : false; }, test.limit.quick);
-test.run('in node, error, formatBytes and escapeHtml answer as specified', 0.2, function () { return helpers('node', s); }, test.limit.quick);
-test.run('on a page, error, formatBytes and escapeHtml answer as specified', 0.2, function () { return T.w && T.w.spirit ? helpers('page', T.w.spirit) : false; }, test.limit.quick);
+test.run('in node, spirit.normalizeString makes one form of each letter, one space of each run of white space, and trims the ends', 0.2, function () { return tidies(s) || false; });
+test.run('on a page, spirit.normalizeString answers the same', 0.2, function () { return T.w && T.w.spirit ? tidies(T.w.spirit) || false : false; });
+test.run('in node, error, formatBytes and escapeHtml answer as specified', 0.2, function () { return helpers('node', s); });
+test.run('on a page, error, formatBytes and escapeHtml answer as specified', 0.2, function () { return T.w && T.w.spirit ? helpers('page', T.w.spirit) : false; });
 const TIMES = [[0, '0 ms'], [250, '250 ms'], [250.7, '250 ms'], [999, '999 ms'], [1000, '0m 1s'], [1999, '0m 1s'], [5000, '0m 5s'], [59000, '0m 59s'], [60000, '1m 0s'], [200000, '3m 20s'], [3599000, '59m 59s'], [3600000, '1h 0m'], [7500000, '2h 5m'], [3723000, '1h 2m'], [86400000, '1d 0h'], [270000000, '3d 3h'], [356400000, '4d 3h']];
 function times(o) {
   if (typeof o.formatTime !== 'function') return false;
@@ -570,10 +570,10 @@ function timesNone(o) {
   if (typeof o.formatTime !== 'function') return false;
   return [o.formatTime(-1), o.formatTime(-0.5), o.formatTime(), o.formatTime(null)].every(function (r) { return r === '–'; }) || false;
 }
-test.run('in node, spirit.formatTime writes milliseconds as the uptime tile writes time: whole milliseconds below a second, then the two largest units', 0.2, function () { return times(s); }, test.limit.quick);
-test.run('on a page, spirit.formatTime answers the same', 0.2, function () { return T.w && T.w.spirit ? times(T.w.spirit) : false; }, test.limit.quick);
-test.run('in node, spirit.formatTime writes a dash for a negative or a missing number', 0.2, function () { return timesNone(s); }, test.limit.quick);
-test.run('on a page, spirit.formatTime writes the same dash', 0.2, function () { return T.w && T.w.spirit ? timesNone(T.w.spirit) : false; }, test.limit.quick);
+test.run('in node, spirit.formatTime writes milliseconds as the uptime tile writes time: whole milliseconds below a second, then the two largest units', 0.2, function () { return times(s); });
+test.run('on a page, spirit.formatTime answers the same', 0.2, function () { return T.w && T.w.spirit ? times(T.w.spirit) : false; });
+test.run('in node, spirit.formatTime writes a dash for a negative or a missing number', 0.2, function () { return timesNone(s); });
+test.run('on a page, spirit.formatTime writes the same dash', 0.2, function () { return T.w && T.w.spirit ? timesNone(T.w.spirit) : false; });
 
 const KEY = 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=';
 const rules = { text: ['a', 1], id: ['a', ''], flag: ['yes', 'no'], number: [1, Infinity], bool: [true, 'true'], object: [{}, []], list: [[], {}],
@@ -581,14 +581,14 @@ const rules = { text: ['a', 1], id: ['a', ''], flag: ['yes', 'no'], number: [1, 
 test.run('spirit.ruleNames is exactly bool, description, flag, id, key, list, name, number, object, paragraph, path, text, url, both sides', 0.2, function () {
   if (!T.w || !T.w.spirit) return false;
   return (JSON.stringify(s.ruleNames.slice().sort()) === JSON.stringify(Object.keys(rules).sort()) && JSON.stringify(T.w.spirit.ruleNames.slice().sort()) === JSON.stringify(Object.keys(rules).sort())) || false;
-}, test.limit.quick);
+});
 test.run('each rule passes a good value and refuses a bad one bad-request', 0.2, function () {
   const wrongRules = Object.keys(rules).filter(function (r) {
     const spec = { v: r };
     return s.checkArgs('t', spec, { v: rules[r][0] }) !== null || !s.checkArgs('t', spec, { v: rules[r][1] }) || s.checkArgs('t', spec, { v: rules[r][1] }).code !== 'bad-request';
   });
   return !wrongRules.length || false;
-}, test.limit.quick);
+});
 test.run('an unnamed argument is no-such-argument; a missing one, a non-object or an unknown rule bad-request; one marked ? may be missing', 0.2, function () {
   const c1 = s.checkArgs('t', { a: 'text' }, { b: 'x' });
   const c2 = s.checkArgs('t', { a: 'text' }, {});
@@ -596,7 +596,7 @@ test.run('an unnamed argument is no-such-argument; a missing one, a non-object o
   const c4 = s.checkArgs('t', { a: 'text' }, 'x');
   const c5 = s.checkArgs('t', { a: 'nosuchrule' }, { a: 'x' });
   return (!!c1 && c1.code === 'no-such-argument' && c1.argument === 'b' && !!c2 && c2.code === 'bad-request' && c3 === null && !!c4 && c4.code === 'bad-request' && !!c5 && c5.code === 'bad-request') || false;
-}, test.limit.quick);
+});
 test.run('an answer typed as one object type is checked against that type\'s members, its rows too: a right one passes, an unnamed member is refused bad-reply naming its place', 0.2, function () {
   const page = 'spirit/type/object/jobPage/script.js';
   const good = s.checkReply('spirit.job.search', page, { items: [{ key: 'spirit.app.desk', label: 'spirit.app.desk (idle)' }], more: false });
@@ -604,14 +604,14 @@ test.run('an answer typed as one object type is checked against that type\'s mem
   const deep = s.checkReply('spirit.job.search', page, { items: [{ key: 'spirit.app.desk', zz: 1 }], more: false });
   const lacking = s.checkReply('spirit.job.search', page, { items: [] });
   return (good === null && !!loose && loose.code === 'bad-reply' && loose.argument === 'reply.ok' && !!deep && deep.code === 'bad-reply' && deep.argument === 'reply.items[0].zz' && !!lacking && lacking.code === 'bad-reply') || false;
-}, test.limit.quick);
+});
 test.run('an answer typed as the empty object passes empty and is refused with any member; one typed as a plain type is judged by its rule', 0.2, function () {
   const empty = s.checkReply('spirit.app.active', 'spirit/type/object/script.js', {});
   const loose = s.checkReply('spirit.app.active', 'spirit/type/object/script.js', { ok: true });
   const yes = s.checkReply('spirit.app.testicle.busy', 'spirit/type/boolean/script.js', true);
   const no = s.checkReply('spirit.app.testicle.busy', 'spirit/type/boolean/script.js', 'yes');
   return (empty === null && !!loose && loose.code === 'bad-reply' && yes === null && !!no && no.code === 'bad-reply') || false;
-}, test.limit.quick);
+});
 
 test.run('the instance of a scratch run root that names a fake node answers what it saw', 0.2, async function () {
   T.node = await fakeNode();
@@ -621,73 +621,73 @@ test.run('the instance of a scratch run root that names a fake node answers what
   if (o.threw) return false;
   T.o = o;
   return true;
-}, test.limit.slow, { why: 'it runs the spirit object in a child process' });
+}, { why: 'it runs the spirit object in a child process' });
 function O() { return T.o || null; }
 test.run('the scratch run root\'s instance is its process\'s one global', 0.2, function () {
   const o = O(); if (!o) return false;
   return o.same || false;
-}, test.limit.quick);
+});
 test.run('spirit.requireScript of the zzdemo interface binds it once for two callers at once, from its own disc, never asking its node', 0.2, function () {
   const o = O(); if (!o) return false;
   const node = T.node;
   return (!!o.two && o.two[0] === 'hello bert' && o.two[1] === 'hello carl' && !!o.bound && node.asked.filter(function (b) { return (b.call === 'api' || b.call === 'spirit.verb') && b.args && (b.args.branch === 'zzdemo' || b.args.branch === 'spirit.zzdemo'); }).length === 0) || false;
-}, test.limit.quick);
+});
 function isPlace(k) { return k === 'zzdemo' || fs.existsSync(path.join(RUN, 'spirit', k)) || fs.existsSync(path.join(RUN, 'spirit', k + '.js')); }
 function trunkWords(keys, verbs) { return (keys || []).filter(function (k) { return k !== 'verbs' && (verbs || []).indexOf(k) === -1 && !isPlace(k) && !/[A-Z]/.test(k); }); }
 test.run('in node, every name on the spirit instance but its places has an uppercase letter', 0.2, function () {
   const o = O(); if (!o || !o.keys) return false;
   return o.keys.length > 0 && trunkWords(o.keys, o.verbs).length === 0;
-}, test.limit.quick);
+});
 const NODE_HELPERS = ['requireScript', 'checkArgs', 'ruleNames', 'callOutcome', 'branch', 'logError', 'debugLog', 'eventStream', 'nodeFacts'];
 const PAGE_HELPERS = ['requireScript', 'readyPromise', 'startPage', 'checkArgs', 'ruleNames', 'callOutcome', 'branch', 'logError', 'debugLog', 'faceLogin'];
 test.run('in node, the nine helpers stand under their accepted names', 0.2, function () {
   const o = O(); if (!o || !o.keys) return false;
   return NODE_HELPERS.every(function (k) { return o.keys.indexOf(k) >= 0; });
-}, test.limit.quick);
+});
 test.run('in node, a branch\'s verbs stand at its one place, spirit.zzdemo, the require of its script.js and of its folder answers it, and its client stands at spirit.zzdemo.client', 0.2, function () {
   const o = O(); if (!o) return false;
   return o.onePlace === true;
-}, test.limit.quick);
+});
 test.run('a bound branch has its own names, a dotted verb in camel case too (line.write as lineWrite), and no FS set', 0.2, function () {
   const o = O(); if (!o) return false;
   return (o.hi === 'hello dave' && o.dotted === 't' && o.fs === true) || false;
-}, test.limit.quick);
+});
 test.run('an argument the verb does not name is refused before it leaves; a verb the branch lacks is not on it; a branch that is not there: not-found', 0.2, function () {
   const o = O(); if (!o) return false;
   return (o.noArg === 'no-such-argument' && o.noVerb === true && o.noBranch === 'not-found') || false;
-}, test.limit.quick);
+});
 test.run('a verb whose request is one spirit type is checked against that type\'s members before it leaves: a good request goes, an unnamed or ill-typed argument is refused', 0.2, function () {
   const o = O(); if (!o) return false;
   return (o.greetOk === 'greeted ann' && o.greetBad === 'no-such-argument' && o.greetWrong === 'bad-request') || false;
-}, test.limit.quick);
+});
 test.run('a request the check refuses never goes on the wire: the node is asked for none of them', 0.2, function () {
   const o = O(); const node = T.node; if (!o || !node) return false;
   const refusedSent = node.asked.some(function (b) { return !!b && !!b.args && ((b.call === 'spirit.zzdemo.hello' && 'nme' in b.args) || (b.call === 'spirit.zzdemo.greet' && ('nme' in b.args || typeof b.args.name !== 'string'))); });
   const goodSent = node.asked.some(function (b) { return !!b && b.call === 'spirit.zzdemo.greet' && !!b.args && b.args.name === 'ann'; });
   return (goodSent && !refusedSent) || false;
-}, test.limit.quick);
+});
 test.run('the node\'s refusal keeps its code, its words and its status; a plain-text answer keeps its text', 0.2, function () {
   const o = O(); if (!o) return false;
   return (!!o.held && o.held[0] === 'held' && o.held[1] === 'held by bert' && o.held[2] === 409 && !!o.slow && o.slow[0] === 504 && o.slow[1] === 'the app server did not answer') || false;
-}, test.limit.quick);
+});
 test.run('spirit.branch() answers its node\'s branches as they stand', 0.2, function () {
   const o = O(); if (!o) return false;
   return JSON.stringify(o.tree) === JSON.stringify(['noSuchGone', 'spirit.zzdemo']) || false;
-}, test.limit.quick);
+});
 test.run('spirit.requireScript of spirit/zzdemo/script.js answers the branch at spirit.zzdemo', 0.2, function () {
   const o = O(); if (!o) return false;
   return !!o.viaRequire || false;
-}, test.limit.quick);
+});
 test.run('callOutcome answers 200 and the body, 400 for a call the check refused, the node\'s own status, and 0 when nothing answered', 0.2, function () {
   const o = O(); if (!o) return false;
   const oc = o.outcome || [];
   return (!!oc[0] && oc[0][0] === 200 && oc[0][1] === 'hello eve' && oc[1][0] === 400 && oc[1][1] === 'no-such-argument' && oc[2][0] === 409 && oc[3][0] === 0) || false;
-}, test.limit.quick);
+});
 test.run('spirit.nodeFacts holds its port from environment.json, and the name, key and owner the node handed it as --node', 0.2, function () {
   const o = O(); if (!o) return false;
   const f = o.facts || {};
   return (f.port === T.node.port && f.name === 'nodey' && f.key === 'K1' && f.ownerKey === 'O1') || false;
-}, test.limit.quick);
+});
 test.run('spirit.eventStream.publish goes out by spirit.publish with the job\'s id; over the cap is dropped; the spirit object holds no processJob', 0.2, function () {
   const o = O(); if (!o) return false;
   const node = T.node;
@@ -695,93 +695,93 @@ test.run('spirit.eventStream.publish goes out by spirit.publish with the job\'s 
   const dropped = updates.filter(function (u) { return u.app && u.app.dropped; });
   return (o.publish === true && o.tooBig === false && updates.length > 0 && updates.every(function (u) { return u.id === 'spirit.app.zzjob'; }) && updates.some(function (u) { return u.app && u.app.x === 1; })
       && dropped.length === 1 && dropped[0].app.dropped.max > 0 && o.noProcessJob === true && !node.asked.some(function (b) { return b.call === 'job.update'; })) || false;
-}, test.limit.quick);
+});
 test.run('spirit.eventStream.subscribe hears the node\'s events as a stream: up, then the snapshot, then each update, until unsubscribed', 0.2, function () {
   const o = O(); if (!o) return false;
   return JSON.stringify(o.heard) === JSON.stringify(['up:true', 'snapshot:j1', 'update:j1:done']) || false;
-}, test.limit.quick);
+});
 test.run('a tick of a job, {id, alive}, passes on to the subscribers and is kept in no list: a subscriber that comes after it is handed the job\'s full row, with its status', 0.8, function () {
   const o = O(); if (!o) return false;
   return o.afterTick === JSON.stringify(['j1', 'done']) || false;
-}, test.limit.quick);
+});
 test.run('in a process, every spirit.subscribe says it is a server, so it takes no packets', 0.2, function () {
   const o = O(); if (!o) return false;
   const subscribes = T.node.asked.filter(function (b) { return b.call === 'spirit.subscribe'; });
   return (subscribes.length > 0 && subscribes.every(function (b) { return b.reader === 'server'; })) || false;
-}, test.limit.quick);
+});
 test.run('spirit.peerPost makes one post of spirit.peer.post and reads the answer off the node\'s events, through spirit.subscribe as a server', 0.2, function () {
   const o = O(); if (!o) return false;
   const node = T.node;
   const viaStream = node.streams.some(function (st) { return st.reader === 'server'; });
   return (!!o.peerAnswer && o.peerAnswer.said === 'answered by peerKey9' && viaStream && node.asked.some(function (b) { return b.call === 'spirit.peer.post' && b.args && b.args.to === 'peerKey9'; })) || false;
-}, test.limit.quick);
+});
 test.run('spirit.peerPost resolves the answer to a delivered post that comes late, past the waitMs its caller handed', 0.2, function () {
   const o = O(); if (!o) return false;
   return (!!o.late && o.late.said === 'answered by peerLate') || false;
-}, test.limit.quick);
+});
 test.run('a second spirit.peerPost to a peer whose post is still open is refused within 500 ms, the refusal naming that post\'s hash', 0.2, function () {
   const o = O(); if (!o) return false;
   const open = (T.node.hashes.peerHold || [])[0];
   return (!!open && !!o.holdAgain && o.holdAgain.ok === false && o.holdAgainMs < 500 && JSON.stringify(o.holdAgain).indexOf(open) !== -1) || false;
-}, test.limit.quick);
+});
 test.run('while a post to a peer is open, its node is asked no second spirit.peer.post to that peer', 0.2, function () {
   const o = O(); if (!o) return false;
   return T.node.asked.filter(function (b) { return b.call === 'spirit.peer.post' && b.args && b.args.to === 'peerHold'; }).length === 1 || false;
-}, test.limit.quick);
+});
 test.run('while a post to one peer is open, a spirit.peerPost to another peer goes and resolves its answer', 0.2, function () {
   const o = O(); if (!o) return false;
   return (!!o.other && o.other.said === 'answered by peerOther') || false;
-}, test.limit.quick);
+});
 test.run('a post whose answer came, though no end of it was told, holds its peer no more: a second to that peer goes and resolves', 0.2, function () {
   const o = O(); if (!o) return false;
   const second = (T.node.hashes.peerEarly || [])[1];
   return (!!o.early && o.early.said === 'answered by peerEarly' && !!second && !!o.earlyAgain && o.earlyAgain.to === second) || false;
-}, test.limit.quick);
+});
 test.run('a post whose stream ended before its 202 was read holds its peer no more: a second to that peer goes and resolves', 0.2, function () {
   const o = O(); if (!o) return false;
   const second = (T.node.hashes.peerDrop || [])[1];
   return (!!o.drop && o.drop.ok === false && !!second && !!o.dropAgain && o.dropAgain.to === second) || false;
-}, test.limit.quick);
+});
 test.run('once a post to a peer is delivered, a second to that peer goes before the first\'s answer has come, and resolves its own', 0.2, function () {
   const o = O(); if (!o) return false;
   const posts = T.node.asked.filter(function (b) { return b.call === 'spirit.peer.post' && b.args && b.args.to === 'peerLate'; }).length;
   const second = (T.node.hashes.peerLate || [])[1];
   return (posts === 2 && !!second && !!o.lateAgain && o.lateAgain.said === 'answered by peerLate' && o.lateAgain.to === second) || false;
-}, test.limit.quick);
+});
 test.run('requireScript with a path, a key and how answers the peer\'s branch through spirit.peerPost, once for two callers, not its own', 0.2, function () {
   const o = O(); if (!o) return false;
   return (!!o.peer && o.peer[0] === true && o.peer[2] === 'hello from peerKey1' && o.peer[3] === true && o.peerHow === 777) || false;
-}, test.limit.quick);
+});
 test.run('a peer\'s branch is made without asking the peer for its interface', 0.8, function () {
   const o = O(); if (!o) return false;
   return (!!o.peer && o.peer[1] === 0) || false;
-}, test.limit.quick);
+});
 test.run('nothing the peer hands back is run: its code never ran here', 0.8, function () {
   const o = O(); if (!o) return false;
   return o.peerRan === false || false;
-}, test.limit.quick);
+});
 test.run('the peer\'s branch has the verbs of its own copy, hello, and none the peer named (peerOnly)', 0.8, function () {
   const o = O(); if (!o) return false;
   return o.peerOwn === true || false;
-}, test.limit.quick);
+});
 test.run('a peer\'s branch has listener, subscribe and unsubscribe, auto-verbs its script.js does not name, as it has remote', 0.8, function () {
   const o = O(); if (!o) return false;
   const p = o.peerAuto || [];
   return ['listener', 'subscribe', 'unsubscribe', 'remote'].every(function (v) { return p.indexOf(v) !== -1; }) || false;
-}, test.limit.quick);
+});
 test.run('a bound branch\'s subscribe takes {branch, run?, since?} and sends it as given', 0.2, function () {
   const o = O(); if (!o) return false;
   return o.peerSubscribe === true || false;
-}, test.limit.quick);
+});
 test.run('a call of the peer branch\'s listener goes to the peer as that branch\'s listener', 0.8, function () {
   const o = O(); if (!o) return false;
   return o.peerListener === true || false;
-}, test.limit.quick);
+});
 test.run('with no port in its environment.json, require of an interface and tree refuse no-node; no port is guessed or placed on it', 0.2, async function () {
   if (!T.bare) return false;
   const n = await observe(T.bare, 'none');
   return (n.require === 'no-node' && n.tree === 'no-node' && n.noPort === true) || false;
-}, test.limit.slow, { why: 'it runs the spirit object in a child process' });
+}, { why: 'it runs the spirit object in a child process' });
 
 test.run('startPage() asks no api but the spirit branch\'s, readyPromise answers the instance itself, and a branch that is not there refuses not-found', 0.2, async function () {
   const wq = T.wq = page();
@@ -795,7 +795,7 @@ test.run('startPage() asks no api but the spirit branch\'s, readyPromise answers
   const goneSaid = await Promise.resolve(wq.spirit.requireScript('spirit/noSuchGone/script.js'))
     .then(function (m) { return Object.prototype.toString.call(m) === '[object Error]' ? m.code || null : null; });
   return (started === again && wq.spirit.readyPromise === started && !askedAtStart.length && ps === wq.spirit && goneSaid === 'not-found') || false;
-}, test.limit.quick);
+});
 test.run('on a page, an app branch called first through readyPromise has its verbs at its own place, spirit.app.zzApp, once required', 0.2, async function () {
   const fq = page();
   const view = await fq.spirit.startPage();
@@ -804,16 +804,16 @@ test.run('on a page, an app branch called first through readyPromise has its ver
   const r = fq.spirit;
   const placed = r.app && r.app.zzApp;
   return (!!placed && typeof placed.hello === 'function' && !('api' in placed) && !r.zzApp) || false;
-}, test.limit.quick);
+});
 test.run('on a page, spirit holds no branchPath, and readyPromise answers no branch by name', 0.2, async function () {
   const fq = page();
   const view = await fq.spirit.startPage();
   return (!('branchPath' in fq.spirit) && !!view && view.zzApp === undefined) || false;
-}, test.limit.quick);
+});
 test.run('in node, spirit holds no branchPath', 0.2, function () {
   const o = O(); if (!o || !o.keys) return false;
   return o.keys.length > 0 && o.keys.indexOf('branchPath') === -1;
-}, test.limit.quick);
+});
 test.run('on a page with no link, calls go to the page\'s own origin, /spirit, as a call with its args', 0.2, async function () {
   if (!T.ps) return false;
   const wq = T.wq;
@@ -821,23 +821,23 @@ test.run('on a page with no link, calls go to the page\'s own origin, /spirit, a
   const pc = await zzdemo.hello({ name: 'hal' });
   const toDoor = wq.fetched.filter(function (f) { return f.url === '/spirit'; });
   return (pc.said === 'hello hal' && toDoor.length > 0 && isCall(JSON.parse(toDoor[toDoor.length - 1].body)) && JSON.parse(toDoor[toDoor.length - 1].body).call === 'spirit.zzdemo.hello') || false;
-}, test.limit.quick);
+});
 test.run('on a page, a branch called has its verbs at its one place, window.spirit.zzdemo, and nothing at a .api under it', 0.2, async function () {
   if (!T.ps) return false;
   const wq = T.wq;
   const placed = wq.spirit.zzdemo;
   return (!!placed && typeof placed.hello === 'function' && !('api' in placed)) || false;
-}, test.limit.quick);
+});
 test.run('on a page, started and a branch called, every name on window.spirit but its places has an uppercase letter', 0.2, async function () {
   if (!T.ps) return false;
   const keys = Object.keys(T.wq.spirit);
   return keys.length > 0 && trunkWords(keys, Object.keys(T.wq.spirit.verbs || {})).length === 0;
-}, test.limit.quick);
+});
 test.run('on a page, started, the ten helpers stand under their accepted names', 0.2, async function () {
   if (!T.ps) return false;
   const keys = Object.keys(T.wq.spirit);
   return PAGE_HELPERS.every(function (k) { return keys.indexOf(k) >= 0; });
-}, test.limit.quick);
+});
 test.run('on a page with window.spirit.transport set, every call goes through that link and nothing is fetched', 0.2, async function () {
   if (!T.ps) return false;
   const wq = T.wq;
@@ -846,7 +846,7 @@ test.run('on a page with window.spirit.transport set, every call goes through th
   const before = T.linkBefore = wq.fetched.length;
   const viaLink = await wq.spirit.zzdemo.hello({ name: 'x' });
   return (viaLink.said === 'via link' && linked[0] === 'spirit.zzdemo.hello' && wq.fetched.length === before) || false;
-}, test.limit.quick);
+});
 test.run('on a face, eventStream.subscribe hands its handlers to the link\'s events, its unsubscribe is the link\'s, and nothing is fetched', 0.2, function () {
   if (!T.ps || !T.wq.spirit.transport) return false;
   const wq = T.wq;
@@ -857,12 +857,12 @@ test.run('on a face, eventStream.subscribe hands its handlers to the link\'s eve
   offLink();
   delete wq.spirit.transport;
   return (handed[0] === mine && handed[1] === 'off' && wq.fetched.length === T.linkBefore) || false;
-}, test.limit.quick);
+});
 test.run('on a page the one instance is window.spirit, and nothing else is made', 0.2, function () {
   if (!T.wq) return false;
   const wq = T.wq;
   return (wq.spirit === wq.window.spirit && !('call' in wq.spirit)) || false;
-}, test.limit.quick);
+});
 
 test.run('isLoopback() answers true on 127.0.0.1, localhost and [::1], false on any other host, and false in node', 0.2, function () {
   const at = function (host) {
@@ -874,7 +874,7 @@ test.run('isLoopback() answers true on 127.0.0.1, localhost and [::1], false on 
   const hosts = { '127.0.0.1': true, 'localhost': true, '[::1]': true, 'bert.spirit.example': false, '10.0.0.5': false };
   const wrongHosts = Object.keys(hosts).filter(function (h) { return at(h) !== hosts[h]; });
   return (!wrongHosts.length && s.isLoopback() === false) || false;
-}, test.limit.quick);
+});
 
 const CM_SHEETS = ['spirit/element/codeMirror/lib/codemirror.css', 'spirit/element/codeMirror/theme/material-darker.css', 'spirit/element/codeMirror/addon/dialog/dialog.css'];
 const CM_FILES = ['spirit/element/codeMirror/lib/codemirror.js', 'spirit/element/codeMirror/mode/javascript/javascript.js',
@@ -889,29 +889,29 @@ const faceScripts = function () {
 test.run('face.html says it is a face (data-spirit="face"), and its first script tag loads /spirit/script.js', 0.2, function () {
   const faceHtml = fs.readFileSync(path.join(RUN, 'spirit', 'shell', 'face.html'), 'utf8');
   return (/<html[^>]*data-spirit="face"/.test(faceHtml) && faceScripts()[0] === 'spirit/script.js') || false;
-}, test.limit.quick);
+});
 test.run('face.html loads codeMirror\'s library, its modes and its add-ons, each by a script tag of its own', 0.2, function () {
   const s = faceScripts();
   return CM_FILES.every(function (f) { return s.indexOf(f) !== -1; }) || false;
-}, test.limit.quick);
+});
 test.run('face.html loads codeMirror\'s library before its modes and add-ons', 0.2, function () {
   const s = faceScripts();
   const lib = s.indexOf(CM_FILES[0]);
   return (lib !== -1 && CM_FILES.slice(1).every(function (f) { return s.indexOf(f) > lib; })) || false;
-}, test.limit.quick);
+});
 const MD_FOLDER = 'spirit/element/markdownIt/';
 test.run('face.html loads markdown-it by a script tag of its own, a file of spirit/element/markdownIt/ that exists', 0.2, function () {
   const mine = faceScripts().filter(function (f) { return f.indexOf(MD_FOLDER) === 0; });
   return (mine.length === 1 && fs.existsSync(path.join(RUN, mine[0])) && fs.existsSync(path.join(RUN, MD_FOLDER, 'LICENSE'))) || false;
-}, test.limit.quick);
+});
 test.run('face.html links the viewer\'s sheet, spirit/element/mdViewer/mdViewer.css, and it is there', 0.2, function () {
   const faceHtml = fs.readFileSync(path.join(RUN, 'spirit', 'shell', 'face.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
   return (/<link[^>]*href="\/spirit\/element\/mdViewer\/mdViewer\.css"/.test(faceHtml) && fs.existsSync(path.join(RUN, 'spirit', 'element', 'mdViewer', 'mdViewer.css'))) || false;
-}, test.limit.quick);
+});
 test.run('face.html loads no other script than spirit/script.js, codeMirror\'s files and markdown-it\'s', 0.2, function () {
   const s = faceScripts();
   return (s.length > 0 && s.every(function (f) { return f === 'spirit/script.js' || CM_FILES.indexOf(f) !== -1 || f.indexOf(MD_FOLDER) === 0; })) || false;
-}, test.limit.quick);
+});
 test.run('the node serves face.html byte for byte as it is on disk', 0.2, async function () {
   const served = await new Promise(function (resolve) {
     const chunks = [];
@@ -919,11 +919,11 @@ test.run('the node serves face.html byte for byte as it is on disk', 0.2, async 
     try { require(path.join(RUN, 'spirit', 'server', 'script.js')).sendFile(res, path.join(RUN, 'spirit', 'shell', 'face.html')); } catch (e) { resolve(Buffer.alloc(0)); }
   });
   return served.equals(fs.readFileSync(path.join(RUN, 'spirit', 'shell', 'face.html'))) || false;
-}, test.limit.quick);
+});
 test.run('no server pastes spirit.js into a page, and inlineSpirit is gone from the one server and the relay\'s own code', 0.2, function () {
   const serverSrc = ['spirit/server/script.js', 'spirit/relay/server/script.js', 'spirit/relay/processor/script.js'].map(function (f) { return fs.readFileSync(path.join(RUN, f), 'utf8'); }).join('\n');
   return !/inlineSpirit/.test(serverSrc) || false;
-}, test.limit.quick);
+});
 test.run('on the home node\'s page spirit.js gets spirit/shell/boot/script.js alone and runs it, spirit.faceBooted answering; the seal waits for a face', 0.2, async function () {
   const injected = T.injected = [];
   const faceWindow = T.faceWindow = {
@@ -951,32 +951,32 @@ test.run('on the home node\'s page spirit.js gets spirit/shell/boot/script.js al
   const seal = readRun('spirit/shell/seal/script.js');
   const shellSrc = readRun('spirit/shell/boot/script.js');
   return (booted === true && !!shellSrc && !!seal && injected.length === 1 && injected[0].indexOf(shellSrc) === 0 && injected[0].indexOf(seal) === -1 && SOURCE.indexOf("requireScript('spirit/shell/seal/script.js')") !== -1) || false;
-}, test.limit.quick);
+});
 
 test.run('in node, a component by its run-root path answers its module.exports', 0.2, async function () {
   const inNode = await s.requireScript(COMPONENT);
   return inNode === require(path.join(RUN, COMPONENT)) || false;
-}, test.limit.quick);
+});
 test.run('in node, a component that is not there refuses', 0.2, async function () {
   const missing = await refusedWith(s.requireScript('spirit/noSuchComponent.js'));
   return (!!missing && missing !== 'answered') || false;
-}, test.limit.quick);
+});
 test.run('on a page, spirit/type/string/label/script.js required stands at spirit.type.string.label, the real one, and the require answers it', 0.2, async function () {
   if (!T.wq) return false;
   const wq = T.wq;
   const onPage = await wq.spirit.requireScript(PAGE_COMPONENT);
   const placed = placeOf(wq.spirit, PAGE_COMPONENT);
   return (!!placed && typeof placed.isValid === 'function' && onPage === placed && !wq.scriptError) || false;
-}, test.limit.quick);
+});
 test.run('in node, the object the loader hands out carries _spiritPath, its run path spirit/relayUrl/script.js', 0.2, async function () {
   const got = await s.requireScript(COMPONENT);
   return (!!got && got._spiritPath === COMPONENT) || false;
-}, test.limit.quick);
+});
 test.run('on a page, the object the loader hands out carries _spiritPath, its run path spirit/type/string/label/script.js', 0.2, async function () {
   if (!T.wq) return false;
   const got = await T.wq.spirit.requireScript(PAGE_COMPONENT);
   return (!!got && got._spiritPath === PAGE_COMPONENT) || false;
-}, test.limit.quick);
+});
 test.run('on a page, spirit/client/script.js required stands at spirit.client, the real one, and the require answers it', 0.2, async function () {
   if (!T.wq) return false;
   const wq = T.wq;
@@ -984,31 +984,31 @@ test.run('on a page, spirit/client/script.js required stands at spirit.client, t
   try { onPage = await wq.spirit.requireScript('spirit/client/script.js'); } catch (e) { onPage = null; }
   const placed = wq.spirit.client;
   return (!!placed && typeof placed.makeStore === 'function' && typeof placed.viewAt === 'function' && onPage === placed) || false;
-}, test.limit.quick);
+});
 test.run('on a page, a stylesheet required is put on the page as a style', 0.2, async function () {
   if (!T.wq) return false;
   const wq = T.wq;
   const sheet = await wq.spirit.requireScript('spirit/element/codeMirror/lib/codemirror.css');
   return (!!sheet && wq.styles.length === 1 && /\.CodeMirror/.test(wq.styles[0])) || false;
-}, test.limit.quick);
+});
 test.run('on a page, a component that is not there refuses not-found', 0.2, async function () {
   if (!T.wq) return false;
   return (await refusedWith(T.wq.spirit.requireScript('spirit/noSuchComponent.js'))) === 'not-found' || false;
-}, test.limit.quick);
+});
 test.run('on a page, spirit.requireScript refuses bad-request, fetching nothing, a path that is relative, has a leading slash or does not start with spirit/', 0.2, async function () {
   const w = page(LOADS);
   const before = w.fetched.length;
   const codes = [];
   for (const p of ['./' + LEAF, 'spirit/zzLoads/plain/../plain/deep/leaf/script.js', '../spirit/zzLoads/script.js', '/' + LEAF, 'zzLoads/plain/deep/leaf/script.js', '']) codes.push(await refusedWith(w.spirit.requireScript(p)));
   return (codes.every(function (c) { return c === 'bad-request'; }) && w.fetched.length === before) || false;
-}, test.limit.quick);
+});
 test.run('on a page, a script asked again once it is in place is answered at once: the script itself, no pending answer, nothing fetched again', 0.4, async function () {
   const w = page(LOADS);
   const first = await w.spirit.requireScript(LEAF);
   const fetched = w.fetched.length;
   const again = w.spirit.requireScript(LEAF);
   return (!!first && again === first && typeof again.then !== 'function' && w.fetched.length === fetched) || false;
-}, test.limit.quick);
+});
 test.run('on a page, a failed load answers its Error, "<path> could not be loaded: ", and asked again answers that same Error at once, fetching nothing', 0.4, async function () {
   const w = page(LOADS);
   const gone = 'spirit/zzLoads/gone/script.js';
@@ -1016,30 +1016,30 @@ test.run('on a page, a failed load answers its Error, "<path> could not be loade
   const fetched = w.fetched.length;
   const again = w.spirit.requireScript(gone);
   return (Object.prototype.toString.call(first) === '[object Error]' && first.message.indexOf(gone + ' could not be loaded: ') === 0 && again === first && w.fetched.length === fetched) || false;
-}, test.limit.quick);
+});
 test.run('in node, a failed load answers its Error at once, "<path> could not be loaded: ", the same Error each time it is asked, never a promise', 0.4, function () {
   const gone = 'spirit/zzNoSuchLoad/script.js';
   const first = s.requireScript(gone);
   const again = s.requireScript(gone);
   return (first instanceof Error && first.message.indexOf(gone + ' could not be loaded: ') === 0 && again === first && typeof first.then !== 'function') || false;
-}, test.limit.quick);
+});
 test.run('on a page, an interface answers its member on window.spirit', 0.2, async function () {
   if (!T.wq) return false;
   const pf = await T.wq.spirit.requireScript('spirit/zzdemo/script.js');
   return pf === T.wq.spirit.zzdemo || false;
-}, test.limit.quick);
+});
 test.run('on a page, a require with a key answers the peer\'s branch through the home node\'s spirit.peer.post, not its own node\'s', 0.2, async function () {
   if (!T.wq) return false;
   const wq = T.wq;
   const pp = await wq.spirit.requireScript('spirit/zzdemo/script.js', 'peerKey2');
   const ppa = await pp.hello({ name: 'x' });
   return (wq.fetched.some(function (f) { return f.url === '/spirit' && JSON.parse(f.body).call === 'spirit.peer.post'; }) && ppa.said === 'hello page peer' && pp !== wq.spirit.zzdemo) || false;
-}, test.limit.quick);
+});
 test.run('on a page, a card ask\'s spirit.peerPost with how.answer resolves ok and the node\'s check of the card, off its delivered event', 0.2, async function () {
   if (!T.wq) return false;
   const got = await Promise.race([T.wq.spirit.peerPost('peerKey3', '', { card: true }, { answer: true }), new Promise(function (r) { setTimeout(function () { r(null); }, 3000); })]);
   return (!!got && got.ok === true && !!got.card && got.card.ok === true && got.card.name === 'zed' && got.card.description === 'hi') || false;
-}, test.limit.slow, { why: 'it waits up to 3 s for the page to follow the post to its end' });
+}, { why: 'it waits up to 3 s for the page to follow the post to its end' });
 
 test.run('on a page, spirit/type/string/label/script.js required three times, two at once, is fetched once, and every caller gets the same answer', 0.2, async function () {
   const fetchesOf = function (w, p) { return w.fetched.filter(function (f) { return String(f.url).replace(/^\/+/, '') === p; }).length; };
@@ -1047,7 +1047,7 @@ test.run('on a page, spirit/type/string/label/script.js required three times, tw
   const twice = await Promise.all([dq.spirit.requireScript(PAGE_COMPONENT), dq.spirit.requireScript(PAGE_COMPONENT)]);
   const third = await dq.spirit.requireScript(PAGE_COMPONENT);
   return (fetchesOf(dq, PAGE_COMPONENT) === 1 && twice[0] === twice[1] && twice[1] === third && !!twice[0]) || false;
-}, test.limit.quick);
+});
 test.run('on a face, requiring spirit/shell/boot/script.js after the boot loaded it runs nothing again, and answers', 0.2, async function () {
   if (!T.faceWindow) return false;
   let bootAgain = null;
@@ -1055,94 +1055,94 @@ test.run('on a face, requiring spirit/shell/boot/script.js after the boot loaded
   try { bootAgain = await T.faceWindow.spirit.requireScript('spirit/shell/boot/script.js'); } catch (e) { bootAgain = e; }
   const refusedAgain = !bootAgain || bootAgain instanceof Error || (typeof bootAgain === 'object' && (bootAgain.code || bootAgain.ok === false));
   return (T.injected.length === beforeBoot && !refusedAgain) || false;
-}, test.limit.quick);
+});
 
 function placeOf(sp, p) { const keys = String(p).replace(/\.js$/, '').split('/'); if (keys.length > 1 && keys[keys.length - 1] === 'script') keys.pop(); return keys.slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, sp); }
 const real = require(path.join(RUN, COMPONENT));
 test.run('on the node, spirit.requireScript of spirit/relayUrl/script.js answers its module.exports at once, not a promise', 0.2, function () {
   const atOnce = s.requireScript(COMPONENT);
   return atOnce === real || false;
-}, test.limit.quick);
+});
 test.run('on the node, spirit/relayUrl/script.js asked again answers the same module at once', 0.2, function () {
   return s.requireScript(COMPONENT) === real || false;
-}, test.limit.quick);
+});
 test.run('on the node, spirit/relayUrl/script.js stands at spirit.relayUrl', 0.2, function () {
   return placeOf(s, COMPONENT) === real || false;
-}, test.limit.quick);
+});
 test.run('on the node, spirit/app/manager/script.js stands at spirit.app.manager', 0.2, function () {
   const manager = s.requireScript('spirit/app/manager/script.js');
   return (!!manager && !!s.app && s.app.manager === manager) || false;
-}, test.limit.quick);
+});
 test.run('on the node, a suite is loaded but never placed: this suite, started by --run, stands nowhere on the spirit object', 0.2, function () {
   return spirit.test !== module.exports && s.requireScript('spirit/test/script.js') === module.exports;
-}, test.limit.quick);
+});
 test.run('on the node, the first ask of a branch interface not yet bound is a promise, since it is bound by asking a node', 0.2, function () {
   const iface = s.requireScript('spirit/job/script.js');
   return !!iface && typeof iface.then === 'function';
-}, test.limit.quick);
+});
 test.run('on the node, a script that is not there answers its error at once, never a promise', 0.2, function () {
   const got = s.requireScript('spirit/noSuchScriptHere/script.js');
   return Object.prototype.toString.call(got) === '[object Error]' && typeof got.then !== 'function';
-}, test.limit.quick);
+});
 test.run('on a page, once spirit/type/string/label/script.js is required it stands at spirit.type.string.label', 0.2, async function () {
   const rq = T.rq = page();
   await rq.spirit.requireScript(PAGE_COMPONENT);
   return !!placeOf(rq.spirit, PAGE_COMPONENT) || false;
-}, test.limit.quick);
+});
 test.run('on a page, a script never required has no place on the spirit object', 0.2, function () {
   if (!T.rq) return false;
   const rq = T.rq;
   return (!!placeOf(rq.spirit, PAGE_COMPONENT) && !placeOf(rq.spirit, 'spirit/noSuchComponent.js')) || false;
-}, test.limit.quick);
+});
 
 function isCache(d) { return !!d && typeof d.getPath === 'function' && typeof d.setPath === 'function' && typeof d.addTranslator === 'function'; }
 test.run('on a page, once spirit.js has started, spirit.client is the cache, with nothing else loading it', 0.2, async function () {
   const cq = T.cq = page();
   try { await cq.spirit.startPage(); } catch (e) {  }
   return isCache(cq.spirit.client) || false;
-}, test.limit.quick);
+});
 test.run('in node, a required script stands on the spirit object at its path, and not under spirit.required.spirit', 0.2, async function () {
   const got = await s.requireScript('spirit/listLimiter/script.js');
   const under = s.required && s.required.spirit && s.required.spirit.listLimiter;
   return (!!got && s.listLimiter === got && !under) || false;
-}, test.limit.quick);
+});
 test.run('on a page, the store it loads at start stands on the spirit object at its path, and not under spirit.required.spirit', 0.2, function () {
   const sp = T.cq && T.cq.spirit;
   const under = sp && sp.required && sp.required.spirit && sp.required.spirit.client;
   return (!!sp && isCache(sp.client) && !under) || false;
-}, test.limit.quick);
+});
 test.run('in node, the fs branch the require hands back has its reads at its client: file, files, ready and watch', 0.2, async function () {
   const fsb = await s.requireScript('spirit/fs/script.js');
   const c = fsb && fsb.client;
   return (!!c && c === s.fs.client && ['file', 'files', 'ready', 'watch'].every(function (k) { return typeof c[k] === 'function'; })) || false;
-}, test.limit.quick);
+});
 test.run('in node, the spirit object has no dataStore', 0.2, function () {
   return !('dataStore' in s) || false;
-}, test.limit.quick);
+});
 test.run('on a page, once spirit.js has started, the spirit object has no dataStore', 0.2, function () {
   return (!!T.cq && !('dataStore' in T.cq.spirit)) || false;
-}, test.limit.quick);
+});
 test.run('in node, once spirit/script.js is loaded, spirit.IS_RELAY is false', 0.2, function () {
   const inProcess = childNode.run({ args: ['-e', "const s = require(process.argv[1]); process.stdout.write(String(s.IS_RELAY === false));", path.join(RUN, 'spirit', 'script.js')], limitMs: 20000 });
   return (inProcess.stdout === 'true' && s.IS_RELAY === false) || false;
-}, test.limit.quick);
+});
 test.run('on a page, once spirit.js has started, spirit.IS_RELAY is false', 0.2, function () {
   return (!!T.cq && T.cq.spirit.IS_RELAY === false) || false;
-}, test.limit.quick);
+});
 test.run('on a page spirit.js loads no data script with the cache, and so no spirit/element/search/file/data.js', 0.2, function () {
   if (!T.cq) return false;
   const cq = T.cq;
   return !/data\.js/.test(JSON.stringify(cq.fetched).replace(/data\.js/g, '')) || false;
-}, test.limit.quick);
+});
 test.run('on a page spirit.js loads the cache and no element, and so no files row element with it', 0.2, function () {
   if (!T.cq) return false;
   const preloaded = T.cq.fetched.map(function (f) { return String(f.url) + ' ' + String(f.body || ''); }).filter(function (u) { return !/data\.js/.test(u) && /shell\//.test(u); });
   return !preloaded.length || false;
-}, test.limit.quick);
+});
 test.run('in a process, requiring spirit.js gives spirit.client, the cache', 0.2, function () {
   const inProcess = childNode.run({ args: ['-e', "const s = require(process.argv[1]); const d = s.client; process.stdout.write(String(!!d && typeof d.getPath === 'function' && typeof d.setPath === 'function' && typeof d.addTranslator === 'function'));", path.join(RUN, 'spirit', 'script.js')], limitMs: 20000 });
   return inProcess.stdout === 'true' || false;
-}, test.limit.quick);
+});
 
 
 const H = require(path.join(RUN, 'spirit', 'testicle', 'headLessChrome', 'script.js'));
@@ -1172,7 +1172,7 @@ test.run('the provided node, an old-shape folder planted in its tree and desk sw
   L.page = await H.providedPage();
   if (off.status !== 200 || !L.page || L.page.error) { L.page = null; return false; }
   return true;
-}, test.limit.slow, { why: 'it plants into the provided node and opens a page in the provided Chrome' });
+}, { why: 'it plants into the provided node and opens a page in the provided Chrome' });
 const SPIRIT_VERB_NAMES = ['card', 'debug', 'set.name', 'set.description', 'rotate.cipher', 'publish', 'subscribe'];
 const requestFile = function (name) { try { return JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', name + '.json'), 'utf8')).request; } catch (e) { return undefined; } };
 test.run('spirit/script.js puts out the spirit branch\'s seven verbs, card, debug, setName, setDescription, rotateCipher, publish and subscribe, each argument said as its verb file says it', 0.2, function () {
@@ -1180,7 +1180,7 @@ test.run('spirit/script.js puts out the spirit branch\'s seven verbs, card, debu
   if (!v || typeof v !== 'object') return false;
   return JSON.stringify(Object.keys(v).filter(function (k) { return k !== 'branch' && k !== 'verb'; }).sort()) === JSON.stringify(SPIRIT_VERB_NAMES.slice().sort()) &&
     SPIRIT_VERB_NAMES.every(function (k) { const f = requestFile(k); return f !== undefined && JSON.stringify(v[k] || null) === JSON.stringify(f); }) || false;
-}, test.limit.quick);
+});
 const VERB_SHAPE = require(path.join(RUN, 'spirit', 'testicle', 'verbRequest', 'script.js'));
 function shapeOf(side) { return VERB_SHAPE.shapeOf(side); }
 function shaped(j) { return VERB_SHAPE.shaped(j); }
@@ -1188,15 +1188,15 @@ function verbFile(name) { try { return shaped(JSON.parse(fs.readFileSync(path.jo
 test.run('spirit/script.js puts out spirit.branch with no argument, and spirit.verb taking branch and which', 0.2, function () {
   const v = s.verbs || {};
   return (!!v.branch && Object.keys(shapeOf(v.branch)).length === 0 && !!v.verb && JSON.stringify(Object.keys(shapeOf(v.verb)).sort()) === JSON.stringify(['branch', 'which'])) || false;
-}, test.limit.quick);
+});
 test.run('spirit/branch.json holds an empty request and a reply naming branches', 0.2, function () {
   const j = verbFile('branch');
   return (!!j && !!j.request && Object.keys(j.request).length === 0 && !!j.reply && Object.keys(j.reply).indexOf('branches') !== -1) || false;
-}, test.limit.quick);
+});
 test.run('spirit/verb.json holds a request naming branch and which, and a reply naming verbs', 0.2, function () {
   const j = verbFile('verb');
   return (!!j && !!j.request && JSON.stringify(Object.keys(j.request).sort()) === JSON.stringify(['branch', 'which']) && !!j.reply && Object.keys(j.reply).indexOf('verbs') !== -1) || false;
-}, test.limit.quick);
+});
 async function door(call, args) {
   if (!L.node || !L.node.up) return null;
   const ac = new AbortController();
@@ -1212,12 +1212,12 @@ test.run('on the node, spirit.card answers the node\'s card, and node.card is re
   const yes = await door('spirit.card', {});
   const no = await door('node.card', {});
   return (!!yes && yes.status === 200 && !!yes.body && typeof yes.body.publicKey === 'string' && !!no && no.status !== 200) || false;
-}, test.limit.slow, { why: 'it calls the node over HTTP twice' });
+}, { why: 'it calls the node over HTTP twice' });
 test.run('on the node, spirit.subscribe opens the stream, and event.subscribe is refused', 0.2, async function () {
   const yes = await door('spirit.subscribe', {});
   const no = await door('event.subscribe', {});
   return (!!yes && yes.status === 200 && yes.stream === true && !!no && no.status !== 200 && !no.stream) || false;
-}, test.limit.slow, { why: 'it opens the node stream over HTTP twice' });
+}, { why: 'it opens the node stream over HTTP twice' });
 const LONG = 'zzlongbranchnamefordoor';
 const LONGID = 'spirit.app.' + LONG;
 const D = { node: null };
@@ -1225,7 +1225,7 @@ test.run('spirit.branch and spirit.verb declare their branch as a path, not a wo
   const b = verbFile('branch') || {};
   const v = verbFile('verb') || {};
   return (JSON.stringify(b.reply.branches) === '["spirit/type/string/path/script.js"]' && v.request.branch === 'spirit/type/string/path/script.js') || false;
-}, test.limit.quick);
+});
 test.run('the provided node takes an app named over 32 bytes, planted in its tree and switched on', 0.2, async function () {
   D.node = await provided();
   if (!D.node.up || !PV.plant) return false;
@@ -1240,7 +1240,7 @@ test.run('the provided node takes an app named over 32 bytes, planted in its tre
   const on = found ? await nodeCall('spirit.app.active', { key: LONGID, active: true }) : { status: 0 };
   const listed = on.status === 200 && await H.until(function () { return nodeCall('spirit.branch', {}).then(function (r) { return !!r.body && Array.isArray(r.body.branches) && r.body.branches.indexOf(LONGID) !== -1; }); }, 30000);
   return (listed && LONG.length + 'spirit.app.'.length > 32) || false;
-}, test.limit.slow, { why: 'it plants an app into the provided node and waits for the node to list it' });
+}, { why: 'it plants an app into the provided node and waits for the node to list it' });
 const doorOf = async function (call, args) {
   if (!D.node || !D.node.up) return null;
   const r = await H.labCall(D.node.port, call, args);
@@ -1249,20 +1249,20 @@ const doorOf = async function (call, args) {
 test.run('on the node, spirit.branch answers with the app of the long name among the branches, and no bad-reply', 0.2, async function () {
   const r = await doorOf('spirit.branch', {});
   return (!!r && r.status === 200 && !!r.body && Array.isArray(r.body.branches) && r.body.branches.indexOf(LONGID) !== -1) || false;
-}, test.limit.slow, { why: 'it calls the node over HTTP' });
+}, { why: 'it calls the node over HTTP' });
 test.run('on the node, spirit.verb answers the verbs of the app of the long name', 0.2, async function () {
   const r = await doorOf('spirit.verb', { branch: LONGID, which: '' });
   return (!!r && r.status === 200 && !!r.body && Array.isArray(r.body.verbs) && r.body.verbs.indexOf('run') !== -1) || false;
-}, test.limit.slow, { why: 'it calls the node over HTTP' });
+}, { why: 'it calls the node over HTTP' });
 test.run('spirit/node/ and spirit/event/ are gone, and each of the seven verbs has its spirit/<verb>.json', 0.2, function () {
   const RUNP = spirit.runRoot;
   const gone = !fs.existsSync(path.join(RUNP, 'spirit', 'node')) && !fs.existsSync(path.join(RUNP, 'spirit', 'event'));
   return (gone && SPIRIT_VERB_NAMES.every(function (k) { return fs.existsSync(path.join(RUNP, 'spirit', k + '.json')); })) || false;
-}, test.limit.quick);
+});
 test.run('spirit/eventEngine/script.js is the stream\'s engine: it puts out createEvents', 0.2, async function () {
   let e = null; try { e = await s.requireScript('spirit/eventEngine/script.js'); } catch (x) { e = null; }
   return (!!e && typeof e.createEvents === 'function') || false;
-}, test.limit.quick);
+});
 test.run('the page called verbs as it loaded', 0.2, async function () {
   if (!L.page) return false;
   const isAsk = function (c) { return c.call === 'api' || c.call === 'spirit.verb' || c.call === 'spirit.branch'; };
@@ -1277,12 +1277,12 @@ test.run('the page called verbs as it loaded', 0.2, async function () {
   L.verbCalls = L.atLoad.filter(function (c) { return !isAsk(c); });
   L.asked = L.atLoad.filter(function (c) { return isAsk(c) && c.args && c.args.branch; }).map(function (c) { return String(c.args.branch); });
   return L.verbCalls.length > 0 || false;
-}, test.limit.slow, { why: 'it opens the home page and waits until its network is idle' });
+}, { why: 'it opens the home page and waits until its network is idle' });
 test.run('on a real page, the page never asks for every branch, spirit.branch or an ask with no branch', 0.2, function () {
   if (!L.atLoad) return false;
   const whole = L.atLoad.filter(function (c) { return (c.call === 'api' || c.call === 'spirit.branch' || c.call === 'spirit.verb') && !(c.args && c.args.branch); });
   return !whole.length || false;
-}, test.limit.quick);
+});
 test.run('on a real page, no branch\'s api is asked that the page neither calls nor reads the data of', 0.2, function () {
   if (!L.atLoad) return false;
   const fetched = L.page.heard.filter(function (m) { return m.method === 'Network.requestWillBeSent' && m.params.request.method === 'GET'; })
@@ -1291,7 +1291,7 @@ test.run('on a real page, no branch\'s api is asked that the page neither calls 
   const calledOn = function (f) { return L.verbCalls.some(function (c) { return String(c.call).indexOf(f + '.') === 0; }); };
   const unused = Array.from(new Set(L.asked)).filter(function (f) { return !calledOn(f) && !readData(f); });
   return !unused.length || false;
-}, test.limit.quick);
+});
 test.run('the page fetched more than two scripts as it loaded', 0.2, function () {
   if (!L.atLoad) return false;
   L.gets = L.page.heard.filter(function (m) { return m.method === 'Network.requestWillBeSent' && m.params.request.method === 'GET'; }).map(function (m) {
@@ -1300,29 +1300,29 @@ test.run('the page fetched more than two scripts as it loaded', 0.2, function ()
   });
   L.scripts = L.gets.filter(function (g) { return /\.js$/.test(g.file); });
   return L.scripts.length > 2 || false;
-}, test.limit.quick);
+});
 test.run('on a real page, no file is fetched twice as the page loads', 0.2, function () {
   if (!L.gets) return false;
   const counted = {};
   L.gets.forEach(function (g) { counted[g.file] = (counted[g.file] || 0) + 1; });
   const again = Object.keys(counted).filter(function (f) { return counted[f] > 1; });
   return !again.length || false;
-}, test.limit.quick);
+});
 test.run('on a real page, every script is loaded by spirit.requireScript when something requires it, and none from a list up front', 0.2, function () {
   if (!L.scripts) return false;
   const listed = L.scripts.filter(function (g) { return g.file !== 'spirit/script.js' && g.file !== 'spirit/shell/boot/script.js' && CM_FILES.indexOf(g.file) === -1 && g.file.indexOf(MD_FOLDER) !== 0 && g.by !== 'spirit/script.js'; });
   return !listed.length || false;
-}, test.limit.quick);
+});
 test.run('on a real page, no detail is open, and none of an app detail\'s files is fetched', 0.2, function () {
   if (!L.gets) return false;
   const detail = L.gets.filter(function (g) { return /^spirit\/element\/search\/app\/detail\/script\.js$|^spirit\/element\/appInstaller\/script\.js$|^spirit\/element\/search\/app\/(serverDEBUG|changeAppIcon|changeAppLabel|rowFormSetShell)\.js$/.test(g.file); });
   return !detail.length || false;
-}, test.limit.quick);
+});
 test.run('on a real page, no branch\'s api is asked twice', 0.2, function () {
   if (!L.atLoad) return false;
   const twice = Array.from(new Set(L.asked)).filter(function (f) { return L.asked.filter(function (x) { return x === f; }).length > 1; });
   return !twice.length || false;
-}, test.limit.quick);
+});
 test.run('a planted folder of the old branch shape, api.js and data.js and no script.js, is no branch: the node names it in no list and answers no verb for it', 0.2, async function () {
   if (!L.atLoad) return false;
   const list = await door('spirit.branch', {});
@@ -1330,13 +1330,13 @@ test.run('a planted folder of the old branch shape, api.js and data.js and no sc
   const names = list && list.body && list.body.branches;
   return (!!list && list.status === 200 && Array.isArray(names) && names.length > 0 && names.indexOf('spirit.zzoldshape') === -1 && names.indexOf('zzoldshape') === -1
     && !!a && a.status === 200 && !!a.body && Array.isArray(a.body.verbs) && a.body.verbs.length === 0) || false;
-}, test.limit.quick);
+});
 
 test.run('desk, off at load, is switched on from the page with app.active', 0.2, async function () {
   if (!L.atLoad) return false;
   L.on = await L.page.evaluate("window.spirit.readyPromise.then(function (s) { return Promise.resolve(s.requireScript('spirit/app/script.js')).then(function (app) { return app.activeApp({ key: 'spirit.app.desk', active: true }); }); }).then(function (r) { return !!r && typeof r === 'object' && !('ok' in r); }, function () { return false; })");
   return L.on === true || false;
-}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('the desk server answers the page once switched on', 0.2, async function () {
   let up = '';
   if (L.on === true) {
@@ -1347,7 +1347,7 @@ test.run('the desk server answers the page once switched on', 0.2, async functio
   }
   L.up = up;
   return up === '200' || false;
-}, test.limit.long, { why: 'it switches desk on and waits for its server' });
+}, { why: 'it switches desk on and waits for its server' });
 test.run('on a real page, the Desk element opens on the page that loaded before desk was on', 0.2, async function () {
   if (L.up !== '200') return false;
   const mark = L.page.heard.length;
@@ -1362,15 +1362,15 @@ test.run('on a real page, the Desk element opens on the page that loaded before 
   await H.until(function () { return Promise.resolve(L.page.heard.slice(mark).some(deskAsk)); }, 8000);
   L.deskAsked = L.page.heard.slice(mark).filter(function (m) { return m.method === 'Network.requestWillBeSent' && /\/spirit$/.test(m.params.request.url) && /"call":"spirit\.app\.desk\.items\.search"/.test(m.params.request.postData || ''); });
   return (!got.refused && got.nodes > 0) || false;
-}, test.limit.long, { why: 'it draws the Desk element and waits up to 8 s for it to draw' });
+}, { why: 'it draws the Desk element and waits up to 8 s for it to draw' });
 test.run('on a real page, the Desk element asks desk itself with spirit.app.desk.items.search, and no reload', 0.2, function () {
   if (!L.got) return false;
   return L.deskAsked.length > 0 || false;
-}, test.limit.quick);
+});
 test.run('on a real page, the Desk list draws and never says "the desk server did not answer"', 0.2, function () {
   if (!L.got) return false;
   return (!L.got.refused && !/did not answer/.test(String(L.got.text))) || false;
-}, test.limit.quick);
+});
 
 
 function codeOf(text) { return String(text).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1'); }
@@ -1379,7 +1379,7 @@ const C = {};
 test.run('spirit.js asks FS.path nowhere', 0.2, function () {
   C.sj = codeOf(read('spirit/script.js'));
   return (C.sj.length > 1000 && !/\.FS\.path\s*\(|FS\.path\b/.test(C.sj)) || false;
-}, test.limit.quick);
+});
 
 const RC = { before: 0 };
 test.run('a face page opens, its stream handing a subscriber the node\'s snapshot', 0.2, async function () {
@@ -1390,13 +1390,13 @@ test.run('a face page opens, its stream handing a subscriber the node\'s snapsho
   const ok = await H.until(function () { return L.page.evaluate('(window.zzHeard || 0) > 0'); }, 20000);
   RC.before = await L.page.evaluate('window.zzHeard || 0');
   return !!ok || false;
-}, test.limit.slow, { why: 'it opens a face page and waits for its stream' });
+}, { why: 'it opens a face page and waits for its stream' });
 test.run('after its node restarts on the same port, the page\'s stream comes back by itself: the node is heard again within 60 s', 0.8, async function () {
   if (!RC.before) return false;
   await L.node.restart();
   const back = await H.until(function () { return L.page.evaluate('(window.zzHeard || 0) > ' + RC.before); }, 60000);
   return !!back || false;
-}, test.limit.slow, { why: 'it restarts the node and waits for the stream' });
+}, { why: 'it restarts the node and waits for the stream' });
 
 const REPO = path.resolve(RUN, '../..');
 
@@ -1463,20 +1463,20 @@ test.run('a real node has a real face on a starred relay, logged in', 0.2, async
   if (!FL.N.up || !FL.R.up) return false;
   const F = FL.F = await faceOf(FL.N, FL.R);
   return !!F.sid || false;
-}, test.limit.long, { why: 'it starts a scratch relay and faces the provided node on it' });
+}, { why: 'it starts a scratch relay and faces the provided node on it' });
 function faceUp() { return !!FL.F && !!FL.F.sid; }
 test.run('the relay serves the face its page', 0.2, async function () {
   if (!faceUp()) return false;
   const pageGot = await atFace(FL.R, 'GET', '/');
   return (pageGot.status === 200 && /text\/html/.test(pageGot.type)) || false;
-}, test.limit.quick);
+});
 async function relayServes(p) {
   if (!faceUp()) return false;
   const g = await atFace(FL.R, 'GET', p);
   return (g.status === 200 && g.text.length > 0) || false;
 }
-test.run('the relay serves /spirit/script.js', 0.2, function () { return relayServes('/spirit/script.js'); }, test.limit.quick);
-test.run('the relay serves /spirit/shell/seal/script.js', 0.2, function () { return relayServes('/spirit/shell/seal/script.js'); }, test.limit.quick);
+test.run('the relay serves /spirit/script.js', 0.2, function () { return relayServes('/spirit/script.js'); });
+test.run('the relay serves /spirit/shell/seal/script.js', 0.2, function () { return relayServes('/spirit/shell/seal/script.js'); });
 
 function faceUrl() { return 'http://' + NAME + '.' + DOMAIN + ':' + FL.R.port + '/'; }
 test.run('spirit.faceLogin holds state, login and logout', 0.2, async function () {
@@ -1490,11 +1490,11 @@ test.run('spirit.faceLogin holds state, login and logout', 0.2, async function (
   await until(function () { return chrome.evaluate(SEEN).then(function (t) { return (parsed(t) || {}).login === true; }); }, 8000);
   FL.out = parsed(await chrome.evaluate(SEEN)) || {};
   return FL.out.login === true || false;
-}, test.limit.slow, { why: 'it opens the face page in Chrome and waits for its login' });
+}, { why: 'it opens the face page in Chrome and waits for its login' });
 test.run('logged out, the page shows one field', 0.2, async function () {
   if (!FL.out) return false;
   return FL.out.fields === 1 || false;
-}, test.limit.quick);
+});
 test.run('logged out, it loads nothing but spirit/script.js, the seal, spirit/shell/seal/script.js, and face.html\'s codeMirror files', 0.2, function () {
   if (!FL.out) return false;
   const others = (FL.out.loaded || []).filter(function (n) {
@@ -1502,14 +1502,14 @@ test.run('logged out, it loads nothing but spirit/script.js, the seal, spirit/sh
     return !/^(spirit\/script\.js|spirit\/shell\/seal\/script\.js|favicon\.ico|spirit\/shell\/favicon\.svg)$/.test(p) && CM_FILES.indexOf(p) === -1 && p.indexOf(MD_FOLDER) !== 0 && CM_SHEETS.indexOf(p) === -1 && p !== 'spirit/element/mdViewer/mdViewer.css' && !/^spirit$/.test(p);
   });
   return (Array.isArray(FL.out.loaded) && !others.length) || false;
-}, test.limit.quick);
+});
 
 test.run('the browser holds the login', 0.2, async function () {
   if (!FL.out) return false;
   const set = await FL.chrome.send('Network.setCookie', { name: 'spirit_face', value: FL.F.sid, url: faceUrl(), path: '/' });
   FL.cookie = !!(set.result && set.result.success);
   return FL.cookie || false;
-}, test.limit.quick);
+});
 test.run('logged in, the face draws the home node\'s shell', 0.2, async function () {
   if (!FL.out) return false;
   const chrome = FL.chrome;
@@ -1517,12 +1517,12 @@ test.run('logged in, the face draws the home node\'s shell', 0.2, async function
   FL.drew = await until(function () { return chrome.evaluate(SEEN).then(function (t) { const v = parsed(t) || {}; return v.shell === true; }); }, 30000);
   FL.inn = parsed(await chrome.evaluate(SEEN)) || {};
   return !!FL.drew || false;
-}, test.limit.long, { why: 'it opens the face page and waits for the shell' });
+}, { why: 'it opens the face page and waits for the shell' });
 test.run('logged in, none of boot.js, shell.css or face.css came as the relay\'s own file', 0.2, function () {
   if (!FL.inn) return false;
   const plainGets = (FL.inn.loaded || []).filter(function (n) { return /^\/shell\/(boot\.js|face\.css)|^\/shell\.css/.test(n); });
   return (!!FL.drew && !plainGets.length) || false;
-}, test.limit.quick);
+});
 
 test.run('logged out by spirit.faceLogin.logout, the page shows the one field again', 0.2, async function () {
   if (!FL.out) return false;
@@ -1534,12 +1534,12 @@ test.run('logged out by spirit.faceLogin.logout, the page shows the one field ag
   const after = parsed(await chrome.evaluate(SEEN)) || {};
   FL.loggedOut = true;
   return (after.fields === 1 && after.shell === false) || false;
-}, test.limit.slow, { why: 'it logs out, reloads the page and waits 3 s' });
+}, { why: 'it logs out, reloads the page and waits 3 s' });
 test.run('after the logout the relay holds the login no more', 0.8, async function () {
   if (!FL.loggedOut) return false;
   const st = await atFace(FL.R, 'POST', '/spirit', { call: 'spirit.relay.face.state', args: {} }, FL.F.sid);
   return (st.status === 200 && !/"loggedIn":\s*true/.test(st.text)) || false;
-}, test.limit.quick);
+});
 
 let earlierFreed = false;
 async function freeEarlierWorlds() {
@@ -1602,7 +1602,7 @@ test.run('a page on the provided node has its stream open', 0.2, async function 
   if (!(await H.until(function () { return SIL.page.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 30000))) return false;
   await SIL.page.evaluate('window.zzConn = []; window.spirit.eventStream.subscribe({ onConnection: function (u) { window.zzConn.push(u); } }); true');
   return true;
-}, test.limit.slow, { why: 'it opens the provided node\'s page through a go-between' });
+}, { why: 'it opens the provided node\'s page through a go-between' });
 test.after(async function () {
   try { if (SIL.gate) SIL.gate.stop(); } catch (e) {  }
   try { if (SIL.page && SIL.page.kid) SIL.page.kid.kill(); } catch (e) {  }
@@ -1624,16 +1624,16 @@ test.run('a stream with no event for 5 s is reset, and the page opens a new one 
   SIL.saidDown = (await SIL.page.evaluate('window.zzConn.slice(' + SIL.conn + ')')) || [];
   SIL.gate.quiet(false);
   return !!reset || false;
-}, test.limit.slow, { why: 'it silences the stream and waits for a new one' });
+}, { why: 'it silences the stream and waits for a new one' });
 test.run('the page cancels the silent stream first, so the old one ended before the new one was sent', 0.8, function () {
   if (!SIL.old || !SIL.fresh) return false;
   const ended = endedAt(SIL.old), sent = sentAt(SIL.fresh);
   return (ended >= 0 && ended < sent) || false;
-}, test.limit.quick);
+});
 test.run('the page says the stream is down, onConnection false, before the new one', 0.8, function () {
   if (!SIL.saidDown) return false;
   return SIL.saidDown.indexOf(false) !== -1 || false;
-}, test.limit.quick);
+});
 
 
 const LD = {};
@@ -1667,7 +1667,7 @@ test.run('the provided node, the loader\'s scripts planted in its tree, has a pa
   if (!served || !LD.page || LD.page.error) return false;
   await LD.page.send('Page.navigate', { url: LD.node.base + '/' });
   return !!(await H.until(function () { return LD.page.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 30000)) || false;
-}, test.limit.slow, { why: 'it plants into the provided node and opens a page in the provided Chrome' });
+}, { why: 'it plants into the provided node and opens a page in the provided Chrome' });
 test.after(async function () {
   try { if (LD.page && LD.page.kid) LD.page.kid.kill(); } catch (e) {  }
 });
@@ -1686,19 +1686,19 @@ async function ldPage() {
   try { LD.onPage = JSON.parse(await LD.page.evaluate(LD_ASK)); } catch (e) { LD.onPage = null; }
   return LD.onPage;
 }
-test.run('in node, requireScript answers what a script.js sets as module.exports', 0.4, function () { const o = ldNode(); return !!o && o.objA === 1 || false; }, test.limit.slow, { why: 'it runs the loader in a child process' });
-test.run('in node, a folder\'s script.js stands at its folder\'s own name, and is that answer itself', 0.4, function () { const o = ldNode(); return !!o && o.objAt === true || false; }, test.limit.quick);
-test.run('in node, the folder\'s other script stands under its script.js, which stays where it was', 0.4, function () { const o = ldNode(); return !!o && o.otherB === 2 && o.otherUnder === true && o.objStill === true || false; }, test.limit.quick);
-test.run('in node, a script.js exposing a function is refused, and nothing is placed at its folder\'s name', 0.4, function () { const o = ldNode(); return !!o && o.fnRefused === true && o.fnPlaced === false || false; }, test.limit.quick);
-test.run('in node, a script.js exposing a bare string is refused', 0.4, function () { const o = ldNode(); return !!o && o.strRefused === true || false; }, test.limit.quick);
-test.run('on a page, requireScript answers what a script.js sets as module.exports', 0.4, async function () { const o = await ldPage(); return !!o && o.objA === 1 || false; }, test.limit.slow, { why: 'it runs the loader on the Chrome page' });
-test.run('on a page, a folder\'s script.js stands at its folder\'s own name, and is that answer itself', 0.4, async function () { const o = await ldPage(); return !!o && o.objAt === true || false; }, test.limit.quick);
-test.run('on a page, the folder\'s other script stands under its script.js, which stays where it was', 0.4, async function () { const o = await ldPage(); return !!o && o.otherB === 2 && o.otherUnder === true && o.objStill === true || false; }, test.limit.quick);
-test.run('on a page, a script.js exposing a function is refused, and nothing is placed at its folder\'s name', 0.4, async function () { const o = await ldPage(); return !!o && o.fnRefused === true && o.fnPlaced === false || false; }, test.limit.quick);
-test.run('on a page, a script.js exposing a bare string is refused', 0.4, async function () { const o = await ldPage(); return !!o && o.strRefused === true || false; }, test.limit.quick);
+test.run('in node, requireScript answers what a script.js sets as module.exports', 0.4, function () { const o = ldNode(); return !!o && o.objA === 1 || false; }, { why: 'it runs the loader in a child process' });
+test.run('in node, a folder\'s script.js stands at its folder\'s own name, and is that answer itself', 0.4, function () { const o = ldNode(); return !!o && o.objAt === true || false; });
+test.run('in node, the folder\'s other script stands under its script.js, which stays where it was', 0.4, function () { const o = ldNode(); return !!o && o.otherB === 2 && o.otherUnder === true && o.objStill === true || false; });
+test.run('in node, a script.js exposing a function is refused, and nothing is placed at its folder\'s name', 0.4, function () { const o = ldNode(); return !!o && o.fnRefused === true && o.fnPlaced === false || false; });
+test.run('in node, a script.js exposing a bare string is refused', 0.4, function () { const o = ldNode(); return !!o && o.strRefused === true || false; });
+test.run('on a page, requireScript answers what a script.js sets as module.exports', 0.4, async function () { const o = await ldPage(); return !!o && o.objA === 1 || false; }, { why: 'it runs the loader on the Chrome page' });
+test.run('on a page, a folder\'s script.js stands at its folder\'s own name, and is that answer itself', 0.4, async function () { const o = await ldPage(); return !!o && o.objAt === true || false; });
+test.run('on a page, the folder\'s other script stands under its script.js, which stays where it was', 0.4, async function () { const o = await ldPage(); return !!o && o.otherB === 2 && o.otherUnder === true && o.objStill === true || false; });
+test.run('on a page, a script.js exposing a function is refused, and nothing is placed at its folder\'s name', 0.4, async function () { const o = await ldPage(); return !!o && o.fnRefused === true && o.fnPlaced === false || false; });
+test.run('on a page, a script.js exposing a bare string is refused', 0.4, async function () { const o = await ldPage(); return !!o && o.strRefused === true || false; });
 test.run('the spirit object holds no list of vendored folders: no VENDORED_ON_PAGE, and it names no spirit/element/codeMirror/', 0.4, function () {
   return (!/VENDORED_ON_PAGE/.test(code) && code.indexOf('spirit/element/codeMirror/') === -1) || false;
-}, test.limit.quick);
+});
 test.run('in node, a stand-in put into the module cache for a script is what requireScript answers, at that script\'s place', 0.4, function () {
   if (!LD.node || !LD.node.run) return false;
   const ask = "const path = require('path'); require('./spirit/script.js'); const file = path.join(process.cwd(), 'spirit/zzLoader/stand/script.js'); " +
@@ -1708,7 +1708,7 @@ test.run('in node, a stand-in put into the module cache for a script is what req
   let o = null;
   try { o = JSON.parse(r.stdout || 'null'); } catch (e) { o = null; }
   return !!o && o.answer === true && o.at === true || false;
-}, test.limit.slow, { why: 'it runs the loader in a child process' });
+}, { why: 'it runs the loader in a child process' });
 
 
 const FD = { root: path.join(RUN, '..', '..') };
@@ -1716,36 +1716,36 @@ const J = function () { return Array.prototype.join.call(arguments, ''); };
 const isFile = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };
 test.run('the spirit object is spirit/script.js, and spirit/spirit.js is gone', 0.4, function () {
   return (isFile('spirit/script.js') && !isFile(J('spirit/', 'spirit', '.js'))) || false;
-}, test.limit.quick);
+});
 test.run('the server group stands at server/script.js and server/app/script.js, the old files gone, and server/node, server/relay and server/serveCommon gone into server/script.js', 0.4, function () {
   const moved = [[J('spirit/', 'server', '.js'), 'spirit/server/script.js'], [J('spirit/server/', 'app', '.js'), 'spirit/server/app/script.js']];
   const gone = ['node', 'relay', 'serveCommon'].map(function (n) { return [J('spirit/server/', n, '.js'), J('spirit/server/', n, '/script.js')]; });
   return (moved.every(function (m) { return !isFile(m[0]) && isFile(m[1]); }) && gone.every(function (g) { return !isFile(g[0]) && !isFile(g[1]); })) || false;
-}, test.limit.quick);
+});
 test.run('the shell\'s boot and seal stand at shell/boot/script.js and shell/seal/script.js, and the old files are gone', 0.4, function () {
   return (isFile('spirit/shell/boot/script.js') && isFile('spirit/shell/seal/script.js') && !isFile(J('spirit/shell/', 'boot', '.js')) && !isFile(J('spirit/shell/', 'seal', '.js'))) || false;
-}, test.limit.quick);
+});
 test.run('relay.js stands at spirit/relay/processor/script.js and peerPost.js at spirit/peer/post/script.js, the old files gone', 0.4, function () {
   return (isFile('spirit/relay/processor/script.js') && isFile('spirit/peer/post/script.js') && !isFile(J('spirit/', 'relay', '.js')) && !isFile(J('spirit/', 'peerPost', '.js'))) || false;
-}, test.limit.quick);
+});
 test.run('verbTable.js is deleted, moved nowhere', 0.4, function () {
   const files = execList();
   return (files.length > 100 && !files.some(function (f) { return /(^|\/)verbTable(\/script)?\.js$/.test(f); })) || false;
-}, test.limit.quick);
+});
 function execList() { try { return jobRun.output({ command: 'git', args: ['ls-files', '--', '.'], cwd: RUN }).split('\n').filter(Boolean); } catch (e) { return []; } }
 test.run('no script stands at spirit/<name>.js any more: every one is spirit/<name>/script.js', 0.4, function () {
   let names = [];
   try { names = fs.readdirSync(path.join(RUN, 'spirit')).filter(function (n) { return /\.js$/.test(n) && fs.statSync(path.join(RUN, 'spirit', n)).isFile(); }); } catch (e) { return false; }
   return (isFile('spirit/script.js') && names.length === 1 && names[0] === 'script.js') || false;
-}, test.limit.quick);
+});
 test.run('the runners spirit/testicle/run/none, node and browser are there', 0.4, function () {
   return ['none', 'node', 'browser'].every(function (k) { return isFile('spirit/testicle/run/' + k + '/script.js'); }) || false;
-}, test.limit.quick);
+});
 test.run('the job branch starts each app server with spirit/server/script.js named in one string, no path joined from pieces', 0.4, function () {
   let src = '';
   try { src = fs.readFileSync(path.join(RUN, 'spirit', 'job', 'engine', 'script.js'), 'utf8'); } catch (e) { return false; }
   return (src.indexOf("'spirit/server/script.js'") !== -1 && !/'spirit',\s*'server'/.test(src) && !/'server\.js'/.test(src)) || false;
-}, test.limit.quick);
+});
 test.run('package.json\'s start, README.md and the bash/ scripts name no spirit/server.js and no spirit/spirit.js', 0.4, function () {
   const old = [J('spirit/', 'server', '.js'), J('spirit/', 'spirit', '.js')];
   const read = function (f) { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return null; } };
@@ -1754,7 +1754,7 @@ test.run('package.json\'s start, README.md and the bash/ scripts name no spirit/
   const texts = files.map(read).filter(function (t) { return t !== null; });
   if (texts.length < 3) return false;
   return !texts.some(function (t) { return old.some(function (o) { return t.indexOf(o) !== -1; }); }) || false;
-}, test.limit.quick);
+});
 
 const TOOLS = ['headLessChrome', 'testModule', 'testReport', 'scriptClassify'];
 function trackedNaming(text) {
@@ -1766,13 +1766,13 @@ function trackedNaming(text) {
 function toolMoved(n) {
   return (fs.existsSync(path.join(RUN, 'spirit', 'testicle', n, 'script.js')) && !fs.existsSync(path.join(RUN, 'spirit', 'test', n + '.js')) && trackedNaming('spirit/test/' + n + '.js').length === 0) || false;
 }
-test.run('the tool headLessChrome stands at spirit/testicle/headLessChrome/script.js, nothing is left at its old place in spirit/test, and no tracked file names it', 0.4, function () { return toolMoved('headLessChrome'); }, test.limit.slow, { why: 'it runs git grep over the tracked tree' });
-test.run('the tool testModule stands at spirit/testicle/testModule/script.js, nothing is left at its old place in spirit/test, and no tracked file names it', 0.4, function () { return toolMoved('testModule'); }, test.limit.slow, { why: 'it runs git grep over the tracked tree' });
-test.run('the tool testReport stands at spirit/testicle/testReport/script.js, nothing is left at its old place in spirit/test, and no tracked file names it', 0.4, function () { return toolMoved('testReport'); }, test.limit.slow, { why: 'it runs git grep over the tracked tree' });
-test.run('the tool scriptClassify stands at spirit/testicle/scriptClassify/script.js, nothing is left at its old place in spirit/test, and no tracked file names it', 0.4, function () { return toolMoved('scriptClassify'); }, test.limit.slow, { why: 'it runs git grep over the tracked tree' });
+test.run('the tool headLessChrome stands at spirit/testicle/headLessChrome/script.js, nothing is left at its old place in spirit/test, and no tracked file names it', 0.4, function () { return toolMoved('headLessChrome'); }, { why: 'it runs git grep over the tracked tree' });
+test.run('the tool testModule stands at spirit/testicle/testModule/script.js, nothing is left at its old place in spirit/test, and no tracked file names it', 0.4, function () { return toolMoved('testModule'); }, { why: 'it runs git grep over the tracked tree' });
+test.run('the tool testReport stands at spirit/testicle/testReport/script.js, nothing is left at its old place in spirit/test, and no tracked file names it', 0.4, function () { return toolMoved('testReport'); }, { why: 'it runs git grep over the tracked tree' });
+test.run('the tool scriptClassify stands at spirit/testicle/scriptClassify/script.js, nothing is left at its old place in spirit/test, and no tracked file names it', 0.4, function () { return toolMoved('scriptClassify'); }, { why: 'it runs git grep over the tracked tree' });
 test.run('spirit/test/test/ is gone, and each tool that had a test there has it at spirit/testicle/<name>/test/script.js', 0.4, function () {
   return (!fs.existsSync(path.join(RUN, 'spirit', 'test', 'test')) && ['headLessChrome', 'testModule', 'testReport'].every(function (n) { return fs.existsSync(path.join(RUN, 'spirit', 'testicle', n, 'test', 'script.js')); })) || false;
-}, test.limit.quick);
+});
 
 function marksTree(files, texts) {
   return {
@@ -1784,71 +1784,71 @@ function branchMark(dir, files) { try { return s.isBranchPath(dir, marksTree(fil
 function appMark(dir, files, texts) { const t = marksTree(files, texts); try { return s.isAppPath(dir, t.has, t.read); } catch (e) { return 'threw'; } }
 test.run('the spirit object holds isBranchPath and isAppPath', 0.2, function () {
   return (typeof s.isBranchPath === 'function' && typeof s.isAppPath === 'function') || false;
-}, test.limit.quick);
-test.run('a folder holding script.js and client/script.js is a branch', 0.2, function () { return branchMark('spirit/zz', ['spirit/zz/script.js', 'spirit/zz/client/script.js']) === true || false; }, test.limit.quick);
-test.run('a folder holding script.js alone is not a branch, as contact, fs and job are today', 0.2, function () { return branchMark('spirit/zz', ['spirit/zz/script.js']) === false || false; }, test.limit.quick);
-test.run('a folder holding client/script.js alone is not a branch', 0.2, function () { return branchMark('spirit/zz', ['spirit/zz/client/script.js']) === false || false; }, test.limit.quick);
-test.run('a folder holding api.js and data.js, the old shape, is not a branch', 0.2, function () { return branchMark('spirit/zz', ['spirit/zz/api.js', 'spirit/zz/data.js']) === false || false; }, test.limit.quick);
+});
+test.run('a folder holding script.js and client/script.js is a branch', 0.2, function () { return branchMark('spirit/zz', ['spirit/zz/script.js', 'spirit/zz/client/script.js']) === true || false; });
+test.run('a folder holding script.js alone is not a branch, as contact, fs and job are today', 0.2, function () { return branchMark('spirit/zz', ['spirit/zz/script.js']) === false || false; });
+test.run('a folder holding client/script.js alone is not a branch', 0.2, function () { return branchMark('spirit/zz', ['spirit/zz/client/script.js']) === false || false; });
+test.run('a folder holding api.js and data.js, the old shape, is not a branch', 0.2, function () { return branchMark('spirit/zz', ['spirit/zz/api.js', 'spirit/zz/data.js']) === false || false; });
 const OLD_APP = ['zz.json', 'zz.js', 'api.js', 'data.js', 'element.js'].map(function (p) { return 'spirit/app/zz/' + p; });
-test.run('a folder of the old format, <name>.json beside <name>.js, api.js, data.js and element.js, is no app', 0.2, function () { return appMark('spirit/app/zz', OLD_APP, { 'spirit/app/zz/zz.json': JSON.stringify({ identity: { icon: 'z', label: 'Zz', intrinsic: true }, shell: { mount: true }, node: { mount: true } }) }) === false || false; }, test.limit.quick);
-test.run('a folder holding a json of another name is not an app', 0.2, function () { return appMark('spirit/app/zz', ['spirit/app/zz/other.json']) === false || false; }, test.limit.quick);
-test.run('a folder holding no json is not an app', 0.2, function () { return appMark('spirit/app/zz', ['spirit/app/zz/zz.js']) === false || false; }, test.limit.quick);
+test.run('a folder of the old format, <name>.json beside <name>.js, api.js, data.js and element.js, is no app', 0.2, function () { return appMark('spirit/app/zz', OLD_APP, { 'spirit/app/zz/zz.json': JSON.stringify({ identity: { icon: 'z', label: 'Zz', intrinsic: true }, shell: { mount: true }, node: { mount: true } }) }) === false || false; });
+test.run('a folder holding a json of another name is not an app', 0.2, function () { return appMark('spirit/app/zz', ['spirit/app/zz/other.json']) === false || false; });
+test.run('a folder holding no json is not an app', 0.2, function () { return appMark('spirit/app/zz', ['spirit/app/zz/zz.js']) === false || false; });
 const MANIFEST_OK = (function () { try { return s.requireScript('spirit/type/object/manifest/script.js').defaultValue(); } catch (e) { return null; } })();
 const Z = 'spirit/app/zz';
 function newApp(parts) { return appMark(Z, parts.map(function (p) { return Z + '/' + p; }), { [Z + '/manifest.json']: JSON.stringify(MANIFEST_OK) }); }
 test.run('a new app with a valid manifest.json and element/script.js, a face, is an app', 0.2, function () {
   return (!!MANIFEST_OK && newApp(['element/script.js']) === true) || false;
-}, test.limit.quick);
+});
 test.run('a new app with a valid manifest.json and server/script.js, client/script.js and script.js, an app server, is an app', 0.2, function () {
   return (!!MANIFEST_OK && newApp(['server/script.js', 'client/script.js', 'script.js']) === true) || false;
-}, test.limit.quick);
+});
 test.run('a new app with a valid manifest.json and cgi/script.js, script.js and client/script.js, a cgi app, is an app', 0.2, function () {
   return (!!MANIFEST_OK && newApp(['cgi/script.js', 'script.js', 'client/script.js']) === true) || false;
-}, test.limit.quick);
+});
 test.run('a folder with run/script.js, script.js and client/script.js alone, the one-shot kind that went, is no app', 0.2, function () {
   return (!!MANIFEST_OK && newApp(['cgi/script.js', 'script.js', 'client/script.js']) === true && newApp(['run/script.js', 'script.js', 'client/script.js']) === false) || false;
-}, test.limit.quick);
+});
 test.run('a new app with a face and an app server both is an app', 0.2, function () {
   return (!!MANIFEST_OK && newApp(['element/script.js', 'server/script.js', 'client/script.js', 'script.js']) === true) || false;
-}, test.limit.quick);
+});
 test.run('server/script.js without client/script.js makes no app', 0.2, function () {
   return (!!MANIFEST_OK && newApp(['server/script.js', 'client/script.js', 'script.js']) === true && newApp(['server/script.js', 'script.js']) === false) || false;
-}, test.limit.quick);
+});
 test.run('server/script.js without script.js makes no app', 0.2, function () {
   return (!!MANIFEST_OK && newApp(['server/script.js', 'client/script.js', 'script.js']) === true && newApp(['server/script.js', 'client/script.js']) === false) || false;
-}, test.limit.quick);
+});
 test.run('cgi/script.js without client/script.js makes no app', 0.2, function () {
   return (!!MANIFEST_OK && newApp(['cgi/script.js', 'script.js', 'client/script.js']) === true && newApp(['cgi/script.js', 'script.js']) === false) || false;
-}, test.limit.quick);
+});
 test.run('cgi/script.js without script.js makes no app', 0.2, function () {
   return (!!MANIFEST_OK && newApp(['cgi/script.js', 'script.js', 'client/script.js']) === true && newApp(['cgi/script.js', 'client/script.js']) === false) || false;
-}, test.limit.quick);
+});
 test.run('cgi/script.js beside server/script.js makes no app', 0.2, function () {
   return (!!MANIFEST_OK && newApp(['cgi/script.js', 'script.js', 'client/script.js']) === true && newApp(['cgi/script.js', 'script.js', 'client/script.js', 'server/script.js']) === false) || false;
-}, test.limit.quick);
+});
 test.run('a manifest.json that is no valid manifest makes no app, its folders whole', 0.2, function () {
   return (!!MANIFEST_OK && newApp(['element/script.js']) === true && appMark(Z, [Z + '/element/script.js'], { [Z + '/manifest.json']: '{"not":"a manifest"}' }) === false) || false;
-}, test.limit.quick);
+});
 test.run('a <name>.json beside an invalid manifest.json makes no app: the manifest and the folders alone decide', 0.2, function () {
   return (appMark(Z, [Z + '/zz.json', Z + '/element/script.js'], { [Z + '/manifest.json']: '{}' }) === false) || false;
-}, test.limit.quick);
+});
 
 test.run('in node, spirit.requireScript of a branch\'s folder answers its script.js, and loads its client/script.js too', 0.4, async function () {
   const byFolder = await Promise.resolve(s.requireScript('spirit/net'));
   const byFile = await Promise.resolve(s.requireScript('spirit/net/script.js'));
   const client = require.cache[require.resolve(path.join(RUN, 'spirit', 'net', 'client', 'script.js'))];
   return (!!byFolder && byFolder === byFile && !!client) || false;
-}, test.limit.quick);
+});
 test.run('in node, spirit.requireScript of a folder that is no branch refuses not-found', 0.4, async function () {
   return (await refusedWith(s.requireScript('spirit/element'))) === 'not-found' || false;
-}, test.limit.quick);
+});
 test.run('in node, spirit.requireScript refuses bad-request a path that is relative, has a leading slash or does not start with spirit/, even one leading to a script that is there', 0.4, async function () {
   const codes = [];
   for (const p of ['./spirit/net/script.js', 'spirit/net/../net/script.js', 'spirit/net/./script.js', '/spirit/net/script.js', 'net/../spirit/net/script.js', 'spirit\\net\\..\\net\\script.js', '']) {
     codes.push(await refusedWith(s.requireScript(p)));
   }
   return codes.every(function (c) { return c === 'bad-request'; }) || false;
-}, test.limit.quick);
+});
 
 const API_TRACKED = (function () {
   const r = jobRun.runSync({ command: 'git', args: ['ls-files', '-z'], cwd: REPO });
@@ -1869,35 +1869,35 @@ const API_SCRIPTS = API_TRACKED.filter(function (f) { return /\.js$/.test(f) && 
 const API_DOCS = API_TRACKED.filter(function (f) { return /\.md$/.test(f) && !spirit.requireScript('spirit/testicle/test/any/moduleRules/script.js').quotesTitles(f); });
 test.run('the tree scanned holds more than a hundred scripts and docs', 0.2, function () {
   return (API_SCRIPTS.length > 100 && API_DOCS.length > 10) || false;
-}, test.limit.quick);
+});
 const API_QUOTED = /^(?!.*(\b(name|field): ?'api'|keyedTable\(db, 'offer')|\s*var MEMBERS = |\s*defaultValue: function).*('api'|"api")/;
 test.run('no script outside a test folder quotes the word \'api\'', 0.2, function () {
   return (API_SCRIPTS.length > 100 && apiHits(API_SCRIPTS, API_QUOTED).length === 0) || false;
-}, test.limit.quick);
+});
 test.run('no script or doc names spirit.apiTree, spirit.relay.api, or an ask { api: { branch } }', 0.2, function () {
   const all = API_SCRIPTS.concat(API_DOCS);
   return (all.length > 110 && apiHits(all, /apiTree|relay\.api\b|\{ ?api: ?\{/).length === 0) || false;
-}, test.limit.quick);
+});
 test.run('no doc quotes the word \'api\' as an ask or a post', 0.2, function () {
   return (API_DOCS.length > 10 && apiHits(API_DOCS, /'api'|"api"/).length === 0) || false;
-}, test.limit.quick);
+});
 test.run('no element list takes the option api: <script path>; a list names its branch', 0.2, function () {
   return (API_SCRIPTS.length > 100 && apiHits(API_SCRIPTS, /^\s*api: ?'spirit\//).length === 0) || false;
-}, test.limit.quick);
+});
 test.run('spirit/element/search/api/ is gone, and spirit/element/search/branch/ holds its list, row, detail and verb', 0.2, function () {
   const at = path.join(RUN, 'spirit', 'element', 'search');
   return (!fs.existsSync(path.join(at, 'api')) && ['list', 'row', 'detail', 'verb'].every(function (k) { return fs.existsSync(path.join(at, 'branch', k, 'script.js')); })) || false;
-}, test.limit.quick);
+});
 test.run('the relay has no verb api: no spirit/relay/api.json, and api is not in its verbs', 0.2, function () {
   let verbs = null;
   try { const at = path.join(RUN, 'spirit', 'relay', 'script.js'); delete require.cache[require.resolve(at)]; verbs = require(at).verbs; } catch (e) { verbs = null; }
   const names = Array.isArray(verbs) ? verbs : Object.keys(verbs || {});
   return (names.length > 0 && names.indexOf('api') === -1 && !fs.existsSync(path.join(RUN, 'spirit', 'relay', 'api.json'))) || false;
-}, test.limit.quick);
+});
 test.run('DESK.md has the agents set their wait rows as call=<branch>.<verb>, and names no api=', 0.2, function () {
   let t = ''; try { t = fs.readFileSync(path.join(REPO, 'DESK.md'), 'utf8'); } catch (e) { return false; }
   return (/wait add call=spirit\.app\.desk\.listener/.test(t) && !/\bapi=/.test(t)) || false;
-}, test.limit.quick);
+});
 
 const REPEAT_PROBE = 'const path = require("path"); const fs = require("fs");' +
   ' const S = require(path.join(process.argv[1], "spirit", "script.js"));' +
@@ -1916,7 +1916,7 @@ const REPEAT = (function () {
 test.run('a field checked once against a type is checked again with no file system call, and a bad value is still refused', 0.8, function () {
   const o = REPEAT();
   return (!!o && o.first === true && o.again === true && o.bad === true && o.calls === 0) || false;
-}, test.limit.slow, { why: 'it loads the spirit object in a process of its own' });
+}, { why: 'it loads the spirit object in a process of its own' });
 
 const RULE_PROBE = 'const path = require("path");' +
   ' const S = require(path.join(process.argv[1], "spirit", "script.js"));' +
@@ -1938,7 +1938,7 @@ const RULE_KEPT = (function () {
 test.run("a type's rule is kept: a later field of that type does not go back to the loader, and a bad value is still refused", 0.8, function () {
   const o = RULE_KEPT();
   return (!!o && o.seen > 0 && o.first === true && o.again === true && o.bad === true && o.calls === 0) || false;
-}, test.limit.slow, { why: 'it loads the spirit object in a process of its own' });
+}, { why: 'it loads the spirit object in a process of its own' });
 
 const NEST_TYPES = 6;
 const NEST_PATH = function (n) { return 'spirit/type/object/zzNest' + n + '/script.js'; };
@@ -1973,24 +1973,24 @@ const NEST_RUN = (function () {
   const m = /@@(.*)$/.exec(r.stdout || '');
   try { return m ? JSON.parse(m[1]) : null; } catch (e) { return null; }
 }());
-test.run('spirit.checkArgs.MAX_DEPTH is 4, the one place the limit stands', 0.2, function () { return (!!NEST_RUN && NEST_RUN.max === 4) || false; }, test.limit.slow, { why: 'it loads a scratch copy of the spirit object in a process of its own' });
+test.run('spirit.checkArgs.MAX_DEPTH is 4, the one place the limit stands', 0.2, function () { return (!!NEST_RUN && NEST_RUN.max === 4) || false; }, { why: 'it loads a scratch copy of the spirit object in a process of its own' });
 test.run('an object type with an object member inside an object member inside a list takes a right value and refuses a wrong one at the bottom, naming its place whole', 0.2, function () {
   const o = NEST_RUN;
   return (!!o && o.mixedOk === null && !!o.mixedBad && o.mixedBad.code === 'bad-request' && o.mixedBad.argument === 'v.rows[1].inner.word') || false;
-}, test.limit.slow, { why: 'it loads a scratch copy of the spirit object in a process of its own' });
+}, { why: 'it loads a scratch copy of the spirit object in a process of its own' });
 test.run('a value of an object type with a member it does not hold is refused no-such-argument, naming it; a member it needs and lacks is refused', 0.2, function () {
   const o = NEST_RUN;
   return (!!o && !!o.extra && o.extra.code === 'no-such-argument' && o.extra.argument === 'v.more' && !!o.missing && o.missing.code === 'bad-request' && o.missing.argument === 'v.rows[0].inner.word') || false;
-}, test.limit.slow, { why: 'it loads a scratch copy of the spirit object in a process of its own' });
-test.run('four objects nested are taken', 0.2, function () { return (!!NEST_RUN && NEST_RUN.fourOk === null) || false; }, test.limit.slow, { why: 'it loads a scratch copy of the spirit object in a process of its own' });
+}, { why: 'it loads a scratch copy of the spirit object in a process of its own' });
+test.run('four objects nested are taken', 0.2, function () { return (!!NEST_RUN && NEST_RUN.fourOk === null) || false; }, { why: 'it loads a scratch copy of the spirit object in a process of its own' });
 test.run('a value one level past the limit is refused, saying it is too deep and naming its place', 0.2, function () {
   const o = NEST_RUN;
   return (!!o && !!o.fiveBad && o.fiveBad.code === 'bad-request' && /too deep/.test(String(o.fiveBad.message)) && /v\.next\.next\.next\.next/.test(String(o.fiveBad.message))) || false;
-}, test.limit.slow, { why: 'it loads a scratch copy of the spirit object in a process of its own' });
+}, { why: 'it loads a scratch copy of the spirit object in a process of its own' });
 test.run('a wrong value at the bottom of three nested objects is refused by the bottom member, naming its place whole', 0.2, function () {
   const o = NEST_RUN;
   return (!!o && !!o.badLeaf && o.badLeaf.code === 'bad-request' && o.badLeaf.argument === 'v.next.next.word') || false;
-}, test.limit.slow, { why: 'it loads a scratch copy of the spirit object in a process of its own' });
+}, { why: 'it loads a scratch copy of the spirit object in a process of its own' });
 
 const OPEN_TYPE = 'spirit/type/object/payload/script.js';
 function verbFilesOf(dir, out) {
@@ -2006,57 +2006,57 @@ function verbFilesOf(dir, out) {
 }
 const VERB_FILES = verbFilesOf(path.join(RUN, 'spirit'), []);
 const holdsOpen = function (d) { return d === OPEN_TYPE || d === OPEN_TYPE + '?' || (Array.isArray(d) ? d.some(holdsOpen) : (d && typeof d === 'object' ? Object.keys(d).some(function (k) { return holdsOpen(d[k]); }) : false)); };
-test.run('the sweep finds the tree\'s verb files, over a hundred', 0.2, function () { return VERB_FILES.length > 100 || false; }, test.limit.quick);
+test.run('the sweep finds the tree\'s verb files, over a hundred', 0.2, function () { return VERB_FILES.length > 100 || false; });
 test.run('every verb file says both its request and its reply, none left unsaid (contact get, net fetch and relay faceCall say no reply today)', 0.2, function () {
   const unsaid = VERB_FILES.filter(function (v) { return !('request' in v.j) || !('reply' in v.j); }).map(function (v) { return v.file; });
   return !unsaid.length || false;
-}, test.limit.quick);
+});
 test.run('no verb file outside publish and subscribe says a field of the open payload type', 0.2, function () {
   const open = VERB_FILES.filter(function (v) { return v.file !== 'publish.json' && v.file !== 'subscribe.json' && (holdsOpen(v.j.request) || holdsOpen(v.j.reply)); }).map(function (v) { return v.file; });
   return !open.length || false;
-}, test.limit.quick);
+});
 test.run('publish says its envelope: id, status, data, logMessage and app, its data and its app the open ones (Andy: only publish and subscribe stay open)', 0.2, function () {
   const p = VERB_FILES.filter(function (v) { return v.file === 'publish.json'; })[0];
   if (!p) return false;
   const rq = p.j.request;
   return (JSON.stringify(Object.keys(rq).sort()) === JSON.stringify(['app', 'data', 'id', 'logMessage', 'status']) && holdsOpen(rq.data) && holdsOpen(rq.app) && !holdsOpen(rq.id)) || false;
-}, test.limit.quick);
+});
 const STREAMS = ['subscribe.json', 'relay/stream.json', 'relay/face.events.json'];
 test.run('the verbs that stream say a reply that is not empty: subscribe, relay stream and faceEvents', 0.2, function () {
   const empty = STREAMS.filter(function (f) { const v = VERB_FILES.filter(function (x) { return x.file === f; })[0]; return !v || !v.j.reply || Object.keys(v.j.reply).length === 0; });
   return !empty.length || false;
-}, test.limit.quick);
+});
 test.run('fs delete, fs save, job delete, relay faceFeed and faceAnswer say they answer nothing, an empty reply', 0.2, function () {
   const nothing = ['fs/delete.json', 'fs/save.json', 'job/delete.json', 'relay/face.feed.json', 'relay/face.answer.json'].filter(function (f) { const v = VERB_FILES.filter(function (x) { return x.file === f; })[0]; return v && v.j.reply && Object.keys(v.j.reply).length === 0; });
   return nothing.length === 5 || false;
-}, test.limit.quick);
+});
 test.run('the open fields found today are shaped: no verb file says the payload type, so none but publish and subscribe holds it', 0.2, function () {
   const names = ['api/openaichat/complete.json', 'app/agent/job.run.json', 'app/chat/line.receive.json', 'app/chat/line.write.json', 'debug.json', 'job/cancel.json', 'job/create.json', 'job/get.json', 'net/fetch.json', 'provider/add.json', 'provider/offer/add.json', 'provider/offer/get.json', 'provider/offer/set.json', 'provider/set.json', 'relay/face.call.json'];
   const still = names.filter(function (f) { const v = VERB_FILES.filter(function (x) { return x.file === f; })[0]; return !v || holdsOpen(v.j.request) || holdsOpen(v.j.reply); });
   return !still.length || false;
-}, test.limit.quick);
+});
 
 const sweepFile = function (f) { return VERB_FILES.filter(function (v) { return v.file === f; })[0] || null; };
 
 test.run('subscribe.json says its event: a kind, by a type', 0.2, function () {
   const v = sweepFile('subscribe.json');
   return (!!v && !!v.j.reply && typeof v.j.reply.kind === 'string' && /^spirit\/.*\/script\.js$/.test(v.j.reply.kind)) || false;
-}, test.limit.quick);
+});
 test.run('subscribe.json has no branches argument, and there is no subscribe.add.json', 0.2, function () {
   const v = sweepFile('subscribe.json');
   return (!!v && !(v.j.request && 'branches' in v.j.request) && !sweepFile('subscribe.add.json')) || false;
-}, test.limit.quick);
+});
 
 const fieldOf = function (f, side, name) { const v = sweepFile(f); return v && v.j[side] ? v.j[side][name] : undefined; };
 const TEXTMAP = 'spirit/type/object/textMap/script.js';
-test.run('net fetch\'s headers are a textMap, optional', 0.2, function () { return /^spirit\/type\/object\/textMap\/script\.js\??$/.test(String(fieldOf('net/fetch.json', 'request', 'headers'))) || false; }, test.limit.quick);
+test.run('net fetch\'s headers are a textMap, optional', 0.2, function () { return /^spirit\/type\/object\/textMap\/script\.js\??$/.test(String(fieldOf('net/fetch.json', 'request', 'headers'))) || false; });
 test.run('provider add\'s and set\'s secrets are a textMap, optional', 0.2, function () {
   return ['provider/add.json', 'provider/set.json'].every(function (f) { return /^spirit\/type\/object\/textMap\/script\.js\??$/.test(String(fieldOf(f, 'request', 'secrets'))); }) || false;
-}, test.limit.quick);
+});
 test.run('job.run\'s values are a textMap and its callback.call a route, in the verb file', 0.2, function () {
   const rq = (sweepFile('app/agent/job.run.json') || { j: {} }).j.request || {};
   return (rq.values === TEXTMAP && !!rq.callback && rq.callback.call === 'spirit/type/string/route/script.js') || false;
-}, test.limit.quick);
+});
 test.run('chat line.receive\'s and line.write\'s re are a type, optional, whose members are writer and seq', 0.2, function () {
   return ['app/chat/line.receive.json', 'app/chat/line.write.json'].every(function (f) {
     const re = fieldOf(f, 'request', 're');
@@ -2065,19 +2065,19 @@ test.run('chat line.receive\'s and line.write\'s re are a type, optional, whose 
     try { T = s.requireScript(re.slice(0, -1)); } catch (e) { return false; }
     return !!T && !!T.members && JSON.stringify(Object.keys(T.members).sort()) === '["seq","writer"]';
   }) || false;
-}, test.limit.quick);
+});
 test.run('debug\'s request says its switch: debug is {on}, with no open type', 0.2, function () {
   const d = fieldOf('debug.json', 'request', 'debug');
   return (!!d && typeof d === 'object' && JSON.stringify(Object.keys(d)) === '["on"]') || false;
-}, test.limit.quick);
+});
 test.run('relay faceCall\'s request is the string type sealed, the sealed bytes the relay does not read', 0.2, function () {
   const r = fieldOf('relay/face.call.json', 'request', 'request');
   return r === 'spirit/type/string/sealed/script.js' || false;
-}, test.limit.quick);
+});
 test.run('openaichat complete\'s body says the OpenAI chat request: the optional model, messages (a list of role and content), and the optional max_tokens, temperature, stream and thinking (goal/G49.54) and response_format (goal/G49.65)', 0.2, function () {
   const b = fieldOf('api/openaichat/complete.json', 'request', 'body');
   return (!!b && typeof b === 'object' && !Array.isArray(b) && JSON.stringify(Object.keys(b).sort()) === '["max_tokens","messages","model","response_format","stream","temperature","thinking"]' && Array.isArray(b.messages) && b.messages.length === 1 && typeof b.messages[0] === 'object' && JSON.stringify(Object.keys(b.messages[0]).sort()) === '["content","role"]' && /\?$/.test(String(b.max_tokens)) && /\?$/.test(String(b.temperature)) && /\?$/.test(String(b.model)) && /\?$/.test(String(b.thinking))) || false;
-}, test.limit.quick);
+});
 const keysDeep = function (v, out) { out = out || []; if (Array.isArray(v)) v.forEach(function (x) { keysDeep(x, out); }); else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { out.push(k); keysDeep(v[k], out); }); return out; };
 test.run('job create, get and cancel give no app and no data back in their reply, so no open field is left in them', 0.2, function () {
   return ['job/create.json', 'job/get.json', 'job/cancel.json'].every(function (f) {
@@ -2086,7 +2086,7 @@ test.run('job create, get and cancel give no app and no data back in their reply
     const ks = keysDeep(v.j.reply);
     return ks.indexOf('app') === -1 && ks.indexOf('data') === -1 && !holdsOpen(v.j.reply);
   }) || false;
-}, test.limit.quick);
+});
 
 const B26 = spirit;
 const B26_DIGITS = 'zabcdefghijklmnopqrstuvwxy';
@@ -2100,27 +2100,27 @@ const base26Of = function (n) {
 const MAXSAFE = Number.MAX_SAFE_INTEGER;
 test.run('spirit.numberToBase26 and spirit.base26ToNumber are functions of the spirit object', 0.2, function () {
   return (typeof B26.numberToBase26 === 'function' && typeof B26.base26ToNumber === 'function') || false;
-}, test.limit.quick);
+});
 test.run('numberToBase26 writes z for 0, a for 1, b for 2, y for 25, az for 26, aa for 27, bz for 52', 0.4, function () {
   if (typeof B26.numberToBase26 !== 'function') return false;
   return [[0, 'z'], [1, 'a'], [2, 'b'], [25, 'y'], [26, 'az'], [27, 'aa'], [52, 'bz'], [676, 'azz'], [677, 'aza']].every(function (c) { return B26.numberToBase26(c[0]) === c[1]; }) || false;
-}, test.limit.quick);
+});
 test.run('base26ToNumber reads z as 0, a as 1, y as 25, az as 26, aa as 27, bz as 52', 0.4, function () {
   if (typeof B26.base26ToNumber !== 'function') return false;
   return [['z', 0], ['a', 1], ['y', 25], ['az', 26], ['aa', 27], ['bz', 52], ['azz', 676]].every(function (c) { return B26.base26ToNumber(c[0]) === c[1]; }) || false;
-}, test.limit.quick);
+});
 test.run('numberToBase26 of the largest safe integer is the digits an exact computation gives, and reads back', 0.4, function () {
   if (typeof B26.numberToBase26 !== 'function') return false;
   const s = B26.numberToBase26(MAXSAFE);
   return (s === base26Of(MAXSAFE) && B26.base26ToNumber(s) === MAXSAFE) || false;
-}, test.limit.quick);
+});
 test.run('the last ten safe integers, every power of 26 and its neighbours read back exactly', 0.4, function () {
   if (typeof B26.numberToBase26 !== 'function' || typeof B26.base26ToNumber !== 'function') return false;
   const values = [];
   for (let i = 0; i < 10; i++) values.push(MAXSAFE - i);
   for (let e = 0; e <= 11; e++) { const p = Math.pow(26, e); [p - 1, p, p + 1].forEach(function (v) { if (v >= 0 && v <= MAXSAFE) values.push(v); }); }
   return values.every(function (v) { const s = B26.numberToBase26(v); return s === base26Of(v) && B26.base26ToNumber(s) === v; }) || false;
-}, test.limit.quick);
+});
 test.run('1000 numbers from a fixed seed, up to the largest safe integer, read back and match an exact computation', 0.4, function () {
   if (typeof B26.numberToBase26 !== 'function' || typeof B26.base26ToNumber !== 'function') return false;
   let x = 12345;
@@ -2131,22 +2131,22 @@ test.run('1000 numbers from a fixed seed, up to the largest safe integer, read b
     if (s !== base26Of(v) || B26.base26ToNumber(s) !== v) return false;
   }
   return true;
-}, test.limit.quick);
+});
 test.run('numberToBase26 answers null for a number beyond the largest safe integer, a negative, a fraction, NaN, Infinity and a non-number', 0.4, function () {
   if (typeof B26.numberToBase26 !== 'function') return false;
   return [MAXSAFE + 1, MAXSAFE + 2, 2 * MAXSAFE, -1, 1.5, NaN, Infinity, '5', null, undefined, {}, 5n].every(function (v) { return B26.numberToBase26(v) === null; }) || false;
-}, test.limit.quick);
+});
 test.run('base26ToNumber answers null for a leading z (za, zz, zaa), an empty string, a capital, a digit, a space, a dot and a non-string', 0.4, function () {
   if (typeof B26.base26ToNumber !== 'function') return false;
   return ['za', 'zz', 'zaa', '', 'A', 'aB', 'a1', 'a b', 'a.b', 5, null, undefined, {}].every(function (v) { return B26.base26ToNumber(v) === null; }) || false;
-}, test.limit.quick);
+});
 test.run('base26ToNumber answers null for a string beyond the largest safe integer, and for a very long one', 0.4, function () {
   if (typeof B26.base26ToNumber !== 'function') return false;
   return [base26Of(BigInt(MAXSAFE) + 1n), base26Of(BigInt(MAXSAFE) * 26n), 'a'.repeat(40), 'y'.repeat(13)].every(function (v) { return B26.base26ToNumber(v) === null; }) || false;
-}, test.limit.quick);
+});
 test.run('the spirit script holds no BigInt', 0.4, function () {
   return !/\bBigInt\b|\d+n\b/.test(SOURCE) || false;
-}, test.limit.quick);
+});
 
 const PLANT = {
   'spirit/zzplant/data.json': JSON.stringify({ title: 't', key: { deep: 'v' }, list: [{ id: 'intro', text: 'hello' }, { id: 'end', n: 2 }] }),
@@ -2173,34 +2173,34 @@ test.run('spirit.jsonPath, asked in a scratch run root holding planted json file
   const r = childNode.run({ args: ['-e', src, root, JSON.stringify(JSONPATH_ROUTES)], cwd: root, limitMs: 60000 });
   try { JSONPATH_GOT = JSON.parse(String(r.stdout || '')); } catch (e) { JSONPATH_GOT = null; }
   return (Array.isArray(JSONPATH_GOT) && JSONPATH_GOT.length === JSONPATH_ROUTES.length) || false;
-}, test.limit.slow, { why: 'it copies a scratch run root and starts node in it' });
+}, { why: 'it copies a scratch run root and starts node in it' });
 const jsonPathAt = function (route) { return JSONPATH_GOT && JSONPATH_GOT[JSONPATH_ROUTES.indexOf(route)]; };
 const jsonPathIs = function (route, value) { const a = jsonPathAt(route); return (!!a && a.set === true && JSON.stringify(a.value) === JSON.stringify(value)) || false; };
 const jsonPathCode = function (route, code) { const a = jsonPathAt(route); return (!!a && a.set === false && a.code === code) || false; };
 test.run('spirit.jsonPath of a route to a json file answers the file parsed', 0.4, function () {
   return jsonPathIs('spirit.zzplant.data.json', JSON.parse(PLANT['spirit/zzplant/data.json'])) || false;
-}, test.limit.quick);
+});
 test.run('spirit.jsonPath of a route to a real file of the tree answers what JSON.parse reads from it', 0.4, function () {
   return jsonPathIs('spirit.bundle.add.json', JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'bundle', 'add.json'), 'utf8'))) || false;
-}, test.limit.quick);
+});
 test.run('spirit.jsonPath reads script.json as the words script and json', 0.4, function () {
   return jsonPathIs('spirit.zzplant.script.json', { a: 1 }) || false;
-}, test.limit.quick);
+});
 test.run('spirit.jsonPath follows keys inside the file: title answers "t", key.deep answers "v"', 0.4, function () {
   return (jsonPathIs('spirit.zzplant.data.json.title', 't') && jsonPathIs('spirit.zzplant.data.json.key.deep', 'v')) || false;
-}, test.limit.quick);
+});
 test.run('spirit.jsonPath follows an id inside a list: list.intro answers the item whose id is intro, then its text', 0.4, function () {
   return (jsonPathIs('spirit.zzplant.data.json.list.intro', { id: 'intro', text: 'hello' }) && jsonPathIs('spirit.zzplant.data.json.list.intro.text', 'hello')) || false;
-}, test.limit.quick);
+});
 test.run('spirit.jsonPath fails with not-found for a file that is not there, a key that is not there, an id that is not there and a step into a string', 0.4, function () {
   return ['spirit.zzplant.nothing.json', 'spirit.zzplant.data.json.nokey', 'spirit.zzplant.data.json.list.nosuchid', 'spirit.zzplant.data.json.title.deeper'].every(function (r) { return jsonPathCode(r, 'not-found'); }) || false;
-}, test.limit.quick);
+});
 test.run('spirit.jsonPath fails with invalid-json for a json file that does not parse', 0.4, function () {
   return jsonPathCode('spirit.zzplant.broken.json', 'invalid-json') || false;
-}, test.limit.quick);
+});
 test.run('spirit.jsonPath refuses what is no route, or does not start with spirit, and answers no value for it', 0.4, function () {
   return ['', 'Spirit.zzplant.data.json', 'spirit..zzplant', 'spirit/zzplant/data.json', 'zzplant.data.json', 'app.desk.script.json', 'spirit.zzPlant.data.json'].every(function (r) { const a = jsonPathAt(r); return !!a && a.set === false; }) || false;
-}, test.limit.quick);
+});
 test.run('on the node, a requireScript of a script already loaded answers it without asking the disc again: five thousand of them within 100 ms', 0.6, function () {
   const p = 'spirit/type/string/file/script/testicle/script.js';
   const first = spirit.requireScript(p);
@@ -2209,4 +2209,4 @@ test.run('on the node, a requireScript of a script already loaded answers it wit
   let same = true;
   for (let i = 0; i < 5000; i++) { if (spirit.requireScript(p) !== first) same = false; }
   return (same && Date.now() - began <= 100) || false;
-}, test.limit.quick);
+});

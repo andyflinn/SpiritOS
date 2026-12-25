@@ -35,20 +35,20 @@ test.run('asked takes what SPIRIT_SCRATCH_RELAY asks and leaves it out of the en
   const gone = !(ASK in process.env);
   if (was !== undefined) process.env[ASK] = was;
   return (!!a && a.debug === true && gone) || false;
-}, test.limit.quick);
+});
 test.run('with nothing asked, preload does nothing and says so', 0.4, function () {
   const was = process.env[ASK];
   delete process.env[ASK];
   const r = PRELOAD.preload();
   if (was !== undefined) process.env[ASK] = was;
   return r === false;
-}, test.limit.quick);
+});
 test.run('preloaded for a plain relay, the spirit object\'s DEBUG is as asked, on or off', 0.4, async function () {
   const code = 'process.stdout.write(String(require(' + SPIRIT_FILE + ').debugLog()) + "|" + (process.env.' + ASK + ' === undefined));';
   const on = await preloaded({ debug: true }, code);
   const off = await preloaded({ debug: false }, code);
   return (on.out === 'true|true' && off.out === 'false|true') || false;
-}, test.limit.slow, { why: 'two processes of their own load the spirit object' });
+}, { why: 'two processes of their own load the spirit object' });
 test.run('preloaded for faces, the relay the process makes seats each member, logged in, and says it is ready', 0.4, async function () {
   const root = tempFolder(ROUTE + '/faces');
   const A = SPIRIT.requireScript('spirit/relayAuth/script.js');
@@ -61,4 +61,4 @@ test.run('preloaded for faces, the relay the process makes seats each member, lo
   const members = ready ? ready.ready.members : {};
   const seated = ['harbour', 'quay'].every(function (n) { return !!members[n] && !!members[n].sid && members[n].host === n + '.relay.example'; });
   return (!!ready && !!ready.ready.relayKey && seated && got.messages.some(function (m) { return m && m.mail; })) || false;
-}, test.limit.slow, { why: 'a process of its own makes a relay and seats its members' });
+}, { why: 'a process of its own makes a relay and seats its members' });

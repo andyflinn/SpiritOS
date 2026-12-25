@@ -31,46 +31,46 @@ test.run('a scratch node comes up with a Chrome page on its face', 0.2, async fu
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
   W.page = !!(await until(function () { return js('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000));
   return W.page || false;
-}, test.limit.slow, { why: 'it starts a scratch node and opens it in Chrome' });
+}, { why: 'it starts a scratch node and opens it in Chrome' });
 test.run('it loads through spirit.requireScript, at spirit.element.monitor.value, with a create', 0.2, async function () {
   if (!W.page) return false;
   W.loaded = await js('window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/element/monitor/value/script.js"); }).then(function () { var m = window.spirit.element.monitor; return !!(m && m.value && typeof m.value.create === "function"); }, function () { return false; })');
   return W.loaded === true || false;
-}, test.limit.quick);
+});
 test.run('mounted with an icon, a label and a value, it is a tile showing all three, the icon drawn by the icon element', 0.4, async function () {
   if (!W.loaded) return false;
   await mount('a', { icon: '🧪', label: 'Zz Label', value: '42 zz' });
   W.made = !!(await until(function () { return read('a').then(function (r) { return r.icon; }); }, 8000));
   const r = await read('a');
   return W.made && r.tile && r.value === '42 zz' && r.label === 'Zz Label' && r.html.indexOf('🧪') !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('handed no mode, it is shown as a tile', 0.4, async function () {
   if (!W.made) return false;
   return (await read('a')).mode === 'tile' || false;
-}, test.limit.quick);
+});
 test.run('handed a mode it does not know yet, it is shown as a tile', 0.2, async function () {
   if (!W.loaded) return false;
   await mount('b', { icon: '🧪', label: 'Zz Row', value: '1', mode: 'row' });
   const r = await read('b');
   return r.tile && r.mode === 'tile' && r.value === '1' ? true : false;
-}, test.limit.quick);
+});
 test.run('handed no value, it shows a dash', 0.2, async function () {
   if (!W.loaded) return false;
   await mount('c', { icon: '🧪', label: 'Zz Empty' });
   return (await read('c')).value === '–' || false;
-}, test.limit.quick);
+});
 test.run('set writes a new value in place', 0.4, async function () {
   if (!W.made) return false;
   await js('window.v_a.set("43 zz"); true');
   return (await read('a')).value === '43 zz' || false;
-}, test.limit.quick);
+});
 test.run('set with the value it already shows writes it again', 0.4, async function () {
   if (!W.made) return false;
   const n = await js('(function () { var c = document.getElementById("v-a"); var n = 0; var mo = new MutationObserver(function (l) { n += l.length; }); mo.observe(c, { subtree: true, childList: true, characterData: true }); window.v_a.set("43 zz"); return new Promise(function (r) { setTimeout(r, 0); }).then(function () { mo.disconnect(); return n; }); })()');
   return n > 0 || false;
-}, test.limit.quick);
+});
 test.run('destroyed, it leaves its container empty, and a later set draws nothing', 0.2, async function () {
   if (!W.made) return false;
   const html = await js('(function () { window.v_a.destroy(); window.v_a.set("44 zz"); return document.getElementById("v-a").innerHTML; })()');
   return html === '' ? true : false;
-}, test.limit.quick);
+});

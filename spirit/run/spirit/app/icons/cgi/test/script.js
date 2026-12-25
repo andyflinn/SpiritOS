@@ -43,42 +43,42 @@ test.after(function () {
   const node = W.node || {};
 });
 
-test.run('spirit/app/icons/script.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'script.js')) || false; }, test.limit.quick);
-test.run('spirit/app/icons/client/script.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'client', 'script.js')) || false; }, test.limit.quick);
-test.run('spirit/app/icons/cgi/script.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'cgi', 'script.js')) || false; }, test.limit.quick);
-test.run('spirit/app/icons/engine/script.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'engine', 'script.js')) || false; }, test.limit.quick);
-test.run('spirit/app/icons/element/script.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'element', 'script.js')) || false; }, test.limit.quick);
-test.run('script.js sits at the app\'s top, with no api/ folder', 0.2, function () { return !fs.existsSync(path.join(APP, 'api')) || false; }, test.limit.quick);
+test.run('spirit/app/icons/script.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'script.js')) || false; });
+test.run('spirit/app/icons/client/script.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'client', 'script.js')) || false; });
+test.run('spirit/app/icons/cgi/script.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'cgi', 'script.js')) || false; });
+test.run('spirit/app/icons/engine/script.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'engine', 'script.js')) || false; });
+test.run('spirit/app/icons/element/script.js is there', 0.2, function () { return fs.existsSync(path.join(APP, 'element', 'script.js')) || false; });
+test.run('script.js sits at the app\'s top, with no api/ folder', 0.2, function () { return !fs.existsSync(path.join(APP, 'api')) || false; });
 test.run('manifest.json names no shell and no node: its face is its element folder, and it has no server folder', 0.2, function () {
   const own = json(path.join(APP, 'manifest.json')) || null;
   return !!own && !('shell' in own) && !('node' in own) && fs.existsSync(path.join(APP, 'element', 'script.js')) && !fs.existsSync(path.join(APP, 'server')) ? true : false;
-}, test.limit.quick);
+});
 test.run('cgi/script.js, run in node, loads spirit/app/icons/engine/script.js through spirit.requireScript', 0.2, function () {
   const main = code(read(path.join(APP, 'cgi', 'script.js')) || '');
   return (/\.requireScript\(\s*['"]spirit\/app\/icons\/engine\/script\.js['"]\s*\)/).test(main) || false;
-}, test.limit.quick);
+});
 const pageCode = function (f) { return code(read(path.join(APP, f)) || ''); };
 const writes = /\bfs\s*\.\s*(saveFile|save|deleteFile|delete)\b|\.saveFile\s*\(/;
 test.run('cgi/script.js mounts no longer through spirit.shell.activateApp', 0.2, function () {
   const ic = pageCode('cgi/script.js');
   return ic !== '' && !/activateApp/.test(ic) ? true : false;
-}, test.limit.quick);
+});
 test.run('cgi/script.js calls no fs save or delete, so the page writes no file of its own', 0.2, function () {
   const ic = pageCode('cgi/script.js');
   return ic !== '' && !writes.test(ic) ? true : false;
-}, test.limit.quick);
+});
 test.run('element/script.js mounts no longer through spirit.shell.activateApp', 0.2, function () {
   const el = pageCode('element/script.js');
   return el !== '' && !/activateApp/.test(el) ? true : false;
-}, test.limit.quick);
+});
 test.run('element/script.js calls no fs save or delete, so the page writes no file of its own', 0.2, function () {
   const el = pageCode('element/script.js');
   return el !== '' && !writes.test(el) ? true : false;
-}, test.limit.quick);
+});
 test.run('script.js names its verbs', 0.2, function () {
   try { const at = require.resolve(path.join(APP, 'script.js')); delete require.cache[at]; const v = require(at).verbs; W.verbs = Array.isArray(v) ? v.slice() : []; } catch (e) { W.verbs = []; }
   return (W.verbs.length >= 1 && W.verbs.every(function (n) { return typeof n === 'string' && fs.existsSync(path.join(APP, n + '.json')); })) || false;
-}, test.limit.quick);
+});
 
 test.run('a scratch node with its own disc comes up with Icons and Desk switched on, and a Chrome page opens', 0.2, async function () {
   W.node = await providedNode({ servers: ['spirit.app.icons', 'spirit.app.desk'] });
@@ -89,7 +89,7 @@ test.run('a scratch node with its own disc comes up with Icons and Desk switched
   W.SET = path.join(run, 'spirit', 'state', 'app', 'icons', 'data', 'iconSet.json');
   W.up = true;
   return true;
-}, test.limit.slow, { setup: true, why: 'it starts a scratch node and opens Chrome' });
+}, { setup: true, why: 'it starts a scratch node and opens Chrome' });
 test.run('seven glyphs the system set does not hold are found', 0.2, function () {
   if (!W.up) return false;
   const system = json(path.join(W.node.root, 'spirit', 'run', 'spirit', 'iconSet.json')) || {};
@@ -102,7 +102,7 @@ test.run('seven glyphs the system set does not hold are found', 0.2, function ()
   W.G1 = fresh[0]; W.G2 = fresh[1]; W.REST = fresh.slice(2);
   W.ready = true;
   return true;
-}, test.limit.quick);
+});
 const ask = async function (call, args) {
   return labCall(W.node.port, call, args);
 };
@@ -111,33 +111,33 @@ const none = function () { return iconsProcesses(W.node.root).length === 0; };
 test.run('the process list finds the permanent desk.js running, once', 0.2, async function () {
   if (!W.ready) return false;
   return await until(function () { return Promise.resolve(iconsProcesses(W.node.root, 'desk').length === 1); }, 15000) ? true : false;
-}, test.limit.slow, { why: 'it waits up to 15 s for the desk app server to be running' });
+}, { why: 'it waits up to 15 s for the desk app server to be running' });
 test.run('switched on and idle, no process runs icons.js', 0.2, function () {
   if (!W.ready) return false;
   return none() || false;
-}, test.limit.quick);
+});
 const branchesOf = function (t) { return t && t.status === 200 && t.body && Array.isArray(t.body.branches) ? t.body.branches : null; };
 const listed = function (t) { const b = branchesOf(t); return !!(b && b.indexOf(ID) !== -1); };
 test.run('the node\'s api list names the icons branch', 0.2, async function () {
   if (!W.ready) return false;
   return listed(await ask('spirit.branch', {})) || false;
-}, test.limit.quick);
+});
 test.run('the node names the five icon verbs of the icons branch, and no verb icon', 0.2, async function () {
   if (!W.ready) return false;
   const verbs = await ask('spirit.verb', { branch: ID, which: '' });
   return verbs.status === 200 && verbs.body && Array.isArray(verbs.body.verbs) && ['icon.search', 'icon.get', 'icon.add', 'icon.set', 'icon.delete'].every(function (v) { return verbs.body.verbs.indexOf(v) !== -1; }) && verbs.body.verbs.indexOf('icon') === -1 || false;
-}, test.limit.quick);
+});
 test.run('once the list is answered, no icons.js runs', 0.2, async function () {
   if (!W.ready) return false;
   return await until(function () { return Promise.resolve(none()); }, 3000) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('spirit.app.icons is an open job', 0.2, async function () {
   if (!W.ready) return false;
   const job = await ask('spirit.job.get', { key: 'spirit.app.icons' });
   const j0 = (job.body && job.body.job) || null;
   return !!j0 && !/end|exit|stop|cancel|fail/i.test(String(j0.status || '')) ? true : false;
-}, test.limit.quick);
+});
 
 const open = async function (page) {
   const made = await page.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/script.js"); }).then(function (E) { var old = document.getElementById("faces"); if (old) old.remove(); var c = document.createElement("div"); c.id = "faces"; c.style.cssText = "position:fixed;left:0;top:0;width:1200px;height:800px;display:flex;flex-direction:column;background:#111;z-index:9"; document.body.appendChild(c); window.fsel = E.create(c, { face: "tiles" }); if (window.fsel.parentNode !== c) c.appendChild(window.fsel); return "made"; }, function () { return false; })');
@@ -158,23 +158,23 @@ test.run('the Icons tile is there and is pressed', 0.2, async function () {
   const opened = await open(W.chrome);
   W.opened = opened === true;
   return W.opened || false;
-}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('the Icons tile opens its face, with an icon to paste, its keywords, comma separated, and Add', 0.2, async function () {
   if (!W.opened) return false;
   W.drew = !!(await until(function () { return W.chrome.evaluate('!!' + field('glyph') + ' && !!' + field('keywords') + ' && !!' + ADD); }, 10000));
   return W.drew || false;
-}, test.limit.quick);
+});
 
 test.run('an Add writes the new glyph into spirit/state/app/icons/data/iconSet.json', 0.2, async function () {
   if (!W.drew) return false;
   await add(W.chrome, W.G1, 'flamingo, bird');
   const wrote = await until(function () { return Promise.resolve(((json(W.SET) || {})[W.G1] || []).join(',') === 'flamingo,bird'); }, 10000);
   return wrote ? true : false;
-}, test.limit.quick);
+});
 test.run('after the Add, its run has ended and no icons.js runs', 0.2, async function () {
   if (!W.drew) return false;
   return await until(function () { return Promise.resolve(none()); }, 3000) ? true : false;
-}, test.limit.quick);
+});
 test.run('after the runs it is the same job, spirit.app.icons, still open', 0.2, async function () {
   if (!W.drew) return false;
   await add(W.chrome, W.G2, 'giraffe');
@@ -182,7 +182,7 @@ test.run('after the runs it is the same job, spirit.app.icons, still open', 0.2,
   const job2 = await ask('spirit.job.get', { key: 'spirit.app.icons' });
   const j2 = (job2.body && job2.body.job) || null;
   return !!j2 && !/end|exit|stop|cancel|fail/i.test(String(j2.status || '')) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('after five Adds at once, all five are in the set, none lost to another\'s write', 0.2, async function () {
   if (!W.drew) return false;
@@ -194,60 +194,60 @@ test.run('after five Adds at once, all five are in the set, none lost to another
   W.watched = await watching.stop();
   const s5 = W.s5 = json(W.SET);
   return allFive ? true : false;
-}, test.limit.slow, { why: 'it sends five adds from the page and waits' });
+}, { why: 'it sends five adds from the page and waits' });
 test.run('the glyphs added before the five stay, and the file is whole JSON', 0.2, function () {
   if (!W.watched) return false;
   return !!W.s5 && W.G1 in W.s5 && W.G2 in W.s5 ? true : false;
-}, test.limit.quick);
+});
 test.run('runs of icons.js were seen while they were answered', 0.2, function () {
   if (!W.watched) return false;
   const w = W.watched;
   return w.seen >= 1 || w.pids >= 2 ? true : false;
-}, test.limit.quick);
+});
 test.run('two runs of icons.js never happen at once', 0.2, function () {
   if (!W.watched) return false;
   return W.watched.most <= 1 || false;
-}, test.limit.quick);
+});
 test.run('a page writing spirit/state/app/icons/data/iconSet.json itself is refused, and the set stands', 0.8, async function () {
   if (!W.drew) return false;
   await W.chrome.evaluate('window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/fs/script.js"); }).then(function (s) { return s.saveFile("spirit/state/app/icons/data/iconSet.json", "{}"); }).then(function (r) { return JSON.stringify(r); }, function () { return false; })');
   return W.G1 in (json(W.SET) || {}) ? true : false;
-}, test.limit.slow, { why: 'it asks the page to save' });
+}, { why: 'it asks the page to save' });
 
 test.run('Icons is switched off', 0.2, async function () {
   if (!W.ready) return false;
   const off = await ask('spirit.app.active', { key: ID, active: false });
   W.off = off.status === 200;
   return W.off || false;
-}, test.limit.quick);
+});
 test.run('switched off, a verb of spirit.app.icons answers app-not-served', 0.2, async function () {
   if (!W.ready) return false;
   if (!W.verbs.length) return false;
   return await until(function () { return ask(ID + '.' + W.verbs[0], {}).then(function (r) { return /app-not-served/.test(r.text); }); }, 10000) || false;
-}, test.limit.slow, { why: 'it asks the node until it says so' });
+}, { why: 'it asks the node until it says so' });
 test.run('switched off, the node\'s api list names no icons branch', 0.2, async function () {
   if (!W.ready) return false;
   const tOff = await ask('spirit.branch', {});
   const b = branchesOf(tOff);
   return !!b && b.indexOf(ID) === -1 || false;
-}, test.limit.quick);
+});
 test.run('switched off, the spirit.app.icons job is no longer open', 0.2, async function () {
   if (!W.ready) return false;
   const jOff = await ask('spirit.job.get', { key: 'spirit.app.icons' });
   const jo = (jOff.body && jOff.body.job) || null;
   return !jo || /end|exit|stop|cancel|off/i.test(String(jo.status || '')) ? true : false;
-}, test.limit.quick);
+});
 test.run('switched off, nothing runs icons.js', 0.2, function () {
   if (!W.ready) return false;
   return none() || false;
-}, test.limit.quick);
+});
 test.run('Icons is switched on again', 0.2, async function () {
   if (!W.ready) return false;
   const on = await ask('spirit.app.active', { key: ID, active: true });
   return on.status === 200 || false;
-}, test.limit.quick);
+});
 test.run('switched on again, the icons branch is back with no restart of the node', 0.2, async function () {
   if (!W.ready) return false;
   const back = await until(function () { return ask('spirit.branch', {}).then(listed); }, 10000);
   return back ? true : false;
-}, test.limit.quick);
+});

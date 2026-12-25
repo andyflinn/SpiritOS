@@ -62,7 +62,7 @@ function oneFile() {
     test.run('each input field it makes is handed to fieldInput.attach with the full path of its field\'s type file', 0.4, function () {
       const t = typedAttaches(full);
       return (t.typed >= inputsMade(full) && t.untyped === 0) || false;
-    }, test.limit.quick);
+    });
     test.run('its requires list names, by its full path, the type file of every field it hands to fieldInput.attach', 0.4, function () {
       const t = typedAttaches(full);
       if (!t.rules.length) return false;
@@ -73,7 +73,7 @@ function oneFile() {
         const p = String(r).replace(/\?$/, '');
         return /^spirit\/([A-Za-z][A-Za-z0-9]*\/)*type(\/[A-Za-z][A-Za-z0-9]*)+\/script\.js$/.test(p) && written.indexOf(p) !== -1;
       }) || false;
-    }, test.limit.quick);
+    });
   }
 }
 

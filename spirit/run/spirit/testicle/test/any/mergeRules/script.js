@@ -30,7 +30,7 @@ function checks(scriptPath, tools) {
     let text = '';
     try { text = fs.readFileSync(path.join(REPO, '.gitattributes'), 'utf8'); } catch (e) { return false; }
     return text.split(/\r?\n/).some(function (l) { return l.trim().replace(/\s+/g, ' ') === LINE; }) || false;
-  }, test.limit.quick);
+  });
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };

@@ -67,7 +67,7 @@ function checks(scriptPath, tools) {
     const list = out.split(String.fromCharCode(10)).filter(Boolean).filter(production);
     return list.length ? list : null;
   };
-  test.over('no production code reads production code', 0.5, scripts, function (rel) { return !production(rel) || !reads(rel); }, test.limit.slow, { why: 'it reads every production script the repository tracks' });
+  test.over('no production code reads production code', 0.5, scripts, function (rel) { return !production(rel) || !reads(rel); }, { why: 'it reads every production script the repository tracks' });
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks, readsCode: readsCode };

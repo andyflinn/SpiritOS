@@ -30,7 +30,6 @@ const LIST = NONE.found(PLANT, function (rel) { return require(path.join(PLANT, 
 function keeper() {
   const kept = [];
   const T = {
-    limit: test.limit,
     run: function (title, severity, body) { kept.push({ title: title, body: body }); },
     forScript: function (s, fn) { fn(); }, after: function () {}, hold: function () {}, release: function () {},
   };
@@ -56,25 +55,25 @@ async function verdict(r, title) { const k = r.kept.filter(function (x) { return
 
 test.run('its node not coming up, its setup step is red by its name', 0.4, async function () {
   return (await verdict(await ran([], true), 'the shared scratch node comes up')) === false;
-}, test.limit.quick);
+});
 test.run('no Chrome found, its setup step is red by its name; one found, green', 0.4, async function () {
   const none = await verdict(await ran([], false), 'the shared Chrome comes up');
   const one = await verdict(await ran([], true), 'the shared Chrome comes up');
   return (none === false && one === true) || false;
-}, test.limit.quick);
+});
 test.run('it runs every browser module and no module of another resource, each handed this runner', 0.4, async function () {
   const r = await ran([], true);
   const names = r.calls.map(function (c) { return c.name; }).sort();
   const runner = path.join(NONE.RUN, 'spirit', 'testicle', 'run', 'browser', 'script.js');
   return (names.join() === 'zzMount,zzPage' && r.calls.every(function (c) { return c.runner === runner; })) || false;
-}, test.limit.quick);
+});
 test.run('handed several scripts, it goes script first, every module on one script before the next, one after the other, and in a batch', 0.4, async function () {
   const r = await ran(['spirit/zzA.js', 'spirit/zzB.js'], true);
   const c = r.calls;
   const apart = c.length === 4 && c.every(function (x, i) { return i === 0 || x.start >= c[i - 1].end; });
   return (apart && c[0].name !== c[1].name && c[0].path === 'spirit/zzA.js' && c[1].path === 'spirit/zzA.js' && c[2].path === 'spirit/zzB.js' && c[3].path === 'spirit/zzB.js' && c.every(function (x) { return x.batch === true; })) || false;
-}, test.limit.quick);
+});
 test.run('the servers of a script of an app whose manifest mounts one are turned on with the agent\'s', 0.4, function () {
   const s = BROWSER.serversFor(['spirit/app/desk/server/script.js', 'spirit/fs/script.js']);
   return (s[0] === 'spirit.app.agent' && s.indexOf('spirit.app.desk') !== -1 && s.length === 2) || false;
-}, test.limit.quick);
+});

@@ -51,10 +51,10 @@ test.after(function () {
 });
 test.run('the launcher, spirit/server/script.js, with no mode and --port, starts a node on that port', 0.4, async function () {
   return (await nodeComesUp([])) || false;
-}, test.limit.long, { why: 'it stops the provided node, launches it again in its tree and waits for it' });
+}, { why: 'it stops the provided node, launches it again in its tree and waits for it' });
 test.run('the launcher, spirit/server/script.js, with --node and --port, starts a node on that port', 0.4, async function () {
   return (await nodeComesUp(['--node'])) || false;
-}, test.limit.long, { why: 'it stops the provided node, launches it again in its tree and waits for it' });
+}, { why: 'it stops the provided node, launches it again in its tree and waits for it' });
 const debugCall = function (port, on) {
   return fetch('http://127.0.0.1:' + port + '/spirit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ call: 'spirit.debug', args: { debug: on === undefined ? {} : { on: on } } }) })
     .then(function (r) { return r.json().then(function (b) { return { status: r.status, body: b }; }, function () { return { status: r.status, body: null }; }); }, function () { return { status: 0, body: null }; });
@@ -68,32 +68,32 @@ test.run('a node started with --no-debug refuses spirit.debug turning debug on, 
   const read = up ? await debugCall(port) : null;
   await done(l);
   return (!!up && !!on && !(on.status === 200 && on.body && on.body.debug === true) && !!read && read.status === 200 && read.body && read.body.debug === false) || false;
-}, test.limit.long, { why: 'it stops the provided node, launches it again in its tree and waits for it' });
+}, { why: 'it stops the provided node, launches it again in its tree and waits for it' });
 test.run('a node started without --no-debug still turns debug on when asked', 0.9, async function () {
   const n = await common();
   if (!n.up) return false;
   const on = await debugCall(n.port, true);
   return (!!on && on.status === 200 && !!on.body && on.body.debug === true) || false;
-}, test.limit.quick);
+});
 test.run('--no-debug is a known option: the launcher accepts it, and --help names it', 0.6, function () {
   const out = childNode.run({ args: ['spirit/server/script.js', '--help'], cwd: RUN, limitMs: 30000 });
   return (out.exitCode === 0 && /--no-debug/.test(String(out.stdout) + String(out.stderr))) || false;
-}, test.limit.slow, { why: 'it starts the launcher for its help text' });
+}, { why: 'it starts the launcher for its help text' });
 const runWith = function (args) { return childNode.run({ args: ['spirit/server/script.js'].concat(args), cwd: RUN, limitMs: 60000 }); };
 test.run('--run starts the script after it with the spirit object loaded, as the script --run started, its arguments after it', 0.6, function () {
   const out = runWith(['--run', 'spirit/testicle/testModule/script.js', 'spirit/path/script.js']);
   return (out.exitCode === 0 && String(out.stdout).split('\n').indexOf('spirit/path/test/script.js') !== -1) || false;
-}, test.limit.slow, { why: 'it starts the server script with --run as a process' });
+}, { why: 'it starts the server script with --run as a process' });
 test.run('--run with no script after it stops with the reason and a code that is not 0', 0.6, function () {
   const out = runWith(['--run']);
   return (out.exitCode > 0 && /--run needs the script after it/.test(String(out.stderr))) || false;
-}, test.limit.slow, { why: 'it starts the server script with --run as a process' });
+}, { why: 'it starts the server script with --run as a process' });
 test.run('--run with a script spirit.requireScript refuses stops with its reason and a code that is not 0', 0.6, function () {
   const relative = runWith(['--run', '../zz/script.js']);
   const missing = runWith(['--run', 'spirit/zzNoSuchScript/script.js']);
   return (relative.exitCode > 0 && /could not be run: .*no full spirit path/.test(String(relative.stderr)) &&
     missing.exitCode > 0 && /could not be run: .*is not there/.test(String(missing.stderr))) || false;
-}, test.limit.slow, { why: 'it starts the server script with --run as a process' });
+}, { why: 'it starts the server script with --run as a process' });
 const RUN_TREE = {};
 const runTree = function () {
   if (RUN_TREE.run) return RUN_TREE.run;
@@ -121,16 +121,16 @@ test.run('--run writes nothing of a node into the run folder: no spirit/state, n
   const run = runTree();
   const out = runIn(run, ['spirit/zzRan/script.js', 'a']);
   return (out.exitCode === 0 && String(out.stdout).indexOf('zzRan spirit/zzRan/script.js a') !== -1 && !fs.existsSync(path.join(run, 'spirit', 'state'))) || false;
-}, test.limit.slow, { why: 'it copies the product tree and starts the server script with --run as a process' });
+}, { why: 'it copies the product tree and starts the server script with --run as a process' });
 test.run('a script --run starts that asks for spirit/server/script.js gets its whole interface, readBody among it', 0.6, function () {
   const out = runIn(runTree(), ['spirit/zzAsks/script.js']);
   const m = /zzAsks (\d+) (\w+)/.exec(String(out.stdout));
   return (out.exitCode === 0 && !!m && Number(m[1]) > 10 && m[2] === 'function') || false;
-}, test.limit.slow, { why: 'it copies the product tree and starts the server script with --run as a process' });
+}, { why: 'it copies the product tree and starts the server script with --run as a process' });
 test.run('--run stands first: after another word it is refused', 0.6, function () {
   const out = runWith(['--port', '1', '--run', 'spirit/path/script.js']);
   return (out.exitCode > 0 && /--run stands first/.test(String(out.stderr))) || false;
-}, test.limit.slow, { why: 'it starts the server script as a process' });
+}, { why: 'it starts the server script as a process' });
 test.run('the launcher refuses a mode it does not know: it exits, with a code that is not 0, and serves nothing', 0.8, async function () {
   const l = await launchOnCommon(['--zznosuchmode']);
   if (!l) return false;
@@ -139,7 +139,7 @@ test.run('the launcher refuses a mode it does not know: it exits, with a code th
   const code = l.r.code;
   await done(l);
   return (code !== null && code !== 0 && !served) || false;
-}, test.limit.slow, { why: 'it stops the provided node, launches the server in its tree and waits for it to exit' });
+}, { why: 'it stops the provided node, launches the server in its tree and waits for it to exit' });
 test.run('a relay the launcher starts with --relay, whose store cannot open, exits 78 for systemd', 0.8, async function () {
   const n = await common();
   if (!n.run || !(await n.stop())) return false;
@@ -157,7 +157,7 @@ test.run('a relay the launcher starts with --relay, whose store cannot open, exi
   p.restore();
   await n.start();
   return code === 78 || false;
-}, test.limit.slow, { why: 'it stops the provided node, launches a relay in its tree on a broken store and waits for it to exit' });
+}, { why: 'it stops the provided node, launches a relay in its tree on a broken store and waits for it to exit' });
 const OLD_PATHS = ['spirit/' + 'appServer.js', 'spirit/' + 'relayServer.js', 'spirit/' + 'serveCommon.js', 'node' + 'Agent.js', 'node' + 'Chat.js', 'node' + 'Desk.js', 'node' + 'Icons.js'];
 const OLD_FILES = ['spirit/' + 'appServer.js', 'spirit/' + 'relayServer.js', 'spirit/' + 'serveCommon.js', 'spirit/app/agent/node' + 'Agent.js', 'spirit/app/chat/node' + 'Chat.js', 'spirit/app/desk/node' + 'Desk.js', 'spirit/app/icons/node' + 'Icons.js'];
 test.run('no tracked file names an old path: none of the three moved core files, none of the four node<Name>.js', 0.4, function () {
@@ -168,14 +168,14 @@ test.run('no tracked file names an old path: none of the three moved core files,
   let built = '';
   try { built = execL('git', ['grep', '-n', '-E', pieces.source], { cwd: REPO }); } catch (e) { built = ''; }
   return (!hits.length && !built.trim()) || false;
-}, test.limit.slow, { why: 'it runs git grep over the whole repo' });
+}, { why: 'it runs git grep over the whole repo' });
 test.run('no file stands at an old path: neither the three core files nor the four node<Name>.js', 0.4, function () {
   return !OLD_FILES.some(function (f) { return fs.existsSync(path.join(RUN, f)); }) || false;
-}, test.limit.quick);
+});
 test.run('spirit/server/script.js hands --app to spirit/server/app/script.js, and requires neither spirit/server/node/ nor spirit/server/relay/', 0.4, function () {
   const src = serverCode();
   return (src.indexOf("requireScript('spirit/server/app/script.js')") !== -1 && !/spirit\/server\/(node|relay)\//.test(src)) || false;
-}, test.limit.quick);
+});
 
 function serverCode() {
   let t = ''; try { t = fs.readFileSync(path.join(RUN, 'spirit', 'server', 'script.js'), 'utf8'); } catch (e) { return ''; }
@@ -183,21 +183,21 @@ function serverCode() {
 }
 test.run('spirit/server/node/, spirit/server/relay/ and spirit/server/serveCommon/ hold no script.js: they went into spirit/server/script.js', 0.4, function () {
   return ['node', 'relay', 'serveCommon'].every(function (d) { return !fs.existsSync(path.join(RUN, 'spirit', 'server', d, 'script.js')); }) || false;
-}, test.limit.quick);
+});
 test.run('launched with --relay, it sets spirit.IS_RELAY true in the statement right after it requires spirit/script.js', 0.4, function () {
   const c = serverCode();
   const m = /require\((['"])(\.\.\/script\.js|\.\.\/\.\.\/spirit\/script\.js)\1\);/.exec(c);
   if (!m) return false;
   const next = c.slice(m.index + m[0].length).replace(/^\s+/, '');
   return /^if\s*\([^;{]*['"]--relay['"][^;{]*\)\s*\{?\s*spirit\.IS_RELAY\s*=\s*true\s*;/.test(next) || false;
-}, test.limit.quick);
+});
 test.run('no product script but spirit/server/script.js sets spirit.IS_RELAY true', 0.4, function () {
   const REPO = path.resolve(RUN, '..', '..');
   let hits = '';
   try { hits = execL('git', ['grep', '-l', '-E', 'IS_RELAY\\s*=\\s*true', '--', 'spirit/run/spirit/*.js', ':!spirit/run/spirit/**/test/**'], { cwd: REPO }); } catch (e) { hits = ''; }
   const files = hits.split('\n').filter(Boolean);
   return (files.length === 1 && files[0] === 'spirit/run/spirit/server/script.js') || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 const HELPERS = ['writeEnvironment', 'ensureFirstRun', 'firstDescription', 'bodyBytes', 'verifyStartupCwd', 'portFromArgs', 'emailFromArgs', 'sendFile', 'serveStatic', 'readBody', 'readJsonBody', 'useBody', 'clientKeyFor', 'nodeRefusal', 'refuseTooBig', 'parseRequestPath', 'answerClientErrors', 'refuseListenError'];
 const REQUIRED = { out: null };
 test.run('required by another script, spirit/server/script.js starts nothing: the process that requires it ends by itself', 0.4, function () {
@@ -205,20 +205,20 @@ test.run('required by another script, spirit/server/script.js starts nothing: th
   const line = String(r.stdout || '').split('\n').filter(function (l) { return l.indexOf('KEYS ') === 0; })[0];
   try { REQUIRED.out = line ? JSON.parse(line.slice(5)) : null; } catch (e) { REQUIRED.out = null; }
   return (r.exitCode === 0 && r.ended === 'exit' && !!REQUIRED.out) || false;
-}, test.limit.slow, { why: 'it spawns a node process that requires the server' });
+}, { why: 'it spawns a node process that requires the server' });
 test.run('required, it hands out every helper serveCommon handed out', 0.4, function () {
   return (HELPERS.length > 10 && !!REQUIRED.out && HELPERS.every(function (k) { return REQUIRED.out.indexOf(k) !== -1; })) || false;
-}, test.limit.quick);
+});
 test.run('the server requires the spirit.fs branch by its path, spirit/fs/script.js', 0.4, function () {
   return serverCode().indexOf("requireScript('spirit/fs/script.js')") !== -1 || false;
-}, test.limit.quick);
+});
 test.run('the server mounts no branch by a name written in it but spirit and spirit.fs', 0.4, function () {
   const c = serverCode();
   if (!c) return false;
   const named = []; const re = /\.mount\(\s*(['"])([^'"]*)\1/g; let m;
   while ((m = re.exec(c))) named.push(m[2]);
   return (/\.mount\(/.test(c) && named.every(function (n) { return n === 'spirit' || n === 'spirit.fs'; })) || false;
-}, test.limit.quick);
+});
 function clientOf(name) {
   return "'use strict';\n// its client (goal/G49.25's test)\n(function branch(given, out) {\n  var OUT = out || {};\n" +
     "  if (!out && typeof module !== 'undefined' && module) module.exports = OUT;\n" +
@@ -268,20 +268,20 @@ test.run('the provided node comes up with planted trunk branches: spirit/zzloade
   if (!PLANTED.node || !PLANTED.node.up) return false;
   await H.until(function () { return askNode('spirit.branch', {}).then(function (b) { PLANTED.tree = branchList(b); return !!(PLANTED.tree && PLANTED.tree.indexOf('spirit.fs') !== -1); }); }, 30000);
   return !!(PLANTED.tree && PLANTED.tree.indexOf('spirit.fs') !== -1) || false;
-}, test.limit.long, { why: 'it plants into the provided node, restarts it and asks its spirit.branch answer' });
+}, { why: 'it plants into the provided node, restarts it and asks its spirit.branch answer' });
 const REPLY = { node: {}, sender: null, standIn: null };
 test.after(function () { try { if (REPLY.standIn) REPLY.standIn.close(); } catch (e) {  } });
 test.run('a reply its <verb>.json describes goes out from the node as the handler made it', 0.6, async function () {
   if (!PLANTED.node || !PLANTED.node.up) return false;
   const r = await H.labCall(PLANTED.node.port, 'spirit.zzreply.say', { word: 'fine' });
   return (r.status === 200 && !!r.body && r.body.said === 'fine' && Object.keys(r.body).length === 1) || false;
-}, test.limit.quick);
+});
 test.run('a reply its <verb>.json refuses is not sent by the node: it answers a refusal with a code', 0.6, async function () {
   if (!PLANTED.node || !PLANTED.node.up) return false;
   const r = await H.labCall(PLANTED.node.port, 'spirit.zzreply.say', { word: 'bad' });
   REPLY.node = r;
   return (r.status >= 400 && !!r.body && typeof r.body.code === 'string' && r.body.code !== '' && typeof r.body.error === 'string' && r.body.said === undefined) || false;
-}, test.limit.quick);
+});
 test.run('a caller of its own, its node a stand-in answering as the handler does, has its answers to a good and a bad reply', 0.2, async function () {
   const http = require('http');
   REPLY.standIn = http.createServer(function (req, res) {
@@ -316,21 +316,21 @@ test.run('a caller of its own, its node a stand-in answering as the handler does
   p.restore();
   try { REPLY.sender = JSON.parse(fs.readFileSync(outAt, 'utf8')); } catch (e) { REPLY.sender = null; }
   return Array.isArray(REPLY.sender) && REPLY.sender.length === 2 || false;
-}, test.limit.slow, { why: 'it starts a caller process of its own' });
+}, { why: 'it starts a caller process of its own' });
 const callerSaid = function (w) { return Array.isArray(REPLY.sender) ? REPLY.sender.filter(function (x) { return x.word === w; })[0] : null; };
 test.run('the caller takes a reply its <verb>.json describes, as it arrives', 0.6, function () {
   const g = callerSaid('fine');
   return (!!g && !!g.reply && g.reply.said === 'fine' && !g.code) || false;
-}, test.limit.quick);
+});
 test.run('the caller refuses a reply its <verb>.json refuses, as it arrives', 0.6, function () {
   const b = callerSaid('bad');
   return (!!b && !b.reply && typeof b.code === 'string' && b.code !== '' && typeof b.words === 'string' && b.words !== '') || false;
-}, test.limit.quick);
+});
 test.run('the node and the caller refuse that reply with the same code and the same words', 0.6, function () {
   const b = callerSaid('bad');
   const n = REPLY.node && REPLY.node.body;
   return (!!b && !!n && typeof b.code === 'string' && b.code === n.code && b.words === n.error) || false;
-}, test.limit.quick);
+});
 const SMALL = { branches: null, verbs: null };
 test.run('asked spirit.branch, the node answers a sorted list of the dotted names of its branches with a permitted verb, nothing else', 0.4, async function () {
   if (!PLANTED.node || !PLANTED.node.up) return false;
@@ -339,14 +339,14 @@ test.run('asked spirit.branch, the node answers a sorted list of the dotted name
   const b = SMALL.branches;
   return (Array.isArray(b) && b.length > 0 && b.every(function (n) { return typeof n === 'string' && /^spirit(\.[A-Za-z0-9]+)*$/.test(n); }) &&
     b.indexOf('spirit.fs') !== -1 && JSON.stringify(b) === JSON.stringify(b.slice().sort())) || false;
-}, test.limit.quick);
+});
 test.run("asked spirit.verb with a branch, the node answers that branch's permitted verb names, sorted, as its own script.js hands them out", 0.4, async function () {
   if (!PLANTED.node || !PLANTED.node.up) return false;
   SMALL.verbs = verbList(await askNode('spirit.verb', { branch: 'spirit.fs', which: '' }));
   let own = [];
   try { own = Object.keys((await Promise.resolve(S.requireScript('spirit/fs/script.js'))).verbs || {}).sort(); } catch (e) { own = []; }
   return (own.length > 0 && Array.isArray(SMALL.verbs) && JSON.stringify(SMALL.verbs) === JSON.stringify(own)) || false;
-}, test.limit.quick);
+});
 const OFF = 'spirit.app.chat';
 test.run('with an app switched off, asked spirit.branch, the node leaves that app out', 0.4, async function () {
   if (!PLANTED.node || !PLANTED.node.up) return false;
@@ -358,30 +358,30 @@ test.run('with an app switched off, asked spirit.branch, the node leaves that ap
   await askNode('spirit.app.active', { key: OFF, active: true });
   const b = SMALL.offBranches;
   return (Array.isArray(b) && b.indexOf('spirit.fs') !== -1 && b.indexOf(OFF) === -1) || false;
-}, test.limit.slow, { why: 'it switches an app off on the node, waits for it to go, asks, and switches it on again' });
+}, { why: 'it switches an app off on the node, waits for it to go, asks, and switches it on again' });
 test.run('with an app switched off, asked spirit.verb with that branch, the node names none of its verbs', 0.4, function () {
   if (!SMALL.offBranches) return false;
   return (!Array.isArray(SMALL.offVerbs) || SMALL.offVerbs.length === 0) || false;
-}, test.limit.quick);
+});
 test.run('its spirit.branch answer leaves out spirit.zzloaded, a branch with no node work, whose verbs no call reaches', 0.4, function () {
   const t = PLANTED.tree;
   return (!!t && t.indexOf('spirit.fs') !== -1 && t.indexOf('spirit.zzloaded') === -1) || false;
-}, test.limit.quick);
+});
 test.run('its spirit.branch answer names no zzold: a folder of the old branch shape, api.js and data.js and no script.js, is no branch', 0.4, function () {
   const t = PLANTED.tree;
   return (!!t && t.indexOf('spirit.fs') !== -1 && t.indexOf('spirit.zzold') === -1 && t.indexOf('zzold') === -1) || false;
-}, test.limit.quick);
+});
 test.run('its spirit.branch answer names no spirit.relay: a node does not serve the relay branch', 0.4, function () {
   const t = PLANTED.tree;
   return (!!t && t.indexOf('spirit.fs') !== -1 && t.indexOf('spirit.relay') === -1 && t.indexOf('relay') === -1) || false;
-}, test.limit.quick);
+});
 test.run('it serves spirit/zzloaded/script.js and its spirit/zzloaded/server/script.js alike, a file of the tree as on github, and refuses spirit/state', 0.4, async function () {
   if (!PLANTED.node || !PLANTED.node.up) return false;
   const open = await statusOf('spirit/zzloaded/script.js');
   const node = await statusOf('spirit/zzloaded/server/script.js');
   const state = await statusOf('spirit/state/environment.json');
   return (open === 200 && node === 200 && state !== 200 && state !== 0) || false;
-}, test.limit.quick);
+});
 
 const REPO_ROOT = path.resolve(RUN, '..', '..');
 function productHits(args) {
@@ -420,22 +420,22 @@ function comparedAddresses() {
 test.run('the relay branch stands in the tree: spirit/relay/script.js hands out its verbs, its node work in spirit/relay/server/script.js', 0.4, function () {
   let b = null; try { b = require(path.join(RUN, 'spirit', 'relay', 'script.js')); } catch (e) { b = null; }
   return (!!b && !!b.verbs && Object.keys(b.verbs).length > 0 && fs.existsSync(path.join(RUN, 'spirit', 'relay', 'server', 'script.js'))) || false;
-}, test.limit.quick);
+});
 test.run('one door: no product script serves or calls a route under /spirit/relay/', 0.4, function () {
   return productHits(['-E', "['\"`]/spirit/relay/"]).length === 0 || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('no owner-verb list: no product script names OWNER_VERBS; the signature says who the owner is, the grants what each may call', 0.4, function () {
   return productHits(['-w', 'OWNER_VERBS']).length === 0 || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('one door for the faces too: no product script serves or calls /face/call, /face/file, /face/stream or /face/api', 0.4, function () {
   return productHits(['-E', "['\"`]/face/(call|file|stream|api)\\b"]).length === 0 || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('the server still answers Caddy at GET /face/allowed', 0.4, function () {
   return serverCode().indexOf("'/face/allowed'") !== -1 || false;
-}, test.limit.quick);
+});
 test.run('a document stands for each GET that is no file: at least one .md under spirit/ whose first line starts GET /', 0.4, function () {
   return routeMds().length > 0 || false;
-}, test.limit.quick);
+});
 test.run('every address the servers compare a request\'s path with is the door /spirit or named in exactly one such document', 0.6, function () {
   const mds = routeMds();
   const compared = comparedAddresses();
@@ -444,30 +444,30 @@ test.run('every address the servers compare a request\'s path with is the door /
     if (c === '/spirit') return true;
     return mds.filter(function (m) { return m.addresses.map(addressBase).indexOf(c) !== -1; }).length === 1;
   }) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('every address such a document names is in the code of a product script', 0.4, function () {
   const mds = routeMds();
   if (!mds.length) return false;
   return mds.every(function (m) {
     return m.addresses.every(function (a) { return productLines(['-F', "'" + addressBase(a)]).length > 0; });
   }) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 const RELAY_VERBS = ['post', 'reply', 'stream', 'face.answer', 'face.feed', 'face.call', 'face.events', 'face.state', 'face.login', 'face.logout',
   'card', 'claim', 'join', 'join.confirm', 'face', 'search', 'rename', 'remove.peer', 'invite', 'revoke', 'config', 'debug', 'monitor', 'relay.label'];
 test.run('the relay branch hands out exactly the 24 verbs of the box (Q13; faceFile gone, Andy: "if nothing uses it, faceFile goes."; join and joinConfirm, Q17; api gone, goal/G49.45): post, reply, stream, faceAnswer, faceFeed, faceCall, faceEvents, faceState, faceLogin, faceLogout, card, claim, join, joinConfirm, face, search, rename, removePeer, invite, revoke, config, debug, monitor and relayLabel', 0.4, function () {
   let b = null; try { b = require(path.join(RUN, 'spirit', 'relay', 'script.js')); } catch (e) { b = null; }
   const v = (b && Array.isArray(b.verbs) ? b.verbs.slice() : Object.keys((b && b.verbs) || {})).sort();
   return (v.length === RELAY_VERBS.length && RELAY_VERBS.slice().sort().every(function (n, i) { return v[i] === n; })) || false;
-}, test.limit.quick);
+});
 test.run('no member-verb list: no product script names MEMBER_VERBS', 0.4, function () {
   return productHits(['-w', 'MEMBER_VERBS']).length === 0 || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('spirit/presence/script.js moved to spirit/relay/presence/script.js, and nothing requires the old path', 0.4, function () {
   return (fs.existsSync(path.join(RUN, 'spirit/relay/presence/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/presence/script.js')) && productHits(['-F', "'spirit/presence/script.js'"]).length === 0) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('spirit/presenceNode/script.js moved to spirit/contact/nodePresence/script.js, and nothing requires the old path', 0.4, function () {
   return (fs.existsSync(path.join(RUN, 'spirit/contact/nodePresence/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/presenceNode/script.js')) && productHits(['-F', "'spirit/presenceNode/script.js'"]).length === 0) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 
 const os = require('os');
 const { EventEmitter } = require('events');
@@ -511,37 +511,37 @@ process.on('exit', function () { try { fs.rmSync(HOME, { recursive: true, force:
 test.run('portFromArgs gives the number of --port <n> and of --port=<n>, and null when no port is given', 0.2, function () {
   const got = [C.portFromArgs(['--port', '4123']), C.portFromArgs(['x', '--port=4124']), C.portFromArgs(['x']), C.portFromArgs(['--port'])];
   return (got[0] === 4123 && got[1] === 4124 && got[2] === null && got[3] === null) || false;
-}, test.limit.quick);
+});
 test.run('emailFromArgs gives the address of --email <a> and of --email=<a> trimmed, and an empty string when no address is given', 0.2, function () {
   const got = [C.emailFromArgs(['--email', ' a@b.c ']), C.emailFromArgs(['--email=d@e.f ']), C.emailFromArgs([])];
   return (got[0] === 'a@b.c' && got[1] === 'd@e.f' && got[2] === '') || false;
-}, test.limit.quick);
+});
 
 test.run('verifyStartupCwd refuses to start from a folder that is not spirit/run, with exit 1 and a sentence', 0.2, function () {
   const was = process.cwd();
   let got = null;
   try { process.chdir(HOME); got = withExit(function () { C.verifyStartupCwd('spirit/server/script.js'); }); } finally { process.chdir(was); }
   return (got.code === 1 && /Refusing to start/.test(got.said) && /spirit\/server\/script\.js/.test(got.said)) || false;
-}, test.limit.quick);
+});
 test.run('verifyStartupCwd lets a start from spirit/run go on with the folders it names, and a relay needs only spirit/', 0.2, function () {
   const was = process.cwd();
   let got = null;
   try { process.chdir(RUN); got = withExit(function () { C.verifyStartupCwd('spirit/server/script.js'); C.verifyStartupCwd('spirit/server/script.js', ['spirit']); }); } finally { process.chdir(was); }
   return got.code === null || false;
-}, test.limit.quick);
+});
 test.run('verifyStartupCwd refuses a folder the entry point names that is not there', 0.2, function () {
   const was = process.cwd();
   let got = null;
   try { process.chdir(RUN); got = withExit(function () { C.verifyStartupCwd('spirit/server/script.js', ['spirit', 'no-such-folder-here']); }); } finally { process.chdir(was); }
   return (got.code === 1 && /no-such-folder-here/.test(got.said)) || false;
-}, test.limit.quick);
+});
 test.run('refuseListenError stops the process on a port in use with exit 1, naming the port and the next one to try', 0.2, function () {
   const server = new EventEmitter();
   C.refuseListenError(server, 4500, 'spirit/server/script.js');
   const got = withExit(function () { server.emit('error', Object.assign(new Error('in use'), { code: 'EADDRINUSE' })); });
   const other = withExit(function () { server.emit('error', new Error('something else')); });
   return (got.code === 1 && /4500 is already in use/.test(got.said) && /--port 4501/.test(got.said) && other.code === 1 && /something else/.test(other.said)) || false;
-}, test.limit.quick);
+});
 
 test.run('sendFile answers 200, the file, and its type by extension', 0.2, async function () {
   const f = path.join(HOME, 'page.css');
@@ -550,7 +550,7 @@ test.run('sendFile answers 200, the file, and its type by extension', 0.2, async
   C.sendFile(r, f);
   await within(r.ended, 2000);
   return (r.status === 200 && String(r.body) === 'body{}' && /text\/css/.test(r.headers['Content-Type'])) || false;
-}, test.limit.quick);
+});
 test.run('sendFile answers 404 for a file that is not there and for a path with a NUL in it, and never crashes', 0.2, async function () {
   const a = plantedRes();
   const b = plantedRes();
@@ -558,7 +558,7 @@ test.run('sendFile answers 404 for a file that is not there and for a path with 
   C.sendFile(b, path.join(HOME, 'bad\0name.html'));
   await within(Promise.all([a.ended, b.ended]), 2000);
   return (a.status === 404 && b.status === 404) || false;
-}, test.limit.quick);
+});
 
 test.run('readBody delivers a character split across two chunks whole, never as U+FFFD', 0.2, async function () {
   const s = new EventEmitter();
@@ -569,7 +569,7 @@ test.run('readBody delivers a character split across two chunks whole, never as 
   s.emit('end');
   const got = await within(p, 1000);
   return got === 'ab\u{1F47B}cd' || false;
-}, test.limit.quick);
+});
 test.run('readBody refuses a body past its max at once with 413 body-too-large, and destroys the stream so the rest stops arriving', 0.2, async function () {
   const s = new EventEmitter();
   let destroyed = false;
@@ -578,7 +578,7 @@ test.run('readBody refuses a body past its max at once with 413 body-too-large, 
   s.emit('data', Buffer.from('abcdefg'));
   const err = await within(p.then(function () { return null; }, function (e) { return e; }), 1000);
   return (err && err.statusCode === 413 && err.code === 'body-too-large' && err.bytes === 7 && err.max === 5 && destroyed) || false;
-}, test.limit.quick);
+});
 test.run('a caller of readBody names its own refusal, and its onBytes hears the running total', 0.2, async function () {
   const s = new EventEmitter();
   const heard = [];
@@ -587,7 +587,7 @@ test.run('a caller of readBody names its own refusal, and its onBytes hears the 
   s.emit('data', Buffer.from('cd'));
   const err = await within(p.then(function () { return null; }, function (e) { return e; }), 1000);
   return (err && err.code === 'relay-answer-too-large' && err.message === 'the answer is too large' && heard.join() === '2,4') || false;
-}, test.limit.quick);
+});
 
 test.run('readJsonBody answers the body parsed, answers an empty object for an empty body, and rejects bad JSON', 0.2, async function () {
   const a = plantedReq({});
@@ -601,7 +601,7 @@ test.run('readJsonBody answers the body parsed, answers an empty object for an e
   c.emit('data', Buffer.from('{nope')); c.emit('end');
   const got = await within(Promise.all([pa, pb, pc]), 1000);
   return (got !== LATE && got[0].verb === 'x' && JSON.stringify(got[1]) === '{}' && got[2] === 'rejected') || false;
-}, test.limit.quick);
+});
 const GATE = { verbs: { say: { text: 'spirit/type/string/label/script.js' }, link: 'spirit/type/object/contactLink/script.js' }, replies: {} };
 async function gated(verb, body) {
   const seen = { reached: false, status: 0, text: '' };
@@ -618,50 +618,50 @@ async function gated(verb, body) {
 test.run('on the node, a call whose verb does not take one of its arguments never reaches the handler: refused 400 no-such-argument', 0.6, async function () {
   const g = await gated('say', '{"nme":"x"}');
   return (!g.reached && g.status === 400 && g.code === 'no-such-argument') || false;
-}, test.limit.quick);
+});
 test.run('on the node, a call with an argument of the wrong type never reaches the handler: refused 400 bad-request', 0.6, async function () {
   const g = await gated('say', '{"text":5}');
   return (!g.reached && g.status === 400 && g.code === 'bad-request') || false;
-}, test.limit.quick);
+});
 test.run('on the node, a call whose body is no JSON never reaches the handler: refused 400', 0.6, async function () {
   const g = await gated('say', '{nope');
   return (!g.reached && g.status === 400) || false;
-}, test.limit.quick);
+});
 test.run('on the node, a call that fits its verb reaches the handler', 0.4, async function () {
   const g = await gated('say', '{"text":"hi"}');
   return (g.reached && g.status === 200) || false;
-}, test.limit.quick);
+});
 test.run('on the node, a verb whose request is one spirit type: a call that fits its members reaches the handler, one with a member it lacks or of the wrong type is refused before it', 0.6, async function () {
   const good = await gated('link', '{"url":"https://example.com/"}');
   const extra = await gated('link', '{"url":"https://example.com/","zz":1}');
   const wrong = await gated('link', '{"url":5}');
   return (good.reached && !extra.reached && extra.code === 'no-such-argument' && !wrong.reached && wrong.status === 400) || false;
-}, test.limit.quick);
+});
 test.run('readJsonBody reads a body once, and a second caller gets the same promise', 0.2, function () {
   const q = plantedReq({});
   return C.readJsonBody(q) === C.readJsonBody(q) || false;
-}, test.limit.quick);
+});
 test.run('readJsonBody refuses a declared Content-Length past BODY_MAX with 413 before a byte is read, and destroys the socket', 0.2, async function () {
   const q = plantedReq({ 'content-length': String(limits.BODY_MAX + 1) });
   const err = await within(C.readJsonBody(q).then(function () { return null; }, function (e) { return e; }), 1000);
   return (err && err.statusCode === 413 && q.destroyed) || false;
-}, test.limit.quick);
+});
 test.run('readJsonBody refuses with 413 a body with no Content-Length whose running total passes its max; bodyBytes says what was read', 0.2, async function () {
   const q = plantedReq({});
   const p = C.readJsonBody(q, { max: 10 }).then(function () { return null; }, function (e) { return e; });
   q.emit('data', Buffer.from('{"a":"0123456789"}'));
   const err = await within(p, 1000);
   return (err && err.statusCode === 413 && q.destroyed && C.bodyBytes(q) === 18) || false;
-}, test.limit.quick);
+});
 test.run('bodyBytes is 0 before any byte is read', 0.2, function () {
   return C.bodyBytes(plantedReq({})) === 0 || false;
-}, test.limit.quick);
+});
 test.run('the body the door sets with useBody is the body every later reader gets', 0.2, async function () {
   const q = plantedReq({});
   C.useBody(q, { call: 'x', n: 1 });
   const got = await within(C.readJsonBody(q), 1000);
   return (got && got.n === 1 && got.call === 'x') || false;
-}, test.limit.quick);
+});
 
 test.run('refuseTooBig answers a declared length past BODY_MAX with 413 and returns true, and answers nothing for a length within it', 0.2, function () {
   const big = plantedRes();
@@ -669,23 +669,23 @@ test.run('refuseTooBig answers a declared length past BODY_MAX with 413 and retu
   const small = plantedRes();
   const no = C.refuseTooBig({ headers: { 'content-length': '10' } }, small);
   return (yes === true && big.status === 413 && no === false && small.status === null) || false;
-}, test.limit.quick);
+});
 test.run('nodeRefusal gives one answer for every failure, "not now" with its code, and only the status varies, never the string', 0.2, function () {
   const a = plantedRes();
   const b = plantedRes();
   C.nodeRefusal(a);
   C.nodeRefusal(b, 429);
   return (a.status === 403 && b.status === 429 && a.body === b.body && JSON.parse(a.body).error === 'not now' && JSON.parse(a.body).code === 'node-not-now') || false;
-}, test.limit.quick);
+});
 test.run('parseRequestPath answers a good path with its url and its decoded pathname', 0.2, function () {
   const r = plantedRes();
   const got = C.parseRequestPath({ url: '/a%20b?x=1', headers: { host: 'localhost:1' } }, r);
   return (got && got.pathname === '/a b' && got.url.searchParams.get('x') === '1' && r.status === null) || false;
-}, test.limit.quick);
+});
 test.run('parseRequestPath answers a malformed escape and a NUL in the path with 400 and null, never with a dead process', 0.2, function () {
   const got = ['/%zz', '/%', '/%00'].map(function (u) { const r = plantedRes(); const p = C.parseRequestPath({ url: u, headers: {} }, r); return [p, r.status]; });
   return got.every(function (g) { return g[0] === null && g[1] === 400; }) || false;
-}, test.limit.quick);
+});
 test.run('answerClientErrors answers a request Node cannot parse with 400 in order and reads and drops the rest, and only destroys a reset', 0.2, function () {
   const server = new EventEmitter();
   C.answerClientErrors(server);
@@ -695,30 +695,30 @@ test.run('answerClientErrors answers a request Node cannot parse with 400 in ord
   const b = sock();
   server.emit('clientError', Object.assign(new Error('reset'), { code: 'ECONNRESET' }), b);
   return (/^HTTP\/1\.1 400 /.test(a.written) && a.resumed && !a.destroyed && b.destroyed && b.written === '') || false;
-}, test.limit.quick);
+});
 
 test.run('from the loopback, clientKeyFor is the last X-Forwarded-For entry, the one Caddy appended', 0.2, function () {
   const got = C.clientKeyFor({ socket: { remoteAddress: '127.0.0.1' }, headers: { 'x-forwarded-for': '6.6.6.6, 198.51.100.7' } });
   return got === '198.51.100.7' || false;
-}, test.limit.quick);
+});
 test.run('from anywhere else, clientKeyFor is the socket address, whatever header it carries', 0.2, function () {
   const got = C.clientKeyFor({ socket: { remoteAddress: '203.0.113.5' }, headers: { 'x-forwarded-for': '198.51.100.7' } });
   return got === '203.0.113.5' || false;
-}, test.limit.quick);
+});
 test.run('from the loopback with no header, clientKeyFor is the socket address, and ::1 and ::ffff:127.x count as the loopback', 0.2, function () {
   const got = [C.clientKeyFor({ socket: { remoteAddress: '::1' }, headers: {} }), C.clientKeyFor({ socket: { remoteAddress: '::ffff:127.0.0.2' }, headers: { 'x-forwarded-for': '198.51.100.8' } })];
   return (got[0] === '::1' && got[1] === '198.51.100.8') || false;
-}, test.limit.quick);
+});
 
 
 test.run('firstDescription reads "this <kind> described for the first time <date> <time> UTC", to the second', 0.2, function () {
   const got = C.firstDescription('relay', new Date('2026-09-17T14:23:07.123Z'));
   return got === 'this relay described for the first time 2026-09-17 14:23:07 UTC' || false;
-}, test.limit.quick);
+});
 test.run('with no identity, ensureFirstRun writes nothing and answers null', 0.2, function () {
   const home = fs.mkdtempSync(path.join(HOME, 'none-'));
   return C.ensureFirstRun(home, { kind: 'node' }) === null || false;
-}, test.limit.quick);
+});
 test.run('ensureFirstRun gives a blank description the first one, and a restart never overwrites a typed one', 0.2, function () {
   const auth = spirit.requireScript('spirit/relayAuth/script.js');
   const home = fs.mkdtempSync(path.join(HOME, 'node-'));
@@ -728,7 +728,7 @@ test.run('ensureFirstRun gives a blank description the first one, and a restart 
   auth.setDescription(home, 'my own words');
   const again = C.ensureFirstRun(home, { kind: 'node', now: new Date() });
   return (first && first.description === 'this node described for the first time 2026-11-13 09:00:00 UTC' && again && again.description === 'my own words') || false;
-}, test.limit.quick);
+});
 test.run('ensureFirstRun names a relay named nothing or "relay" as "relay" and its machine\'s name, and a name of its own stays', 0.2, function () {
   const auth = spirit.requireScript('spirit/relayAuth/script.js');
   const home = fs.mkdtempSync(path.join(HOME, 'relay-'));
@@ -737,7 +737,7 @@ test.run('ensureFirstRun names a relay named nothing or "relay" as "relay" and i
   auth.saveIdentity(home, Object.assign({}, auth.loadIdentity(home), { name: 'quokka' }));
   const kept = C.ensureFirstRun(home, { kind: 'relay' });
   return (got && got.name === 'relay ' + os.hostname() && /^this relay described/.test(got.description) && kept.name === 'quokka') || false;
-}, test.limit.quick);
+});
 
 test.run('writeEnvironment writes the port to spirit/state/environment.json, making the folder on a fresh tree', 0.2, function () {
   const home = fs.mkdtempSync(path.join(HOME, 'env-'));
@@ -745,7 +745,7 @@ test.run('writeEnvironment writes the port to spirit/state/environment.json, mak
   let v = null;
   try { v = JSON.parse(fs.readFileSync(path.join(home, 'spirit', 'state', 'environment.json'), 'utf8')); } catch (e) { return false; }
   return (v.PORT === 45999) || false;
-}, test.limit.quick);
+});
 
 
 const FACE = path.join(RUN, 'spirit', 'shell', 'face.html');
@@ -761,21 +761,21 @@ test.run('the provided node answers', 0.2, async function () {
   W.node = await common();
   W.face = fs.readFileSync(FACE, 'utf8');
   return W.node.up || false;
-}, test.limit.quick);
+});
 test.run('a GET of "/" answers 200', 0.2, async function () {
   if (!W.node || !W.node.up) return false;
   W.r = await fetch(W.node.base + '/');
   W.body = await W.r.text();
   return W.r.status === 200 || false;
-}, test.limit.quick);
+});
 test.run('"/" answers as text/html', 0.2, function () {
   if (!W.r) return false;
   return /^text\/html/.test(String(W.r.headers.get('content-type'))) || false;
-}, test.limit.quick);
+});
 test.run('the body of "/" is spirit/shell/face.html as it stands on the disc', 0.2, function () {
   if (!W.r) return false;
   return W.body === W.face || false;
-}, test.limit.quick);
+});
 const OWN_INDEX = '<!DOCTYPE html><title>zz the owner\'s own page</title>\n';
 const homeIs = async function (want) {
   return H.until(function () {
@@ -786,17 +786,17 @@ test.run('with a run://index.html in the node\'s tree, "/" answers it, byte for 
   if (!W.node || !W.node.up || !W.node.run) return false;
   PLANTER.planter(W.node.run, test).plant('index.html', OWN_INDEX);
   return homeIs(OWN_INDEX);
-}, test.limit.slow, { why: 'it waits for the node to see a file written into its tree' });
+}, { why: 'it waits for the node to see a file written into its tree' });
 test.run('with a run://index.html in the node\'s tree, /spirit/shell/face.html still answers face.html', 0.4, async function () {
   if (!W.node || !W.node.up || !W.node.run || !fs.existsSync(path.join(W.node.run, 'index.html'))) return false;
   const r = await fetch(W.node.base + '/spirit/shell/face.html').then(function (x) { return x.text().then(function (b) { return { status: x.status, body: b }; }); }, function () { return { status: 0, body: '' }; });
   return (r.status === 200 && r.body === W.face) || false;
-}, test.limit.quick);
+});
 test.run('with run://index.html taken away again, "/" answers face.html', 0.4, async function () {
   if (!W.node || !W.node.up || !W.node.run) return false;
   fs.rmSync(path.join(W.node.run, 'index.html'), { force: true });
   return homeIs(W.face);
-}, test.limit.slow, { why: 'it waits for the node to see a file taken out of its tree' });
+}, { why: 'it waits for the node to see a file taken out of its tree' });
 const rawGet = function (p) {
   return new Promise(function (resolve) {
     const port = Number(new URL(W.node.base).port);
@@ -814,15 +814,15 @@ test.run('a page outside spirit/ naming ../../spirit/state/identity.json makes i
   if (!stateThere()) return false;
   const asked = new URL('../../spirit/state/identity.json', W.node.base + '/media/zz/page.html');
   return refused(await rawGet(asked.pathname)) || false;
-}, test.limit.quick);
+});
 test.run('a raw GET of /media/zz/../../spirit/state/identity.json, its dots kept, is refused', 0.8, async function () {
   if (!stateThere()) return false;
   return refused(await rawGet('/media/zz/../../spirit/state/identity.json')) || false;
-}, test.limit.quick);
+});
 test.run('a raw GET of /media/%2e%2e/spirit/state/identity.json, its dots encoded, is refused', 0.8, async function () {
   if (!stateThere()) return false;
   return refused(await rawGet('/media/%2e%2e/spirit/state/identity.json')) || false;
-}, test.limit.quick);
+});
 
 const OLD_DOOR = '/' + 'api' + '/spirit';
 const askDoor = function (at, body) {
@@ -833,18 +833,18 @@ test.run('a call POSTed to /spirit is answered: spirit.card answers this node\'s
   if (!W.node || !W.node.up) return false;
   const r = await askDoor('/spirit', { call: 'spirit.card', args: {} });
   return (r.status === 200 && !!r.body && typeof r.body.publicKey === 'string') || false;
-}, test.limit.quick);
+});
 test.run('the old door, under api, answers no call: 404 or 405', 0.8, async function () {
   if (!W.node || !W.node.up) return false;
   const r = await askDoor(OLD_DOOR, { call: 'spirit.card', args: {} });
   return ((r.status === 404 || r.status === 405) && !(r.body && r.body.publicKey)) || false;
-}, test.limit.quick);
+});
 test.run('a GET of /spirit/script.js is still the spirit object, the file, beside the door', 0.2, async function () {
   if (!W.node || !W.node.up) return false;
   const r = await fetch(W.node.base + '/spirit/script.js');
   const text = await r.text();
   return (r.status === 200 && text === fs.readFileSync(path.join(RUN, 'spirit', 'script.js'), 'utf8')) || false;
-}, test.limit.quick);
+});
 
 test.run('a Chrome page opens at "/"', 0.2, async function () {
   if (!W.node || !W.node.up) return false;
@@ -854,23 +854,23 @@ test.run('a Chrome page opens at "/"', 0.2, async function () {
   if (!W.page || W.page.error) return false;
   await W.page.send('Page.navigate', { url: W.node.base + '/' });
   return true;
-}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('the page at "/" has the spirit object', 0.2, async function () {
   if (!W.page || W.page.error) return false;
   W.ready = await H.until(function () { return W.page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);
   return !!W.ready || false;
-}, test.limit.long, { why: 'it waits for the Chrome page to load the spirit object' });
+}, { why: 'it waits for the Chrome page to load the spirit object' });
 test.run('on the page at "/", spirit.readyPromise settles, as on face.html', 0.2, async function () {
   if (!W.ready) return false;
   const settled = await W.page.evaluate('window.spirit.readyPromise.then(function () { return "ready"; }, function () { return false; })');
   return settled === 'ready' || false;
-}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('the page at "/" loads face.html\'s own scripts first', 0.2, async function () {
   if (!W.page || W.page.error) return false;
   const scripts = JSON.parse(await W.page.evaluate('JSON.stringify(Array.prototype.map.call(document.scripts, function (s) { return s.getAttribute("src") || ""; }).filter(Boolean))'));
   const faceScripts = (W.face.match(/src="([^"]*)"/g) || []).map(function (m) { return m.slice(5, -1); });
   return JSON.stringify(scripts.slice(0, faceScripts.length)) === JSON.stringify(faceScripts) || false;
-}, test.limit.quick);
+});
 
 
 const SERVERS = (function () {
@@ -1079,7 +1079,7 @@ test.run('the provided node for the garbage comes up, with every app server it t
   G.actingVerbs = G.actingAsks.map(function (a) { return a.name; }).filter(function (n, k, l) { return l.indexOf(n) === k; });
   const missingServers = SERVER_IDS.filter(function (s) { return !tree[s]; });
   return !missingServers.length || false;
-}, test.limit.long, { why: 'it turns the node\'s app servers on and waits for them' });
+}, { why: 'it turns the node\'s app servers on and waits for them' });
 
 const hungAfter = [];
 let thrown = false;
@@ -1103,11 +1103,11 @@ test.run('the verbs that do not act took all their garbage, pairs included, with
   }
   thrown = true;
   return Object.keys(broken).length === 0;
-}, test.limit.slow, { why: 'it throws every verb its garbage over HTTP, in batches' });
+}, { why: 'it throws every verb its garbage over HTTP, in batches' });
 test.run('after every batch thrown at /spirit, the node answered a plain call in time', 0.2, function () {
   if (!thrown) return false;
   return hungAfter.length === 0;
-}, test.limit.quick);
+});
 
 const CLIMBING = ['/../../../../etc/passwd', '/%2e%2e/%2e%2e/%2e%2e/%2e%2e/etc/passwd', '/shell/..%2f..%2f..%2f..%2fetc/passwd',
   '/spirit/element/../../../spirit/state/identity.json', '/spirit/element/%2e%2e/%2e%2e/%2e%2e/spirit/state/identity.json',
@@ -1126,7 +1126,7 @@ test.run('no climbing address, plain or encoded, brings back the node\'s identit
     if (r && r.status === 200 && marks.some(function (m) { return (r.text || '').indexOf(m) !== -1; })) leaked.push(p);
   }
   return leaked.length === 0;
-}, test.limit.slow, { why: 'it sends ten raw requests to the node' });
+}, { why: 'it sends ten raw requests to the node' });
 
 function throwRaw(r0) { return raw(G.base, r0.head || postHead('/spirit', Buffer.byteLength(r0.body || ''), r0.type), r0.body, { keepOpen: r0.keepOpen }); }
 
@@ -1141,67 +1141,67 @@ async function door(ri) {
   if (!alive) { G.killer = true; why = true; }
   return !why;
 }
-test.run('a body that is not JSON is answered, and the node still answers', 0.2, function () { return door(0); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('JSON that is not an object is answered, and the node still answers', 0.2, function () { return door(1); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a bare JSON string is answered, and the node still answers', 0.2, function () { return door(2); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a body of JSON null is answered, and the node still answers', 0.2, function () { return door(3); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a body cut off half-way is answered, and the node still answers', 0.2, function () { return door(4); }, test.limit.long, { why: 'it holds a short body open while the node waits' });
-test.run('a body one byte past BODY_MAX is answered, and the node still answers', 0.2, function () { return door(5); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a Content-Length far past what is sent is answered, and the node still answers', 0.2, function () { return door(6); }, test.limit.long, { why: 'it holds a short body open while the node waits' });
-test.run('a body nested 5000 levels deep is answered, and the node still answers', 0.2, function () { return door(7); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('arguments with a __proto__ key are answered, and the node still answers', 0.2, function () { return door(8); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('arguments with a constructor key are answered, and the node still answers', 0.2, function () { return door(9); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a call named __proto__ is answered, and the node still answers', 0.2, function () { return door(10); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a call named constructor.prototype is answered, and the node still answers', 0.2, function () { return door(11); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a post with no Content-Type is answered, and the node still answers', 0.2, function () { return door(12); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a post with Content-Type text/plain is answered, and the node still answers', 0.2, function () { return door(13); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a post with Content-Type multipart and no boundary is answered, and the node still answers', 0.2, function () { return door(14); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a body of invalid UTF-8 bytes is answered, and the node still answers', 0.2, function () { return door(15); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a request line that is not HTTP is answered, and the node still answers', 0.2, function () { return door(16); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a header line with no colon is answered, and the node still answers', 0.2, function () { return door(17); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of /.. is answered, and the node still answers', 0.2, function () { return door(18); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to /.. is answered, and the node still answers', 0.2, function () { return door(19); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of /../../../../etc/passwd is answered, and the node still answers', 0.2, function () { return door(20); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to /../../../../etc/passwd is answered, and the node still answers', 0.2, function () { return door(21); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of /%2e%2e/%2e%2e/etc/passwd is answered, and the node still answers', 0.2, function () { return door(22); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to /%2e%2e/%2e%2e/etc/passwd is answered, and the node still answers', 0.2, function () { return door(23); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of /shell/%2f%2f..%2f..%2fetc is answered, and the node still answers', 0.2, function () { return door(24); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to /shell/%2f%2f..%2f..%2fetc is answered, and the node still answers', 0.2, function () { return door(25); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of a path of 9001 letters is answered, and the node still answers', 0.2, function () { return door(26); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to a path of 9001 letters is answered, and the node still answers', 0.2, function () { return door(27); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of /% is answered, and the node still answers', 0.2, function () { return door(28); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to /% is answered, and the node still answers', 0.2, function () { return door(29); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of /%zz is answered, and the node still answers', 0.2, function () { return door(30); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to /%zz is answered, and the node still answers', 0.2, function () { return door(31); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of /%E0%A4%A is answered, and the node still answers', 0.2, function () { return door(32); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to /%E0%A4%A is answered, and the node still answers', 0.2, function () { return door(33); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of /api/%2e%2e/spirit is answered, and the node still answers', 0.2, function () { return door(34); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to /api/%2e%2e/spirit is answered, and the node still answers', 0.2, function () { return door(35); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of //api//spirit is answered, and the node still answers', 0.2, function () { return door(36); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to //api//spirit is answered, and the node still answers', 0.2, function () { return door(37); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of /zz/../../spirit/state/node.json is answered, and the node still answers', 0.2, function () { return door(38); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to /zz/../../spirit/state/node.json is answered, and the node still answers', 0.2, function () { return door(39); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of /spirit/element/../../../spirit/state/identity.json is answered, and the node still answers', 0.2, function () { return door(40); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to /spirit/element/../../../spirit/state/identity.json is answered, and the node still answers', 0.2, function () { return door(41); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of /spirit/../../spirit/state/node.json is answered, and the node still answers', 0.2, function () { return door(42); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to /spirit/../../spirit/state/node.json is answered, and the node still answers', 0.2, function () { return door(43); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of a path climbing by backslashes to relay-state is answered, and the node still answers', 0.2, function () { return door(44); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to a path climbing by backslashes to relay-state is answered, and the node still answers', 0.2, function () { return door(45); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of /?% is answered, and the node still answers', 0.2, function () { return door(46); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to /?% is answered, and the node still answers', 0.2, function () { return door(47); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of /#x is answered, and the node still answers', 0.2, function () { return door(48); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to /#x is answered, and the node still answers', 0.2, function () { return door(49); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of * is answered, and the node still answers', 0.2, function () { return door(50); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to * is answered, and the node still answers', 0.2, function () { return door(51); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of /%00 is answered, and the node still answers', 0.2, function () { return door(52); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to /%00 is answered, and the node still answers', 0.2, function () { return door(53); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a GET of /index.html%00.js is answered, and the node still answers', 0.2, function () { return door(54); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
-test.run('a POST to /index.html%00.js is answered, and the node still answers', 0.2, function () { return door(55); }, test.limit.slow, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a body that is not JSON is answered, and the node still answers', 0.2, function () { return door(0); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('JSON that is not an object is answered, and the node still answers', 0.2, function () { return door(1); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a bare JSON string is answered, and the node still answers', 0.2, function () { return door(2); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a body of JSON null is answered, and the node still answers', 0.2, function () { return door(3); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a body cut off half-way is answered, and the node still answers', 0.2, function () { return door(4); }, { why: 'it holds a short body open while the node waits' });
+test.run('a body one byte past BODY_MAX is answered, and the node still answers', 0.2, function () { return door(5); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a Content-Length far past what is sent is answered, and the node still answers', 0.2, function () { return door(6); }, { why: 'it holds a short body open while the node waits' });
+test.run('a body nested 5000 levels deep is answered, and the node still answers', 0.2, function () { return door(7); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('arguments with a __proto__ key are answered, and the node still answers', 0.2, function () { return door(8); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('arguments with a constructor key are answered, and the node still answers', 0.2, function () { return door(9); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a call named __proto__ is answered, and the node still answers', 0.2, function () { return door(10); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a call named constructor.prototype is answered, and the node still answers', 0.2, function () { return door(11); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a post with no Content-Type is answered, and the node still answers', 0.2, function () { return door(12); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a post with Content-Type text/plain is answered, and the node still answers', 0.2, function () { return door(13); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a post with Content-Type multipart and no boundary is answered, and the node still answers', 0.2, function () { return door(14); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a body of invalid UTF-8 bytes is answered, and the node still answers', 0.2, function () { return door(15); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a request line that is not HTTP is answered, and the node still answers', 0.2, function () { return door(16); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a header line with no colon is answered, and the node still answers', 0.2, function () { return door(17); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of /.. is answered, and the node still answers', 0.2, function () { return door(18); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to /.. is answered, and the node still answers', 0.2, function () { return door(19); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of /../../../../etc/passwd is answered, and the node still answers', 0.2, function () { return door(20); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to /../../../../etc/passwd is answered, and the node still answers', 0.2, function () { return door(21); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of /%2e%2e/%2e%2e/etc/passwd is answered, and the node still answers', 0.2, function () { return door(22); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to /%2e%2e/%2e%2e/etc/passwd is answered, and the node still answers', 0.2, function () { return door(23); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of /shell/%2f%2f..%2f..%2fetc is answered, and the node still answers', 0.2, function () { return door(24); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to /shell/%2f%2f..%2f..%2fetc is answered, and the node still answers', 0.2, function () { return door(25); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of a path of 9001 letters is answered, and the node still answers', 0.2, function () { return door(26); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to a path of 9001 letters is answered, and the node still answers', 0.2, function () { return door(27); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of /% is answered, and the node still answers', 0.2, function () { return door(28); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to /% is answered, and the node still answers', 0.2, function () { return door(29); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of /%zz is answered, and the node still answers', 0.2, function () { return door(30); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to /%zz is answered, and the node still answers', 0.2, function () { return door(31); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of /%E0%A4%A is answered, and the node still answers', 0.2, function () { return door(32); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to /%E0%A4%A is answered, and the node still answers', 0.2, function () { return door(33); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of /api/%2e%2e/spirit is answered, and the node still answers', 0.2, function () { return door(34); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to /api/%2e%2e/spirit is answered, and the node still answers', 0.2, function () { return door(35); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of //api//spirit is answered, and the node still answers', 0.2, function () { return door(36); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to //api//spirit is answered, and the node still answers', 0.2, function () { return door(37); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of /zz/../../spirit/state/node.json is answered, and the node still answers', 0.2, function () { return door(38); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to /zz/../../spirit/state/node.json is answered, and the node still answers', 0.2, function () { return door(39); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of /spirit/element/../../../spirit/state/identity.json is answered, and the node still answers', 0.2, function () { return door(40); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to /spirit/element/../../../spirit/state/identity.json is answered, and the node still answers', 0.2, function () { return door(41); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of /spirit/../../spirit/state/node.json is answered, and the node still answers', 0.2, function () { return door(42); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to /spirit/../../spirit/state/node.json is answered, and the node still answers', 0.2, function () { return door(43); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of a path climbing by backslashes to relay-state is answered, and the node still answers', 0.2, function () { return door(44); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to a path climbing by backslashes to relay-state is answered, and the node still answers', 0.2, function () { return door(45); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of /?% is answered, and the node still answers', 0.2, function () { return door(46); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to /?% is answered, and the node still answers', 0.2, function () { return door(47); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of /#x is answered, and the node still answers', 0.2, function () { return door(48); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to /#x is answered, and the node still answers', 0.2, function () { return door(49); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of * is answered, and the node still answers', 0.2, function () { return door(50); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to * is answered, and the node still answers', 0.2, function () { return door(51); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of /%00 is answered, and the node still answers', 0.2, function () { return door(52); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to /%00 is answered, and the node still answers', 0.2, function () { return door(53); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a GET of /index.html%00.js is answered, and the node still answers', 0.2, function () { return door(54); }, { why: 'it sends a raw request and a plain call to the node' });
+test.run('a POST to /index.html%00.js is answered, and the node still answers', 0.2, function () { return door(55); }, { why: 'it sends a raw request and a plain call to the node' });
 
 test.run('the node is still running and answers', 0.2, async function () {
   if (!G.tree) return false;
   return (!G.killer && await G.plain()) || false;
-}, test.limit.slow, { why: 'it sends a plain call to the node' });
+}, { why: 'it sends a plain call to the node' });
 
 let B = null;
 test.run('the node, restarted for the verbs that act, comes up, with every app server it turned on named in its api', 0.2, async function () {
@@ -1211,7 +1211,7 @@ test.run('the node, restarted for the verbs that act, comes up, with every app s
   if (!B.plain) return false;
   HOST = new URL(B.base).host;
   return !B.missing.length || false;
-}, test.limit.long, { why: 'it restarts the node and turns its app servers on' });
+}, { why: 'it restarts the node and turns its app servers on' });
 test.run('the verbs that act took the whole garbage, bad strings, missing, extraneous and pairs, without crashing or hanging; the built-in verbs of one-shot apps, one code for all of them, through one such app', 0.2, async function () {
   if (!B || !B.plain) return false;
   const actingAsks = G.actingAsks; const actingVerbs = G.actingVerbs;
@@ -1260,7 +1260,7 @@ test.run('the verbs that act took the whole garbage, bad strings, missing, extra
   const fine = thrown.length - bad.length;
   if (fine <= 0) return false;
   return !(bad.length || fresh.length);
-}, test.limit.long, { why: 'it throws the acting verbs their garbage, in batches, each app beside the others' });
+}, { why: 'it throws the acting verbs their garbage, in batches, each app beside the others' });
 
 const NODE_CODE = (function () {
   let t = '';
@@ -1271,7 +1271,7 @@ const NODE_CODE = (function () {
 })();
 test.run('the node in spirit/server/script.js, startNode(), asks the disc for no file and lists no folder: no existsSync, no readdirSync', 0.2, function () {
   return (NODE_CODE.length > 0 && !/\bexistsSync\b|\breaddirSync\b|\breaddir\(/.test(NODE_CODE)) || false;
-}, test.limit.quick);
+});
 
 test.after(function () {
   letGo(W.node, W.page);
@@ -1279,93 +1279,93 @@ test.after(function () {
 
 test.run('spirit/owner/ is gone, and no product script requires a file of it', 0.4, function () {
   return (!fs.existsSync(path.join(RUN, 'spirit/owner')) && productHits(['-F', "'spirit/owner/"]).length === 0) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('spirit/ownerPost/ is gone, and no product script requires a file of it', 0.4, function () {
   return (!fs.existsSync(path.join(RUN, 'spirit/ownerPost')) && productHits(['-F', "'spirit/ownerPost/"]).length === 0) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('spirit/puppetStream/ is gone, and no product script requires a file of it', 0.4, function () {
   return (!fs.existsSync(path.join(RUN, 'spirit/puppetStream')) && productHits(['-F', "'spirit/puppetStream/"]).length === 0) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('spirit/fuckingGarbage/boxes.js is gone, and no product script names it', 0.4, function () {
   return (!fs.existsSync(path.join(RUN, 'spirit', 'fuckingGarbage', 'boxes.js')) && productHits(['-F', 'fuckingGarbage/boxes']).length === 0) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('no product script names peerOwnerPost', 0.4, function () {
   return productHits(['-w', 'peerOwnerPost']).length === 0 || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('no product script names puppetDoor', 0.4, function () {
   return productHits(['-w', 'puppetDoor']).length === 0 || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('no product script names ownerCommandIn', 0.4, function () {
   return productHits(['-w', 'ownerCommandIn']).length === 0 || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('no product script names commandMessage', 0.4, function () {
   return productHits(['-w', 'commandMessage']).length === 0 || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('spirit/puppetMode/ is gone, and no product script requires a file of it', 0.4, function () {
   return (!fs.existsSync(path.join(RUN, 'spirit', 'puppetMode')) && productHits(['-F', "'spirit/puppetMode/"]).length === 0) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('who owns a node stays: relayAuth.loadOwner reads the key owner.json names', 0.4, function () {
   const run = ownTemp('owner');
   const auth = S.requireScript('spirit/relayAuth/script.js');
   const owner = auth.generateIdentity('zzowner');
   auth.writeOwner(run, owner.publicKey);
   return auth.loadOwner(run, function () {}) === owner.publicKey || false;
-}, test.limit.slow, { why: 'it makes a key pair' });
+}, { why: 'it makes a key pair' });
 
 test.run('spirit/peerFile/script.js moved to spirit/peer/file/script.js, and no product script requires the old path', 0.4, function () {
   return (fs.existsSync(path.join(RUN, 'spirit/peer/file/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/peerFile/script.js')) && productHits(['-F', "'spirit/peerFile/script.js'"]).length === 0) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('spirit/peerRank/script.js moved to spirit/relay/peerRank/script.js, and no product script requires the old path', 0.4, function () {
   return (fs.existsSync(path.join(RUN, 'spirit/relay/peerRank/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/peerRank/script.js')) && productHits(['-F', "'spirit/peerRank/script.js'"]).length === 0) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('spirit/postQueue/script.js moved to spirit/peer/post/queue/script.js, and no product script requires the old path', 0.4, function () {
   return (fs.existsSync(path.join(RUN, 'spirit/peer/post/queue/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/postQueue/script.js')) && productHits(['-F', "'spirit/postQueue/script.js'"]).length === 0) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('spirit/peer/api.js moved to spirit/peer/script.js, and no product script requires the old path', 0.4, function () {
   return (fs.existsSync(path.join(RUN, 'spirit/peer/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/peer/api.js')) && productHits(['-F', "'spirit/peer/api.js'"]).length === 0) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('spirit/peer/data.js moved to spirit/peer/client/script.js, and no product script requires the old path', 0.4, function () {
   return (fs.existsSync(path.join(RUN, 'spirit/peer/client/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/peer/data.js')) && productHits(['-F', "'spirit/peer/data.js'"]).length === 0) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('the peer branch hands out its verbs from spirit/peer/script.js: post and acquire', 0.4, function () {
   let b = null; try { b = require(path.join(RUN, 'spirit', 'peer', 'script.js')); } catch (e) { b = null; }
   const v = Object.keys((b && b.verbs) || {});
   return (v.indexOf('post') !== -1 && v.indexOf('acquire') !== -1) || false;
-}, test.limit.quick);
+});
 test.run('no product script calls a peer verb by its old name, peer.post or peer.acquire', 0.4, function () {
   return productHits(['-E', "['\"]peer\\.(post|acquire)['\"]"]).length === 0 || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 
 test.run('spirit/relayConfig/script.js moved to spirit/relay/configHelper/script.js, and no product script requires the old path', 0.4, function () {
   return (fs.existsSync(path.join(RUN, 'spirit/relay/configHelper/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/relayConfig/script.js')) && productHits(['-F', "'spirit/relayConfig/script.js'"]).length === 0) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('spirit/relayLimits/script.js moved to spirit/relay/limits/script.js, and no product script requires the old path', 0.4, function () {
   return (fs.existsSync(path.join(RUN, 'spirit/relay/limits/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/relayLimits/script.js')) && productHits(['-F', "'spirit/relayLimits/script.js'"]).length === 0) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('spirit/relay/store/script.js is gone, as spirit/relayStore/script.js before it, and no product script requires either', 0.4, function () {
   return (!fs.existsSync(path.join(RUN, 'spirit/relay/store/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/relayStore/script.js')) && productHits(['-F', "'spirit/relay/store/script.js'"]).length === 0 && productHits(['-F', "'spirit/relayStore/script.js'"]).length === 0) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('spirit/relayStatus/script.js moved to spirit/relay/status/script.js, and no product script requires the old path', 0.4, function () {
   return (fs.existsSync(path.join(RUN, 'spirit/relay/status/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/relayStatus/script.js')) && productHits(['-F', "'spirit/relayStatus/script.js'"]).length === 0) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('spirit/relayDump/script.js moved to spirit/relay/dump/script.js, and no product script requires the old path', 0.4, function () {
   return (fs.existsSync(path.join(RUN, 'spirit/relay/dump/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/relayDump/script.js')) && productHits(['-F', "'spirit/relayDump/script.js'"]).length === 0) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 const RENAMED_VERB_FILES = { 'faceAnswer.json': 'face.answer.json', 'faceCall.json': 'face.call.json', 'faceEvents.json': 'face.events.json', 'faceFeed.json': 'face.feed.json', 'faceLogin.json': 'face.login.json', 'faceLogout.json': 'face.logout.json', 'faceState.json': 'face.state.json', 'joinConfirm.json': 'join.confirm.json', 'relayLabel.json': 'relay.label.json', 'removePeer.json': 'remove.peer.json' };
 const SELF_FILES = ['AGENTS.md', 'card.json', 'config.json', 'debug.json', 'face.json', 'invite.json', 'monitor.json', 'relayLabel.json', 'removePeer.json', 'rename.json', 'revoke.json', 'search.json'].map(function (n) { return RENAMED_VERB_FILES[n] || n; });
 test.run('spirit/relaySelf/ is gone, and each file it held stands in spirit/relay/', 0.4, function () {
   return (SELF_FILES.length > 5 && !fs.existsSync(path.join(RUN, 'spirit', 'relaySelf')) && SELF_FILES.every(function (n) { return fs.existsSync(path.join(RUN, 'spirit', 'relay', n)); })) || false;
-}, test.limit.quick);
+});
 test.run('relayAuth, relayRequest and relayUrl stay in the trunk', 0.4, function () {
   return ['relayAuth', 'relayRequest', 'relayUrl'].every(function (n) { return fs.existsSync(path.join(RUN, 'spirit', n, 'script.js')); }) || false;
-}, test.limit.quick);
+});
 
 test.run('spirit/search/string.js moved to spirit/search/string/script.js, and no product script requires the old path', 0.4, function () {
   return (fs.existsSync(path.join(RUN, 'spirit/search/string/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/search/string.js')) && productHits(['-F', "'spirit/search/string.js'"]).length === 0) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('spirit/search/object.js moved to spirit/search/object/script.js, and no product script requires the old path', 0.4, function () {
   return (fs.existsSync(path.join(RUN, 'spirit/search/object/script.js')) && !fs.existsSync(path.join(RUN, 'spirit/search/object.js')) && productHits(['-F', "'spirit/search/object.js'"]).length === 0) || false;
-}, test.limit.slow, { why: 'it runs git grep over the product scripts' });
+}, { why: 'it runs git grep over the product scripts' });
 test.run('a verb behind authVerb whose store throws is answered with the thrown message in extra.why, the code store-unavailable kept: the grants cannot be read is no longer the only word', 0.9, async function () {
   const n = await common();
   const { DatabaseSync } = require('node:sqlite');
@@ -1379,5 +1379,5 @@ test.run('a verb behind authVerb whose store throws is answered with the thrown 
     const body = r.body || {};
     return (r.status === 503 && body.code === 'store-unavailable' && /zzboom/.test(JSON.stringify(body.extra || {}))) || false;
   } finally { try { const db = new DatabaseSync(dbAt); db.exec('DROP TRIGGER IF EXISTS zzfail'); db.close(); } catch (e) {  } }
-}, test.limit.slow, { why: 'it makes the provided node\'s provider table refuse an insert and adds a provider' });
+}, { why: 'it makes the provided node\'s provider table refuse an insert and adds a provider' });
 

@@ -70,7 +70,7 @@ function filesUnder(dir) {
     if (fs.existsSync(at)) P.plant(STATE, fs.readFileSync(at)); else P.remove(STATE);
     await call(N.base, 'spirit.app.active', { key: MODULE, active: false });
     return (await until(function () { return call(N.base, MODULE + '.debug', {}).then(function (r) { return !answers(r); }); }, 15000)) ? true : false;
-  }, test.limit.slow, { setup: true, why: 'it switches the agent off on the provided node and waits for its server to stop' });
+  }, { setup: true, why: 'it switches the agent off on the provided node and waits for its server to stop' });
   test.run('a Chrome page opens on the node and has its spirit', 0.2, async function () {
     if (STOP) return false;
     if (!N.up) { STOP = true; return false; }
@@ -86,7 +86,7 @@ function filesUnder(dir) {
       return up;
     };
     return (await open()) ? true : false;
-  }, test.limit.slow, { setup: true, why: 'it opens a page in Chrome and waits for spirit' });
+  }, { setup: true, why: 'it opens a page in Chrome and waits for spirit' });
   test.run('before the agent is activated, no server job of it runs', 0.2, async function () {
     if (STOP) return false;
     selector = function (face) {
@@ -103,21 +103,21 @@ function filesUnder(dir) {
     tool = function (name) { return c.evaluate('(function () { var b = document.querySelector("#zzBox [data-tool=' + name + ']"); if (!b) return false; if (!b.hasAttribute("data-current")) b.click(); return true; }())'); };
 
     return (!(await liveJob(N.base))) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('before the agent is activated, its verbs are not answered', 0.2, async function () {
     if (STOP) return false;
     return (!answers(await call(N.base, MODULE + '.debug', {}))) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the agent\'s row is in the appSelector\'s pane', 0.2, async function () {
     if (STOP) return false;
     await selector('pane');
     return (await shows('Agent')) ? true : false;
-  }, test.limit.slow, { why: 'it draws the appSelector in Chrome and waits for the row' });
+  }, { why: 'it draws the appSelector in Chrome and waits for the row' });
   test.run('the agent has no tile yet', 0.2, async function () {
     if (STOP) return false;
     await selector('tiles');
     return ((await settled(shown)).indexOf('Agent') === -1) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the tiles to stop changing' });
+  }, { why: 'it waits for the tiles to stop changing' });
   test.run('the agent\'s row has an Activate button, and it is pressed', 0.2, async function () {
     if (STOP) return false;
 
@@ -125,21 +125,21 @@ function filesUnder(dir) {
     await shows('Agent');
     pressed = await until(function () { return pressInstaller().then(function (t) { return t === 'Activate'; }); }, 10000);
     return (pressed) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('once Activate is pressed, the server answers its verbs', 0.2, async function () {
     if (STOP) return false;
     return (await serverUp(N.base)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('its server runs as a live job under the agent app\'s id', 0.2, async function () {
     if (STOP) return false;
     if (!answers(await call(N.base, MODULE + '.debug', {}))) { STOP = true; return false; }
     return (!!(await liveJob(N.base))) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('its rows are kept in spirit/state/app/agent/data/', 0.2, async function () {
     if (STOP) return false;
     db = path.join(N.run, 'spirit', 'state', 'app', 'agent', 'data', 'agent.db');
     return (fs.existsSync(db)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the server takes a model and a persona', 0.2, async function () {
     if (STOP) return false;
 
@@ -148,7 +148,7 @@ function filesUnder(dir) {
     if (M.body && M.body.id) ids.model.push(M.body.id);
     if (Pe.body && Pe.body.id) ids.persona.push(Pe.body.id);
     return ([M, Pe].every(function (r) { return r.status === 200 && r.body && r.body.id; })) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('its tile opens the app', 0.2, async function () {
     if (STOP) return false;
 
@@ -159,18 +159,18 @@ function filesUnder(dir) {
       return until(function () { return c.evaluate('!!document.querySelector("#zzBox [data-tool=persona]")'); }, 15000);
     };
     return (await openTile()) ? true : false;
-  }, test.limit.quick);
+  });
 async function rowShows(name) { const hit = await tool(name); return !!(hit && await shows(ROWS[name])); }
   test.run('the model table shows the model row the test planted', 0.2, async function () {
     if (STOP) return false;
     MODEL_ROW = await rowShows('model');
     return (MODEL_ROW) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the persona table shows the persona row the test planted', 0.2, async function () {
     if (STOP) return false;
     PERSONA_ROW = await rowShows('persona');
     return (PERSONA_ROW) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the server adds one more persona', 0.2, async function () {
     if (STOP) return false;
 
@@ -178,63 +178,63 @@ async function rowShows(name) { const hit = await tool(name); return !!(hit && a
     liveId = added.body && added.body.id;
     if (liveId) ids.persona.push(liveId);
     return (!!liveId) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('it reaches the page\'s agent branch, its reads at spirit.app.agent.client, with no reload', 0.2, async function () {
     if (STOP) return false;
     onPage = function () { return c.evaluate('(function () { var r = spirit.app && spirit.app.agent && spirit.app.agent.client && typeof spirit.app.agent.client.row === \"function\" && spirit.app.agent.client.row("persona", ' + JSON.stringify(String(liveId)) + '); return r ? r.label : ""; }())'); };
     return (!!liveId && await until(function () { return onPage().then(function (l) { return l === 'zzLive'; }); }, 8000)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the server\'s tool shows ⚙', 0.2, async function () {
     if (STOP) return false;
 
     serverIcon = await c.evaluate('(function () { var b = document.querySelector("#zzBox [data-tool=server]"); return b ? String(b.textContent || "").trim() : null; }())');
     return (/⚙/.test(String(serverIcon)) && !/🐞/.test(String(serverIcon))) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the server tool\'s panel shows serverDEBUG, saying turn on DEBUG Agent', 0.2, async function () {
     if (STOP) return false;
     await tool('server');
     debugRow = function () { return c.evaluate('(function () { var rows = Array.prototype.slice.call(document.querySelectorAll("#zzBox .shell-row-form")).filter(function (r) { return /\\bDEBUG/.test(String(r.innerText || "")) && r.getBoundingClientRect().height > 0; }); return rows.length ? String(rows[0].innerText || "").replace(/\\s+/g, " ").trim() : ""; }())'); };
     return (await until(function () { return debugRow().then(function (t) { return /turn on DEBUG/i.test(t) && /Agent/.test(t); }); }, 10000)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('above the DEBUG row, the panel shows the agent\'s icon, then its label', 0.2, async function () {
     if (STOP) return false;
     panelRows = function () { return c.evaluate('(function () { var d = Array.prototype.filter.call(document.querySelectorAll("#zzBox .shell-row-form"), function (r) { return /\\bDEBUG/.test(String(r.innerText || "")) && r.getBoundingClientRect().height > 0; })[0]; if (!d) return []; var p = d.parentElement; while (p && p.querySelectorAll(".shell-row-form").length < 3) p = p.parentElement; if (!p) return []; return Array.prototype.filter.call(p.querySelectorAll(".shell-row-form"), function (r) { return r.getBoundingClientRect().height > 0; }).map(function (r) { return String(r.innerText || "").replace(/\\s+/g, " ").trim(); }); }())'); };
     return (await until(function () { return panelRows().then(function (rows) { var i = rows.findIndex(function (t) { return /^✏️? ?Icon/.test(t) || /Icon/.test(t); }), l = rows.findIndex(function (t) { return /Label/.test(t); }), d = rows.findIndex(function (t) { return /\bDEBUG/.test(t); }); return i !== -1 && l !== -1 && d !== -1 && i < l && l < d; }); }, 10000)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('pressing the DEBUG row turns the agent\'s DEBUG on', 0.2, async function () {
     if (STOP) return false;
     await c.evaluate('(function () { var rows = Array.prototype.slice.call(document.querySelectorAll("#zzBox .shell-row-form")).filter(function (r) { return /\\bDEBUG/.test(String(r.innerText || "")); }); if (rows[0]) rows[0].querySelector("button").click(); return 1; }())');
     return (await until(function () { return call(N.base, MODULE + '.debug', {}).then(function (r) { return !!r.body && r.body.debug === true; }); }, 8000)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the node keeps the agent\'s DEBUG in spirit/state/app/agent/node.json', 0.2, async function () {
     if (STOP) return false;
     kept = path.join(N.run, 'spirit', 'state', 'app', 'agent', 'node.json');
     return (await until(function () { return Promise.resolve((readJson(kept) || {}).debug === true); }, 8000)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('no config.json of the agent\'s own is written', 0.2, async function () {
     if (STOP) return false;
     return (!fs.existsSync(path.join(N.run, 'spirit', 'state', 'app', 'agent', 'data', 'config.json'))) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the panel then says turn off DEBUG', 0.2, async function () {
     if (STOP) return false;
     return (await until(function () { return debugRow().then(function (t) { return /turn off DEBUG/i.test(t); }); }, 8000)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the tick box is not on the page', 0.2, async function () {
     if (STOP) return false;
 
     page = await c.evaluate('document.getElementById("zzBox").innerText').then(String);
     return (!/DEBUG state in the title bar/.test(page)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the app\'s close button puts the app out of view', 0.2, async function () {
     if (STOP) return false;
 
     closed = await c.evaluate('(function () { var b = document.querySelector("#zzBox .app-container-close"); if (!b) return false; b.click(); return true; }())');
     return (closed && await until(function () { return c.evaluate('Array.prototype.every.call(document.querySelectorAll("#zzBox [data-tool=persona]"), function (e) { return !e.getClientRects().length; })'); }, 8000)) ? true : false;
-  }, test.limit.long, { why: 'it presses close and waits for the app to hide' });
+  }, { why: 'it presses close and waits for the app to hide' });
   test.run('the closed app opens again from its tile', 0.2, async function () {
     if (STOP) return false;
     return (await openTile()) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the agent\'s row has a Deactivate button, and it is pressed', 0.2, async function () {
     if (STOP) return false;
 
@@ -242,38 +242,38 @@ async function rowShows(name) { const hit = await tool(name); return !!(hit && a
     await shows('Agent');
     deact = await until(function () { return pressInstaller().then(function (t) { return t === 'Deactivate'; }); }, 10000);
     return (deact) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('once Deactivate is pressed, the server stops', 0.2, async function () {
     if (STOP) return false;
     return (await until(function () { return liveJob(N.base).then(function (j) { return !j; }); }, 15000)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('once the agent is deactivated, its verbs are not answered', 0.2, async function () {
     if (STOP) return false;
     return (!answers(await call(N.base, MODULE + '.debug', {}))) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the deactivated agent\'s row stays in the pane', 0.2, async function () {
     if (STOP) return false;
     return (await shows('Agent')) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the deactivated agent\'s tile goes', 0.2, async function () {
     if (STOP) return false;
     await selector('tiles');
     return ((await settled(shown)).indexOf('Agent') === -1) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the tiles to stop changing' });
+  }, { why: 'it waits for the tiles to stop changing' });
   test.run('after all that, no sidecar of the agent stands anywhere', 0.2, async function () {
     if (STOP) return false;
 
     sidecars = filesUnder(path.join(N.run, 'spirit', 'state')).concat(filesUnder(path.join(N.run, 'spirit', 'app', 'agent')))
       .filter(function (f) { return /agent[^/\\]*\.sidecar\.json$/.test(f) });
     return (!sidecars.length) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('no code or test of the agent names a sidecar', 0.2, async function () {
     if (STOP) return false;
     code = filesUnder(path.join(RUN, 'spirit', 'app', 'agent')).filter(function (f) { return /\.js$/.test(f); })
       .filter(function (f) { return /sidecar/i.test(fs.readFileSync(f, 'utf8').replace(/\/\/.*$/gm, '')); }).map(function (f) { return path.relative(RUN, f); })
       .filter(function (f) { return f !== path.relative(RUN, __filename); });
     return (!code.length) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('no code of the agent names its old folders', 0.2, async function () {
     if (STOP) return false;
 
@@ -281,11 +281,11 @@ async function rowShows(name) { const hit = await tool(name); return !!(hit && a
       .filter(function (f) { return /process\/js\/agent|shell\/agent/.test(fs.readFileSync(f, 'utf8').replace(/\/\/.*$/gm, '')); }).map(function (f) { return path.relative(RUN, f); })
       .filter(function (f) { return f !== path.relative(RUN, __filename); });
     return (!old.length) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('no uncaught error was thrown on the page during the whole suite', 0.2, async function () {
     if (STOP) return false;
 
     thrown = c.heard.filter(function (m) { return m.method === 'Runtime.exceptionThrown'; });
     return (!thrown.length) ? true : false;
-  }, test.limit.quick);
+  });
 }

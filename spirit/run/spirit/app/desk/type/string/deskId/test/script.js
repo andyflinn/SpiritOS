@@ -16,12 +16,12 @@ test.run('spirit/app/desk/type/string/deskId/script.js exists and loads', 0.2, f
   if (!fs.existsSync(FILE)) return false;
   try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
   return (!!T && typeof T === 'object') || false;
-}, test.limit.quick);
+});
 test.run('isValid answers true, the boolean, for "goal/G48", "goal/G48.4"', 0.4, function () {
   if (!T) return false;
   try { return ["goal/G48", "goal/G48.4"].every(function (v) { return T.isValid(v) === true; }) || false; } catch (e) { return false; }
-}, test.limit.quick);
+});
 test.run('isValid throws an error for "G48.4", "goal/G48.4.1", "goal/g48", "", 5', 0.4, function () {
   if (!T) return false;
   return ["G48.4", "goal/G48.4.1", "goal/g48", "", 5].every(throws) || false;
-}, test.limit.quick);
+});

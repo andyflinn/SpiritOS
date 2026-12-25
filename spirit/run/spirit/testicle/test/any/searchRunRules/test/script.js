@@ -47,7 +47,7 @@ async function verdict(which, title, plain) {
   const server = await standIn(which, plain);
   const port = server.address().port;
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function () {}, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function () {}, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   const write = process.stderr.write;
   process.stderr.write = function () { return true; };
   try {
@@ -62,19 +62,19 @@ async function verdict(which, title, plain) {
 }
 test.run('it hands out appliesTo, its resource node, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'node' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('searches that answer the same count with and without words keep the first rule', 0.4, async function () {
   return (await verdict(['keeps'], RULE_DROPPED)) === true;
-}, test.limit.quick);
+});
 test.run('a search that answers fewer rows with words is red on the first rule', 0.4, async function () {
   return (await verdict(['keeps', 'drops'], RULE_DROPPED)) === false;
-}, test.limit.quick);
+});
 test.run('a search the node refuses is red on the second rule: never green on nothing', 0.4, async function () {
   return (await verdict(['keeps', 'drops'], RULE_JUDGED)) === false;
-}, test.limit.quick);
+});
 test.run('a search with no row on the node is red on the second rule', 0.4, async function () {
   return (await verdict(['keeps', 'drops', 'empty'], RULE_JUDGED)) === false;
-}, test.limit.quick);
+});
 test.run('every search answering the same rows with and without words keeps both rules', 0.4, async function () {
   return (await verdict(['keeps', 'drops', 'empty'], RULE_JUDGED, true)) === true && (await verdict(['keeps', 'drops', 'empty'], RULE_DROPPED, true)) === true;
-}, test.limit.quick);
+});

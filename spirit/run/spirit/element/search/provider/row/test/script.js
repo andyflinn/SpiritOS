@@ -36,15 +36,15 @@ test.run("a scratch node comes up with a provider, and Chrome on its page", 0.2,
   if (!(await up())) return false;
   W.id = idOf(await call('spirit.provider.add', { icon: '🅰', label: 'zalpha', url: 'http://127.0.0.1:8881/v1' }));
   return W.id !== '' || false;
-}, test.limit.slow, SLOW);
+}, SLOW);
 test.run("create answers a row of kind provider that paints icon, label and url", 0.2, async function () {
   await mountRow(await call('spirit.provider.get', { id: W.id }));
   return soon("!!window.zel && zel.kind === 'provider' && zel.key === " + JSON.stringify(W.id) + " && " + cell('icon') + " === '🅰' && " + cell('label') + " === 'zalpha' && " + cell('url') + " === 'http://127.0.0.1:8881/v1'");
-}, test.limit.slow, SLOW);
+}, SLOW);
 test.run("a usable provider carries no mark", 0.2, async function () {
   return (await page("!!window.zel && " + cell('unusable') + " === ''")) === true;
-}, test.limit.slow, SLOW);
+}, SLOW);
 test.run("it repaints as the node changes the row", 0.2, async function () {
   await call('spirit.provider.set', { id: W.id, label: 'zbeta' });
   return soon(cell('label') + " === 'zbeta'");
-}, test.limit.slow, SLOW);
+}, SLOW);

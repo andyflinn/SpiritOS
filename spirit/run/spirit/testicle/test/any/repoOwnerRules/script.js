@@ -22,7 +22,7 @@ function checks(scriptPath, tools) {
   const test = tools.test;
   test.run('a committed test/script.json needs spirit/repo/owner.json, the owner\'s key', 0.6, function () {
     return owned(tracked(tools.run)) || false;
-  }, test.limit.quick);
+  });
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks, owned: owned };

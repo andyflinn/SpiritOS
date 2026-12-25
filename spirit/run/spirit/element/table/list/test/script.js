@@ -119,50 +119,50 @@ test.run('the shared element runs on a window of its own, over the real store, s
   AD = AT.list || {};
   w.loaded = w.required.slice();
   return true;
-}, test.limit.quick);
+});
 test.run('the file registers one element, the table editor with its create; the row editor lives in row.js', 0.2, function () {
   if (!AT) return false;
   return AT.list && typeof AT.list.create === 'function' && !AT.row ? true : false;
-}, test.limit.quick);
+});
 test.run('beside create it places titleRow, fieldLine, stretch, search, branchOf and whyOf, every pane\'s look in one place', 0.2, function () {
   if (!AT) return false;
   return ['titleRow', 'fieldLine', 'search', 'branchOf', 'whyOf'].every(function (k) { return typeof AD[k] === 'function'; }) && typeof AD.stretch === 'string'
     ? true : false;
-}, test.limit.quick);
+});
 test.run('as it loads, it requires the agent branch\'s interface, spirit/app/agent/script.js', 0.2, function () {
   if (!w || !w.loaded) return false;
   return w.loaded.indexOf('spirit/app/agent/script.js') !== -1 || false;
-}, test.limit.quick);
+});
 test.run('as it loads, it requires no data script, as only an api.js requires its data.js', 0.2, function () {
   if (!w || !w.loaded) return false;
   return !w.loaded.some(function (p) { return (/data\.js$/).test(p); }) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('titleRow draws the agent-title row, its icon and then the words, each in a part of its own', 0.2, function () {
   if (!E.agentTable || !AD.titleRow) return false;
   const tr = AD.titleRow({ icon: '🏢' }, ['Add', 'Provider']);
   return (/class="agent-title"/).test(tr) && tr.indexOf('🏢') !== -1 && /<b>Add<\/b>/.test(tr) && /<span>Provider<\/span>/.test(tr) ? true : false;
-}, test.limit.quick);
+});
 test.run('titleRow sets its words as a title, bigger and semibold (Andy: "a bit more title-like a bit bigger")', 0.2, function () {
   if (!E.agentTable || !AD.titleRow) return false;
   const tr = AD.titleRow({ icon: '🏢' }, ['Add', 'Provider']);
   return (/font-size:1\.3em/).test(tr) && /font-weight:600/.test(tr) ? true : false;
-}, test.limit.quick);
+});
 test.run('titleRow escapes what it shows', 0.2, function () {
   if (!E.agentTable || !AD.titleRow) return false;
   return AD.titleRow({ icon: '<x>' }, ['a&b']).indexOf('<x>') === -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('fieldLine draws the label, a 1em gap, then the input to the right edge', 0.2, function () {
   if (!E.agentTable || !AD.titleRow) return false;
   const fl = AD.fieldLine('L', '<input>');
   let css = ''; try { css = fs.readFileSync(path.join(RUN, 'spirit', 'shell', 'shell.css'), 'utf8'); } catch (e) { css = ''; }
   const rule = (/\.agent-line\s*\{([^}]*)\}/.exec(css) || [])[1] || '';
   return (/display:flex/).test(fl) && /class="agent-line"/.test(fl) && !/gap:/.test(fl) && /gap:\s*1em/.test(rule) && /flex:1 1 0/.test(fl) ? true : false;
-}, test.limit.quick);
+});
 test.run('branchOf a table is spirit.app.agent/<table>, no node in it, as the agent branch\'s cache names it', 0.2, function () {
   if (!E.agentTable || !AD.titleRow) return false;
   return AD.branchOf('persona') === BRANCH('persona') ? true : false;
-}, test.limit.quick);
+});
 test.run('with no agent branch\'s cache on the page, branchOf refuses and says why', 0.2, function () {
   if (!E.agentTable || !AD.titleRow) return false;
   const keptAD = w.agentRows;
@@ -171,7 +171,7 @@ test.run('with no agent branch\'s cache on the page, branchOf refuses and says w
   try { drawn = AD.branchOf('persona'); } catch (e) { why = e; }
   w.agentRows = keptAD;
   return !!why && /agent/.test(String(why.message)) && /cache/.test(String(why.message)) ? true : false;
-}, test.limit.quick);
+});
 
 const U = { bare: null, made: null };
 test.run('agentTable.create with empty options throws nothing and says it is not configured', 0.2, function () {
@@ -180,17 +180,17 @@ test.run('agentTable.create with empty options throws nothing and says it is not
   let threw = null;
   try { U.made = E.agentTable.create(U.bare, {}); } catch (e) { threw = e; }
   return !threw && !!U.made && /not configured/.test(U.bare.textContent) ? true : false;
-}, test.limit.quick);
+});
 test.run('the unconfigured table\'s destroy leaves the box empty', 0.2, function () {
   if (!U.made || typeof U.made.destroy !== 'function') return false;
   U.made.destroy();
   return U.bare.innerHTML === '' ? true : false;
-}, test.limit.quick);
+});
 test.run('whyOf a refusal is the server\'s own reason, else the refusal\'s words, else refused', 0.2, function () {
   if (!E.agentTable || !AD.titleRow) return false;
   return AD.whyOf(refused('job takes no argument verb')) === 'job takes no argument verb' && AD.whyOf(new Error('bad')) === 'bad' && AD.whyOf(null) === 'refused'
     ? true : false;
-}, test.limit.quick);
+});
 
 const T = { left: null, t: null, list: null, rows: [] };
 const detail = {
@@ -204,32 +204,32 @@ test.run('its title row is the table\'s icon and its title, from the detail pane
   T.t = E.agentTable.create(T.left, { table: 'provider', detail: detail, row: function (b, key, added, row) { T.rows.push({ box: b, key: key, added: added, row: row }); return { destroy: function () {} }; } });
   await settle();
   return T.left.innerHTML.indexOf('Model providers') !== -1 && T.left.innerHTML.indexOf('🏢') !== -1 && /class="agent-title"/.test(T.left.innerHTML) ? true : false;
-}, test.limit.quick);
+});
 test.run('it has an Add button', 0.2, function () {
   if (!T.left) return false;
   return the(T.left, 'add') && /Add a provider/.test(T.left.innerHTML) ? true : false;
-}, test.limit.quick);
+});
 test.run('its list is a probabilitySearch in its own box, searched as it is made (Andy: "must be immediately shown")', 0.2, function () {
   if (!T.left) return false;
   T.list = w.searches[0];
   return T.list && T.list.host === the(T.left, 'list') && T.list.refreshed >= 1 ? true : false;
-}, test.limit.quick);
+});
 test.run('it searches the agent server\'s provider.search verb, seated in the branch spirit.app.agent/provider of the store', 0.2, function () {
   if (!T.list) return false;
   return T.list.o.branch === 'spirit/app/agent/script.js' && T.list.o.verb === 'provider.search' && !!T.list.o.data && typeof T.list.o.data.watch === 'function' && T.list.o.data.path === BRANCH('provider') ? true : false;
-}, test.limit.quick);
+});
 test.run('its search asks with the text, and names no op', 0.2, function () {
   if (!T.list) return false;
   return JSON.stringify(T.list.o.args('ab')) === JSON.stringify({ text: 'ab' }) ? true : false;
-}, test.limit.quick);
+});
 test.run('every row is shown by its icon and its label alone (Andy: "will only show: icon and label")', 0.2, function () {
   if (!T.list) return false;
   return JSON.stringify((T.list.o.columns || []).map(function (c) { return c.field; })) === '["icon","label"]' ? true : false;
-}, test.limit.quick);
+});
 test.run('a row\'s name is its icon and its label, as a picker shows it', 0.2, function () {
   if (!T.list) return false;
   return T.list.o.name({ icon: '🏢', label: 'One' }) === '🏢 One' ? true : false;
-}, test.limit.quick);
+});
 
 test.run('picking a row opens it in the detail pane by its key, not added, with its row', 0.2, function () {
   if (!T.list) return false;
@@ -237,7 +237,7 @@ test.run('picking a row opens it in the detail pane by its key, not added, with 
   const rows = T.rows;
   return rows.length === 1 && rows[0].box === detail.center && rows[0].key === 'KP' && rows[0].added === false && rows[0].row.label === 'One'
     ? true : false;
-}, test.limit.quick);
+});
 
 const ADD = { opened0: 0 };
 test.run('pressing Add asks the server nothing: no row is made', 0.2, async function () {
@@ -247,12 +247,12 @@ test.run('pressing Add asks the server nothing: no row is made', 0.2, async func
   ADD.opened0 = T.rows.length;
   the(T.left, 'add').click(); await settle();
   return !w.calls.some(function (c) { return c.verb === 'add' || (c.args && c.args.op); }) ? true : false;
-}, test.limit.quick);
+});
 test.run('it opens an editor with no row of its own, in Add mode', 0.2, function () {
   if (!T.list) return false;
   const rows = T.rows;
   return rows.length === ADD.opened0 + 1 && !rows[rows.length - 1].key && rows[rows.length - 1].added === true ? true : false;
-}, test.limit.quick);
+});
 
 test.run('given an add function, Add calls it and asks the server nothing', 0.2, async function () {
   if (!T.list) return false;
@@ -263,7 +263,7 @@ test.run('given an add function, Add calls it and asks the server nothing', 0.2,
   await settle();
   the(left2, 'add').click(); await settle();
   return own.length === 1 && typeof own[0] === 'function' && w.calls.length === 0 ? true : false;
-}, test.limit.quick);
+});
 
 const COLS = [{ field: 'icon', from: 'providerIcon', label: '' }, { field: 'label', from: 'modelName', label: 'Model', sort: 'text' }];
 const OWN = { left3: null, b0: null, n3: 0, pressed: [] };
@@ -276,21 +276,21 @@ test.run('each button is drawn on the Add line, by its label, Add kept', 0.2, as
   await settle();
   OWN.b0 = the(OWN.left3, 'button0');
   return !!OWN.b0 && OWN.left3.innerHTML.indexOf('provider models') !== -1 && !!the(OWN.left3, 'add') ? true : false;
-}, test.limit.quick);
+});
 test.run('a button pressed calls its press()', 0.2, function () {
   if (!OWN.left3) return false;
   if (OWN.b0) OWN.b0.click();
   return OWN.pressed.length === 1 ? true : false;
-}, test.limit.quick);
+});
 test.run('the columns a table hands are the list\'s, in place of icon and label', 0.2, function () {
   if (!OWN.left3) return false;
   const l3 = w.searches[OWN.n3];
   return l3 && l3.o.columns === COLS ? true : false;
-}, test.limit.quick);
+});
 test.run('a table that hands none keeps icon and label', 0.2, function () {
   if (!T.list) return false;
   return JSON.stringify((T.list.o.columns || []).map(function (c) { return c.field; })) === '["icon","label"]' ? true : false;
-}, test.limit.quick);
+});
 
 test.run('given add false, no Add is drawn, but its buttons and title row are', 0.2, async function () {
   if (!T.list) return false;
@@ -300,10 +300,10 @@ test.run('given add false, no Add is drawn, but its buttons and title row are', 
     buttons: [{ label: 'provider models', press: function () {} }] });
   await settle();
   return !the(left4, 'add') && !/Add a model/.test(left4.innerHTML) && !!the(left4, 'button0') && /class="agent-title"/.test(left4.innerHTML) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('destroy destroys the list and empties the box', 0.2, function () {
   if (!T.list) return false;
   T.t.destroy();
   return T.list.destroyed && T.left.innerHTML === '' ? true : false;
-}, test.limit.quick);
+});

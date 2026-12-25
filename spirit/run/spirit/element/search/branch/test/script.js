@@ -57,14 +57,14 @@ test.run('the branch picker runs on a bare window', 0.2, async function () {
   E = global.window.spirit.element || {};
   made = E.search && E.search.branch;
   return true;
-}, test.limit.quick);
+});
 test.run('it requires its two halves, the file selector and the verb dropdown, through spirit.requireScript', 0.2, function () {
   if (!required) return false;
   return [FILES, VERBS].every(function (p) { return required.indexOf(p) !== -1; }) ? true : false;
-}, test.limit.quick);
+});
 test.run('it registers spirit.element.search.branch with a create', 0.2, function () {
   return !!made && typeof made.create === 'function' ? true : false;
-}, test.limit.quick);
+});
 test.run('create appends its root to its container and answers it, nothing chosen: branch, verb and value empty', 0.2, async function () {
   if (!made) return false;
   box = element('div');
@@ -73,77 +73,77 @@ test.run('create appends its root to its container and answers it, nothing chose
   files = selectors[0];
   verbs = verbHalves[0];
   return (box.children.length === 1 && box.children[0] === root && root.branch === '' && root.verb === '' && root.value === '' && /\bbranch-picker\b/.test(root.className)) || false;
-}, test.limit.quick);
+});
 test.run('its branch half is the file selector as a dropdown, its placeholder and all handed on', 0.2, function () {
   if (!files) return false;
   return files.o.face === 'dropdown' && files.o.placeholder === 'choose a branch…' && files.o.all === 'every branch' ? true : false;
-}, test.limit.quick);
+});
 test.run('the file selector lists branch folders alone: a folder the tree marks a branch, never a plain folder or a file', 0.2, function () {
   if (!files || typeof files.o.folder !== 'function') return false;
   const f = files.o.folder;
   return (f({ kind: 'folder', branch: true, path: 'spirit/fs' }) === true && f({ kind: 'folder', path: 'spirit/fs/server' }) === false &&
     f({ kind: 'file', branch: true, path: 'spirit/fs/script.js' }) === false && f(null) === false) || false;
-}, test.limit.quick);
+});
 test.run('a branch folder is shown by its spirit path', 0.2, function () {
   if (!files || typeof files.o.name !== 'function') return false;
   return files.o.name({ path: 'spirit/app/desk' }) === 'spirit.app.desk' ? true : false;
-}, test.limit.quick);
+});
 test.run('picking a branch folder makes its spirit path the branch and the value, no verb, with one bubbling change', 0.2, function () {
   if (!files) return false;
   const before = changes();
   files.o.pick({ kind: 'folder', branch: true, path: 'spirit/app/desk' });
   const e = root.events[root.events.length - 1];
   return (root.branch === 'spirit.app.desk' && root.verb === '' && root.value === 'spirit.app.desk' && changes() === before + 1 && e.bubbles === true) || false;
-}, test.limit.quick);
+});
 test.run('the verb half is shown the chosen branch', 0.2, async function () {
   if (!verbs) return false;
   await settle();
   const last = verbs.shown[verbs.shown.length - 1] || {};
   return last.branch === 'spirit.app.desk' || false;
-}, test.limit.quick);
+});
 test.run('picking a branch, the branch picker never asks the node for its whole api tree', 0.2, function () {
   if (!verbs) return false;
   return treeAsked === 0 || false;
-}, test.limit.quick);
+});
 test.run("picking a branch, the branch picker hands the verb half that branch to show its verbs, and loads no script.js of the branch itself", 0.2, function () {
   if (!required || !verbs || !verbHalves.length) return false;
   const shown = verbHalves[0].shown || [];
   return shown.length > 0 && shown[shown.length - 1].branch === 'spirit.app.desk' && required.indexOf('spirit/app/desk/script.js') === -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('a verb chosen limits the value to the branch, a dot and the verb, with one change of its own', 0.2, function () {
   if (!verbs) return false;
   const before = changes();
   verbs.value = 'read';
   verbs.dispatchEvent(new Event('change', { bubbles: true }));
   return root.verb === 'read' && root.value === 'spirit.app.desk.read' && changes() === before + 1 ? true : false;
-}, test.limit.quick);
+});
 test.run('All Verbs chosen again leaves the branch alone as the value', 0.2, function () {
   if (!verbs) return false;
   verbs.value = '';
   verbs.dispatchEvent(new Event('change', { bubbles: true }));
   return root.verb === '' && root.value === 'spirit.app.desk' ? true : false;
-}, test.limit.quick);
+});
 test.run('another branch picked drops the verb chosen for the last one', 0.2, function () {
   if (!files || !verbs) return false;
   verbs.value = 'write';
   verbs.dispatchEvent(new Event('change', { bubbles: true }));
   files.o.pick({ kind: 'folder', branch: true, path: 'spirit/fs' });
   return root.branch === 'spirit.fs' && root.verb === '' && root.value === 'spirit.fs' ? true : false;
-}, test.limit.quick);
+});
 test.run('the same branch picked again says nothing', 0.2, function () {
   if (!files) return false;
   const before = changes();
   files.o.pick({ kind: 'folder', branch: true, path: 'spirit/fs' });
   return changes() === before ? true : false;
-}, test.limit.quick);
+});
 test.run('a cleared pick leaves nothing chosen', 0.2, function () {
   if (!files) return false;
   files.o.pick(null);
   return root.branch === '' && root.verb === '' && root.value === '' ? true : false;
-}, test.limit.quick);
+});
 test.run('destroy takes its root out of its container and lets both halves go', 0.2, async function () {
   if (!files || !verbs) return false;
   root.destroy();
   await settle();
   return box.children.length === 0 && files.destroyed === true && verbs.destroyed === true ? true : false;
-}, test.limit.quick);
+});

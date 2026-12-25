@@ -54,7 +54,7 @@ test.run('api.js loads as spirit.js runs it on a page: its text run with module,
   } catch (e) { return false; }
   W.names = W.api && Array.isArray(W.api.verbs) ? W.api.verbs.slice() : [];
   return true;
-}, test.limit.quick);
+});
 test.run('it lists its verbs by name, and spirit.requireScript hands it with each one\'s request from its <verb>.json', 0.2, async function () {
   if (!W.names.length || !W.names.every(function (n) { return typeof n === 'string'; })) return false;
   let b = null; try { b = await LOADER.requireScript('spirit/net/script.js'); } catch (e) { return false; }
@@ -63,19 +63,19 @@ test.run('it lists its verbs by name, and spirit.requireScript hands it with eac
   Object.keys(b.verbs).forEach(function (v) { W.verbs[v] = VR.shapeOf(b.verbs[v]); });
   if (JSON.stringify(Object.keys(W.verbs).sort()) !== JSON.stringify(W.names.slice().sort())) return false;
   return W.names.every(function (v) { let j = null; try { j = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'net', v + '.json'), 'utf8')); } catch (e) { return false; } return !!j && JSON.stringify(VR.shapeOf(j.request)) === JSON.stringify(W.verbs[v]); }) || false;
-}, test.limit.quick);
+});
 test.run('it asks for its companion data.js, spirit/net/client/script.js, and for nothing else', 0.2, function () {
   if (!W.asked) return false;
   return W.asked.length === 1 && W.asked[0] === 'spirit/net/client/script.js' ? true : false;
-}, test.limit.quick);
+});
 test.run('the one server, spirit/server/script.js, mounts the net branch it finds in the fs cache', 0.2, function () {
   return mounted('spirit.net').then(function (m) { W.mounted = m; return !!W.mounted || false; }, function () { return false; });
-}, test.limit.slow, { why: 'it loads the one server to mount the branch, which takes past a second on Windows' });
+}, { why: 'it loads the one server to mount the branch, which takes past a second on Windows' });
 
 test.run('it exports its verbs and nothing else: it names no branch of its own', 0.2, function () {
   if (!W.api) return false;
   return Object.keys(W.api).join() === 'verbs' || false;
-}, test.limit.quick);
+});
 test.run('every verb\'s arguments are a plain object, each rule one of spirit.js\'s standard rules, \'?\' optional', 0.2, function () {
   if (!W.api) return false;
   if (!isPlain(W.verbs)) return false;
@@ -90,7 +90,7 @@ test.run('every verb\'s arguments are a plain object, each rule one of spirit.js
     });
   });
   return bad.length === 0 || false;
-}, test.limit.quick);
+});
 
 test.run('it declares every verb the node mounts for the branch, and no other', 0.2, function () {
   if (!W.api) return false;
@@ -99,21 +99,21 @@ test.run('it declares every verb the node mounts for the branch, and no other', 
   const here = W.names.slice().sort();
   if (!node.length) return false;
   return JSON.stringify(node) === JSON.stringify(here) || false;
-}, test.limit.quick);
+});
 test.run('its node work hands each verb a handler and no request or reply of its own: those are its <verb>.json\'s', 0.2, function () {
   if (!W.api) return false;
   const c = W.loaded && W.loaded.checked['spirit.net'];
   const work = c && c.verbs;
   if (!isPlain(work) || !W.names.length) return false;
   return W.names.every(function (v) { const e = work[v]; return isPlain(e) && typeof e.handler === 'function' && !('request' in e) && !('reply' in e); }) || false;
-}, test.limit.quick);
+});
 
 test.run('fetch takes an http or https address, and nothing else', 0.2, function () {
   if (!W.api) return false;
   return (passes('fetch', { url: 'https://example.com/a' }) && passes('fetch', { url: 'http://example.com' }) && refusedAs('fetch', { url: 'file:///etc/passwd' }) === 'bad-request' && refusedAs('fetch', {}) === 'bad-request') || false;
-}, test.limit.quick);
+});
 test.run('its method, headers, body and timeoutMs may be left out, each of its kind when given', 0.2, function () {
   if (!W.api) return false;
   const all = { url: 'https://example.com', method: 'POST', headers: { a: 'b' }, body: 'x', timeoutMs: 5000 };
   return (passes('fetch', all) && refusedAs('fetch', { url: 'https://example.com', timeoutMs: '5000' }) === 'bad-request' && refusedAs('fetch', { url: 'https://example.com', headers: [] }) === 'bad-request') || false;
-}, test.limit.quick);
+});

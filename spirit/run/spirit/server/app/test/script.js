@@ -428,11 +428,11 @@ function gateSection() {
     });
     G.r = await Promise.all([s.route({ own: { garbage: 12345 } }), s.route({ shared: { garbage: 12345 } })]);
     return (G.accepted.length === 1 && G.r[0].status === 200) || false;
-  }, test.limit.quick);
+  });
   test.run('a verb with no check of its own is refused that garbage by the gate', 0.2, function () {
     if (!G.r) return false;
     return (!!G.r[1].body && G.r[1].body.code === 'no-such-argument') || false;
-  }, test.limit.quick);
+  });
   const Z = { out: null };
   test.run('a server whose gate answers status 0 answers that call 502 and still answers the next', 0.8, function () {
     const src = [
@@ -450,10 +450,10 @@ function gateSection() {
     const r = childNode.run({ args: ['-e', src, dir], cwd: RUN, limitMs: 20000 });
     try { Z.out = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (e) { Z.out = null; }
     return (!!Z.out && Z.out.zero === 502) || false;
-  }, test.limit.slow, { why: 'it spawns an app server process and calls it twice' });
+  }, { why: 'it spawns an app server process and calls it twice' });
   test.run('after the 502, the server answers ping 200: it did not die', 0.8, function () {
     return (!!Z.out && Z.out.ping === 200) || false;
-  }, test.limit.quick);
+  });
 }
 
 let realPutBack = false;
@@ -495,78 +495,78 @@ function stateCachePart() {
     const nodeId = LOADER.requireScript('spirit/client/script.js').nodeId(SENDER_F);
     if (nodeId.length > 10) id = nodeId;
     return nodeId.length > 10 || false;
-  }, test.limit.slow, { why: 'it plants the follower and the branch it keeps in the lab tree' });
+  }, { why: 'it plants the follower and the branch it keeps in the lab tree' });
 
   let inCache = null;
   test.run('what it kept in spirit/state/follower/cache/ comes back at its start', 0.2, async function () {
     if (noTree()) return false;
     inCache = await runFollower(function () { fs.writeFileSync(path.join(cache, id + '.json'), JSON.stringify({ key: SENDER_F, run: 'r', n: 1, rows: [{ kept: cache }] })); });
     return (!!inCache.rowSeen && inCache.rowSeen.kept === cache) || false;
-  }, test.limit.slow, { why: 'it starts the follower in the suite\'s own process and saves its cache' });
+  }, { why: 'it starts the follower in the suite\'s own process and saves its cache' });
   test.run('its cache.dump writes the cache there again, as spirit/state/follower/cache/<id>.json', 0.2, function () {
     if (!inCache) return false;
     const wrote = Array.isArray(inCache.saved) ? inCache.saved.map(function (f) { return f.file; }) : [];
     return (wrote.indexOf(id + '.json') !== -1 && fs.existsSync(path.join(cache, id + '.json'))) || false;
-  }, test.limit.quick);
+  });
   test.run('no cache file is written in spirit/state/follower/ itself', 0.2, function () {
     if (noTree()) return false;
     const top = fs.existsSync(state) ? fs.readdirSync(state).filter(function (f) { return /\.json$/.test(f) && f !== 'node.json'; }) : [];
     return !top.length || false;
-  }, test.limit.quick);
+  });
 
   const OTHER = 'MCowBQYDK2VwAyEANrNqPPaIac2/NlIHC7C+LoalDe0ub7RvS7U4c6P+lzQ=';
   test.run('a cache file named for one sender but holding another\'s key is not read, because a file is read only under its own sender\'s name', 0.8, async function () {
     if (noTree()) return false;
     const swapped = await runFollower(function () { fs.writeFileSync(path.join(cache, id + '.json'), JSON.stringify({ key: OTHER, run: 'r', n: 1, rows: [{ kept: 'swapped' }] })); });
     return (swapped.up && !swapped.rowSeen) || false;
-  }, test.limit.slow, { why: 'it starts the follower in the suite\'s own process and saves its cache' });
+  }, { why: 'it starts the follower in the suite\'s own process and saves its cache' });
   test.run('a .tmp is never read back', 0.2, async function () {
     if (noTree()) return false;
     const half = await runFollower(function () { fs.writeFileSync(path.join(cache, id + '.json.tmp'), JSON.stringify({ key: SENDER_F, run: 'r', n: 1, rows: [{ kept: 'half' }] })); });
     return (half.up && !half.rowSeen) || false;
-  }, test.limit.slow, { why: 'it starts the follower in the suite\'s own process and saves its cache' });
+  }, { why: 'it starts the follower in the suite\'s own process and saves its cache' });
   test.run('with a broken cache file the server still starts, reads nothing back, and saves', 0.2, async function () {
     if (noTree()) return false;
     const broken = await runFollower(function () { fs.writeFileSync(path.join(cache, id + '.json'), '{"key": "' + SENDER_F + '", "rows": [ {"kept": '); });
     return (broken.up && !broken.rowSeen && Array.isArray(broken.saved)) || false;
-  }, test.limit.slow, { why: 'it starts the follower in the suite\'s own process and saves its cache' });
+  }, { why: 'it starts the follower in the suite\'s own process and saves its cache' });
   test.run('with cached rows that are no list, nothing is read back and the server saves on', 0.2, async function () {
     if (noTree()) return false;
     const shape = await runFollower(function () { fs.writeFileSync(path.join(cache, id + '.json'), JSON.stringify({ key: SENDER_F, run: 7, n: -3, rows: 'not a list' })); });
     return (shape.up && !shape.rowSeen && Array.isArray(shape.saved)) || false;
-  }, test.limit.slow, { why: 'it starts the follower in the suite\'s own process and saves its cache' });
+  }, { why: 'it starts the follower in the suite\'s own process and saves its cache' });
   test.run('after all of it spirit/state/follower/ holds nothing beside cache/ and its socket', 0.2, function () {
     if (noTree()) return false;
     const strays = fs.existsSync(state) ? fs.readdirSync(state).filter(function (f) { return ['cache', 'data', 'node.json', 'door.sock'].indexOf(f) === -1; }) : [];
     return !strays.length || false;
-  }, test.limit.quick);
+  });
 }
 
 function ownPart() {
   test.run('appServer exports appApiPath', 0.2, function () {
     const A0 = subject();
     return typeof A0.appApiPath === 'function' || false;
-  }, test.limit.quick);
+  });
   test.run('the appApiPath of an app by its id spirit.app.<name> is spirit/app/<name>/script.js', 0.2, function () {
     const A0 = subject();
     const fp = typeof A0.appApiPath === 'function' ? A0.appApiPath(BRANCH_ID) : null;
     return fp === 'spirit/app/' + BRANCH + '/script.js' || false;
-  }, test.limit.quick);
+  });
   test.run('the appApiPath of an id whose folder holds no manifest.json is still its script.js, never an api.js', 0.2, function () {
     const A0 = subject();
     const fp = typeof A0.appApiPath === 'function' ? A0.appApiPath(idOf('zzNoManifest')) : null;
     return fp === 'spirit/app/zzNoManifest/script.js' || false;
-  }, test.limit.quick);
+  });
   test.run('no app folder of spirit/app/ holds a branch/ folder', 0.2, function () {
     const apps = path.join(RUN, 'spirit', 'app');
     let names = [];
     try { names = fs.readdirSync(apps, { withFileTypes: true }).filter(function (d) { return d.isDirectory(); }).map(function (d) { return d.name; }); } catch (e) { names = []; }
     return (names.length > 0 && !names.some(function (n) { return fs.existsSync(path.join(apps, n, 'branch')); })) || false;
-  }, test.limit.quick);
+  });
   test.run('no file names the deskAgent server', 0.2, function () {
     const namers = codeTexts().filter(function (c) { return c.f !== FILE && c.f !== SELF_FILE && /['"]deskAgent\/|deskAgent\.js\b/.test(c.t); });
     return namers.length === 0 || false;
-  }, test.limit.quick);
+  });
 
   test.run('no code file names DEPENDENCIES or hands serve() a dependencies list', 0.2, function () {
     const named = codeTexts().filter(function (c) { return c.f !== SELF_FILE && !/[\\/]test[\\/]/.test(c.f); }).filter(function (c) {
@@ -574,12 +574,12 @@ function ownPart() {
       return /DEPENDENCIES/.test(t) || /\bdependencies\s*:/.test(t) || /opts\.dependencies|withDependencies|checkDependencies/.test(t);
     });
     return named.length === 0 || false;
-  }, test.limit.quick);
+  });
 
   test.run('no app folder holds a <name>Bundles.json', 0.2, function () {
     const bundleFiles = jsonFiles(path.join(RUN, 'spirit', 'app'), []).filter(function (f) { return /Bundles\.json$/.test(f); });
     return bundleFiles.length === 0 || false;
-  }, test.limit.quick);
+  });
 
 
   const O = { A: null, s: null, D: null };
@@ -592,7 +592,7 @@ function ownPart() {
     O.A = A; O.s = s; O.D = D;
     await pollUntil(function () { return post('ping', {}, SELF).then(function (r) { return r.status === 200; }); }, 5000);
     return (!!D && typeof D.getPath === 'function' && !!s && typeof s.subscribe === 'function') || false;
-  }, test.limit.quick);
+  });
 
   test.run('a subscribe follows the publisher\'s key and asks its branch to subscribe it', 0.2, async function () {
     if (noServer()) return false;
@@ -601,14 +601,14 @@ function ownPart() {
     await pollUntil(function () { return has(1) && has(2) && asked.some(function (a) { return a.verb === 'spirit.grant.add'; }); }, 5000);
     return (first === true && asked.some(function (a) { return a.verb === 'subscribe' && a.key === PUBLISHER; }) && asked.some(function (a) { return a.verb === 'spirit.grant.add'; }))
       || false;
-  }, test.limit.quick);
+  });
   test.run('the bootstrap lands in the cache with both items', 0.2, function () {
     if (noServer()) return false;
     return (has(1) && has(2)) || false;
-  }, test.limit.quick);
+  });
   test.run('every delivery is a bundle, one JSON array of rows in one peerPost', 0.2, function () {
     return (posts.length > 0 && posts.every(Array.isArray)) || false;
-  }, test.limit.quick);
+  });
 
   let before = 0;
   test.run('twenty rows published, twenty landed', 0.2, async function () {
@@ -623,11 +623,11 @@ function ownPart() {
     await pollUntil(function () { for (let i = 10; i < 30; i++) if (!has(i)) return false; return true; }, 5000);
     const landed = []; for (let i = 10; i < 30; i++) if (has(i)) landed.push(i);
     return landed.length === 20 || false;
-  }, test.limit.slow, { why: 'it holds a delivery, lets it go and waits for the twenty rows' });
+  }, { why: 'it holds a delivery, lets it go and waits for the twenty rows' });
   test.run('nineteen rows backed up behind a held one went in a bundle, not one peerPost each', 0.2, function () {
     if (noServer()) return false;
     return posts.length - before <= 3 || false;
-  }, test.limit.quick);
+  });
 
   test.run('leave ends the process only once what was published has reached the subscribers', 0.4, async function () {
     if (noServer()) return false;
@@ -644,7 +644,7 @@ function ownPart() {
       await pollUntil(function () { return left; }, 5000);
       return (waited && left) || false;
     } finally { process.exit = real; }
-  }, test.limit.slow, { why: 'it holds a delivery and waits for the process to be let go' });
+  }, { why: 'it holds a delivery and waits for the process to be let go' });
 
   let again = null;
   test.run('dropped by a refused delivery, it subscribes again and is handed the rows it missed', 0.2, async function () {
@@ -661,31 +661,31 @@ function ownPart() {
     again = await O.s.subscribe(PUBLISHER, ID);
     await pollUntil(hasAll([30, 31, 32, 33]), 5000);
     return (again === true && has(30) && has(31) && has(32)) || false;
-  }, test.limit.slow, { why: 'it waits out a refused delivery and a new subscribe' });
+  }, { why: 'it waits out a refused delivery and a new subscribe' });
   test.run('a row naming another key in its to is handed all the same, in the subscribe again\'s catch-up', 0.2, function () {
     if (noServer()) return false;
     return (again === true && has(32) && has(33)) || false;
-  }, test.limit.quick);
+  });
   test.run('a row naming another key in its to is delivered all the same when it is published live', 0.2, async function () {
     if (noServer() || again !== true) return false;
     O.A.publish(Object.assign(row(item(34)), { to: ['MCowBQYDK2VwAyEAKEYSOMEONEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=-ELSE'] }));
     await pollUntil(hasAll([34]), 5000);
     return has(34) || false;
-  }, test.limit.slow, { why: 'it waits for the live row to land' });
+  }, { why: 'it waits for the live row to land' });
   test.run('spirit/server/app/script.js reads no to of a row', 0.2, function () {
     let t = '';
     try { t = fs.readFileSync(FILE, 'utf8'); } catch (e) { t = ''; }
     return (t !== '' && !/\brow\.to\b|\.to\.map\(|function forKey\(/.test(t)) || false;
-  }, test.limit.quick);
+  });
   test.run('the sender\'s log answers the subscribe again, with no bootstrap, and the cache is not replaced', 0.2, function () {
     if (noServer()) return false;
     return (bootstraps === before && has(2)) || false;
-  }, test.limit.quick);
+  });
   test.run('the subscribe again carries the position the client holds', 0.2, function () {
     const subArgs = asked.filter(function (a) { return a.verb === 'subscribe'; }).map(function (a) { return a.args; });
     const last = subArgs[subArgs.length - 1] || {};
     return (subArgs.length >= 2 && JSON.stringify(last) !== JSON.stringify(subArgs[0])) || false;
-  }, test.limit.quick);
+  });
 
   test.run('with nine rows missed past a log of five, the sender pushes in full', 0.2, async function () {
     if (noServer()) return false;
@@ -699,20 +699,20 @@ function ownPart() {
     await O.s.subscribe(PUBLISHER, ID);
     await pollUntil(function () { const one = itemOf('a1'); return bootstraps === before + 1 && !!one && one.title === 'item 1, pushed'; }, 5000);
     return bootstraps === before + 1 || false;
-  }, test.limit.slow, { why: 'it waits out a refused delivery and a new subscribe' });
+  }, { why: 'it waits out a refused delivery and a new subscribe' });
   test.run('the push takes precedence, so a row it carries replaces the one kept', 0.2, function () {
     if (noServer()) return false;
     const one1 = itemOf('a1');
     return (!!one1 && one1.title === 'item 1, pushed') || false;
-  }, test.limit.quick);
+  });
   test.run('the push drops nothing it does not carry, so items the push leaves out stay kept', 0.2, function () {
     if (noServer()) return false;
     return (has(2) && has(30)) || false;
-  }, test.limit.quick);
+  });
   test.run('a row never delivered is not invented by the push', 0.2, function () {
     if (noServer()) return false;
     return !has(45) || false;
-  }, test.limit.quick);
+  });
   test.run('its place in the stream moved to the push, so subscribed again it is handed nothing older and pushed nothing again', 0.2, async function () {
     if (noServer()) return false;
     const pushedAt = bootstraps;
@@ -725,7 +725,7 @@ function ownPart() {
     const pushEnd = ends[ends.length - 1] || {};
     return (asked.filter(function (a) { return a.verb === 'subscribe'; }).length === subsBefore + 1 && bootstraps === pushedAt && lastSub.since === pushEnd.n && lastSub.run === pushEnd.run)
       || false;
-  }, test.limit.quick);
+  });
 
   const L = { subs: 0, boots: 0, posts: 0 };
   test.run('rows held at the subscriber until it lets them go still land and none is dropped', 0.2, async function () {
@@ -742,12 +742,12 @@ function ownPart() {
     release();
     await pollUntil(hasAll([60, 61, 62]), 5000);
     return (has(60) && has(61) && has(62)) || false;
-  }, test.limit.slow, { why: 'it holds the rows at the subscriber, then lets them go' });
+  }, { why: 'it holds the rows at the subscriber, then lets them go' });
   test.run('what piled up while the first was out goes in one bundle after it', 0.2, function () {
     if (noServer()) return false;
     const sentLate = posts.slice(L.posts).filter(Array.isArray);
     return (sentLate.length === 2 && sentLate[1].length === 2) || false;
-  }, test.limit.quick);
+  });
   test.run('the subscriber was never dropped, so the next row comes with no subscribe again and no push', 0.2, async function () {
     if (noServer()) return false;
     O.A.publish(row(item(63)));
@@ -755,10 +755,10 @@ function ownPart() {
     const subs = asked.filter(function (a) { return a.verb === 'subscribe'; }).length;
     return (has(63) && bootstraps === L.boots && subs === L.subs)
       || false;
-  }, test.limit.quick);
+  });
   test.run('appServer.js races no delivery and no subscribe against a clock of its own', 0.2, function () {
     return !/FAST_MS|Promise\.race/.test(fs.readFileSync(FILE, 'utf8')) || false;
-  }, test.limit.quick);
+  });
 
   const R = {};
   const asOwner = function (verb, args) {
@@ -785,14 +785,14 @@ function ownPart() {
     try { j = JSON.parse(listenersText()); } catch (e) { j = null; }
     const t = JSON.stringify(j);
     return !!j && t.indexOf(SUB_KEY) !== -1 && t.indexOf('spirit.zzbranch') !== -1 || false;
-  }, test.limit.quick);
+  });
   test.run('an unsubscribe takes its key out of clientListeners.json', 0.2, async function () {
     if (noServer()) return false;
     if (listenersText().indexOf(SUB_KEY) === -1) return false;
     await post('unsubscribe', {}, SUB_KEY);
     const t = listenersText();
     return t !== '' && t.indexOf(SUB_KEY) === -1 || false;
-  }, test.limit.quick);
+  });
   const asOwnerOnly = function (verb, args) {
     return new Promise(function (resolve) {
       const req = http.request({ socketPath: PIPE, path: '/', method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Spirit-Caller': SELF, 'X-Spirit-Owner': '1' } }, function (res) {
@@ -808,57 +808,57 @@ function ownPart() {
     if (noServer()) return false;
     const r = await asOwner('whoami', {});
     return r.status === 200 && !!r.body && r.body.owner === true && r.body.loopback === true || false;
-  }, test.limit.quick);
+  });
   test.run('the owner\'s call without the loopback mark reaches the server as owner, not loopback', 0.2, async function () {
     if (noServer()) return false;
     const r = await asOwnerOnly('whoami', {});
     return r.status === 200 && !!r.body && r.body.owner === true && r.body.loopback === false || false;
-  }, test.limit.quick);
+  });
   test.after(function () { try { fs.rmSync(remoteFile, { force: true }); } catch (e) {  } });
   test.run('the app server refuses the bare word api, bad-request: it answers no api tree', 0.2, async function () {
     if (noServer()) return false;
     globalThis.spirit.nodeFacts = Object.assign({}, globalThis.spirit.nodeFacts || {}, { key: SELF, label: 'this node' });
     const t = await asOwner('api', {});
     return (t.status === 400 && !!t.body && t.body.code === 'bad-request') || false;
-  }, test.limit.quick);
+  });
   test.run('remote is an auto-verb: the server serves it', 0.2, async function () {
     if (noServer()) return false;
     const t = await asOwner('remote', { zzNoSuchArgument: 1 });
     return (t.status >= 400 && t.status < 500 && !!t.body && typeof t.body.code === 'string' && t.body.code !== 'no-such-verb') || false;
-  }, test.limit.quick);
+  });
   test.run('remote called empty by the owner answers { current, items, more }, current this node in server mode', 0.2, async function () {
     if (noServer()) return false;
     const a = R.list = await asOwner('remote', {});
     const b = a.body || {};
     return (a.status === 200 && b.current === SELF && Array.isArray(b.items) && typeof b.more === 'boolean') || false;
-  }, test.limit.quick);
+  });
   test.run('its list holds this node first, each row only a key and a label', 0.2, function () {
     const b = (R.list && R.list.body) || {};
     const items = Array.isArray(b.items) ? b.items : [];
     return (items.length > 0 && items[0].key === SELF && items.every(function (i) { return JSON.stringify(Object.keys(i).sort()) === '["key","label"]'; })) || false;
-  }, test.limit.quick);
+  });
   test.run('a peer asking remote is refused', 0.2, async function () {
     if (noServer()) return false;
     const a = await post('remote', {}, 'MCowBQYDK2VwAyEAKEYOTHERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=');
     return (a.status >= 400 && a.status < 500) || false;
-  }, test.limit.quick);
+  });
   test.run('remote with a peer id switches to client mode and answers { current } naming that peer', 0.2, async function () {
     if (noServer()) return false;
     const a = await asOwner('remote', { id: PUBLISHER });
     R.switched = a.status === 200 && !!a.body && a.body.current === PUBLISHER && JSON.stringify(Object.keys(a.body)) === '["current"]';
     return R.switched || false;
-  }, test.limit.quick);
+  });
   test.run('the choice is kept in spirit/state/<appServerName>/remote.json', 0.2, function () {
     if (!R.switched) return false;
     let held = null; try { held = JSON.parse(fs.readFileSync(remoteFile, 'utf8')); } catch (e) { held = null; }
     return (!!held && JSON.stringify(held).indexOf(PUBLISHER) !== -1) || false;
-  }, test.limit.quick);
+  });
   test.run('in client mode the owner\'s ask goes to the sibling, and its answer comes back', 0.2, async function () {
     if (!R.switched) return false;
     const at = asked.length;
     const a = await asOwner('ping', {});
     return (a.status === 200 && !!a.body && a.body.pong === 'sibling' && asked.slice(at).some(function (x) { return x.verb === 'sibling.ping' && x.key === PUBLISHER; })) || false;
-  }, test.limit.quick);
+  });
   test.run('in client mode two asks of the owner at once both answer, the second going to the sibling only once the first ended', 0.2, async function () {
     if (!R.switched) return false;
     const at = asked.length;
@@ -874,18 +874,18 @@ function ownPart() {
     const pings = asked.slice(at).filter(function (x) { return x.verb === 'sibling.ping'; });
     return (both.length === 2 && both.every(function (a) { return a.status === 200 && !!a.body && a.body.pong === 'sibling'; })
       && pings.length === 2 && pings[0].end > 0 && pings[1].start >= pings[0].end) || false;
-  }, test.limit.quick);
+  });
   test.run('in client mode a peer\'s post is refused with a code saying it is in client mode', 0.2, async function () {
     if (!R.switched) return false;
     const a = await post('ping', {}, 'MCowBQYDK2VwAyEAKEYOTHERAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=');
     return (a.status >= 400 && a.status < 500 && !!a.body && /client/i.test(String(a.body.code || ''))) || false;
-  }, test.limit.quick);
+  });
   test.run('in client mode the chosen sibling\'s publishings still land', 0.2, async function () {
     if (!R.switched) return false;
     O.A.publish(row(item(70)));
     await pollUntil(hasAll([70]), 5000);
     return has(70) || false;
-  }, test.limit.slow, { why: 'it waits for the row to land' });
+  }, { why: 'it waits for the row to land' });
   test.run('in client mode a row the sibling streams in is published to this node\'s own pages too', 0.2, async function () {
     if (!R.switched) return false;
     const last = posts.filter(Array.isArray).map(function (b) { return b[b.length - 1]; }).filter(function (e) { return e && e.run; }).pop();
@@ -895,22 +895,22 @@ function ownPart() {
     await pollUntil(function () { return (fake.eventStream.published || []).slice(before).some(function (e) { return e && e.item && e.item.id === 'a81'; }); }, 5000);
     const heard = (fake.eventStream.published || []).slice(before).some(function (e) { return e && e.item && e.item.id === 'a81'; });
     return (sent.status === 200 && heard) || false;
-  }, test.limit.quick);
+  });
   test.run('remote with this node\'s id switches home: { current } is this node and its own verb answers again', 0.2, async function () {
     if (!R.switched) return false;
     const a = await asOwner('remote', { id: SELF });
     const p = await asOwner('ping', {});
     return (a.status === 200 && !!a.body && a.body.current === SELF && p.status === 200 && !!p.body && p.body.pong === true) || false;
-  }, test.limit.quick);
+  });
   test.run('a switch publishes remote to its own pages, with current and the list', 0.2, function () {
     if (!R.switched) return false;
     const seen = (fake.eventStream.published || []).map(function (e) { return e && e.remote; }).filter(Boolean);
     return (seen.some(function (r) { return r.current === PUBLISHER && Array.isArray(r.items); }) && seen.some(function (r) { return r.current === SELF; })) || false;
-  }, test.limit.quick);
+  });
   test.run('remote is never delivered to the peers subscribed to it', 0.2, function () {
     if (!R.switched) return false;
     return !posts.some(function (p) { return JSON.stringify(p).indexOf('"remote"') !== -1; }) || false;
-  }, test.limit.quick);
+  });
   const LATE = 'MCowBQYDK2VwAyEAKEYLATEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
   const held = function () { try { return JSON.parse(fs.readFileSync(remoteFile, 'utf8')); } catch (e) { return null; } };
   const jobWrote = function () {
@@ -925,14 +925,14 @@ function ownPart() {
     jobWrote();
     const a = await asOwner('remote', {});
     return a.status === 200 && keysOf(a)[0] === SELF && keysOf(a).indexOf(LATE) !== -1 || false;
-  }, test.limit.quick);
+  });
   test.run('remote {} starts spirit.job.peerbranchsearch.run with its own branch as targetBranch', 0.2, async function () {
     if (noServer()) return false;
     const at = search.runs.length;
     await asOwner('remote', {});
     await pollUntil(function () { return search.runs.length > at; }, 5000);
     return search.runs.slice(at).some(function (r) { return JSON.stringify(r) === JSON.stringify({ targetBranch: ID }); }) || false;
-  }, test.limit.quick);
+  });
   test.run('remote {} asks no contact itself, the search job does', 0.2, async function () {
     if (noServer()) return false;
     const at = asked.length;
@@ -940,7 +940,7 @@ function ownPart() {
     await asOwner('remote', {});
     await pollUntil(function () { return search.runs.length > runsAt; }, 5000);
     return !asked.slice(at).some(function (x) { return x.verb === 'sibling.remote'; }) || false;
-  }, test.limit.quick);
+  });
   test.run('a refused search run is no error: remote {} answers the saved list', 0.2, async function () {
     if (noServer()) return false;
     jobWrote();
@@ -951,7 +951,7 @@ function ownPart() {
     const b = await asOwner('remote', {});
     search.refuse = false;
     return search.runs.length > at && a.status === 200 && b.status === 200 && keysOf(b).indexOf(LATE) !== -1 && knows() || false;
-  }, test.limit.quick);
+  });
   test.run('a switch keeps the list the search job wrote: the app replaces the choice only', 0.2, async function () {
     if (noServer()) return false;
     jobWrote();
@@ -959,7 +959,7 @@ function ownPart() {
     const kept = sw.status === 200 && (held() || {}).current === PUBLISHER && knows();
     await asOwner('remote', { id: SELF });
     return kept && knows() || false;
-  }, test.limit.quick);
+  });
   test.run('the app writes remote.json by rename, never over the standing file', 0.2, async function () {
     if (noServer()) return false;
     jobWrote();
@@ -968,7 +968,7 @@ function ownPart() {
     const after = fs.statSync(remoteFile).ino;
     await asOwner('remote', { id: SELF });
     return sw.status === 200 && after !== before || false;
-  }, test.limit.quick);
+  });
 
   test.run('in client mode, a subscribe the sibling did not take is asked again by itself until one is taken', 0.2, async function () {
     if (noServer()) return false;
@@ -978,7 +978,7 @@ function ownPart() {
     const again = flaky.length >= 2;
     await asOwner('remote', { id: SELF });
     return again || false;
-  }, test.limit.long, { why: 'it polls until the sibling is asked to subscribe again' });
+  }, { why: 'it polls until the sibling is asked to subscribe again' });
 
   const SIDES = ['listener', 'remote', 'subscribe', 'unsubscribe'];
   const sided = function (r) { return Array.isArray(r.verbs) && SIDES.every(function (v) { return r.verbs.indexOf(v) !== -1; }) && r.verbs.indexOf('streamListener') === -1; };
@@ -986,12 +986,12 @@ function ownPart() {
     const r = await runScenario('publisherOnly', 'zzpubonly');
     clearCache('zzpubonly');
     return sided(r) || false;
-  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
+  }, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
   test.run('a server with a stream only, as deskClient is, names listener, subscribe, unsubscribe and remote, and no streamListener', 0.2, async function () {
     const r = await runScenario('streamOnly', 'zzstreamonly');
     clearCache('zzstreamonly');
     return sided(r) || false;
-  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
+  }, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
   const SELFSUB = {};
   test.run('a desk-shaped server in client mode keeps the sibling\'s rows as spirit/state/<server>/cache/<sibling>.json', 0.2, async function () {
     clearCache(BRANCH);
@@ -1000,7 +1000,7 @@ function ownPart() {
     const f = r.file || {};
     return (r.switched === 200 && r.pushed === 200 && r.streamed === 200 && f.key === PUBLISHER && f.run === 'r1' && f.n === 3
       && Array.isArray(f.ids) && ['head', 'a1', 'a2'].every(function (id) { return f.ids.indexOf(id) !== -1; })) || false;
-  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
+  }, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
   const SW = {};
   test.run("switched to a remote and sent a row, the server holds that row in its branch's client", 0.2, async function () {
     clearCache('zzswitchprobe');
@@ -1008,71 +1008,71 @@ function ownPart() {
     clearCache('zzswitchprobe');
     const r = SW.r || {};
     return (r.toFirst === 200 && r.firstPush === 200 && !!r.first && r.first.a1 === true) || false;
-  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
+  }, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
   test.run("switched to a second remote, the server holds only that remote's rows: the first remote's row is gone from memory", 0.2, function () {
     const r = SW.r || {};
     return (r.toSecond === 200 && r.secondPush === 200 && !!r.second && r.second.p7 === true && r.second.a1 === false) || false;
-  }, test.limit.quick);
+  });
   test.run("switched back, the first remote's rows come back from its cache file and the second remote's leave memory", 0.2, function () {
     const r = SW.r || {};
     return (r.toBack === 200 && !!r.back && r.back.a1 === true && r.back.p7 === false) || false;
-  }, test.limit.quick);
+  });
   test.run("each remote's rows are saved in the cache file named by its id: cache/<remote id>.json", 0.2, function () {
     const f = (SW.r || {}).files || {};
     const name = String((SW.r || {}).publisherFile || '');
     return (namesSender(name.replace(/\.json$/, '')) && Array.isArray(f.publisher) && f.publisher.indexOf('a1') !== -1 && f.publisher.indexOf('p7') === -1 &&
       Array.isArray(f.peer) && f.peer.indexOf('p7') !== -1 && f.peer.indexOf('a1') === -1) || false;
-  }, test.limit.quick);
+  });
   test.run('a cache file holds no branch field: its folder already names the branch', 0.2, function () {
     const f = (SW.r || {}).files || {};
     return (Array.isArray(f.fields) && f.fields.length > 0 && f.fields.indexOf('branch') === -1) || false;
-  }, test.limit.quick);
+  });
   test.run('in client mode a subscribe under this node\'s own key publishes the cache to its pages, none by peerPost', 0.2, function () {
     const r = SELFSUB.client || {};
     return (r.selfStatus === 200 && allOf(r.toPages) && Array.isArray(r.byPost) && r.byPost.length === 0) || false;
-  }, test.limit.quick);
+  });
   test.run('in server mode a subscribe under this node\'s own key publishes its bootstrap to its pages, none by peerPost', 0.2, async function () {
     clearCache('zzselfserver');
     const r = await runScenario('selfServer', 'zzselfserver');
     clearCache('zzselfserver');
     return (r.selfStatus === 200 && allOf(r.toPages) && Array.isArray(r.byPost) && r.byPost.length === 0) || false;
-  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
+  }, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
 
   const C = {};
   test.run('a client with the cache switch on takes the push', 0.2, async function () {
     clearCache('cacheprobe');
     C.one = await runScenario('first', 'cacheprobe');
     return (C.one.subscribed === true && !!C.one.one && !!C.one.two) || false;
-  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
+  }, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
   test.run('it saves the cache as spirit/state/<client>/<sender key>.json', 0.2, function () {
     const file = cacheFile('cacheprobe');
     let text = '';
     try { text = fs.readFileSync(file, 'utf8'); } catch (e) { text = ''; }
     return text.indexOf('item 2') !== -1 || false;
-  }, test.limit.quick);
+  });
   test.run('started again, it reads its cache back before it subscribes', 0.2, async function () {
     C.two = await runScenario('restart', 'cacheprobe');
     return (!!C.two.readOne && !!C.two.readTwo) || false;
-  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
+  }, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
   test.run('a sender of a new run pushes in full, its rows take precedence, and a kept row it does not carry stays', 0.2, function () {
     const two = C.two || {};
     return (two.subscribed === true && two.title === 'item 1, renamed' && !!two.two) || false;
-  }, test.limit.quick);
+  });
   test.run('without the switch no cache file is kept', 0.2, async function () {
     clearCache('cacheoff');
     await runScenario('off', 'cacheoff');
     return !fs.existsSync(cacheFile('cacheoff')) || false;
-  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
+  }, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
   test.run('a sender whose branch has no folder on this node is not cached', 0.2, async function () {
     clearCache('cachenofam');
     await runScenario('nobranch', 'cachenofam', 'noSuchServer');
     return !fs.existsSync(cacheFile('cachenofam')) || false;
-  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
+  }, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
   test.run('within the limit the cache keeps every row the sender sends, no filtering on the client side', 0.2, async function () {
     clearCache('cacheevery');
     const every = await runScenario('every', 'cacheevery');
     return (Array.isArray(every.a) && every.a.length === 3 && Array.isArray(every.b) && every.b.length === 3) || false;
-  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
+  }, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
   test.run('the cache limit is observed', 0.2, async function () {
     clearCache('cachelimit');
     C.full = await runScenario('limit', 'cachelimit');
@@ -1080,12 +1080,12 @@ function ownPart() {
     try { size = fs.statSync(cacheFile('cachelimit')).size; } catch (e) { size = -1; }
     const kept = Array.isArray(C.full.kept) ? C.full.kept : [];
     return (size > CAP_BYTES / 4 && size <= CAP_BYTES && kept.length > 1 && kept.length < 141) || false;
-  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
+  }, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
   const tail = function (kept, last) { return kept.length > 1 && kept.length < 141 && kept[kept.length - 1] === last && kept.indexOf('head') === -1; };
   test.run('past the limit, a branch with no cache rules of its own loses its oldest rows first, and the newest stay', 0.2, function () {
     const kept = Array.isArray((C.full || {}).kept) ? C.full.kept : [];
     return (tail(kept, 'b70') && kept.indexOf('b1') !== -1) || false;
-  }, test.limit.quick);
+  });
   test.run('past the limit, a branch with a shed of its own is shed by it, never by the app server\'s default', 0.2, async function () {
     clearCache('cacheshed');
     const shed = await runScenario('limit', 'cacheshed', SHED_BRANCH);
@@ -1095,7 +1095,7 @@ function ownPart() {
     for (let i = 1; i <= 70; i++) sent.push('b' + i);
     const prefix = kept.length > 1 && kept.length < sent.length && kept.every(function (id, i) { return id === sent[i]; });
     return (prefix && kept.indexOf('b70') === -1) || false;
-  }, test.limit.slow, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
+  }, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
 }
 
 function sharedVerbsPart() {
@@ -1159,14 +1159,14 @@ function sharedVerbsPart() {
       if (!(await refusedToStart(start('zzfive' + i), '"' + FIVE[i] + '"'))) ok = false;
     }
     return ok;
-  }, test.limit.long, { why: 'it starts five planted app servers' });
+  }, { why: 'it starts five planted app servers' });
   test.run('a verb whose typed reply has a field named ok is not served', 0.6, async function () {
     plantApp('zzokreply', ['go'], { ok: 'spirit/type/boolean/script.js' }, '({ ok: true })');
     const run = start('zzokreply');
     const got = await answered(run, { go: {} });
     if (run.code !== null) return run.code !== 0 && run.said.indexOf('"ok"') !== -1;
     return got.status !== 0 && got.status !== 200;
-  }, test.limit.slow, { why: 'it starts a planted app server' });
+  }, { why: 'it starts a planted app server' });
   test.run('DEBUG with a wrong argument is refused in the words of spirit/server/app/verbs', 0.6, async function () {
     let rule = null;
     try { rule = JSON.parse(fs.readFileSync(path.join(TREE, 'spirit', 'server', 'app', 'verbs', 'debug.json'), 'utf8')).request; } catch (e) { return false; }
@@ -1176,7 +1176,7 @@ function sharedVerbsPart() {
     const got = await ask(run, { debug: { on: 'yes' } });
     const said = LOADER.checkArgs(idOf('zzshared') + '.debug', rule, { on: 'yes' });
     return !!said && got.status === 400 && !!got.body && got.body.error === said.message;
-  }, test.limit.slow, { why: 'it starts a planted app server' });
+  }, { why: 'it starts a planted app server' });
   test.run('the spirit object refuses a wrong argument to listener, remote and subscribe in the words of spirit/server/app/verbs', 0.6, function () {
     plantApp('zzface', ['go'], {}, '({})');
     const wrong = { listener: { json: 5 }, remote: { id: 5 }, subscribe: { branch: 5 } };
@@ -1194,11 +1194,11 @@ function sharedVerbsPart() {
       const typed = LOADER.checkArgs(idOf('zzface') + '.' + pair[0], rule, wrong[pair[0]]);
       return !!typed && pair[1] === typed.message;
     });
-  }, test.limit.slow, { why: 'it binds a planted app in a process of its own' });
+  }, { why: 'it binds a planted app in a process of its own' });
   test.run('its own code hands no request or reply sample beside a handler, and takes the five from spirit/server/app/verbs', 0.6, function () {
     const text = fs.readFileSync(FILE, 'utf8');
     return !/(^|[\s{,])(request|reply)\s*:\s*\{/.test(text) && text.indexOf('spirit/server/app/verbs/script.js') !== -1;
-  }, test.limit.quick);
+  });
 }
 function interfacePart() {
   const walk = function (dir, out) {
@@ -1220,14 +1220,14 @@ function interfacePart() {
   };
   test.run('the tree holds scripts that call appServer.serve, and a check that finds none is not a check', 0.2, function () {
     return servers.length >= 8;
-  }, test.limit.quick);
+  });
   test.run('every app\'s server/script.js, the file the node starts, exports its interface: agent, chat, desk and testicle each assign module.exports', 0.8, function () {
     const apps = fs.readdirSync(path.join(RUN, 'spirit', 'app')).filter(function (n) { return fs.existsSync(path.join(RUN, 'spirit', 'app', n, 'server', 'script.js')); });
     return (apps.length >= 4 && apps.every(function (n) { return /module\.exports\s*=/.test(fs.readFileSync(path.join(RUN, 'spirit', 'app', n, 'server', 'script.js'), 'utf8')); })) || false;
-  }, test.limit.quick);
+  });
   test.run('every script that calls appServer.serve exports what it serves: serve is handed module.exports = the verbs, or the very object the file exports', 0.8, function () {
     return (servers.length >= 8 && servers.every(exported)) || false;
-  }, test.limit.quick);
+  });
 }
 function cgiLeavesPart() {
   const NAME_ = 'zzleaves';
@@ -1311,14 +1311,14 @@ function cgiLeavesPart() {
     const stayed = run.code === null;
     release();
     return held && stayed && (await left(run)) && carried(run.answeredAtExit, '"one"') && carried(run.answeredAtExit, '"two"');
-  }, test.limit.long, { why: 'it starts a planted cgi beside a stand-in node that holds its answers until the test lets them go' });
+  }, { why: 'it starts a planted cgi beside a stand-in node that holds its answers until the test lets them go' });
   test.run('in client mode a cgi hands its pages what its sibling pushes before it leaves', 0.6, async function () {
     if (!stand.server) return false;
     const run = start({ current: SIBLING, known: [{ key: SIBLING, label: 'sibling' }] });
     const bundle = JSON.stringify([{ run: 'r1', n: 1, row: { zz: 'from-sibling' } }]);
     if ((await answered(run, { listener: { json: bundle } }, { 'X-Spirit-Caller': SIBLING })) !== 200) return false;
     return (await left(run)) && carried(run.answeredAtExit, 'from-sibling');
-  }, test.limit.long, { why: 'it starts a planted cgi beside a stand-in node' });
+  }, { why: 'it starts a planted cgi beside a stand-in node' });
   test.run('in client mode a cgi woken by its sibling\'s push does not subscribe again, so two nodes cannot wake each other forever', 0.8, async function () {
     if (!stand.server) return false;
     const client = { current: SIBLING, known: [{ key: SIBLING, label: 'sibling' }] };
@@ -1334,7 +1334,7 @@ function cgiLeavesPart() {
     if ((await answered(woken, { listener: { json: bundle } }, { 'X-Spirit-Caller': SIBLING })) !== 200) return false;
     if (!(await left(woken))) return false;
     return pageSubscribes && !subscribes(at) || false;
-  }, test.limit.long, { why: 'it starts two planted cgis beside a stand-in node' });
+  }, { why: 'it starts two planted cgis beside a stand-in node' });
 }
 
 plantBranches();
@@ -1370,5 +1370,5 @@ function killedNodePart() {
     process.kill(s.pid, 'SIGKILL');
     const ended = await until(function () { return !alive(K.app) && !fs.existsSync(pipe); }, 3000);
     return ended || false;
-  }, test.limit.quick);
+  });
 }

@@ -24,57 +24,57 @@ test.run('pack keeps the entries in order: what it packs is the first of them, a
   const got = B.pack(all);
   const want = ids(all).slice(0, ids(got).length);
   return (Array.isArray(got) && got.length >= 1 && JSON.stringify(ids(got)) === JSON.stringify(want)) || false;
-}, test.limit.quick);
+});
 test.run('pack fits one delivery: more entries than one holds are cut, and what is packed fits it', 0.2, function () {
   if (!has('pack')) return false;
   const all = many(400, 200);
   if (deliveryBytes(all) <= ROOM) return false;
   const got = B.pack(all);
   return (Array.isArray(got) && got.length >= 1 && got.length < all.length && deliveryBytes(got) <= ROOM) || false;
-}, test.limit.quick);
+});
 test.run('pack takes every entry when they all fit one delivery', 0.2, function () {
   if (!has('pack')) return false;
   const all = many(3);
   const got = B.pack(all);
   return JSON.stringify(ids(got)) === JSON.stringify(ids(all)) || false;
-}, test.limit.quick);
+});
 test.run('a single entry too big for one delivery still goes, alone', 0.2, function () {
   if (!has('pack')) return false;
   const huge = entry(1, ROOM + 1000);
   const got = B.pack([huge, entry(2)]);
   return (Array.isArray(got) && got.length === 1 && ids(got)[0] === 'a1') || false;
-}, test.limit.quick);
+});
 
 test.run('unpack returns the entries of a bundle, each a plain object, in order', 0.2, function () {
   if (!has('unpack')) return false;
   const all = many(4);
   const got = B.unpack(JSON.stringify(all));
   return (Array.isArray(got) && got.every(function (e) { return e && typeof e === 'object' && !Array.isArray(e); }) && JSON.stringify(got) === JSON.stringify(all)) || false;
-}, test.limit.quick);
+});
 test.run('unpack gives null for a delivery that is no JSON', 0.2, function () {
   if (!has('unpack')) return false;
   return B.unpack('[{"run": "r1", "n": ') === null || false;
-}, test.limit.quick);
+});
 test.run('unpack gives null for JSON that is no array', 0.2, function () {
   if (!has('unpack')) return false;
   return (B.unpack(JSON.stringify({ run: 'r1', n: 1 })) === null && B.unpack('"text"') === null) || false;
-}, test.limit.quick);
+});
 test.run('what pack packs, unpack gives back the same', 0.2, function () {
   if (!has('pack') || !has('unpack')) return false;
   const packed = B.pack(many(3));
   return JSON.stringify(B.unpack(JSON.stringify(packed))) === JSON.stringify(packed) || false;
-}, test.limit.quick);
+});
 
 const APP = path.join(RUN, 'spirit', 'server', 'app', 'script.js');
 const appText = function () { try { return fs.readFileSync(APP, 'utf8'); } catch (e) { return ''; } };
 test.run('spirit/server/app/script.js requires spirit/streamBundle/script.js', 0.2, function () {
   return /require(?:Script)?\(\s*['"]spirit\/streamBundle\/script\.js['"]\s*\)/.test(appText()) || false;
-}, test.limit.quick);
+});
 test.run('spirit/server/app/script.js parses no delivery\'s json itself', 0.2, function () {
   const t = appText();
   return (t !== '' && !/JSON\.parse\(\s*(String\()?\s*a\.json\b/.test(t)) || false;
-}, test.limit.quick);
+});
 test.run('spirit/server/app/script.js packs with the module and keeps no bundleOf of its own', 0.2, function () {
   const t = appText();
   return (t !== '' && /\.pack\(/.test(t) && !/function bundleOf\(/.test(t)) || false;
-}, test.limit.quick);
+});

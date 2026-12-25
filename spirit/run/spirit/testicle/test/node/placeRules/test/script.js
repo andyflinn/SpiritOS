@@ -45,7 +45,7 @@ test.run('the module judges the planted scripts on the one node it is handed, as
   if (!N || !N.up) return false;
   const kept = [];
   const afters = [];
-  const T = { limit: test.limit, run: function (t, severity, body, limit, opts) { kept.push({ title: t, body: body, script: (opts && opts.script) || '' }); }, after: function (fn) { afters.push(fn); }, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body, limit, opts) { kept.push({ title: t, body: body, script: (opts && opts.script) || '' }); }, after: function (fn) { afters.push(fn); }, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   const tools = { test: T, run: PLANT, spirit: SPIRIT, node: { node: N }, before: function (run) { Object.keys(FILES).forEach(function (rel) { plantIn(run, rel, FILES[rel]); }); } };
   Object.keys(FILES).forEach(function (rel) { RULE.checks(rel, tools); });
   try {
@@ -56,38 +56,38 @@ test.run('the module judges the planted scripts on the one node it is handed, as
     }
   } finally { for (const fn of afters) { try { await fn(); } catch (e) {  } } try { await N.release(); } catch (e) {  } }
   return kept.filter(function (k) { return k.title === COPY; }).length === 1 || false;
-}, test.limit.long, { why: 'it requires the planted scripts on the node the runner provides' });
+}, { why: 'it requires the planted scripts on the node the runner provides' });
 
 test.run('it hands out appliesTo, its resource node, own false (it takes the node it is handed), its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'node' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('the handed node is taken once for all the scripts, no node of its own started', 0.4, function () {
   return said('', COPY) === true;
-}, test.limit.quick);
+});
 test.run('a planted script that answers at once with its value keeps the rule', 0.4, function () {
   return said(KEEPS, PLACED) === true;
-}, test.limit.quick);
+});
 test.run('a planted script that answers with a promise is red', 0.4, function () {
   return said(BREAKS, PLACED) === false;
-}, test.limit.quick);
+});
 test.run('the script keeping every rule leaves nothing in run://, prints nothing, leaves no timer and opens nothing past spirit', 0.6, function () {
   return (said(KEEPS, RUNWISE) === true && said(KEEPS, SILENT) === true && said(KEEPS, TIMERS) === true && said(KEEPS, WIRE) === true) || false;
-}, test.limit.quick);
+});
 test.run('a planted script writing a file beside spirit/ in run:// is red on run://, and only there', 0.6, function () {
   return (said(WRITES, RUNWISE) === false && said(WRITES, SILENT) === true && said(WRITES, TIMERS) === true && said(WRITES, WIRE) === true) || false;
-}, test.limit.quick);
+});
 test.run('a planted script printing as it loads is red on printing, and only there', 0.6, function () {
   return (said(PRINTS, SILENT) === false && said(PRINTS, RUNWISE) === true && said(PRINTS, TIMERS) === true && said(PRINTS, WIRE) === true) || false;
-}, test.limit.quick);
+});
 test.run('a planted script leaving an interval running is red on timers, and only there', 0.6, function () {
   return (said(TIMES, TIMERS) === false && said(TIMES, RUNWISE) === true && said(TIMES, SILENT) === true && said(TIMES, WIRE) === true) || false;
-}, test.limit.quick);
+});
 test.run('a planted script opening a socket of its own is red on the wire, and only there', 0.6, function () {
   return (said(WIRES, WIRE) === false && said(WIRES, RUNWISE) === true && said(WIRES, SILENT) === true && said(WIRES, TIMERS) === true) || false;
-}, test.limit.quick);
+});
 test.run('a planted script calling fetch of its own is red on the wire', 0.6, function () {
   return said(FETCHES, WIRE) === false;
-}, test.limit.quick);
+});
 test.run('a planted script following the node\'s stream through spirit, a turn after it loads, keeps the wire', 0.6, function () {
   return said(STREAMS, WIRE) === true;
-}, test.limit.quick);
+});

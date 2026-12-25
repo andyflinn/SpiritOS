@@ -24,7 +24,7 @@ const EMPTY = run('empty', { 'spirit/zz/x.md': 'no script' });
 
 async function verdict(title, run) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? files() : files; if (!l || !l.length) return false; for (const f of l) { if ((await judge(f)) !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? files() : files; if (!l || !l.length) return false; for (const f of l) { if ((await judge(f)) !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   const write = process.stderr.write;
   process.stderr.write = function () { return true; };
   try {
@@ -41,37 +41,37 @@ const TITLE = 'no script names the migration of times, its helper of old texts, 
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('a script that names the migration only in a comment keeps the rule', 0.4, async function () {
   return (await verdict(TITLE, KEEPS)) === true;
-}, test.limit.quick);
+});
 test.run('a script that holds the migration of times is red on the rule', 0.4, async function () {
   return (await verdict(TITLE, BREAKS)) === false;
-}, test.limit.quick);
+});
 test.run('a script that calls the helper of old texts is red on the rule', 0.4, async function () {
   return (await verdict(TITLE, BREAKS_HELPER)) === false;
-}, test.limit.quick);
+});
 test.run('a script that names the copy kept before the dates is red on the rule', 0.4, async function () {
   return (await verdict(TITLE, BREAKS_COPY)) === false;
-}, test.limit.quick);
+});
 test.run('a test that names the migration is red on the rule: tests are judged too', 0.4, async function () {
   return (await verdict(TITLE, BREAKS_TEST)) === false;
-}, test.limit.quick);
+});
 test.run('a run with no script is red on the rule: never green on nothing', 0.4, async function () {
   return (await verdict(TITLE, EMPTY)) === false;
-}, test.limit.quick);
+});
 test.run('the migration left in nodeStore or the helper left in spirit/time is red on the rule: no exception is left', 0.4, async function () {
   return (await verdict(TITLE, LEFT_IN_NODESTORE)) === false;
-}, test.limit.quick);
+});
 test.run('the same migration left in a desk engine is red on the rule', 0.4, async function () {
   return (await verdict(TITLE, LEFT_IN_ENGINE)) === false;
-}, test.limit.quick);
+});
 
 const handTree = function (name, files) { const root = path.join(tempFolder(ROUTE + '/' + name), 'spirit', 'run'); Object.keys(files).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), files[f]); }); return root; };
 async function handed(run, scriptPath) {
   const kept = [];
   const seen = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; let ok = true; for (const f of l) { if ((await judge(f)) !== true) ok = false; } return ok; } }); }, after: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; let ok = true; for (const f of l) { if ((await judge(f)) !== true) ok = false; } return ok; } }); }, after: function () {} };
   const readFile = fs.readFileSync, readDir = fs.readdirSync;
   const rel = function (p) { return path.relative(run, String(p)).split(path.sep).join('/'); };
   const inTree = function (r) { if (r.indexOf('..') !== 0) seen.push(r); };
@@ -89,14 +89,14 @@ const HAND_TREE = handTree('handed', { 'spirit/zz/script.js': "'use strict';\nmo
 const HAND_CLEAN = 'spirit/yy/script.js', HAND_BROKEN = 'spirit/zz/script.js', HAND_TITLE = TITLE, HAND_OWN = ['spirit/yy/script.js', 'spirit/yy/test/', 'spirit/yy/test/script.js'];
 test.run('handed one script, it judges that script alone: a broken script elsewhere in the tree leaves it green', 0.4, async function () {
   return (await handed(HAND_TREE, HAND_CLEAN)).verdicts[HAND_TITLE] === true;
-}, test.limit.quick);
+});
 test.run('handed the broken script, it is red on the rule', 0.4, async function () {
   return (await handed(HAND_TREE, HAND_BROKEN)).verdicts[HAND_TITLE] === false;
-}, test.limit.quick);
+});
 test.run('handed one script, it reads no file and no folder of the tree but its own', 0.4, async function () {
   const seen = (await handed(HAND_TREE, HAND_CLEAN)).seen;
   return (seen.indexOf(HAND_CLEAN) !== -1 && seen.every(function (s) { return HAND_OWN.indexOf(s) !== -1; })) || false;
-}, test.limit.quick);
+});
 test.run('handed a script whose own test names the migration, it is red on the rule', 0.4, async function () {
   return (await handed(HAND_TREE, 'spirit/xx/script.js')).verdicts[HAND_TITLE] === false;
-}, test.limit.quick);
+});

@@ -62,7 +62,7 @@ const COMMENT_TITLE = 'every path a comment names stands in the repository';
 async function judged() {
   if (V.docs) return V;
   const kept = [];
-  const T = { limit: test.limit, run: function () {}, over: function (t, severity, files, judge) { kept.push({ title: t, files: files, judge: judge }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function () {}, over: function (t, severity, files, judge) { kept.push({ title: t, files: files, judge: judge }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks('', { test: T, run: RUN, spirit: SPIRIT, node: { node: null }, forbids: { 'spirit/rules/oneRule': ['spirit/goneForbidden/'] } });
   const two = kept.filter(function (k) { return k.title === COMMENT_TITLE; })[0];
   if (two) {
@@ -80,77 +80,77 @@ const said = async function (doc) { const v = await judged(); return Object.prot
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('the planted repository is a git tree, and every planted document is judged, by its path in the run where it lies there', 0.4, async function () {
   const v = await judged();
   const want = Object.keys(DOCS).filter(function (d) { return LEFT_OUT.indexOf(d) === -1; }).map(function (d) { return d.indexOf('spirit/run/') === 0 ? d.slice('spirit/run/'.length) : d; });
   return (made && Array.isArray(v.docs) && want.every(function (d) { return v.docs.indexOf(d) !== -1; })) || false;
-}, test.limit.quick);
+});
 test.run('a document naming a script, a host script and a folder that stand keeps the rule', 0.4, async function () {
   return (await said('KEEPS.md')) === true;
-}, test.limit.quick);
+});
 test.run('a document in the run naming a file beside it and one from the run keeps the rule', 0.4, async function () {
   return (await said('spirit/here/NEAR.md')) === true;
-}, test.limit.quick);
+});
 test.run('old paths in Andy\'s quoted words, *"..."* or a "> " line, are left as he said them', 0.4, async function () {
   return (await said('QUOTED.md')) === true;
-}, test.limit.quick);
+});
 test.run('a path with a placeholder or a pattern in it names a shape, and is not judged', 0.4, async function () {
   return (await said('SHAPES.md')) === true;
-}, test.limit.quick);
+});
 test.run('a planted zz name is not judged', 0.4, async function () {
   return (await said('PLANTED.md')) === true;
-}, test.limit.quick);
+});
 test.run('what a running node makes, spirit/state/ and the lab\'s trees, is not judged', 0.4, async function () {
   return (await said('RUNTIME.md')) === true;
-}, test.limit.quick);
+});
 test.run('a quote of Andy holding escaped or plain quotes inside ends at its "*, so the paths inside it are his and left alone', 0.4, async function () {
   return (await said('ESCAPED.md')) === true;
-}, test.limit.quick);
+});
 test.run('Andy\'s own notes, andy/, and the reports publishdata writes into platform/ are not judged', 0.4, async function () {
   const v = await judged();
   return (Array.isArray(v.docs) && LEFT_OUT.every(function (d) { return v.docs.indexOf(d) === -1; })) || false;
-}, test.limit.quick);
+});
 test.run('a document naming a script that is gone is red', 0.6, async function () {
   return (await said('GONE.md')) === false;
-}, test.limit.quick);
+});
 test.run('a document naming a host script that is gone is red', 0.6, async function () {
   return (await said('GONEHOST.md')) === false;
-}, test.limit.quick);
+});
 test.run('a document naming a folder that is gone is red', 0.6, async function () {
   return (await said('GONEFOLDER.md')) === false;
-}, test.limit.quick);
+});
 test.run('every planted script is judged under the comments\' title', 0.4, async function () {
   const v = await judged();
   return (Array.isArray(v.scripts) && Object.keys(SCRIPTS).every(function (s) { return v.scripts.indexOf(s) !== -1; })) || false;
-}, test.limit.quick);
+});
 test.run('a script whose comments name paths that stand, and an old one only in Andy\'s quoted words, keeps the rule', 0.4, async function () {
   return (await saidOf('spirit/keeps/script.js')) === true;
-}, test.limit.quick);
+});
 test.run('a gone path in a script\'s code, not its comments, is not this rule\'s', 0.4, async function () {
   return (await saidOf('spirit/inCode/script.js')) === true;
-}, test.limit.quick);
+});
 test.run('a rule module naming in its comments a gone path it hands out as forbidden keeps the rule', 0.4, async function () {
   return (await saidOf('spirit/rules/oneRule/script.js')) === true;
-}, test.limit.quick);
+});
 test.run('a /* inside a // comment opens no block: the code below it is not read as a comment', 0.4, async function () {
   return (await saidOf('spirit/slashStarInLine/script.js')) === true;
-}, test.limit.quick);
+});
 test.run('a /* or */ inside a string or a template opens and closes no block', 0.4, async function () {
   return (await saidOf('spirit/slashStarInString/script.js')) === true;
-}, test.limit.quick);
+});
 test.run('a // inside a regular expression or a string is no comment', 0.4, async function () {
   return (await saidOf('spirit/inRegex/script.js')) === true;
-}, test.limit.quick);
+});
 test.run('Andy\'s words quoted over two comment lines are his and left alone', 0.4, async function () {
   return (await saidOf('spirit/quoteOverLines/script.js')) === true;
-}, test.limit.quick);
+});
 test.run('a // comment after a string holding /* is still read, and naming a gone script it is red', 0.6, async function () {
   return (await saidOf('spirit/afterString/script.js')) === false;
-}, test.limit.quick);
+});
 test.run('a // comment naming a gone script is red', 0.6, async function () {
   return (await saidOf('spirit/breaksLine/script.js')) === false;
-}, test.limit.quick);
+});
 test.run('a /* */ comment naming a gone folder is red', 0.6, async function () {
   return (await saidOf('spirit/breaksBlock/script.js')) === false;
-}, test.limit.quick);
+});

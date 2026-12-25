@@ -37,7 +37,7 @@ async function verdict(scriptPath) {
   const RULE = module_();
   if (!RULE) return null;
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; for (const f of l) { if ((await judge(f)) !== true) return false; } return true; } }); } };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; for (const f of l) { if ((await judge(f)) !== true) return false; } return true; } }); } };
   RULE.checks(scriptPath, { test: T, run: PLANT, spirit: SPIRIT, node: { node: null } });
   const one = kept.filter(function (t) { return t.title === TITLE; })[0];
   if (!one) return null;
@@ -47,30 +47,30 @@ async function verdict(scriptPath) {
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   const RULE = module_();
   return (!!RULE && typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('it says one test, under the words of the box: no production code reads production code', 0.4, function () {
   const RULE = module_();
   if (!RULE) return false;
   const titles = [];
-  RULE.checks(LITERAL, { test: { limit: test.limit, run: function (t) { titles.push(t); }, over: function (t) { titles.push(t); } }, run: PLANT, spirit: SPIRIT, node: { node: null } });
+  RULE.checks(LITERAL, { test: { run: function (t) { titles.push(t); }, over: function (t) { titles.push(t); } }, run: PLANT, spirit: SPIRIT, node: { node: null } });
   return (titles.length === 1 && titles[0] === TITLE) || false;
-}, test.limit.quick);
+});
 
-test.run('a script that reads another script by a path of its own, as text, is red', 0.4, async function () { return (await verdict(LITERAL)) === false; }, test.limit.quick);
-test.run('a script that reads a script.js named by its parts (join(app, "cgi", "script.js")) is red', 0.4, async function () { return (await verdict(PARTS)) === false; }, test.limit.quick);
-test.run('a script that reads a .js from a variable it set to one is red', 0.4, async function () { return (await verdict(VARIABLE)) === false; }, test.limit.quick);
-test.run('a script that reads one with the promise read (fs.promises.readFile) is red', 0.4, async function () { return (await verdict(ASYNC_READ)) === false; }, test.limit.quick);
-test.run('a script that opens one as a stream (createReadStream) is red', 0.4, async function () { return (await verdict(STREAM)) === false; }, test.limit.quick);
-test.run('a script that asks loadFile for an app\'s cgi script (the line 84 of monitor/task) is red', 0.4, async function () { return (await verdict(LOADFILE)) === false; }, test.limit.quick);
+test.run('a script that reads another script by a path of its own, as text, is red', 0.4, async function () { return (await verdict(LITERAL)) === false; });
+test.run('a script that reads a script.js named by its parts (join(app, "cgi", "script.js")) is red', 0.4, async function () { return (await verdict(PARTS)) === false; });
+test.run('a script that reads a .js from a variable it set to one is red', 0.4, async function () { return (await verdict(VARIABLE)) === false; });
+test.run('a script that reads one with the promise read (fs.promises.readFile) is red', 0.4, async function () { return (await verdict(ASYNC_READ)) === false; });
+test.run('a script that opens one as a stream (createReadStream) is red', 0.4, async function () { return (await verdict(STREAM)) === false; });
+test.run('a script that asks loadFile for an app\'s cgi script (the line 84 of monitor/task) is red', 0.4, async function () { return (await verdict(LOADFILE)) === false; });
 
-test.run('a script that loads another (require, requireScript) is green: loading stays', 0.4, async function () { return (await verdict(LOADING)) === true; }, test.limit.quick);
-test.run('a script that serves a script file is green: serving stays', 0.4, async function () { return (await verdict(SERVING)) === true; }, test.limit.quick);
-test.run('a script that reads a json or a markdown file is green: what is no code', 0.4, async function () { return (await verdict(DATA)) === true; }, test.limit.quick);
-test.run('a script that reads the markdown named after a script (basename(script, ".js") + ".md") is green: the .js it strips is no file it reads', 0.4, async function () { return (await verdict(NAMED_DATA)) === true; }, test.limit.quick);
-test.run('a script whose comment names a read, and nothing else does, is green', 0.4, async function () { return (await verdict(COMMENT)) === true; }, test.limit.quick);
-test.run('a test script that reads code is green: tests are not production', 0.4, async function () { return (await verdict(A_TEST)) === true; }, test.limit.quick);
-test.run('a script that reads nothing is green, the one it might read too', 0.4, async function () { return (await verdict(OTHER)) === true; }, test.limit.quick);
+test.run('a script that loads another (require, requireScript) is green: loading stays', 0.4, async function () { return (await verdict(LOADING)) === true; });
+test.run('a script that serves a script file is green: serving stays', 0.4, async function () { return (await verdict(SERVING)) === true; });
+test.run('a script that reads a json or a markdown file is green: what is no code', 0.4, async function () { return (await verdict(DATA)) === true; });
+test.run('a script that reads the markdown named after a script (basename(script, ".js") + ".md") is green: the .js it strips is no file it reads', 0.4, async function () { return (await verdict(NAMED_DATA)) === true; });
+test.run('a script whose comment names a read, and nothing else does, is green', 0.4, async function () { return (await verdict(COMMENT)) === true; });
+test.run('a test script that reads code is green: tests are not production', 0.4, async function () { return (await verdict(A_TEST)) === true; });
+test.run('a script that reads nothing is green, the one it might read too', 0.4, async function () { return (await verdict(OTHER)) === true; });
 test.run('handed no script it judges every production script the repository tracks: red while one reads, a row for each', 0.4, async function () {
   if (!GIT.made) return false;
   return (await verdict('')) === false;
-}, test.limit.quick);
+});

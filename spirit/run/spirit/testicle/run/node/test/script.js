@@ -17,7 +17,7 @@ const log = function () { return require(LOG); };
 function rule(name, resource, own) {
   return "'use strict';\n" +
     "function checks(p, tools) { (require(" + JSON.stringify(LOG) + ").zzNodeCalls = require(" + JSON.stringify(LOG) + ").zzNodeCalls || []).push({ name: '" + name + "', path: p, node: tools.node });\n" +
-    "  tools.test.run('" + name + " said', 0.2, function () { return true; }, tools.test.limit.quick); }\n" +
+    "  tools.test.run('" + name + " said', 0.2, function () { return true; }); }\n" +
     "module.exports = { appliesTo: function () { return true; }, resource: '" + resource + "', own: " + own + ", forbids: [], checks: checks };\n";
 }
 const G = 'spirit/testicle/test/zz/';
@@ -30,7 +30,6 @@ function keeper() {
   const kept = [];
   const afters = [];
   const T = {
-    limit: test.limit,
     run: function (title, severity, body) { kept.push({ title: title, body: body }); },
     forScript: function (s, fn) { fn(); }, after: function (fn) { afters.push(fn); }, hold: function () {}, release: function () {},
   };
@@ -48,22 +47,22 @@ async function verdict(r, title) { const k = r.kept.filter(function (x) { return
 
 test.run('its node set up and up, its setup step is green by its name', 0.4, async function () {
   return (await verdict(await ran(true), 'the shared scratch node comes up')) === true;
-}, test.limit.quick);
+});
 test.run('its node not coming up, its setup step is red by its name, and the modules still run', 0.4, async function () {
   const r = await ran(false);
   return ((await verdict(r, 'the shared scratch node comes up')) === false && r.calls.length === 2) || false;
-}, test.limit.quick);
+});
 test.run('it runs the node modules and no module of another resource', 0.4, async function () {
   const r = await ran(true);
   const names = r.calls.map(function (c) { return c.name; }).sort();
   return names.join() === 'zzOwn,zzShared' || false;
-}, test.limit.quick);
+});
 test.run('the module sharing the node gets the run\'s node, the one with own true a holder of its own, empty', 0.4, async function () {
   const r = await ran(true);
   const shared = r.calls.filter(function (c) { return c.name === 'zzShared'; })[0];
   const own = r.calls.filter(function (c) { return c.name === 'zzOwn'; })[0];
   return (!!shared && !!own && shared.node.node === r.node && own.node.node === null && own.node.own === true) || false;
-}, test.limit.quick);
+});
 test.run('its node is let go once the run ends', 0.4, async function () {
   return (await ran(true)).node.released === true;
-}, test.limit.quick);
+});

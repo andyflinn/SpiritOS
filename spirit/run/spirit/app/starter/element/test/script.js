@@ -61,34 +61,34 @@ test.run('the starter element\'s create is on the spirit object at its path', 0.
   const E = ((W.w.win.spirit.app || {}).starter || {}).element;
   W.E = E;
   return !!E && typeof E.create === 'function' ? true : false;
-}, test.limit.quick);
+});
 test.run('create answers an object with destroy', 0.2, function () {
   if (!W.E || typeof W.E.create !== 'function') return false;
   W.box = node('<div>');
   const made = W.made = W.E.create(W.box, {});
   return !!made && typeof made.destroy === 'function' ? true : false;
-}, test.limit.quick);
+});
 
 test.run('it asks spirit.card once', 0.2, async function () {
   if (!W.box) return false;
   await settle();
   return W.w.asked.length === 1 && W.w.asked[0].verb === 'spirit.card' ? true : false;
-}, test.limit.quick);
+});
 test.run('it requires the spirit branch, and nothing else', 0.2, function () {
   if (!W.w) return false;
   return W.w.required.length >= 1 && W.w.required.every(function (p) { return p === 'spirit/script.js'; }) || false;
-}, test.limit.quick);
+});
 
 test.run('the node\'s name is drawn', 0.2, function () {
   if (!W.box) return false;
   const text = W.box.textContent;
   return /node: probe-node/.test(text) || false;
-}, test.limit.quick);
+});
 test.run('its description is drawn', 0.2, function () {
   if (!W.box) return false;
   const text = W.box.textContent;
   return /description: a node for the test/.test(text) || false;
-}, test.limit.quick);
+});
 
 test.run('a refused card draws a refused row with its error', 0.2, async function () {
   const r = world(new Error('no such verb'));
@@ -96,13 +96,13 @@ test.run('a refused card draws a refused row with its error', 0.2, async functio
   r.win.spirit.app.starter.element.create(rbox, {});
   await settle();
   return /refused: no such verb/.test(rbox.textContent) || false;
-}, test.limit.quick);
+});
 
 test.run('destroy leaves the container empty', 0.2, function () {
   if (!W.made || typeof W.made.destroy !== 'function') return false;
   W.made.destroy();
   return W.box.innerHTML === '' && W.box.kids.length === 0 ? true : false;
-}, test.limit.quick);
+});
 test.run('an answer after destroy draws nothing', 0.2, async function () {
   let release = null;
   const late = world({ name: 'late', description: 'late' }, new Promise(function (r2) { release = r2; }));
@@ -111,7 +111,7 @@ test.run('an answer after destroy draws nothing', 0.2, async function () {
   release();
   await settle();
   return !/late/.test(lbox.textContent) || false;
-}, test.limit.quick);
+});
 
 const PARTS = S.appParts('spirit/app/starter');
 const partThere = function (rel) { return fs.existsSync(path.join(RUN, rel)); };
@@ -120,18 +120,18 @@ test.run('its identity has the label Starter and is not intrinsic', 0.2, functio
   const m = manifest();
   const i = m || {};
   return i.label === 'Starter' && i.intrinsic === false ? true : false;
-}, test.limit.quick);
+});
 test.run('its manifest holds icon, label and intrinsic alone: no description', 0.2, function () {
   const m = manifest();
   return (!!m && JSON.stringify(Object.keys(m).sort()) === JSON.stringify(['icon', 'intrinsic', 'label'])) || false;
-}, test.limit.quick);
+});
 test.run('its face is its element/script.js', 0.2, function () {
   return (partThere(PARTS.face) && fs.existsSync(FILE)) || false;
-}, test.limit.quick);
+});
 test.run('it shows in the shell: spirit.isAppPath takes it, an app of the new format by its face', 0.2, function () {
   const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
   return (S.isAppPath('spirit/app/starter', partThere, read) === true && !partThere('spirit/app/starter/starter.json')) || false;
-}, test.limit.quick);
+});
 test.run('the node starts nothing for it: no server/script.js and no cgi/script.js', 0.2, function () {
   return (!!manifest() && !partThere(PARTS.server) && !partThere(PARTS.cgi)) || false;
-}, test.limit.quick);
+});

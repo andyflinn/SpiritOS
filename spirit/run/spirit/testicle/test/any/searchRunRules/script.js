@@ -104,7 +104,7 @@ test.run('the node its runner hands it is up, its search apps on and its rows pl
   if (N.planted.failed.length) process.stderr.write('searchRunRules, not planted: ' + N.planted.failed.join('; ') + '\n');
   N.node.planted = !N.planted.failed.length;
   return N.node.planted || false;
-}, test.limit.slow, { why: 'it turns on the search apps on the node it is handed and plants a row for each search' });
+}, { why: 'it turns on the search apps on the node it is handed and plants a row for each search' });
 let asked = null;
 async function askAll() {
   if (asked) return asked;
@@ -127,7 +127,7 @@ test.run('every search answers as many rows for words that fit nothing as for no
     .map(function (a) { return a.call + ': ' + a.none.length + ' rows with no words, ' + a.words.length + ' with words'; });
   if (bad.length) process.stderr.write('searchRunRules: ' + bad.join('; ') + '\n');
   return !bad.length || false;
-}, test.limit.slow, { why: 'it asks every search verb twice' });
+}, { why: 'it asks every search verb twice' });
 test.run('every search was judged: none refused, none without a row on the node', 0.4, async function () {
   if (!N.node || !N.node.up) return false;
   const all = await askAll();
@@ -136,7 +136,7 @@ test.run('every search was judged: none refused, none without a row on the node'
     .map(function (a) { return a.call + (a.none && a.words ? ': no row' : ': refused'); });
   if (bad.length) process.stderr.write('searchRunRules, judged nothing: ' + bad.join('; ') + '\n');
   return !bad.length || false;
-}, test.limit.slow, { why: 'it asks every search verb twice' });
+}, { why: 'it asks every search verb twice' });
 }
 
 const FORBIDS_NAMES = [];

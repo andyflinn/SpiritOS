@@ -25,29 +25,29 @@ test.run('spirit/type/string/signature/script.js exists and loads', 0.2, functio
   if (!fs.existsSync(FILE)) return false;
   try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
   return (!!T && typeof T === 'object' && typeof T.isValid === 'function' && typeof T.defaultValue === 'function') || false;
-}, test.limit.quick);
+});
 test.run('isValid answers true, the boolean, for six signatures spirit/relayAuth/script.js signed', 0.4, function () {
   if (!T || SIGNED.length !== 6) return false;
   try { return SIGNED.every(function (v) { return T.isValid(v) === true; }) || false; } catch (e) { return false; }
-}, test.limit.quick);
+});
 test.run('its defaultValue passes isValid', 0.2, function () {
   if (!T) return false;
   try { return T.isValid(T.defaultValue()) === true || false; } catch (e) { return false; }
-}, test.limit.quick);
+});
 test.run('isValid throws for what is no string: undefined, null, 7, an object', 0.2, function () {
   if (!T) return false;
   return [undefined, null, 7, { sig: SIGNED[0] }].every(throws) || false;
-}, test.limit.quick);
+});
 test.run('isValid throws for an empty string and for words: "", "not a signature"', 0.2, function () {
   if (!T) return false;
   return ['', 'not a signature'].every(throws) || false;
-}, test.limit.quick);
+});
 test.run('isValid throws for a signature cut short, one grown longer, and one with a character that is no base64', 0.2, function () {
   if (!T) return false;
   const s = SIGNED[1];
   return [s.slice(0, -4), s + 'AAAA', s.slice(0, 10) + '!' + s.slice(11)].every(throws) || false;
-}, test.limit.quick);
+});
 test.run('isValid throws for a public key, which is no signature', 0.2, function () {
   if (!T) return false;
   return throws(auth.generateIdentity('zzKey').publicKey) || false;
-}, test.limit.quick);
+});

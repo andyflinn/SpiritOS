@@ -14,7 +14,7 @@ function checks(scriptPath, tools) {
   if (!rel) return;
   test.run('node reads it as a script: node --check passes', 0.2, function () {
     try { jobRun.output({ command: process.execPath, args: ['--check', path.join(tools.run, rel)] }); return true; } catch (e) { return false; }
-  }, test.limit.quick);
+  });
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };

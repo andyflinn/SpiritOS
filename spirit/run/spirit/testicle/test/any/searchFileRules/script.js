@@ -33,40 +33,40 @@ function every() {
     try { files = jobRun.output({ command: 'git', args: ['ls-files', '-z', '--', 'spirit/run/spirit'], cwd: REPO }).split('\0').filter(Boolean); } catch (e) { return false; }
     if (!files.length) return false;
     return !files.some(function (f) { const r = f.replace(/^spirit\/run\//, ''); return !isVendored(r) && namesOf(r).some(function (n) { return OLD_NAME.test(n); }); }) || false;
-  }, test.limit.quick);
+  });
   test.run('under spirit/element/search/ every name is a word, and every folder sits beside its <name>.js', 0.4, function () {
     const at = path.join(RUN, 'spirit', 'element', 'search');
     const top = fs.existsSync(at) ? fs.readdirSync(at, { withFileTypes: true }).filter(function (d) { return d.name !== 'test'; }) : [];
     const odd = top.filter(function (d) { return d.isDirectory() ? !/^[a-z]+$/.test(d.name) || !(fs.existsSync(path.join(at, d.name + '.js')) || fs.readdirSync(path.join(at, d.name)).indexOf('script.js') !== -1) : !/^[a-z]+\.(js|md)$/.test(d.name); }).map(function (d) { return d.name; });
     return (top.length > 0 && !odd.length) || false;
-  }, test.limit.quick);
+  });
 }
 
 function oneFile() {
   if (/^spirit\/.+\.js$/.test(rel) && !isVendored(rel)) {
     test.run('its file is named by its word, never by an old search part name', 0.4, function () {
       return !OLD_NAME.test(path.basename(rel, '.js')) || false;
-    }, test.limit.quick);
+    });
     test.run('no folder on its path is named by an old part name', 0.6, function () {
       return !namesOf(path.posix.dirname(rel)).some(function (n) { return OLD_NAME.test(n); }) || false;
-    }, test.limit.quick);
+    });
     test.run('its code names no old search part name', 0.4, function () {
       let src = '';
       try { src = codeOf(fs.readFileSync(full, 'utf8'), false); } catch (e) { return false; }
       return !OLD_IN_CODE.test(src) || false;
-    }, test.limit.quick);
+    });
   }
   const OLD_SEARCH = ['StringMatch', 'StringObjectMatch', 'Bucket'].map(function (w) { return 'probability' + w; });
   const OLD_SEARCH_RE = new RegExp('\\b(?:' + OLD_SEARCH.join('|') + ')\\.js\\b');
   if (/^spirit\/.+\.js$/.test(rel) && !isVendored(rel)) {
     test.run('its file is not one of the three old probability files', 0.4, function () {
       return OLD_SEARCH.indexOf(path.basename(rel, '.js')) === -1 || false;
-    }, test.limit.quick);
+    });
     test.run('its code names none of the three old probability files', 0.4, function () {
       let src = '';
       try { src = codeOf(fs.readFileSync(full, 'utf8'), false); } catch (e) { return false; }
       return !OLD_SEARCH_RE.test(src) || false;
-    }, test.limit.quick);
+    });
   }
 }
 

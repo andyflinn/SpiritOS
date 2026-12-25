@@ -57,23 +57,23 @@ let pushing, c, heardBefore, N, where, bars, marks, detail, agent, off, loaded, 
   relay, contact, D, planted2, listBar, a, b, thrown;
 test.run('spirit/element/panel/script.js is there', 0.2, function () {
   return (fs.existsSync(PANEL)) ? true : false;
-}, test.limit.quick);
+});
 test.run('appSelector loads spirit/element/panel/script.js', 0.2, function () {
   return (/spirit\/element\/panel\/script\.js/.test(code(USERS.appSelector))) ? true : false;
-}, test.limit.quick);
+});
 test.run('appSelector draws no title bar or close of its own', 0.2, function () {
   return (!!code(USERS.appSelector) && !/✕|app-container/.test(code(USERS.appSelector))) ? true : false;
-}, test.limit.quick);
+});
 test.run('file loads spirit/element/panel/script.js', 0.2, function () {
   return (/spirit\/element\/panel\/script\.js/.test(code(USERS.file))) ? true : false;
-}, test.limit.quick);
+});
 test.run('file draws no title bar or close of its own', 0.2, function () {
   return (!!code(USERS.file) && !/✕|app-container/.test(code(USERS.file))) ? true : false;
-}, test.limit.quick);
+});
 test.run('no app or element under spirit/ calls navigation.push', 0.2, function () {
   pushing = codeNaming(/navigation\.push\s*\(/).filter(function (f) { return f.split(path.sep)[0] === 'spirit'; });
   return (!pushing.length) ? true : false;
-}, test.limit.quick);
+});
 test.run('the provided node answers, with a notes file planted in its tree', 0.2, async function () {
   c = null;
   heardBefore = Infinity;
@@ -82,18 +82,18 @@ test.run('the provided node answers, with a notes file planted in its tree', 0.2
   const p = PLANTER.planter(N.run, test);
   Object.keys(PLANT).forEach(function (f) { p.plant(f, PLANT[f]); });
   return true;
-}, test.limit.quick);
+});
 test.run('Chrome is here', 0.2, function () {
   if (!N || !N.up) return false;
   where = findChrome();
   return (!!where) ? true : false;
-}, test.limit.quick);
+});
 test.run('a Chrome page opens', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   c = await providedPage(where);
   return (!c.error) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 const open = async function () {
   await c.evaluate('window.__zzOld = true').catch(function () {});
   await c.send('Page.navigate', { url: N.base + '/' });
@@ -106,7 +106,7 @@ test.run('the face shell has its spirit', 0.2, async function () {
   if (!where) return false;
   if (!c || c.error) return false;
   return (await open()) ? true : false;
-}, test.limit.slow, { why: 'it opens a Chrome page, which takes past a second on Windows' });
+}, { why: 'it opens a Chrome page, which takes past a second on Windows' });
 const T = function (expr) { return c.evaluate('window.__t.' + expr); };
 const layer = function (name) { return until(function () { return T('markLayer(' + JSON.stringify(name) + ')').then(function (n) { return n > 0 ? n : 0; }); }, 10000).then(function (n) { return n || 0; }); };
 const waitFor = function (expr, ms) { return until(function () { return c.evaluate('(function () { with (window.__t) { return !!(' + expr + '); } }())'); }, ms || 8000); };
@@ -119,26 +119,26 @@ test.run('the tiles show Files', 0.2, async function () {
   if (!c || c.error) return false;
   await selector('tiles');
   return (await waitFor('tiles().indexOf("spirit.app.file") !== -1', 10000)) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
 test.run('Files opens', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   await T('press("spirit.app.file")');
   return (await waitFor('rows().indexOf("zzFiles") !== -1', 10000)) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
 test.run('Files opens over the tiles under one bar, with its icon, its label and ✕', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   return (short(await T('bars()')) === short(['📁 Files'])) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('the tiles are out of view under Files', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   return ((await T('bars()')).length === 1 && (await T('tiles()')).length === 0) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('a file opens over Files, in the same pane', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -148,20 +148,20 @@ test.run('a file opens over Files, in the same pane', 0.2, async function () {
   await T('markBefore()');
   await T('press("zzFiles/notes.txt")');
   return (await waitFor('bars().length === 1 && /notes\\.txt$/.test(bars()[0])', 10000)) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
 test.run('the file opens over all of Files, its title bar too: one bar is in view, with an icon, ending in notes.txt', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   bars = await T('bars()');
   return (bars.length === 1 && /^\S+ .*notes\.txt$/.test(bars[0])) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('the list of Files is out of view under the file', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   return ((await T('bars()')).length === 1 && (await T('rows()')).length === 0) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('the file\'s ✕ shows Files again, under its one bar', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -170,41 +170,41 @@ test.run('the file\'s ✕ shows Files again, under its one bar', 0.2, async func
   marks = await T('markSel("notes", ".CodeMirror")');
   await T('close("notes.txt")');
   return (await waitFor('rows().indexOf("zzFiles/notes.txt") !== -1') && short(await T('bars()')) === short(['📁 Files'])) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
 test.run('the closed layer is still on the page, out of view', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   return (marks > 0 && (await T('marked("notes")')) > 0 && (await T('markedShown("notes")')) === 0) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('reopening the file shows what was there: the same layer, not a new one', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   await T('press("zzFiles/notes.txt")');
   return (await waitFor('markedShown("notes") > 0', 10000)) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
 test.run('the file\'s ✕ goes one step back, to Files', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   await T('close("notes.txt")');
   return (await waitFor('rows().indexOf("zzFiles/notes.txt") !== -1') && short(await T('bars()')) === short(['📁 Files'])) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
 test.run('Files\' ✕ goes one more, to the tiles', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   await T('close("Files")');
   return (await waitFor('bars().length === 0 && tiles().indexOf("spirit.app.file") !== -1')) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
 test.run('the Files tile opens Files again', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   await T('press("spirit.app.file")');
   return (await waitFor('rows().indexOf("zzFiles") !== -1', 10000)) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
 test.run('Files reopened in the same session shows what was there, with its words kept', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -215,7 +215,7 @@ test.run('Files reopened in the same session shows what was there, with its word
   await waitFor('bars().length === 0');
   await T('press("spirit.app.file")');
   return (await waitFor('rows().indexOf("zzFiles/notes.txt") !== -1 && words() === "notes"', 10000)) ? true : false;
-}, test.limit.slow, { why: 'it closes Files, reopens it and waits for its row' });
+}, { why: 'it closes Files, reopens it and waits for its row' });
 test.run('after a reload Files opens with no words', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -225,14 +225,14 @@ test.run('after a reload Files opens with no words', 0.2, async function () {
   await waitFor('tiles().indexOf("spirit.app.file") !== -1', 10000);
   await T('press("spirit.app.file")');
   return (await waitFor('rows().indexOf("zzFiles") !== -1', 10000) && (await T('words()')) === '') ? true : false;
-}, test.limit.slow, { why: 'it reloads the page and waits for Files to list its rows' });
+}, { why: 'it reloads the page and waits for Files to list its rows' });
 test.run('the pane lists the Agent', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   await selector('pane');
   return (await waitFor('rows().indexOf("spirit.app.agent") !== -1', 10000)) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
 test.run('the Agent\'s detail opens under one bar', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -240,7 +240,7 @@ test.run('the Agent\'s detail opens under one bar', 0.2, async function () {
   await T('markBefore()');
   await T('press("spirit.app.agent")');
   return (await waitFor('bars().length === 1', 10000)) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
 test.run('the Agent\'s ✕ hides the detail, which stays on the page, out of view', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -248,14 +248,14 @@ test.run('the Agent\'s ✕ hides the detail, which stays on the page, out of vie
   detail = await layer('detail');
   await T('close("Agent")');
   return (await waitFor('bars().length === 0 && rows().indexOf("spirit.app.agent") !== -1') && detail > 0 && (await T('marked("detail")')) > 0) ? true : false;
-}, test.limit.slow, { why: 'it waits for the detail to be drawn, then closes the Agent and waits' });
+}, { why: 'it waits for the detail to be drawn, then closes the Agent and waits' });
 test.run('when the Agent is pressed again, the same detail shows', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   await T('press("spirit.app.agent")');
   return (await waitFor('markedShown("detail") > 0', 10000)) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
 test.run('the Agent, made active, has its tile', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -263,7 +263,7 @@ test.run('the Agent, made active, has its tile', 0.2, async function () {
   await call(N.base, 'spirit.app.active', { key: 'spirit.app.agent', active: true });
   await selector('tiles');
   return (await waitFor('tiles().indexOf("spirit.app.agent") !== -1', 15000)) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
 test.run('the Agent\'s tile opens the Agent', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -271,7 +271,7 @@ test.run('the Agent\'s tile opens the Agent', 0.2, async function () {
   await T('markBefore()');
   await T('press("spirit.app.agent")');
   return (await waitFor('bars().length === 1', 15000)) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
 test.run('app.active switches the Agent off', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -280,25 +280,25 @@ test.run('app.active switches the Agent off', 0.2, async function () {
   heardBefore = c.heard.length;
   off = await call(N.base, 'spirit.app.active', { key: 'spirit.app.agent', active: false });
   return (off.status === 200) ? true : false;
-}, test.limit.slow, { why: 'it waits for the Agent to be drawn, then asks the node to switch it off' });
+}, { why: 'it waits for the Agent to be drawn, then asks the node to switch it off' });
 test.run('the Agent\'s open layer leaves the view', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   return (await waitFor('markedShown("agent") === 0', 10000)) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
 test.run('the Agent\'s layer stays on the page, loaded', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   return (agent > 0 && (await T('marked("agent")')) > 0) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('the Agent\'s tile is gone, so it cannot be reopened', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   return (await waitFor('tiles().indexOf("spirit.app.agent") === -1', 10000)) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('after the shell boots again none of the Agent is loaded', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -308,7 +308,7 @@ test.run('after the shell boots again none of the Agent is loaded', 0.2, async f
   await waitFor('tiles().indexOf("spirit.app.file") !== -1', 10000);
   loaded = await c.evaluate('performance.getEntriesByType("resource").map(function (e) { return e.name.replace(/^https?:\\/\\/[^/]+/, ""); }).filter(function (n) { return /\\/spirit\\/app\\/agent\\//.test(n); })');
   return (Array.isArray(loaded) && !loaded.length && (await c.evaluate('!(window.spirit.app && window.spirit.app.agent)'))) ? true : false;
-}, test.limit.slow, { why: 'it reboots the shell and waits for its tiles' });
+}, { why: 'it reboots the shell and waits for its tiles' });
 const zzKey = require('crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
 test.run('a person is in the book', 0.2, async function () {
   if (!N || !N.up) return false;
@@ -316,7 +316,7 @@ test.run('a person is in the book', 0.2, async function () {
   if (!c || c.error) return false;
   planted = await call(N.base, 'spirit.contact.block', { publicKey: zzKey, publicLabel: 'zzPerson' });
   return (planted.status === 200) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
 const kindOf = function (who) { return who && who.relay === true ? '📡 Relays' : who && who.blocked === true ? '❌ Blocked' : who && who.mine === true ? '⭐ Puppets' : '👨‍👩‍👧‍👦 People'; };
 const pickKind = async function (label) {
   await waitFor('[].some.call(document.querySelectorAll("button.ps-filter"), function (x) { return x.offsetParent !== null && String(x.textContent).trim() === ' + JSON.stringify(label) + '; })', 10000);
@@ -349,56 +349,56 @@ test.run('the node knows a relay', 0.2, async function () {
   relay = people.filter(function (p) { return p.relay === true; })[0];
   contact = people.filter(function (p) { return p.relay !== true; })[0];
   return (!!relay) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('the node knows a contact', 0.2, function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   return (!!contact) ? true : false;
-}, test.limit.quick);
+});
 D = {};
 test.run('Contacts opens and lists the relay', 0.2, async function () {
   if (!relay) return false;
   D.relay = await detailsOf(relay);
   return D.relay.listed || false;
-}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('the relay\'s details open over Contacts under one bar of their own', 0.2, function () {
   if (!D.relay) return false;
   return D.relay.over || false;
-}, test.limit.quick);
+});
 test.run('the list is out of view under the relay\'s details', 0.2, function () {
   if (!D.relay) return false;
   return D.relay.rows.indexOf(relay.key) === -1 || false;
-}, test.limit.quick);
+});
 test.run('opening the relay\'s details pushes no page on the navigation', 0.2, function () {
   if (!D.relay) return false;
   return D.relay.depthNow === D.relay.depth || false;
-}, test.limit.quick);
+});
 test.run('the ✕ of the relay\'s details shows Contacts again, one step back', 0.2, function () {
   if (!D.relay) return false;
   return D.relay.back || false;
-}, test.limit.quick);
+});
 test.run('Contacts opens and lists the contact', 0.2, async function () {
   if (!contact) return false;
   D.contact = await detailsOf(contact);
   return D.contact.listed || false;
-}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('the contact\'s details open over Contacts under one bar of their own', 0.2, function () {
   if (!D.contact) return false;
   return D.contact.over || false;
-}, test.limit.quick);
+});
 test.run('the list is out of view under the contact\'s details', 0.2, function () {
   if (!D.contact) return false;
   return D.contact.rows.indexOf(contact.key) === -1 || false;
-}, test.limit.quick);
+});
 test.run('opening the contact\'s details pushes no page on the navigation', 0.2, function () {
   if (!D.contact) return false;
   return D.contact.depthNow === D.contact.depth || false;
-}, test.limit.quick);
+});
 test.run('the ✕ of the contact\'s details shows Contacts again, one step back', 0.2, function () {
   if (!D.contact) return false;
   return D.contact.back || false;
-}, test.limit.quick);
+});
 const zzKey2 = require('crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
 test.run('a second person is in the book', 0.2, async function () {
   if (!N || !N.up) return false;
@@ -406,7 +406,7 @@ test.run('a second person is in the book', 0.2, async function () {
   if (!c || c.error) return false;
   planted2 = await call(N.base, 'spirit.contact.block', { publicKey: zzKey2, publicLabel: 'zzPersonTwo' });
   return (planted2.status === 200) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('Contacts lists both people', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -416,7 +416,7 @@ test.run('Contacts lists both people', 0.2, async function () {
   await T('press("spirit.app.contact")');
   await pickKind('❌ Blocked');
   return (await waitFor('rows().indexOf(' + JSON.stringify(zzKey) + ') !== -1 && rows().indexOf(' + JSON.stringify(zzKey2) + ') !== -1', 10000)) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
 const openOne = async function (key, mark) {
 await T('markBefore()');
 await T('openRow(' + JSON.stringify(key) + ')');
@@ -433,13 +433,13 @@ test.run('the first person\'s details open', 0.2, async function () {
   listBar = (await T('bars()'))[0];
   a = await openOne(zzKey, 'rowA');
   return (a > 0) ? true : false;
-}, test.limit.slow, { why: 'it opens a row panel and waits for its details' });
+}, { why: 'it opens a row panel and waits for its details' });
 test.run('the first person\'s panel shows their data, Public Handle zzPerson and Unblock', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   return (await until(function () { return showsOwn('zzPerson'); }, 8000)) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
 test.run('the second person\'s panel shows their own data, Public Handle zzPersonTwo and Unblock', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -447,19 +447,19 @@ test.run('the second person\'s panel shows their own data, Public Handle zzPerso
   await closeOne();
   b = await openOne(zzKey2, 'rowB');
   return (await until(function () { return showsOwn('zzPersonTwo'); }, 8000)) ? true : false;
-}, test.limit.slow, { why: 'it opens the second panel and waits for its data' });
+}, { why: 'it opens the second panel and waits for its data' });
 test.run('the second person\'s details are a new panel of their own, with the first\'s out of view', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   return (b > 0 && (await T('markedShown("rowA")')) === 0) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
 test.run('the first person\'s panel is kept, not drawn over', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
   if (!c || c.error) return false;
   return ((await T('marked("rowA")')) > 0) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.run('when the first person is pressed again, their own panel shows as it was left, with their data', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -467,7 +467,7 @@ test.run('when the first person is pressed again, their own panel shows as it wa
   await closeOne();
   await T('openRow(' + JSON.stringify(zzKey) + ')');
   return (await waitFor('markedShown("rowA") > 0 && markedShown("rowB") === 0', 10000) && await showsOwn('zzPerson')) ? true : false;
-}, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
 test.run('no uncaught error is thrown on the page outside the Agent, up to the Agent being switched off', 0.2, async function () {
   if (!N || !N.up) return false;
   if (!where) return false;
@@ -476,7 +476,7 @@ test.run('no uncaught error is thrown on the page outside the Agent, up to the A
   thrown = c.heard.slice(0, heardBefore).filter(function (m) { return m.method === 'Runtime.exceptionThrown'; })
     .filter(function (m) { const d = (m.params.exceptionDetails.exception && m.params.exceptionDetails.exception.description) || m.params.exceptionDetails.text; return !/^\s+at .*spirit\/app\/agent\//m.test(String(d)); }).length;
   return thrown === 0;
-}, test.limit.slow, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
+}, { why: 'it waits on a Chrome page or a node, which takes past a second on Windows' });
 test.after(function () {
   if (c && c.kid) { try { c.kid.kill(); } catch (e) {  } }
 });

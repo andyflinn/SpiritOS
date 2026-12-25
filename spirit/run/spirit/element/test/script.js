@@ -63,7 +63,7 @@ test.after(async function () {
     await until(function () { return chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
     W1.up = true;
     return true;
-  }, test.limit.long, { why: 'it restarts the provided node over its planted app and opens Chrome' });
+  }, { why: 'it restarts the provided node over its planted app and opens Chrome' });
   let made, text;
   test.run('it loads through spirit.requireScript and mounts as a pane', 0.2, async function () {
     if (!W1.up) return false;
@@ -71,40 +71,40 @@ test.after(async function () {
       ' var c = document.createElement("div"); c.id = "under-test"; document.body.appendChild(c); window.changes = 0;' +
       ' window.sel = spirit.element.create(c, { face: "pane" }); if (window.sel.parentNode !== c) c.appendChild(window.sel); window.sel.addEventListener("change", function () { window.changes += 1; }); return "made"; }, function () { return false; })');
     return (made === 'made') ? true : false;
-  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+  }, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   text = function () { return chrome.evaluate('String((document.getElementById("under-test") || {}).innerText || "")'); };
   test.run('the list shows starter\'s label', 0.2, async function () {
     if (!W1.up) return false;
     const found = await until(function () { return text().then(function (t) { return t.indexOf(identity.label) !== -1; }); }, 8000);
     return (found) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the page to show the label' });
+  }, { why: 'it waits for the page to show the label' });
   test.run('the list shows its icon', 0.2, async function () {
     if (!W1.up) return false;
     const html = await chrome.evaluate('String((document.getElementById("under-test") || {}).innerHTML || "")');
     return (html.indexOf(identity.icon) !== -1 || /<svg|<img/.test(html)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the row shows icon and label and nothing else', 0.2, async function () {
     if (!W1.up) return false;
     const rowText = await chrome.evaluate('(function () { var want = ' + JSON.stringify(identity.label) + '; var all = document.getElementById("under-test").querySelectorAll("*"); var outside = function (e) { var c = e.cloneNode(true); [].forEach.call(c.querySelectorAll(".shell-row-form, button"), function (b) { b.remove(); }); return c.textContent; }; var best = null; for (var i = 0; i < all.length; i++) { if (all[i].children.length && !all[i].closest(".shell-row-form") && outside(all[i]).indexOf(want) !== -1) best = all[i]; } if (!best) return ""; return outside(best); }())');
     const rest = String(rowText).split(identity.label).join('').split(identity.icon).join('').trim();
     return (rowText !== '' && rest === '') ? true : false;
-  }, test.limit.quick);
+  });
 
   test.run('its row can be pressed', 0.2, async function () {
     if (!W1.up) return false;
     const pressed = await chrome.evaluate('(function () { var want = ' + JSON.stringify(identity.label) + '; var all = document.getElementById("under-test").querySelectorAll("*"); var hit = null; for (var i = 0; i < all.length; i++) { if (String(all[i].innerText || "").trim() && String(all[i].innerText).indexOf(want) !== -1 && !all[i].children.length) hit = all[i]; } if (!hit) return false; hit.click(); return true; }())');
     return (pressed === true) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('a press sets value and row, and says change', 0.2, async function () {
     if (!W1.up) return false;
     const picked = await until(function () { return chrome.evaluate('window.changes >= 1 && !!window.sel.row && window.sel.value !== ""'); }, 3000);
     return (picked) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the page to say change' });
+  }, { why: 'it waits for the page to say change' });
   test.run('a press shows that app\'s detail', 0.2, async function () {
     if (!W1.up) return false;
     const detail = await until(function () { return chrome.evaluate('(function () { var h = document.querySelector("#under-test .app-container .shell-row-form"); return !!(spirit.element.search.app.detail) && !!h && String(h.textContent).indexOf(' + JSON.stringify(identity.label) + ') !== -1; }())'); }, 3000);
     return (detail) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the detail to show on the page' });
+  }, { why: 'it waits for the detail to show on the page' });
 
   test.run('typed words sharing no letter with its label rank it at the lowest place, 0%: the shared list cuts no row', 0.2, async function () {
     if (!W1.up) return false;
@@ -112,7 +112,7 @@ test.after(async function () {
     await chrome.evaluate('(function () { var i = document.querySelector("#under-test input"); if (!i) return; i.value = "#####"; i.dispatchEvent(new Event("input", { bubbles: true })); }())');
     const ranked = await until(function () { return chrome.evaluate('(function () { var b = document.querySelector("#under-test .list-rank div div"); return !!b && b.style.width === "0%"; }())'); }, 4000);
     return (ranked) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the page to rank the typed words' });
+  }, { why: 'it waits for the page to rank the typed words' });
 
   test.run('a change on the disk paints on the page, no reload', 0.2, async function () {
     if (!W1.up) return false;
@@ -123,28 +123,28 @@ test.after(async function () {
     P.plant('spirit/app/starter/manifest.json', JSON.stringify(was));
     const follows = await until(function () { return text().then(function (t) { return t.indexOf('Changed On Disk') !== -1; }); }, 8000);
     return (follows) ? true : false;
-  }, test.limit.slow, { why: 'it waits for a disk change to paint on the page' });
+  }, { why: 'it waits for a disk change to paint on the page' });
   test.run('the open detail paints the change as well', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('(function () { var all = document.querySelectorAll("#under-test tr, #under-test .list-row"); for (var i = 0; i < all.length; i++) if (String(all[i].textContent).indexOf("Changed On Disk") !== -1) { all[i].click(); return true; } return false; }())');
     const both = await until(function () { return chrome.evaluate('(function () { var h = document.querySelector("#under-test .app-container .shell-row-form"); return !!h && String(h.textContent).indexOf("Changed On Disk") !== -1; }())'); }, 8000);
     return (both) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the open detail to repaint' });
+  }, { why: 'it waits for the open detail to repaint' });
   test.run('destroy empties its container', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('(function () { var c = document.querySelector("#under-test .app-container-close"); if (c) c.click(); return !!c; }())');
     const empty = await chrome.evaluate('(function () { window.sel.destroy(); return document.getElementById("under-test").children.length === 0; }())');
     return (empty === true) ? true : false;
-  }, test.limit.quick);
+  });
 
   {
   test.run('spirit/app/appTiles.js is gone', 0.2, async function () {
     return (!fs.existsSync(path.join(RUN, 'spirit', 'app', 'appTiles.js'))) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('spirit.app.appTiles is gone from the page', 0.2, async function () {
     if (!W1.up) return false;
     return (await chrome.evaluate('!(window.spirit.app && window.spirit.app.appTiles)') === true) ? true : false;
-  }, test.limit.quick);
+  });
   const monitorLabel = 'Hearing';
   const serverLabel = 'Changed On Disk';
   const mount = function (opts) { return chrome.evaluate('(function () { var old = document.getElementById("faces"); if (old) old.remove(); var c = document.createElement("div"); c.id = "faces"; c.style.cssText = "position:fixed;left:0;top:0;width:900px;height:600px;display:flex;flex-direction:column;background:#111"; document.body.appendChild(c); window.fs = spirit.element.create(c, ' + JSON.stringify(opts) + '); if (window.fs.parentNode !== c) c.appendChild(window.fs); return true; }())'); };
@@ -159,35 +159,35 @@ test.after(async function () {
     await mount({ face: 'pane', toggle: true });
     both = await until(function () { return inFaces().then(function (t) { return t.indexOf(monitorLabel) !== -1 && t.indexOf(serverLabel) !== -1; }); }, 8000);
     return (both) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the pane to list both apps' });
+  }, { why: 'it waits for the pane to list both apps' });
   const buttonOf = function (label) { return 'var r = ' + rowOf(label) + '; if (!r) return false; var bs = r.querySelectorAll("button"); if (bs.length !== 1) return false; var b = bs[0]; var all = r.querySelectorAll("*"); var last = null; for (var i = 0; i < all.length; i++) { if (all[i].getClientRects().length && !all[i].children.length) last = all[i]; } if (!(last === b || b.contains(last))) return false; '; };
   const says = function (label) { return chrome.evaluate('(function () { ' + buttonOf(label) + 'var w = r.querySelector(".shell-row-form-span"); return (w || b).textContent.trim(); }())'); };
   test.run('each row ends in its one button, which says Activate', 0.2, async function () {
     if (!W1.up) return false;
     said = await until(function () { return says(monitorLabel).then(function (t) { return /^activate\b/i.test(t); }); }, 8000);
     return (said) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the button to say Activate' });
+  }, { why: 'it waits for the button to say Activate' });
   test.run('a press writes active true to spirit/state/app/hearing/node.json', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('(function () { var r = ' + rowOf(monitorLabel) + '; var b = r && r.querySelector("button"); if (b) b.click(); return !!b; }())');
     written = await until(function () { return Promise.resolve((function () { try { return JSON.parse(fs.readFileSync(stateFile('hearing'), 'utf8')).active === true; } catch (e) { return false; } }())); }, 5000);
     return (written) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the node to write node.json' });
+  }, { why: 'it waits for the node to write node.json' });
   test.run('the stream brings active to the row without a search being asked', 0.2, async function () {
     if (!W1.up) return false;
     rowActive = await until(function () { return chrome.evaluate('(function () { var r = spirit.app.client.rows()["spirit.app.hearing"]; return !!r && r.active === true; }())'); }, 5000);
     return (rowActive) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the stream to bring active' });
+  }, { why: 'it waits for the stream to bring active' });
   test.run('the button follows and says Deactivate', 0.2, async function () {
     if (!W1.up) return false;
     flipped = await until(function () { return says(monitorLabel).then(function (t) { return /^deactivate\b/i.test(t); }); }, 5000);
     return (flipped) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the button to say Deactivate' });
+  }, { why: 'it waits for the button to say Deactivate' });
   test.run('a search seated over it does not lose active', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('spirit.app.searchApp({ q: "" }).then(function (got) { spirit.client.seatRows(spirit.app.client.branch, got.items); return true; })');
     return (await chrome.evaluate('(function () { var r = spirit.app.client.rows()["spirit.app.hearing"]; return !!r && r.active === true; }())') === true) ? true : false;
-  }, test.limit.quick);
+  });
 
   const openPanel = function () { return chrome.evaluate('(function () { var r = ' + rowOf(monitorLabel) + '; if (r) r.click(); return !!r; }())'); };
   const panel = '[].filter.call(document.querySelectorAll("#faces .app-container"), function (p) { return p.style.display !== "none"; })[0]';
@@ -199,12 +199,12 @@ test.after(async function () {
     await openPanel();
     up = await until(function () { return chrome.evaluate('!!' + panel); }, 5000);
     return (up) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the panel to open on the page' });
+  }, { why: 'it waits for the panel to open on the page' });
   test.run('it covers the whole container, and the list is out of sight', 0.2, async function () {
     if (!W1.up) return false;
     covers = await chrome.evaluate('(function () { var p = ' + panel + '; if (!p) return false; var a = p.getBoundingClientRect(), b = document.getElementById("faces").getBoundingClientRect(); if (Math.abs(a.width - b.width) > 2 || Math.abs(a.height - b.height) > 2) return false; var r = ' + rowOf(monitorLabel) + '; return r && r.offsetParent !== null ? false : "covers"; }())');
     return (covers === 'covers') ? true : false;
-  }, test.limit.quick);
+  });
   const clean = function (t) { return String(t).replace(/\s+/g, ' ').trim(); };
   const forms = async function () { const j = await chrome.evaluate('JSON.stringify([].map.call([].filter.call(((' + panel + ') || document.createElement("div")).querySelectorAll(".shell-row-form"), function (f) { return f.getBoundingClientRect().height > 0; }), function (f) { var sp = f.querySelector(".shell-row-form-span"); var bs = f.querySelectorAll("button"); var last = bs[bs.length - 1]; var inp = f.querySelector("input"); var ic = f.firstElementChild; return { icon: ic ? ic.textContent : "", words: sp ? sp.textContent : "", input: inp ? inp.value : null, button: last ? last.textContent : "", lastIsButton: !!last && f.lastElementChild === last }; }))'); return (JSON.parse(j) || []).map(function (x) { x.icon = clean(x.icon); x.words = clean(x.words); x.button = clean(x.button); return x; }); };
   const press = function (n) { return chrome.evaluate('(function () { var f = [].filter.call(((' + panel + ') || document.createElement("div")).querySelectorAll(".shell-row-form"), function (f) { return f.getBoundingClientRect().height > 0; })[' + n + ']; var b = f && f.querySelectorAll("button"); var last = b && b[b.length - 1]; if (last) last.click(); return !!last; }())'); };
@@ -219,40 +219,40 @@ test.after(async function () {
     await waitForm(3, function () { return true; });
     l = await forms();
     return (l.length === 4) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the panel to draw its forms, each from a part it loads' });
+  }, { why: 'it waits for the panel to draw its forms, each from a part it loads' });
   const none = { icon: '', words: '', button: '', input: null, lastIsButton: false };
   test.run('the title bar shows the app\'s icon and label', 0.2, async function () {
     if (!l) return false;
     bar = l[0] || none;
     return (bar.icon.indexOf('🦻') !== -1 && bar.words === monitorLabel) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('its last element is the x', 0.2, async function () {
     if (!bar) return false;
     return (bar.lastIsButton && /^[x✕×]$/i.test(bar.button)) ? true : false;
-  }, test.limit.quick);
+  });
 
   test.run('the first form shows the pencil, the word Icon and a Change button', 0.2, async function () {
     if (!l) return false;
     r0 = l[1] || none;
     return (r0.icon.indexOf('✏') !== -1 && r0.words.indexOf('Icon') !== -1 && r0.button === 'Change') ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the selector shows the app\'s icon', 0.2, async function () {
     if (!r0) return false;
     return (r0.words.indexOf('🦻') !== -1) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('a changed icon reaches the bar, by the stream', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('spirit.app.iconApp({ key: "spirit.app.hearing", icon: "🧪" }).then(function () { return true; }, function () { return false; })');
     newIcon = await until(function () { return forms().then(function (x) { return !!x[0] && x[0].icon.indexOf('🧪') !== -1; }); }, 5000);
     return (newIcon) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the stream to bring the new icon' });
+  }, { why: 'it waits for the stream to bring the new icon' });
   test.run('it lands in spirit/state/app/hearing/node.json', 0.2, async function () {
     return (stateOf().icon === '🧪') ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the changed icon is not written to its manifest.json', 0.2, async function () {
     if (!disk) return false;
     return (fs.readFileSync(disk, 'utf8') === fileBefore) ? true : false;
-  }, test.limit.quick);
+  });
 
   test.run('the second form shows the pencil, the word Label, the box holding the label and a Change button', 0.2, async function () {
     if (!W1.up) return false;
@@ -260,7 +260,7 @@ test.after(async function () {
     await until(function () { return forms().then(function (x) { return !!x[0] && x[0].icon.indexOf('🦻') !== -1; }); }, 5000);
     r1 = l[2] || none;
     return (r1.icon.indexOf('✏') !== -1 && r1.words.indexOf('Label') !== -1 && r1.input === monitorLabel && r1.button === 'Change') ? true : false;
-  }, test.limit.slow, { why: 'it waits for the icon set back to reach the page' });
+  }, { why: 'it waits for the icon set back to reach the page' });
 
   const r2ok = function (x) { return x.icon.indexOf('🟢') !== -1 && x.words === 'Deactivate ' + monitorLabel + ' face' && x.button === '🔴'; };
   test.run('with Hearing active and mounting a face only, the third form shows 🟢, the words Deactivate Hearing face, and 🔴', 0.2, async function () {
@@ -268,24 +268,24 @@ test.after(async function () {
     r2seen = await waitForm(3, r2ok);
     r2 = (await forms())[3] || none;
     return (r2seen && r2ok(r2)) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the third form to be drawn' });
+  }, { why: 'it waits for the third form to be drawn' });
   test.run('a press turns the third form to 🔴, the words Activate Hearing face, and 🟢, and writes active false to node.json', 0.2, async function () {
     if (!W1.up) return false;
     await press(3);
     wentOff = await waitForm(3, function (x) { return x.icon.indexOf('🔴') !== -1 && x.words === 'Activate ' + monitorLabel + ' face' && x.button === '🟢'; });
     return (wentOff && stateOf().active === false) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the press to turn the form off' });
+  }, { why: 'it waits for the press to turn the form off' });
   test.run('a press back turns it on', 0.2, async function () {
     if (!W1.up) return false;
     await press(3);
     wentOn = await waitForm(3, function (x) { return x.words === 'Deactivate ' + monitorLabel + ' face'; });
     return (wentOn && stateOf().active === true) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the press to turn the form on' });
+  }, { why: 'it waits for the press to turn the form on' });
 
   test.run('no row says Allow or Don\'t allow as shell', 0.2, async function () {
     if (!l) return false;
     return (!l.slice(1).some(function (x) { return /allow .* as shell/i.test(x.words || ''); })) ? true : false;
-  }, test.limit.quick);
+  });
 
   test.run('Change writes label to spirit/state/app/hearing/node.json', 0.2, async function () {
     if (!W1.up) return false;
@@ -293,21 +293,21 @@ test.after(async function () {
     await press(2);
     renamed = await until(function () { return Promise.resolve(stateOf().label === 'Renamed'); }, 5000);
     return (renamed) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the node to write the label' });
+  }, { why: 'it waits for the node to write the label' });
   test.run('the changed label is not written to its manifest.json', 0.2, async function () {
     if (!disk) return false;
     return (fs.readFileSync(disk, 'utf8') === fileBefore) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the stream brings the new label to the row', 0.2, async function () {
     if (!W1.up) return false;
     inRow = await until(function () { return chrome.evaluate('(function () { var r = spirit.app.client.rows()["spirit.app.hearing"]; return !!r && r.label === "Renamed"; }())'); }, 5000);
     return (inRow) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the stream to bring the new label' });
+  }, { why: 'it waits for the stream to bring the new label' });
   test.run('the title bar and the rows of the panel say the new label', 0.2, async function () {
     if (!W1.up) return false;
     follows = await until(function () { return forms().then(function (x) { return !!x[0] && !!x[3] && x[0].words === 'Renamed' && x[3].words === 'Deactivate Renamed face'; }); }, 5000);
     return (follows) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the panel to say the new label' });
+  }, { why: 'it waits for the panel to say the new label' });
   test.run('the app itself does not open', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('(function () { var f = [].filter.call(((' + panel + ') || document.createElement("div")).querySelectorAll(".shell-row-form"), function (f) { return f.getBoundingClientRect().height > 0; })[2]; var i = f && f.querySelector("input"); if (!i) return false; i.value = ' + JSON.stringify(monitorLabel) + '; i.dispatchEvent(new Event("input", { bubbles: true })); return true; }())');
@@ -315,13 +315,13 @@ test.after(async function () {
     await until(function () { return Promise.resolve(stateOf().label === monitorLabel); }, 5000);
     await until(function () { return chrome.evaluate('(function () { var r = spirit.app.client.rows()["spirit.app.hearing"]; return !!r && r.label === ' + JSON.stringify(monitorLabel) + '; }())'); }, 5000);
     return (!/Uptime|waiting/i.test(await chrome.evaluate('String((' + panel + ' || {}).innerText || "")'))) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the label set back to reach the page' });
+  }, { why: 'it waits for the label set back to reach the page' });
   test.run('its x brings the list back', 0.2, async function () {
     if (!W1.up) return false;
     const shut = await closePanel();
     backAgain = shut && await until(function () { return chrome.evaluate('(function () { var r = ' + rowOf(monitorLabel) + '; return !!r && r.offsetParent !== null; }())'); }, 4000);
     return (backAgain) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the panel to close and the list' });
+  }, { why: 'it waits for the panel to close and the list' });
 
   const HEARING = 'spirit/app/hearing/';
   const rewrite = function (face, server) {
@@ -338,11 +338,11 @@ test.after(async function () {
     await openPanel();
     const bothWords = await waitForm(3, function (x) { return x.words === 'Deactivate ' + monitorLabel + ' face and server'; });
     return (bothWords) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the panel to name both mounts' });
+  }, { why: 'it waits for the panel to name both mounts' });
   test.run('with a face and a server the panel has no Allow row', 0.2, async function () {
     if (!W1.up) return false;
     return ((await forms()).length === 4) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('with a server alone, the row says Deactivate Hearing server', 0.2, async function () {
     if (!W1.up) return false;
     await closePanel();
@@ -350,7 +350,7 @@ test.after(async function () {
     await openPanel();
     const serverWords = await waitForm(3, function (x) { return x.words === 'Deactivate ' + monitorLabel + ' server'; });
     return (serverWords) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the panel to name the server' });
+  }, { why: 'it waits for the panel to name the server' });
   test.run('with no face the panel has no Allow row', 0.2, async function () {
     if (!W1.up) return false;
     try {
@@ -359,44 +359,44 @@ test.after(async function () {
       await closePanel();
       rewrite(true, false);
     }
-  }, test.limit.slow, { why: 'it waits for the panel to close' });
+  }, { why: 'it waits for the panel to close' });
 
   test.run('the toggle shows tiles, a tile for the active Hearing and none for Starter', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('(function () { var t = document.querySelector("#faces .list-toggle"); if (t) t.click(); return !!t; }())');
     const onlyActive = await until(function () { return chrome.evaluate('!!' + tileOf(monitorLabel) + ' && !' + tileOf(serverLabel)); }, 5000);
     return (onlyActive) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the tiles to show on the page' });
+  }, { why: 'it waits for the tiles to show on the page' });
   test.run('mounted as tiles from the start, it shows the same tiles', 0.2, async function () {
     if (!W1.up) return false;
     await mount({ face: 'tiles' });
     const direct = await until(function () { return chrome.evaluate('!!' + tileOf(monitorLabel) + ' && !' + tileOf(serverLabel)); }, 5000);
     return (direct) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the tiles mounted anew to show' });
+  }, { why: 'it waits for the tiles mounted anew to show' });
   test.run('an app made active appears as a tile without a search being asked', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('spirit.app.activeApp({ key: "spirit.app.starter", active: true })');
     const arrives = await until(function () { return chrome.evaluate('!!' + tileOf(serverLabel)); }, 5000);
     return (arrives) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the stream to bring the tile' });
+  }, { why: 'it waits for the stream to bring the tile' });
   test.run('an app made inactive leaves', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('spirit.app.activeApp({ key: "spirit.app.starter", active: false })');
     const leaves = await until(function () { return chrome.evaluate('!' + tileOf(serverLabel)); }, 5000);
     return (leaves) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the stream to take the tile away' });
+  }, { why: 'it waits for the stream to take the tile away' });
 
   test.run('a tile opens its app inside, through its main element, spirit/app/monitor/element/script.js', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('(function () { var t = ' + tileOf(monitorLabel) + '; if (t) t.click(); return !!t; }())');
     const opened = await until(function () { return chrome.evaluate('(function () { var p = ' + inPanel('.app-container-pane') + '; return !!p && /Uptime|waiting/i.test(String(p.innerText)); }())'); }, 10000);
     return (opened) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the app to open in its panel' });
+  }, { why: 'it waits for the app to open in its panel' });
   test.run('a launched app\'s title bar is the same rowForm as the title bar of all panels', 0.2, async function () {
     if (!W1.up) return false;
     const launchedBar = await chrome.evaluate('(function () { var f = ' + inPanel('.shell-row-form') + '; if (!f) return false; var b = f.lastElementChild; return b && b.tagName === "BUTTON" && String(f.textContent).indexOf(' + JSON.stringify(monitorLabel) + ') !== -1 ? "form" : false; }())');
     return (launchedBar === 'form') ? true : false;
-  }, test.limit.quick);
+  });
   test.run('its close icon brings the tiles back', 0.2, async function () {
     if (!W1.up) return false;
     await chrome.evaluate('(function () { var c = ' + inPanel('.app-container-close') + '; if (c) c.click(); return !!c; }())');
@@ -406,7 +406,7 @@ test.after(async function () {
     } finally {
       await chrome.evaluate('(function () { var c = document.getElementById("faces"); if (window.fs.destroy) window.fs.destroy(); if (c) c.remove(); return true; }())');
     }
-  }, test.limit.slow, { why: 'it waits for the tiles to come back' });
+  }, { why: 'it waits for the tiles to come back' });
   const NEW_FACE = 'Zz New Face';
   test.run('a new app with element/script.js, switched on, shows its tile', 0.2, async function () {
     if (!W1.up) return false;
@@ -417,14 +417,14 @@ test.after(async function () {
     await mount({ face: 'tiles' });
     W1.newTile = await until(function () { return chrome.evaluate('!!' + tileOf(NEW_FACE)); }, 10000);
     return W1.newTile ? true : false;
-  }, test.limit.long, { why: 'it plants a new app and waits for its tile' });
+  }, { why: 'it plants a new app and waits for its tile' });
   test.run('the new app\'s tile opens it inside, through its element/script.js', 0.2, async function () {
     if (!W1.newTile) return false;
     await chrome.evaluate('(function () { var t = ' + tileOf(NEW_FACE) + '; if (t) t.click(); return !!t; }())');
     const opened = await until(function () { return chrome.evaluate('(function () { var p = ' + inPanel('.app-container-pane') + '; return !!p && /Uptime|waiting/i.test(String(p.innerText)); }())'); }, 10000);
     await chrome.evaluate('(function () { var c = ' + inPanel('.app-container-close') + '; if (c) c.click(); return !!c; }())');
     return (opened) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the new app to open in its panel' });
+  }, { why: 'it waits for the new app to open in its panel' });
   }
   {
   let APPS, keys, r, LABELS, flipped;
@@ -443,7 +443,7 @@ test.after(async function () {
       }
     });
     return Object.keys(PLANT).every(function (k) { return fs.existsSync(path.join(APPS, k, 'manifest.json')); }) || false;
-  }, test.limit.quick);
+  });
 
   let loaded;
   test.run('the face page reloads and the app selector loads', 0.2, async function () {
@@ -453,7 +453,7 @@ test.after(async function () {
     loaded = await chrome.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/script.js"); }).then(function () { return "loaded"; }, function () { return false; })');
     W1.loaded = loaded === 'loaded';
     return (loaded === 'loaded') ? true : false;
-  }, test.limit.long, { why: 'it reloads the face page in Chrome' });
+  }, { why: 'it reloads the face page in Chrome' });
 
   const rows = function () { return chrome.evaluate('(function () { var r = (spirit.app && spirit.app.client) ? spirit.app.client.rows() : {}; var out = {}; ' + JSON.stringify(keys) + '.forEach(function (k) { out[k] = r["spirit.app." + k] ? { active: r["spirit.app." + k].active === true } : null; }); return JSON.stringify(out); }())').then(function (s) { try { return JSON.parse(s); } catch (e) { return {}; } }); };
   test.run('every app, planted and the tree\'s, is made active', 0.2, async function () {
@@ -467,19 +467,19 @@ test.after(async function () {
     if (notYet.length) { await until(function () { return rows().then(function (x) { return notYet.every(function (k) { return x[k] && x[k].active; }); }); }, 10000); r = await rows(); }
     W1.rows = true;
     return true;
-  }, test.limit.long, { why: 'it waits for the node to make every app active' });
+  }, { why: 'it waits for the node to make every app active' });
   test.run('zzmounted is an active row', 0.2, async function () {
     if (!W1.rows) return false;
     return (!!(r['zzmounted'] && r['zzmounted'].active)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('zzserveronly is an active row', 0.2, async function () {
     if (!W1.rows) return false;
     return (!!(r['zzserveronly'] && r['zzserveronly'].active)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('zzcgionly is an active row, a cgi app switched on like any other', 0.2, async function () {
     if (!W1.rows) return false;
     return (!!(r['zzcgionly'] && r['zzcgionly'].active)) ? true : false;
-  }, test.limit.quick);
+  });
 
   const mount = function (opts) { return chrome.evaluate('(function () { var old = document.getElementById("faces"); if (old) { if (window.fsel) window.fsel.destroy(); old.remove(); } var c = document.createElement("div"); c.id = "faces"; c.style.cssText = "position:fixed;left:0;top:0;width:1200px;height:800px;display:flex;flex-direction:column;background:#111"; document.body.appendChild(c); window.fsel = spirit.element.create(c, ' + JSON.stringify(opts) + '); if (window.fsel.parentNode !== c) c.appendChild(window.fsel); return true; }())'); };
   const drawn = function () { return chrome.evaluate('(function () { var c = document.getElementById("faces"); if (!c) return "[]"; var want = ' + JSON.stringify(LABELS) + '; var out = []; var all = c.querySelectorAll("*"); for (var i = 0; i < all.length; i++) { var e = all[i]; if (!e.getClientRects().length) continue; var t = String(e.innerText || e.textContent || "").trim(); if (!e.children.length && want.indexOf(t) !== -1 && out.indexOf(t) === -1) out.push(t); } return JSON.stringify(out.sort()); }())').then(function (s) { try { return JSON.parse(s); } catch (e) { return []; } }); };
@@ -502,13 +502,13 @@ test.after(async function () {
     LABELS = Object.keys(PLANT).map(function (k) { return PLANT[k].label; });
     await mount({ face: 'tiles' });
     return look('tiles');
-  }, test.limit.slow, { why: 'it waits for the tiles to draw, and 800 ms more for a tile that should not' });
+  }, { why: 'it waits for the tiles to draw, and 800 ms more for a tile that should not' });
   test.run('on the tiles from the start, zzserveronly, a server app with no face, shows no tile', 0.2, async function () {
     return planted('tiles', 'zzserveronly');
-  }, test.limit.quick);
+  });
   test.run('on the tiles from the start, zzcgionly, a cgi app with no face, shows no tile', 0.2, async function () {
     return planted('tiles', 'zzcgionly');
-  }, test.limit.quick);
+  });
 
   test.run('the pane is mounted with a toggle, and the toggle is pressed', 0.2, async function () {
     if (!W1.rows) return false;
@@ -516,29 +516,29 @@ test.after(async function () {
     await until(function () { return chrome.evaluate('String(document.getElementById("faces").innerText).indexOf(' + JSON.stringify(PLANT.zzmounted.label) + ') !== -1'); }, 8000);
     flipped = await chrome.evaluate('(function () { var bs = document.getElementById("faces").querySelectorAll("button"); for (var i = 0; i < bs.length; i++) if (String(bs[i].textContent).indexOf("\u25A6") !== -1) { bs[i].click(); return true; } return false; }())');
     return (flipped === true) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the pane to list the planted app' });
+  }, { why: 'it waits for the pane to list the planted app' });
   test.run('on the tiles reached by the toggle, the app with a face shows its tile', 0.2, async function () {
     if (flipped !== true) return false;
     return look('toggled tiles');
-  }, test.limit.slow, { why: 'it waits for the tiles to draw, and 800 ms more for a tile that should not' });
+  }, { why: 'it waits for the tiles to draw, and 800 ms more for a tile that should not' });
   test.run('on the tiles reached by the toggle, zzserveronly, a server app with no face, shows no tile', 0.2, async function () {
     return planted('toggled tiles', 'zzserveronly');
-  }, test.limit.quick);
+  });
   test.run('on the tiles reached by the toggle, zzcgionly, a cgi app with no face, shows no tile', 0.2, async function () {
     return planted('toggled tiles', 'zzcgionly');
-  }, test.limit.quick);
+  });
 
   test.run('on the app app\'s own tiles, the app with a face shows its tile', 0.2, async function () {
     if (!W1.rows) return false;
     await mount();
     return look('the app app\'s tiles');
-  }, test.limit.slow, { why: 'it waits for the tiles to draw, and 800 ms more for a tile that should not' });
+  }, { why: 'it waits for the tiles to draw, and 800 ms more for a tile that should not' });
   test.run('on the app app\'s own tiles, zzserveronly, a server app with no face, shows no tile', 0.2, async function () {
     return planted('the app app\'s tiles', 'zzserveronly');
-  }, test.limit.quick);
+  });
   test.run('on the app app\'s own tiles, zzcgionly, a cgi app with no face, shows no tile', 0.2, async function () {
     return planted('the app app\'s tiles', 'zzcgionly');
-  }, test.limit.quick);
+  });
 
   const ZZFACE = 'spirit/app/zzmounted/element/script.js';
   let away;
@@ -550,18 +550,18 @@ test.after(async function () {
     away = true;
     const left = await until(function () { return drawn().then(function (d) { return d.indexOf(PLANT.zzmounted.label) === -1; }); }, 8000);
     return (left) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the tile to leave the page' });
+  }, { why: 'it waits for the tile to leave the page' });
   test.run('with its face still gone, its tile does not come back', 0.2, async function () {
     if (!away) return false;
     const back = await until(function () { return drawn().then(function (d) { return d.indexOf(PLANT.zzmounted.label) !== -1; }); }, 1500);
     return (!back && (await drawn()).indexOf(PLANT.zzmounted.label) === -1) ? true : false;
-  }, test.limit.slow, { why: 'it watches 1.5 s for the tile to come back' });
+  }, { why: 'it watches 1.5 s for the tile to come back' });
   test.run('its element/script.js put back brings its tile back', 0.2, async function () {
     if (!away) return false;
     P.plant(ZZFACE, faceOf('zzmounted'));
     const back = await until(function () { return drawn().then(function (d) { return d.indexOf(PLANT.zzmounted.label) !== -1; }); }, 8000);
     return (back) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the tile to come back' });
+  }, { why: 'it waits for the tile to come back' });
   }
 }
 
@@ -578,7 +578,7 @@ test.after(async function () {
   test.run('the provided node answers', 0.2, async function () {
     if (!N || !N.up) return false;
     return (await call(N.base, 'spirit.branch')).status === 200 || false;
-  }, test.limit.slow, { why: 'it asks the provided node' });
+  }, { why: 'it asks the provided node' });
   test.run('a Chrome page opens', 0.2, async function () {
     if (!N || !N.up) return false;
     const where = findChrome();
@@ -588,7 +588,7 @@ test.after(async function () {
     if (c.error) return false;
     W3.up = true;
     return true;
-  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+  }, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   const open = async function () {
     await c.evaluate('window.__zzOld = true').catch(function () {});
     await c.send('Page.navigate', { url: N.base + '/' });
@@ -604,21 +604,21 @@ test.after(async function () {
     if (!W3.up) return false;
     W3.opened = !!(await open());
     return W3.opened || false;
-  }, test.limit.long, { why: 'it opens the face page and waits for the app list to show' });
+  }, { why: 'it opens the face page and waits for the app list to show' });
   test.run('the page loads spirit/element/script.js, the one shell', 0.2, async function () {
     if (!W3.opened) return false;
     first = await loaded();
     return (first.some(function (n) { return (/^\/spirit\/element\/script\.js(\?|$)/).test(n); })) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the shell wraps the app search: the app search is on the page, with Contacts listed', 0.2, async function () {
     if (!first) return false;
     return (first.some(function (n) { return (/^\/spirit\/element\/search\/app\/script\.js(\?|$)/).test(n); }) && /\bContacts\b/.test(await text())) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the app list holds Contacts and no row of the shell', 0.2, async function () {
     if (!W3.opened) return false;
     const keys = await c.evaluate('Array.prototype.slice.call(document.querySelectorAll("[data-key]")).filter(function (e) { return e.offsetParent !== null; }).map(function (e) { return e.getAttribute("data-key"); })');
     return (keys.indexOf('spirit.app.contact') !== -1 && keys.indexOf('spirit.app') === -1) ? true : false;
-  }, test.limit.quick);
+  });
 
   const W4 = {};
   let c4 = null, CHAT = '', TESTICLE = '', STARTER = '', ICONS = '';
@@ -654,19 +654,19 @@ test.after(async function () {
     await c4.evaluate('(function () { window.__zzAsked = []; var f = window.fetch; window.fetch = function (u, o) { try { if (o && o.body) window.__zzAsked.push(String(o.body)); } catch (e) {} return f.apply(this, arguments); }; return true; }())');
     W4.up = !!served && !!CHAT && !!TESTICLE && !!STARTER;
     return W4.up || false;
-  }, test.limit.long, { why: 'it switches apps on in the provided node and opens Chrome' });
+  }, { why: 'it switches apps on in the provided node and opens Chrome' });
   test.run('Chat, an app with a server, opens with the shared search dropdown in its title bar', 0.2, async function () {
     if (!W4.up) return false;
     if (!(await pressTile(CHAT))) return false;
     W4.bar = await barSettled(CHAT, 'dropdown');
     return W4.bar === 'dropdown' || false;
-  }, test.limit.slow, { why: 'it opens a tile and waits for its bar' });
+  }, { why: 'it opens a tile and waits for its bar' });
   const listed = '(function () { var f = [].filter.call(document.querySelectorAll(".shell-row-form"), function (x) { var sp = x.querySelector(".shell-row-form-span"); return x.getBoundingClientRect().height > 0 && sp && String(sp.textContent || "").indexOf(' + JSON.stringify(CHAT) + ') !== -1; })[0]; var r = f && f.querySelector("[data-key]"); return !!r && r.getClientRects().length > 0; }())';
   const fillAsks = async function () { return (await asked()).filter(function (b) { const j = parsed(b) || {}; return /(^|\.)remote$/.test(String(j.call || '')) && /chat/.test(String(j.call || '')) && !(j.args && j.args.id); }).length; };
   test.run('opening the app asks its server no remote', 0.2, async function () {
     if (W4.bar !== 'dropdown') return false;
     return (await fillAsks()) === 0 || false;
-  }, test.limit.quick);
+  });
   test.run('pressing the dropdown asks chat\'s server remote once, with no argument', 0.2, async function () {
     if (W4.bar !== 'dropdown') return false;
     const press = '(function () { var f = [].filter.call(document.querySelectorAll(".shell-row-form"), function (x) { var sp = x.querySelector(".shell-row-form-span"); return x.getBoundingClientRect().height > 0 && sp && String(sp.textContent || "").indexOf(' + JSON.stringify(CHAT) + ') !== -1; })[0]; var b = f && f.querySelector("button[id$=\'field\']"); if (b) b.click(); return !!b; }())';
@@ -676,7 +676,7 @@ test.after(async function () {
     await c4.evaluate(press);
     await until(function () { return c4.evaluate(listed).then(function (x) { return !x; }); }, 3000);
     return n === 1 || false;
-  }, test.limit.slow, { why: 'it opens the dropdown, waits for its rows and closes it' });
+  }, { why: 'it opens the dropdown, waits for its rows and closes it' });
   const barForm = function () { return '[].filter.call(document.querySelectorAll(".shell-row-form"), function (x) { var sp = x.querySelector(".shell-row-form-span"); return x.getBoundingClientRect().height > 0 && sp && String(sp.textContent || "").indexOf(' + JSON.stringify(CHAT) + ') !== -1; })[0]'; };
   const fieldText = function () { return c4.evaluate('(function () { var f = ' + barForm() + '; var b = f && f.querySelector("button[id$=\'field\']"); return b ? String(b.textContent || "") : ""; }())'); };
   test.run('before any pick the dropdown\'s field names the server remote answers as current', 0.2, async function () {
@@ -686,11 +686,11 @@ test.after(async function () {
     const label = c ? String(c.label || '') : '';
     if (!label) return false;
     return (await fieldText()).indexOf(label) !== -1 || false;
-  }, test.limit.slow, { why: 'it asks the chat server for remote from the page' });
+  }, { why: 'it asks the chat server for remote from the page' });
   test.run('chat\'s published remote row reaches the remote of the chat branch\'s reads, naming the same current', 0.2, async function () {
     if (W4.bar !== 'dropdown' || !W4.real || !W4.real.current) return false;
     return (await until(function () { return c4.evaluate('Promise.resolve(spirit.requireScript("spirit/app/chat/script.js")).then(function (f) { var t = f && (f.client || f.data); return !!(t && t.remote && String(t.remote.current) === ' + JSON.stringify(String(W4.real.current)) + '); }, function () { return false; })'); }, 15000)) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the remote row to reach the page' });
+  }, { why: 'it waits for the remote row to reach the page' });
   test.run('a remote row landing in spirit.client[\'spirit.app.chat\'].remote is what the field then names', 0.2, async function () {
     if (W4.bar !== 'dropdown') return false;
     const fake = { current: 'K-ZZELSEWHERE', items: [{ key: 'K-ZZELSEWHERE', label: 'zz Elsewhere' }], more: false };
@@ -699,7 +699,7 @@ test.after(async function () {
     const shown = await fieldText();
     if (W4.real && W4.real.current) await c4.evaluate('(function () { window.spirit.client.takeJob({ id: "zz-remote-row", type: "app", module: "spirit.app.chat", app: { remote: ' + JSON.stringify(W4.real) + ' } }); return true; }())');
     return shown.indexOf('zz Elsewhere') !== -1 || false;
-  }, test.limit.slow, { why: 'it hands the page a row and waits for the field' });
+  }, { why: 'it hands the page a row and waits for the field' });
   test.run('picking a row of the dropdown sends remote with that row\'s id', 0.2, async function () {
     if (W4.bar !== 'dropdown') return false;
     const inBar = '[].filter.call(document.querySelectorAll(".shell-row-form"), function (x) { var sp = x.querySelector(".shell-row-form-span"); return x.getBoundingClientRect().height > 0 && sp && String(sp.textContent || "").indexOf(' + JSON.stringify(CHAT) + ') !== -1; })[0]';
@@ -707,7 +707,7 @@ test.after(async function () {
     await until(function () { return c4.evaluate(listed); }, 5000);
     await c4.evaluate('(function () { var f = ' + inBar + '; var r = f && f.querySelector("[data-key]"); if (r) r.click(); return !!r; }())');
     return (await until(function () { return asked().then(function (a) { return a.some(function (b) { const j = parsed(b) || {}; return /(^|\.)remote$/.test(String(j.call || '')) && !!(j.args && j.args.id); }); }); }, 5000)) ? true : false;
-  }, test.limit.slow, { why: 'it opens the dropdown, waits for its rows and picks' });
+  }, { why: 'it opens the dropdown, waits for its rows and picks' });
   test.run('a switch the node refuses says why in the title bar', 0.2, async function () {
     if (W4.bar !== 'dropdown') return false;
     await c4.evaluate('(function () { var f = window.fetch; window.__zzFetch = f; window.fetch = function (u, o) { var j = null; try { j = JSON.parse(String((o && o.body) || "")); } catch (e) {} if (j && /(^|\\.)remote$/.test(String(j.call || "")) && j.args && j.args.id) return Promise.resolve(new Response(JSON.stringify({ ok: false, code: "not-granted", error: "zz no grant on the sibling" }), { status: 403, headers: { "content-type": "application/json" } })); return f.apply(this, arguments); }; return true; }())');
@@ -719,23 +719,23 @@ test.after(async function () {
     const text = await barText();
     await c4.evaluate('(function () { if (window.__zzFetch) window.fetch = window.__zzFetch; return true; }())');
     return text.indexOf('zz no grant on the sibling') !== -1 || false;
-  }, test.limit.slow, { why: 'it opens the dropdown, waits for its rows and picks' });
+  }, { why: 'it opens the dropdown, waits for its rows and picks' });
   test.run('Starter, an app with no server, opens with no dropdown in its title bar', 0.2, async function () {
     if (!W4.up) return false;
     await reload(STARTER);
     if (!(await pressTile(STARTER))) return false;
     return (await barSettled(STARTER, 'plain')) === 'plain' || false;
-  }, test.limit.slow, { why: 'it reloads the page, opens a tile and waits for its bar' });
+  }, { why: 'it reloads the page, opens a tile and waits for its bar' });
   test.run('Icons, a cgi app, opens with the same dropdown in its title bar', 0.4, async function () {
     if (!W4.up || !ICONS) return false;
     await reload(ICONS);
     if (!(await pressTile(ICONS))) return false;
     return (await barSettled(ICONS, 'dropdown')) === 'dropdown' || false;
-  }, test.limit.slow, { why: 'it reloads the page, opens a tile and waits for its bar' });
+  }, { why: 'it reloads the page, opens a tile and waits for its bar' });
   test.run('Testicle, whose manifest refuses client mode, opens with no dropdown in its title bar', 0.4, async function () {
     if (!W4.up) return false;
     await reload(TESTICLE);
     if (!(await pressTile(TESTICLE))) return false;
     return (await barSettled(TESTICLE, 'plain')) === 'plain' || false;
-  }, test.limit.slow, { why: 'it reloads the page, opens a tile and waits for its bar' });
+  }, { why: 'it reloads the page, opens a tile and waits for its bar' });
 }

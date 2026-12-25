@@ -48,8 +48,8 @@ function checks(scriptPath, tools) {
   };
   const files = function () { if (asked) return [asked]; const l = allApps().map(function (d) { return d + '/script.js'; }); return l.length ? l : null; };
   const of = function (ok) { return function (rel) { const dir = appOf(rel); return dir === '' || !fs.existsSync(path.join(RUN, ...dir.split('/'), 'cgi', 'script.js')) ? true : ok(dir); }; };
-  test.over('its manifest says runArguments exactly when its run.json asks for arguments', 0.4, files, of(SAYS_OK), test.limit.quick);
-  test.over('an app that takes run arguments has an element built on the common part, drawing nothing of its own', 0.4, files, of(ELEMENT_OK), test.limit.quick);
+  test.over('its manifest says runArguments exactly when its run.json asks for arguments', 0.4, files, of(SAYS_OK));
+  test.over('an app that takes run arguments has an element built on the common part, drawing nothing of its own', 0.4, files, of(ELEMENT_OK));
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };

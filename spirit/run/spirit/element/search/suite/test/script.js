@@ -41,13 +41,13 @@ test.after(async function () {
 
 test.run('spirit/element/search/suite/script.js is there', 0.2, function () {
   return fs.existsSync(MODULE) || false;
-}, test.limit.quick);
+});
 test.run('the provided node is up, and testicle on it is a stand-in answering fixed suites of alpha and beta at once', 0.2, async function () {
   N = await providedNode({});
   if (!N || !N.up) return false;
   faked = await standInOn(N, APP, ANSWERS, test);
   return faked.up || false;
-}, test.limit.slow, { why: 'it stands testicle in on the provided node and waits for its answer' });
+}, { why: 'it stands testicle in on the provided node and waits for its answer' });
 test.run('the face page has its spirit', 0.2, async function () {
   if (!N || !N.up) return false;
   const where = findChrome();
@@ -56,45 +56,45 @@ test.run('the face page has its spirit', 0.2, async function () {
   if (c.error) return false;
   await c.send('Page.navigate', { url: N.base + '/' });
   return !!(await until(function () { return c.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000)) || false;
-}, test.limit.long, { why: 'it opens the face page in Chrome' });
+}, { why: 'it opens the face page in Chrome' });
 test.run('it loads alone through spirit.requireScript and mounts with create, handed a container, a script and a pick, answering destroy', 0.2, async function () {
   if (!faked || !faked.up || !c || c.error || !c.evaluate) return false;
   const loaded = await c.evaluate('window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/element/search/suite/script.js"); }).then(function () { return "loaded"; }, function () { return false; })');
   if (loaded !== 'loaded') return false;
   made = await mount('zzBox', { script: A });
   return made === 'made' || false;
-}, test.limit.slow, { why: 'it loads the element in the page and mounts it' });
+}, { why: 'it loads the element in the page and mounts it' });
 
 test.run('create appends its own root to the container and answers it', 0.2, async function () {
   if (notMounted()) return false;
   const v = await view('zzBox');
   return (!!v && v.children === 1 && v.isRoot && /\bsuite-selector\b/.test(v.className)) || false;
-}, test.limit.quick);
+});
 test.run('it loads its own list, spirit/element/search/suite/list/script.js', 0.2, async function () {
   if (notMounted()) return false;
   const ok = await until(function () { return c.evaluate('!!((((((window.spirit || {}).element || {}).search || {}).suite || {}).list || {}).create)'); }, 10000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it waits for its list to load' });
+}, { why: 'it waits for its list to load' });
 test.run('its list in its root shows the suites of the script it is given, and of no other, though testicle answers both', 0.2, async function () {
   if (notMounted()) return false;
   const ok = await until(function () { return view('zzBox').then(function (v) { return !!v && v.keys.indexOf(A + '|' + AS) !== -1; }); }, 15000);
   const k = ((await view('zzBox')) || {}).keys || [];
   return (!!ok && k.every(function (x) { return x.indexOf(A + '|') === 0; })) || false;
-}, test.limit.slow, { why: 'it waits for the rows to be drawn' });
+}, { why: 'it waits for the rows to be drawn' });
 test.run('as a dropdown, its placeholder is handed on: the field shows it', 0.2, async function () {
   if (notMounted()) return false;
   const m = await mount('zzDrop', { script: A, face: 'dropdown', placeholder: 'pick a suite' });
   if (m !== 'made') return false;
   const ok = await until(function () { return view('zzDrop').then(function (v) { return !!v && /pick a suite/.test(v.field || ''); }); }, 10000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it mounts a dropdown and waits for its field' });
+}, { why: 'it mounts a dropdown and waits for its field' });
 test.run('as a dropdown, its all words are handed on: the field shows them', 0.2, async function () {
   if (notMounted()) return false;
   const m = await mount('zzAll', { script: A, face: 'dropdown', placeholder: 'pick a suite', all: 'every suite there is' });
   if (m !== 'made') return false;
   const ok = await until(function () { return view('zzAll').then(function (v) { return !!v && /every suite there is/.test(v.field || ''); }); }, 10000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it mounts a dropdown and waits for its field' });
+}, { why: 'it mounts a dropdown and waits for its field' });
 test.run('its pick is handed on: a row chosen in the dropdown is handed to it, by its key', 0.2, async function () {
   if (notMounted()) return false;
   const k = A + '|' + AS;
@@ -103,13 +103,13 @@ test.run('its pick is handed on: a row chosen in the dropdown is handed to it, b
   const pressed = await c.evaluate('(function () { var r = Array.prototype.filter.call(document.querySelectorAll("#zzDrop [id$=\\"popup\\"] tr[data-key]"), function (r) { return r.getAttribute("data-key") === ' + JSON.stringify(k) + '; })[0]; if (!r) return false; r.click(); return true; }())');
   if (!pressed) return false;
   return !!(await until(function () { return c.evaluate('window.__picked').then(function (got) { return Array.isArray(got) && got.indexOf(k) !== -1; }); }, 5000)) || false;
-}, test.limit.slow, { why: 'it opens the dropdown and presses a row' });
+}, { why: 'it opens the dropdown and presses a row' });
 
 test.run('destroy takes its root out of the container', 0.2, async function () {
   if (notMounted()) return false;
   const after = await c.evaluate('(function () { window.zzBox.destroy(); var b = document.getElementById("zzBox"); return b ? b.innerHTML : null; }())');
   return after === '' || false;
-}, test.limit.quick);
+});
 test.run('destroy lets its list go: a suite row testicle pushes after, which a live selector draws, draws nothing in it', 0.2, async function () {
   if (notMounted()) return false;
   if ((await mount('zzLive', { script: A })) !== 'made') return false;
@@ -120,4 +120,4 @@ test.run('destroy lets its list go: a suite row testicle pushes after, which a l
   const live = await until(function () { return view('zzLive').then(function (v) { return !!v && v.keys.indexOf(later.key) !== -1; }); }, 10000);
   const after = await c.evaluate('(function () { var r = window.zzBox; return r.innerHTML; }())');
   return (before === '' && !!live && after === '') || false;
-}, test.limit.slow, { why: 'it pushes a row on testicle\'s stream and waits until a live selector draws it' });
+}, { why: 'it pushes a row on testicle\'s stream and waits until a live selector draws it' });

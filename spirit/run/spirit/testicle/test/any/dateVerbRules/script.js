@@ -71,15 +71,15 @@ function expected() {
   return out;
 }
 let all = null;
-if (!scriptPath) test.run('there are verb files to judge', 0.2, function () { all = all || fields(); return FILES.filter(function (f) { return /\.json$/.test(f); }).length > 0 || false; }, test.limit.quick);
+if (!scriptPath) test.run('there are verb files to judge', 0.2, function () { all = all || fields(); return FILES.filter(function (f) { return /\.json$/.test(f); }).length > 0 || false; });
 test.over('every verb field that holds a time has the type spirit.type.number.UTC', 0.4, function () { all = all || fields(); return scriptPath || all.length ? all.map(function (x) { return x.key; }) : null; }, function (key) {
   const hit = (all || []).filter(function (x) { return x.key === key; })[0];
   return !!hit && /^spirit\/type\/number\/UTC\/script\.js\??$/.test(hit.type);
-}, test.limit.quick);
+});
 if (!scriptPath || Object.keys(EXPECTED).some(function (f) { return FILES.indexOf(f) !== -1; })) test.over('every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks', 0.4, function () { return expected().map(function (x) { return x.key; }); }, function (key) {
   const hit = expected().filter(function (x) { return x.key === key; })[0];
   return !!hit && /^spirit\/type\/number\/UTC\/script\.js\??$/.test(hit.type);
-}, test.limit.quick);
+});
 }
 
 const FORBIDS_NAMES = [];

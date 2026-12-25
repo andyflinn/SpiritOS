@@ -44,41 +44,41 @@ test.run('the row runs on a bare window', 0.2, async function () {
   const TE = page.spirit.element || {};
   R = TE.search && TE.search.suite && TE.search.suite.row === answer ? answer : null;
   return true;
-}, test.limit.quick);
+});
 test.run('it places itself at spirit.element.search.suite.row, with a create', 0.2, function () {
   if (!required) return false;
   return (R && typeof R.create === 'function') || false;
-}, test.limit.quick);
+});
 test.run('it loads what it draws with, the shared row element, the busy button and testicle\'s interface', 0.2, function () {
   if (!required) return false;
   return ['spirit/element/row/script.js', 'spirit/element/busyButton/script.js', 'spirit/app/testicle/script.js'].every(function (p) { return required.indexOf(p) !== -1; }) || false;
-}, test.limit.quick);
+});
 test.run('create makes a row of kind suite, keyed by the row\'s key, with no actions', 0.2, function () {
   if (!R || typeof R.create !== 'function') return false;
   el = R.create(ROW);
   s = specs[0];
   paint = function (name, v) { const f = s.fields.filter(function (x) { return x.name === name; })[0]; return f ? f.paint(v) : null; };
   return (s && s.kind === 'suite' && s.key === ROW.key && Array.isArray(s.actions) && !s.actions.length) || false;
-}, test.limit.quick);
+});
 test.run('its fields are the run button first, then the suite\'s filename, then its status', 0.2, function () {
   if (!s) return false;
   const names = s.fields.map(function (f) { return f.name; });
   return JSON.stringify(names) === JSON.stringify(['run', 'suite', 'status']) || false;
-}, test.limit.quick);
+});
 test.run('the suite cell names the suite by the last name of the folder it tests, escaped: <a> for spirit/<a>/test/script.js', 0.2, function () {
   if (!s) return false;
   return paint('suite', { suite: 'spirit/<a>/test/script.js' }) === '&lt;a&gt;' || false;
-}, test.limit.quick);
+});
 test.run('the statuses "needs running" and "still red" are shown red, and "green" is shown green', 0.2, function () {
   if (!s) return false;
   const red = [paint('status', { status: 'needs running' }), paint('status', { status: 'still red' })];
   const green = paint('status', { status: 'green' });
   return (red.every(function (h) { return /color:#c00/.test(h); }) && /color:#080/.test(green) && /needs running/.test(red[0]) && /still red/.test(red[1]) && />green</.test(green)) || false;
-}, test.limit.quick);
+});
 test.run('a row with no status draws nothing in the status cell', 0.2, function () {
   if (!s) return false;
   return paint('status', { status: '' }) === '' || false;
-}, test.limit.quick);
+});
 
 test.run('once mounted, its first cell holds a busy button labelled with the runner', 0.2, async function () {
   if (!el || typeof el.mount !== 'function') return false;
@@ -87,19 +87,19 @@ test.run('once mounted, its first cell holds a busy button labelled with the run
   await settle();
   const b = buttons[0];
   return (buttons.length === 1 && b.cell === cell && b.o.label === '🏃‍♂️' && typeof b.o.run === 'function' && cell.innerHTML === '') || false;
-}, test.limit.quick);
+});
 test.run('a press runs the row\'s own suite for its own script through testicle.run, naming the script and the suite', 0.2, async function () {
   if (!buttons || !buttons.length) return false;
   await buttons[0].o.run();
   return (runs.length === 1 && runs[0].script === ROW.script && runs[0].suite === ROW.suite) || false;
-}, test.limit.quick);
+});
 test.run('a press on the button is its own, never the row\'s pick', 0.2, function () {
   if (!cell) return false;
   let stopped = false;
   const e = { target: { closest: function (sel) { return sel === 'button' ? {} : null; } }, stopPropagation: function () { stopped = true; } };
   (cell.heard.click || []).forEach(function (fn) { fn(e); });
   return stopped || false;
-}, test.limit.quick);
+});
 test.run('drawn again, the row makes its button anew in the new cell, and makes only one', 0.2, async function () {
   if (!el) return false;
   const before = buttons.length;
@@ -109,7 +109,7 @@ test.run('drawn again, the row makes its button anew in the new cell, and makes 
   await settle();
   const made = buttons.slice(before);
   return (made.length === 1 && made[0].cell === c2) || false;
-}, test.limit.quick);
+});
 test.run('a row with no script (every suite) draws no button', 0.2, async function () {
   if (!R) return false;
   const before = buttons.length;
@@ -117,7 +117,7 @@ test.run('a row with no script (every suite) draws no button', 0.2, async functi
   R.create({ key: 'spirit/zz/test/alpha.js', suite: 'spirit/zz/test/alpha.js', script: '', status: 'green' }).mount({ run: c });
   await settle();
   return (buttons.length === before && c.innerHTML === '') || false;
-}, test.limit.quick);
+});
 test.run('on a node with no testicle the row draws no button, and the refusal is never left unhandled', 0.2, async function () {
   if (!R) return false;
   refuseApi = true;
@@ -127,4 +127,4 @@ test.run('on a node with no testicle the row draws no button, and the refusal is
   await settle();
   refuseApi = false;
   return (buttons.length === before && !unhandled.length) || false;
-}, test.limit.quick);
+});

@@ -16,8 +16,8 @@ test.run('spirit/type/string/file/script.js exists and loads', 0.2, function () 
   if (!fs.existsSync(FILE)) return false;
   try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
   return (!!T && typeof T === 'object') || false;
-}, test.limit.quick);
+});
 test.run('isValid throws an error for 5, null, undefined, {}', 0.4, function () {
   if (!T) return false;
   return [5, null, undefined, {}].every(throws) || false;
-}, test.limit.quick);
+});

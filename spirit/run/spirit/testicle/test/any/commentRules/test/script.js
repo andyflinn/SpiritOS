@@ -35,7 +35,7 @@ async function said(scriptPath) {
   const RULE = module_();
   if (!RULE) return null;
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, over: files, judge: judge }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, over: files, judge: judge }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks(scriptPath, { test: T, run: PLANT, spirit: SPIRIT, node: { node: null } });
   const out = [];
   for (const k of kept) {
@@ -54,19 +54,19 @@ const someRed = function (r) { return r !== null && r.some(function (x) { return
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   const RULE = module_();
   return (!!RULE && typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
-test.run('a script and its test with no comment at all are green, and the rule says something about them', 0.5, async function () { return allGreen(await said(BOTH_CLEAN)); }, test.limit.quick);
-test.run('// and /* inside strings, a template, a regex and a URL are no comment: green', 0.5, async function () { return allGreen(await said(TRICKY_OK)); }, test.limit.quick);
-test.run('a line comment in the script is red', 0.5, async function () { return someRed(await said(LINE_IN_SCRIPT)); }, test.limit.quick);
-test.run('a block comment in the script is red', 0.5, async function () { return someRed(await said(BLOCK_IN_SCRIPT)); }, test.limit.quick);
-test.run('a trailing comment after code in the script is red', 0.5, async function () { return someRed(await said(TAIL_IN_SCRIPT)); }, test.limit.quick);
-test.run('the line that spells the file\'s own path is a comment too: red, no exception', 0.5, async function () { return someRed(await said(PATH_LINE)); }, test.limit.quick);
-test.run('a line comment in the script\'s test/script.js is red, billed to the production script handed', 0.5, async function () { return someRed(await said(LINE_IN_TEST)); }, test.limit.quick);
-test.run('a block comment in the script\'s test/script.js is red, billed to the production script handed', 0.5, async function () { return someRed(await said(BLOCK_IN_TEST)); }, test.limit.quick);
-test.run('a script with no test/script.js is judged on its own text: green when clean', 0.5, async function () { return allGreen(await said(NO_TEST)); }, test.limit.quick);
+});
+test.run('a script and its test with no comment at all are green, and the rule says something about them', 0.5, async function () { return allGreen(await said(BOTH_CLEAN)); });
+test.run('// and /* inside strings, a template, a regex and a URL are no comment: green', 0.5, async function () { return allGreen(await said(TRICKY_OK)); });
+test.run('a line comment in the script is red', 0.5, async function () { return someRed(await said(LINE_IN_SCRIPT)); });
+test.run('a block comment in the script is red', 0.5, async function () { return someRed(await said(BLOCK_IN_SCRIPT)); });
+test.run('a trailing comment after code in the script is red', 0.5, async function () { return someRed(await said(TAIL_IN_SCRIPT)); });
+test.run('the line that spells the file\'s own path is a comment too: red, no exception', 0.5, async function () { return someRed(await said(PATH_LINE)); });
+test.run('a line comment in the script\'s test/script.js is red, billed to the production script handed', 0.5, async function () { return someRed(await said(LINE_IN_TEST)); });
+test.run('a block comment in the script\'s test/script.js is red, billed to the production script handed', 0.5, async function () { return someRed(await said(BLOCK_IN_TEST)); });
+test.run('a script with no test/script.js is judged on its own text: green when clean', 0.5, async function () { return allGreen(await said(NO_TEST)); });
 test.run('a vendored file is not judged: appliesTo says no', 0.5, function () {
   const RULE = module_();
   const v = SPIRIT.requireScript('spirit/path/script.js');
   const vendored = (v.VENDORED_FOLDERS || [])[0];
   return (!!RULE && !!vendored && RULE.appliesTo(vendored + '/lib.js') === false && RULE.appliesTo('spirit/zz/bothClean/script.js') === true) || false;
-}, test.limit.quick);
+});

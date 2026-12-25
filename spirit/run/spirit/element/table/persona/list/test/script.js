@@ -43,11 +43,11 @@ test.run('the file runs on a window of its own, with stand-ins for the shared el
   world();
   W.up = true;
   return true;
-}, test.limit.quick);
+});
 test.run('before it runs, the page has no persona table element', 0.2, function () {
   if (!W.up) return false;
   return at('spirit.element.table.persona.list') === undefined || false;
-}, test.limit.quick);
+});
 test.run('it places spirit.element.table.persona.list, with create', 0.2, async function () {
   if (!W.up) return false;
   try { PAGE_LOAD.runAsPage(path.join(RUN, ROW)); } catch (e) {  }
@@ -55,12 +55,12 @@ test.run('it places spirit.element.table.persona.list, with create', 0.2, async 
   await settle();
   E.table = at('spirit.element.table.persona.list');
   return (!!E.table && typeof E.table.create === 'function') || false;
-}, test.limit.quick);
+});
 test.run('the row editor keeps its own place beside it, at spirit.element.table.persona.row', 0.2, function () {
   if (!E.table) return false;
   const r = at('spirit.element.table.persona.row');
   return (!!r && typeof r.create === 'function') || false;
-}, test.limit.quick);
+});
 
 test.run('create, given a container and the detail pane, makes the tables\' shared element in that container', 0.2, async function () {
   if (!E.table) return false;
@@ -69,15 +69,15 @@ test.run('create, given a container and the detail pane, makes the tables\' shar
   await settle();
   E.t = W.tables[W.tables.length - 1];
   return (!!E.t && E.t.container === E.box) || false;
-}, test.limit.quick);
+});
 test.run('it loads the shared element and its own row editor itself', 0.2, function () {
   if (!W.up) return false;
   return (W.required.indexOf(SHARED) !== -1 && W.required.indexOf(ROW) !== -1) || false;
-}, test.limit.quick);
+});
 test.run('the shared element is told its table, persona, and the page\'s detail pane', 0.2, function () {
   if (!E.t) return false;
   return (E.t.o.table === 'persona' && E.t.o.detail === detail) || false;
-}, test.limit.quick);
+});
 test.run('picking a row opens the persona row editor in the detail pane, made for that row\'s box, id and added flag', 0.2, function () {
   if (!E.t) return false;
   if (typeof E.t.o.row !== 'function') return false;
@@ -85,17 +85,17 @@ test.run('picking a row opens the persona row editor in the detail pane, made fo
   const got = E.t.o.row(b, 'ID7', true);
   const r = W.rows[W.rows.length - 1];
   return (!!r && got === r && r.box === b && r.id === 'ID7' && r.added === true && r.detail === detail) || false;
-}, test.limit.quick);
+});
 test.run('its refresh refreshes the shared table', 0.2, function () {
   if (!E.made || !E.t) return false;
   E.made.refresh();
   return E.t.refreshed === 1 || false;
-}, test.limit.quick);
+});
 test.run('its destroy destroys the shared table', 0.2, function () {
   if (!E.made || !E.t) return false;
   E.made.destroy();
   return E.t.destroyed === true || false;
-}, test.limit.quick);
+});
 test.run('before its parts have loaded, refresh throws nothing, and destroyed then it makes no table', 0.2, async function () {
   if (!E.table) return false;
   let open = null;
@@ -107,4 +107,4 @@ test.run('before its parts have loaded, refresh throws nothing, and destroyed th
   open(true); W.held = null;
   await settle();
   return W.tables.length === n || false;
-}, test.limit.quick);
+});

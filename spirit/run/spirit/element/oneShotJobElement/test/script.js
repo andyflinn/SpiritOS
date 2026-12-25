@@ -85,12 +85,12 @@ test.run('a scratch node comes up with a one-shot job app and a type with a face
   await chrome.send('Page.navigate', { url: node.base + '/' });
   if (!(await until(function () { return chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000))) return false;
   return (await chrome.evaluate('Promise.resolve(window.spirit.readyPromise).then(function () { return true; }, function () { return false; })')) === true || false;
-}, test.limit.slow, { why: 'it starts a scratch node with apps and opens Chrome' });
+}, { why: 'it starts a scratch node with apps and opens Chrome' });
 test.run('it loads through spirit.requireScript and hands out create', 0.2, async function () {
   if (!chrome || chrome.error) return false;
   loaded = await chrome.evaluate('Promise.resolve(spirit.requireScript("spirit/element/oneShotJobElement/script.js")).then(function () { return spirit.element.oneShotJobElement && typeof spirit.element.oneShotJobElement.create === "function" ? "loaded" : "no create"; })');
   return loaded === 'loaded' || false;
-}, test.limit.quick);
+});
 
 let drawn;
 test.run('given an app, it draws a field for each argument of the app\'s run verb: data-part field:word and field:pick', 0.4, async function () {
@@ -99,7 +99,7 @@ test.run('given an app, it draws a field for each argument of the app\'s run ver
   await until(function () { return look('plain').then(function (l) { return l.word && l.word.there; }); }, 10000);
   drawn = await look('plain');
   return (!!drawn.word && drawn.word.there && !!drawn.pick && drawn.pick.there) || false;
-}, test.limit.long, { why: 'the element reads the app and draws its form' });
+}, { why: 'the element reads the app and draws its form' });
 test.run('an app whose run takes only optional arguments, the types named with a trailing ?, is drawn a Run button and no field: it is a button (Andy, goal/G49.60: "why the fuck would i have to schose a script, it\'s the same as the box review. it\'s a fucking button")', 0.8, async function () {
   if (loaded !== 'loaded') return false;
   await chrome.evaluate('(function () { var c = document.createElement("div"); c.id = "one-two"; document.body.appendChild(c); window.o_two = spirit.element.oneShotJobElement.create(c, { app: "spirit/app/zztwo/script.js" }); return true; }())');
@@ -107,48 +107,48 @@ test.run('an app whose run takes only optional arguments, the types named with a
   if (!l) return false;
   const r = await chrome.evaluate('(function () { var c = document.getElementById("one-two"); return { fields: c.querySelectorAll("[data-part^=field]").length, inputs: c.querySelectorAll("input,textarea,select").length, runs: c.querySelectorAll("[data-part=run]").length }; }())');
   return (!!r && r.fields === 0 && r.inputs === 0 && r.runs === 1) || false;
-}, test.limit.slow, { why: 'the element reads the app and draws its form' });
+}, { why: 'the element reads the app and draws its form' });
 test.run('an argument whose type names no face is drawn as a plain input', 0.4, async function () {
   if (!drawn) return false;
   return (drawn.word.inputs === 1 && drawn.word.widgets.length === 0) || false;
-}, test.limit.quick);
+});
 test.run('an argument whose type names a face is drawn by that element, and with no plain input of its own', 0.4, async function () {
   if (!drawn) return false;
   return (drawn.pick.widgets.length === 1 && drawn.pick.widgets[0] === 'zzFacePick' && drawn.pick.inputs === 0) || false;
-}, test.limit.quick);
+});
 test.run('a face that takes a mode is handed dropdown: a field of a form is a closed field, never the pane (Andy, 2026-12-08 21:30: "THAT\'S A FUCKING search.script:pane, not a fucking search.script:dropdown")', 0.4, async function () {
   if (!drawn) return false;
   return (drawn.pick.faces.length === 1 && drawn.pick.faces[0] === 'dropdown') || false;
-}, test.limit.quick);
+});
 test.run('it draws one run button and one status line, the task\'s, and no second of either', 0.4, async function () {
   if (!drawn) return false;
   return (drawn.runs === 1 && drawn.runIsButton && drawn.statuses === 1 && drawn.buttons === 1) || false;
-}, test.limit.quick);
+});
 
 test.run('the fields are inside the one-row form, the same bubble as the Run button and the status line: one row, not a box above it', 0.4, async function () {
   if (!drawn) return false;
   const w = await where('plain');
   return (w.rows === 1 && w.fieldIn && w.wordIn && w.runIn && w.statusIn) || false;
-}, test.limit.quick);
+});
 test.run('in the row the fields come before the Run button', 0.4, async function () {
   if (!drawn) return false;
   const w = await where('plain');
   return w.fieldBeforeRun || false;
-}, test.limit.quick);
+});
 test.run('pressed, Run calls the app\'s run with the argument typed into its field, and the status line shows what the app published of it', 0.4, async function () {
   if (!drawn) return false;
   await typeInto('plain', 'word', 'abcword');
   await pressRun('plain');
   const shown = await until(function () { return look('plain').then(function (l) { return /got abcword/.test(l.status) ? l : null; }); }, 15000);
   return !!shown || false;
-}, test.limit.long, { why: 'it presses Run and waits for the text the app published' });
+}, { why: 'it presses Run and waits for the text the app published' });
 test.run('a widgets exception of the call draws that element for its argument, in place of the type\'s face and of the plain input', 0.4, async function () {
   if (loaded !== 'loaded') return false;
   await mount('x', { word: 'spirit/element/zzWidgetX/script.js', pick: 'spirit/element/zzWidgetX/script.js' });
   await until(function () { return look('x').then(function (l) { return l.word && l.word.there; }); }, 10000);
   const l = await look('x');
   return (l.word.widgets.length === 1 && l.word.widgets[0] === 'zzWidgetX' && l.word.inputs === 0 && l.pick.widgets.length === 1 && l.pick.widgets[0] === 'zzWidgetX') || false;
-}, test.limit.long, { why: 'the element reads the app and draws its form' });
+}, { why: 'the element reads the app and draws its form' });
 test.run('a value picked in a dropdown face that holds no value of its own reaches the app\'s run: the face is handed pick, and Run sends what it was told', 0.4, async function () {
   if (!drawn) return false;
   await chrome.evaluate('(function () { var o = window.__opts_zzFacePick; if (o && typeof o.pick === "function") o.pick({}, "spirit/relay/processor/script.js"); return true; }())');
@@ -157,7 +157,7 @@ test.run('a value picked in a dropdown face that holds no value of its own reach
   await pressRun('plain');
   const shown = await until(function () { return look('plain').then(function (l) { return /got pickedword pick=spirit\/relay\/processor\/script\.js/.test(l.status) ? l : null; }); }, 15000);
   return !!shown || false;
-}, test.limit.long, { why: 'it picks, presses Run and waits for the text the app published' });
+}, { why: 'it picks, presses Run and waits for the text the app published' });
 test.run('with nothing picked Run sends the field empty, which a job reads as all: nothing is made up for it', 0.4, async function () {
   if (!drawn) return false;
   await mount('empty');
@@ -167,9 +167,9 @@ test.run('with nothing picked Run sends the field empty, which a job reads as al
   await pressRun('empty');
   const shown = await until(function () { return look('empty').then(function (l) { return /got emptyword pick=(|undefined)$/.test(String(l.status).trim()) ? l : null; }); }, 15000);
   return !!shown || false;
-}, test.limit.long, { why: 'it presses Run and waits for the text the app published' });
+}, { why: 'it presses Run and waits for the text the app published' });
 test.run('destroyed, it leaves its container empty', 0.2, async function () {
   if (!drawn) return false;
   const html = await chrome.evaluate('(function () { window.o_plain.destroy(); return document.getElementById("one-plain").innerHTML; }())');
   return html === '' ? true : false;
-}, test.limit.quick);
+});

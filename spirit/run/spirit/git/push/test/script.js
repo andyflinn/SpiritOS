@@ -19,7 +19,7 @@ const W = {};
 test.run('it hands out push, a function, and nothing of an app', 0.2, function () {
   let m = null; try { m = require(FILE); } catch (e) { return false; }
   return (!!m && typeof m.push === 'function' && JSON.stringify(Object.keys(m)) === '["push"]') || false;
-}, test.limit.quick);
+});
 const lib = function () { try { return require(FILE).push; } catch (e) { return null; } };
 function world() {
   const tmp = ownTemp('spirit-pushorigin');
@@ -49,7 +49,7 @@ test.run('given no repo, or one that is no clone, it answers ok false with a rea
     if (!answered(r)) bad.push(a);
   }
   return !bad.length || false;
-}, test.limit.slow, { why: 'it runs the push on folders that are no clone' });
+}, { why: 'it runs the push on folders that are no clone' });
 test.run('a detached HEAD is refused, saying so, and the clone and origin are as they were', 0.4, async function () {
   const p = lib(); if (!p) return false;
   const w = world();
@@ -59,7 +59,7 @@ test.run('a detached HEAD is refused, saying so, and the clone and origin are as
   const r = await p({ repo: w.clone });
   const heads = (git(['for-each-ref', '--format=%(refname)', 'refs/heads'], w.origin).stdout || '').trim();
   return (answered(r) && /detached HEAD/i.test(r.reason) && w.head(w.clone) === before && w.originHead() === was && heads === 'refs/heads/master') || false;
-}, test.limit.slow, { why: 'it makes a git clone and pushes' });
+}, { why: 'it makes a git clone and pushes' });
 test.run('a rebase already in progress is refused, saying so, and is still in progress after', 0.4, async function () {
   const p = lib(); if (!p) return false;
   const w = world();
@@ -75,7 +75,7 @@ test.run('a rebase already in progress is refused, saying so, and is still in pr
   const r = await p({ repo: w.clone });
   const still = fs.existsSync(apply);
   return (answered(r) && /rebase is in progress/i.test(r.reason) && still && w.originHead() === was) || false;
-}, test.limit.slow, { why: 'it makes a git clone mid-rebase and pushes' });
+}, { why: 'it makes a git clone mid-rebase and pushes' });
 test.run('a clash with origin answers ok false and puts the clone back as it was, edits and untracked files kept, origin untouched', 0.4, async function () {
   const p = lib(); if (!p) return false;
   const w = world();
@@ -94,7 +94,7 @@ test.run('a clash with origin answers ok false and puts the clone back as it was
   if (!fs.existsSync(path.join(w.clone, 'loose.txt'))) bad.push(true);
   if (fs.existsSync(path.join(w.clone, '.git', 'rebase-merge')) || fs.existsSync(path.join(w.clone, '.git', 'rebase-apply'))) bad.push(true);
   return !bad.length || false;
-}, test.limit.slow, { why: 'it makes a git clone and pushes' });
+}, { why: 'it makes a git clone and pushes' });
 test.run('behind origin with no clash it pushes: origin holds both commits, and the unsaved edit is back', 0.4, async function () {
   const p = lib(); if (!p) return false;
   const w = world();
@@ -107,7 +107,7 @@ test.run('behind origin with no clash it pushes: origin holds both commits, and 
   const holds = git(['merge-base', '--is-ancestor', theirs, on], w.origin).exitCode === 0 && /mine/.test(git(['log', '--format=%s', '-1', on], w.origin).stdout || '');
   const back = fs.readFileSync(path.join(w.clone, 'shared.txt'), 'utf8') === 'line one, edited unsaved\n';
   return (!!r && r.ok === true && holds && back) || false;
-}, test.limit.slow, { why: 'it makes a git clone and pushes' });
+}, { why: 'it makes a git clone and pushes' });
 test.run('it puts back only its own stash, and a stash somebody made meanwhile stays in the list untouched', 0.4, async function () {
   const p = lib(); if (!p) return false;
   const w = world();
@@ -122,7 +122,7 @@ test.run('it puts back only its own stash, and a stash somebody made meanwhile s
   const back = fs.readFileSync(path.join(w.clone, 'mine.txt'), 'utf8') === 'mine, edited unsaved\n';
   const theirs = fs.readFileSync(path.join(w.clone, 'shared.txt'), 'utf8') === 'line one\n';
   return (!!r && r.ok === true && kept && back && theirs) || false;
-}, test.limit.slow, { why: 'it makes a git clone and pushes through a hook' });
+}, { why: 'it makes a git clone and pushes through a hook' });
 test.run('it commits nothing: an unsaved edit is still unsaved after the push, and origin does not hold it', 0.4, async function () {
   const p = lib(); if (!p) return false;
   const w = world();
@@ -132,4 +132,4 @@ test.run('it commits nothing: an unsaved edit is still unsaved after the push, a
   const unsaved = (git(['status', '--porcelain'], w.clone).stdout || '').trim() === 'M shared.txt';
   const there = git(['show', 'master:shared.txt'], w.origin).stdout;
   return (!!r && r.ok === true && unsaved && there === 'line one\n') || false;
-}, test.limit.slow, { why: 'it makes a git clone and pushes' });
+}, { why: 'it makes a git clone and pushes' });

@@ -100,22 +100,22 @@ test.after(async function () {
 
 test.run('spirit/element/search/testicle/script.js is there', 0.2, function () {
   return fs.existsSync(MODULE) || false;
-}, test.limit.quick);
+});
 test.run('its folder spirit/element/search/testicle/ holds its row and its detail, each its own script.js', 0.2, function () {
   return (fs.existsSync(path.join(FOLDER, 'row', 'script.js')) && fs.existsSync(path.join(FOLDER, 'detail', 'script.js'))) || false;
-}, test.limit.quick);
+});
 test.run('its script selector is the file search, spirit/element/search/file/script.js, which it loads', 0.2, function () {
   const parts = fs.existsSync(FOLDER) ? fs.readdirSync(FOLDER).filter(function (d) { return d !== 'test'; }).map(function (d) { return path.join(FOLDER, d, 'script.js'); }).filter(function (p) { return fs.existsSync(p); }) : [];
   const src = [MODULE].concat(parts).map(code).join('\n');
   return /['"]spirit\/element\/search\/file\/script\.js['"]/.test(src) || false;
-}, test.limit.quick);
+});
 
 test.run('the provided node is up with the planted scripts in its tree, and testicle on it is a stand-in answering their tests and gamma\'s 2 failures at once', 0.2, async function () {
   N = await provided();
   if (!N || !N.up) return false;
   faked = await standInOn(N, APP, ANSWERS, test);
   return faked.up || false;
-}, test.limit.slow, { why: 'it stands testicle in on the provided node and waits for its answer' });
+}, { why: 'it stands testicle in on the provided node and waits for its answer' });
 const gammaPlanted = true;
 test.run('the face page has its spirit', 0.2, async function () {
   if (!N || !N.up) return false;
@@ -125,7 +125,7 @@ test.run('the face page has its spirit', 0.2, async function () {
   if (c.error) return false;
   await c.send('Page.navigate', { url: N.base + '/' });
   return !!(await until(function () { return c.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000)) || false;
-}, test.limit.long, { why: 'it opens the face page in Chrome' });
+}, { why: 'it opens the face page in Chrome' });
 
 test.run('it loads through spirit.requireScript and mounts with create(container), answering destroy', 0.2, async function () {
   if (!faked || !faked.up || !c || c.error || !c.evaluate) return false;
@@ -135,51 +135,51 @@ test.run('it loads through spirit.requireScript and mounts with create(container
     ' var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:1400px;height:800px;display:flex;"; document.body.appendChild(b);' +
     ' window.__made = E.create(b, {}); return window.__made && typeof window.__made.destroy === "function" ? "made" : false; }, function () { return false; })');
   return made === 'made' || false;
-}, test.limit.slow, { why: 'it loads the search in the page and mounts it' });
+}, { why: 'it loads the search in the page and mounts it' });
 
 test.run('when opened, red is on and green is off', 0.2, async function () {
   if (mounted()) return false;
   await waitFor('filter("red") && filter("green")', 10000);
   const red = await T('filter("red")'), green = await T('filter("green")');
   return (!!red && !!green && red.on && !green.on) || false;
-}, test.limit.slow, { why: 'it waits for the filters to be drawn' });
+}, { why: 'it waits for the filters to be drawn' });
 test.run('when opened, it shows the reds, every one of gamma\'s 2, in its one answer', 0.2, async function () {
   if (mounted()) return false;
   if (!gammaPlanted) return false;
   const ok = await waitFor('keys().filter(function (k) { return k.indexOf("' + Z2 + '") === 0; }).length >= ' + GAMMA_REDS, 15000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it waits for gamma rows to be drawn' });
+}, { why: 'it waits for gamma rows to be drawn' });
 test.run('when opened, it shows reds only, the most severe first', 0.2, async function () {
   if (mounted()) return false;
   const sev = await columnNow(1);
   const icons = await columnNow(0);
   const down = sev.every(function (v, i) { return i === 0 || Number(sev[i - 1]) >= Number(v); });
   return (icons.length > 0 && icons.every(function (v) { return v === '❌'; }) && down) || false;
-}, test.limit.quick);
+});
 test.run('green is pressed, and both filters are on', 0.2, async function () {
   if (mounted()) return false;
   await T('press("green")');
   const ok = await waitFor('filter("green").on && filter("red").on', 5000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it presses green and waits for the filters' });
+}, { why: 'it presses green and waits for the filters' });
 
 test.run('the list draws the planted tests', 0.2, async function () {
   if (mounted()) return false;
   return !!(await waitFor('keys().filter(function (k) { return k.indexOf("' + Z + '") === 0; }).length >= 3', 15000)) || false;
-}, test.limit.slow, { why: 'it waits for the planted tests to be drawn' });
+}, { why: 'it waits for the planted tests to be drawn' });
 test.run('it lists each test once, by its current row alone', 0.2, async function () {
   if (mounted()) return false;
   const keys = ((await T('keys()')) || []).filter(function (k) { return k.indexOf(Z) === 0; });
   const want = [current[LONG], current[FAILS], current[FLIPS]].map(function (r) { return r && r.key; }).sort();
   return JSON.stringify(keys.slice().sort()) === JSON.stringify(want) || false;
-}, test.limit.quick);
+});
 test.run('the cells of each planted row can be read', 0.2, async function () {
   if (mounted()) return false;
   drawn = ((await T('cells()')) || []).filter(function (r) { return String(r.key).indexOf(Z) === 0; });
   byTitle = {};
   drawn.forEach(function (r) { [LONG, FAILS, FLIPS].forEach(function (t) { if (r.cells.some(function (cl) { return cl.text === t; })) byTitle[t] = r; }); });
   return Object.keys(byTitle).length === 3 || false;
-}, test.limit.quick);
+});
 
 test.run('typed words show the tests they find, the best match first', 0.2, async function () {
   if (mounted()) return false;
@@ -190,56 +190,56 @@ test.run('typed words show the tests they find, the best match first', 0.2, asyn
   await T('typeMain("")');
   await waitFor('keys().filter(function (k) { return k.indexOf("' + Z + '") === 0; }).length >= 3', 10000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it types words and waits for the matches' });
+}, { why: 'it types words and waits for the matches' });
 
 test.run('each row has five columns', 0.2, function () {
   if (mounted()) return false;
   const bad = drawn.filter(function (r) { return r.cells.length !== 5; });
   return (drawn.length > 0 && !bad.length) || false;
-}, test.limit.quick);
+});
 test.run('the first column is the result as an icon: ❌ for a failure, ✅ for a success', 0.2, function () {
   if (mounted()) return false;
   const f = (byTitle[FAILS] || { cells: [] }).cells[0] || {};
   const p = (byTitle[LONG] || { cells: [] }).cells[0] || {};
   const fl = (byTitle[FLIPS] || { cells: [] }).cells[0] || {};
   return (f.text === '❌' && p.text === '✅' && fl.text === '❌') || false;
-}, test.limit.quick);
+});
 test.run('the second column is the severity with two decimals, 0.00 and 1.00 too', 0.2, function () {
   if (mounted()) return false;
   const got = [LONG, FAILS, FLIPS].map(function (t) { return ((byTitle[t] || { cells: [] }).cells[1] || {}).text; });
   return JSON.stringify(got) === JSON.stringify(['1.00', '1.00', '0.00']) || false;
-}, test.limit.quick);
+});
 test.run('the third column is the title, shown in full', 0.2, function () {
   if (mounted()) return false;
   const t = (byTitle[LONG] || { cells: [] }).cells[2] || {};
   return (t.text === LONG && !t.clipped) || false;
-}, test.limit.quick);
+});
 test.run("the fourth column is the script as testicleWords names it", 0.2, function () {
   if (mounted()) return false;
   const got = [LONG, FAILS].map(function (t) { return ((byTitle[t] || { cells: [] }).cells[3] || {}).text; });
   return JSON.stringify(got) === JSON.stringify([base(A), base(B)]) || false;
-}, test.limit.quick);
+});
 test.run("the fifth column is the suite as testicleWords names it", 0.2, function () {
   if (mounted()) return false;
   const got = [LONG, FLIPS].map(function (t) { return ((byTitle[t] || { cells: [] }).cells[4] || {}).text; });
   return JSON.stringify(got) === JSON.stringify([base(AS), base(GEN)]) || false;
-}, test.limit.quick);
+});
 test.run('hovering over a script name shows its full name', 0.2, function () {
   if (mounted()) return false;
   const tip = ((byTitle[FAILS] || { cells: [] }).cells[3] || {}).tip;
   return tip === B || false;
-}, test.limit.quick);
+});
 test.run('hovering over a suite name shows its full name', 0.2, function () {
   if (mounted()) return false;
   const tip = ((byTitle[FLIPS] || { cells: [] }).cells[4] || {}).tip;
   return tip === GEN || false;
-}, test.limit.quick);
+});
 
 test.run('every one of its five column headers is a sort trigger', 0.2, async function () {
   if (mounted()) return false;
   cols = (await T('heads()')) || [];
   return (cols.length === 5 && cols.every(function (h) { return !!h.sort; })) || false;
-}, test.limit.quick);
+});
 async function columnNow(i) {
   const rows = ((await T('cells()')) || []).filter(function (r) { return String(r.key).indexOf(Z) === 0; });
   return rows.map(function (r) { return (r.cells[i] || {}).text; });
@@ -265,10 +265,10 @@ const sortsBy = async function (i) {
   const other = one === 'asc' ? 'desc' : 'asc';
   return (!!one && ordered(second, i, other) && JSON.stringify(first) !== JSON.stringify(second)) || false;
 };
-test.run('a press on the severity header sorts the rows by it, a second press the other way', 0.2, function () { return sortsBy(1); }, test.limit.slow, { why: 'it presses the header twice, waiting for each order' });
-test.run('a press on the title header sorts the rows by it, a second press the other way', 0.2, function () { return sortsBy(2); }, test.limit.slow, { why: 'it presses the header twice, waiting for each order' });
-test.run('a press on the script header sorts the rows by it, a second press the other way', 0.2, function () { return sortsBy(3); }, test.limit.slow, { why: 'it presses the header twice, waiting for each order' });
-test.run('a press on the suite header sorts the rows by it, a second press the other way', 0.2, function () { return sortsBy(4); }, test.limit.slow, { why: 'it presses the header twice, waiting for each order' });
+test.run('a press on the severity header sorts the rows by it, a second press the other way', 0.2, function () { return sortsBy(1); }, { why: 'it presses the header twice, waiting for each order' });
+test.run('a press on the title header sorts the rows by it, a second press the other way', 0.2, function () { return sortsBy(2); }, { why: 'it presses the header twice, waiting for each order' });
+test.run('a press on the script header sorts the rows by it, a second press the other way', 0.2, function () { return sortsBy(3); }, { why: 'it presses the header twice, waiting for each order' });
+test.run('a press on the suite header sorts the rows by it, a second press the other way', 0.2, function () { return sortsBy(4); }, { why: 'it presses the header twice, waiting for each order' });
 test.run('a press on the header of the result sorts the failures and the successes apart, a second press the other way', 0.2, async function () {
   if (mounted()) return false;
   const grouped = function (l) { const f = l.indexOf('✅'), x = l.indexOf('❌'); return f !== -1 && x !== -1 && (l.lastIndexOf('✅') < x || l.lastIndexOf('❌') < f); };
@@ -279,19 +279,19 @@ test.run('a press on the header of the result sorts the failures and the success
   await until(function () { return columnNow(0).then(function (l) { return grouped(l) && l[0] !== first[0]; }); }, 5000);
   const second = await columnNow(0);
   return (grouped(first) && grouped(second) && first[0] !== second[0]) || false;
-}, test.limit.slow, { why: 'it presses the header twice, waiting for each order' });
+}, { why: 'it presses the header twice, waiting for each order' });
 
 test.run('it has the filters red and green, both on once green was pressed', 0.2, async function () {
   if (mounted()) return false;
   const red = await T('filter("red")'), green = await T('filter("green")');
   return (!!red && !!green && red.on && green.on) || false;
-}, test.limit.quick);
+});
 test.run('with red off and green on, only the successes show', 0.2, async function () {
   if (mounted()) return false;
   await T('press("red")');
   const ok = await until(function () { return columnNow(0).then(function (l) { return l.length > 0 && l.every(function (v) { return v === '✅'; }); }); }, 5000);
   return (!!ok && !(await T('filter("red")')).on) || false;
-}, test.limit.slow, { why: 'it presses red and waits for the rows' });
+}, { why: 'it presses red and waits for the rows' });
 test.run('with red off, a press on green leaves it on: both off is refused', 0.2, async function () {
   if (mounted()) return false;
   await T('press("green")');
@@ -299,7 +299,7 @@ test.run('with red off, a press on green leaves it on: both off is refused', 0.2
   const green = await T('filter("green")');
   const shown = await columnNow(0);
   return (!!green && green.on && shown.length > 0 && shown.every(function (v) { return v === '✅'; })) || false;
-}, test.limit.slow, { why: 'it presses green and reads the filter' });
+}, { why: 'it presses green and reads the filter' });
 test.run('with green off and red on, only the failures show', 0.2, async function () {
   if (mounted()) return false;
   await T('press("red")');
@@ -308,31 +308,31 @@ test.run('with green off and red on, only the failures show', 0.2, async functio
   const ok = await until(function () { return columnNow(0).then(function (l) { return l.length > 0 && l.every(function (v) { return v === '❌'; }); }); }, 5000);
   const red = await T('filter("red")'), green = await T('filter("green")');
   return (!!ok && red.on && !green.on) || false;
-}, test.limit.slow, { why: 'it presses red and green and waits for the rows' });
+}, { why: 'it presses red and green and waits for the rows' });
 test.run('with red off, a press on red leaves it on: both off is refused', 0.2, async function () {
   if (mounted()) return false;
   await T('press("red")');
   await until(function () { return columnNow(0).then(function (l) { return l.length > 0 && l.every(function (v) { return v === '❌'; }); }); }, 5000);
   const red = await T('filter("red")');
   return (!!red && red.on) || false;
-}, test.limit.slow, { why: 'it presses red and reads the filter' });
+}, { why: 'it presses red and reads the filter' });
 test.run('both filters are on again', 0.2, async function () {
   if (mounted()) return false;
   await T('press("green")');
   const ok = await waitFor('filter("red").on && filter("green").on', 5000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it presses green and waits for both filters on' });
+}, { why: 'it presses green and waits for both filters on' });
 
 test.run('it has two selectors, the script selector first, the suite selector second, each a dropdown', 0.2, async function () {
   if (mounted()) return false;
   const sels = (await T('selectors()')) || [];
   return (sels.length === 2 && sels.every(function (x) { return x && x.field !== null; })) || false;
-}, test.limit.quick);
+});
 test.run('with no script chosen, every script\'s tests show', 0.2, async function () {
   if (mounted()) return false;
   const shown = await columnNow(3);
   return (shown.indexOf(base(A)) !== -1 && shown.indexOf(base(B)) !== -1) || false;
-}, test.limit.quick);
+});
 test.run('the script selector lists production scripts only: no test, no other kind of file', 0.2, async function () {
   if (mounted()) return false;
   await T('openSel(0)');
@@ -341,13 +341,13 @@ test.run('the script selector lists production scripts only: no test, no other k
   const keys = (await T('selRows(0)')) || [];
   const planted0 = keys.filter(function (k) { return String(k).indexOf(Z) !== -1; });
   return (planted0.length > 0 && planted0.every(function (k) { return /\.js$/.test(k) && k.split('/').indexOf('test') === -1; }) && planted0.some(function (k) { return k === A; })) || false;
-}, test.limit.slow, { why: 'it types in the selector and waits for its rows' });
+}, { why: 'it types in the selector and waits for its rows' });
 test.run('a script chosen narrows the rows to that script\'s tests', 0.2, async function () {
   if (mounted()) return false;
   if (!(await T('pickSel(0, ' + JSON.stringify(A) + ')'))) return false;
   const ok = await until(function () { return columnNow(3).then(function (l) { return l.length > 0 && l.every(function (v) { return v === base(A); }); }); }, 5000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it picks a script and waits for the rows' });
+}, { why: 'it picks a script and waits for the rows' });
 
 test.run('with a script chosen, the suite selector lists that script\'s suites', 0.2, async function () {
   if (mounted()) return false;
@@ -356,7 +356,7 @@ test.run('with a script chosen, the suite selector lists that script\'s suites',
   const keys = (await T('selRows(1)')) || [];
   const has = function (suite) { return keys.some(function (k) { return k === suite || k === A + '|' + suite; }); };
   return (has(AS) && has(GEN) && !has(BS)) || false;
-}, test.limit.slow, { why: 'it opens the suite selector and waits for its rows' });
+}, { why: 'it opens the suite selector and waits for its rows' });
 test.run('a suite chosen narrows the rows to that suite\'s tests', 0.2, async function () {
   if (mounted()) return false;
   const keys = (await T('selRows(1)')) || [];
@@ -364,21 +364,21 @@ test.run('a suite chosen narrows the rows to that suite\'s tests', 0.2, async fu
   if (!k || !(await T('pickSel(1, ' + JSON.stringify(k) + ')'))) return false;
   const ok = await until(function () { return columnNow(4).then(function (l) { return l.length > 0 && l.every(function (v) { return v === base(GEN); }); }); }, 5000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it picks a suite and waits for the rows' });
+}, { why: 'it picks a suite and waits for the rows' });
 test.run('with the suite unselected again, every suite of the script shows', 0.2, async function () {
   if (mounted()) return false;
   await T('openSel(1)');
   if (!(await T('noneSel(1)'))) return false;
   const ok = await until(function () { return columnNow(4).then(function (l) { return l.indexOf(base(AS)) !== -1 && l.indexOf(base(GEN)) !== -1; }); }, 5000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it unselects the suite and waits for the rows' });
+}, { why: 'it unselects the suite and waits for the rows' });
 test.run('with the script unselected again, every script\'s tests show', 0.2, async function () {
   if (mounted()) return false;
   await T('openSel(0)');
   if (!(await T('noneSel(0)'))) return false;
   const ok = await until(function () { return columnNow(3).then(function (l) { return l.indexOf(base(A)) !== -1 && l.indexOf(base(B)) !== -1; }); }, 5000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it unselects the script and waits for the rows' });
+}, { why: 'it unselects the script and waits for the rows' });
 function suiteKeysOf(keys, suite) { return keys.filter(function (k) { return k === suite || String(k).slice(-(suite.length + 1)) === '|' + suite; }); }
 test.run('with no script chosen, the suite selector lists the suites of every script', 0.2, async function () {
   if (mounted()) return false;
@@ -388,14 +388,14 @@ test.run('with no script chosen, the suite selector lists the suites of every sc
     return T('selRows(1)').then(function (keys) { return suiteKeysOf(keys || [], AS).length > 0 && suiteKeysOf(keys || [], BS).length > 0; });
   }, 15000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it types in the selector and waits for the suites' });
+}, { why: 'it types in the selector and waits for the suites' });
 test.run('with no script chosen, a suite of two scripts is listed once', 0.2, async function () {
   if (mounted()) return false;
   await T('typeSel(1, ' + JSON.stringify(path.posix.basename(path.posix.dirname(GEN))) + ')');
   await until(function () { return T('selRows(1)').then(function (keys) { return suiteKeysOf(keys || [], GEN).length > 0; }); }, 10000);
   const keys = (await T('selRows(1)')) || [];
   return suiteKeysOf(keys, GEN).length === 1 || false;
-}, test.limit.slow, { why: 'it types in the selector and waits for its rows' });
+}, { why: 'it types in the selector and waits for its rows' });
 test.run('a suite chosen with no script shows that suite\'s tests of every script', 0.2, async function () {
   if (mounted()) return false;
   if (!(await push(testRow(B, GEN, 'beta holds the general rule', true, 0.2)))) return false;
@@ -407,27 +407,27 @@ test.run('a suite chosen with no script shows that suite\'s tests of every scrip
     });
   }, 10000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it pushes a row, picks a suite, waits for the rows' });
+}, { why: 'it pushes a row, picks a suite, waits for the rows' });
 test.run('with the suite unselected and no script chosen, every script\'s tests show again', 0.2, async function () {
   if (mounted()) return false;
   await T('openSel(1)');
   if (!(await T('noneSel(1)'))) return false;
   const ok = await until(function () { return columnNow(4).then(function (l) { return l.indexOf(base(AS)) !== -1 && l.indexOf(base(BS)) !== -1; }); }, 5000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it unselects the suite and waits for the rows' });
+}, { why: 'it unselects the suite and waits for the rows' });
 
 test.run('a test testicle pushes shows in the list with no press', 0.2, async function () {
   if (mounted()) return false;
   if (!(await push(testRow(B, BS, 'beta answers later', false, 0.4)))) return false;
   const ok = await until(function () { return T('cells()').then(function (rows) { return (rows || []).some(function (x) { return titleOf(x) === 'beta answers later'; }); }); }, 10000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it pushes a row on testicle\'s stream and waits for the draw' });
+}, { why: 'it pushes a row on testicle\'s stream and waits for the draw' });
 
 test.run('destroy leaves its container empty', 0.2, async function () {
   if (mounted()) return false;
   const after = await c.evaluate('(function () { window.__made.destroy(); var b = document.getElementById("zzBox"); return b ? b.innerHTML : "gone"; }())');
   return (after === '' || after === 'gone') || false;
-}, test.limit.quick);
+});
 
 const LOUDB = function (i) { return 'beta passes loudly, number ' + i; };
 const REDA = function (i) { return 'alpha fails, number ' + i; };
@@ -450,7 +450,7 @@ test.run('testicle is stood in again with one bounded answer: 25 failing tests o
   faked = await standInOn(N, APP, { 'testicle.search': { items: rows.map(itemOf), more: false }, 'suite.search': SUITES }, test);
   many = !!faked.up;
   return many || false;
-}, test.limit.slow, { why: 'it stands testicle in again and waits for its answer' });
+}, { why: 'it stands testicle in again and waits for its answer' });
 test.run('a fresh page opens the search again with no words and no selector', 0.2, async function () {
   if (!many) return false;
   if (!c || c.error || !c.evaluate) return false;
@@ -463,42 +463,42 @@ test.run('a fresh page opens the search again with no words and no selector', 0.
     ' window.__made = E.create(b, {}); return window.__made && typeof window.__made.destroy === "function" ? "made" : false; }, function () { return false; })');
   if (opened !== 'made') return false;
   return !!(await steady(function (l) { return l.length > 0; })) || false;
-}, test.limit.long, { why: 'it reloads the page and mounts the search again' });
+}, { why: 'it reloads the page and mounts the search again' });
 const severities = function () { return plantedCells().then(function (rows) { return rows.map(function (r) { return Number((r.cells[1] || {}).text); }); }); };
 test.run('when opened with no words and no selector, the reds one answer holds show, and no success', 0.2, async function () {
   if (reopened()) return false;
   const got = (await results()) || [];
   return (got.length > 0 && got.length <= REDS && got.every(function (v) { return v === '❌'; })) || false;
-}, test.limit.quick);
+});
 test.run('when opened, the reds show the most severe first', 0.2, async function () {
   if (reopened()) return false;
   const sev = (await severities()) || [];
   return (sev.length > 0 && sev.every(function (v, i) { return i === 0 || sev[i - 1] >= v; })) || false;
-}, test.limit.quick);
+});
 test.run('green is pressed on the fresh page, and both filters are on', 0.2, async function () {
   if (reopened()) return false;
   await T('press("green")');
   const ok = await waitFor('filter("green").on && filter("red").on', 5000);
   if (!ok) return false;
   return !!(await steady(function (l) { return l.indexOf('✅') !== -1; })) || false;
-}, test.limit.long, { why: 'it presses green and waits for the successes to be drawn' });
+}, { why: 'it presses green and waits for the successes to be drawn' });
 test.run('with both filters on, the reds show first', 0.2, async function () {
   if (reopened()) return false;
   const got = (await results()) || [];
   const firstPass = got.indexOf('✅');
   return (got[0] === '❌' && (firstPass === -1 || got.slice(firstPass).indexOf('❌') === -1)) || false;
-}, test.limit.quick);
+});
 test.run('with both filters on, one answer shows, far fewer than the 171 tests, and the page asks for no more', 0.2, async function () {
   if (reopened()) return false;
   const n = ((await results()) || []).length;
   return (n > 0 && n < 171) || false;
-}, test.limit.quick);
+});
 test.run('with green off, the failures one answer holds show, and no success', 0.2, async function () {
   if (reopened()) return false;
   await T('press("green")');
   const ok = await until(function () { return results().then(function (l) { return l.length > 0 && l.every(function (v) { return v === '❌'; }); }); }, 15000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it presses green and waits for the answer' });
+}, { why: 'it presses green and waits for the answer' });
 test.run('with red off and green on, the successes one answer holds show, and no failure', 0.2, async function () {
   if (reopened()) return false;
   await T('press("green")');
@@ -506,7 +506,7 @@ test.run('with red off and green on, the successes one answer holds show, and no
   await T('press("red")');
   const ok = await until(function () { return results().then(function (l) { return l.length > 0 && l.every(function (v) { return v === '✅'; }); }); }, 15000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it presses green and red and waits for the answer' });
+}, { why: 'it presses green and red and waits for the answer' });
 test.run('choosing a script asks the server again, with that script, and with alpha chosen and green alone, alpha\'s quiet pass shows', 0.2, async function () {
   if (reopened()) return false;
   const hooked = await c.evaluate('(function () { var T = window.spirit.app.testicle; var f = T && T["testicle.search"]; if (typeof f !== "function") return false; window.__asks = []; T["testicle.search"] = function (a) { if (a) window.__asks.push(a); return f.apply(this, arguments); }; return true; }())');
@@ -519,7 +519,7 @@ test.run('choosing a script asks the server again, with that script, and with al
   const shown = await columnNow(3);
   const asked = ((await c.evaluate('window.__asks')) || []).some(function (a) { return a && a.script === A; });
   return (!!ok && asked && shown.every(function (v) { return v === base(A); })) || false;
-}, test.limit.slow, { why: 'it picks a script and waits for the server' });
+}, { why: 'it picks a script and waits for the server' });
 test.run('with the script unselected, alpha\'s own suite chosen and green alone, alpha\'s quiet pass shows', 0.2, async function () {
   if (reopened()) return false;
   await T('openSel(0)');
@@ -533,7 +533,7 @@ test.run('with the script unselected, alpha\'s own suite chosen and green alone,
   const ok = await until(function () { return titles().then(function (t) { return t.indexOf(QUOKKA) !== -1; }); }, 15000);
   const shown = await columnNow(4);
   return (!!ok && shown.every(function (v) { return v === base(AS); })) || false;
-}, test.limit.slow, { why: 'it unselects, picks a suite, waits for the server' });
+}, { why: 'it unselects, picks a suite, waits for the server' });
 test.run('the suite is unselected, and red and green are both on', 0.2, async function () {
   if (reopened()) return false;
   await T('openSel(1)');
@@ -541,27 +541,27 @@ test.run('the suite is unselected, and red and green are both on', 0.2, async fu
   await T('press("red")');
   const ok = await waitFor('filter("red").on && filter("green").on', 5000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it unselects the suite, presses red, waits for both filters on' });
+}, { why: 'it unselects the suite, presses red, waits for both filters on' });
 test.run('typed words show the tests they find: "quokka" shows the quiet pass', 0.2, async function () {
   if (reopened()) return false;
   if (!(await T('typeMain("quokka")'))) return false;
   const ok = await until(function () { return titles().then(function (t) { return t.indexOf(QUOKKA) !== -1; }); }, 15000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it types words and waits for the matches' });
+}, { why: 'it types words and waits for the matches' });
 test.run('typed words show the tests they find: "fails" shows failures', 0.2, async function () {
   if (reopened()) return false;
   if (!(await T('typeMain("fails")'))) return false;
   const ok = await until(function () { return titles().then(function (t) { return t.some(function (x) { return /fails/.test(x); }); }); }, 15000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it types words and waits for the matches' });
+}, { why: 'it types words and waits for the matches' });
 test.run('with the words cleared, the reds show first again', 0.2, async function () {
   if (reopened()) return false;
   await T('typeMain("")');
   const ok = await until(function () { return results().then(function (l) { return l.length > 0 && l[0] === '❌'; }); }, 15000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it clears the words and waits for the rows' });
+}, { why: 'it clears the words and waits for the rows' });
 test.run('destroy leaves the fresh search\'s container empty', 0.2, async function () {
   if (reopened()) return false;
   const after = await c.evaluate('(function () { window.__made.destroy(); var b = document.getElementById("zzBox"); return b ? b.innerHTML : "gone"; }())');
   return (after === '' || after === 'gone') || false;
-}, test.limit.quick);
+});

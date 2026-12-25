@@ -87,11 +87,7 @@ function blankStrings(code) {
   }
   return out;
 }
-function namedLimit(arg) { const m = /^test\.limit\.(quick|slow|long)$/.exec(String(arg || '').trim()); return m ? m[1] : null; }
 function plainNumber(arg) { const a = String(arg || '').trim(); return /^\d+(\.\d+)?$|^\.\d+$/.test(a) ? Number(a) : null; }
-const PAGE_LOADS = /Page\.navigate|Page\.reload|providedPage\(|pageSpirit\(|startPage\(|readyPromise/;
-const DRIVES_CHROME = /\.evaluate\(|\.send\(/;
-function loadsPage(body) { const b = String(body || ''); return PAGE_LOADS.test(b) && DRIVES_CHROME.test(b); }
 function testsOf(src) {
   const code = blankComments(src);
   const bare = blankStrings(code);
@@ -102,7 +98,7 @@ function testsOf(src) {
     const at = m.index + m[0].length - 1;
     const args = argsAt(code, at);
     if (args[0] === undefined) continue;
-    out.push({ line: code.slice(0, at).split('\n').length, text: args[0].slice(0, 120), value: plainValue(args[0]), severity: plainNumber(args[1]), limit: namedLimit(args[m[1] === 'over' ? 4 : 3]), loadsPage: m[1] === 'run' && loadsPage(args[2]) });
+    out.push({ line: code.slice(0, at).split('\n').length, text: args[0].slice(0, 120), value: plainValue(args[0]), severity: plainNumber(args[1]) });
   }
   return out;
 }
@@ -124,9 +120,7 @@ function judge(src) {
   const twice = [];
   titles.forEach(function (t) { if (t.value === null) return; if (seen[t.value]) twice.push(t); else seen[t.value] = true; });
   const severity = titles.filter(function (t) { return t.severity === null || t.severity < 0 || t.severity > 1; });
-  const limit = titles.filter(function (t) { return t.limit === null; });
-  const quickPage = titles.filter(function (t) { return t.loadsPage && t.limit === 'quick'; });
-  return { titles: titles, built: built, twice: twice, old: oldCallsOf(src), severity: severity, limit: limit, quickPage: quickPage };
+  return { titles: titles, built: built, twice: twice, old: oldCallsOf(src), severity: severity };
 }
 
 function tree() {
@@ -144,86 +138,71 @@ function suitesFor(asked, files) {
 }
 
 const PLANTED = [
-  "test" + ".run('the count is one', 0.2, function () { return a === 1; }, test.limit.quick);",
-  "test" + ".run(\"the field is shown\", 0.4, function () { return b; }, test.limit.quick);",
-  "test" + ".run(`the row is drawn`, 0.8, async function () { return c; }, test.limit.quick);",
-  "test" + ".run('the world: ' + n + ' scripts', 0.2, function () { return true; }, test.limit.quick);",
-  "test" + ".run(`found ${n} rows`, 0.2, function () { return true; }, test.limit.quick);",
-  "test" + ".run(words, 0.2, function () { return true; }, test.limit.quick);",
-  "test" + ".run('a call with commas inside its body', 0.2, function () { return g(x, [1, 2]); }, test.limit.quick);",
-  "test" + ".run('a regular expression with a comma', 0.2, function () { return /a,b/.test(s); }, test.limit.quick);",
-  "test" + ".run('a severity that is no number', high, function () { return true; }, test.limit.quick);",
-  "test" + ".run('a severity past one', 2, function () { return true; }, test.limit.quick);",
-  "test" + ".run('no time limit', 0.2, function () { return true; });",
-  "test" + ".run('a limit of its own number', 0.2, function () { return true; }, 1000);",
-  "// test" + ".run('a comment is no test', 0.2, function () { return true; }, test.limit.quick);",
-  "test" + ".run('the count is one', 0.2, function () { return true; }, test.limit.quick);",
-  "test" + ".over('a check over files', 0.2, files, function (f) { return f.length > 0; }, test.limit.slow, { why: 'it walks files' });",
+  "test" + ".run('the count is one', 0.2, function () { return a === 1; });",
+  "test" + ".run(\"the field is shown\", 0.4, function () { return b; });",
+  "test" + ".run(`the row is drawn`, 0.8, async function () { return c; });",
+  "test" + ".run('the world: ' + n + ' scripts', 0.2, function () { return true; });",
+  "test" + ".run(`found ${n} rows`, 0.2, function () { return true; });",
+  "test" + ".run(words, 0.2, function () { return true; });",
+  "test" + ".run('a call with commas inside its body', 0.2, function () { return g(x, [1, 2]); });",
+  "test" + ".run('a regular expression with a comma', 0.2, function () { return /a,b/.test(s); });",
+  "test" + ".run('a severity that is no number', high, function () { return true; });",
+  "test" + ".run('a severity past one', 2, function () { return true; });",
+  "// test" + ".run('a comment is no test', 0.2, function () { return true; });",
+  "test" + ".run('the count is one', 0.2, function () { return true; });",
+  "test" + ".over('a check over files', 0.2, files, function (f) { return f.length > 0; }, { why: 'it walks files' });",
   "function ok(cond, good, bad) { if (cond) test.check(good); else test.fail(bad); }",
   "test.reportSuccessFailureCount();",
-  "test" + ".run('a page awaited on the quick limit', 0.4, async function () { return await chrome.evaluate(\"window.spirit.readyPromise.then(function () { return true; })\"); }, test.limit.quick);",
-  "test" + ".run('a page awaited on the slow limit', 0.4, async function () { return await chrome.evaluate(\"window.spirit.readyPromise.then(function () { return true; })\"); }, test.limit.slow, { why: 'it waits on a page' });",
-  "test" + ".run('a vm page on the quick limit', 0.4, function () { const w = { spirit: { readyPromise: null } }; return !!H.runAsPage(f, w); }, test.limit.quick);",
 ].join('\n');
 const P = judge(PLANTED);
 const values = P.titles.map(function (t) { return t.value; });
 test.run('it finds every test of a planted suite, and none in a comment', 0.2, function () {
-  return P.titles.length === 17 || false;
-}, test.limit.quick);
-test.run('a test.over is read as a test, its time limit the one after its judge', 0.2, function () {
+  return P.titles.length === 12 || false;
+});
+test.run('a test.over is read as a test, with its severity', 0.2, function () {
   const over = P.titles.filter(function (t) { return t.value === 'a check over files'; })[0];
-  return (!!over && over.severity === 0.2 && over.limit === 'slow') || false;
-}, test.limit.quick);
+  return (!!over && over.severity === 0.2) || false;
+});
 test.run('a quoted string and a plain template are plain titles', 0.2, function () {
   return (values[0] === 'the count is one' && values[1] === 'the field is shown' && values[2] === 'the row is drawn') || false;
-}, test.limit.quick);
+});
 test.run('a joined string, a template with ${} and a bare name are built titles', 0.2, function () {
   return (P.built.length === 3 && P.built.every(function (t) { return /scripts|\$\{n\}|^words$/.test(t.text); })) || false;
-}, test.limit.quick);
+});
 test.run('commas inside a body or a regular expression do not split its arguments', 0.2, function () {
   return (values.indexOf('a call with commas inside its body') !== -1 && values.indexOf('a regular expression with a comma') !== -1) || false;
-}, test.limit.quick);
+});
 test.run('a title said twice in one suite is found', 0.2, function () {
   return (P.twice.length === 1 && P.twice[0].value === 'the count is one') || false;
-}, test.limit.quick);
+});
 test.run('a severity that is no number from 0.0 to 1.0 is found', 0.2, function () {
   return (P.severity.length === 2 && P.severity.every(function (t) { return /a severity that is no number|a severity past one/.test(t.text); })) || false;
-}, test.limit.quick);
-test.run('a test with no time limit, or a number of its own, is found', 0.2, function () {
-  return (P.limit.length === 2 && /no time limit/.test(P.limit[0].text) && /its own number/.test(P.limit[1].text)) || false;
-}, test.limit.quick);
-test.run('a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not', 0.4, function () {
-  return (P.quickPage.length === 1 && P.quickPage[0].value === 'a page awaited on the quick limit') || false;
-}, test.limit.quick);
+});
 test.run('a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls', 0.2, function () {
   return JSON.stringify(P.old.map(function (o) { return o.text; })) === JSON.stringify(['function ok', 'test.check', 'test.fail', 'test.reportSuccessFailureCount']) || false;
-}, test.limit.quick);
+});
 
 const asked = ARGS[0] ? String(ARGS[0]).replace(/\\/g, '/').replace(/^\.\//, '').replace(/^spirit\/run\//, '') : '';
 const SUITES = suitesFor(asked, tree());
 const results = SUITES.map(function (f) { let src = ''; try { src = fs.readFileSync(path.join(RUN, f), 'utf8'); } catch (e) { src = ''; } return { file: f, r: judge(src) }; });
 test.run('there are suites to judge', 0.2, function () {
   return SUITES.length > 0 || false;
-}, test.limit.quick);
+});
 const breaks = {
   noTest: function (r) { return !r.titles.length; },
   oldCall: function (r) { return r.old.length > 0; },
   built: function (r) { return r.built.length > 0; },
   twice: function (r) { return r.twice.length > 0; },
   badSeverity: function (r) { return r.severity.length > 0; },
-  badLimit: function (r) { return r.limit.length > 0; },
-  quickPage: function (r) { return r.quickPage.length > 0; },
 };
 const resultOf = {};
 results.forEach(function (x) { resultOf[x.file] = x.r; });
 const suitesJudged = function () { return asked ? results.map(function (x) { return x.file; }) : SUITES; };
-test.over('every suite says its tests through test.run', 0.2, suitesJudged, function (f) { return !breaks.noTest(resultOf[f]); }, test.limit.quick);
-test.over('no suite keeps an old way of saying a check', 0.2, suitesJudged, function (f) { return !breaks.oldCall(resultOf[f]); }, test.limit.quick);
-test.over('every title is one plain string, nothing built into it', 0.2, suitesJudged, function (f) { return !breaks.built(resultOf[f]); }, test.limit.quick);
-test.over('no suite says one title twice', 0.2, suitesJudged, function (f) { return !breaks.twice(resultOf[f]); }, test.limit.quick);
-test.over('every test gives its severity, a number from 0.0 to 1.0', 0.2, suitesJudged, function (f) { return !breaks.badSeverity(resultOf[f]); }, test.limit.quick);
-test.over('every test gives its time limit, one of the reporter\'s named limits', 0.2, suitesJudged, function (f) { return !breaks.badLimit(resultOf[f]); }, test.limit.quick);
-test.over('no check that loads a Chrome page has the quick limit', 0.4, suitesJudged, function (f) { return !breaks.quickPage(resultOf[f]); }, test.limit.quick);
+test.over('every suite says its tests through test.run', 0.2, suitesJudged, function (f) { return !breaks.noTest(resultOf[f]); });
+test.over('no suite keeps an old way of saying a check', 0.2, suitesJudged, function (f) { return !breaks.oldCall(resultOf[f]); });
+test.over('every title is one plain string, nothing built into it', 0.2, suitesJudged, function (f) { return !breaks.built(resultOf[f]); });
+test.over('no suite says one title twice', 0.2, suitesJudged, function (f) { return !breaks.twice(resultOf[f]); });
+test.over('every test gives its severity, a number from 0.0 to 1.0', 0.2, suitesJudged, function (f) { return !breaks.badSeverity(resultOf[f]); });
 }
 
 const FORBIDS_NAMES = [];

@@ -73,19 +73,19 @@ test.run("the entry list runs on a bare window, with the page's data set real", 
   E = global.window.spirit.element || {};
   loaded = required.slice();
   return true;
-}, test.limit.quick);
+});
 
 test.run('it requires the search element, its row element and the branch picker through spirit.requireScript', 0.2, function () {
   if (!required) return false;
   return ['spirit/element/search/script.js', ROW_EL, PICKER].every(function (p) { return required.indexOf(p) !== -1; }) ? true : false;
-}, test.limit.quick);
+});
 test.run("it requires the entry branch's interface, spirit/bundle/entry/script.js, and no client script of its own", 0.2, function () {
   if (!loaded) return false;
   return loaded.indexOf('spirit/bundle/entry/script.js') !== -1 && !loaded.some(function (p) { return /\/client\/script\.js$/.test(p); }) ? true : false;
-}, test.limit.quick);
+});
 test.run('it registers spirit.element.search.bundle.entry.list.create', 0.2, function () {
   return listed() ? true : false;
-}, test.limit.quick);
+});
 
 test.run('it draws one probabilitySearch inside the host it is given', 0.2, async function () {
   if (!listed()) return false;
@@ -95,73 +95,73 @@ test.run('it draws one probabilitySearch inside the host it is given', 0.2, asyn
   l = lists[0];
   if (l) o = l.o;
   return !!l && within(host, l.host) ? true : false;
-}, test.limit.quick);
+});
 test.run('it fills as soon as it is drawn', 0.2, function () {
   if (!l) return false;
   return l.refreshes >= 1 ? true : false;
-}, test.limit.quick);
+});
 test.run("it is a view of the entry branch's rows as its client keeps them", 0.2, function () {
   if (!l) return false;
   const C = entryClient ? entryClient() : null;
   return !!C && typeof C.branch === 'string' && C.branch !== '' && !!o.data && o.data.path === C.branch && typeof o.data.rows === 'function' ? true : false;
-}, test.limit.quick);
+});
 test.run("its search asks spirit.bundle.entry.search for the bundle's entries, its owner and label, with the trimmed text and no number", 0.2, async function () {
   if (!l) return false;
   got = await o.search(o.args(' rea ', {}));
   const a = asked[0] || {};
   return (o.branch === 'spirit/bundle/entry/script.js' && o.verb === 'search' && asked.length === 1 && a.text === 'rea' && a.owner === 'node' && a.label === 'Readers' &&
     !Object.keys(a).some(function (k) { return typeof a[k] === 'number'; })) || false;
-}, test.limit.quick);
+});
 test.run('the search answers as a reply carrying its items and whether there are more', 0.2, function () {
   if (!l) return false;
   return got && got.status === 200 && got.body && got.body.items.length === 1 && got.body.more === false ? true : false;
-}, test.limit.quick);
+});
 test.run("the columns option names the row's fields the list shows, in order", 0.2, function () {
   if (!l) return false;
   return JSON.stringify((o.columns || []).map(function (c) { return c.field; })) === '["path","delete"]' ? true : false;
-}, test.limit.quick);
+});
 test.run('each row is an entry row of that entry', 0.2, function () {
   if (!l) return false;
   const el = o.element(ITEM, 'node\nReaders\nspirit.fs.read');
   return el && el.kind === 'entry' && el.row.path === 'spirit.fs.read' ? true : false;
-}, test.limit.quick);
+});
 test.run('it hands its search no matched function of its own, so the whole row is matched', 0.2, function () {
   if (!l) return false;
   return typeof o.matched !== 'function' ? true : false;
-}, test.limit.quick);
+});
 test.run('a picked entry is shown as its path, never a number', 0.2, function () {
   if (!l) return false;
   return typeof o.name === 'function' && o.name(ITEM, 'node\nReaders\nspirit.fs.read') === 'spirit.fs.read' ? true : false;
-}, test.limit.quick);
+});
 test.run("its bundle filter keeps the bundle's own entries and no other bundle's", 0.2, function () {
   if (!l) return false;
   const f = (o.filters || []).filter(function (x) { return x.name === 'bundle'; })[0];
   return (!!f && f.test(ITEM) === 1 && f.test({ owner: 'node', label: 'Writers', path: 'spirit.fs.read' }) === 0 && f.test({ owner: 'spirit.app.desk', label: 'Readers', path: 'spirit.fs.read' }) === 0) || false;
-}, test.limit.quick);
+});
 
 test.run('it makes one branch picker and hands it to the search, for its 🪣 row', 0.2, function () {
   if (!l) return false;
   picker = pickers[0];
   sel = Array.isArray(l.o.selectors) ? l.o.selectors : [];
   return !!picker && pickers.length === 1 && sel.length === 1 && sel[0].element === picker && sel[0].name === 'branch' && typeof sel[0].test === 'function' ? true : false;
-}, test.limit.quick);
+});
 test.run('the list draws no filter row of its own above itself', 0.2, function () {
   if (!picker) return false;
   return !host.kids.some(function (k) { return k !== l.host && !within(k, l.host) && (k === picker.container || within(k, picker)); }) ? true : false;
-}, test.limit.quick);
+});
 test.run('the picker narrows to the chosen branch and the paths below it, and passes every row when none is chosen', 0.2, function () {
   if (!picker) return false;
   picker.value = 'spirit.fs';
   const narrowed = sel[0].test({ path: 'spirit.fs' }) === 1 && sel[0].test({ path: 'spirit.fs.read' }) === 1 && sel[0].test({ path: 'spirit.fsx' }) === 0 && sel[0].test({ path: 'spirit.desk' }) === 0;
   picker.value = '';
   return (narrowed && sel[0].test({ path: 'spirit.desk' }) === 1) || false;
-}, test.limit.quick);
+});
 test.run('with nothing chosen, the search names no path', 0.2, async function () {
   if (!picker) return false;
   asked.length = 0;
   await o.search(o.args('', {}));
   return asked[0] && !('path' in asked[0]) ? true : false;
-}, test.limit.quick);
+});
 test.run('a branch chosen searches again, narrowed by its path', 0.2, async function () {
   if (!picker) return false;
   const r0 = l.refreshes;
@@ -170,15 +170,15 @@ test.run('a branch chosen searches again, narrowed by its path', 0.2, async func
   asked.length = 0;
   await o.search(o.args('', {}));
   return l.refreshes > r0 && asked[0] && asked[0].path === 'spirit.fs' ? true : false;
-}, test.limit.quick);
+});
 
 test.run("refresh and destroy reach the search element and the picker, and the handle's list is that element", 0.2, function () {
   if (!l) return false;
   const r2 = l.refreshes;
   made.refresh(); made.destroy();
   return l.refreshes === r2 + 1 && l.destroyed === true && picker.destroyed === true && made.list === l ? true : false;
-}, test.limit.quick);
+});
 test.run('destroy leaves its host empty', 0.2, function () {
   if (!l) return false;
   return host.kids.length === 0 ? true : false;
-}, test.limit.quick);
+});

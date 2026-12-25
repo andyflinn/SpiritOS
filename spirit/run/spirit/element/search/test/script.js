@@ -183,81 +183,81 @@ test.run('without words or sort the rows come in arrival order', 0.2, function (
   E = [{ key: 'c', row: { name: 'cy' }, at: 2 }, { key: 'a', row: { name: 'Al' }, at: 0 }, { key: 'b', row: { name: 'bo' }, at: 1 }];
   r = PS.order(E, {});
   return (keys(r) === 'a,b,c') ? true : false;
-}, test.limit.quick);
+});
 test.run('each answer carries key, row, entry and the filter product as rank', 0.2, function () {
   return (r[0].row === E[1].row && r[0].entry === E[1] && r[0].rank === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('no entries and no state give an empty list', 0.2, function () {
   return (PS.order(null).length === 0 && PS.order([], null).length === 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('a gone entry is dropped', 0.2, function () {
   r = PS.order(E.concat([{ key: 'g', row: { name: 'gone' }, at: 3, gone: true }]), {});
   return (keys(r) === 'a,b,c') ? true : false;
-}, test.limit.quick);
+});
 test.run('an element\'s row is read in place of the entry\'s', 0.2, function () {
   elRow = [{ key: 'e', row: { name: 'old' }, at: 0, el: { row: { name: 'new' } } }];
   r = PS.order(elRow, {});
   return (r[0].row.name === 'new') ? true : false;
-}, test.limit.quick);
+});
 test.run('a test answering 0, a negative or not a number drops the row', 0.2, function () {
   F = [{ key: 'w1', row: { v: 1 }, at: 0 }, { key: 'w0', row: { v: 0 }, at: 1 }, { key: 'wn', row: { v: -1 }, at: 2 },
     { key: 'wx', row: { v: 'x' }, at: 3 }, { key: 'wh', row: { v: 0.5 }, at: 4 }, { key: 'w2', row: { v: 2 }, at: 5 }];
   r = PS.order(F, { filters: [{ name: 'f', test: function (row) { return row.v; } }] });
   return (keys(r) === 'w1,wh,w2') ? true : false;
-}, test.limit.quick);
+});
 test.run('a positive answer weighs the row, capped at 1', 0.2, function () {
   return (r[1].rank === 0.5 && r[2].rank === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a test is handed the row and its filter\'s value', 0.2, function () {
   seenValue = null;
   r = PS.order([{ key: 'a', row: { v: 1 }, at: 0 }], { values: { f: 'chosen' }, filters: [{ name: 'f', test: function (row, v) { seenValue = v; return 0.5; } },
     { name: 'g', test: function () { return 0.4; } }, { name: 'h' }] });
   return (seenValue === 'chosen') ? true : false;
-}, test.limit.quick);
+});
 test.run('the filters\' weights multiply; a filter without test is ignored', 0.2, function () {
   return (Math.abs(r[0].rank - 0.2) < 1e-12) ? true : false;
-}, test.limit.quick);
+});
 test.run('nothing is cut: a row the words miss still stands', 0.2, function () {
   W = [{ key: 'z', row: { name: 'zed' }, at: 0 }, { key: 'b1', row: { name: 'bert' }, at: 1 }, { key: 'q', row: { name: 'quinn' }, at: 2 },
     { key: 'b2', row: { name: 'bert' }, at: 3 }];
   r = PS.order(W, { words: '  be  ' });
   return (r.length === 4) ? true : false;
-}, test.limit.quick);
+});
 test.run('the best match is on top, an equal one in arrival order', 0.2, function () {
   return (r[0].key === 'b1' && r[1].key === 'b2' && r[0].rank > 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('every row is ranked: a row sharing a letter with the words stands above one sharing none, which takes the lowest place, 0', 0.2, function () {
   const two = PS.order([{ key: 'k1', row: { v: 'xyz' }, at: 0 }, { key: 'k2', row: { v: 'bxy' }, at: 1 }], { words: 'ab' });
   return (two.length === 2 && two[0].key === 'k2' && two[0].rank > 0 && two[1].key === 'k1' && two[1].rank === 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('the rank is the match times the filters\' product', 0.2, function () {
   r = PS.order(W, { words: 'be', filters: [{ name: 'f', test: function (row) { return row === W[3].row ? 0.5 : 1; } }] });
   return (r[0].key === 'b1' && Math.abs(r[1].rank - r[0].rank * 0.5) < 1e-12) ? true : false;
-}, test.limit.quick);
+});
 test.run('a score answer replaces the match, clamped to 1', 0.2, function () {
   r = PS.order(W, { words: 'be', score: function (row) { return row.name === 'quinn' ? 5 : row.name === 'zed' ? -3 : null; } });
   return (r[0].key === 'q' && r[0].rank === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a negative score is clamped to 0, and a null score falls back to the match', 0.2, function () {
   return (r.filter(function (x) { return x.key === 'z'; })[0].rank === 0 && r.filter(function (x) { return x.key === 'b1'; })[0].rank > 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('a matched function a list hands is not used, and the whole row is matched', 0.2, function () {
   r = PS.order(W, { words: 'qu', matched: function (row) { return { other: row.name === 'zed' ? 'quiz' : 'nothing' }; } });
   return (r[0].key === 'q' && r[0].rank > 0 && r.filter(function (x) { return x.key === 'z'; })[0].rank === 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('with columns the whole row is matched, its fields not shown too', 0.2, function () {
   C = [{ key: 'x', row: { label: 'shown', hidden: 'secret' }, at: 0 }, { key: 'y', row: { label: 'plain', hidden: 'none' }, at: 1 }];
   r = PS.order(C, { words: 'secret', columns: [{ field: 'label' }] });
   return (r[0].key === 'x' && r[0].rank > 0 && r[1].key === 'y' && r[1].rank < r[0].rank) ? true : false;
-}, test.limit.quick);
+});
 test.run('a column\'s value is read from the field its from option names', 0.2, function () {
   r = PS.order(C, { words: 'secret', columns: [{ field: 'label', from: 'hidden' }] });
   return (r[0].key === 'x' && r[0].rank > 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('without columns the row itself is matched', 0.2, function () {
   r = PS.order(C, { words: 'secret' });
   return (r[0].key === 'x' && r[0].rank > 0) ? true : false;
-}, test.limit.quick);
+});
 const sorted = function (field, direction) { return keys(PS.order(S, { columns: cols, sort: { field: field, direction: direction } })); };
 test.run('a text sort ignores case and keeps equal ones in arrival order', 0.2, function () {
   S = [{ key: 'k1', row: { t: 'beta', n: '10', d: 1767312000000, p: 'docs-old' }, at: 0 },
@@ -267,42 +267,42 @@ test.run('a text sort ignores case and keeps equal ones in arrival order', 0.2, 
   cols = [{ field: 't', sort: 'text' }, { field: 'n', sort: 'number' }, { field: 'd', sort: 'date' }, { field: 'p', sort: 'path' }, { field: 'u' },
     { field: 'shown', from: 't', sort: 'text' }];
   return (sorted('t', 'asc') === 'k2,k4,k1,k3') ? true : false;
-}, test.limit.quick);
+});
 test.run('a descending sort reverses the order, equal ones still in arrival order', 0.2, function () {
   return (sorted('t', 'desc') === 'k3,k1,k2,k4') ? true : false;
-}, test.limit.quick);
+});
 test.run('a number sort orders by value, a non-number reading as 0', 0.2, function () {
   return (sorted('n', 'asc') === 'k3,k2,k4,k1') ? true : false;
-}, test.limit.quick);
+});
 test.run('a date sort orders by the parsed date, an unreadable date first', 0.2, function () {
   return (sorted('d', 'asc') === 'k2,k3,k1,k4') ? true : false;
-}, test.limit.quick);
+});
 test.run('a path sort orders folder by folder, a folder\'s contents before its next sibling', 0.2, function () {
   return (sorted('p', 'asc') === 'k3,k4,k2,k1') ? true : false;
-}, test.limit.quick);
+});
 test.run('a column without sort, or no column, keeps arrival order', 0.2, function () {
   return (sorted('u', 'asc') === 'k1,k2,k3,k4' && sorted('nosuch', 'asc') === 'k1,k2,k3,k4') ? true : false;
-}, test.limit.quick);
+});
 test.run('a sort reads the field the column\'s from option names', 0.2, function () {
   return (sorted('shown', 'asc') === 'k2,k4,k1,k3') ? true : false;
-}, test.limit.quick);
+});
 test.run('with words the ranking wins over a sort', 0.2, function () {
   r = PS.order(S, { words: 'gamma', columns: cols, sort: { field: 't', direction: 'asc' } });
   return (r[0].key === 'k3' && r[0].rank > 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('the marks cover every place a word stands, partial and in any case, in order', 0.2, function () {
   M = PS.matchRanges;
   return (JSON.stringify(M('Anna and ANNE', 'an')) === '[[0,2],[5,7],[9,11]]') ? true : false;
-}, test.limit.quick);
+});
 test.run('every word is marked', 0.2, function () {
   return (JSON.stringify(M('bert and zed', 'zed  be')) === '[[0,2],[9,12]]') ? true : false;
-}, test.limit.quick);
+});
 test.run('a word\'s regex characters are literal', 0.2, function () {
   return (JSON.stringify(M('a.b axb', '.')) === '[[1,2]]' && JSON.stringify(M('f(x)', '(x')) === '[[1,3]]') ? true : false;
-}, test.limit.quick);
+});
 test.run('no words, or no text, give no marks', 0.2, function () {
   return (M('anything', '').length === 0 && M('anything', '   ').length === 0 && M(null, 'a').length === 0) ? true : false;
-}, test.limit.quick);
+});
 let B1, B6, page, A, picks, c1, L, head, cleared, pick0, order0, e, calls0, ek, lent, why, n0, lentLater, n1, drawn, SRC,
   asked, refuse, bound, SP, cs, Ls, refused, co, Lo, cd, Ld, cn, n2, Ln, c2, c3, L3, c4, A4, L4, fhtml, fWords, u4,
   before4, c4b, u4b, c4c, u4c, bF, preF, clsF, stF, bN, preN, clsN, stN, bD, preD, clsD, stD, s1, s2, c11, A11, p11,
@@ -319,34 +319,34 @@ test.run('the pane draws its field, its search and clear buttons and its list', 
     args: function (text, values) { return { q: text, v: values }; }, pick: function (row, key) { picks.push([row, key]); }, empty: 'No one.' });
   askedAtDraw = A.calls.length;
   return (c1.get('text') && c1.get('list') && c1.get('search') && c1.get('clear')) ? true : false;
-}, test.limit.quick);
+});
 test.run('given a rows function it draws at once, in the page\'s order', 0.2, function () {
   return (c1.shown().join() === 'b,z,q') ? true : false;
-}, test.limit.quick);
+});
 test.run('a header with sort is a trigger, one without is not; the label is shown', 0.2, function () {
   head = c1.get('list').innerHTML;
   return (/data-sort="name"/.test(head) && /data-sort="size"/.test(head) && !/data-sort="note"/.test(head) && />Name</.test(head)) ? true : false;
-}, test.limit.quick);
+});
 test.run('drawing itself asks nobody', 0.2, function () {
   return (askedAtDraw === 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('typing re-ranks the rows at once and cuts none', 0.2, function () {
   c1.type('be');
   return (c1.shown()[0] === 'b' && c1.shown().length === 3) ? true : false;
-}, test.limit.quick);
+});
 test.run('the matched letters are marked', 0.2, function () {
   return (/<mark>be<\/mark>rt/.test(c1.get('list').innerHTML)) ? true : false;
-}, test.limit.quick);
+});
 test.run('while the field holds words no header is a sort trigger', 0.2, function () {
   return (!/data-sort=/.test(c1.get('list').innerHTML)) ? true : false;
-}, test.limit.quick);
+});
 test.run('the server is asked its verb with the arguments made from the words and the filter values', 0.2, function () {
   const typedAsks = A.calls.filter(function (c) { return c.args.q === 'be'; });
   return (typedAsks.length === 1 && typedAsks[0].name === 'srv.search' && typeof typedAsks[0].args.v === 'object') ? true : false;
-}, test.limit.quick);
+});
 test.run('the words function answers the field\'s text', 0.2, function () {
   return (L.words() === 'be') ? true : false;
-}, test.limit.quick);
+});
 test.run('a pane search asks once by itself when it is made', 0.2, async function () {
   const src = source('srv');
   const made = PS.create(container(), { search: src.search, server: 'srv', verb: 'search', args: function (text) { return { q: text }; } });
@@ -354,7 +354,7 @@ test.run('a pane search asks once by itself when it is made', 0.2, async functio
   const ok = src.calls.length === 1 && src.calls[0].args.q === '';
   made.destroy();
   return ok;
-}, test.limit.quick);
+});
 test.run('a pane search whose owner also calls refresh asks once, not twice', 0.2, async function () {
   const src = source('srv');
   const made = PS.create(container(), { search: src.search, server: 'srv', verb: 'search', args: function () { return {}; } });
@@ -363,13 +363,13 @@ test.run('a pane search whose owner also calls refresh asks once, not twice', 0.
   const ok = src.calls.length === 1;
   made.destroy();
   return ok;
-}, test.limit.quick);
+});
 test.run('a dropdown search asks nothing by being made', 0.2, async function () {
   const src = source('srv');
   const made = PS.create(container(), { face: 'dropdown', search: src.search, server: 'srv', verb: 'search', args: function () { return {}; } });
   await new Promise(function (r) { setTimeout(r, 5); });
   return !!made && src.calls.length === 0;
-}, test.limit.quick);
+});
 test.run('typing while a search is out sends nothing more', 0.2, async function () {
   await tick();
   await tick();
@@ -379,25 +379,25 @@ test.run('typing while a search is out sends nothing more', 0.2, async function 
   c1.type('qu');
   c1.type('quin');
   return (A.calls.length === 1 && A.calls[0].args.q === 'q') ? true : false;
-}, test.limit.quick);
+});
 test.run('the list is ranked against the words as they stand now', 0.2, function () {
   return (c1.shown()[0] === 'q') ? true : false;
-}, test.limit.quick);
+});
 test.run('when it returns, one search goes with the words as they then stand', 0.2, async function () {
   A.release({ status: 200, body: { ok: true, items: [{ key: 'n', label: JSON.stringify({ key: 'n', name: 'quincy' }) }] } });
   await tick();
   await tick();
   return (A.calls.length === 2 && A.calls[1].args.q === 'quin') ? true : false;
-}, test.limit.quick);
+});
 test.run('an answer\'s rows join the cache and the list', 0.2, function () {
   return (c1.shown().indexOf('n') !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a failed answer leaves the cache standing', 0.2, async function () {
   A.release({ status: 500, body: { ok: false, error: 'down' } });
   await tick();
   await tick();
   return (c1.shown().indexOf('n') !== -1 && c1.shown().length === 4) ? true : false;
-}, test.limit.quick);
+});
 test.run('a later answer replaces the row of the same key', 0.2, async function () {
   A.held = false;
   A.answer = { status: 200, body: { ok: true, items: [{ key: 'n', label: JSON.stringify({ key: 'n', name: 'quill' }) }, { key: 'bad', label: 'not json' }, { label: '{}' }] } };
@@ -405,134 +405,134 @@ test.run('a later answer replaces the row of the same key', 0.2, async function 
   await tick();
   await tick();
   return (/quill/.test(c1.get('list').innerHTML) && !/quincy/.test(c1.get('list').innerHTML)) ? true : false;
-}, test.limit.quick);
+});
 test.run('an item without key or with a label not JSON is skipped', 0.2, function () {
   return (c1.shown().indexOf('bad') === -1 && c1.shown().length === 4) ? true : false;
-}, test.limit.quick);
+});
 test.run('clear empties the field', 0.2, function () {
   A.answer = { status: 200, body: { ok: true, items: [] } };
   c1.fire('click', { target: c1.get('clear') });
   return (c1.get('text').value === '' && L.words() === '') ? true : false;
-}, test.limit.quick);
+});
 test.run('with the field empty every row is back, the page\'s and the server\'s', 0.2, function () {
   cleared = c1.shown().join();
   return (c1.shown().slice().sort().join() === 'b,n,q,z') ? true : false;
-}, test.limit.quick);
+});
 test.run('a header press sorts ascending by its column, a row with no size reading as 0', 0.2, function () {
   c1.fire('click', { target: headTarget('size') });
   return (c1.shown().join() === 'n,b,q,z' && /▲/.test(c1.get('list').innerHTML)) ? true : false;
-}, test.limit.quick);
+});
 test.run('a second press reverses it', 0.2, function () {
   c1.fire('click', { target: headTarget('size') });
   return (c1.shown().join() === 'z,q,b,n' && /▼/.test(c1.get('list').innerHTML)) ? true : false;
-}, test.limit.quick);
+});
 test.run('sorting by a field and a direction in code sorts the same way, bert, quill, quinn, zed', 0.2, function () {
   L.sort('name', 'asc');
   return (c1.shown().join() === 'b,n,q,z' && /▲/.test(c1.get('list').innerHTML)) ? true : false;
-}, test.limit.quick);
+});
 test.run('sorting with no field clears the sort', 0.2, function () {
   L.sort();
   return (c1.shown().join() === cleared && !/[▲▼]/.test(c1.get('list').innerHTML)) ? true : false;
-}, test.limit.quick);
+});
 test.run('a row the page no longer has is gone from the list', 0.2, function () {
   page = [{ key: 'z', name: 'zed', size: 10 }, { key: 'b', name: 'bert', size: 2 }];
   fill(B1, page);
   L.redraw();
   return (c1.shown().indexOf('q') === -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a page row\'s new values are drawn', 0.2, function () {
   return (/>10</.test(c1.get('list').innerHTML)) ? true : false;
-}, test.limit.quick);
+});
 test.run('the page\'s rows stand in the page\'s order', 0.2, function () {
   return (c1.shown().indexOf('z') < c1.shown().indexOf('b')) ? true : false;
-}, test.limit.quick);
+});
 test.run('a row the page brings back stands again', 0.2, function () {
   page = [{ key: 'q', name: 'quinn', size: 5 }].concat(page);
   fill(B1, page);
   L.redraw();
   return (c1.shown().indexOf('q') !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a row press picks the row: pick is handed the row and its key, and the value and row are set', 0.2, function () {
   c1.fire('click', { target: rowTarget('z') });
   return (picks.length === 1 && picks[0][1] === 'z' && picks[0][0].name === 'zed' && L.value === 'z' && L.row.name === 'zed') ? true : false;
-}, test.limit.quick);
+});
 test.run('the pressed row is the current one', 0.2, function () {
   return (c1.current() === 'z') ? true : false;
-}, test.limit.quick);
+});
 test.run('a press inside a row\'s own action is not a row press', 0.2, function () {
   c1.fire('click', { target: rowTarget('b', { action: true }) });
   return (picks.length === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a press on no known row picks nothing', 0.2, function () {
   c1.fire('click', { target: rowTarget('nosuch') });
   return (picks.length === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('Home goes to the first row and the key press is taken', 0.2, function () {
   pick0 = picks.length;
   order0 = c1.shown();
   e = c1.key('Home');
   return (c1.current() === order0[0] && e.prevented) ? true : false;
-}, test.limit.quick);
+});
 test.run('ArrowDown moves one down', 0.2, function () {
   c1.key('ArrowDown');
   return (c1.current() === order0[1]) ? true : false;
-}, test.limit.quick);
+});
 test.run('ArrowUp moves up and stops at the top', 0.2, function () {
   c1.key('ArrowUp');
   c1.key('ArrowUp');
   return (c1.current() === order0[0]) ? true : false;
-}, test.limit.quick);
+});
 test.run('End goes to the last row', 0.2, function () {
   c1.key('End');
   return (c1.current() === order0[order0.length - 1]) ? true : false;
-}, test.limit.quick);
+});
 test.run('PageDown stops at the bottom', 0.2, function () {
   c1.key('PageDown');
   return (c1.current() === order0[order0.length - 1]) ? true : false;
-}, test.limit.quick);
+});
 test.run('PageUp moves a page up, at least to the top', 0.2, function () {
   c1.key('PageUp');
   return (c1.current() === order0[0]) ? true : false;
-}, test.limit.quick);
+});
 test.run('another key is left alone', 0.2, function () {
   e = c1.key('x');
   return (!e.prevented && c1.current() === order0[0]) ? true : false;
-}, test.limit.quick);
+});
 test.run('Enter on the list presses the current row', 0.2, async function () {
   await tick();
   await tick();
   calls0 = A.calls.length;
   c1.key('Enter');
   return (picks.length === pick0 + 1 && picks[picks.length - 1][1] === order0[0] && A.calls.length === calls0) ? true : false;
-}, test.limit.quick);
+});
 test.run('Enter in the search field searches, and only that', 0.2, function () {
   c1.key('Enter', c1.get('text'));
   return (picks.length === pick0 + 1 && A.calls.length === calls0 + 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a held-down Enter does not press again', 0.2, async function () {
   await tick();
   await tick();
   ek = { key: 'Enter', repeat: true, target: c1.get('list'), preventDefault: function () {} };
   c1.fire('keydown', ek);
   return (picks.length === pick0 + 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('ask sends a verb and its arguments to the server and answers the body', 0.2, async function () {
   A.answer = { status: 200, body: { ok: true, n: 7 } };
   lent = await L.ask('count', { a: 1 });
   return (lent.n === 7 && A.calls[A.calls.length - 1].name === 'srv.count' && A.calls[A.calls.length - 1].args.a === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a failed answer rejects with its error', 0.2, async function () {
   A.answer = { status: 200, body: { ok: false, error: 'refused' } };
   why = null;
   try { await L.ask('count'); } catch (err) { why = err.message; }
   return (why === 'refused') ? true : false;
-}, test.limit.quick);
+});
 test.run('an answer with no body makes ask reject too', 0.2, async function () {
   A.answer = { status: 404, body: null };
   why = null;
   try { await L.ask('count'); } catch (err) { why = err.message; }
   return (why === 'no answer') ? true : false;
-}, test.limit.quick);
+});
 test.run('a lent call waits while a search is out', 0.2, async function () {
   A.answer = { status: 200, body: { ok: true, items: [] } };
   await tick();
@@ -542,24 +542,24 @@ test.run('a lent call waits while a search is out', 0.2, async function () {
   c1.type('ze');
   lentLater = L.ask('later');
   return (A.calls.length === n0 + 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('the lent call goes once the search returns', 0.2, async function () {
   A.release();
   await tick();
   await tick();
   return (A.calls.length === n0 + 2 && A.calls[n0 + 1].name === 'srv.later') ? true : false;
-}, test.limit.quick);
+});
 test.run('the lent call answers its own answer', 0.2, async function () {
   A.release({ status: 200, body: { ok: true, done: 1 } });
   return ((await lentLater).done === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a search takes no update hook from its caller: published: is never called', 0.2, async function () {
   A.held = false;
   await tick();
   await tick();
   n1 = A.calls.length;
   return A.heard === null || false;
-}, test.limit.quick);
+});
 test.run('after destroy nothing draws and nothing is asked', 0.2, async function () {
   L.destroy();
   drawn = c1.get('list').innerHTML;
@@ -569,11 +569,11 @@ test.run('after destroy nothing draws and nothing is asked', 0.2, async function
   c1.type('ne');
   await tick();
   return (c1.get('list').innerHTML === drawn && A.calls.length === n1) ? true : false;
-}, test.limit.quick);
+});
 test.run('its code reads no api off its options', 0.2, function () {
   SRC = fs.readFileSync(FILE, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
   return (!/\b(?:o|opts|options)\s*\.\s*api\s*[.[(]|\bapi\s*\.\s*verb\b/.test(SRC)) ? true : false;
-}, test.limit.quick);
+});
 const fam = function (name) {
   return new Proxy({}, { get: function (t, verb) {
     if (verb === 'then') return undefined;
@@ -602,19 +602,19 @@ test.run('typing asks search of the branch at its api path', 0.2, async function
   await tick();
   await tick();
   return (asked.length === 1 && asked[0].name === 'srv.search' && asked[0].args.text === 'ro') ? true : false;
-}, test.limit.quick);
+});
 test.run('the answer of that branch joins the list', 0.2, function () {
   return (cs.shown().indexOf('r1') !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('ask goes the same way, through the branch at its api path', 0.2, async function () {
   return ((await Ls.ask('count', { a: 1 })).n === 3 && asked[asked.length - 1].name === 'srv.count') ? true : false;
-}, test.limit.quick);
+});
 test.run('a refused call rejects ask with the node\'s words', 0.2, async function () {
   refuse = { status: 403, body: { ok: false, code: 'owner-only', error: 'not yours' } };
   refused = null;
   try { await Ls.ask('count'); } catch (err) { refused = err.message; }
   return (refused === 'not yours') ? true : false;
-}, test.limit.quick);
+});
 test.run('the branch is bound by requiring its api.js path through the spirit object', 0.2, async function () {
   refuse = null;
   Ls.destroy();
@@ -625,7 +625,7 @@ test.run('the branch is bound by requiring its api.js path through the spirit ob
   await tick();
   await tick();
   return (bound.indexOf('spirit/app/other/api.js') !== -1 && asked[asked.length - 1].name === 'other.find') ? true : false;
-}, test.limit.quick);
+});
 test.run('a dotted verb is a path into the branch', 0.2, async function () {
   Lo.destroy();
   cd = container();
@@ -635,7 +635,7 @@ test.run('a dotted verb is a path into the branch', 0.2, async function () {
   await tick();
   await tick();
   return (asked[asked.length - 1].name === 'desk.items.search') ? true : false;
-}, test.limit.quick);
+});
 test.run('with neither a source nor an api and verb it asks nobody', 0.2, async function () {
   Ld.destroy();
   cn = container();
@@ -645,7 +645,7 @@ test.run('with neither a source nor an api and verb it asks nobody', 0.2, async 
   await tick();
   await tick();
   return (asked.length === n2) ? true : false;
-}, test.limit.quick);
+});
 test.run('with nothing to show it shows its empty words', 0.2, function () {
   Ln.destroy();
   delete SP.readyPromise;
@@ -654,16 +654,16 @@ test.run('with nothing to show it shows its empty words', 0.2, function () {
   c2 = container();
   PS.create(c2, { data: branchOf([]), empty: 'No one.' });
   return (/No one\./.test(c2.get('list').innerHTML)) ? true : false;
-}, test.limit.quick);
+});
 test.run('with no rows function and no data it draws nothing at once', 0.2, function () {
   c3 = container();
   L3 = PS.create(c3, {});
   return (c3.get('list').innerHTML === '') ? true : false;
-}, test.limit.quick);
+});
 test.run('the empty words default to "Nothing matches."', 0.2, function () {
   L3.redraw();
   return (/Nothing matches\./.test(c3.get('list').innerHTML)) ? true : false;
-}, test.limit.quick);
+});
 test.run('the filters are drawn as buttons', 0.2, function () {
   c4 = container();
   A4 = source('s');
@@ -674,31 +674,31 @@ test.run('the filters are drawn as buttons', 0.2, function () {
       { name: 'size', choices: [{ value: 'all', word: 'All' }, { value: 'big', word: 'Big' }], test: function (row, v) { return v === 'big' ? (row.n > 5 ? 1 : 0) : 1; } }] });
   fhtml = c4.get('filters').innerHTML;
   return (/data-filter="mine" data-value="toggle"/.test(fhtml) && /data-value="x"/.test(fhtml) && /data-value="big"/.test(fhtml)) ? true : false;
-}, test.limit.quick);
+});
 test.run('a toggle starts off, a multi with every choice on, a plain choice at its first', 0.2, function () {
   return (c4.shown().join() === 'a,b') ? true : false;
-}, test.limit.quick);
+});
 test.run('a toggle press flips it on, re-ranks and asks', 0.2, function () {
   const askedBefore = A4.calls.length;
   c4.fire('click', { target: filterTarget('mine', 'toggle') });
   return (c4.shown().join() === 'a' && A4.calls.length === askedBefore + 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a toggle pressed again flips off', 0.2, function () {
   c4.fire('click', { target: filterTarget('mine', 'toggle') });
   return (c4.shown().join() === 'a,b') ? true : false;
-}, test.limit.quick);
+});
 test.run('a multi choice pressed goes off', 0.2, function () {
   c4.fire('click', { target: filterTarget('kind', 'x') });
   return (c4.shown().join() === 'b') ? true : false;
-}, test.limit.quick);
+});
 test.run('a multi choice pressed again is back on', 0.2, function () {
   c4.fire('click', { target: filterTarget('kind', 'x') });
   return (c4.shown().join() === 'a,b') ? true : false;
-}, test.limit.quick);
+});
 test.run('a plain choice takes its value', 0.2, function () {
   c4.fire('click', { target: filterTarget('size', 'big') });
   return (c4.shown().join() === 'a') ? true : false;
-}, test.limit.quick);
+});
 let c4k = null;
 test.run('a keepOne multi choice pressed goes off while another is still on', 0.2, function () {
   c4k = container();
@@ -707,12 +707,12 @@ test.run('a keepOne multi choice pressed goes off while another is still on', 0.
     filters: [{ name: 'kind', multi: true, keepOne: true, choices: [{ value: 'x', word: 'X' }, { value: 'y', word: 'Y' }], test: function (row, v) { return v[row.kind] ? 0 : 1; } }] });
   c4k.fire('click', { target: filterTarget('kind', 'x') });
   return (c4k.shown().join() === 'b') ? true : false;
-}, test.limit.quick);
+});
 test.run('the last keepOne choice still on stays on when pressed', 0.2, function () {
   if (!c4k) return false;
   c4k.fire('click', { target: filterTarget('kind', 'y') });
   return (c4k.shown().join() === 'b') ? true : false;
-}, test.limit.quick);
+});
 const seen = function (h) { return String(h).replace(/<[^>]*>/g, '').replace(/&[a-z]+;/g, '').replace(/\s+/g, ''); };
 const upToInput = function (c) { const h = c.innerHTML; const at = h.indexOf('id="' + c.pre() + 'text"'); return at === -1 ? null : seen(h.slice(0, h.lastIndexOf('<', at))); };
 test.run('with filters, 🗜 starts the filter row, the filters\' words follow, and 🔎 starts the search row', 0.2, async function () {
@@ -721,24 +721,24 @@ test.run('with filters, 🗜 starts the filter row, the filters\' words follow, 
   fWords = seen(fhtml).replace(/🗜/g, '');
   u4 = upToInput(c4);
   return (u4 === '🗜' + fWords + '🔎') ? true : false;
-}, test.limit.quick);
+});
 test.run('a press that redraws the filters keeps their 🗜', 0.2, function () {
   before4 = c4.innerHTML.slice(0, c4.innerHTML.indexOf('id="' + c4.pre() + 'filters"'));
   return (/^🗜/.test(seen(c4.get('filters').innerHTML)) || /🗜/.test(seen(before4))) ? true : false;
-}, test.limit.quick);
+});
 test.run('with no filters there is no filter row and no 🗜, and 🔎 starts the search row', 0.2, function () {
   c4b = container();
   PS.create(c4b, { data: branchOf([{ key: 'a', name: 'a' }]), columns: [{ field: 'name' }] });
   u4b = upToInput(c4b);
   return (u4b === '🔎') ? true : false;
-}, test.limit.quick);
+});
 test.run('in a dropdown\'s pane 🗜 starts the filter row and 🔎 the search row alike', 0.2, function () {
   c4c = container();
   PS.create(c4c, { face: 'dropdown', placeholder: 'pick one', data: branchOf([{ key: 'a', name: 'a' }]), columns: [{ field: 'name' }],
     filters: [{ name: 'mine', toggle: true, word: 'Mine', test: function () { return 1; } }] });
   u4c = upToInput(c4c);
   return (u4c !== null && /^[^🗜🔎]*🗜Mine🔎$/u.test(u4c)) ? true : false;
-}, test.limit.quick);
+});
 const bubbleOf = function (c) {
   const h = c.innerHTML; const pre = c.pre();
   const has = function (part) { return part.indexOf('id="' + pre + 'filters"') !== -1 && part.indexOf('id="' + pre + 'text"') !== -1 && part.indexOf('id="' + pre + 'search"') !== -1; };
@@ -758,42 +758,42 @@ test.run('with filters, the filters and the search row stand in one transparent 
   clsF = bF ? ((/class="([^"]*)"/.exec(bF.open) || [])[1] || '').split(/\s+/).filter(Boolean) : [];
   stF = bF ? ((/style="([^"]*)"/.exec(bF.open) || [])[1] || '') + ';' + clsF.map(function (k) { const h = new RegExp('\\.' + k.replace(/-/g, '\\-') + '\\s*\\{([^}]*)\\}').exec(SHELL_CSS); return h ? h[1] : ''; }).join(';') : '';
   return (!!bF && /border(-color)?\s*:[^;]*currentColor/.test(stF) && /background(-color)?\s*:\s*transparent/.test(stF) && /border-radius\s*:/.test(stF)) ? true : false;
-}, test.limit.quick);
+});
 test.run('with filters, the list stands outside the bubble', 0.2, function () {
   return (!!bF && bF.part.indexOf('id="' + preF + 'list"') === -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('with filters, the search row is 🔎, the input, then the search button', 0.2, function () {
   return (!!bF && bF.part.indexOf('id="' + preF + 'text"') < bF.part.indexOf('id="' + preF + 'search"')) ? true : false;
-}, test.limit.quick);
+});
 test.run('with no filters, the filters and the search row stand in one transparent bubble whose border is the type-face\'s colour', 0.2, function () {
   bN = bubbleOf(c4b);
   preN = c4b.pre();
   clsN = bN ? ((/class="([^"]*)"/.exec(bN.open) || [])[1] || '').split(/\s+/).filter(Boolean) : [];
   stN = bN ? ((/style="([^"]*)"/.exec(bN.open) || [])[1] || '') + ';' + clsN.map(function (k) { const h = new RegExp('\\.' + k.replace(/-/g, '\\-') + '\\s*\\{([^}]*)\\}').exec(SHELL_CSS); return h ? h[1] : ''; }).join(';') : '';
   return (!!bN && /border(-color)?\s*:[^;]*currentColor/.test(stN) && /background(-color)?\s*:\s*transparent/.test(stN) && /border-radius\s*:/.test(stN)) ? true : false;
-}, test.limit.quick);
+});
 test.run('with no filters, the list stands outside the bubble', 0.2, function () {
   return (!!bN && bN.part.indexOf('id="' + preN + 'list"') === -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('with no filters, the search row is 🔎, the input, then the search button', 0.2, function () {
   return (!!bN && bN.part.indexOf('id="' + preN + 'text"') < bN.part.indexOf('id="' + preN + 'search"')) ? true : false;
-}, test.limit.quick);
+});
 test.run('in a dropdown\'s pane, the filters and the search row stand in one transparent bubble whose border is the type-face\'s colour', 0.2, function () {
   bD = bubbleOf(c4c);
   preD = c4c.pre();
   clsD = bD ? ((/class="([^"]*)"/.exec(bD.open) || [])[1] || '').split(/\s+/).filter(Boolean) : [];
   stD = bD ? ((/style="([^"]*)"/.exec(bD.open) || [])[1] || '') + ';' + clsD.map(function (k) { const h = new RegExp('\\.' + k.replace(/-/g, '\\-') + '\\s*\\{([^}]*)\\}').exec(SHELL_CSS); return h ? h[1] : ''; }).join(';') : '';
   return (!!bD && /border(-color)?\s*:[^;]*currentColor/.test(stD) && /background(-color)?\s*:\s*transparent/.test(stD) && /border-radius\s*:/.test(stD)) ? true : false;
-}, test.limit.quick);
+});
 test.run('in a dropdown\'s pane, the list stands outside the bubble', 0.2, function () {
   return (!!bD && bD.part.indexOf('id="' + preD + 'list"') === -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('in a dropdown\'s pane, the search row is 🔎, the input, then the search button', 0.2, function () {
   return (!!bD && bD.part.indexOf('id="' + preD + 'text"') < bD.part.indexOf('id="' + preD + 'search"')) ? true : false;
-}, test.limit.quick);
+});
 test.run('with no filters there is no filter row in the bubble', 0.2, function () {
   return (seen(c4b.get('filters').innerHTML) === '' && !/🗜/.test(seen(c4b.innerHTML))) ? true : false;
-}, test.limit.quick);
+});
 const selEl = function () { const heard = {}; return { tagName: 'SPAN', value: '', heard: heard,
   addEventListener: function (t, fn) { (heard[t] = heard[t] || []).push(fn); }, removeEventListener: function () {},
   fire: function (t) { (heard[t] || []).forEach(function (fn) { fn({ type: t, target: this }); }, this); } }; };
@@ -814,46 +814,46 @@ test.run('each selector it is handed is mounted in the search', 0.2, async funct
   p11 = c11.pre();
   h11 = c11.innerHTML;
   return (!!hostOf(s1) && !!hostOf(s2) && at(hostOf(s1)) !== -1 && at(hostOf(s2)) !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('the selectors are mounted in the order they are handed', 0.2, function () {
   return (at(hostOf(s1)) !== -1 && (hostOf(s1) === hostOf(s2) ? (c11.nodes[hostOf(s1)].kids || []).indexOf(s1) < (c11.nodes[hostOf(s1)].kids || []).indexOf(s2) : at(hostOf(s1)) < at(hostOf(s2)))) ? true : false;
-}, test.limit.quick);
+});
 test.run('the 🪣 row stands in the bubble', 0.2, function () {
   b11 = bubbleOf(c11);
   return (!!b11 && b11.part.indexOf('id="' + hostOf(s1) + '"') !== -1 && b11.part.indexOf('id="' + hostOf(s2) + '"') !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('the bubble holds the 🪣 row on top, then the 🗜 row, then the 🔎 row', 0.2, function () {
   return (at(hostOf(s1)) !== -1 && at(hostOf(s2)) < at(p11 + 'filters') && at(hostOf(s1)) < at(p11 + 'filters') && at(p11 + 'filters') < at(p11 + 'text')) ? true : false;
-}, test.limit.quick);
+});
 test.run('the selector row starts with 🪣, before its selectors', 0.2, function () {
   u11 = upToInput(c11);
   return (u11 === '🪣🗜Mine🔎') ? true : false;
-}, test.limit.quick);
+});
 test.run('with no selector picked every row shows', 0.2, function () {
   return (c11.shown().join() === 'a,b') ? true : false;
-}, test.limit.quick);
+});
 test.run('a selector\'s change redraws the list, its test narrowing it', 0.2, function () {
   asked11 = A11.calls.length;
   s1.value = 'bob';
   s1.fire('change');
   return (c11.shown().join() === 'b') ? true : false;
-}, test.limit.quick);
+});
 test.run('a selector\'s change narrows the rows already fetched and asks nothing', 0.2, function () {
   return (A11.calls.length === asked11) ? true : false;
-}, test.limit.quick);
+});
 test.run('every selector\'s test counts', 0.2, function () {
   s2.value = 'x';
   s2.fire('change');
   return (c11.shown().join() === '') ? true : false;
-}, test.limit.quick);
+});
 test.run('a selector cleared lets its rows back', 0.2, function () {
   s1.value = '';
   s1.fire('change');
   return (c11.shown().join() === 'a') ? true : false;
-}, test.limit.quick);
+});
 test.run('with no selectors there is no 🪣 row', 0.2, function () {
   return (!/🪣/.test(seen(c4.innerHTML)) && !/🪣/.test(seen(c4b.innerHTML))) ? true : false;
-}, test.limit.quick);
+});
 test.run('a dropdown\'s pane alike shows 🪣 and its selector, no filter row, then 🔎', 0.2, async function () {
   c12 = container();
   s3 = selEl();
@@ -862,7 +862,7 @@ test.run('a dropdown\'s pane alike shows 🪣 and its selector, no filter row, t
   await tick();
   u12 = upToInput(c12);
   return (!!hostOf(s3) && u12 !== null && /^[^🪣🔎]*🪣🔎$/u.test(u12)) ? true : false;
-}, test.limit.quick);
+});
 test.run('a press that fold claims opens nothing and picks nothing, and the row becomes current', 0.2, function () {
   c5 = container();
   det = [];
@@ -872,12 +872,12 @@ test.run('a press that fold claims opens nothing and picks nothing, and the row 
     fold: function () { return folding; }, details: function (row, key, el) { det.push([row, key, el]); }, pick: function (row, key) { pk5.push(key); } });
   c5.fire('click', { target: rowTarget('a') });
   return (det.length === 0 && pk5.length === 0 && c5.current() === 'a') ? true : false;
-}, test.limit.quick);
+});
 test.run('with a details option a press opens the row\'s details and picks nothing', 0.2, function () {
   folding = false;
   c5.fire('click', { target: rowTarget('a') });
   return (det.length === 1 && det[0][1] === 'a' && det[0][0].name === 'a' && det[0][2] === null && pk5.length === 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('a row\'s element is made once per key', 0.2, function () {
   c6 = container();
   made = 0;
@@ -889,20 +889,20 @@ test.run('a row\'s element is made once per key', 0.2, function () {
   L6.redraw();
   L6.redraw();
   return (made === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a row with an element leaves its cells to the element', 0.2, function () {
   return (!/ann/.test(c6.get('list').innerHTML) && c6.shown().join() === 'a') ? true : false;
-}, test.limit.quick);
+});
 test.run('a page row\'s new values reach the element it already has', 0.2, function () {
   page6 = [{ key: 'a', name: 'anne' }];
   fill(B6, page6);
   L6.redraw();
   return (made === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('destroy destroys every element', 0.2, function () {
   L6.destroy();
   return (destroyed === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('with data its rows are the branch\'s, drawn at once', 0.2, function () {
   watched = [];
   seatedIn = [];
@@ -916,25 +916,25 @@ test.run('with data its rows are the branch\'s, drawn at once', 0.2, function ()
   A7.answer = { status: 200, body: { ok: true, items: [{ key: 'p2', label: '{"name":"per"}' }] } };
   L7 = PS.create(c7, { search: A7.search, server: 's', verb: 'v', data: handleOf('people'), columns: [{ field: 'name' }] });
   return (c7.shown().join() === 'p1') ? true : false;
-}, test.limit.quick);
+});
 test.run('it watches its branch', 0.2, function () {
   return (watched.length === 1 && watched[0][0] === 'people') ? true : false;
-}, test.limit.quick);
+});
 test.run('an answer is seated into the branch, not into the list\'s own cache', 0.2, async function () {
   c7.type('pe');
   await tick();
   await tick();
   return (seatedIn.length > 0 && seatedIn.every(function (x) { return x[0] === 'people' && x[1][0].key === 'p2'; }) && c7.shown().indexOf('p2') === -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a write to the branch redraws the list', 0.2, function () {
   window.spirit.client.getPath = function () { return { p1: { name: 'pia' }, p2: { name: 'per' } }; };
   watched[0][1]('people/p2', {});
   return (c7.shown().length === 2) ? true : false;
-}, test.limit.quick);
+});
 test.run('destroy drops the watch', 0.2, function () {
   L7.destroy();
   return (unwatched === 1) ? true : false;
-}, test.limit.quick);
+});
 let c7b = null;
 test.run('over the real spirit.client, two rows filed apart in the branch but sharing a key field are drawn as two rows', 0.2, async function () {
   window.spirit.client = undefined;
@@ -962,7 +962,7 @@ test.run('over the real spirit.client, two rows filed apart in the branch but sh
   window.spirit.client = REAL_DATA;
   if (hadGrant === undefined) delete window.spirit.grant; else window.spirit.grant = hadGrant;
   return (shown === 2) ? true : false;
-}, test.limit.quick);
+});
 test.run('a dropdown starts shut, its list not drawn', 0.2, function () {
   window.spirit.client = REAL_DATA;
   c8 = container();
@@ -972,62 +972,62 @@ test.run('a dropdown starts shut, its list not drawn', 0.2, function () {
     data: branchOf([{ key: 'a', name: 'ann' }, { key: 'b', name: 'bo' }]), name: function (row) { return 'N:' + row.name; },
     details: function () { throw new Error(); }, pick: function (row, key) { pk8.push([row, key]); } });
   return (c8.get('popup').hidden === true && c8.get('list').innerHTML === '') ? true : false;
-}, test.limit.quick);
+});
 test.run('the field shows the all words while nothing is chosen', 0.2, function () {
   return (/everyone/.test(c8.get('field').innerHTML)) ? true : false;
-}, test.limit.quick);
+});
 test.run('it listens for a press elsewhere', 0.2, function () {
   return (docHeard.length === heard0 + 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a press on the field opens the dropdown, its list drawn and its search focused', 0.2, function () {
   c8.fire('click', { target: c8.get('field') });
   return (c8.get('popup').hidden === false && c8.shown().join() === 'a,b' && c8.get('text').focused === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('the all option adds a None button', 0.2, function () {
   return (/id="[^"]*none"/.test(c8.get('list').innerHTML)) ? true : false;
-}, test.limit.quick);
+});
 test.run('a press picks the row and never asks for its details', 0.2, function () {
   c8.fire('click', { target: rowTarget('b') });
   return (pk8.length === 1 && pk8[0][1] === 'b' && L8.value === 'b') ? true : false;
-}, test.limit.quick);
+});
 test.run('a pick shuts it and the field shows the row\'s name', 0.2, function () {
   return (c8.get('popup').hidden === true && /N:bo/.test(c8.get('field').innerHTML)) ? true : false;
-}, test.limit.quick);
+});
 test.run('Escape shuts it', 0.2, function () {
   c8.fire('click', { target: c8.get('field') });
   c8.key('Escape');
   return (c8.get('popup').hidden === true) ? true : false;
-}, test.limit.quick);
+});
 test.run('a press elsewhere shuts it', 0.2, function () {
   c8.fire('click', { target: c8.get('field') });
   docHeard[docHeard.length - 1]({ target: { inside: false } });
   return (c8.get('popup').hidden === true) ? true : false;
-}, test.limit.quick);
+});
 test.run('a press on something drawn away is not elsewhere', 0.2, function () {
   c8.fire('click', { target: c8.get('field') });
   docHeard[docHeard.length - 1]({ target: { inside: false, isConnected: false } });
   return (c8.get('popup').hidden === false) ? true : false;
-}, test.limit.quick);
+});
 test.run('None picks nothing', 0.2, function () {
   c8.fire('click', { target: { id: c8.pre() + 'none', inside: true, closest: function () { return null; }, getAttribute: function () { return null; } } });
   return (pk8.length === 2 && pk8[1][0] === null && pk8[1][1] === '' && L8.value === '' && L8.row === null) ? true : false;
-}, test.limit.quick);
+});
 test.run('with nothing chosen the field says the all words again', 0.2, function () {
   return (/everyone/.test(c8.get('field').innerHTML)) ? true : false;
-}, test.limit.quick);
+});
 test.run('the keys open it and the field says the current row', 0.2, function () {
   c8.key('ArrowDown');
   return (c8.get('popup').hidden === false && /N:ann/.test(c8.get('field').innerHTML)) ? true : false;
-}, test.limit.quick);
+});
 test.run('destroy stops listening for a press elsewhere', 0.2, function () {
   L8.destroy();
   return (docHeard.length === heard0 && docRemoved === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('without the all option the field shows the placeholder', 0.2, function () {
   c9 = container();
   PS.create(c9, { face: 'dropdown', placeholder: 'pick one' });
   return (/pick one/.test(c9.get('field').innerHTML)) ? true : false;
-}, test.limit.quick);
+});
 test.run('it requires spirit/search/string/script.js, spirit/search/object/script.js and spirit/listLimiter/script.js', 0.2, async function () {
   asked10 = [];
   PAGE.spirit = { element: {} };
@@ -1054,7 +1054,7 @@ test.run('it requires spirit/search/string/script.js, spirit/search/object/scrip
   NEED = ['spirit/search/string/script.js', 'spirit/search/object/script.js', 'spirit/listLimiter/script.js'];
   await PAGE_LOAD.until(function () { return NEED.every(function (n) { return asked10.indexOf(n) !== -1; }); }, 3000);
   return (NEED.every(function (n) { return asked10.indexOf(n) !== -1; })) ? true : false;
-}, test.limit.quick);
+});
 test.run('once loaded, with nothing preloaded, it draws and ranks: typing ze puts zed first', 0.2, async function () {
   P2 = window.spirit.element.search;
   made10 = null;
@@ -1068,14 +1068,14 @@ test.run('once loaded, with nothing preloaded, it draws and ranks: typing ze put
     await PAGE_LOAD.until(function () { made10.redraw(); return c10.shown()[0] === 'z'; }, 3000);
   } catch (e) { threw = true; }
   return (!threw && made10 && c10.shown()[0] === 'z') ? true : false;
-}, test.limit.quick);
+});
 
 test.run('the branch picker and the party selector both load the one verb filter, search/branch/verb', 0.2, function () {
   const codeOnly = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); } catch (e) { return ''; } };
   const users = ['spirit/element/search/branch/selector/script.js', 'spirit/element/search/branch/script.js', 'spirit/element/search/branch/list/script.js']
     .filter(function (p) { return /spirit\/element\/search\/branch\/verb\/script\.js/.test(codeOnly(p)); });
   return (users.indexOf('spirit/element/search/branch/selector/script.js') !== -1 && users.some(function (p) { return /branch/.test(p); })) || false;
-}, test.limit.quick);
+});
 
 bubblePart();
 popupPart();
@@ -1121,10 +1121,10 @@ const publishedLeaves = function (face) { return function () {
   const o = SAID[face[0]];
   return !!o && o.came === "granted,here" && o.went === "here" || false;
 }; };
-test.run("in a pane, a row published on its branch shows in the open list, the caller wiring nothing", 0.2, publishedShows(FACES[0]), test.limit.quick);
-test.run("in a pane, a row the published list no longer holds leaves the open list", 0.2, publishedLeaves(FACES[0]), test.limit.quick);
-test.run("in a dropdown, a row published on its branch shows in the open list, the caller wiring nothing", 0.2, publishedShows(FACES[1]), test.limit.quick);
-test.run("in a dropdown, a row the published list no longer holds leaves the open list", 0.2, publishedLeaves(FACES[1]), test.limit.quick);
+test.run("in a pane, a row published on its branch shows in the open list, the caller wiring nothing", 0.2, publishedShows(FACES[0]));
+test.run("in a pane, a row the published list no longer holds leaves the open list", 0.2, publishedLeaves(FACES[0]));
+test.run("in a dropdown, a row published on its branch shows in the open list, the caller wiring nothing", 0.2, publishedShows(FACES[1]));
+test.run("in a dropdown, a row the published list no longer holds leaves the open list", 0.2, publishedLeaves(FACES[1]));
 
 async function keptPart() {
   const fs = require('fs');
@@ -1166,7 +1166,7 @@ async function keptPart() {
     WORLDS.push(function () { return free(); });
     chrome = await providedPage(findChrome());
     return (node.up && !chrome.error) ? true : false;
-  }, test.limit.slow, { why: 'it opens a Chrome page on the provided node' });
+  }, { why: 'it opens a Chrome page on the provided node' });
   test.run('a list of five rows is drawn with a filter, a selector, two sortable columns and a search field, and each row is marked', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await chrome.send('Page.navigate', { url: node.base + '/' });
@@ -1181,7 +1181,7 @@ async function keptPart() {
       '  selectors: [{ name: "who", element: K.who, test: function (row) { return !K.who.value || row.who === K.who.value ? 1 : 0; } }] }); ' +
       'return new Promise(function (r) { var n = 0; (function go() { n += 1; if (n > 600 || (K.trs().length === 5)) requestAnimationFrame(function () { requestAnimationFrame(r); }); else requestAnimationFrame(go); }()); }).then(function () { K.mark(); K.watch(); K.firstTable = K.table(); return K.trs().length === 5 ? "made" : null; }); }, function () { return null; })');
     return ok() || false;
-  }, test.limit.slow, { why: 'it opens the face page and loads the search' });
+  }, { why: 'it opens the face page and loads the search' });
 
   test.run('a sort by name moves the same five row elements into the order of their names', 0.2, async function () {
     if (!ok()) return false;
@@ -1191,7 +1191,7 @@ async function keptPart() {
     const notSame = await ev('return K.same(' + JSON.stringify(FIVE_KEYS) + ');');
     const order = shown.slice().sort(function (x, y) { return FIVE_KEYS.indexOf(x) - FIVE_KEYS.indexOf(y); });
     return (!notSame.length && shown.length === 5 && (JSON.stringify(shown) === JSON.stringify(order) || JSON.stringify(shown) === JSON.stringify(order.slice().reverse()))) || false;
-  }, test.limit.slow, { why: 'it sorts and waits for the rows to move' });
+  }, { why: 'it sorts and waits for the rows to move' });
   test.run('a sort the other way moves the same five row elements back, reversed', 0.2, async function () {
     if (!ok()) return false;
     const before = await ev('return K.shown();');
@@ -1200,12 +1200,12 @@ async function keptPart() {
     const shown = await ev('return K.shown();');
     const notSame = await ev('return K.same(' + JSON.stringify(FIVE_KEYS) + ');');
     return (!notSame.length && JSON.stringify(shown) === JSON.stringify(before.slice().reverse())) || false;
-  }, test.limit.slow, { why: 'it sorts and waits for the rows to move' });
+  }, { why: 'it sorts and waits for the rows to move' });
   test.run('the rows are sorted by name, a to f', 0.2, async function () {
     if (!ok()) return false;
     for (let i = 0; i < 2; i++) { const s = await ev('return K.shown();'); if (s[0] === 'a') return true; await ev('return K.sort("name");'); await shownBe(function (x) { return x[0] === 'a'; }); }
     return false;
-  }, test.limit.slow, { why: 'it may sort twice, waiting for the rows each time' });
+  }, { why: 'it may sort twice, waiting for the rows each time' });
 
   test.run('a new record adds its one row, and the five row elements already drawn stay the same', 0.2, async function () {
     if (!ok()) return false;
@@ -1213,17 +1213,17 @@ async function keptPart() {
     await shownBe(function (s) { return s.indexOf('c') !== -1; });
     const notSame = await ev('return K.same(' + JSON.stringify(FIVE_KEYS) + ');');
     return !notSame.length || false;
-  }, test.limit.slow, { why: 'it adds a record and waits for its row' });
+  }, { why: 'it adds a record and waits for its row' });
   test.run('the new record\'s row shows at its place, cat between bob and dan', 0.2, async function () {
     if (!ok()) return false;
     const shown = await ev('return K.shown();');
     return JSON.stringify(shown) === JSON.stringify(['a', 'b', 'c', 'd', 'e', 'f']) || false;
-  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+  }, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   test.run('the new row is marked', 0.2, async function () {
     if (!ok()) return false;
     await ev('K.mark(); return true;');
     return true;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
 
   test.run('a changed record repaints its own row with its new text, in the same element', 0.2, async function () {
     if (!ok()) return false;
@@ -1232,12 +1232,12 @@ async function keptPart() {
     const t = await ev('return K.text("d");');
     const notSame = await ev('return K.same(["d"]);');
     return (/33/.test(String(t)) && !notSame.length) || false;
-  }, test.limit.slow, { why: 'it changes a record and waits for the row' });
+  }, { why: 'it changes a record and waits for the row' });
   test.run('a changed record leaves every other row element the same', 0.2, async function () {
     if (!ok()) return false;
     const notSame = await ev('return K.same(["a", "b", "c", "e", "f"]);');
     return !notSame.length || false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
 
   test.run('with the green filter choice off, the green rows are hidden and the red ones show', 0.2, async function () {
     if (!ok()) return false;
@@ -1245,12 +1245,12 @@ async function keptPart() {
     await shownIs(['a', 'd', 'f']);
     const shown = await ev('return K.shown();');
     return JSON.stringify(shown) === JSON.stringify(['a', 'd', 'f']) || false;
-  }, test.limit.slow, { why: 'it presses the filter and waits for the rows' });
+  }, { why: 'it presses the filter and waits for the rows' });
   test.run('a filter hides rows without taking them out, so the six row elements are the same and the hidden ones are still in the page', 0.2, async function () {
     if (!ok()) return false;
     const notSame = await ev('return K.same(["a", "b", "c", "d", "e", "f"]);');
     return !notSame.length || false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('with the filter turned back, the same row elements show again in their place', 0.2, async function () {
     if (!ok()) return false;
     await ev('return K.press("green");');
@@ -1258,7 +1258,7 @@ async function keptPart() {
     const shown = await ev('return K.shown();');
     const notSame = await ev('return K.same(["a", "b", "c", "d", "e", "f"]);');
     return (JSON.stringify(shown) === JSON.stringify(['a', 'b', 'c', 'd', 'e', 'f']) && !notSame.length) || false;
-  }, test.limit.slow, { why: 'it presses the filter and waits for the rows' });
+  }, { why: 'it presses the filter and waits for the rows' });
   test.run('with y chosen in the selector, only y\'s rows show and every row element is the same', 0.2, async function () {
     if (!ok()) return false;
     await ev('K.pickWho("y"); return true;');
@@ -1266,7 +1266,7 @@ async function keptPart() {
     const shown = await ev('return K.shown();');
     const notSame = await ev('return K.same(["a", "b", "c", "d", "e", "f"]);');
     return (JSON.stringify(shown) === JSON.stringify(['b', 'c', 'e']) && !notSame.length) || false;
-  }, test.limit.slow, { why: 'it picks in the selector and waits for the rows' });
+  }, { why: 'it picks in the selector and waits for the rows' });
   test.run('with the selector unselected, every row shows again in the same row elements', 0.2, async function () {
     if (!ok()) return false;
     await ev('K.pickWho(""); return true;');
@@ -1274,7 +1274,7 @@ async function keptPart() {
     const shown = await ev('return K.shown();');
     const notSame = await ev('return K.same(["a", "b", "c", "d", "e", "f"]);');
     return (JSON.stringify(shown) === JSON.stringify(['a', 'b', 'c', 'd', 'e', 'f']) && !notSame.length) || false;
-  }, test.limit.slow, { why: 'it clears the selector and waits for the rows' });
+  }, { why: 'it clears the selector and waits for the rows' });
 
   test.run('typing "eve" moves eve\'s row first, the same element', 0.2, async function () {
     if (!ok()) return false;
@@ -1283,12 +1283,12 @@ async function keptPart() {
     const shown = await ev('return K.shown();');
     const notSame = await ev('return K.same(["e"]);');
     return (shown[0] === 'e' && !notSame.length) || false;
-  }, test.limit.slow, { why: 'it types words and waits for the rows' });
+  }, { why: 'it types words and waits for the rows' });
   test.run('with words typed, every row element kept is the same', 0.2, async function () {
     if (!ok()) return false;
     const notSame = await ev('return K.same(K.shown());');
     return !notSame.length || false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('with the words cleared, the same row elements move back to their order', 0.2, async function () {
     if (!ok()) return false;
     await ev('return K.type("");');
@@ -1296,17 +1296,17 @@ async function keptPart() {
     const shown = await ev('return K.shown();');
     const notSame = await ev('return K.same(["a", "b", "c", "d", "e", "f"]);');
     return (JSON.stringify(shown) === JSON.stringify(['a', 'b', 'c', 'd', 'e', 'f']) && !notSame.length) || false;
-  }, test.limit.slow, { why: 'it clears the words and waits for the rows' });
+  }, { why: 'it clears the words and waits for the rows' });
 
   test.run('in all of this the list never redrew, its table being the one first drawn', 0.2, async function () {
     if (!ok()) return false;
     return (await ev('return K.table() === K.firstTable && !!K.firstTable && K.firstTable.isConnected;')) || false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('in all of this no row element, no table was taken out of the page', 0.2, async function () {
     if (!ok()) return false;
     const n = await ev('return K.gone();');
     return n === 0 || false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
 
   const many = [];
   for (let i = 0; i < 300; i++) many.push({ key: 'k' + i, name: 'r' + String(1000 + i), who: 'x', kind: 'red', n: i });
@@ -1320,7 +1320,7 @@ async function keptPart() {
       '  columns: [{ field: "name", label: "Name", sort: "text" }, { field: "n", label: "N", sort: "number" }] }); K.list.sort("name"); return true; });');
     manyDrawn = await shownBe(function (s) { return JSON.stringify(s) === JSON.stringify(firstMany); });
     return (manyDrawn && (await ev('return K.trs().length;')) === 128) || false;
-  }, test.limit.slow, { why: 'it draws three hundred rows and waits for them' });
+  }, { why: 'it draws three hundred rows and waits for them' });
   test.run('a row past the 128, changed while it has no element in the page, shows its new values once the words bring it to the top, and the page still holds 128', 0.8, async function () {
     if (!manyDrawn) return false;
     if ((await ev('return K.text("k250");')) !== null) return false;
@@ -1329,20 +1329,20 @@ async function keptPart() {
     await shownBe(function (s) { return s[0] === 'k250'; });
     const t = String(await ev('return K.text("k250");'));
     return (/r1250/.test(t) && /7777/.test(t) && (await ev('return K.trs().length;')) === 128) || false;
-  }, test.limit.slow, { why: 'it changes a record, types words and waits for the rows' });
+  }, { why: 'it changes a record, types words and waits for the rows' });
   test.run('with the words cleared the first 128 show again, each with its own text, and the row that went back past them has no element in the page', 0.8, async function () {
     if (!manyDrawn) return false;
     await ev('return K.type("");');
     const back = await shownBe(function (s) { return JSON.stringify(s) === JSON.stringify(firstMany); });
     const texts = await ev('return K.trs().filter(function (r) { return String(r.innerText).indexOf("r" + (1000 + Number(r.getAttribute("data-key").slice(1)))) === -1; }).length;');
     return (back && texts === 0 && (await ev('return K.text("k250");')) === null && (await ev('return K.trs().length;')) === 128) || false;
-  }, test.limit.slow, { why: 'it clears the words and waits for the rows' });
+  }, { why: 'it clears the words and waits for the rows' });
   test.run('a record that leaves the list takes its row element out of the page with it', 0.6, async function () {
     if (!manyDrawn) return false;
     await ev('K.rows = K.rows.slice(1); window.__fill(K.b, K.rows); K.list.redraw(); return true;');
     await shownBe(function (s) { return s[0] === 'k1'; });
     return ((await ev('return K.text("k0");')) === null && (await ev('return K.trs().length;')) === 128) || false;
-  }, test.limit.slow, { why: 'it takes a record away and waits for the rows' });
+  }, { why: 'it takes a record away and waits for the rows' });
 
   const free = async function () {
     if (free.done) return;
@@ -1368,7 +1368,7 @@ async function bubblePart() {
   test.run('Chrome is on this machine', 0.2, function () {
     chrome = H.findChrome();
     return (!!chrome) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the provided node answers with its DEBUG on', 0.2, async function () {
     if (!chrome) return false;
     await freeWorlds();
@@ -1376,13 +1376,13 @@ async function bubblePart() {
     WORLDS.push(function () { return free(); });
     page = null;
     return (node.up && node.debug) ? true : false;
-  }, test.limit.slow, { why: 'it asks the provided node' });
+  }, { why: 'it asks the provided node' });
   test.run('a Chrome page opens on the provided node', 0.2, async function () {
     if (!chrome) return false;
     if (!node || !node.up || !node.debug) return false;
     page = await H.providedPage(chrome);
     return (!page.error) ? true : false;
-  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+  }, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   test.run('the page lays out a pane and a dropdown', 0.2, async function () {
     if (!chrome) return false;
     if (!node || !node.up || !node.debug) return false;
@@ -1393,7 +1393,7 @@ async function bubblePart() {
     m = null;
     try { m = JSON.parse(s); } catch (e) { m = null; }
     return (!!m && !!m.made) ? true : false;
-  }, test.limit.slow, { why: 'it opens the laid-out page in Chrome' });
+  }, { why: 'it opens the laid-out page in Chrome' });
   test.run('in a pane the 🗜 and the 🔎 are the icon element of spirit/element/icon/script.js', 0.2, function () {
     if (!chrome) return false;
     if (!node || !node.up || !node.debug) return false;
@@ -1401,42 +1401,42 @@ async function bubblePart() {
     if (!m || !m.made) return false;
     rPane = m.pane || {};
     return (/\bshell-icon\b/.test(rPane.filterIconClass) && /\bshell-icon\b/.test(rPane.searchIconClass)) ? true : false;
-  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+  }, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   test.run('in a pane each icon is a square of its font size, whatever its glyph', 0.2, function () {
     if (!chrome) return false;
     if (!node || !node.up || !node.debug) return false;
     if (!page || page.error) return false;
     if (!m || !m.made) return false;
     return (!!rPane.filterIcon && !!rPane.searchIcon && same(rPane.filterIcon.w, rPane.filterIconSize) && same(rPane.searchIcon.w, rPane.searchIconSize)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('in a pane the two icons are as wide and stand one under the other', 0.2, function () {
     if (!chrome) return false;
     if (!node || !node.up || !node.debug) return false;
     if (!page || page.error) return false;
     if (!m || !m.made) return false;
     return (!!rPane.filterIcon && !!rPane.searchIcon && same(rPane.filterIcon.w, rPane.searchIcon.w) && same(rPane.filterIcon.left, rPane.searchIcon.left)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('in a pane the 🪣 is the icon element too, a square of its font size, over the 🗜', 0.2, function () {
     if (!chrome) return false;
     if (!node || !node.up || !node.debug) return false;
     if (!page || page.error) return false;
     if (!m || !m.made) return false;
     return (/\bshell-icon\b/.test(rPane.bucketIconClass) && !!rPane.bucketIcon && same(rPane.bucketIcon.w, rPane.bucketIconSize) && !!rPane.filterIcon && same(rPane.bucketIcon.left, rPane.filterIcon.left)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('in a pane the first selector starts where the search input does', 0.2, function () {
     if (!chrome) return false;
     if (!node || !node.up || !node.debug) return false;
     if (!page || page.error) return false;
     if (!m || !m.made) return false;
     return (!!rPane.firstSelector && !!rPane.input && same(rPane.firstSelector.left, rPane.input.left)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('in a pane each row\'s first control starts at the same place, the first filter over the search input', 0.2, function () {
     if (!chrome) return false;
     if (!node || !node.up || !node.debug) return false;
     if (!page || page.error) return false;
     if (!m || !m.made) return false;
     return (!!rPane.firstFilter && !!rPane.input && same(rPane.firstFilter.left, rPane.input.left)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('in a dropdown the 🗜 and the 🔎 are the icon element of spirit/element/icon/script.js', 0.2, function () {
     if (!chrome) return false;
     if (!node || !node.up || !node.debug) return false;
@@ -1444,42 +1444,42 @@ async function bubblePart() {
     if (!m || !m.made) return false;
     rDrop = m.dropdown || {};
     return (/\bshell-icon\b/.test(rDrop.filterIconClass) && /\bshell-icon\b/.test(rDrop.searchIconClass)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('in a dropdown each icon is a square of its font size, whatever its glyph', 0.2, function () {
     if (!chrome) return false;
     if (!node || !node.up || !node.debug) return false;
     if (!page || page.error) return false;
     if (!m || !m.made) return false;
     return (!!rDrop.filterIcon && !!rDrop.searchIcon && same(rDrop.filterIcon.w, rDrop.filterIconSize) && same(rDrop.searchIcon.w, rDrop.searchIconSize)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('in a dropdown the two icons are as wide and stand one under the other', 0.2, function () {
     if (!chrome) return false;
     if (!node || !node.up || !node.debug) return false;
     if (!page || page.error) return false;
     if (!m || !m.made) return false;
     return (!!rDrop.filterIcon && !!rDrop.searchIcon && same(rDrop.filterIcon.w, rDrop.searchIcon.w) && same(rDrop.filterIcon.left, rDrop.searchIcon.left)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('in a dropdown the 🪣 is the icon element too, a square of its font size, over the 🗜', 0.2, function () {
     if (!chrome) return false;
     if (!node || !node.up || !node.debug) return false;
     if (!page || page.error) return false;
     if (!m || !m.made) return false;
     return (/\bshell-icon\b/.test(rDrop.bucketIconClass) && !!rDrop.bucketIcon && same(rDrop.bucketIcon.w, rDrop.bucketIconSize) && !!rDrop.filterIcon && same(rDrop.bucketIcon.left, rDrop.filterIcon.left)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('in a dropdown the first selector starts where the search input does', 0.2, function () {
     if (!chrome) return false;
     if (!node || !node.up || !node.debug) return false;
     if (!page || page.error) return false;
     if (!m || !m.made) return false;
     return (!!rDrop.firstSelector && !!rDrop.input && same(rDrop.firstSelector.left, rDrop.input.left)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('in a dropdown each row\'s first control starts at the same place, the first filter over the search input', 0.2, function () {
     if (!chrome) return false;
     if (!node || !node.up || !node.debug) return false;
     if (!page || page.error) return false;
     if (!m || !m.made) return false;
     return (!!rDrop.firstFilter && !!rDrop.input && same(rDrop.firstFilter.left, rDrop.input.left)) ? true : false;
-  }, test.limit.quick);
+  });
   const free = async function () {
     if (free.done) return;
     free.done = true;
@@ -1504,7 +1504,7 @@ async function popupPart() {
     WORLDS.push(function () { return free(); });
     chrome = await providedPage(findChrome());
     return (node.up && !chrome.error) ? true : false;
-  }, test.limit.slow, { why: 'it opens a Chrome page on the provided node' });
+  }, { why: 'it opens a Chrome page on the provided node' });
   test.run('three search dropdowns of 40 rows, each in a 48 px box cutting off its overflow, a block over the space below the first two', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await chrome.send('Page.navigate', { url: node.base + '/' });
@@ -1518,7 +1518,7 @@ async function popupPart() {
       'var cover = document.createElement("div"); cover.id = "zz-cover"; cover.style.cssText = "position:absolute;left:0;top:160px;width:900px;height:200px;background:#333;z-index:20"; document.body.appendChild(cover); ' +
       'return Object.keys(window.__z).every(function (k) { return !!window.__z[k].list && !!window.__z[k].field; }) ? "made" : null; }, function () { return null; })');
     return (made === 'made') ? true : false;
-  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+  }, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   const CELLS = '(function () { ' + PAGE_DATA + 'var box = window.zzCells; if (!box) { box = window.zzCells = document.createElement("div"); box.style.cssText = "position:fixed;left:-1000px;top:0;width:500px;height:200px;display:flex;flex-direction:column"; document.body.appendChild(box); box.made = spirit.element.search.create(box, { face: "pane", columns: [{ field: "mark" }, { field: "name" }], data: window.__branchOf([{ key: "a", mark: "🟢", name: "ann 🟢" }]) }); } var m = box.querySelector("td[data-field=mark]"), n = box.querySelector("td[data-field=name]"); return m && n ? JSON.stringify({ mark: !!m.querySelector(".shell-icon"), name: !!n.querySelector(".shell-icon"), nameText: n.textContent }) : ""; }())';
   test.run('a cell of only pictographs is the icon element of spirit/element/icon/script.js; a cell of words and a pictograph stays text', 0.2, async function () {
     if (made !== 'made') return false;
@@ -1526,7 +1526,7 @@ async function popupPart() {
     await until(function () { return chrome.evaluate(CELLS).then(function (x) { got = x ? JSON.parse(x) : null; return !!got; }); }, 10000);
     await chrome.evaluate('(function () { var b = window.zzCells; if (b) { b.made.destroy(); b.remove(); } window.zzCells = null; return true; }())');
     return (!!got && got.mark === true && got.name === false && got.nameText === 'ann 🟢') || false;
-  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+  }, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   const look = function (k) {
     return chrome.evaluate('(function () { var z = window.__z[' + JSON.stringify(k) + ']; var f = z.field.getBoundingClientRect(); var l = z.list.getBoundingClientRect(); var b = z.box.getBoundingClientRect(); ' +
       'var open = l.height > 0 && getComputedStyle(z.list).visibility !== "hidden"; var x = Math.round(l.left + Math.min(l.width / 2, 60)), y = Math.round(Math.min(l.bottom - 4, Math.max(l.top + 4, b.bottom + 40))); ' +
@@ -1547,22 +1547,22 @@ async function popupPart() {
     await press('a');
     a1 = await look('a');
     return (a1.open) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the list to open' });
+  }, { why: 'it waits for the list to open' });
   test.run('the first dropdown\'s field stays where it was, in its box', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     if (made !== 'made') return false;
     return (a1.fieldInBox && a1.field[0] === a0.field[0] && a1.field[1] === a0.field[1]) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the open list floats above all windows: it reaches past its box, over the block drawn on top, and is what is seen there', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     if (made !== 'made') return false;
     return (a1.open && a1.below && a1.seen) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the open list is bound by the window size but does not fill the window', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     if (made !== 'made') return false;
     return (a1.open && a1.inWindow && !a1.fills) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('pressing the second dropdown opens its list, and it is seen', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     if (made !== 'made') return false;
@@ -1570,19 +1570,19 @@ async function popupPart() {
     b1 = await look('b');
     a2 = await look('a');
     return (b1.open && b1.seen) ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('the first dropdown\'s list is then closed', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     if (made !== 'made') return false;
     return (b1.open && !a2.open) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('Escape closes the open list', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     if (made !== 'made') return false;
     await key('Escape', 27);
     await until(function () { return look('b').then(function (l) { return !l.open; }); }, 5000);
     return (!(await look('b')).open) ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('a press outside closes the open list', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     if (made !== 'made') return false;
@@ -1590,14 +1590,14 @@ async function popupPart() {
     await chrome.evaluate('(function () { var e = document.elementFromPoint(window.innerWidth - 5, 5) || document.body; e.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })); e.click(); }()); true');
     await until(function () { return look('a').then(function (l) { return !l.open; }); }, 5000);
     return (!(await look('a')).open) ? true : false;
-  }, test.limit.slow, { why: 'it waits for the list to open and close' });
+  }, { why: 'it waits for the list to open and close' });
   test.run('a dropdown low in the window opens its list inside the window, seen', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     if (made !== 'made') return false;
     await press('low');
     l1 = await look('low');
     return (l1.open && l1.inWindow && l1.seen) ? true : false;
-  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+  }, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   const free = async function () {
     if (free.done) return;
     free.done = true;
@@ -1620,29 +1620,29 @@ async function tilesPart() {
     picked2, tipNest, lines, pane, pn, placed, asPane, asTiles, back;
   test.run('probabilityStringObjectMatch hands out its scan, measureObject', 0.2, function () {
     return (typeof match.measureObject === 'function') ? true : false;
-  }, test.limit.quick);
+  });
   const at = function (s) { return table.filter(function (r) { return r.objectString === s; })[0] || {}; };
   test.run('the scan gives a top-level value its path, label', 0.2, function () {
     table = match.measureObject({ label: 'Nest', stats: { cpu: 12 }, files: [{ name: 'a.txt' }] });
     return (at('Nest').path === 'label') ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the scan gives a nested value its path, stats.cpu', 0.2, function () {
     return (at('12').path === 'stats.cpu') ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the scan gives a value in an array its path, files[0].name', 0.2, function () {
     return (at('a.txt').path === 'files[0].name') ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the object match still scores with the scan', 0.2, function () {
     const row = { label: 'Nest' };
     return (match.probabilityStringObjectMatch('Nest', row) > 0) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the provided node answers and a Chrome page opens for the tiles', 0.2, async function () {
     await freeWorlds();
     node = await providedNode();
     WORLDS.push(function () { return free(); });
     chrome = await providedPage(findChrome());
     return (node.up && !chrome.error) ? true : false;
-  }, test.limit.slow, { why: 'it opens a Chrome page on the provided node' });
+  }, { why: 'it opens a Chrome page on the provided node' });
   const js = function (s) { return chrome.evaluate(s); };
   test.run('the search element loads on the page', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
@@ -1650,7 +1650,7 @@ async function tilesPart() {
     await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise && document.body)'); }, 20000);
     loaded = await js('window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/element/search/script.js"); }).then(function () { return "loaded"; }, function () { return null; })');
     return (loaded === 'loaded') ? true : false;
-  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+  }, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   const read = async function () {
     return JSON.parse(await js('(function () { var c = window.__box; var tiles = [].map.call(c.querySelectorAll(".app-icon"), function (t) { var r = t.getBoundingClientRect(); var bar = t.querySelector(".list-rank"); var fill = bar ? (bar.querySelector("div div") || bar.firstElementChild) : null; var img = [].filter.call(t.querySelectorAll("*"), function (e) { return !e.children.length && /[\\u{1F000}-\\u{1FAFF}\\u{2600}-\\u{27BF}]/u.test(e.textContent); })[0]; var lab = [].filter.call(t.querySelectorAll("*"), function (e) { return !e.children.length && /^(Alpha|Nest|Gamma)$/.test(e.textContent.trim()); })[0]; var rect = function (e) { if (!e) return null; var b = e.getBoundingClientRect(); return { t: Math.round(b.top - r.top), b: Math.round(b.bottom - r.top), l: Math.round(b.left - r.left), r: Math.round(b.right - r.left), w: Math.round(b.width), h: Math.round(b.height) }; }; return { text: t.innerText.replace(/\\s+/g, " ").trim(), w: Math.round(r.width), h: Math.round(r.height), img: rect(img), lab: rect(lab), hasBar: !!bar, bar: rect(bar), fill: rect(fill), colour: fill ? getComputedStyle(fill).borderTopColor : "", number: bar ? bar.getAttribute("title") : "", title: t.getAttribute("title") }; }); var inputs = [].filter.call(c.querySelectorAll("input"), function (i) { return i.getClientRects().length && i.type !== "checkbox"; }); return JSON.stringify({ tiles: tiles, inputs: inputs.length, headers: c.querySelectorAll("th").length, sorts: c.querySelectorAll("[data-sort]").length, tables: c.querySelectorAll("table").length }); })()'));
   };
@@ -1661,23 +1661,23 @@ async function tilesPart() {
     await until(function () { return js('window.__box.querySelectorAll(".app-icon").length > 0'); }, 3000);
     plain = await read();
     return (plain.tiles.length === 3) ? true : false;
-  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+  }, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   let tilesAt = null;
   test.run('where each tile stands in the 800 px box is read', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     tilesAt = JSON.parse(await js('JSON.stringify([].map.call(window.__box.querySelectorAll(".app-icon"), function (t) { var r = t.getBoundingClientRect(); return { top: Math.round(r.top), left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height) }; }))'));
     return (Array.isArray(tilesAt) && tilesAt.length === 3) || false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('the tiles stand in a grid, three in an 800 px box sharing one line', 0.2, function () {
     if (!tilesAt) return false;
     const tops = tilesAt.map(function (p) { return p.top; });
     return (Math.max.apply(null, tops) - Math.min.apply(null, tops) <= 1) || false;
-  }, test.limit.quick);
+  });
   test.run('on that line the tiles stand left to right, apart', 0.2, function () {
     if (!tilesAt) return false;
     const ok = tilesAt.every(function (p, i) { return i === 0 || p.left >= tilesAt[i - 1].left + tilesAt[i - 1].w; });
     return ok || false;
-  }, test.limit.quick);
+  });
   const contained = async function (face) {
     return JSON.parse(await js('(function () { var d = document.body.appendChild(document.createElement("div")); d.className = "fill"; d.style.cssText = "position:fixed;left:820px;top:0;width:400px;height:240px;display:flex;flex-direction:column;background:#111"; var rows = []; for (var i = 0; i < 40; i++) rows.push({ key: "r" + i, label: "Row " + i, icon: "🅰️" }); ' + PAGE_DATA + ' var rowsB = window.__branchOf(rows); var made = window.spirit.element.search.create(d, { face: ' + JSON.stringify(face) + ', tile: window.__plainTile, data: rowsB, columns: [{ field: "label", label: "Label" }] }); if (made.refresh) made.refresh();' +
       ' return new Promise(function (r) { var n = 0; (function go() { n += 1; if (n > 600 || (d.querySelectorAll(".app-icon, tr[data-key]").length > 0)) requestAnimationFrame(function () { requestAnimationFrame(r); }); else requestAnimationFrame(go); }()); }).then(function () { var box = d.getBoundingClientRect(); var lowest = 0; [].forEach.call(d.querySelectorAll("*"), function (e) { var b = e.getBoundingClientRect(); if (!b.width || !b.height) return; var cut = false; for (var p = e.parentElement; p && p !== d; p = p.parentElement) { var o = getComputedStyle(p).overflowY; if ((o === "auto" || o === "scroll" || o === "hidden") && b.bottom > p.getBoundingClientRect().bottom + 1) { cut = true; break; } } if (!cut) lowest = Math.max(lowest, Math.round(b.bottom)); });' +
@@ -1688,27 +1688,27 @@ async function tilesPart() {
     if (!node || !node.up || !chrome || chrome.error) return false;
     try { inTiles = await contained('tiles'); inList = await contained('pane'); } catch (e) { return false; }
     return (!!inTiles && !!inList) || false;
-  }, test.limit.slow, { why: 'it draws two boxes in Chrome' });
+  }, { why: 'it draws two boxes in Chrome' });
   test.run('as tiles, nothing of the list is drawn below its box', 0.2, function () {
     if (!inTiles) return false;
     return inTiles.lowest <= inTiles.boxBottom + 1 || false;
-  }, test.limit.quick);
+  });
   test.run('as tiles, the rows that do not fit are reached by scrolling inside the box', 0.2, function () {
     if (!inTiles) return false;
     return inTiles.scrolls === true || false;
-  }, test.limit.quick);
+  });
   test.run('as a list, nothing of it is drawn below its box', 0.2, function () {
     if (!inList) return false;
     return inList.lowest <= inList.boxBottom + 1 || false;
-  }, test.limit.quick);
+  });
   test.run('as a list, the rows that do not fit are reached by scrolling inside the box', 0.2, function () {
     if (!inList) return false;
     return inList.scrolls === true || false;
-  }, test.limit.quick);
+  });
   test.run('the tiles face draws no table, no column headers and no sort trigger', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     return (plain.headers === 0 && plain.sorts === 0 && plain.tables === 0) ? true : false;
-  }, test.limit.quick);
+  });
   const sideBySide = function () {
     return js('(function () { var ts = [].filter.call(window.__box.querySelectorAll(".app-icon"), function (t) { return t.getClientRects().length; }).map(function (t) { var r = t.getBoundingClientRect(); return { top: Math.round(r.top), left: Math.round(r.left) }; }); return JSON.stringify(ts); })()').then(JSON.parse);
   };
@@ -1717,77 +1717,77 @@ async function tilesPart() {
     const ts = await sideBySide();
     const oneRow = ts.length === 3 && ts.every(function (t) { return t.top === ts[0].top; }) && ts[1].left > ts[0].left && ts[2].left > ts[1].left;
     return oneRow || false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('the tiles still stand side by side once words were typed and cleared', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await type('ga', function (r) { return r.tiles.some(function (t) { return t.hasBar && t.fill && t.fill.w > 0; }); });
     await type('', function (r) { return r.tiles.length === 3 && r.tiles.every(function (t) { return !t.hasBar || !t.fill || t.fill.w === 0; }); });
     const ts = await sideBySide();
     return (ts.length === 3 && ts.every(function (t) { return t.top === ts[0].top; })) || false;
-  }, test.limit.slow, { why: 'it types twice, waiting for the tiles each time' });
+  }, { why: 'it types twice, waiting for the tiles each time' });
   test.run('the tiles face has one search field', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     return (plain.inputs === 1) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('a tile shows its image above its label', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     nest = plain.tiles.filter(function (t) { return /Nest/.test(t.text); })[0] || {};
     return (!!nest.img && !!nest.lab && nest.img.b <= nest.lab.t + 1) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('with no words no bar shows', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     return (plain.tiles.every(function (t) { return !t.hasBar || !t.fill || t.fill.w === 0; })) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('with words the label stands where it stood', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await type('Nest', function (r) { return r.tiles.length === 3 && /Nest/.test(r.tiles[0].text) && r.tiles[0].hasBar && !!r.tiles[0].fill && r.tiles[0].fill.w > 0; });
     searching = await read();
     nest2 = searching.tiles.filter(function (t) { return /Nest/.test(t.text); })[0] || {};
     return (!!nest2.lab && !!nest.lab && nest2.lab.t === nest.lab.t && nest2.h === nest.h) ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('the row that fits comes first', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     return (/Nest/.test(searching.tiles[0].text)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('its bar stands between image and label', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     best = searching.tiles[0];
     return (best.hasBar && !!best.bar && !!best.img && !!best.lab && best.bar.t >= best.img.b - 1 && best.bar.b <= best.lab.t + 1) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the bar is horizontal', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     return (best.hasBar && !!best.fill && best.fill.w > best.fill.h) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the bar is centered in the tile', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     return (best.hasBar && !!best.bar && Math.abs((best.bar.l + best.bar.r) / 2 - best.w / 2) <= 2) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the bar shows the same number as a list\'s, its rank against the best row\'s', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     return (best.number === '1.00') ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the bar has the same colour as a list\'s bar', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     expected = await js('getComputedStyle(document.documentElement).getPropertyValue("--spirit-match")');
     probe = await js('(function () { var d = document.body.appendChild(document.createElement("div")); d.style.borderTop = "1px solid var(--spirit-match, rgba(130,180,240,0.55))"; var c = getComputedStyle(d).borderTopColor; d.remove(); return c; })()');
     return (best.colour === probe) ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('all three tiles stay while words are typed', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await type('Nest', function (r) { return /Nest/.test(r.tiles[0] && r.tiles[0].text); });
     missed = searching.tiles.slice(1);
     return (searching.tiles.length === 3) ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('with words sharing no letter with a tile, the tiles stay and every bar is empty (the lowest place)', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await type('#####', function (r) { return r.tiles.length === 3 && r.tiles.every(function (t) { return t.hasBar && (!t.fill || t.fill.w === 0); }); });
     none = await read();
     return (none.tiles.length === 3 && none.tiles.every(function (t) { return t.hasBar && (!t.fill || t.fill.w === 0); })) ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('two other tiles stand behind the best', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     return (missed.length === 2) ? true : false;
-  }, test.limit.quick);
+  });
   const press = async function (key) { await js('(function () { var at = document.activeElement || document.body; at.dispatchEvent(new KeyboardEvent("keydown", { key: ' + JSON.stringify(key) + ', bubbles: true, cancelable: true })); return true; })()'); };
   test.run('pressing Right, Right, Left and Enter picks one tile', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
@@ -1801,7 +1801,7 @@ async function tilesPart() {
     await until(function () { return js('window.__picked.length >= 1'); }, 5000);
     picked1 = JSON.parse(await js('JSON.stringify(window.__picked)'));
     return (picked1.length === 1) ? true : false;
-  }, test.limit.slow, { why: 'it types and presses four keys' });
+  }, { why: 'it types and presses four keys' });
   test.run('a further Right and Enter picks the next tile', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await press('ArrowRight');
@@ -1809,13 +1809,13 @@ async function tilesPart() {
     await until(function () { return js('window.__picked.length >= 2'); }, 5000);
     picked2 = JSON.parse(await js('JSON.stringify(window.__picked)'));
     return (picked2.length === 2 && picked2[0] !== picked2[1]) ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('pressing the Gamma tile picks gamma', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await js('window.__picked.length = 0; [].filter.call(window.__box.querySelectorAll(".app-icon"), function (t) { return /Gamma/.test(t.innerText); })[0].click(); true');
     await until(function () { return js('window.__picked[0] === "gamma"'); }, 5000);
     return (await js('window.__picked[0] === "gamma"')) ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   const tip = async function (label) {
     return js('(function () { var t = [].filter.call(window.__box.querySelectorAll(".app-icon"), function (x) { return x.innerText.indexOf(' + JSON.stringify(label) + ') !== -1; })[0]; t.dispatchEvent(new MouseEvent("mouseover", { bubbles: true })); t.dispatchEvent(new MouseEvent("mouseenter", { bubbles: true })); var own = t.getAttribute("title") || ""; var pop = [].map.call(document.querySelectorAll("[role=tooltip]"), function (e) { return e.innerText; }).join("\\n"); return own || pop; })()');
   };
@@ -1824,21 +1824,21 @@ async function tilesPart() {
     tipNest = String(await tip('Nest'));
     lines = tipNest.split('\n').map(function (l) { return l.trim(); });
     return (lines.indexOf('key: nest') !== -1 && lines.indexOf('label: Nest') !== -1) ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('the tooltip shows a nested value by its path, as stats.cpu: 12 and files[0].name: a.txt', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     return (lines.indexOf('stats.cpu: 12') !== -1 && lines.indexOf('files[0].name: a.txt') !== -1) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the tooltip drops the icon row', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     return (!/icon/.test(tipNest)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('a pane stays a table with headers', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     pane = await js('(function () { var d = document.body.appendChild(document.createElement("div")); d.className = "fill"; d.style.cssText = "position:fixed;left:0;top:0;width:500px;height:200px"; window.spirit.element.search.create(d, { data: window.__rowsB, columns: [{ field: "label", label: "Label" }] }); return new Promise(function (r) { var k = 0; (function go() { k += 1; if (k > 600 || d.querySelectorAll("tr[data-key]").length > 0) requestAnimationFrame(function () { var n = JSON.stringify({ tiles: d.querySelectorAll(".app-icon").length, headers: d.querySelectorAll("th").length }); d.remove(); r(n); }); else requestAnimationFrame(go); }()); }); })()');
     pn = JSON.parse(pane);
     return (pn.tiles === 0 && pn.headers > 0) ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   const make = function (opts) { return js('(function () { var d = document.body.appendChild(document.createElement("div")); d.className = "fill"; d.style.cssText = "position:fixed;left:0;top:0;width:800px;height:500px;display:flex;flex-direction:column;background:#111"; window.__t = d; window.__faces = []; window.__tl = window.spirit.element.search.create(d, Object.assign({ tile: window.__plainTile, data: window.__rowsB, columns: [{ field: "label", label: "Label" }], onFace: function (f) { window.__faces.push(f); } }, ' + JSON.stringify(opts) + ')); if (window.__tl.refresh) window.__tl.refresh(); return new Promise(function (r) { var n = 0; (function go() { n += 1; if (n > 600 || d.querySelectorAll(".app-icon, .zz-tile, tr[data-key], [id$=field]").length > 0) requestAnimationFrame(function () { requestAnimationFrame(function () { r(true); }); }); else requestAnimationFrame(go); }()); }); })()'); };
   const drop = function () { return js('(function () { if (window.__t) window.__t.remove(); return true; })()'); };
   const toggles = function () { return js('window.__t.querySelectorAll(".list-toggle").length'); };
@@ -1847,18 +1847,18 @@ async function tilesPart() {
     await drop();
     await make({ face: 'dropdown' });
     return (await toggles() === 0) ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('a pane with a tile part has one toggle', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await drop();
     await make({ face: 'pane' });
     return (await toggles() === 1) ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('the toggle follows the Search button', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     placed = await js('(function () { var t = window.__t.querySelector(".list-toggle"); if (!t) return null; var b = [].filter.call(window.__t.querySelectorAll("button"), function (x) { return x.textContent === "Search"; })[0]; if (!b) return null; return t.previousElementSibling === b ? "after" : null; })()');
     return (placed === 'after') ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   const seen = function () { return js('JSON.stringify({ tiles: window.__t.querySelectorAll(".app-icon").length, headers: window.__t.querySelectorAll("th").length, words: ([].filter.call(window.__t.querySelectorAll("input"), function (x) { return x.getClientRects().length && x.type !== "checkbox"; })[0] || {}).value, faces: window.__faces })'); };
   const click = function () { return js('(function () { var t = window.__t.querySelector(".list-toggle"); if (t) t.click(); return !!t; })()'); };
   test.run('a list with the toggle starts as a pane', 0.2, async function () {
@@ -1866,33 +1866,33 @@ async function tilesPart() {
     await js('(function () { var i = [].filter.call(window.__t.querySelectorAll("input"), function (x) { return x.getClientRects().length && x.type !== "checkbox"; })[0]; if (!i) return false; i.value = "Nest"; i.dispatchEvent(new Event("input", { bubbles: true })); return true; })()');
     asPane = JSON.parse(await seen());
     return (asPane.tiles === 0 && asPane.headers > 0) ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('a press on the toggle draws tiles, one per row', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await click();
     await until(function () { return js('window.__t.querySelectorAll(".app-icon").length > 0'); }, 3000);
     asTiles = JSON.parse(await seen());
     return (asTiles.tiles === 3 && asTiles.headers === 0) ? true : false;
-  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+  }, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   test.run('the search words stay when the face changes', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     return (asTiles.words === 'Nest') ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the toggle stays, to go back', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     return (await toggles() === 1) ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('the owner is told the new face is tiles', 0.2, function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     return (JSON.stringify(asTiles.faces) === '["tiles"]') ? true : false;
-  }, test.limit.quick);
+  });
   test.run('a second press on the toggle goes back to the pane, the words kept and the owner told', 0.2, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await click();
     await until(function () { return js('window.__t.querySelectorAll("th").length > 0'); }, 3000);
     back = JSON.parse(await seen());
     return (back.tiles === 0 && back.headers > 0 && back.words === 'Nest' && JSON.stringify(back.faces) === '["tiles","pane"]') ? true : false;
-  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+  }, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   const makeT = function (o) {
     return js('(function () { if (window.__t) window.__t.remove(); var d = document.body.appendChild(document.createElement("div")); d.className = "fill"; d.style.cssText = "position:fixed;left:0;top:0;width:800px;height:500px;display:flex;flex-direction:column;background:#111"; window.__t = d; window.__tilePressed = []; window.__tPicked = []; ' +
       'var o = Object.assign({ data: window.__rowsB, columns: [{ field: "label", label: "Label" }], pick: function (row, key) { window.__tPicked.push(key); } }, ' + JSON.stringify(o) + '); ' +
@@ -1906,24 +1906,24 @@ async function tilesPart() {
     await makeT({ face: 'pane', withTile: true });
     tp = JSON.parse(await own());
     return (tp.toggles === 1) ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('the switch of a search handed a tile part follows the Search button', 0.4, async function () {
     if (!tp) return false;
     const after = await js('(function () { var t = window.__t.querySelector(".list-toggle"); if (!t) return null; var b = [].filter.call(window.__t.querySelectorAll("button"), function (x) { return x.textContent === "Search"; })[0]; return b && t.previousElementSibling === b ? "after" : null; })()');
     return (after === 'after') ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('a search handed no tile part shows no switch, even with the toggle option', 0.4, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await makeT({ face: 'pane', toggle: true });
     noPart = JSON.parse(await own());
     return (noPart.toggles === 0) ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   test.run('a search handed no tile part draws no tiles, even asked to open as tiles: it is a list', 0.4, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
     await makeT({ face: 'tiles' });
     noPartTiles = JSON.parse(await own());
     return (noPartTiles.plain === 0 && noPartTiles.mine === 0 && noPartTiles.headers > 0) ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   let asOwn = null;
   test.run('handed a tile part and asked to open as tiles, it opens as tiles: the mounter picks the face', 0.4, async function () {
     if (!node || !node.up || !chrome || chrome.error) return false;
@@ -1931,17 +1931,17 @@ async function tilesPart() {
     await until(function () { return js('window.__t.querySelectorAll(".zz-tile").length > 0'); }, 3000);
     asOwn = JSON.parse(await own());
     return (asOwn.mine > 0 && asOwn.headers === 0) ? true : false;
-  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+  }, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   test.run('as tiles, each row is drawn by the tile part: one node of it per row, and no plain tile of the shared search', 0.4, function () {
     if (!asOwn) return false;
     return (asOwn.mine === 3 && asOwn.plain === 0) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('a press on a tile is the tile part\'s: its node hears it, and the shared search picks nothing itself', 0.4, async function () {
     if (!asOwn) return false;
     const pressed = await js('(function () { var t = window.__t.querySelector(".zz-tile[data-key=nest]"); if (!t) return null; t.click(); return JSON.stringify({ pressed: window.__tilePressed, picked: window.__tPicked }); })()');
     const p = pressed ? JSON.parse(pressed) : null;
     return (!!p && JSON.stringify(p.pressed) === '["nest"]' && p.picked.length === 0) ? true : false;
-  }, test.limit.slow, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
+  }, { why: 'it asks a Chrome page, which takes past a second on a busy machine' });
   const free = async function () {
     if (free.done) return;
     free.done = true;

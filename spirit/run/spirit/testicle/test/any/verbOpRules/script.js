@@ -35,13 +35,13 @@ function checks(scriptPath, tools) {
     const all = function () { if (!held) held = branches(); return held; };
     test.over('no verb takes an op: each action is a verb of its own, with its own verb file', 0.4, function () {
       return all().size ? Array.from(all().keys()) : null;
-    }, function (script) { return !all().get(script).some(takesOp); }, test.limit.quick);
+    }, function (script) { return !all().get(script).some(takesOp); });
     return;
   }
   let mine = [];
   if (/\.json$/.test(rel)) { if (requestOf(rel)) mine = [rel]; }
   else if (/(^|\/)script\.js$/.test(rel) && !underTest(rel)) mine = branches().get(rel) || [];
-  if (mine.length) test.run('none of its verbs takes an op: each action is a verb of its own', 0.4, function () { return !mine.some(takesOp); }, test.limit.quick);
+  if (mine.length) test.run('none of its verbs takes an op: each action is a verb of its own', 0.4, function () { return !mine.some(takesOp); });
 }
 
 const FORBIDS_NAMES = [];

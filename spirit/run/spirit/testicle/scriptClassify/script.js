@@ -228,7 +228,7 @@ if (AS_COMMAND && typeof process.send === 'function') process.on('disconnect', f
 function classify(rel, broken, loaded) {
   test.run('no folder of its path is named with a digit', 0.9, function () {
     return !path.posix.dirname(rel).split('/').some(function (step) { return /[0-9]/.test(step); });
-  }, test.limit.quick, { script: rel, why: 'it reads the folders of the path' });
+  }, { script: rel, why: 'it reads the folders of the path' });
   test.run('it loads, so it can be classified', 0.8, async function () {
     if (broken) return false;
     let k = null;
@@ -249,7 +249,7 @@ function classify(rel, broken, loaded) {
     [node && !node.err ? node.exposed : null, page && !page.err ? page.exposed : null, neverLoaded(rel) ? exportedKeys(rel) : rel === 'spirit/script.js' ? SPIRIT.requireScript(NODE_LOAD).selfAssigned() : null].forEach(function (l) { if (Array.isArray(l)) l.forEach(function (n) { if (names.indexOf(n) === -1) names.push(n); }); });
     await handExposed(rel, told, names);
     return true;
-  }, test.limit.long, { script: rel, why: 'it loads the script on a scratch node and a page' });
+  }, { script: rel, why: 'it loads the script on a scratch node and a page' });
 }
 function main(argv, opts) {
 const o = opts || {};
@@ -268,7 +268,7 @@ if (toLoad.length) {
   test.hold();
   let held = true;
   const toolDown = function () { if (AS_COMMAND) process.on('exit', function () { process.exitCode = TOOL_DOWN; }); };
-  const late = setTimeout(function () { if (!held) return; held = false; toolDown(); test.release(); }, test.limit.long);
+  const late = setTimeout(function () { if (!held) return; held = false; toolDown(); test.release(); });
   world().then(function (w) {
     if (!held) return;
     held = false; clearTimeout(late);

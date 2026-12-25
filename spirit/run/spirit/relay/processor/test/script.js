@@ -56,32 +56,32 @@ function ask(link) {
 test.run('a scratch relay comes up with its mail kept', 0.2, function () {
   W.R = scratchRelay();
   return !!(W.R && W.R.relay);
-}, test.limit.slow, { why: 'it plants a scratch relay, a copy of the tree' });
+}, { why: 'it plants a scratch relay, a copy of the tree' });
 
 const NODE = 'http://127.0.0.1:65432/face.html?app=join';
 test.run('the link a node sends, http://127.0.0.1:65432/face.html?app=join, is mailed', 0.2, function () {
   if (!W.R) return false;
   const a = ask(NODE);
   return (a.said.ok === true && !!a.mail && a.mail.text.indexOf(NODE) !== -1) || false;
-}, test.limit.quick);
+});
 test.run('the same link with no port is mailed', 0.2, function () {
   if (!W.R) return false;
   const b = ask('http://127.0.0.1/face.html?app=join');
   return (b.said.ok === true && !!b.mail) || false;
-}, test.limit.quick);
+});
 const mailed = function (link) {
   if (!W.R) return false;
   const r = ask(link);
   return (r.said.ok === false && !r.mail) || false;
 };
-test.run('a link to https://127.0.0.1:65432/face.html is refused and no mail is sent, as the scheme is not exactly http', 0.8, function () { return mailed('https://127.0.0.1:65432/face.html'); }, test.limit.quick);
-test.run('a link to http://localhost:65432/face.html is refused and no mail is sent, as the host is not exactly 127.0.0.1', 0.8, function () { return mailed('http://localhost:65432/face.html'); }, test.limit.quick);
-test.run('a link to http://evil.com/face.html is refused and no mail is sent, as the host is another site', 0.8, function () { return mailed('http://evil.com/face.html'); }, test.limit.quick);
-test.run('a link to http://127.0.0.1.evil.com/face.html is refused and no mail is sent, as its host only begins with 127.0.0.1', 0.8, function () { return mailed('http://127.0.0.1.evil.com/face.html'); }, test.limit.quick);
-test.run('a link to http://127.0.0.1:1@evil.com/face.html is refused, no mail sent: a user and password before an @, the site evil.com', 0.8, function () { return mailed('http://127.0.0.1:1@evil.com/face.html'); }, test.limit.quick);
-test.run('a link to http://user@127.0.0.1:65432/face.html is refused, no mail sent: a user name before an @, even on 127.0.0.1', 0.8, function () { return mailed('http://user@127.0.0.1:65432/face.html'); }, test.limit.quick);
-test.run('a link to http://127.0.0.2:65432/face.html is refused, no mail sent: another loopback address, not exactly 127.0.0.1', 0.8, function () { return mailed('http://127.0.0.2:65432/face.html'); }, test.limit.quick);
-test.run('a link to http://evil.com/?http://127.0.0.1:65432/ is refused, no mail sent: 127.0.0.1 only in the query, the site evil.com', 0.8, function () { return mailed('http://evil.com/?http://127.0.0.1:65432/'); }, test.limit.quick);
+test.run('a link to https://127.0.0.1:65432/face.html is refused and no mail is sent, as the scheme is not exactly http', 0.8, function () { return mailed('https://127.0.0.1:65432/face.html'); });
+test.run('a link to http://localhost:65432/face.html is refused and no mail is sent, as the host is not exactly 127.0.0.1', 0.8, function () { return mailed('http://localhost:65432/face.html'); });
+test.run('a link to http://evil.com/face.html is refused and no mail is sent, as the host is another site', 0.8, function () { return mailed('http://evil.com/face.html'); });
+test.run('a link to http://127.0.0.1.evil.com/face.html is refused and no mail is sent, as its host only begins with 127.0.0.1', 0.8, function () { return mailed('http://127.0.0.1.evil.com/face.html'); });
+test.run('a link to http://127.0.0.1:1@evil.com/face.html is refused, no mail sent: a user and password before an @, the site evil.com', 0.8, function () { return mailed('http://127.0.0.1:1@evil.com/face.html'); });
+test.run('a link to http://user@127.0.0.1:65432/face.html is refused, no mail sent: a user name before an @, even on 127.0.0.1', 0.8, function () { return mailed('http://user@127.0.0.1:65432/face.html'); });
+test.run('a link to http://127.0.0.2:65432/face.html is refused, no mail sent: another loopback address, not exactly 127.0.0.1', 0.8, function () { return mailed('http://127.0.0.2:65432/face.html'); });
+test.run('a link to http://evil.com/?http://127.0.0.1:65432/ is refused, no mail sent: 127.0.0.1 only in the query, the site evil.com', 0.8, function () { return mailed('http://evil.com/?http://127.0.0.1:65432/'); });
 
 const SAY = 'Open your face by typing its address or from your bookmark, never from a link in a mail, and paste this token into its Log in field.';
 const L = { login: null, text: '', token: '' };
@@ -104,21 +104,21 @@ test.run('asked with the member\'s own email, the relay mails a login', 0.2, fun
   const lines = L.text.split(/\r?\n/).map(function (l) { return l.trim(); });
   L.token = lines.filter(function (l) { return /^[A-Za-z0-9_-]{16,}$/.test(l); })[0] || '';
   return !!L.login;
-}, test.limit.quick);
-test.run('the token stands on a line of its own', 0.2, function () { return !!L.token; }, test.limit.quick);
+});
+test.run('the token stands on a line of its own', 0.2, function () { return !!L.token; });
 test.run('the login mail says where to paste the token: into the Log in field of the face, opened by its address and never from a link', 0.2, function () {
   return L.text.indexOf(SAY) !== -1;
-}, test.limit.quick);
-test.run('the login mail holds no link', 0.8, function () { return (!!L.login && !/https?:\/\/|www\./i.test(L.text)); }, test.limit.quick);
+});
+test.run('the login mail holds no link', 0.8, function () { return (!!L.login && !/https?:\/\/|www\./i.test(L.text)); });
 test.run('the login mail does not write out the face\'s address', 0.2, function () {
   return (!!L.login && !/harbour\.relay\.example|relay\.example/i.test(L.text));
-}, test.limit.quick);
+});
 test.run('the token, pasted into the Log in field, logs in', 0.2, function () {
   if (!W.R) return false;
   let pasted = null;
   try { pasted = L.token ? W.R.relay.faceLogin('harbour', L.token) : null; } catch (e) { pasted = null; }
   return (!!pasted && pasted.loggedIn === true);
-}, test.limit.quick);
+});
 
 const MEMBERS = 500;
 function wordOf(stem, i) { let w = ''; let n = i; do { w = String.fromCharCode(97 + (n % 26)) + w; n = Math.floor(n / 26); } while (n > 0); return stem + w; }
@@ -146,7 +146,7 @@ test.run('500 members are seated and connected', 0.2, function () {
     LS.seated += 1;
   }
   return LS.seated === MEMBERS;
-}, test.limit.long, { why: 'it seats and connects 500 members, each signed' });
+}, { why: 'it seats and connects 500 members, each signed' });
 test.run('the search thrown is at least 12000 characters, near 3/4 of the payload', 0.2, function () {
   if (!LS.box || !LS.asker) return false;
   const limits = S.requireScript('spirit/limits/script.js');
@@ -162,7 +162,7 @@ test.run('the search thrown is at least 12000 characters, near 3/4 of the payloa
   while (len > 1000 && Buffer.byteLength(text, 'utf8') > limits.PAYLOAD_MAX) { len -= 250; text = sealedAsk(len); }
   LS.len = len; LS.text = text;
   return len >= 12000;
-}, test.limit.quick);
+});
 test.run('the relay takes the search', 0.2, async function () {
   if (!LS.text) return false;
   const box = LS.box; const asker = LS.asker; const relayKey = box.relayPublicKey(); const text = LS.text;
@@ -177,15 +177,15 @@ test.run('the relay takes the search', 0.2, async function () {
   LS.worst = Math.max(gap, inPost);
   LS.ran = true;
   return (!!LS.posted && LS.posted.ok !== false);
-}, test.limit.slow, { why: 'it waits up to 5 s for the long search to be answered' });
+}, { why: 'it waits up to 5 s for the long search to be answered' });
 test.run('while the relay searches, it keeps answering: its event loop never waited more than 250 ms', 0.2, function () {
   if (!LS.ran) return false;
   return LS.worst <= GAP_MS;
-}, test.limit.quick);
+});
 test.run('the long search is answered', 0.2, function () {
   if (!LS.ran) return false;
   return LS.answered === true;
-}, test.limit.quick);
+});
 
 const http = require('http');
 const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
@@ -224,19 +224,19 @@ test.run('a scratch relay comes up with harbour seated with a face, its node pre
   if (!F.R.up) return false;
   F.M = F.R.members.harbour;
   return true;
-}, test.limit.slow, { why: 'it starts a scratch relay with a face' });
+}, { why: 'it starts a scratch relay with a face' });
 test.run('the face opens its stream, and the home node hears face-open', 0.2, async function () {
   if (!F.M) return false;
   const opensBefore = faceOpens();
   F.face = await openFace();
   return (await wait(function () { return faceOpens() > opensBefore; }) && !F.face.ended) || false;
-}, test.limit.slow, { why: 'it opens the face stream and waits for face-open' });
+}, { why: 'it opens the face stream and waits for face-open' });
 test.run('the home node\'s feed reaches the face', 0.2, async function () {
   if (!F.face) return false;
   F.one = feed();
   F.one.write(JSON.stringify({ event: 'zz-first', data: {} }) + '\n');
   return !!(await wait(function () { return F.face.lines.join('').indexOf('zz-first') !== -1; })) || false;
-}, test.limit.slow, { why: 'it feeds the face and waits for the event to arrive' });
+}, { why: 'it feeds the face and waits for the event to arrive' });
 
 test.run('once the old feed is cut, the face\'s stream stays open and the newer feed still reaches it', 0.2, async function () {
   if (!F.one) return false;
@@ -248,19 +248,19 @@ test.run('once the old feed is cut, the face\'s stream stays open and the newer 
   F.two.write(JSON.stringify({ event: 'zz-third', data: {} }) + '\n');
   const third = await wait(function () { return face.lines.join('').indexOf('zz-third') !== -1; });
   return (!!third && !face.ended) || false;
-}, test.limit.slow, { why: 'it feeds the face through the relay and waits for the events to arrive' });
+}, { why: 'it feeds the face through the relay and waits for the events to arrive' });
 
 test.run('the relay ends the face\'s stream: the face sees it end, and retries', 0.2, async function () {
   if (!F.two) return false;
   F.two.destroy();
   return !!(await wait(function () { return F.face.ended; }, 8000)) || false;
-}, test.limit.slow, { why: 'it waits up to 8 s for the relay to end the stream' });
+}, { why: 'it waits up to 8 s for the relay to end the stream' });
 test.run('the face opens its stream again, and the home node hears face-open once more', 0.2, async function () {
   if (!F.M) return false;
   const opensNow = faceOpens();
   F.again = await openFace();
   return (await wait(function () { return faceOpens() > opensNow; }) && !F.again.ended) || false;
-}, test.limit.slow, { why: 'it reopens the face stream and waits for face-open' });
+}, { why: 'it reopens the face stream and waits for face-open' });
 test.run('the home node\'s updates reach the face again, with no reload', 0.2, async function () {
   if (!F.again) return false;
   F.three = feed();
@@ -268,7 +268,7 @@ test.run('the home node\'s updates reach the face again, with no reload', 0.2, a
   const heard = await wait(function () { return F.again.lines.join('').indexOf('zz-back') !== -1; });
   F.three.destroy();
   return !!heard || false;
-}, test.limit.slow, { why: 'it feeds the face and waits for the event to arrive' });
+}, { why: 'it feeds the face and waits for the event to arrive' });
 
 const RX = { home: null, after: null, replied: null };
 test.run('two members are on their streams, and one posts to the other, who answers', 0.2, async function () {
@@ -298,15 +298,15 @@ test.run('two members are on their streams, and one posts to the other, who answ
   await wait(function () { return /event: reply/.test(heard.a.slice(mark.a).join('')); }, 5000);
   RX.after = { A: heard.a.slice(mark.a).join(''), B: heard.b.slice(mark.b).join('') };
   return (!!RX.replied && RX.replied.ok === true && /event: reply/.test(RX.after.A)) || false;
-}, test.limit.slow, { why: 'it routes a post and a reply, then waits for the reply on the asker\'s stream' });
+}, { why: 'it routes a post and a reply, then waits for the reply on the asker\'s stream' });
 test.run('after an exchange the relay sends the asker no route event', 0.2, function () {
   if (!RX.after) return false;
   return !/event: route/.test(RX.after.A) || false;
-}, test.limit.quick);
+});
 test.run('after an exchange the relay sends the answerer no route event', 0.2, function () {
   if (!RX.after) return false;
   return !/event: route/.test(RX.after.B) || false;
-}, test.limit.quick);
+});
 
 const MS = { R: null, owner: '' };
 const cardText = function (c) { return typeof c === 'string' ? c : (c && typeof c === 'object' ? JSON.stringify(c) : ''); };
@@ -325,16 +325,16 @@ test.run('with a mail driver and the owner\'s email not yet confirmed, the relay
   MS.R = scratchRelay();
   MS.owner = ownerOfCard(MS.R);
   return (!!MS.owner && sendsMail(MS.R) === false) || false;
-}, test.limit.slow, { why: 'it plants a scratch relay, a copy of the tree' });
+}, { why: 'it plants a scratch relay, a copy of the tree' });
 test.run('another member confirming his email does not make the card say sendMail', 0.4, function () {
   if (!MS.R) return false;
   const other = auth.generateIdentity('zzmember');
   return (confirmed(MS.R, other.publicKey, 'member@example.org') && sendsMail(MS.R) === false) || false;
-}, test.limit.quick);
+});
 test.run('once the owner has confirmed his email through its link, the card says sendMail', 0.4, function () {
   if (!MS.R || !MS.owner) return false;
   return (confirmed(MS.R, MS.owner, 'owner@example.org') && sendsMail(MS.R) === true) || false;
-}, test.limit.quick);
+});
 test.run('with no mail driver loaded the card says no sendMail, whatever the owner\'s row holds', 0.4, function () {
   const R = scratchRelay(true);
   const owner = ownerOfCard(R);
@@ -342,7 +342,7 @@ test.run('with no mail driver loaded the card says no sendMail, whatever the own
   try { set = S.requireScript('spirit/nodeStore/script.js').open(R.home).members.setEmail(owner, 'owner@example.org'); } catch (e) { set = false; }
   MS.noMail = R;
   return (!!owner && set === true && sendsMail(R) === false) || false;
-}, test.limit.slow, { why: 'it plants a scratch relay, a copy of the tree' });
+}, { why: 'it plants a scratch relay, a copy of the tree' });
 
 test.after(function () {
   if (RX.home) { try { fs.rmSync(RX.home, { recursive: true, force: true }); } catch (e) {  } }
@@ -392,7 +392,7 @@ test.run('a relay with a small RAM figure admits as many members as it serves wi
     AD.seated += 1;
   }
   return (AD.want >= 3 && AD.refused && AD.seated === AD.want && (box.capacity() || {}).members === AD.want) || false;
-}, test.limit.slow, { why: 'it seats members one by one, each signed, until the relay refuses' });
+}, { why: 'it seats members one by one, each signed, until the relay refuses' });
 const RL = { box: null, results: null };
 test.run('a member posting 650 times within a minute to a seated peer has none refused as too many posts', 0.4, async function () {
   const home = ownTemp('spirit-relay-rate-');
@@ -420,7 +420,7 @@ test.run('a member posting 650 times within a minute to a seated peer has none r
   RL.results = results;
   const tooMany = results.filter(function (r) { return r.status === 429 || r.perMin !== undefined || /too many posts/i.test(String(r.error || '')); });
   return (results.length === 650 && tooMany.length === 0) || false;
-}, test.limit.slow, { why: 'it seats a member and routes 650 signed posts through the relay' });
+}, { why: 'it seats a member and routes 650 signed posts through the relay' });
 test.run("the owner's status names no cap on a member's posts a minute", 0.4, function () {
   if (!RL.box || !RL.owner) return false;
   const kept = [];
@@ -433,7 +433,7 @@ test.run("the owner's status names no cap on a member's posts a minute", 0.4, fu
   try { sent = RL.box.statusToOwner(); } catch (e) { sent = false; }
   const status = kept.filter(function (s) { return /^event: relay-status\n/.test(s); })[0] || '';
   return (sent === true && !!status && status.indexOf('memberPerMin') === -1) || false;
-}, test.limit.quick);
+});
 test.run("the owner's status carries its capture time as created, a whole number of milliseconds, and no at", 0.4, function () {
   if (!RL.box || !RL.owner) return false;
   const kept = [];
@@ -448,7 +448,7 @@ test.run("the owner's status carries its capture time as created, a whole number
   try { data = JSON.parse(/\ndata: (.*)\n/.exec(frame)[1]); } catch (e) { data = null; }
   const body = data && (data.status || data);
   return (!!body && Number.isInteger(body.created) && body.created > 0 && !('at' in body) && JSON.stringify(body).indexOf('expiresAt') === -1) || false;
-}, test.limit.quick);
+});
 test.after(function () {
   const top = tempFolder.path('spirit/test/relay');
   closeStoresUnder(top);
@@ -464,19 +464,19 @@ test.run('the relay\'s card answer carries a node card that nodeCard.verify acce
   NC.card = NC.R.relay.relayCard();
   NC.first = nodeCardOf(NC.card);
   return !!NC.first || false;
-}, test.limit.slow, { why: 'it plants a scratch relay, a copy of the tree' });
+}, { why: 'it plants a scratch relay, a copy of the tree' });
 test.run('that node card is the relay\'s: its identity, its cipher key, its owner and its label', 0.4, function () {
   if (!NC.first) return false;
   let id = null; try { id = S.requireScript('spirit/relayAuth/script.js').loadIdentity(NC.R.home); } catch (e) { id = null; }
   let owner = ''; try { owner = String(S.requireScript('spirit/relayAuth/script.js').loadOwner(NC.R.home) || ''); } catch (e) { owner = ''; }
   return (!!id && NC.first.publicKey === id.publicKey && NC.first.sealKey === id.sealPublicKey && NC.first.owner === owner && NC.first.name === NC.R.relay.relayLabel()) || false;
-}, test.limit.quick);
+});
 test.run('after a label change the relay\'s node card names the new label, its counter higher', 0.4, function () {
   if (!NC.first) return false;
   const set = NC.R.relay.setRelayLabel('Zz Renamed Relay');
   const next = nodeCardOf(NC.R.relay.relayCard());
   return (!!set && set.ok !== false && !!next && next.name === 'Zz Renamed Relay' && next.at > NC.first.at) || false;
-}, test.limit.quick);
+});
 
 test.run('a claim answers the seated member with claimed as a number, and no claimedAt', 0.2, function () {
   const home = ownTemp('spirit-relay-wire-');
@@ -493,4 +493,4 @@ test.run('a claim answers the seated member with claimed as a number, and no cla
   const c = box.claim('peer', auth.sign(peer.privateKey, auth.claimMessage('peer')), peer.publicKey, null, minted.invite.token, 'peer');
   const m = c && c.peer;
   return (!!m && Number.isInteger(m.claimed) && m.claimed > 1e12 && !('claimedAt' in m)) || false;
-}, test.limit.quick);
+});

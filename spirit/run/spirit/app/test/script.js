@@ -26,12 +26,12 @@ test.run('the app branch\'s api.js loads', 0.2, async function () {
   W.verbs = (b && b.verbs) || {};
   if (W.names.join() !== Object.keys(W.verbs).join()) return false;
   return true;
-}, test.limit.quick);
+});
 
 test.run('it exports its verbs and their functions, and nothing else: it names no branch of its own', 0.2, function () {
   if (!W.api) return false;
   return W.keys.slice().sort().join() === 'functions,verbs' || false;
-}, test.limit.quick);
+});
 test.run('every argument rule is one of spirit.js\'s standard rules, a trailing question mark making it optional', 0.2, function () {
   if (!W.api) return false;
   if (!W.names.length) return false;
@@ -46,11 +46,11 @@ test.run('every argument rule is one of spirit.js\'s standard rules, a trailing 
     });
   });
   return bad.length === 0 || false;
-}, test.limit.quick);
+});
 test.run('its verbs are search, active, label and icon', 0.2, function () {
   if (!W.api) return false;
   return W.names.slice().sort().join() === 'active,icon,label,search' || false;
-}, test.limit.quick);
+});
 test.run('each verb is one the node mounts for the app branch, spirit.app, with the same arguments', 0.2, async function () {
   if (!W.api) return false;
   const common = spirit.requireScript('spirit/server/script.js');
@@ -69,38 +69,38 @@ test.run('each verb is one the node mounts for the app branch, spirit.app, with 
     return own !== undefined && JSON.stringify(Object.keys(own).sort()) !== JSON.stringify(Object.keys(VR.shapeOf(W.verbs[v])).sort());
   });
   return W.names.length > 0 && sameKeys && wrong.length === 0 ? true : false;
-}, test.limit.slow, { why: 'it boots the branches of the tree as the one server does' });
+}, { why: 'it boots the branches of the tree as the one server does' });
 
 test.run('search takes an optional search string and nothing else, so no filters', 0.2, function () {
   if (!W.api) return false;
   return (passes('search', {}) && passes('search', { q: 'desk' }) && refusedAs('search', { q: 1 }) === 'bad-request'
     && refusedAs('search', { q: '', active: true }) === 'no-such-argument') || false;
-}, test.limit.quick);
+});
 test.run('active takes the app\'s key and active, a true or false, both required', 0.2, function () {
   if (!W.api) return false;
   return (passes('active', { key: 'spirit.app.desk', active: false }) && refusedAs('active', { key: 'spirit.app.desk' }) === 'bad-request'
     && refusedAs('active', { active: true }) === 'bad-request' && refusedAs('active', { key: 'spirit.app.desk', active: 'yes' }) === 'bad-request')
     || false;
-}, test.limit.quick);
+});
 test.run('label takes the app\'s key and its label, both texts, both required', 0.2, function () {
   if (!W.api) return false;
   return (passes('label', { key: 'spirit.app.desk', label: 'Desk' }) && refusedAs('label', { key: 'spirit.app.desk' }) === 'bad-request' && refusedAs('label', { key: 'spirit.app.desk', label: 1 }) === 'bad-request')
     || false;
-}, test.limit.quick);
+});
 test.run('icon takes the app\'s key and its icon, both texts, both required', 0.2, function () {
   if (!W.api) return false;
   return (passes('icon', { key: 'spirit.app.desk', icon: '🗂' }) && refusedAs('icon', { icon: '🗂' }) === 'bad-request' && refusedAs('icon', { key: 'spirit.app.desk', icon: 1 }) === 'bad-request')
     || false;
-}, test.limit.quick);
+});
 
 test.run('each verb is implemented by its own function: searchApp, activeApp, labelApp, iconApp', 0.2, function () {
   if (!W.api) return false;
   return JSON.stringify(W.functions) === JSON.stringify({ search: 'searchApp', active: 'activeApp', label: 'labelApp', icon: 'iconApp' }) || false;
-}, test.limit.quick);
+});
 test.run('no function is named as its verb, and every verb has one: spirit.app holds no word of its own', 0.2, function () {
   if (!W.api) return false;
   if (!W.names.length) return false;
   const bad = W.names.filter(function (v) { return typeof W.functions[v] !== 'string' || !W.functions[v] || W.functions[v] === v || W.names.indexOf(W.functions[v]) !== -1; })
     .concat(Object.keys(W.functions).filter(function (v) { return W.names.indexOf(v) === -1; }));
   return bad.length === 0 || false;
-}, test.limit.quick);
+});

@@ -36,15 +36,15 @@ function callers() {
   return FILES.filter(function (f) { return /\.js$/.test(f) && f !== PAINTER && CALLS.test(code(read(f))); });
 }
 let all = null;
-test.run('there are production scripts to judge for the dates they paint', 0.2, function () { all = all || callers(); return FILES.filter(function (f) { return /\.js$/.test(f); }).length > 0 || false; }, test.limit.quick);
+test.run('there are production scripts to judge for the dates they paint', 0.2, function () { all = all || callers(); return FILES.filter(function (f) { return /\.js$/.test(f); }).length > 0 || false; });
 if (!scriptPath || scriptPath === PAINTER) test.run('the one shared painter, spirit/time/script.js, is there, handing out local', 0.2, function () {
   return /\blocal\b/.test(read(PAINTER)) || false;
-}, test.limit.quick);
+});
 test.over('a script paints a time only through the one shared painter, spirit/time/script.js local(ms)', 0.4, function () {
   if (scriptPath) return FILES;
   all = all || callers();
   return all.length ? all : (read(PAINTER) ? [PAINTER] : null);
-}, function (f) { return f === PAINTER || !CALLS.test(code(read(f))); }, test.limit.quick);
+}, function (f) { return f === PAINTER || !CALLS.test(code(read(f))); });
 }
 
 const FORBIDS_NAMES = [];

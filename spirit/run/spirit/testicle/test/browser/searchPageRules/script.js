@@ -259,20 +259,20 @@ const WHY = { why: 'it opens the search on a page of its own' };
 const listOf = function (r) { return r.noList ? { skip: true } : r.noData ? { skip: true } : null; };
 const plantedOf = function (r) { return listOf(r) || !r.drawn; };
 
-CHECKS.push({ stage: 'list', say: function (body) { test.run('the list\'s box has a stated size, from its pane and not from its rows', 0.4, body, test.limit.slow, WHY); }, why: function (r) {
+CHECKS.push({ stage: 'list', say: function (body) { test.run('the list\'s box has a stated size, from its pane and not from its rows', 0.4, body, WHY); }, why: function (r) {
     const pre = plantedOf(r); if (pre) return pre;
     return Math.abs(r.listAfter.h - r.listBefore.h) > 1 || r.listAfter.bottom > r.pane.bottom + 1;
   } });
-CHECKS.push({ stage: 'list', say: function (body) { test.run('the list scrolls: its box keeps its size and its scrollHeight is greater than its clientHeight', 0.4, body, test.limit.slow, WHY); }, why: function (r) {
+CHECKS.push({ stage: 'list', say: function (body) { test.run('the list scrolls: its box keeps its size and its scrollHeight is greater than its clientHeight', 0.4, body, WHY); }, why: function (r) {
     const pre = plantedOf(r); if (pre) return pre;
     return Math.abs(r.listAfter.h - r.listBefore.h) > 1 || !(r.scrolls.sh > r.scrolls.ch) || !/auto|scroll/.test(r.scrolls.y);
   } });
-CHECKS.push({ stage: 'list', say: function (body) { test.run('when the list is scrolled, its title and buttons stay at the top', 0.4, body, test.limit.slow, WHY); }, why: function (r) {
+CHECKS.push({ stage: 'list', say: function (body) { test.run('when the list is scrolled, its title and buttons stay at the top', 0.4, body, WHY); }, why: function (r) {
     const pre = plantedOf(r); if (pre) return pre;
     if (!r.fixedCount) return { skip: true };
     return r.moved > 0;
   } });
-CHECKS.push({ stage: 'list', say: function (body) { test.run('a planted long value in a row wraps or clips, and nothing shows past the row\'s edge', 0.4, body, test.limit.slow, WHY); }, why: function (r) {
+CHECKS.push({ stage: 'list', say: function (body) { test.run('a planted long value in a row wraps or clips, and nothing shows past the row\'s edge', 0.4, body, WHY); }, why: function (r) {
     const pre = plantedOf(r); if (pre) return pre;
     if (r.rowSpill === null) return true;
     return r.rowSpill > 0;
@@ -283,27 +283,27 @@ const detailOf = function (r) {
   if (!r.detailDrew) return { skip: true };
   return null;
 };
-CHECKS.push({ stage: 'detail', say: function (body) { test.run('the detail keeps a planted long value inside its panel, and scrolls when taller', 0.4, body, test.limit.slow, WHY); }, why: function (r) {
+CHECKS.push({ stage: 'detail', say: function (body) { test.run('the detail keeps a planted long value inside its panel, and scrolls when taller', 0.4, body, WHY); }, why: function (r) {
     const pre = detailOf(r); if (pre) return pre;
     return r.detailSpill > 0 || (!!r.detailTaller && r.detailNoScroll > 0);
   } });
-CHECKS.push({ stage: 'detail', say: function (body) { test.run('the detail\'s title bar stays pinned when it scrolls', 0.4, body, test.limit.slow, WHY); }, why: function (r) {
+CHECKS.push({ stage: 'detail', say: function (body) { test.run('the detail\'s title bar stays pinned when it scrolls', 0.4, body, WHY); }, why: function (r) {
     const pre = detailOf(r); if (pre) return pre;
     if (!r.detailScrolls) return true;
     return !!r.barMoved;
   } });
-CHECKS.push({ stage: 'drop', say: function (body) { test.run('the selector\'s dropdown stays inside the window when opened near the right and bottom edges', 0.4, body, test.limit.slow, WHY); }, why: function (r) {
+CHECKS.push({ stage: 'drop', say: function (body) { test.run('the selector\'s dropdown stays inside the window when opened near the right and bottom edges', 0.4, body, WHY); }, why: function (r) {
     if (r.dropError) return true;
     if (r.noDropdown) return true;
     if (r.dropNotOpen) return true;
     const d = r.drop;
     return d.left < -1 || d.top < -1 || d.right > d.w + 1 || d.bottom > d.h + 1;
   } });
-CHECKS.push({ stage: 'pane', say: function (body) { test.run('the selector, given the pane face, draws its own list in the pane', 0.4, body, test.limit.slow, WHY); }, why: function (r) {
+CHECKS.push({ stage: 'pane', say: function (body) { test.run('the selector, given the pane face, draws its own list in the pane', 0.4, body, WHY); }, why: function (r) {
     if (r.paneError) return true;
     return !r.selectorPane;
   } });
-CHECKS.push({ stage: 'detail', say: function (body) { test.run('with two details open and one closed, the other still draws in its own panel in a page', 0.4, body, test.limit.slow, WHY); }, why: function (r) {
+CHECKS.push({ stage: 'detail', say: function (body) { test.run('with two details open and one closed, the other still draws in its own panel in a page', 0.4, body, WHY); }, why: function (r) {
     const pre = detailOf(r); if (pre) return pre;
     return !r.secondDrew || !!r.firstTouched;
   } });
@@ -378,8 +378,8 @@ function checks(scriptPath, tools) {
     return !!w;
   };
   if (isSelf || rel === selectorOf(name)) {
-    test.run('there are searches to judge, a scratch node and a Chrome page', 0.2, async function () { const r = await reportOf('list'); return !(r && r.world) || false; }, test.limit.slow, WHY);
-    test.run('each search is mounted, planted and opened on a page of its own', 0.2, async function () { const r = await reportOf('list'); return !(!r || r.fail) || false; }, test.limit.slow, WHY);
+    test.run('there are searches to judge, a scratch node and a Chrome page', 0.2, async function () { const r = await reportOf('list'); return !(r && r.world) || false; }, WHY);
+    test.run('each search is mounted, planted and opened on a page of its own', 0.2, async function () { const r = await reportOf('list'); return !(!r || r.fail) || false; }, WHY);
     CHECKS.forEach(function (c) {
       c.say(async function () { return !redOf(await reportOf(c.stage), c) || false; });
     });
@@ -388,7 +388,7 @@ function checks(scriptPath, tools) {
   test.run('its search keeps the search rules', 0.4, async function () {
     const r = await reportOf();
     return !(!r || r.fail || CHECKS.some(function (c) { return redOf(r, c); })) || false;
-  }, test.limit.slow, WHY);
+  }, WHY);
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'browser', own: false, forbids: [], checks: checks };

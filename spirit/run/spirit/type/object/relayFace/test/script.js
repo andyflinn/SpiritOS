@@ -16,23 +16,23 @@ test.run('spirit/type/object/relayFace/script.js exists and loads, with members,
   if (!fs.existsSync(FILE)) return false;
   try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
   return (!!T && !!T.members && typeof T.members === 'object' && !Array.isArray(T.members) && typeof T.defaultValue === 'function' && typeof T.ruleDescription === 'function') || false;
-}, test.limit.quick);
+});
 test.run('its defaultValue passes the argument check, and a good value does too', 0.4, function () {
   if (!T) return false;
   return (fault(T.defaultValue()) === null && fault({ name: 'a', email: 'b' }) === null) || false;
-}, test.limit.quick);
+});
 test.run('a member of the wrong type is refused, naming it', 0.4, function () {
   if (!T) return false;
   const r = fault({ name: 1, email: '' });
   return (!!r && r.code === 'bad-request' && /v\.name/.test(r.message)) || false;
-}, test.limit.quick);
+});
 test.run('a missing member is refused, and a member the type does not name is refused', 0.4, function () {
   if (!T) return false;
   const missing = fault({ name: '' });
   const extra = fault(Object.assign({}, T.defaultValue(), { zzExtra: 1 }));
   return (!!missing && missing.code === 'bad-request' && !!extra && extra.code === 'no-such-argument') || false;
-}, test.limit.quick);
+});
 test.run('what is no object is refused: null, a list, a string, a number', 0.4, function () {
   if (!T) return false;
   return [null, ['a'], 'a', 5].every(function (v) { const r = fault(v); return !!r && r.code === 'bad-request'; }) || false;
-}, test.limit.quick);
+});

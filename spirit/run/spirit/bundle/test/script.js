@@ -19,15 +19,15 @@ test.run('spirit/bundle/script.js is there and loads', 0.2, function () {
   if (!fs.existsSync(SUBJECT)) return false;
   try { iface = require(SUBJECT); } catch (e) { iface = null; }
   return (!!iface && typeof iface === 'object') || false;
-}, test.limit.quick);
+});
 test.run('spirit/bundle/client/script.js is there', 0.2, function () {
   return fs.existsSync(path.join(RUN, 'spirit', 'bundle', 'client', 'script.js')) || false;
-}, test.limit.quick);
+});
 test.run('its verbs are exactly add, delete, get and search', 0.2, function () {
   const verbs = iface && iface.verbs;
   const names = Array.isArray(verbs) ? verbs : Object.keys(verbs || {});
   return (!!verbs && names.slice().sort().join() === 'add,delete,get,search') || false;
-}, test.limit.quick);
+});
 
 const W = { node: null, tree: null };
 test.after(function () {
@@ -42,12 +42,12 @@ test.run('a scratch node comes up, and its api is read', 0.2, async function () 
   const list = (await ask(W.node.base, 'spirit.branch', {})).body;
   W.list = list && Array.isArray(list.branches) ? list.branches : null;
   return (!!W.list && W.list.length > 0) || false;
-}, test.limit.slow, { why: 'it starts a scratch node and asks its api' });
+}, { why: 'it starts a scratch node and asks its api' });
 test.run('the node serves spirit.bundle with its four verbs', 0.2, async function () {
   if (!W.list || W.list.indexOf(TABLE) === -1) return false;
   const v = await verbsOf(TABLE);
   return ['add', 'delete', 'get', 'search'].every(function (x) { return v.indexOf(x) !== -1; }) || false;
-}, test.limit.quick);
+});
 test.run('the node serves no auth branch any more', 0.2, function () {
   return (!!W.list && W.list.indexOf('auth') === -1 && W.list.indexOf('spirit.auth') === -1) || false;
-}, test.limit.quick);
+});

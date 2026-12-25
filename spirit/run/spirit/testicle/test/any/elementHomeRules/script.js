@@ -112,27 +112,27 @@ function every() {
   const floor = function (list, n) { return list && list.length > n ? list : null; };
   test.over('no product script puts an element on spirit.element or spirit.elements by hand', 0.4, productScripts, function (f) {
     return !placedByHand(f);
-  }, test.limit.quick);
+  });
   test.over('no product script reads or writes the old spirit.elements: every element is found at its path on the spirit object', 0.4, productScripts, function (f) {
     return !/\.elements\b/.test(codeOf(unforbidden(f, fs.readFileSync(path.join(RUN, f), 'utf8')), true));
-  }, test.limit.quick);
+  });
   test.run('the files are read for the elements\' old homes, tests and documents included', 0.2, function () {
     E.elementFiles = elementRuleFiles();
     return E.elementFiles.length > 100 || false;
-  }, test.limit.quick);
+  });
   test.over('no code, test or document names shell/js', 0.4, function () { return floor(E.elementFiles, 100); }, function (f) {
     if (lacks(f, 'shell')) return true;
     if (TITLES.quotes(f)) { try { return !OLD_ELEMENT_PATH.test(unforbidden(f, TITLES.out(readSource(f)))); } catch (e) { return false; } }
     return !linesMatching(f, OLD_ELEMENT_PATH).length;
-  }, test.limit.slow, { why: 'it reads every tracked file of the tree' });
+  }, { why: 'it reads every tracked file of the tree' });
   test.over('no code reaches an element through spirit.elements', 0.4, function () { return floor(E.elementFiles, 100); }, function (f) {
     if (lacks(f, 'elements')) return true;
     return !codeLinesMatching(f, OLD_ELEMENT_HOME, true).length;
-  }, test.limit.slow, { why: 'it reads every tracked file of the tree' });
+  }, { why: 'it reads every tracked file of the tree' });
   test.over('no code reaches through spirit.element for an element the tree does not hold', 0.4, function () { return floor(E.elementFiles, 100); }, function (f) {
     if (lacks(f, 'element')) return true;
     return !strayElementReaches(f).length;
-  }, test.limit.slow, { why: 'it reads every tracked file of the tree' });
+  }, { why: 'it reads every tracked file of the tree' });
 }
 
 function placed() {
@@ -161,28 +161,28 @@ function placed() {
     if (!texts) { texts = Object.create(null); scripts.forEach(function (r) { try { texts[r] = fs.readFileSync(path.join(RUN, r), 'utf8'); } catch (e) { texts[r] = ''; } }); }
     return scripts.filter(function (r) { return r !== el && texts[r].indexOf(el) !== -1; }).map(ownerOf);
   };
-  test.over('an element in a branch\'s own element/ folder, its face apart, belongs to a branch that is not intrinsic: the elements of an intrinsic branch stand under spirit/element/', 0.6, function () { return own.length ? own : null; }, function (r) { return ownerOf(r).intrinsic === false; }, test.limit.quick);
+  test.over('an element in a branch\'s own element/ folder, its face apart, belongs to a branch that is not intrinsic: the elements of an intrinsic branch stand under spirit/element/', 0.6, function () { return own.length ? own : null; }, function (r) { return ownerOf(r).intrinsic === false; });
   test.over('an element under spirit/element/ is not used by one non-intrinsic branch alone: such an element stands in that branch\'s own element/ folder', 0.6, function () { return shared.length ? shared : null; }, function (r) {
     const u = usersOf(r);
     if (!u.length) return true;
     const b = u.map(function (x) { return x.intrinsic ? '' : x.branch; });
     return !b.every(function (x) { return x !== '' && x === b[0]; });
-  }, test.limit.slow, { why: 'it reads every script of the tree' });
+  }, { why: 'it reads every script of the tree' });
 }
 
 function oneFile() {
     test.run('it names no shell/js', 0.4, function () {
       const hits = linesMatching(rel, OLD_ELEMENT_PATH);
       return !hits.length || false;
-    }, test.limit.quick);
+    });
     test.run('its code reaches no element through spirit.elements', 0.4, function () {
       const hits = codeLinesMatching(rel, OLD_ELEMENT_HOME, true);
       return !hits.length || false;
-    }, test.limit.quick);
+    });
     if (/\.(js|html)$/.test(rel)) test.run('it reaches through spirit.element only for elements the tree holds', 0.4, function () {
       const stray = strayElementReaches(rel);
       return !stray.length || false;
-    }, test.limit.quick);
+    });
 }
 
 if (!arg) { every(); placed(); }

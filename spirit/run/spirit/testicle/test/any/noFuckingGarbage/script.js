@@ -76,15 +76,15 @@ function read() {
 if (WHOLE) {
   test.run('the scan read every test folder, more than a hundred files', 0.2, function () {
     return read().length > 100 || false;
-  }, test.limit.quick);
+  });
 } else if (MODULE) {
   test.run('the module handed has test files of its own, and they are read', 0.2, function () {
     return read().length > 0 || false;
-  }, test.limit.quick);
+  });
 } else {
   test.run('the file handed is in a test folder', 0.2, function () {
     return read().length === 1 || false;
-  }, test.limit.quick);
+  });
 }
 const isProduction = function (rel) { return /\.js$/.test(rel) && !underTest(rel) && !isVendored(rel) && exists(rel); };
 const ownTestOf = function (rel) { return rel.replace(/([^/]+)\.js$/, 'test/$1.js'); };
@@ -93,12 +93,12 @@ const scriptsJudged = function () {
   return scripts.length ? scripts : null;
 };
 if (WHOLE || MODULE) {
-  test.over('every production script has its own test', 0.2, scriptsJudged, function (rel) { return exists(ownTestOf(rel)); }, test.limit.quick);
+  test.over('every production script has its own test', 0.2, scriptsJudged, function (rel) { return exists(ownTestOf(rel)); });
 }
 
 const namesJudged = function () { const s = scriptsJudged(); return s && s.length ? s : null; };
 if (WHOLE || MODULE) {
-  test.over('a product script is called <name>/script.js', 0.81, namesJudged, function (rel) { return path.posix.basename(rel) === 'script.js'; }, test.limit.quick);
+  test.over('a product script is called <name>/script.js', 0.81, namesJudged, function (rel) { return path.posix.basename(rel) === 'script.js'; });
 }
 
 const PLACERS = ['spirit/script.js', 'spirit/client/script.js'];
@@ -114,11 +114,11 @@ if (WHOLE || MODULE) {
     const scripts = (scriptsJudged() || []).filter(function (rel) { return PLACERS.indexOf(rel) === -1; });
     if (!scripts.length) return PLACERS.indexOf(handed) !== -1 ? [] : null;
     return scripts;
-  }, function (rel) { return !readsRequired(rel); }, test.limit.quick);
+  }, function (rel) { return !readsRequired(rel); });
 }
 
 const judgedList = function () { return judged && judged.length ? judged : null; };
-test.over('every file in a test folder matches a production file: none is garbage', 0.4, judgedList, function (rel) { return !garbage(rel); }, test.limit.quick);
+test.over('every file in a test folder matches a production file: none is garbage', 0.4, judgedList, function (rel) { return !garbage(rel); });
 }
 
 const FORBIDS_NAMES = [];

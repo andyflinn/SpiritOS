@@ -17,21 +17,21 @@ function codeOf(p) { return readRun(p).replace(/\/\*[\s\S]*?\*\//g, '').replace(
 test.run('spirit/fs/server/script.js is there, and answers start', 0.2, function () {
   let W = null; try { W = SPIRIT.requireScript('spirit/fs/server/script.js'); } catch (e) { W = null; }
   return (!!W && typeof W.start === 'function') || false;
-}, test.limit.quick);
+});
 test.run('job/script.js keeps no watcher: it names no chokidar, no folderFlags and no startFsWatcherJob', 0.2, function () {
   const c = codeOf('spirit/job/engine/script.js');
   return (c.length > 0 && !/chokidar|folderFlags|startFsWatcherJob/.test(c)) || false;
-}, test.limit.quick);
+});
 test.run('the server requires the watcher by its path, spirit/fs/server/script.js', 0.2, function () {
   return codeOf('spirit/server/script.js').indexOf("spirit.requireScript('spirit/fs/server/script.js')") !== -1 || false;
-}, test.limit.quick);
+});
 test.run('the watcher requires the live flag condition by its path, spirit/fs/filter/live/script.js, and no api condition, and takes the branch and app marks from spirit.isBranchPath and spirit.isAppPath', 0.2, function () {
   const c = codeOf('spirit/fs/server/script.js');
   return (c.indexOf("requireScript('spirit/fs/filter/live/script.js')") !== -1 && c.indexOf('spirit/fs/filter/api') === -1 && !fs.existsSync(path.join(RUN, 'spirit', 'fs', 'filter', 'api')) && c.indexOf('spirit.isBranchPath') !== -1 && c.indexOf('spirit.isAppPath') !== -1) || false;
-}, test.limit.quick);
+});
 test.run('nothing is left in spirit/job/chokidar/ or spirit/job/readdirp/', 0.2, function () {
   return (!fs.existsSync(path.join(RUN, 'spirit', 'job', 'chokidar')) && !fs.existsSync(path.join(RUN, 'spirit', 'job', 'readdirp'))) || false;
-}, test.limit.quick);
+});
 
 
 const BASE_HASHES = {"chokidar/LICENSE":"bdfd5e0edb6089e6586c8f15e6a86fab83ffbeeda3b3b7b33734ccb8c5906965","chokidar/README.md":"1b82b52f67c8b964ad6f1c9e1ea052d305d9a16421a48f732c5d2d5a3d821b86","chokidar/handler.d.ts":"97a50b01aa5289ea4e360a4d86f2dd8fed81a03ad657439b369dcace978feca2","chokidar/handler.js":"dbc95cbb1f149acf9155fc605a5a6aeeecf354aeff7606192378d71778126450","chokidar/index.d.ts":"7c06703b5cba08462692c2df83b4ec2faedac46ecd3a6a83240db8729f0efa71","chokidar/index.js":"4d1669ff207e874eb6185b8a4f04c1e694120b9eaf6723ddea1be7ce5583b164","chokidar/package.json":"cb75ae8c3a8ac02e09efc5886a75a87256474ac8349ceea731ec389c03a70d96","readdirp/LICENSE":"dffec71d93f273d2af7b54c6c7e7e70b3289c632ec0d7253210ec21ac336d5ac","readdirp/README.md":"3a5dbfbb94a1b9dcb1321c119ed079a146f9ce0a02f177a698135456eceaaec6","readdirp/index.d.ts":"29b4fbc889e18ffcf18274ecd17a941320164a6fab2df97c416cbd9aeb5f74a1","readdirp/index.js":"a42d9f1a7de9f9db1f2e3d7afe6ca82d337a7e65a49edbbce1f62de6b1ea18f1","readdirp/package.json":"e4243493fb09c5a7b68b2128892b6e2fa3bbc1422030a2a777975fba3a1784f6"};
@@ -49,7 +49,7 @@ const VL = { tracked: [] };
 test.run('more than a hundred tracked files on disk are read', 0.2, function () {
   VL.tracked = git(['ls-files']).split('\n').filter(Boolean).filter(function (f) { return fs.existsSync(path.join(REPO, f)); });
   return VL.tracked.length > 100 ? true : false;
-}, test.limit.quick);
+});
 
 const movedWhole = function (rel) {
   const f = OLD + rel;
@@ -60,25 +60,25 @@ const movedWhole = function (rel) {
   const same = hashOf(plainOf(path.join(REPO, to))) === BASE_HASHES[rel];
   return same ? true : false;
 };
-test.run('spirit/run/spirit/fs/chokidar/LICENSE is there, in git, as it was', 0.2, function () { return movedWhole('chokidar/LICENSE'); }, test.limit.quick);
-test.run('spirit/run/spirit/fs/chokidar/README.md is there, in git, as it was', 0.2, function () { return movedWhole('chokidar/README.md'); }, test.limit.quick);
-test.run('spirit/run/spirit/fs/chokidar/handler.d.ts is there, in git, as it was', 0.2, function () { return movedWhole('chokidar/handler.d.ts'); }, test.limit.quick);
-test.run('spirit/run/spirit/fs/chokidar/handler.js is there, in git, as it was', 0.2, function () { return movedWhole('chokidar/handler.js'); }, test.limit.quick);
-test.run('spirit/run/spirit/fs/chokidar/index.d.ts is there, in git, as it was', 0.2, function () { return movedWhole('chokidar/index.d.ts'); }, test.limit.quick);
-test.run('spirit/run/spirit/fs/chokidar/index.js is there, in git, its one changed line judged by the import checks', 0.2, function () { return movedWhole('chokidar/index.js'); }, test.limit.quick);
-test.run('spirit/run/spirit/fs/chokidar/package.json is there, in git, as it was', 0.2, function () { return movedWhole('chokidar/package.json'); }, test.limit.quick);
-test.run('spirit/run/spirit/fs/readdirp/LICENSE is there, in git, as it was', 0.2, function () { return movedWhole('readdirp/LICENSE'); }, test.limit.quick);
-test.run('spirit/run/spirit/fs/readdirp/README.md is there, in git, as it was', 0.2, function () { return movedWhole('readdirp/README.md'); }, test.limit.quick);
-test.run('spirit/run/spirit/fs/readdirp/index.d.ts is there, in git, as it was', 0.2, function () { return movedWhole('readdirp/index.d.ts'); }, test.limit.quick);
-test.run('spirit/run/spirit/fs/readdirp/index.js is there, in git, as it was', 0.2, function () { return movedWhole('readdirp/index.js'); }, test.limit.quick);
-test.run('spirit/run/spirit/fs/readdirp/package.json is there, in git, as it was', 0.2, function () { return movedWhole('readdirp/package.json'); }, test.limit.quick);
+test.run('spirit/run/spirit/fs/chokidar/LICENSE is there, in git, as it was', 0.2, function () { return movedWhole('chokidar/LICENSE'); });
+test.run('spirit/run/spirit/fs/chokidar/README.md is there, in git, as it was', 0.2, function () { return movedWhole('chokidar/README.md'); });
+test.run('spirit/run/spirit/fs/chokidar/handler.d.ts is there, in git, as it was', 0.2, function () { return movedWhole('chokidar/handler.d.ts'); });
+test.run('spirit/run/spirit/fs/chokidar/handler.js is there, in git, as it was', 0.2, function () { return movedWhole('chokidar/handler.js'); });
+test.run('spirit/run/spirit/fs/chokidar/index.d.ts is there, in git, as it was', 0.2, function () { return movedWhole('chokidar/index.d.ts'); });
+test.run('spirit/run/spirit/fs/chokidar/index.js is there, in git, its one changed line judged by the import checks', 0.2, function () { return movedWhole('chokidar/index.js'); });
+test.run('spirit/run/spirit/fs/chokidar/package.json is there, in git, as it was', 0.2, function () { return movedWhole('chokidar/package.json'); });
+test.run('spirit/run/spirit/fs/readdirp/LICENSE is there, in git, as it was', 0.2, function () { return movedWhole('readdirp/LICENSE'); });
+test.run('spirit/run/spirit/fs/readdirp/README.md is there, in git, as it was', 0.2, function () { return movedWhole('readdirp/README.md'); });
+test.run('spirit/run/spirit/fs/readdirp/index.d.ts is there, in git, as it was', 0.2, function () { return movedWhole('readdirp/index.d.ts'); });
+test.run('spirit/run/spirit/fs/readdirp/index.js is there, in git, as it was', 0.2, function () { return movedWhole('readdirp/index.js'); });
+test.run('spirit/run/spirit/fs/readdirp/package.json is there, in git, as it was', 0.2, function () { return movedWhole('readdirp/package.json'); });
 const keeps = function (n) {
   const dir = path.join(REPO, NEW, n);
   const files = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
   return files.indexOf('package.json') !== -1 && files.some(function (x) { return /^licen[cs]e/i.test(x); }) ? true : false;
 };
-test.run('spirit/fs/chokidar/ keeps its package.json and licence', 0.2, function () { return keeps('chokidar'); }, test.limit.quick);
-test.run('spirit/fs/readdirp/ keeps its package.json and licence', 0.2, function () { return keeps('readdirp'); }, test.limit.quick);
+test.run('spirit/fs/chokidar/ keeps its package.json and licence', 0.2, function () { return keeps('chokidar'); });
+test.run('spirit/fs/readdirp/ keeps its package.json and licence', 0.2, function () { return keeps('readdirp'); });
 
 const idxNew = path.join(REPO, NEW, 'chokidar', 'index.js');
 test.run('line 6 of chokidar\'s index.js at the base commit imports readdirp by name: put back in place of today\'s line 6, the file hashes as it did at the base commit', 0.2, function () {
@@ -87,27 +87,27 @@ test.run('line 6 of chokidar\'s index.js at the base commit imports readdirp by 
   if (VL.was.length > 5) VL.was[5] = BASE_LINE_6;
   VL.wasHolds = VL.now.length > 5 && hashOf(VL.was.join('\n')) === BASE_HASHES['chokidar/index.js'];
   return (VL.wasHolds && /from\s+['"]readdirp['"]/.test(BASE_LINE_6)) ? true : false;
-}, test.limit.quick);
+});
 test.run('line 6 of spirit/fs/chokidar/index.js imports from "../readdirp/index.js"', 0.2, function () {
   const now = VL.now || [];
   return !!/from\s+['"]\.\.\/readdirp\/index\.js['"]/.test(now[5] || '') ? true : false;
-}, test.limit.quick);
+});
 test.run('no other line of index.js changed', 0.2, function () {
   const now = VL.now || [];
   const was = VL.was || [];
   const differ = now.length ? was.map(function (l, i) { return l === now[i] ? -1 : i + 1; }).filter(function (i) { return i !== -1; }) : [];
   return VL.wasHolds && now.length === was.length && differ.length === 1 && differ[0] === 6 ? true : false;
-}, test.limit.quick);
+});
 test.run('index.js names readdirp by name nowhere', 0.2, function () {
   const now = VL.now || [];
   return now.length && !now.some(function (l) { return !!/from\s+['"]readdirp['"]|require(?:Script)?\(\s*['"]readdirp['"]\s*\)/.test(l); }) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('no file requires chokidar by its bare name', 0.2, function () {
   const byName = VL.tracked.filter(function (f) { return /\.(js|mjs|cjs|html)$/.test(f) && !SELF.test(f) && f.indexOf(NEW + 'chokidar/') !== 0; })
     .filter(function (f) { const t = fs.readFileSync(path.join(REPO, f), 'utf8'); return t.indexOf('chokidar') !== -1 && !!/require(?:Script)?\(\s*['"]chokidar['"]\s*\)|from\s+['"]chokidar['"]|import\(\s*['"]chokidar['"]\s*\)/.test(code(t)); });
   return !byName.length ? true : false;
-}, test.limit.quick);
+});
 
 async function child(src, dir) {
   fs.rmSync(dir, { recursive: true, force: true });
@@ -130,7 +130,7 @@ test.run('the fs-watcher job hears a file made.txt created in its folder', 0.2, 
     "setTimeout(function () { process.exit(0); }, 12000);",
   ].join('\n'), tempFolder('spirit/fs/server/test/vendoredFolders-jobs-test'));
   return /^HEARD/.test(jobsOut) ? true : false;
-}, test.limit.slow, { why: 'it runs a watcher child process and waits on it' });
+}, { why: 'it runs a watcher child process and waits on it' });
 
 function statusAfter(code, gone) {
   return child([
@@ -152,19 +152,19 @@ function statusAfter(code, gone) {
 }
 test.run('an EPERM on a file already gone leaves spirit.fs running', 0.2, async function () {
   return (await statusAfter('EPERM', true)) === 'STATUS running' || false;
-}, test.limit.slow, { why: 'it runs a watcher child process' });
+}, { why: 'it runs a watcher child process' });
 test.run('an ENOENT on a file already gone leaves spirit.fs running', 0.2, async function () {
   return (await statusAfter('ENOENT', true)) === 'STATUS running' || false;
-}, test.limit.slow, { why: 'it runs a watcher child process' });
+}, { why: 'it runs a watcher child process' });
 test.run('an EBUSY on a file already gone leaves spirit.fs running', 0.2, async function () {
   return (await statusAfter('EBUSY', true)) === 'STATUS running' || false;
-}, test.limit.slow, { why: 'it runs a watcher child process' });
+}, { why: 'it runs a watcher child process' });
 test.run('an EPERM on a file still there marks spirit.fs failed', 0.2, async function () {
   return (await statusAfter('EPERM', false)) === 'STATUS failed' || false;
-}, test.limit.slow, { why: 'it runs a watcher child process' });
+}, { why: 'it runs a watcher child process' });
 test.run('an error of another kind, ENOSPC, marks spirit.fs failed', 0.2, async function () {
   return (await statusAfter('ENOSPC', true)) === 'STATUS failed' || false;
-}, test.limit.slow, { why: 'it runs a watcher child process' });
+}, { why: 'it runs a watcher child process' });
 
 let treeSent = null;
 const NOT_INTRINSIC = (function () {
@@ -197,20 +197,20 @@ test.run('the fs-watcher job watches the run folder, the tree is asked twice, an
   ].join('\n'));
   try { treeSent = JSON.parse(String(out).trim().split('\n').pop()); } catch (e) { treeSent = null; }
   return (!!treeSent && treeSent.files > 100) || false;
-}, test.limit.slow, { why: 'a watcher child process walks the whole run folder' });
+}, { why: 'a watcher child process walks the whole run folder' });
 test.run('the tree sent twice reads no app json from disc', 0.2, function () {
   if (!treeSent) return false;
   return treeSent.reads === 0 || false;
-}, test.limit.quick);
+});
 test.run('a core file, spirit/script.js, comes with the core flag', 0.2, function () {
   if (!treeSent) return false;
   return (!!treeSent.spirit && treeSent.spirit.core === true) || false;
-}, test.limit.quick);
+});
 test.run('a file of an app whose manifest says intrinsic false comes without the core flag', 0.2, function () {
   if (!NOT_INTRINSIC.file) return false;
   if (!treeSent) return false;
   return (!!treeSent.noCore && treeSent.noCore.core !== true) || false;
-}, test.limit.quick);
+});
 let flagged = null;
 test.run("the provided node's tree holds an app zzKept whose manifest turns intrinsic true and back, and its face's core flag is read after each", 0.2, async function () {
   const run = (await providedNode()).run;
@@ -251,19 +251,19 @@ test.run("the provided node's tree holds an app zzKept whose manifest turns intr
     try { flagged = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (e) { flagged = null; }
     return !!flagged || false;
   }
-}, test.limit.long, { why: 'it runs a watcher child on the node\'s tree' });
+}, { why: 'it runs a watcher child on the node\'s tree' });
 test.run("zzKept's face, of an app whose manifest says intrinsic false, comes without the core flag", 0.2, function () {
   if (!flagged) return false;
   return flagged.before === false || false;
-}, test.limit.quick);
+});
 test.run("with its manifest changed to intrinsic true, zzKept's face comes with the core flag", 0.2, function () {
   if (!flagged) return false;
   return flagged.turned === true || false;
-}, test.limit.quick);
+});
 test.run("with its manifest changed back to intrinsic false, zzKept's face comes without the core flag again", 0.2, function () {
   if (!flagged) return false;
   return flagged.back === false || false;
-}, test.limit.quick);
+});
 
 
 let rows = null;
@@ -309,13 +309,13 @@ test.run('the watcher runs on a scratch folder holding an old branch, a new bran
     try { rows = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (e) { rows = null; }
     return !!rows || false;
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
-}, test.limit.long, { why: 'it runs a watcher child process on a scratch tree' });
-test.run('a folder holding api.js and data.js, the old branch shape, carries neither api nor branch', 0.2, function () { return (!!rows && !!rows.old && rows.old.api === false && rows.old.branch === false) || false; }, test.limit.quick);
-test.run('a folder holding script.js and client/script.js carries branch, and not api', 0.2, function () { return (!!rows && !!rows.new && rows.new.branch === true && rows.new.api === false) || false; }, test.limit.quick);
-test.run('a folder holding script.js alone carries neither api nor branch', 0.2, function () { return (!!rows && !!rows.alone && rows.alone.branch === false && rows.alone.api === false) || false; }, test.limit.quick);
-test.run('an app folder carries app, and is not live with no node.json', 0.2, function () { return (!!rows && !!rows.app && rows.app.app === true && rows.app.live === false) || false; }, test.limit.quick);
-test.run('its node.json written active true makes it live', 0.2, function () { return (!!rows && rows.on === true) || false; }, test.limit.quick);
-test.run('its node.json changed to active false makes it not live again', 0.2, function () { return (!!rows && rows.off === false) || false; }, test.limit.quick);
+}, { why: 'it runs a watcher child process on a scratch tree' });
+test.run('a folder holding api.js and data.js, the old branch shape, carries neither api nor branch', 0.2, function () { return (!!rows && !!rows.old && rows.old.api === false && rows.old.branch === false) || false; });
+test.run('a folder holding script.js and client/script.js carries branch, and not api', 0.2, function () { return (!!rows && !!rows.new && rows.new.branch === true && rows.new.api === false) || false; });
+test.run('a folder holding script.js alone carries neither api nor branch', 0.2, function () { return (!!rows && !!rows.alone && rows.alone.branch === false && rows.alone.api === false) || false; });
+test.run('an app folder carries app, and is not live with no node.json', 0.2, function () { return (!!rows && !!rows.app && rows.app.app === true && rows.app.live === false) || false; });
+test.run('its node.json written active true makes it live', 0.2, function () { return (!!rows && rows.on === true) || false; });
+test.run('its node.json changed to active false makes it not live again', 0.2, function () { return (!!rows && rows.off === false) || false; });
 
 let newApps = null;
 const MANIFEST = { icon: 'Z', label: 'Zz App', intrinsic: false };
@@ -364,16 +364,16 @@ test.run('the watcher runs on a scratch folder holding new-style apps, each with
     try { newApps = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (e) { newApps = null; }
     return (!!newApps && Object.keys(NEW_APPS).every(function (n) { return !!newApps[n]; })) || false;
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
-}, test.limit.long, { why: 'it runs a watcher child process on a scratch tree' });
+}, { why: 'it runs a watcher child process on a scratch tree' });
 const flagOf = function (n) { return newApps && newApps[n] ? newApps[n] : null; };
-test.run('server/script.js with script.js and client/script.js: an app, and a branch', 0.2, function () { const r = flagOf('zzServer'); return (!!r && r.app === true && r.branch === true) || false; }, test.limit.quick);
-test.run('server/script.js with no client/script.js: no app', 0.2, function () { const r = flagOf('zzServerNoClient'); return (!!r && r.app === false) || false; }, test.limit.quick);
-test.run('cgi/script.js with script.js and client/script.js, no server/script.js: an app', 0.2, function () { const r = flagOf('zzCgi'); return (!!r && r.app === true) || false; }, test.limit.quick);
-test.run('cgi/script.js beside server/script.js: no app', 0.2, function () { const r = flagOf('zzCgiServer'); return (!!r && r.app === false) || false; }, test.limit.quick);
-test.run('run/script.js with script.js and client/script.js, the one-shot kind that went: no app', 0.2, function () { const r = flagOf('zzRun'); return (!!r && r.app === false) || false; }, test.limit.quick);
-test.run('element/script.js: an app', 0.2, function () { const r = flagOf('zzFace'); return (!!r && r.app === true) || false; }, test.limit.quick);
-test.run('a manifest of the old shape, shell mount true, beside element/script.js: no app', 0.2, function () { const r = flagOf('zzOldManifest'); return (!!r && r.app === false) || false; }, test.limit.quick);
-test.run('a manifest.json that is no JSON: no app', 0.2, function () { const r = flagOf('zzBroken'); return (!!r && r.app === false) || false; }, test.limit.quick);
+test.run('server/script.js with script.js and client/script.js: an app, and a branch', 0.2, function () { const r = flagOf('zzServer'); return (!!r && r.app === true && r.branch === true) || false; });
+test.run('server/script.js with no client/script.js: no app', 0.2, function () { const r = flagOf('zzServerNoClient'); return (!!r && r.app === false) || false; });
+test.run('cgi/script.js with script.js and client/script.js, no server/script.js: an app', 0.2, function () { const r = flagOf('zzCgi'); return (!!r && r.app === true) || false; });
+test.run('cgi/script.js beside server/script.js: no app', 0.2, function () { const r = flagOf('zzCgiServer'); return (!!r && r.app === false) || false; });
+test.run('run/script.js with script.js and client/script.js, the one-shot kind that went: no app', 0.2, function () { const r = flagOf('zzRun'); return (!!r && r.app === false) || false; });
+test.run('element/script.js: an app', 0.2, function () { const r = flagOf('zzFace'); return (!!r && r.app === true) || false; });
+test.run('a manifest of the old shape, shell mount true, beside element/script.js: no app', 0.2, function () { const r = flagOf('zzOldManifest'); return (!!r && r.app === false) || false; });
+test.run('a manifest.json that is no JSON: no app', 0.2, function () { const r = flagOf('zzBroken'); return (!!r && r.app === false) || false; });
 
 function treeAs(run, relay) {
   const src = [
@@ -428,40 +428,40 @@ test.run('the watcher on the provided node\'s run folder hands its tree as a nod
     .filter(function (d) { return Object.keys(AS.node).some(function (q) { return q.indexOf(d + '/') === 0 && AS.node[q].kind === 'file'; }); })[0] || '';
   AS.plain = plainDir ? Object.keys(AS.node).filter(function (q) { return q.indexOf(plainDir + '/') === 0 && AS.node[q].kind === 'file'; })[0] : '';
   return (AS.homes.length > 5 && !!AS.plain) || false;
-}, test.limit.long, { why: 'it takes a lab tree and walks it as node and relay' });
+}, { why: 'it takes a lab tree and walks it as node and relay' });
 test.run('as a node, the tree holds a file of a trunk folder that is no branch and no app', 0.2, function () {
   return (!!AS.node && !!AS.plain && !!AS.node[AS.plain]) || false;
-}, test.limit.quick);
+});
 test.run('as a relay, the tree holds spirit/script.js: spirit is always loaded', 0.2, function () {
   return (!!AS.relay && !!AS.relay['spirit/script.js']) || false;
-}, test.limit.quick);
+});
 test.run('as a relay, the tree holds every path outside spirit/', 0.2, function () {
   if (!AS.node || !AS.relay) return false;
   const out = Object.keys(AS.node).filter(outside);
   return (out.length > 0 && out.every(function (p) { return !!AS.relay[p]; })) || false;
-}, test.limit.quick);
+});
 test.run('as a relay, the tree holds every path at or under each trunk branch and each app folder, an app server\'s aside', 0.2, function () {
   if (!AS.node || !AS.relay || !AS.homes.length) return false;
   return Object.keys(AS.node).filter(function (p) { return relayHolds(p) && p !== 'spirit'; }).every(function (p) { return !!AS.relay[p]; }) || false;
-}, test.limit.quick);
+});
 test.run('as a relay, the tree holds nothing at or under an app server\'s folder', 0.2, function () {
   if (!AS.node || !AS.relay) return false;
   const servers = appDirs().filter(function (d) { return appServer(d); });
   if (servers.length < 3) return false;
   return Object.keys(AS.relay).every(function (p) { return !underServer(p); }) || false;
-}, test.limit.quick);
+});
 test.run('as a relay, the tree holds nothing else: not that file of a trunk folder that is no branch and no app', 0.2, function () {
   if (!AS.node || !AS.relay || !AS.plain) return false;
   return (!AS.relay[AS.plain] && Object.keys(AS.relay).every(relayHolds)) || false;
-}, test.limit.quick);
+});
 test.run('as a node, the tree never marks spirit/relay as a branch, though it has the branch mark', 0.2, function () {
   const r = AS.node && AS.node['spirit/relay'];
   return (!!r && r.kind === 'folder' && !r.branch && !r.api) || false;
-}, test.limit.quick);
+});
 test.run('as a relay, the tree marks spirit/relay as a branch', 0.2, function () {
   const r = AS.relay && AS.relay['spirit/relay'];
   return (!!r && r.branch === true) || false;
-}, test.limit.quick);
+});
 function readOrNull(p) { try { return fs.readFileSync(path.join(RUN, p), 'utf8'); } catch (e) { return null; } }
 const SERVER_OF = {};
 function appServer(dir) {
@@ -475,22 +475,22 @@ test.run('as a relay, an app server is marked neither an app nor a branch', 0.2,
   const servers = appDirs().filter(function (p) { return appServer(p); });
   if (servers.length < 3) return false;
   return servers.every(function (p) { const r = AS.relay[p]; return !r || (!r.app && !r.branch); }) || false;
-}, test.limit.quick);
+});
 test.run('a folder of the old app format is marked no app', 0.2, function () {
   const r = AS.node && AS.node['spirit/app/zzold'];
   return (!!r && r.kind === 'folder' && r.app === false) || false;
-}, test.limit.quick);
+});
 test.run('a folder of the old branch shape, api.js and data.js and no script.js, is marked neither api nor branch', 0.2, function () {
   const r = AS.node && AS.node['spirit/zzoldbranch'];
   return (!!r && r.kind === 'folder' && r.api === false && r.branch === false) || false;
-}, test.limit.quick);
+});
 test.run('no folder of the tree is marked api', 0.2, function () {
   if (!AS.node) return false;
   return Object.keys(AS.node).every(function (p) { return AS.node[p].api !== true; }) || false;
-}, test.limit.quick);
+});
 test.run('as a relay, a cgi-style app outside an app server\'s folder keeps the marks the node gives it', 0.2, function () {
   if (!AS.node || !AS.relay) return false;
   const shots = appDirs().filter(oneShot).filter(function (p) { return !underServer(p); });
   if (!shots.length) return false;
   return shots.every(function (p) { const r = AS.relay[p], n = AS.node[p]; return !!r && r.app === n.app && r.api === n.api && r.branch === n.branch; }) || false;
-}, test.limit.quick);
+});

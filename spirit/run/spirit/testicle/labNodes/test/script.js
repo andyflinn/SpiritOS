@@ -75,7 +75,7 @@ test.run('run from the checkout, its lab is repo://lab/ beside it, lab\'s repo a
   const real = fs.realpathSync(repo);
   return (r.FOUND === true && r.NESTED === false && r.LAB === path.join(real, 'lab') && r.REPO === real &&
     r.NODES === path.join(real, 'lab', 'node') && r.LAB_REPO === path.join(real, 'lab', 'repo')) || false;
-}, test.limit.quick);
+});
 
 const H = { lab: null, lock: '', held: '' };
 test.run('handOut hands out a node of its pool under lab\'s nodes, locked by this process, and the event loop stays free all the while: a 100 ms timer keeps ticking', 0.8, async function () {
@@ -89,12 +89,12 @@ test.run('handOut hands out a node of its pool under lab\'s nodes, locked by thi
   try { H.held = fs.readFileSync(H.lock, 'utf8').trim(); } catch (e) { H.held = ''; }
   return (LAB.POOLS.node.indexOf(H.lab.name) !== -1 && H.lab.root === path.join(LAB.NODES, H.lab.name) &&
     H.lab.run === path.join(H.lab.root, 'spirit', 'run') && H.held === String(process.pid) && H.free) || false;
-}, test.limit.slow, { why: 'lab takes a snapshot of the checkout and resets a node' });
+}, { why: 'lab takes a snapshot of the checkout and resets a node' });
 test.run('its copy in a lab node finds the lab that node belongs to', 0.4, async function () {
   if (!H.lab) return false;
   const r = await askCopy(H.lab.run);
   return (!!r && r.found === true && r.nested === true && r.lab === LAB.LAB) || false;
-}, test.limit.quick);
+});
 const treeStarts = function () {
   return new Promise(function (r) {
     const code = 'const k = require(' + JSON.stringify(path.join(RUN, ...JOB_RUN.split('/'))) + ').run({ command: process.execPath, args: ["-e", "setInterval(function () {}, 1000)"] }); process.stdout.write(String(k.pid) + "\\n"); setInterval(function () {}, 1000);';
@@ -114,7 +114,7 @@ test.run('stopping a lab node ends its whole process tree: the node noted and a 
   LAB.noteNode(H.lab.name, t.parent);
   LAB.stopNode(H.lab.name);
   return ((await ended(t.parent)) && (await ended(t.child))) || false;
-}, test.limit.slow, { why: 'it starts two processes and waits for both to end' });
+}, { why: 'it starts two processes and waits for both to end' });
 test.run('a process left running in a lab node\'s folder, noted nowhere, is ended before the folder is cleaned: endInFolder ends it', 0.4, async function () {
   if (!H.lab) return false;
   const left = childNode.start({ args: ['-e', 'setInterval(function () {}, 1000)', path.join(H.lab.root, 'spirit', 'run', 'zz-left-behind')] });
@@ -123,7 +123,7 @@ test.run('a process left running in a lab node\'s folder, noted nowhere, is ende
   let up = true;
   while (up && Date.now() < at) { try { process.kill(left.pid, 0); } catch (e) { up = false; } if (up) await new Promise(function (r) { setTimeout(r, 50); }); }
   return (ended >= 1 && !up) || false;
-}, test.limit.slow, { why: 'it lists the machine\'s processes and waits for one to end' });
+}, { why: 'it lists the machine\'s processes and waits for one to end' });
 test.run('a slot left dirty by a node noted nowhere is swept before its reset: that node\'s process is ended, the slot clean again', 0.4, async function () {
   if (!H.lab) return false;
   fs.writeFileSync(path.join(H.lab.run, 'zz-stray-litter'), 'x');
@@ -135,18 +135,18 @@ test.run('a slot left dirty by a node noted nowhere is swept before its reset: t
   while (!over && Date.now() < at) await new Promise(function (r) { setTimeout(r, 50); });
   if (!over) stray.kill();
   return (over && !fs.existsSync(path.join(H.lab.run, 'zz-stray-litter'))) || false;
-}, test.limit.slow, { why: 'it lists the machine\'s processes and waits for one to end' });
+}, { why: 'it lists the machine\'s processes and waits for one to end' });
 test.run('release frees the node: its lock is gone', 0.4, function () {
   if (!H.lab) return false;
   H.lab.release();
   return !fs.existsSync(H.lock) || false;
-}, test.limit.quick);
+});
 test.run('a copy in a tree with no lab around it finds none, and hands out nothing', 0.4, async function () {
   const run = path.join(tempFolder(ROUTE), 'x', 'spirit', 'run');
   plant(run);
   const r = await askCopy(run);
   return (!!r && r.found === false && /^no lab/.test(r.refused) && !fs.existsSync(path.join(run, '..', '..', 'lab'))) || false;
-}, test.limit.quick);
+});
 test.run('a hand-out of a node already clean at the same snapshot starts one process, its git status: no checkout, no clean, no process list', 0.8, async function () {
   const repo = path.join(tempFolder(ROUTE), 'clean');
   const run = path.join(repo, 'spirit', 'run');
@@ -160,7 +160,7 @@ test.run('a hand-out of a node already clean at the same snapshot starts one pro
   }).catch(function () { return null; });
   if (!r) return false;
   return (r.same === true && r.starts.length === 1 && / status /.test(r.starts[0])) || false;
-}, test.limit.quick);
+});
 test.run('a lab node holds the checkout\'s files as they stand: its commit, an edit not committed, a file never committed, the files of its lab/, but neither lab\'s repo nor its nodes', 0.4, async function () {
   const repo = path.join(tempFolder(ROUTE), 'checkout');
   const run = path.join(repo, 'spirit', 'run');
@@ -187,14 +187,14 @@ test.run('a lab node holds the checkout\'s files as they stand: its commit, an e
   }).catch(function () { return null; });
   if (!r) return false;
   return (!!r && r.run.indexOf(path.join(fs.realpathSync(repo), 'lab', 'node') + path.sep) === 0 && r.committed === 'committed\n' && r.edited === 'edited\n' && r.fresh === 'new\n' && r.tool === true && r.labRepo === false && r.labNodes === false) || false;
-}, test.limit.slow, { why: 'it takes a snapshot of a planted checkout with git and hands out its node' });
+}, { why: 'it takes a snapshot of a planted checkout with git and hands out its node' });
 test.run('headNow answers the checkout\'s commit, read from its git files', 0.4, function () {
   let head = '';
   const said = JOB.runSync({ command: 'git', args: ['-C', LAB.REPO, 'rev-parse', 'HEAD'] });
   if (said.exitCode !== 0) return false;
   head = said.stdout.trim();
   return (/^[0-9a-f]{40,64}$/.test(head) && LAB.headNow() === head) || false;
-}, test.limit.quick);
+});
 const HANDED = 'f'.repeat(40);
 function withHanded(fn) {
   const was = process.env.SPIRIT_LAB_SHA;
@@ -205,8 +205,8 @@ function withHanded(fn) {
 test.run('snapshot takes the sha testicle handed it, whatever the checkout\'s commit is now, with no scan of its own', 0.4, async function () {
   const got = await withHanded(function () { return LAB.snapshot(); });
   return got === HANDED || false;
-}, test.limit.quick);
+});
 test.run('snapshotNow takes a snapshot now and answers its sha with the commit it was taken at', 0.4, async function () {
   const s = await LAB.snapshotNow();
   return (!!s && /^[0-9a-f]{40,64}$/.test(String(s.sha)) && s.head === LAB.headNow()) || false;
-}, test.limit.slow, { why: 'it takes a snapshot of the whole checkout' });
+}, { why: 'it takes a snapshot of the whole checkout' });

@@ -51,19 +51,19 @@ test.run('a scratch node comes up, with Chrome on its face page', 0.2, async fun
   if (!node.up || chrome.error) return false;
   await chrome.send('Page.navigate', { url: node.base + '/' });
   return (await until(function () { return chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000)) || false;
-}, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
+}, { why: 'it starts a scratch node and opens Chrome' });
 test.run('it loads through spirit.requireScript and is spirit.element.search.app.list', 0.2, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
   loaded = await chrome.evaluate('spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/search/app/list/script.js"); }).then(function () { var L = spirit.element.search.app.list; return !!(L && typeof L.create === "function"); }, function () { return false; })');
   return loaded === true || false;
-}, test.limit.slow, { why: 'it loads the script into the page from the node' });
+}, { why: 'it loads the script into the page from the node' });
 
 test.run('create, given a host and options, answers an object holding list, refresh and destroy', 0.2, async function () {
   if (loaded !== true) return false;
   await chrome.evaluate('(function () { window.asked = []; var real = spirit.app.searchApp; spirit.app.searchApp = function (a) { window.asked.push(a); return real.call(spirit.app, a); }; window.picks = []; return true; }())');
   made = await make('pane', '{ face: "pane", pick: function (row, key) { window.picks.push({ row: row, key: key }); } }');
   return made === true || false;
-}, test.limit.quick);
+});
 const owned = function (a) { return /^spirit\.app\.[^.]+\./.test(a.key); };
 const JOBS = '(function () { var bs = Array.prototype.slice.call(document.getElementById("pane").querySelectorAll("button[data-filter]")).filter(function (b) { return /jobs of apps/i.test(String(b.innerText || b.textContent || "")); }); return bs.length ? bs[0] : null; }())';
 test.run('as a pane it lists the apps of the tree that belong to no other app: those with more than one name after spirit.app are left out', 0.2, async function () {
@@ -71,12 +71,12 @@ test.run('as a pane it lists the apps of the tree that belong to no other app: t
   const want = keysOf(function (a) { return !owned(a); });
   const ok = await until(function () { return shown('pane').then(function (k) { return JSON.stringify(k) === JSON.stringify(want); }); }, 10000);
   return (!!ok && want.length < TREE.length && TREE.some(owned)) || false;
-}, test.limit.slow, { why: 'it waits for the pane to list the apps' });
+}, { why: 'it waits for the pane to list the apps' });
 test.run('the pane has a toggle, "jobs of apps", off at the start', 0.2, async function () {
   if (made !== true) return false;
   const on = await chrome.evaluate('(function () { var b = ' + JOBS + '; return b ? { found: true, text: String(b.innerText || b.textContent || ""), pressed: b.getAttribute("aria-pressed") } : { found: false }; }())');
   return (!!on && on.found === true && on.pressed !== 'true' && !/🟢/.test(on.text)) || false;
-}, test.limit.quick);
+});
 test.run('pressing "jobs of apps" lists every app of the tree, owned ones too; pressing it again takes them out', 0.2, async function () {
   if (made !== true) return false;
   const all = keysOf(function () { return true; });
@@ -87,28 +87,28 @@ test.run('pressing "jobs of apps" lists every app of the tree, owned ones too; p
   if (!(await press())) return false;
   const backTop = await until(function () { return shown('pane').then(function (k) { return JSON.stringify(k) === JSON.stringify(top); }); }, 10000);
   return (!!shownAll && !!backTop) || false;
-}, test.limit.slow, { why: 'it presses the toggle twice and waits for the list each time' });
+}, { why: 'it presses the toggle twice and waits for the list each time' });
 test.run('it asks app.search with a search string and nothing more', 0.2, async function () {
   if (made !== true) return false;
   const asked = JSON.parse(await chrome.evaluate('JSON.stringify(window.asked)'));
   return (asked.length > 0 && asked.every(function (a) { return JSON.stringify(Object.keys(a)) === '["q"]' && typeof a.q === 'string'; })) || false;
-}, test.limit.quick);
+});
 test.run('as a pane each row has the icon, the label, and the active cell at its end', 0.2, async function () {
   if (made !== true) return false;
   const f = await fieldsOf('pane');
   return JSON.stringify(f) === JSON.stringify(['icon', 'label', 'active']) || false;
-}, test.limit.quick);
+});
 test.run('a press on a row hands the row and its key to pick', 0.2, async function () {
   if (made !== true) return false;
   await chrome.evaluate('(function () { var r = document.getElementById("pane").querySelector("tr[data-key=\\"spirit.app.grants\\"] td[data-field=\\"label\\"]"); if (r) r.click(); return !!r; }())');
   const ok = await until(function () { return chrome.evaluate('window.picks.length > 0 && window.picks[0].key === "spirit.app.grants"'); }, 3000);
   return !!ok || false;
-}, test.limit.slow, { why: 'it waits for the press to reach pick' });
+}, { why: 'it waits for the press to reach pick' });
 test.run('refresh asks app.search again', 0.2, async function () {
   if (made !== true) return false;
   const again = await chrome.evaluate('(function () { var n = window.asked.length; window.pane.refresh(); return new Promise(function (r) { setTimeout(function () { r(window.asked.length > n); }, 800); }); }())');
   return again === true || false;
-}, test.limit.slow, { why: 'it refreshes and waits 800 ms for the ask' });
+}, { why: 'it refreshes and waits 800 ms for the ask' });
 
 test.run('as tiles it shows only the active apps with a face, element/script.js', 0.2, async function () {
   if (loaded !== true) return false;
@@ -117,7 +117,7 @@ test.run('as tiles it shows only the active apps with a face, element/script.js'
   const want = keysOf(function (a) { return a.tile && active.indexOf(a.key) !== -1; });
   const ok = await until(function () { return shown('tiles').then(function (k) { return JSON.stringify(k) === JSON.stringify(want); }); }, 10000);
   return (!!ok && want.length > 0 && want.length < keysOf(function (a) { return a.tile; }).length) || false;
-}, test.limit.slow, { why: 'it waits for the tiles to show' });
+}, { why: 'it waits for the tiles to show' });
 test.run('as a dropdown it lists apps of the tree', 0.2, async function () {
   if (loaded !== true) return false;
   await make('drop', '{ face: "dropdown" }');
@@ -126,21 +126,21 @@ test.run('as a dropdown it lists apps of the tree', 0.2, async function () {
   const k = await shown('drop');
   const all = keysOf(function () { return true; });
   return (k.length > 1 && k.every(function (x) { return all.indexOf(x) !== -1; })) || false;
-}, test.limit.slow, { why: 'it waits for the dropdown to list apps' });
+}, { why: 'it waits for the dropdown to list apps' });
 test.run('as a dropdown each row shows the icon and the label only', 0.2, async function () {
   if (loaded !== true) return false;
   const f = await fieldsOf('drop');
   return JSON.stringify(f) === JSON.stringify(['icon', 'label']) || false;
-}, test.limit.quick);
+});
 test.run('the server filter is hidden by default, and shown by servers: true; the jobs of apps toggle stands in both', 0.2, async function () {
   if (loaded !== true) return false;
   await make('servers', '{ face: "pane", servers: true }');
   await until(function () { return shown('servers').then(function (k) { return k.length > 1; }); }, 10000);
   const n = await chrome.evaluate('[document.getElementById("pane").querySelectorAll("button[data-filter]").length, document.getElementById("servers").querySelectorAll("button[data-filter]").length]');
   return JSON.stringify(n) === '[1,2]' || false;
-}, test.limit.slow, { why: 'it waits for the list with servers to draw' });
+}, { why: 'it waits for the list with servers to draw' });
 test.run('destroy leaves its host empty', 0.2, async function () {
   if (made !== true) return false;
   const empty = await chrome.evaluate('(function () { window.pane.destroy(); var b = document.getElementById("pane"); return b.innerHTML === ""; }())');
   return empty === true || false;
-}, test.limit.quick);
+});

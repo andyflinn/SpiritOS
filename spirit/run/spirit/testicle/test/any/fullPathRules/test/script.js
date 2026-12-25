@@ -17,7 +17,7 @@ function plant(side, rel, text) { return write(path.join(runOf(side), rel), text
 function plantRepo(side, rel, text) { return write(path.join(ROOT, side, rel), text); }
 async function verdict(side, scriptPath, title) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks(scriptPath, { test: T, run: runOf(side), spirit: SPIRIT, node: { node: null }, forbids: {} });
   const one = kept.filter(function (t) { return t.title === title; })[0];
   if (!one) return null;
@@ -29,18 +29,18 @@ plant('breaks', 'spirit/shell/face.html', '<!doctype html>\n<script src="/spirit
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 const RULE_TITLE = 'the face page loads the spirit object by its own path, /spirit/script.js';
 test.run('a planted face page that loads /spirit/script.js keeps the rule', 0.4, async function () {
   return (await verdict('keeps', '', RULE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted face page that loads /spirit.js is red', 0.4, async function () {
   return (await verdict('breaks', '', RULE_TITLE)) === false;
-}, test.limit.quick);
+});
 
 async function judged(side, title, rel) {
   let judge = null;
-  const T = { limit: test.limit, run: function () {}, over: function (t, severity, files, j) { if (t === title) judge = j; }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function () {}, over: function (t, severity, files, j) { if (t === title) judge = j; }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks('', { test: T, run: runOf(side), spirit: SPIRIT, node: { node: null }, forbids: {} });
   if (!judge) return null;
   try { return (await judge(rel)) === true; } catch (e) { return null; }
@@ -65,7 +65,7 @@ const FN_TITLE = 'every call of spirit.slashedPath, dottedPath and statePath in 
 test.run('a planted call of slashedPath, dottedPath or statePath handed a whole name or path keeps the rule; one handed pieces joined is red', 0.4, judgesAll(FN_TITLE,
   ['[spirit.slashedPath(word), spirit.statePath(p), spirit.dottedPath(o.dir), spirit.slashedPath(String(id)), spirit.statePath(\'spirit/app/desk\')]'],
   ["spirit.slashedPath('spirit.' + word)", "spirit.statePath('spirit/app/' + name)", "spirit.dottedPath(a + '/' + b)", 'spirit.dottedPath(a + b)',
-    "spirit.dottedPath(parts.join('/'))", 'spirit.statePath(`spirit/${x}`)', "spirit.statePath('spirit/'.concat(x))", "spirit.slashedPath(path.join(a, b))"]), test.limit.quick);
+    "spirit.dottedPath(parts.join('/'))", 'spirit.statePath(`spirit/${x}`)', "spirit.statePath('spirit/'.concat(x))", "spirit.slashedPath(path.join(a, b))"]));
 function plantFile(body) {
   planted += 1;
   const rel = 'spirit/zz' + planted + '/script.js';
@@ -100,32 +100,32 @@ const BREAK_AWAY = [
   "function load(p) { return CALL(p); }\nfunction f(a, b) { return load(path.resolve(a, b)); }",
 ];
 test.run('a planted requireScript handed a name glued elsewhere in its file, by a helper, a variable or at its caller, is red; one held whole is green', 0.4,
-  judgesFiles([RS_TITLE], bodies(KEEP_AWAY, 'spirit.requireScript'), bodies(BREAK_AWAY, 'spirit.requireScript')), test.limit.quick);
+  judgesFiles([RS_TITLE], bodies(KEEP_AWAY, 'spirit.requireScript'), bodies(BREAK_AWAY, 'spirit.requireScript')));
 test.run('a planted slashedPath, dottedPath or statePath handed a name glued elsewhere in its file, by a helper, a variable or at its caller, is red; one held whole is green', 0.4,
   judgesFiles([FN_TITLE], [].concat(bodies(KEEP_AWAY, 'spirit.slashedPath'), bodies(KEEP_AWAY, 'spirit.dottedPath'), bodies(KEEP_AWAY, 'spirit.statePath')),
-    [].concat(bodies(BREAK_AWAY, 'spirit.slashedPath'), bodies(BREAK_AWAY, 'spirit.dottedPath'), bodies(BREAK_AWAY, 'spirit.statePath'))), test.limit.quick);
+    [].concat(bodies(BREAK_AWAY, 'spirit.slashedPath'), bodies(BREAK_AWAY, 'spirit.dottedPath'), bodies(BREAK_AWAY, 'spirit.statePath'))));
 test.run('a planted branch path made from a word by join, concat, a template or path.resolve is red, as by +', 0.4, judgesAll(
   'no product script makes a branch path from a single word: nothing joins spirit/ or spirit/app/ with a name',
   ["'spirit/app/desk'", "['spirit', 'app', 'desk'].join('/')"],
-  ["'spirit/' + word", "['spirit', word].join('/')", "['spirit/app', name].join('/')", "'spirit/'.concat(word)", '`spirit/${word}`', '`spirit/app/${name}`', "path.resolve(root, 'spirit', word)"]), test.limit.quick);
+  ["'spirit/' + word", "['spirit', word].join('/')", "['spirit/app', name].join('/')", "'spirit/'.concat(word)", '`spirit/${word}`', '`spirit/app/${name}`', "path.resolve(root, 'spirit', word)"]));
 test.run('a planted state path made from a name by join, concat, a template or path.resolve is red, as by +', 0.4, judgesAll(
   'no product script but the spirit object makes a state path from a name: each asks spirit.statePath',
   ["spirit.statePath(p)", "path.join(root, 'spirit', 'state', 'identity.json')"],
-  ["'spirit/state/' + name", "['spirit', 'state', name].join('/')", "'spirit/state/'.concat(name)", '`spirit/state/${name}`', "path.resolve(root, 'spirit', 'state', name)"]), test.limit.quick);
+  ["'spirit/state/' + name", "['spirit', 'state', name].join('/')", "'spirit/state/'.concat(name)", '`spirit/state/${name}`', "path.resolve(root, 'spirit', 'state', name)"]));
 test.run('a planted app path made from a name by join, concat, a template or path.resolve is red, as by +', 0.4, judgesAll(
   'no product script builds an app\'s path from a name: no \'spirit/app/\' + a name, no path.join of \'app\' with one',
   ["'spirit/app/desk'"],
-  ["'spirit/app/' + name", "['spirit', 'app', name].join('/')", "'spirit/app/'.concat(name)", '`spirit/app/${name}`', "path.resolve(root, 'spirit', 'app', name)"]), test.limit.quick);
+  ["'spirit/app/' + name", "['spirit', 'app', name].join('/')", "'spirit/app/'.concat(name)", '`spirit/app/${name}`', "path.resolve(root, 'spirit', 'app', name)"]));
 test.run('a planted type path or script.js path made from pieces by join, concat, a template or path.resolve is red, as by +', 0.4, judgesAll(
   'no product script builds a path to a type file or a script.js from pieces: no spirit/type/ joined with a name, no \'script.js\' appended or joined on',
   ["'spirit/type/string/label/script.js'"],
   ["dir + '/script.js'", "['spirit', 'type', x].join('/')", "'spirit/type/'.concat(x)", "path.resolve(root, 'spirit', 'type', x)",
-    "[dir, 'script.js'].join('/')", "dir.concat('/script.js')", "path.resolve(dir, 'script.js')", '`${dir}script.js`', '`${dir}/script.js?v=1`']), test.limit.quick);
+    "[dir, 'script.js'].join('/')", "dir.concat('/script.js')", "path.resolve(dir, 'script.js')", '`${dir}script.js`', '`${dir}/script.js?v=1`']));
 test.run('a planted requireScript handed pieces joined by join, concat, a template or path.join/resolve is red, as by +', 0.4, judgesAll(
   'every spirit.requireScript argument in product code is one path written out whole, never joined from pieces',
   ["spirit.requireScript('spirit/zzA/script.js')", 'spirit.requireScript(p)'],
   ["spirit.requireScript(dir + '/script.js')", "spirit.requireScript([dir, 'script.js'].join('/'))", "spirit.requireScript('spirit/'.concat(x))",
-    "spirit.requireScript(path.resolve(dir, 'script.js'))", 'spirit.requireScript(`${dir}/script.js`)']), test.limit.quick);
+    "spirit.requireScript(path.resolve(dir, 'script.js'))", 'spirit.requireScript(`${dir}/script.js`)']));
 
 const PLAIN_TITLE = 'spirit.requireScript is the only way a product script requires a module of the tree: its one plain require is the spirit object, the rest are node\'s own';
 plant('plain', 'spirit/zzWrites/script.js', '\'use strict\';\nrequire(\'../script.js\');\nconst fs = require(\'fs\');\n' +
@@ -133,4 +133,4 @@ plant('plain', 'spirit/zzWrites/script.js', '\'use strict\';\nrequire(\'../scrip
 plant('plain', 'spirit/zzReaches/script.js', '\'use strict\';\nrequire(\'../script.js\');\nconst other = require(\'../zzOther/script.js\');\n');
 test.run('a require of spirit written inside a string, with a // in it, keeps the plain-require rule; a plain require of a tree module is red', 0.6, async function () {
   return ((await judged('plain', PLAIN_TITLE, 'spirit/zzWrites/script.js')) === true && (await judged('plain', PLAIN_TITLE, 'spirit/zzReaches/script.js')) === false) || false;
-}, test.limit.quick);
+});

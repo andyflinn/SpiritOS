@@ -15,7 +15,7 @@ test.after(function () { try { fs.rmSync(tempFolder.path(ROUTE), { recursive: tr
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 
 const RUN = spirit.runRoot;
 const REPO = path.resolve(RUN, '..', '..');
@@ -71,50 +71,50 @@ test.run('a scratch tree is made of the tracked files and the planted scripts, i
   jobRun.output({ command: 'git', args: ['init', '-q'], cwd: root }); jobRun.output({ command: 'git', args: ['add', '-A'], cwd: root });
   const listed = Object.keys(TREE_PLANT).filter(function (f) { return jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run/' + f], cwd: root }).trim() !== ''; });
   return listed.length === Object.keys(TREE_PLANT).length || false;
-}, test.limit.long, { why: 'it copies every tracked file into a scratch tree' });
+}, { why: 'it copies every tracked file into a scratch tree' });
 
 test.run('an element that writes and mounts a child on a branch, the child searching it, listens: the check is green', 0.2, async function () {
   if (!run) return false;
   const l = await lineOf(LISTENS, WRITES);
   return (!!l && !l.red) || false;
-}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+}, { why: 'it runs the none runner in the scratch tree' });
 test.run('an element that writes and asks its child on a branch through a wrapper of the loader, keepAnswer, listens: the check is green', 0.2, async function () {
   if (!run) return false;
   const l = await lineOf(WRAPPED, WRITES);
   return (!!l && !l.red) || false;
-}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+}, { why: 'it runs the none runner in the scratch tree' });
 test.run('an element that writes and listens to nothing, no watch, no search, no child on a branch: the check is red', 0.2, async function () {
   if (!run) return false;
   const l = await lineOf(DEAF, WRITES);
   return (!!l && l.red) || false;
-}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+}, { why: 'it runs the none runner in the scratch tree' });
 test.run('a one-shot job app\'s element that requires the common element and calls its create is built on it: the check is green', 0.2, async function () {
   if (!run) return false;
   const l = await lineOf(JOB_FILLS, JOB_BUILT_TITLE);
   return (!!l && !l.red) || false;
-}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+}, { why: 'it runs the none runner in the scratch tree' });
 test.run('a one-shot job app\'s element that does not require the common element is not built on it: the check is red', 0.2, async function () {
   if (!run) return false;
   const l = await lineOf(JOB_ALONE, JOB_BUILT_TITLE);
   return (!!l && l.red) || false;
-}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+}, { why: 'it runs the none runner in the scratch tree' });
 test.run('a one-shot job app\'s element that fills the template and draws nothing of its own keeps the own-parts check green', 0.2, async function () {
   if (!run) return false;
   const l = await lineOf(JOB_FILLS, JOB_OWN_TITLE);
   return (!!l && !l.red) || false;
-}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+}, { why: 'it runs the none runner in the scratch tree' });
 test.run('a one-shot job app\'s element that draws a button of its own is red on the own-parts check', 0.2, async function () {
   if (!run) return false;
   const l = await lineOf(JOB_DRAWS, JOB_OWN_TITLE);
   return (!!l && l.red) || false;
-}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+}, { why: 'it runs the none runner in the scratch tree' });
 test.run('an element that draws through the CodeMirror element keeps the CodeMirror check green', 0.4, async function () {
   if (!run) return false;
   const l = await lineOf(CM_VIA, CM_TITLE);
   return (!!l && !l.red) || false;
-}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+}, { why: 'it runs the none runner in the scratch tree' });
 test.run('an element that calls CodeMirror itself, window.CodeMirror(host, ...), is red on the CodeMirror check', 0.4, async function () {
   if (!run) return false;
   const l = await lineOf(CM_DIRECT, CM_TITLE);
   return (!!l && l.red) || false;
-}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+}, { why: 'it runs the none runner in the scratch tree' });

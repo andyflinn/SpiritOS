@@ -31,25 +31,25 @@ const W = {};
 test.run('in a window, beside the real store, it stands at its path, spirit.app.pullorigin.client', 0.2, function () {
   try { Object.assign(W, world()); } catch (e) { return false; }
   return !!W.B || false;
-}, test.limit.quick);
+});
 test.run('it keeps nothing: it puts out no keep, status, watch or branch', 0.2, function () {
   if (!W.B) return false;
   return ['keep', 'status', 'watch', 'branch'].every(function (f) { return !(f in W.B); }) || false;
-}, test.limit.quick);
+});
 test.run('its branch hands out an empty object: no read, kept or watched, in its code', 0.2, function () {
   const own = fs.readFileSync(FILE, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
   return (/makeStore\(\s*OUT\s*,\s*'spirit\.app\.pullorigin'\s*,\s*function\s*\(\)\s*\{\s*return\s*\{\s*\}\s*;?\s*\}\s*\)/.test(own) && !/\.(?:set|get|watch|del)\(/.test(own)) || false;
-}, test.limit.quick);
+});
 test.run('it writes nothing: after it loads and a job of the app on the stream, its client\'s store holds nothing', 0.2, function () {
   if (!W.B) return false;
   const w = world();
   w.D.takeJob({ id: 'j1', module: 'spirit.app.pullorigin', data: {}, app: { job: { state: 'done', text: 'pullorigin: ok' } } }, HOME_KEY);
   return rowsHeld(w.B) === 0 || false;
-}, test.limit.quick);
+});
 
 test.run('in node, requiring the interface spirit/app/pullorigin/script.js brings it, and it stands at its path, spirit.app.pullorigin.client', 0.2, async function () {
   const s = globalThis.spirit;
   try { await Promise.resolve(s.requireScript('spirit/app/pullorigin/script.js')); } catch (e) { return false; }
   const B = s.app && s.app.pullorigin && s.app.pullorigin.client;
   return (!!B && typeof B === 'object') || false;
-}, test.limit.quick);
+});

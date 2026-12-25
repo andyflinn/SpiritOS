@@ -63,14 +63,14 @@ test.run('it loads and hands out create and send', 0.2, async function () {
   F = PAGE_LOAD.runAsPage(FILE);
   await tick();
   return (!!F && typeof F.create === 'function' && typeof F.send === 'function') || false;
-}, test.limit.quick);
+});
 test.run('its fields stand in Andy\'s order: invite name, invite token, my public label, then Claim', 0.2, function () {
   if (!F) return false;
   b = box();
   made = F.create(b, { key: function () { return 'KR'; }, claimed: function (r) { heard.push(r); } });
   const order = ['sp-invite-label', 'sp-invite-token', 'sp-invite-mine', 'sp-invite-go'].map(function (c) { return b.html.indexOf(c); });
   return (order.every(function (i) { return i !== -1; }) && order[0] < order[1] && order[1] < order[2] && order[2] < order[3] && /Invite name[\s\S]*Invite token[\s\S]*My public label/.test(b.html)) || false;
-}, test.limit.quick);
+});
 test.run('a claim goes through contact.claim with the relay\'s key, the token as invite and the name on it as inviteLabel', 0.2, async function () {
   if (!made) return false;
   answer = { ok: true };
@@ -78,39 +78,39 @@ test.run('a claim goes through contact.claim with the relay\'s key, the token as
   await press();
   const c = claims[claims.length - 1] || {};
   return (c.key === 'KR' && c.invite === 'zzToken' && c.inviteLabel === 'zzWord' && c.name === 'Me') || false;
-}, test.limit.quick);
+});
 test.run('a seat taken is said and heard by the mounter', 0.2, function () {
   return (/claimed/.test(said()) && heard.length === 1) || false;
-}, test.limit.quick);
+});
 test.run('left empty, the public label is the invite name', 0.2, async function () {
   fill('zzWord', 'zzToken', '');
   await press();
   return ((claims[claims.length - 1] || {}).name === 'zzWord') || false;
-}, test.limit.quick);
+});
 test.run('a token without the name on it is refused before the wire', 0.2, async function () {
   const n = claims.length;
   fill('', 'zzToken', 'Me');
   await press();
   return (claims.length === n && /name the owner put on it/.test(said())) || false;
-}, test.limit.quick);
+});
 test.run('nothing typed at all is refused before the wire', 0.2, async function () {
   const n = claims.length;
   fill('', '', '');
   await press();
   return (claims.length === n && /invite name/.test(said())) || false;
-}, test.limit.quick);
+});
 test.run('a public label the label type refuses is said and not sent', 0.2, async function () {
   const n = claims.length;
   fill('zzWord', 'zzToken', 'x'.repeat(500));
   await press();
   return (claims.length === n && said() !== '' && !/claimed/.test(said())) || false;
-}, test.limit.quick);
+});
 test.run('the owner claims with no token: the name alone is sent, with no invite', 0.2, async function () {
   fill('', '', 'Owner');
   await press();
   const c = claims[claims.length - 1] || {};
   return (c.name === 'Owner' && !('invite' in c) && !('inviteLabel' in c)) || false;
-}, test.limit.quick);
+});
 test.run('a refusal from the node is said, and the mounter hears nothing', 0.2, async function () {
   const before = heard.length;
   refusal = { body: { ok: false, error: 'invite already used' } };
@@ -118,14 +118,14 @@ test.run('a refusal from the node is said, and the mounter hears nothing', 0.2, 
   await press();
   refusal = null;
   return (/already used/.test(said()) && heard.length === before) || false;
-}, test.limit.quick);
+});
 test.run('a seat already this node\'s, a 409 with mine, counts as taken', 0.2, async function () {
   refusal = { status: 409, body: { ok: false, mine: true } };
   fill('zzWord', 'zzToken', 'Me');
   await press();
   refusal = null;
   return /already yours/.test(said()) || false;
-}, test.limit.quick);
+});
 test.run('with relays and no key handed, it draws a dropdown of them and claims on the one picked', 0.2, async function () {
   const b2 = box();
   F.create(b2, { relays: [{ key: 'KA', url: 'wss://a', label: 'A' }, { key: 'KB', url: 'wss://b', label: 'B' }] });
@@ -135,7 +135,7 @@ test.run('with relays and no key handed, it draws a dropdown of them and claims 
   b2.querySelector('.sp-invite-label').value = 'w'; b2.querySelector('.sp-invite-token').value = 't'; b2.querySelector('.sp-invite-mine').value = 'Me';
   b2.querySelector('.sp-invite-go').click(); await tick(); await tick();
   return ((claims[claims.length - 1] || {}).key === 'KB') || false;
-}, test.limit.quick);
+});
 test.run('Enter in one of its fields is the button', 0.2, async function () {
   const n = claims.length;
   fill('zzWord', 'zzToken', 'Me');
@@ -143,8 +143,8 @@ test.run('Enter in one of its fields is the button', 0.2, async function () {
   b.fire('keydown', { key: 'Enter', target: field });
   await tick(); await tick();
   return (claims.length === n + 1) || false;
-}, test.limit.quick);
+});
 test.run('destroy leaves the container empty', 0.2, function () {
   made.destroy();
   return (b.html === '') || false;
-}, test.limit.quick);
+});

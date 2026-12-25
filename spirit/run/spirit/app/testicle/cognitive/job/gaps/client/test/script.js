@@ -28,10 +28,10 @@ const W = {};
 test.run('in a window, beside the real store, it stands at its path, spirit.app.testicle.cognitive.job.gaps.client', 0.2, function () {
   try { Object.assign(W, world()); } catch (e) { return false; }
   return !!W.B || false;
-}, test.limit.quick);
+});
 test.run('it writes nothing: after it loads and a job of the app on the stream, its client\'s store holds nothing', 0.2, function () {
   if (!W.B) return false;
   const w = world();
   w.D.takeJob({ id: 'j1', module: 'spirit.app.testicle.cognitive.job.gaps', data: {}, app: { job: { state: 'done', text: 'asked 1 of 1' } } }, HOME_KEY);
   return rowsHeld(w.B) === 0 || false;
-}, test.limit.quick);
+});

@@ -27,47 +27,47 @@ test.run('a scratch node comes up, with a Chrome on its face page', 0.2, async f
   if (!node.up || chrome.error) return false;
   await chrome.send('Page.navigate', { url: node.base + '/' });
   return (await until(function () { return chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000)) ? true : false;
-}, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
+}, { why: 'it starts a scratch node and opens Chrome' });
 test.run('it loads through spirit.requireScript and is spirit.element.search.app.changeAppLabel', 0.2, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
   loaded = await chrome.evaluate('spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/search/app/changeAppLabel/script.js"); }).then(function () { return !!(spirit.element.search.app.changeAppLabel && spirit.element.search.app.changeAppLabel.create); }, function () { return false; })');
   return loaded === true ? true : false;
-}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('create, given a host and an app\'s key, answers an object with destroy', 0.2, async function () {
   if (loaded !== true) return false;
   made = await chrome.evaluate('(function () { var b = document.createElement("div"); b.id = "l"; document.body.appendChild(b); window.__l = spirit.element.search.app.changeAppLabel.create(b, { key: "spirit.app.agent" }); return !!window.__l && typeof window.__l.destroy === "function"; }())');
   return made === true ? true : false;
-}, test.limit.quick);
+});
 
 test.run('it draws one row form, whose box holds the app\'s label, Agent', 0.2, async function () {
   if (made !== true) return false;
   return (await until(function () { return seen().then(function (v) { return v.forms === 1 && v.input === 'Agent'; }); }, 10000)) ? true : false;
-}, test.limit.quick);
+});
 test.run('the row form shows ✏️, the word Label, and a Change button', 0.2, async function () {
   if (made !== true) return false;
   const v0 = await seen();
   return /✏/.test(v0.text) && /Label/.test(v0.text) && v0.button === 'Change' ? true : false;
-}, test.limit.quick);
+});
 
 test.run('Change writes the new label, and the app\'s row says it', 0.2, async function () {
   if (made !== true) return false;
   try { busyAt = JSON.parse(await chrome.evaluate('(function () { var i = document.querySelector("#l input"); i.value = "Zz Renamed"; i.dispatchEvent(new Event("input", { bubbles: true })); var b = document.querySelector("#l button"); b.click(); return new Promise(function (r) { setTimeout(r, 0); }).then(function () { return JSON.stringify({ disabled: b.disabled, mark: !!b.querySelector(".shell-busy") }); }); }())')); } catch (e) { busyAt = null; }
   return (await until(function () { return labelOf(AGENT).then(function (l) { return l === 'Zz Renamed'; }); }, 10000)) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('pressed, Change stays busy while the node is asked: disabled, with its turning mark', 0.2, function () {
   if (!busyAt) return false;
   return busyAt.disabled === true && busyAt.mark === true ? true : false;
-}, test.limit.quick);
+});
 
 test.run('its box follows the row', 0.2, async function () {
   if (made !== true) return false;
   await chrome.evaluate('document.activeElement && document.activeElement.blur && document.activeElement.blur(); 1');
   await ask('spirit.app.label', { key: AGENT, label: 'Zz From Elsewhere' });
   return (await until(function () { return seen().then(function (v) { return v.input === 'Zz From Elsewhere'; }); }, 10000)) ? true : false;
-}, test.limit.quick);
+});
 test.run('destroy empties its host', 0.2, async function () {
   if (made !== true) return false;
   const empty = await chrome.evaluate('(function () { window.__l.destroy(); return document.getElementById("l").children.length === 0; }())');
   return empty === true ? true : false;
-}, test.limit.quick);
+});

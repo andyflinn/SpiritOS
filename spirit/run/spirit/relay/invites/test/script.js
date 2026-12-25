@@ -33,31 +33,31 @@ test.run('an invite added on a scratch relay root is listed', 0.2, function () {
   const all = I.load(ROOT);
   if (!all.some(function (r) { return r.token === 'world-token'; })) { ROOT = null; return false; }
   return true;
-}, test.limit.quick);
+});
 
 test.run('normalizeDays keeps whole days from 1 to 15 and makes nothing, zero or junk 7', 0.2, function () {
   const got = [undefined, 0, -3, 'x', 1, 3.9, 15, 99].map(I.normalizeDays);
   return short(got) === short([7, 7, 7, 7, 1, 3, 15, 15]) || false;
-}, test.limit.quick);
+});
 test.run('normalizeToken trims a token and makes nothing empty', 0.2, function () {
   const got = ['  dog  ', null, undefined, 42].map(I.normalizeToken);
   return short(got) === short(['dog', '', '', '42']) || false;
-}, test.limit.quick);
+});
 test.run('newToken is 16 random bytes in hex, a new one each time', 0.2, function () {
   const a = I.newToken(); const b = I.newToken();
   return (/^[0-9a-f]{32}$/.test(a) && a !== b) || false;
-}, test.limit.quick);
+});
 
 test.run('add refuses an invite with no label', 0.2, function () {
   if (!ROOT) return false;
   try { I.add(ROOT, { label: '   ' }); return false; } catch (e) { return /invite label required/.test(String(e && e.message)) || false; }
-}, test.limit.quick);
+});
 test.run('add stores the row it answers: the token trimmed, the label trimmed, the inviter', 0.2, function () {
   if (!ROOT) return false;
   const row = I.add(ROOT, { label: ' saint ', token: '  spoken  ', expiresAt: FUTURE, invitedBy: 'andy' });
   const kept = I.load(ROOT).filter(function (r) { return r.token === 'spoken'; })[0];
   return (row.token === 'spoken' && row.label === 'saint' && row.invitedBy === 'andy' && !!kept && kept.label === 'saint') || false;
-}, test.limit.quick);
+});
 test.run('add with no token mints one, and with no expiry the invite lives the normalized days', 0.2, function () {
   if (!ROOT) return false;
   const t0 = Date.now();
@@ -65,21 +65,21 @@ test.run('add with no token mints one, and with no expiry the invite lives the n
   const at = typeof row.expiresAt === 'number' ? row.expiresAt : Date.parse(row.expiresAt);
   const ms = at - t0;
   return (/^[0-9a-f]{32}$/.test(row.token) && ms > 15 * 86400000 - 60000 && ms <= 15 * 86400000 + 60000) || false;
-}, test.limit.quick);
+});
 
 test.run('match of the token and its label answers ok and the invite', 0.2, function () {
   if (!ROOT) return false;
   I.add(ROOT, { label: 'john', token: 'match-token', expiresAt: FUTURE });
   const m = I.match(ROOT, ' match-token ', ' john ');
   return (m.ok === true && m.invite && m.invite.label === 'john') || false;
-}, test.limit.quick);
+});
 test.run('match refuses with 403 a token not given, not found, under another label, or expired', 0.2, function () {
   if (!ROOT) return false;
   I.add(ROOT, { label: 'late', token: 'expired-token', expiresAt: PAST });
   const got = [I.match(ROOT, '', 'john'), I.match(ROOT, 'no-such', 'john'), I.match(ROOT, 'match-token', 'jane'), I.match(ROOT, 'expired-token', 'late')];
   const errs = got.map(function (m) { return m.ok === false && m.status === 403 ? m.error : null; });
   return short(errs) === short(['invite required', 'invite not found', 'invite label mismatch', 'invite expired']) || false;
-}, test.limit.quick);
+});
 
 test.run('consume answers the row and deletes it: a spent token is then "invite not found", never "already used"', 0.2, function () {
   if (!ROOT) return false;
@@ -88,11 +88,11 @@ test.run('consume answers the row and deletes it: a spent token is then "invite 
   const after = I.match(ROOT, 'spent-token', 'claimer');
   const listed = I.load(ROOT).some(function (r) { return r.token === 'spent-token'; });
   return (!!row && row.label === 'claimer' && !listed && after.error === 'invite not found') || false;
-}, test.limit.quick);
+});
 test.run('consume of an unknown token answers null', 0.2, function () {
   if (!ROOT) return false;
   return I.consume(ROOT, 'never-was') === null || false;
-}, test.limit.quick);
+});
 
 test.run('revokeInvite removes every invite of that label, an unclaimed one too, and answers the count', 0.2, function () {
   if (!ROOT) return false;
@@ -101,13 +101,13 @@ test.run('revokeInvite removes every invite of that label, an unclaimed one too,
   const n = I.revokeInvite(ROOT, ' twin ');
   const left = I.load(ROOT).filter(function (r) { return r.label === 'twin'; });
   return (n === 2 && left.length === 0) || false;
-}, test.limit.quick);
+});
 test.run('revokeInvite with no label revokes nothing', 0.2, function () {
   if (!ROOT) return false;
   const before = I.load(ROOT).length;
   const n = I.revokeInvite(ROOT, '  ');
   return (n === 0 && I.load(ROOT).length === before) || false;
-}, test.limit.quick);
+});
 
 test.run('sweepExpired removes the expired and keeps the live', 0.2, function () {
   if (!ROOT) return false;
@@ -116,11 +116,11 @@ test.run('sweepExpired removes the expired and keeps the live', 0.2, function ()
   I.sweepExpired(ROOT);
   const tokens = I.load(ROOT).map(function (r) { return r.token; });
   return (tokens.indexOf('sweep-old') === -1 && tokens.indexOf('expired-token') === -1 && tokens.indexOf('sweep-new') !== -1) || false;
-}, test.limit.quick);
+});
 test.run('sweepExpired takes the time it is given', 0.2, function () {
   if (!ROOT) return false;
   I.add(ROOT, { label: 'soon', token: 'sweep-soon', expiresAt: Date.parse('2050-01-01T00:00:00.000Z') });
   I.sweepExpired(ROOT, Date.parse('2060-01-01T00:00:00.000Z'));
   const tokens = I.load(ROOT).map(function (r) { return r.token; });
   return (tokens.indexOf('sweep-soon') === -1 && tokens.indexOf('sweep-new') !== -1) || false;
-}, test.limit.quick);
+});

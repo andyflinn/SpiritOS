@@ -82,41 +82,41 @@ test.run('a process of a scratch run root naming a fake node runs processJob by 
   T.root = scratchRoot(T.node.port);
   T.o = await observe(T.root, 'spirit.app.zzjob');
   return (!!T.o && !T.o.threw) || false;
-}, test.limit.slow, { why: 'it runs processJob in a child process' });
+}, { why: 'it runs processJob in a child process' });
 test.run('spirit/job/processjob/script.js exposes an object holding watch, settled, report, log, complete, fail, publish, cycle, start, progress and end', 0.2, function () {
   return (!!T.o && JSON.stringify(T.o.verbs) === JSON.stringify(VERBS.slice().sort())) || false;
-}, test.limit.quick);
+});
 const published = function () { return T.node ? T.node.asked.filter(function (b) { return b.call === 'spirit.publish'; }).map(function (b) { return b.args || {}; }) : []; };
 test.run('start, progress and end publish by spirit.publish with the job\'s id, in that order', 0.2, function () {
   const states = published().map(function (u) { return u.app && u.app.job && u.app.job.state; }).filter(Boolean);
   return (published().length > 0 && published().every(function (u) { return u.id === 'spirit.app.zzjob'; }) && JSON.stringify(states) === JSON.stringify(['start', 'progress', 'progress', 'end'])) || false;
-}, test.limit.quick);
+});
 const progresses = function () { return published().map(function (u) { return u.app && u.app.job; }).filter(function (j) { return j && j.state === 'progress'; }); };
 test.run('progress given a fourth argument, the eta in ms, publishes it as app.job.eta of that progress', 0.4, function () {
   const p = progresses().filter(function (j) { return j.text === 'zzeta'; })[0];
   return (!!p && p.eta === 91000 && p.done === 2 && p.total === 2) || false;
-}, test.limit.quick);
+});
 test.run('progress given no fourth argument publishes no eta at all', 0.4, function () {
   const p = progresses().filter(function (j) { return j.text === 'half'; })[0];
   return (!!p && !('eta' in p)) || false;
-}, test.limit.quick);
+});
 test.run('a second start while a job is open is refused job-open', 0.2, function () {
   return (!!T.o && T.o.startAgain === 'job-open') || false;
-}, test.limit.quick);
+});
 test.run('a function given to watch is told what start, progress and end publish', 0.2, function () {
   return (!!T.o && JSON.stringify(T.o.watched) === JSON.stringify(['start', 'progress', 'progress', 'end'])) || false;
-}, test.limit.quick);
+});
 test.run('report goes out by spirit.publish with the job\'s id and its patch', 0.2, function () {
   return published().some(function (u) { return u.id === 'spirit.app.zzjob' && u.data && u.data.reported === true; }) || false;
-}, test.limit.quick);
+});
 test.run('settled resolves only once every report sent has been answered', 0.2, function () {
   return (!!T.o && T.o.settled === true) || false;
-}, test.limit.quick);
+});
 test.run('it posts nothing but spirit.publish: no job.update', 0.2, function () {
   return (!!T.node && T.node.asked.length > 0 && !T.node.asked.some(function (b) { return b.call === 'job.update'; })) || false;
-}, test.limit.quick);
+});
 test.run('in a process the node did not start as a job, report is refused no-job', 0.2, async function () {
   if (!T.root) return false;
   T.none = await observe(T.root, '');
   return (!!T.none && T.none.noJob === 'no-job') || false;
-}, test.limit.slow, { why: 'it runs processJob in a child process' });
+}, { why: 'it runs processJob in a child process' });

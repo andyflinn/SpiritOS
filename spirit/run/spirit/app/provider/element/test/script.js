@@ -58,13 +58,13 @@ test.run('the provided node is handed two providers and a pairing, and Chrome on
   await page('window.spirit.readyPromise.then(function () { return true; })');
   await page(HELPERS);
   return (W.alpha !== '' && W.beta !== '' && W.pair !== '') || false;
-}, test.limit.slow, { why: 'a node and a browser are started' });
+}, { why: 'a node and a browser are started' });
 
 test.run('it draws the providers as a pane, with their Add form', 0.2, async function () {
   await mount('a', {});
   const ok = await soon(function () { return page("T.shown('a', 'button').some(function (b) { return b.textContent.trim() === 'Add'; })"); });
   return (!!ok && !!(await says('a', 'zalpha')) && !!(await says('a', 'http://127.0.0.1:8882/v1'))) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('a provider pressed is opened through the open it was handed', 0.2, async function () {
   await page("(function () { window.zopened = []; return true; }())");
   await page("Promise.resolve(spirit.requireScript(MODULEPATH)).then(function (M) { var d = document.createElement('div'); d.id = 'o'; d.style.cssText = 'position:fixed;top:0;left:0;width:900px;height:600px;background:#fff;z-index:100000;display:flex;flex-direction:column'; document.body.appendChild(d); T.mounts.o = { box: d, made: M.create(d, { open: function (k) { window.zopened.push(k); return Promise.resolve({ set: function () {}, hide: function () {} }); } }) }; return true; })".replace('MODULEPATH', JSON.stringify(MODULE)));
@@ -72,10 +72,10 @@ test.run('a provider pressed is opened through the open it was handed', 0.2, asy
   await soon(function () { return page("(function () { var c = T.shown('o', 'tr[data-key] td[data-field=label]').filter(function (x) { return x.textContent.trim() === 'zalpha'; })[0]; if (!c) return false; c.click(); return true; }())"); });
   const got = await soon(function () { return page('window.zopened.length ? window.zopened[0] : false'); });
   return (!!got && (await page('window.zopened[0]')) === 'provider/' + W.alpha) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('destroy takes what it drew away', 0.2, async function () {
   return (await page('(function () { var m = T.mounts.o; if (!m || !m.made) return false; m.made.destroy(); return m.box.innerText.trim() === ""; }())')) === true;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 
 {
 const KEY = 'sk-ui-red-0123456789abcdef';
@@ -118,31 +118,31 @@ test.run('the provided node is handed a provider and a pairing, and Chrome on it
     " document.body.appendChild(d); A.create(d, {}); return true; }, function () { return false; })");
   await page(HELPERS);
   return (W.provider !== '' && W.offer !== '' && made === true) || false;
-}, test.limit.slow, { why: 'a node and a browser are started' });
+}, { why: 'a node and a browser are started' });
 
 test.run('the list shows the provider\'s label and url', 0.2, async function () {
   return (await soon(async function () { const t = await page('T.text()'); return !!t && t.indexOf('seeded') !== -1 && t.indexOf('http://127.0.0.1:8888/v1') !== -1; })) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('the add row picks its icon with the icon picker', 0.2, async function () {
   return (await soon(function () { return page("T.shown('.icon-selector').length === 1"); })) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('pressing a row opens its detail, with the label and url to edit', 0.2, async function () {
   await page("T.shown('tr[data-key] td[data-field=label]')[0].click()");
   return (await soon(function () { return page("!!T.valued('seeded') && !!T.valued('http://127.0.0.1:8888/v1')"); })) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('the detail picks the icon with the icon picker', 0.2, async function () {
   return (await soon(function () { return page("T.shown('.icon-selector').length > 0"); })) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('the detail shows that the key is set, and never the key', 0.2, async function () {
   return (await soon(async function () {
     const p = await page("(function () { var k = T.shown('input[data-secret=key]')[0]; return k ? [k.value, k.placeholder, T.root().innerHTML.indexOf('" + KEY + "')] : null; })()");
     return !!p && p[0] === '' && /^set/.test(p[1]) && p[2] === -1;
   })) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('going through the key field without typing keeps the key', 0.2, async function () {
   const there = await page("(function () { var k = T.shown('input[data-secret=key]')[0]; if (!k) return false; k.focus(); k.dispatchEvent(new Event('change', { bubbles: true })); k.blur(); return true; })()");
   return (there === true && (await secrets()) === 'key') || false;
-}, test.limit.quick);
+});
 test.run('removing the key takes two presses', 0.2, async function () {
   const first = await page("(function () { var b = T.button('Remove key')[0]; if (!b) return false; b.click(); return true; })()");
   await soon(function () { return page("T.shown('button[data-armed]').length > 0"); });
@@ -150,42 +150,42 @@ test.run('removing the key takes two presses', 0.2, async function () {
   await page("(function () { var b = T.shown('button[data-armed]')[0]; if (b) b.click(); })()");
   const gone = await soon(async function () { return (await secrets()) === ''; });
   return (first === true && after === 'key' && gone) || false;
-}, test.limit.slow, { why: 'it waits for the node to hold it' });
+}, { why: 'it waits for the node to hold it' });
 test.run('a key typed is saved, and the field is emptied', 0.2, async function () {
   const typed = await page("(function () { var k = T.shown('input[data-secret=key]')[0]; if (!k) return false; T.type(k, '" + NEW_KEY + "'); return true; })()");
   const saved = await soon(async function () { return (await secrets()) === 'key'; });
   const left = await page("(T.shown('input[data-secret=key]')[0] || {}).value");
   return (typed === true && saved && left === '') || false;
-}, test.limit.slow, { why: 'it waits for the node to hold it' });
+}, { why: 'it waits for the node to hold it' });
 test.run('a label changed and left is saved', 0.2, async function () {
   await page("(function () { var i = T.valued('seeded'); if (i) T.type(i, 'renamed'); })()");
   return (await soon(async function () { const r = await row(); return !!r && r.label === 'renamed'; })) || false;
-}, test.limit.slow, { why: 'it waits for the node to hold it' });
+}, { why: 'it waits for the node to hold it' });
 test.run('the detail lists the provider\'s pairing', 0.2, async function () {
   return (await soon(async function () { const t = await page('T.text()'); return !!t && t.indexOf('seedchat') !== -1; })) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('deleting a provider a pairing names takes two presses, is refused, and says so', 0.2, async function () {
   const pressed = await page("(function () { var b = T.button('Delete').pop(); if (!b) return false; b.scrollIntoView(); b.click(); return true; })()");
   await soon(function () { return page("T.shown('button[data-armed]').length > 0"); });
   await page("(function () { var b = T.shown('button[data-armed]')[0]; if (b) b.click(); })()");
   const said = await soon(async function () { const t = await page('T.text()'); return /pairing/i.test(String(t).split('Delete this provider')[1] || ''); });
   return (pressed === true && said && !!(await row())) || false;
-}, test.limit.slow, { why: 'it waits for the node to answer' });
+}, { why: 'it waits for the node to answer' });
 const SAYS = "(function () { return [T.text()].concat(T.shown('input').map(function (i) { return i.placeholder; })).join(' '); })()";
 const GONE = /model|price|spent|since/i;
 test.run('the provider\'s detail and its pairing rows show no model and no cost', 0.2, async function () {
   const t = await page(SAYS);
   return (typeof t === 'string' && t.indexOf('seedchat') !== -1 && !GONE.test(t)) || false;
-}, test.limit.quick);
+});
 test.run('a pairing opens with its label to edit, and no model and no cost', 0.2, async function () {
   await page("(function () { var c = T.shown('td[data-field=label]').filter(function (e) { return e.textContent.trim() === 'seedchat'; })[0]; if (c) { c.scrollIntoView(); c.click(); } })()");
   const open = await soon(function () { return page("!!T.valued('seedchat')"); });
   const t = await page(SAYS);
   return (open && typeof t === 'string' && !GONE.test(t)) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('a pairing\'s label changed and left is saved', 0.2, async function () {
   const typed = await page("(function () { var i = T.valued('seedchat'); if (!i) return false; T.type(i, 'rechat'); return true; })()");
   const saved = await soon(async function () { const o = await call('spirit.provider.offer.get', { id: W.offer }); return !!o && o.label === 'rechat'; });
   return (typed === true && saved) || false;
-}, test.limit.slow, { why: 'it waits for the node to hold it' });
+}, { why: 'it waits for the node to hold it' });
 }

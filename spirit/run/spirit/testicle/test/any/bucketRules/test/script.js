@@ -24,7 +24,7 @@ const TOO_BIG = plant('spirit/zz/toobig/script.js', "'use strict';\nmodule.expor
 const RULE_TITLE = 'it seats every row a search offers its bucket, the words only ranking';
 async function verdict(scriptPath, title) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks(scriptPath, { test: T, run: PLANT, spirit: SPIRIT, node: { node: null } });
   for (const t of kept) {
     let v = null;
@@ -36,19 +36,19 @@ async function verdict(scriptPath, title) {
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('a planted script that seats every row it is offered keeps the rule', 0.4, async function () {
   return (await verdict(KEEPS, RULE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted script that seats a row only under "if (score > 0)" is red', 0.4, async function () {
   return (await verdict(GUARDED, RULE_TITLE)) === false;
-}, test.limit.quick);
+});
 test.run('a planted script that returns before the seat when the score is not above 0 is red', 0.4, async function () {
   return (await verdict(RETURNS, RULE_TITLE)) === false;
-}, test.limit.quick);
+});
 test.run('a planted script that continues before the seat when the score is not above 0 is red', 0.4, async function () {
   return (await verdict(CONTINUES, RULE_TITLE)) === false;
-}, test.limit.quick);
+});
 test.run('a planted script that leaves out a row too big for its answer, a size and no score, keeps the rule', 0.4, async function () {
   return (await verdict(TOO_BIG, RULE_TITLE)) === true;
-}, test.limit.quick);
+});

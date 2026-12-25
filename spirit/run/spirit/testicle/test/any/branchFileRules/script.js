@@ -60,18 +60,18 @@ function every() {
   const products = function () { return (E.elementFiles || []).filter(function (f) { return /\.(js|html)$/.test(f) && !underTest(f); }); };
   test.over('no branch keeps an api.js or a data.js: its reads are its client/script.js', 0.4, function () {
     return floor(products(), 100);
-  }, function (f) { return !OLD_BRANCH_FILE.test(f); }, test.limit.quick);
+  }, function (f) { return !OLD_BRANCH_FILE.test(f); });
   test.over('no product file loads a branch file by the branch name: each is required by its full path', 0.4, function () {
     return floor(products(), 100);
-  }, function (f) { return !codeLinesMatching(f, BY_NAME_LOADER).length; }, test.limit.quick);
+  }, function (f) { return !codeLinesMatching(f, BY_NAME_LOADER).length; });
 }
 
 function oneFile() {
   if (/\.(js|html)$/.test(rel)) {
       if (!underTest(rel)) test.run('it loads no branch file by the branch name, only by its full path', 0.4, function () {
         return !codeLinesMatching(rel, BY_NAME_LOADER).length;
-      }, test.limit.quick);
-      test.run('its file is no api.js and no data.js', 0.4, function () { return !OLD_BRANCH_FILE.test(rel) || false; }, test.limit.quick);
+      });
+      test.run('its file is no api.js and no data.js', 0.4, function () { return !OLD_BRANCH_FILE.test(rel) || false; });
   }
 }
 

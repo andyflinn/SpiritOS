@@ -26,33 +26,33 @@ test.run('a scratch node comes up, with two provider rows', 0.2, async function 
   W.one = idOf(await call('spirit.provider.add', { icon: '🦙', label: 'one', url: 'http://127.0.0.1:8888/v1' }));
   W.two = idOf(await call('spirit.provider.add', { icon: '☁', label: 'two', url: 'http://127.0.0.1:9999/v1' }));
   return (W.one !== '' && W.two !== '') || false;
-}, test.limit.slow, { why: 'a node is started' });
+}, { why: 'a node is started' });
 
 test.run('add pairing an api with a provider row answers the new row\'s id', 0.2, async function () {
   W.first = idOf(await ask('add', full(W.one, { default: true })));
   return W.first !== '' || false;
-}, test.limit.quick);
+});
 test.run('get answers the pairing\'s api, provider, icon, label and default', 0.2, async function () {
   const g = await row(W.first);
   return (!!W.first && !!g && g.api === API && g.provider === W.one && g.icon === '💬' && g.label === 'chat' && g.default === true) || false;
-}, test.limit.quick);
+});
 test.run('a pairing holds no spent and no spentSince', 0.2, async function () {
   const g = await row(W.first);
   return (!!g && !('spent' in g) && !('spentSince' in g)) || false;
-}, test.limit.quick);
+});
 test.run('the same api and provider may stand in two rows, each with its own id', 0.2, async function () {
   W.second = idOf(await ask('add', full(W.one, { label: 'other' })));
   return (W.second !== '' && W.second !== W.first) || false;
-}, test.limit.quick);
+});
 test.run('an api has one default row: setting default on another takes it from the first', 0.2, async function () {
   const r = await ask('set', { id: W.second, default: true });
   const a = await row(W.first);
   const b = await row(W.second);
   return (ok(r) && r.body.id === W.second && !!a && !!b && a.default === false && b.default === true) || false;
-}, test.limit.quick);
+});
 test.run('add naming a provider row that is not there is refused', 0.2, async function () {
   return (!!W.first && refused(await ask('add', full(W.first)))) || false;
-}, test.limit.quick);
+});
 test.run('a pairing of openaichat takes no model and no price', 0.2, async function () {
   const r = await ask('add', full(W.one, { label: 'sent a model', settings: { model: 'red-model', priceIn: 2, priceOut: 10 } }));
   if (refused(r)) return !!W.first || false;
@@ -61,31 +61,31 @@ test.run('a pairing of openaichat takes no model and no price', 0.2, async funct
   if (id) await ask('delete', { id: id });
   const s = (g && g.settings) || {};
   return (!!g && !('model' in s) && !('priceIn' in s) && !('priceOut' in s)) || false;
-}, test.limit.quick);
+});
 
 test.run('search answers items and more, narrowed by api', 0.2, async function () {
   const yes = await ask('search', { text: '', api: API });
   const no = await ask('search', { text: '', api: 'spirit/api/none' });
   return (ok(yes) && ok(no) && typeof yes.body.more === 'boolean' && Array.isArray(yes.body.items) && yes.body.items.length === 2 && Array.isArray(no.body.items) && no.body.items.length === 0) || false;
-}, test.limit.quick);
+});
 test.run('search is narrowed by provider', 0.2, async function () {
   const yes = await ask('search', { text: '', provider: W.one });
   const no = await ask('search', { text: '', provider: W.two });
   return (ok(yes) && ok(no) && yes.body.items.length === 2 && no.body.items.length === 0) || false;
-}, test.limit.quick);
+});
 
 test.run('deleting a provider row that pairing rows name is refused, and the row stays', 0.2, async function () {
   const r = await call('spirit.provider.delete', { id: W.one });
   const g = await call('spirit.provider.get', { id: W.one });
   return (!!W.first && refused(r) && ok(g)) || false;
-}, test.limit.quick);
+});
 test.run('delete answers the id, and the pairing is gone', 0.2, async function () {
   const r = await ask('delete', { id: W.first });
   const s = await ask('search', { text: '' });
   return (!!W.first && ok(r) && r.body.id === W.first && ok(s) && s.text.indexOf(W.first) === -1 && s.text.indexOf(W.second) !== -1) || false;
-}, test.limit.quick);
+});
 test.run('once no pairing names it, the provider row is deleted', 0.2, async function () {
   await ask('delete', { id: W.second });
   const r = await call('spirit.provider.delete', { id: W.one });
   return (!!W.second && ok(r)) || false;
-}, test.limit.quick);
+});

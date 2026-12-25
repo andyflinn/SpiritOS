@@ -25,7 +25,7 @@ const EMPTY = run('empty', { path: 'spirit/type/string/file/script.js' });
 
 async function verdict(title, run) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? files() : files; if (!l || !l.length) return false; for (const f of l) { if ((await judge(f)) !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? files() : files; if (!l || !l.length) return false; for (const f of l) { if ((await judge(f)) !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   const write = process.stderr.write;
   process.stderr.write = function () { return true; };
   try {
@@ -42,40 +42,40 @@ const TITLE = 'every verb field that holds a time has the type spirit.type.numbe
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('verb files whose time fields are the UTC type, and whose spans (timeoutMs, grantedMs, patienceMs) and change numbers (changed, since) are plain numbers, keep the rule', 0.4, async function () {
   return (await verdict(TITLE, KEEPS)) === true;
-}, test.limit.quick);
+});
 test.run('a verb file whose field at is any other number type is red on the rule', 0.4, async function () {
   return (await verdict(TITLE, BREAKS)) === false;
-}, test.limit.quick);
+});
 test.run('a verb file whose field mtimeMs is a float is red on the rule: a name ending in Ms holds a time', 0.4, async function () {
   return (await verdict(TITLE, BREAKS_NAME)) === false;
-}, test.limit.quick);
+});
 test.run('a run whose verb files hold no time field has nothing to judge, and the rule is red: never green on nothing', 0.4, async function () {
   return (await verdict(TITLE, EMPTY)) === false;
-}, test.limit.quick);
+});
 test.run('the claim verb that holds only the UTC number claimed keeps the rule', 0.4, async function () {
   return (await verdict(TITLE, OLD_KEPT)) === true;
-}, test.limit.quick);
+});
 test.run('the claim verb that still holds its old string claimedAt is red on the rule', 0.4, async function () {
   return (await verdict(TITLE, OLD_ONLY)) === false;
-}, test.limit.quick);
+});
 test.run('a claim verb whose old string stays beside a number that is not the UTC type is red on the rule', 0.4, async function () {
   return (await verdict(TITLE, OLD_NEW)) === false;
-}, test.limit.quick);
+});
 test.run('a run holding none of the new numbers is red on the rule that asks for them', 0.4, async function () {
   return (await verdict('every old text time of a verb has its UTC number: claimed, and created on the desk chat and checks', EMPTY)) === false;
-}, test.limit.quick);
+});
 test.run('a verb field called seen as text, or expires as any other number, is red on the rule: both names hold a time', 0.4, async function () {
   return (await verdict(TITLE, BREAKS_SEEN)) === false;
-}, test.limit.quick);
+});
 
 const handTree = function (name, files) { const root = path.join(tempFolder(ROUTE + '/' + name), 'spirit', 'run'); Object.keys(files).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), files[f]); }); return root; };
 async function handed(run, scriptPath) {
   const kept = [];
   const seen = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; let ok = true; for (const f of l) { if ((await judge(f)) !== true) ok = false; } return ok; } }); }, after: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; let ok = true; for (const f of l) { if ((await judge(f)) !== true) ok = false; } return ok; } }); }, after: function () {} };
   const readFile = fs.readFileSync, readDir = fs.readdirSync;
   const rel = function (p) { return path.relative(run, String(p)).split(path.sep).join('/'); };
   const inTree = function (r) { if (r.indexOf('..') !== 0) seen.push(r); };
@@ -92,11 +92,11 @@ const HAND_TREE = handTree('handed', { 'spirit/zz/script.js': "'use strict';\nmo
 const HAND_CLEAN = 'spirit/yy/script.js', HAND_BROKEN = 'spirit/zz/script.js', HAND_TITLE = TITLE, HAND_OWN = ['spirit/yy/', 'spirit/yy/script.js', 'spirit/yy/get.json'];
 test.run('handed one script, it judges that script alone: a broken script elsewhere in the tree leaves it green', 0.4, async function () {
   return (await handed(HAND_TREE, HAND_CLEAN)).verdicts[HAND_TITLE] === true;
-}, test.limit.quick);
+});
 test.run('handed the broken script, it is red on the rule', 0.4, async function () {
   return (await handed(HAND_TREE, HAND_BROKEN)).verdicts[HAND_TITLE] === false;
-}, test.limit.quick);
+});
 test.run('handed one script, it reads no file and no folder of the tree but the verb files beside it', 0.4, async function () {
   const seen = (await handed(HAND_TREE, HAND_CLEAN)).seen;
   return (seen.indexOf('spirit/yy/get.json') !== -1 && seen.every(function (s) { return HAND_OWN.indexOf(s) !== -1; })) || false;
-}, test.limit.quick);
+});

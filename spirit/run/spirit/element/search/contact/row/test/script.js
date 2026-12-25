@@ -60,7 +60,7 @@ test.run('the contact row runs on a window of its own, with the data set and the
   loaded = required.slice();
   V = D.viewAt('spirit.contact');
   return true;
-}, test.limit.quick);
+});
 
 test.run('a kept or blocked row offers open, block, unblock and remove', 0.2, function () {
   if (!C) return false;
@@ -69,93 +69,93 @@ test.run('a kept or blocked row offers open, block, unblock and remove', 0.2, fu
   relay = C.create({ key: 'R1', relay: true, keep: true, url: 'wss://r.example' }, { open: openLayer });
   blocked = C.create({ key: 'K3', blocked: true });
   return names(kept) === 'open,block,unblock,remove' && names(blocked) === 'open,block,unblock,remove' ? true : false;
-}, test.limit.quick);
+});
 test.run('a row not in the book offers add, and only add', 0.2, function () {
   if (!stranger) return false;
   return names(stranger) === 'add' ? true : false;
-}, test.limit.quick);
+});
 test.run('a relay row offers open only, even when kept', 0.2, function () {
   if (!relay) return false;
   return names(relay) === 'open' ? true : false;
-}, test.limit.quick);
+});
 test.run('a row is of kind contact, keyed by the public key, with the fields presence, status, label, add and the caller\'s mark', 0.2, function () {
   if (!kept) return false;
   return kept.kind === 'contact' && kept.key === 'K1' && kept.fields.join(',') === 'presence,status,label,add,mark' ? true : false;
-}, test.limit.quick);
+});
 test.run('a row carrying publicKey instead of key is keyed by it', 0.2, function () {
   if (!C) return false;
   const byPublic = C.create({ publicKey: 'K9', keep: true });
   return byPublic.key === 'K9' ? true : false;
-}, test.limit.quick);
+});
 test.run('the row requires spirit/contact/script.js, which puts the contact branch\'s data on its client on the page', 0.2, function () {
   return required.indexOf('spirit/contact/script.js') !== -1 && CD && typeof CD.contact === 'function' ? true : false;
-}, test.limit.quick);
+});
 
 test.run('add asks peer.acquire with the key and the name it gave the relay', 0.2, async function () {
   if (!stranger) return false;
   await stranger.act('add');
   const add = asked.pop();
   return add && add.verb === 'peer.acquire' && add.body.publicKey === 'K2' && add.body.publicLabel === 'bob' ? true : false;
-}, test.limit.quick);
+});
 test.run('block, unblock, remove ask spirit.contact.block, spirit.contact.unblock, spirit.contact.forget by the key', 0.2, async function () {
   if (!kept) return false;
   await kept.act('block'); await kept.act('unblock'); await kept.act('remove');
   const three = asked.splice(-3).map(function (a) { return a.verb + ':' + a.body.publicKey; }).join(',');
   return three === 'spirit.contact.block:K1,spirit.contact.unblock:K1,spirit.contact.forget:K1' ? true : false;
-}, test.limit.quick);
+});
 let opens = null;
 test.run('open asks for the one contact detail by key, told whether it is a person or a relay', 0.2, async function () {
   if (!kept) return false;
   await kept.act('open'); await relay.act('open');
   opens = asked.splice(-2);
   return opens[0].verb === 'contactDetails' && opens[0].body.key === 'K1' && opens[0].body.relay === false && opens[1].verb === 'contactDetails' && opens[1].body.key === 'R1' && opens[1].body.relay === true ? true : false;
-}, test.limit.quick);
+});
 test.run('each opens as a layer of the mounter\'s panel stack, handed that layer\'s close and title and no api', 0.2, function () {
   if (!opens) return false;
   return layers.length === 2 && layers[0].key === 'contact/contact/K1' && layers[1].key === 'contact/relay/R1' && opens.every(function (o) { return !('api' in o.body) && o.body.layer && typeof o.body.layer.close === 'function' && typeof o.body.layer.setTitle === 'function'; })
     ? true : false;
-}, test.limit.quick);
+});
 test.run('open loads the detail it opens first, through spirit.requireScript, for a person and a relay alike', 0.2, function () {
   const pages = required.slice(-2).join(',');
   return pages === 'spirit/element/search/contact/detail/script.js,spirit/element/search/contact/detail/script.js' ? true : false;
-}, test.limit.quick);
+});
 test.run('the row loads the shared row element it is built on itself, through spirit.requireScript', 0.2, function () {
   const parts = required;
   return parts.indexOf('spirit/element/row/script.js') !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('an action the row does not offer asks nothing', 0.2, async function () {
   if (!stranger) return false;
   const before = asked.length;
   const none = await stranger.act('block');
   return none === null && asked.length === before ? true : false;
-}, test.limit.quick);
+});
 
 test.run('presence shows 🟢 when present, 🔴 when absent and ⚪ when not known', 0.2, function () {
   if (!kept) return false;
   return cell(kept, 'presence').indexOf('⚪') !== -1 && cell(C.create({ key: 'K4', keep: true, present: true }), 'presence').indexOf('🟢') !== -1
     && cell(C.create({ key: 'K5', keep: true, present: false }), 'presence').indexOf('🔴') !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('the status shows blocked ❌ over mine ⭐, and is blank on a plain kept row and on a row not in the book', 0.2, function () {
   if (!kept) return false;
   const statuses = { blocked: cell(blocked, 'status'), stranger: cell(stranger, 'status'), mine: cell(C.create({ key: 'K7', mine: true }), 'status'), kept: cell(kept, 'status') };
   return statuses.blocked === '❌' && statuses.stranger === '' && statuses.mine === '⭐' && statuses.kept === '' ? true : false;
-}, test.limit.quick);
+});
 test.run('the label is the name, escaped', 0.2, function () {
   if (!C) return false;
   const l = cell(C.create({ key: 'K8', keep: true, name: '<b>x</b>' }), 'label');
   return l === '&lt;b&gt;x&lt;/b&gt;' ? true : false;
-}, test.limit.quick);
+});
 test.run('the Add button shows only on a row that is not in the book and not a relay', 0.2, function () {
   if (!kept) return false;
   return cell(stranger, 'add').indexOf('data-action="add"') !== -1 && cell(kept, 'add') === '' && cell(C.create({ key: 'R2', relay: true }), 'add') === '' ? true : false;
-}, test.limit.quick);
+});
 
 test.run('a row made after presence is known starts with the known dot', 0.2, function () {
   if (!V) return false;
   V.set('contacts/K10', { present: true });
   const late = C.create({ key: 'K10', keep: true, present: false });
   return cell(late, 'presence').indexOf('🟢') !== -1 ? true : false;
-}, test.limit.quick);
+});
 let a = null, b = null;
 test.run('a write to a key repaints every row of that key', 0.2, function () {
   if (!V) return false;
@@ -168,16 +168,16 @@ test.run('a write to a key repaints every row of that key', 0.2, function () {
   ha.status.innerHTML = 'untouched'; hb.label.innerHTML = 'stale'; ho.presence.innerHTML = 'untouched';
   V.merge('contacts/K11', { present: true, name: 'Carl' });
   return ha.presence.innerHTML.indexOf('🟢') !== -1 && ha.label.innerHTML === 'Carl' && hb.label.innerHTML === 'Carl' ? true : false;
-}, test.limit.quick);
+});
 test.run('a field whose value did not change, and another key\'s row, are not repainted', 0.2, function () {
   if (!ha) return false;
   return ha.status.innerHTML === 'untouched' && ho.presence.innerHTML === 'untouched' ? true : false;
-}, test.limit.quick);
+});
 test.run('a flag the status is drawn from repaints the status', 0.2, function () {
   if (!ha) return false;
   V.merge('contacts/K11', { blocked: true });
   return ha.status.innerHTML === '❌' ? true : false;
-}, test.limit.quick);
+});
 test.run('a row the owner adds loses its Add, and offers open, block, unblock, remove', 0.2, function () {
   if (!V) return false;
   found = C.create({ key: 'K14', publicLabel: 'finn' });
@@ -185,25 +185,25 @@ test.run('a row the owner adds loses its Add, and offers open, block, unblock, r
   const beforeAdd = names(found) + '|' + (hf.add.innerHTML.indexOf('data-action="add"') !== -1);
   V.merge('contacts/K14', { keep: true });
   return beforeAdd === 'add|true' && hf.add.innerHTML === '' && names(found) === 'open,block,unblock,remove' ? true : false;
-}, test.limit.quick);
+});
 test.run('the new actions of a row the owner adds ask the node', 0.2, async function () {
   if (!found) return false;
   await found.act('block');
   const blockAfterAdd = asked.pop();
   return blockAfterAdd && blockAfterAdd.verb === 'spirit.contact.block' && blockAfterAdd.body.publicKey === 'K14' ? true : false;
-}, test.limit.quick);
+});
 test.run('a row that leaves the book offers Add again', 0.2, function () {
   if (!found) return false;
   V.merge('contacts/K14', { keep: false });
   return names(found) === 'add' && hf.add.innerHTML.indexOf('data-action="add"') !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('a destroyed row leaves the dispatch; the others stay', 0.2, function () {
   if (!b) return false;
   b.destroy();
   hb.label.innerHTML = 'after destroy';
   V.merge('contacts/K11', { name: 'Carla' });
   return hb.label.innerHTML === 'after destroy' && ha.label.innerHTML === 'Carla' ? true : false;
-}, test.limit.quick);
+});
 
 test.run('a name the rule refuses is refused here, and not asked', 0.2, async function () {
   if (!C) return false;
@@ -214,13 +214,13 @@ test.run('a name the rule refuses is refused here, and not asked', 0.2, async fu
   const bad = await labelField.edit({ key: 'K13' }, '   ');
   let said = ''; try { LOADER.requireScript('spirit/type/string/label/script.js').isValid(''); } catch (e) { said = e.message; }
   return bad.ok === false && !!said && bad.error === said && asked.length === n ? true : false;
-}, test.limit.quick);
+});
 test.run('a good name is normalized and asked of spirit.contact.label', 0.2, async function () {
   if (!labelField) return false;
   const good = await labelField.edit({ key: 'K13' }, '  Eve  ');
   const lab = asked.pop();
   return good.ok === true && lab.verb === 'spirit.contact.label' && lab.body.publicKey === 'K13' && lab.body.myLabel === 'Eve' ? true : false;
-}, test.limit.quick);
+});
 
 test.run('spirit.contact.get is asked by key, once, and the answer is kept', 0.2, async function () {
   if (!kept) return false;
@@ -228,23 +228,23 @@ test.run('spirit.contact.get is asked by key, once, and the answer is kept', 0.2
   await kept.expandInfo(); await kept.expandInfo();
   gets = asked.slice(m).filter(function (x) { return x.verb === 'spirit.contact.get'; });
   return gets.length === 1 && gets[0].body.key === 'K1' ? true : false;
-}, test.limit.quick);
+});
 test.run('a row not in the book and a relay expand to nothing, asking nothing', 0.2, async function () {
   if (!gets) return false;
   const nothing = [await stranger.expandInfo(), await relay.expandInfo()];
   return nothing[0] === null && nothing[1] === null && asked.length === m + 1 ? true : false;
-}, test.limit.quick);
+});
 
 test.run('as it loads, the contact row element requires no data script', 0.2, function () {
   if (!C || !loaded) return false;
   return !loaded.some(function (p) { return /data\.js$/.test(p); }) ? true : false;
-}, test.limit.quick);
+});
 const row = function (k) { return CD.contact(k); };
 test.run('a present key reads present, an absent one absent', 0.2, function () {
   if (!CD) return false;
   D.takeJob({ id: 'spirit.contact', data: { presence: { KA: { present: true }, KB: { present: false } } } });
   return row('KA') && row('KA').present === true && row('KB') && row('KB').present === false ? true : false;
-}, test.limit.quick);
+});
 test.run('the same table again writes nothing', 0.2, function () {
   if (!CD) return false;
   let writes = 0;
@@ -252,52 +252,52 @@ test.run('the same table again writes nothing', 0.2, function () {
   D.takeJob({ id: 'spirit.contact', data: { presence: { KA: { present: true }, KB: { present: false } } } });
   stop();
   return writes === 0 ? true : false;
-}, test.limit.quick);
+});
 test.run('a key the table drops goes back to not known; the others stand', 0.2, function () {
   if (!CD) return false;
   D.takeJob({ id: 'spirit.contact', data: { presence: { KB: { present: false } } } });
   return row('KA') && row('KA').present === undefined && (row('KB') || {}).present === false ? true : false;
-}, test.limit.quick);
+});
 test.run('an entry that is no proof writes nothing', 0.2, function () {
   if (!CD) return false;
   D.takeJob({ id: 'spirit.contact', data: { presence: { KC: 'not a proof', KD: null } } });
   return row('KC') === null && row('KD') === null ? true : false;
-}, test.limit.quick);
+});
 
 test.run('the item\'s label is merged into its row, by key', 0.2, function () {
   if (!CD) return false;
   D.takeJob({ id: 'spirit.contact', data: { q: 'be', item: { key: 'KE', label: JSON.stringify({ name: 'bert', blocked: true }) } } });
   return row('KE') && row('KE').name === 'bert' && row('KE').blocked === true ? true : false;
-}, test.limit.quick);
+});
 test.run('a peer-search update with no item seats nothing', 0.2, function () {
   if (!CD) return false;
   const seated = JSON.stringify(D.getPath(CD.branch));
   D.takeJob({ id: 'spirit.contact', data: { q: 'be' } });
   return 'KE' in D.getPath(CD.branch) && JSON.stringify(D.getPath(CD.branch)) === seated ? true : false;
-}, test.limit.quick);
+});
 test.run('a label that is not JSON seats nothing', 0.2, function () {
   if (!CD) return false;
   D.takeJob({ id: 'spirit.contact', data: { item: { key: 'KF', label: 'not json' } } });
   return row('KF') === null ? true : false;
-}, test.limit.quick);
+});
 
 test.run('contact.rename sets name on the row, its other fields kept', 0.2, function () {
   if (!CD) return false;
   D.takeRename({ key: 'KE', caption: 'Bertie' });
   return (row('KE') || {}).name === 'Bertie' && (row('KE') || {}).blocked === true ? true : false;
-}, test.limit.quick);
+});
 test.run('a rename of a key never seen makes its row, the caption as text', 0.2, function () {
   if (!CD) return false;
   D.takeRename({ key: 'KG', caption: 7 });
   return row('KG') && row('KG').name === '7' ? true : false;
-}, test.limit.quick);
+});
 
 test.run('a job of another type changes no contact', 0.2, function () {
   if (!CD) return false;
   const beforeC = JSON.stringify(D.getPath(CD.branch));
   D.takeJob({ id: 'spirit.fs', data: { presence: { KZ: { present: true } }, item: { key: 'KZ', label: '{"name":"z"}' } } });
   return 'KE' in D.getPath(CD.branch) && JSON.stringify(D.getPath(CD.branch)) === beforeC ? true : false;
-}, test.limit.quick);
+});
 
 
 function code(file) {
@@ -318,12 +318,12 @@ test.run('the file is read, and its code with comments left out still holds a li
   const c = code(HELD_ROW);
   const anchor = /\.create\(/;
   return c !== null && anchor.test(c) ? true : false;
-}, test.limit.quick);
+});
 test.run('the contact row\'s code holds no heldActions, nothing held', 0.2, function () {
   const h = hits(HELD_ROW, /\bheld/i);
   if (h === null) return false;
   return !h.length ? true : false;
-}, test.limit.quick);
+});
 
 const DOMAIN = 'localhost';
 const NAME = 'apps';
@@ -385,12 +385,12 @@ test.run('the provided node and a scratch face relay come up', 0.2, async functi
   RF.N = await providedNode({});
   RF.R = await scratchFaceRelay({ members: [], faceDomain: DOMAIN });
   return RF.N.up && RF.R.up ? true : false;
-}, test.limit.slow, { why: 'it asks the provided node and starts a scratch face relay' });
+}, { why: 'it asks the provided node and starts a scratch face relay' });
 test.run('a real node has a real face, logged in', 0.2, async function () {
   if (!RF.N || !RF.N.up || !RF.R || !RF.R.up) return false;
   RF.F = await faceOf(RF.N, RF.R);
   return RF.F.sid ? true : false;
-}, test.limit.long, { why: 'it makes a face on the relay and logs it in' });
+}, { why: 'it makes a face on the relay and logs it in' });
 test.run('the browser holds the login', 0.2, async function () {
   if (!RF.F || !RF.F.sid) return false;
   const where = findChrome();
@@ -400,17 +400,17 @@ test.run('the browser holds the login', 0.2, async function () {
   RF.FACE = 'http://' + NAME + '.' + DOMAIN + ':' + RF.R.port + '/';
   const set = await RF.chrome.send('Network.setCookie', { name: 'spirit_face', value: RF.F.sid, url: RF.FACE, path: '/' });
   return set.result && set.result.success ? true : false;
-}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('the relay is starred at home, so its face is whole', 0.2, async function () {
   if (!RF.N || !RF.N.up || !RF.R || !RF.R.relayKey) return false;
   const on = await home(RF.N.base, 'spirit.contact.faceable', { key: RF.R.relayKey, faceable: true });
   return on.status === 200 ? true : false;
-}, test.limit.quick);
+});
 test.run('the face\'s desktop is drawn with Contacts on it', 0.2, async function () {
   if (!RF.chrome || RF.chrome.error || !RF.FACE) return false;
   const plain = await desktop(RF.chrome, RF.FACE);
   return plain.indexOf('Contacts') !== -1 ? true : false;
-}, test.limit.slow, { why: 'it opens the face in Chrome and waits for its desktop' });
+}, { why: 'it opens the face in Chrome and waits for its desktop' });
 const TILE = '(function () { var a = Array.prototype.slice.call(document.querySelectorAll("*")); var e = a.filter(function (x) { return x.offsetParent !== null && !x.children.length && x.textContent.trim() === WORDS; })[0]; if (!e) return false; e.click(); return true; }())';
 test.run('Contacts opens, 📡 Relays is chosen, and the relay\'s row is pressed', 0.2, async function () {
   if (!RF.chrome || RF.chrome.error || !RF.FACE) return false;
@@ -419,14 +419,14 @@ test.run('Contacts opens, 📡 Relays is chosen, and the relay\'s row is pressed
   const pressedKind = await press('📡 Relays');
   const pressedRow = await press('scratch');
   return pressedApp === true && pressedKind === true && pressedRow === true ? true : false;
-}, test.limit.slow, { why: 'it presses three tiles, each once it is drawn' });
+}, { why: 'it presses three tiles, each once it is drawn' });
 test.run('the relay\'s panel opens with its folds', 0.2, async function () {
   if (!RF.chrome || RF.chrome.error || !RF.FACE) return false;
   await until(function () { return RF.chrome.evaluate('document.querySelectorAll(".nd-fold").length > 0'); }, 8000);
   RF.relayOpened = await RF.chrome.evaluate('JSON.stringify({ folds: document.querySelectorAll(".nd-fold").length, person: /Storage/.test(document.body.innerText) })').then(JSON.parse);
   return RF.relayOpened.folds > 0 ? true : false;
-}, test.limit.long, { why: 'it waits for the relay panel to draw its folds' });
+}, { why: 'it waits for the relay panel to draw its folds' });
 test.run('the relay\'s panel is not the person\'s page', 0.2, function () {
   if (!RF.relayOpened) return false;
   return RF.relayOpened.person === false ? true : false;
-}, test.limit.quick);
+});

@@ -59,63 +59,63 @@ function world(join) {
 let steps, w, c, made, first, second, late, lc;
 test.run('spirit/element/joinList/script.js is there', 0.2, function () {
   return (!!SRC) ? true : false;
-}, test.limit.quick);
+});
 test.run('the join list reads no join.json: its steps are its own', 0.2, function () {
   steps = EXPECTED;
   const code = SRC.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
   return (!!code && code.indexOf(OLD_STEPS) === -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('it stands at spirit.element.joinList with create', 0.2, function () {
   w = world({ seated: false, contact: false });
   return (!!w.L && typeof w.L.create === 'function') ? true : false;
-}, test.limit.quick);
+});
 test.run('until the job is read it says it waits for the node', 0.2, function () {
   c = box();
   made = w.L.create(c, {});
   return (/Waiting for this node/.test(c.innerHTML)) ? true : false;
-}, test.limit.quick);
+});
 test.run('each step is drawn from its own list, Join then Find someone, with its name and its icon', 0.2, async function () {
   await settle();
   first = c.host.innerHTML;
   const at = steps.map(function (s) { return first.indexOf(s.name); });
   return (steps.every(function (s) { return first.indexOf(s.icon) !== -1 && first.indexOf(s.name) !== -1; }) && at[0] < at[1]) ? true : false;
-}, test.limit.quick);
+});
 test.run('the open step, Join, shows its text, and Find someone says it is optional', 0.2, function () {
   return (first.indexOf(steps[0].text) !== -1 && /Find someone\s*<span[^>]*>\(optional\)/.test(first)) ? true : false;
-}, test.limit.quick);
+});
 test.run('with nothing done, every step is marked ⬜', 0.2, function () {
   return (first.indexOf('⬜') !== -1 && first.indexOf('☑️') === -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('it watches the jobs branch\'s cache once', 0.2, function () {
   return (w.watches === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a new join on the spirit job, taken into the client of the job branch, redraws the steps', 0.2, async function () {
   w.publish('spirit', { id: 'spirit', data: { join: { seated: true, contact: false } } });
   await settle();
   second = c.host.innerHTML;
   return (second !== first && second.indexOf('☑️') !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('seated, Join is done and Find someone is the open step, its text shown', 0.2, function () {
   return (second.indexOf(steps[1].text) !== -1 && second.indexOf(steps[0].text) === -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('another job\'s change draws nothing', 0.2, async function () {
   w.publish('spirit.app.other', { id: 'spirit.app.other', data: { join: { seated: false } } });
   await settle();
   return (c.host.innerHTML === second) ? true : false;
-}, test.limit.quick);
+});
 test.run('every step done, it says so, with ☑️', 0.2, async function () {
   w.publish('spirit', { id: 'spirit', data: { join: { seated: true, contact: true } } });
   await settle();
   return (/☑️ Every step is done\./.test(c.host.innerHTML)) ? true : false;
-}, test.limit.quick);
+});
 test.run('destroy lets its watch go and empties its container', 0.2, function () {
   made.destroy();
   return (w.released === 1 && c.innerHTML === '') ? true : false;
-}, test.limit.quick);
+});
 test.run('destroyed before the job is read, it keeps no watch and draws nothing', 0.2, async function () {
   late = world({ seated: false });
   lc = box();
   late.L.create(lc, {}).destroy();
   await settle();
   return (late.watches === late.released && lc.host.innerHTML === '') ? true : false;
-}, test.limit.quick);
+});

@@ -18,7 +18,7 @@ test.after(function () {
 });
 test.run('spirit/element/search/grant/detail/script.js is there', 0.2, function () {
   return fs.existsSync(path.join(spirit.runRoot, 'spirit/element/search/grant/detail/script.js')) ? true : false;
-}, test.limit.quick);
+});
 test.run('a scratch node comes up, and Chrome opens its face page', 0.2, async function () {
   node = await providedNode();
   chrome = await providedPage(findChrome());
@@ -31,89 +31,89 @@ test.run('a scratch node comes up, and Chrome opens its face page', 0.2, async f
   };
   text = function (id) { return js('String((document.getElementById("' + id + '") || {}).innerText || "")'); };
   return true;
-}, test.limit.slow, { why: 'it starts a scratch node and opens it in Chrome' });
+}, { why: 'it starts a scratch node and opens it in Chrome' });
 test.run('it loads on a page, at its path on the spirit object, spirit.element.search.grant.detail, and makes its detail', 0.2, async function () {
   if (!js) return false;
   return (await mount('zzOne', true)) === 'made' ? true : false;
-}, test.limit.slow, { why: 'the page loads the element from the node' });
+}, { why: 'the page loads the element from the node' });
 test.run('it says whose grant it is and its path', 0.2, async function () {
   if (!js) return false;
   await until(function () { return text('zzOne').then(function (t) { return /Zz Peer/.test(t); }); }, 8000);
   one = await text('zzOne');
   return /Zz Peer/.test(one) && /zz\/thing/.test(one) ? true : false;
-}, test.limit.slow, { why: 'it waits for the detail to paint' });
+}, { why: 'it waits for the detail to paint' });
 test.run('a path a server serves is not marked deprecated', 0.2, function () {
   if (one === undefined) return false;
   return !/deprecated/.test(one) ? true : false;
-}, test.limit.quick);
+});
 test.run('a second detail is made, on a path no server serves', 0.2, async function () {
   if (!js) return false;
   return (await mount('zzTwo', false)) === 'made' ? true : false;
-}, test.limit.quick);
+});
 test.run('a path no server serves today is not marked deprecated either', 0.2, async function () {
   if (!js) return false;
   await until(function () { return text('zzTwo').then(function (t) { return /Zz Peer/.test(t); }); }, 8000);
   const two = await text('zzTwo');
   return /Zz Peer/.test(two) && !/deprecated/.test(two) ? true : false;
-}, test.limit.slow, { why: 'it waits for the second detail to paint' });
+}, { why: 'it waits for the second detail to paint' });
 
 test.run('it has a Revoke button', 0.2, async function () {
   if (!js) return false;
   press = function () { return js('(function () { var b = Array.prototype.slice.call(document.getElementById("zzOne").querySelectorAll("button")).filter(function (x) { return /Revoke/.test(x.textContent); })[0]; if (!b) return false; b.click(); return true; })()'); };
   return (await press()) ? true : false;
-}, test.limit.quick);
+});
 test.run('one press only arms it: nothing is revoked', 0.2, async function () {
   if (!js) return false;
   const armed = await until(function () { return js('!!document.getElementById("zzOne").querySelector("button[data-armed=true]")'); }, 800);
   return armed && (await js('window.__revoked.length')) === 0 ? true : false;
-}, test.limit.quick);
+});
 let busyAt = null;
 test.run('the second press revokes that grant, by its ID and its path', 0.2, async function () {
   if (!js) return false;
   try { busyAt = JSON.parse(await js('(function () { var b = Array.prototype.slice.call(document.getElementById("zzOne").querySelectorAll("button")).filter(function (x) { return /Revoke/.test(x.textContent); })[0]; if (!b) return "null"; b.click(); return JSON.stringify({ disabled: b.disabled, mark: !!b.querySelector(".shell-busy") }); })()')); } catch (e) { busyAt = null; }
   return (await until(function () { return js('window.__revoked.join("|")').then(function (v) { return v === 'KEYZZ zz/thing'; }); }, 5000)) ? true : false;
-}, test.limit.slow, { why: 'it waits for the revoke to be called' });
+}, { why: 'it waits for the revoke to be called' });
 test.run('the detail says below the bubble that the grant is revoked', 0.2, async function () {
   if (!js) return false;
   return (await until(function () { return text('zzOne').then(function (t) { return /revoked/.test(t); }); }, 5000)) ? true : false;
-}, test.limit.slow, { why: 'it waits for the detail to say revoked' });
+}, { why: 'it waits for the detail to say revoked' });
 
 test.run('the second press of Revoke leaves it busy until the grant is revoked: disabled, with its turning mark', 0.2, function () {
   if (!busyAt) return false;
   return busyAt.disabled === true && busyAt.mark === true ? true : false;
-}, test.limit.quick);
+});
 
 test.run('a new label of its own grant repaints it, and another grant\'s does not', 0.2, async function () {
   if (!js) return false;
   await js('(function () { (window.__watchers || []).forEach(function (fn) { fn("KEYZZ\\nzz/thing", { contact: "KEYZZ", name: "Zz Renamed", path: "zz/thing" }); fn("OTHER\\nzz/else", { contact: "OTHER", name: "Not Mine", path: "zz/else" }); }); return true; })()');
   const renamed = await text('zzTwo');
   return /Zz Renamed/.test(renamed) && !/Not Mine/.test(renamed) ? true : false;
-}, test.limit.quick);
+});
 test.run('its grant gone, revoked anywhere, it says so', 0.2, async function () {
   if (!js) return false;
   await js('(function () { (window.__watchers || []).forEach(function (fn) { fn("KEYZZ\\nzz/thing", undefined); }); return true; })()');
   const t = await text('zzTwo');
   return /revoked/.test(t) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('destroy leaves its host empty', 0.2, async function () {
   if (!js) return false;
   const after = await js('(function () { window.__zzOne.destroy(); return document.getElementById("zzOne").children.length; })()');
   return after === 0 ? true : false;
-}, test.limit.quick);
+});
 test.run('destroy lets its watch go', 0.2, async function () {
   if (!js) return false;
   const released = await js('window.__released');
   return released === 1 ? true : false;
-}, test.limit.quick);
+});
 test.run('with no row and no table it says it is not configured, and throws nothing', 0.2, async function () {
   if (!js) return false;
   const bare = await js('(function () { var b = document.body.appendChild(document.createElement("div")); try { spirit.element.search.grant.detail.create(b, {}); } catch (e) { return false; } return String(b.innerText); })()');
   return bare !== false && /not configured/.test(bare) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('detail.js names no deprecated and takes no serves, its comments left out', 0.2, function () {
   let src = '';
   try { src = fs.readFileSync(path.join(RUN, 'spirit/element/search/grant/detail/script.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); } catch (e) { return false; }
   return (src.length > 0 && !/deprecated/i.test(src) && !/\bserves\b/.test(src)) ? true : false;
-}, test.limit.quick);
+});

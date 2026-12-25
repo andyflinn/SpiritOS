@@ -60,7 +60,7 @@ function checks(scriptPath, tools) {
     if (!abs) return;
     const repoRel = path.relative(ROOT, abs).split(path.sep).join('/');
     if (spared(repoRel)) return;
-    test.run('the file asked holds the old word for a branch nowhere, in any case', 0.4, function () { return !fileHolds(abs); }, test.limit.quick);
+    test.run('the file asked holds the old word for a branch nowhere, in any case', 0.4, function () { return !fileHolds(abs); });
     return;
   }
   const ALL = { files: null };
@@ -68,10 +68,10 @@ function checks(scriptPath, tools) {
   test.over('it holds the old word for a branch nowhere, in any case, in code, comments or documents', 0.4, function () {
     const list = all().filter(function (f) { return f.indexOf(RUN_PREFIX) === 0; }).map(function (f) { return f.slice(RUN_PREFIX.length); });
     return list.length ? list : null;
-  }, function (f) { return !fileHolds(path.join(RUN, f)); }, test.limit.slow, { why: 'it reads every file of the repository' });
+  }, function (f) { return !fileHolds(path.join(RUN, f)); }, { why: 'it reads every file of the repository' });
   test.run('no file of the repository outside spirit/run holds the old word for a branch, in any case', 0.4, function () {
     return all().filter(function (f) { return RUN_PREFIX && f.indexOf(RUN_PREFIX) !== 0; }).every(function (f) { return !fileHolds(path.join(ROOT, f)); }) || false;
-  }, test.limit.slow, { why: 'it reads every file of the repository outside the run' });
+  }, { why: 'it reads every file of the repository outside the run' });
 }
 
 const FORBIDS_NAMES = [HALF + 'ily', HALF + 'ilies'];

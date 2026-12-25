@@ -39,7 +39,7 @@ test.run('api.js loads as spirit.js runs it on a page: its text run with module,
   } catch (e) { return false; }
   W.names = W.api && Array.isArray(W.api.verbs) ? W.api.verbs.slice() : [];
   return true;
-}, test.limit.quick);
+});
 test.run('it lists its verbs by name, and spirit.requireScript hands it with each one\'s request from its <verb>.json', 0.2, async function () {
   if (!W.names.length || !W.names.every(function (n) { return typeof n === 'string'; })) return false;
   let b = null; try { b = await LOADER.requireScript('spirit/peer/script.js'); } catch (e) { return false; }
@@ -48,20 +48,20 @@ test.run('it lists its verbs by name, and spirit.requireScript hands it with eac
   Object.keys(b.verbs).forEach(function (v) { W.verbs[v] = VR.shapeOf(b.verbs[v]); });
   if (JSON.stringify(Object.keys(W.verbs).sort()) !== JSON.stringify(W.names.slice().sort())) return false;
   return W.names.every(function (v) { let j = null; try { j = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'peer', v + '.json'), 'utf8')); } catch (e) { return false; } return !!j && JSON.stringify(VR.shapeOf(j.request)) === JSON.stringify(W.verbs[v]); }) || false;
-}, test.limit.quick);
+});
 test.run('it asks for its companion data.js, spirit/peer/client/script.js, and for nothing else', 0.2, function () {
   if (!W.asked) return false;
   return W.asked.length === 1 && W.asked[0] === 'spirit/peer/client/script.js' ? true : false;
-}, test.limit.quick);
+});
 test.run('the peer branch\'s node work, spirit/peer/server/script.js, hands the node a table of verbs', 0.2, function () {
   try { W.mounted = mounted(); } catch (e) { return false; }
   return !!W.mounted || false;
-}, test.limit.quick);
+});
 
 test.run('it exports its verbs and nothing else: it names no branch of its own', 0.2, function () {
   if (!W.api) return false;
   return Object.keys(W.api).join() === 'verbs' || false;
-}, test.limit.quick);
+});
 test.run('every verb\'s arguments are a plain object, each rule one of spirit.js\'s standard rules, \'?\' optional', 0.2, function () {
   if (!W.api) return false;
   if (!isPlain(W.verbs)) return false;
@@ -75,7 +75,7 @@ test.run('every verb\'s arguments are a plain object, each rule one of spirit.js
     });
   });
   return bad.length === 0 || false;
-}, test.limit.quick);
+});
 
 test.run('it declares every verb the node mounts for the branch, and no other', 0.2, function () {
   if (!W.api) return false;
@@ -84,28 +84,28 @@ test.run('it declares every verb the node mounts for the branch, and no other', 
   const here = W.names.slice().sort();
   if (!node.length) return false;
   return JSON.stringify(node) === JSON.stringify(here) || false;
-}, test.limit.quick);
+});
 test.run('its node work hands each verb a handler and no request or reply of its own: those are its <verb>.json\'s', 0.2, function () {
   if (!W.api) return false;
   let work = null; try { work = LOADER.requireScript('spirit/peer/server/script.js').verbs({}); } catch (e) { return false; }
   if (!isPlain(work) || !W.names.length) return false;
   return W.names.every(function (v) { const e = work[v]; return isPlain(e) && typeof e.handler === 'function' && !('request' in e) && !('reply' in e); }) || false;
-}, test.limit.quick);
+});
 
 test.run('post names the peer by its key and carries JSON text; patienceMs and kind may be left out', 0.2, function () {
   if (!W.api) return false;
   const hi = JSON.stringify('hi');
   return (passes('post', { to: KEY, text: hi }) && passes('post', { to: KEY, text: '{}', patienceMs: 3000, kind: 'background' }) && refusedAs('post', { to: NOT_KEY, text: hi }) === 'bad-request' && refusedAs('post', { to: KEY }) === 'bad-request' && refusedAs('post', { to: KEY, text: 'hi' }) === 'bad-request' && refusedAs('post', { to: KEY, text: hi, patienceMs: '3000' }) === 'bad-request') || false;
-}, test.limit.quick);
+});
 test.run('post takes no via, refused no-such-argument', 0.2, function () {
   if (!W.api) return false;
   return refusedAs('post', { to: KEY, text: '{}', via: 'https://relay.example' }) === 'no-such-argument' || false;
-}, test.limit.quick);
+});
 test.run('acquire names the key, with a label and an address it may be given', 0.2, function () {
   if (!W.api) return false;
   return (passes('acquire', { publicKey: KEY }) && passes('acquire', { publicKey: KEY, publicLabel: 'Bob', url: 'https://relay.example' }) && refusedAs('acquire', { publicKey: NOT_KEY }) === 'bad-request' && refusedAs('acquire', { publicKey: KEY, url: 'relay.example' }) === 'bad-request') || false;
-}, test.limit.quick);
+});
 test.run('acquire takes no via: how a key arrived went with acquiredVia', 0.2, function () {
   if (!W.api) return false;
   return refusedAs('acquire', { publicKey: KEY, via: 'relay' }) === 'no-such-argument' || false;
-}, test.limit.quick);
+});

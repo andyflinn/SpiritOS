@@ -16,16 +16,16 @@ test.run('spirit/type/string/sealed/script.js exists and loads, with defaultValu
   if (!fs.existsSync(FILE)) return false;
   try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
   return (!!T && typeof T.defaultValue === 'function' && typeof T.isValid === 'function' && typeof T.ruleDescription === 'function') || false;
-}, test.limit.quick);
+});
 test.run('isValid answers true, the boolean, for a text of sealed bytes', 0.4, function () {
   if (!T) return false;
   try { return ['c2VhbGVk', 'AAAA'.repeat(100)].every(function (v) { return T.isValid(v) === true; }) || false; } catch (e) { return false; }
-}, test.limit.quick);
+});
 test.run('it refuses what is no string: an object, a list, a number, null, undefined, and the empty string', 0.4, function () {
   if (!T) return false;
   return [{ a: 1 }, ['x'], 5, null, undefined, ''].every(throws) || false;
-}, test.limit.quick);
+});
 test.run('its defaultValue passes its own isValid, and ruleDescription is a sentence', 0.4, function () {
   if (!T) return false;
   try { return T.isValid(T.defaultValue()) === true && typeof T.ruleDescription() === 'string' && T.ruleDescription().length > 10; } catch (e) { return false; }
-}, test.limit.quick);
+});

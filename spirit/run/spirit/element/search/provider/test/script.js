@@ -45,48 +45,48 @@ test.run('a scratch node comes up with two providers and a pairing, and Chrome o
   await page('window.spirit.readyPromise.then(function () { return true; })');
   await page(HELPERS);
   return (W.alpha !== '' && W.beta !== '' && W.pair !== '') || false;
-}, test.limit.slow, { why: 'a node and a browser are started' });
+}, { why: 'a node and a browser are started' });
 
 test.run('create puts its root in the container and answers it, a closed dropdown with nothing picked', 0.2, async function () {
   await mount('a', { placeholder: 'zpick' });
   const ok = await soon(function () { return page("(function () { var m = T.mounts.a; return !!m.made && m.made.parentNode === m.box && /face-dropdown/.test(m.made.className) && m.made.value === '' && m.made.row === null; }())"); });
   return (!!ok && !!(await says('a', 'zpick')) && (await text('a')).indexOf('zalpha') === -1) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('opened, it offers the providers', 0.2, async function () {
   await open('a');
   return (!!(await says('a', 'zalpha')) && !!(await says('a', 'zbeta'))) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('a pick sets value to the provider\u2019s id and row to its row, with one change', 0.2, async function () {
   await press('a', 'zalpha');
   await soon(function () { return page('T.mounts.a.changes > 0'); });
   const got = await page('[T.mounts.a.made.value, (T.mounts.a.made.row || {}).label, T.mounts.a.changes]');
   return (!!got && got[0] === W.alpha && got[1] === 'zalpha' && got[2] === 1) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('with ofApi, only the providers serving that api are offered', 0.2, async function () {
   await mount('b', { ofApi: API });
   await open('b');
   const there = await says('b', 'zalpha');
   await painted();
   return (!!there && (await text('b')).indexOf('zbeta') === -1) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('the pane face is the providers\u2019 list with its Add form', 0.2, async function () {
   await mount('c', { face: 'pane' });
   const ok = await soon(function () { return page("/face-pane/.test(T.mounts.c.made.className) && T.shown('c', 'button').some(function (b) { return b.textContent.trim() === 'Add'; })"); });
   return (!!ok && !!(await says('c', 'zbeta'))) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 const mountMarked = function (n, o, source) { return page('T.mount(' + JSON.stringify(n) + ', Object.assign(' + JSON.stringify(o || {}) + ', { mark: ' + source + ' }))'); };
 const rowHas = function (n, name, words) { return page("(function () { var e = Array.from(T.mounts." + n + ".box.querySelectorAll('*')).filter(function (x) { return String(x.textContent).trim() === " + JSON.stringify(name) + " && !Array.from(x.children).some(function (k) { return String(k.textContent).trim() === " + JSON.stringify(name) + "; }); })[0]; var row = e ? (e.closest('tr') || e.parentElement) : null; return row ? row.innerText.indexOf(" + JSON.stringify(words) + ") !== -1 : null; }())"); };
 test.run('the pane, given a mark function, shows its words in the row of the provider it names and in no other', 0.2, async function () {
   await mountMarked('m', { face: 'pane' }, "function (row) { return row && row.label === 'zalpha' ? '🟢' : ''; }");
   await says('m', 'zbeta');
   return (await rHasSoon('m', 'zalpha', '🟢') === true && await rowHas('m', 'zbeta', '🟢') === false) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 const rHasSoon = async function (n, name, words) { await soon(async function () { return (await rowHas(n, name, words)) === true; }); return rowHas(n, name, words); };
 test.run('the pane, given no mark function, shows no mark in any row', 0.2, async function () {
   await mount('n', { face: 'pane' });
   await says('n', 'zbeta');
   return (await rowHas('n', 'zalpha', '🟢') === false && await rowHas('n', 'zbeta', '🟢') === false) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('destroy takes it out of its container', 0.2, async function () {
   return (await page('(function () { var m = T.mounts.a; if (!m || !m.made) return false; m.made.destroy(); return m.box.children.length === 0; }())')) === true;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });

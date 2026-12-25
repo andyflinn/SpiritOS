@@ -26,13 +26,13 @@ const namesOf = function (x) { return Array.isArray(x) ? x.slice().sort().join('
 test.run('the provided node answers', 0.2, async function () {
   W.node = await providedNode();
   return (!!W.node && W.node.up === true) || false;
-}, test.limit.quick);
+});
 
 test.run('add with an icon, a label and a url answers the new row\'s id', 0.2, async function () {
   const r = await ask('add', full({ secrets: { key: SECRET } }));
   W.id = ok(r) && typeof r.body.id === 'string' ? r.body.id : '';
   return W.id !== '' || false;
-}, test.limit.quick);
+});
 test.run('the row stands in node.db, in a table named provider', 0.2, function () {
   if (!W.id) return false;
   let n = 0;
@@ -42,77 +42,77 @@ test.run('the row stands in node.db, in a table named provider', 0.2, function (
     db.close();
   } catch (e) { n = 0; }
   return n === 1 || false;
-}, test.limit.quick);
+});
 test.run('get answers the row\'s icon, label and url', 0.2, async function () {
   const g = await row(W.id);
   return (!!W.id && !!g && g.row.icon === '🦙' && g.row.label === 'local' && g.row.url === URL_ONE) || false;
-}, test.limit.quick);
+});
 test.run('get answers which secrets are set, by name, in secretsSet', 0.2, async function () {
   const g = await row(W.id);
   return (!!g && namesOf(g.row.secretsSet) === 'key') || false;
-}, test.limit.quick);
+});
 test.run('a secret never comes out of get', 0.2, async function () {
   const g = await row(W.id);
   return (!!g && g.text.indexOf(SECRET) === -1 && !('secrets' in g.row)) || false;
-}, test.limit.quick);
+});
 test.run('a row holds no spent and no spentSince', 0.2, async function () {
   const g = await row(W.id);
   return (!!g && !('spent' in g.row) && !('spentSince' in g.row)) || false;
-}, test.limit.quick);
+});
 test.run('a second row may have the same url', 0.2, async function () {
   const r = await ask('add', full({ label: 'twin' }));
   W.twin = ok(r) && typeof r.body.id === 'string' ? r.body.id : '';
   return (W.twin !== '' && W.twin !== W.id) || false;
-}, test.limit.quick);
+});
 test.run('a row with no secret is taken, and its secretsSet names none', 0.2, async function () {
   const g = await row(W.twin);
   return (!!W.twin && !!g && Array.isArray(g.row.secretsSet) && g.row.secretsSet.length === 0) || false;
-}, test.limit.quick);
+});
 
 test.run('add without an icon is refused', 0.2, async function () {
   const a = full({ label: 'missingicon' });
   delete a.icon;
   return refused(await ask('add', a)) || false;
-}, test.limit.quick);
+});
 test.run('add without a label is refused', 0.2, async function () {
   const a = full({ label: 'missinglabel' });
   delete a.label;
   return refused(await ask('add', a)) || false;
-}, test.limit.quick);
+});
 test.run('add without a url is refused', 0.2, async function () {
   const a = full({ label: 'missingurl' });
   delete a.url;
   return refused(await ask('add', a)) || false;
-}, test.limit.quick);
+});
 test.run('add naming unusable is refused: the node writes it', 0.2, async function () {
   return refused(await ask('add', full({ unusable: true }))) || false;
-}, test.limit.quick);
+});
 test.run('set naming unusable is refused: the node writes it', 0.2, async function () {
   return (!!W.id && refused(await ask('set', { id: W.id, unusable: true }))) || false;
-}, test.limit.quick);
+});
 
 test.run('set answers the row\'s id, and changes the fields it names', 0.2, async function () {
   const r = await ask('set', { id: W.id, label: 'renamed' });
   const g = await row(W.id);
   return (!!W.id && ok(r) && r.body.id === W.id && !!g && g.row.label === 'renamed' && g.row.url === URL_ONE) || false;
-}, test.limit.quick);
+});
 test.run('a set that names no secret keeps the secrets set', 0.2, async function () {
   const r = await ask('set', { id: W.id, label: 'renamed again' });
   const g = await row(W.id);
   return (ok(r) && !!g && namesOf(g.row.secretsSet) === 'key') || false;
-}, test.limit.quick);
+});
 test.run('a set naming one secret keeps the others', 0.2, async function () {
   const r = await ask('set', { id: W.id, secrets: { other: SECOND } });
   const g = await row(W.id);
   return (ok(r) && !!g && namesOf(g.row.secretsSet) === 'key,other' && g.text.indexOf(SECOND) === -1 && g.text.indexOf(SECRET) === -1) || false;
-}, test.limit.quick);
+});
 
 const found = async function (id) { const s = await ask('search', { text: '' }); if (!ok(s)) return null; const hit = s.body.items.filter(function (i) { return i.key === id; })[0]; return hit ? parsed(hit.label) : null; };
 test.run('a row added without refuseMultipleRequests answers it no, in get and in search', 0.2, async function () {
   const g = await row(W.id);
   const s = await found(W.id);
   return (!!g && g.row.refuseMultipleRequests === false && !!s && s.refuseMultipleRequests === false) || false;
-}, test.limit.quick);
+});
 test.run('add takes refuseMultipleRequests yes, and get and search answer it', 0.2, async function () {
   const r = await ask('add', full({ label: 'single', refuseMultipleRequests: true }));
   if (!ok(r)) return false;
@@ -120,7 +120,7 @@ test.run('add takes refuseMultipleRequests yes, and get and search answer it', 0
   const s = await found(r.body.id);
   await ask('delete', { id: r.body.id });
   return (!!g && g.row.refuseMultipleRequests === true && !!s && s.refuseMultipleRequests === true) || false;
-}, test.limit.quick);
+});
 test.run('set changes refuseMultipleRequests both ways, and a set not naming it keeps it', 0.2, async function () {
   if (!W.id) return false;
   await ask('set', { id: W.id, refuseMultipleRequests: true });
@@ -129,22 +129,22 @@ test.run('set changes refuseMultipleRequests both ways, and a set not naming it 
   await ask('set', { id: W.id, refuseMultipleRequests: false });
   const off = await row(W.id);
   return (!!on && on.row.refuseMultipleRequests === true && !!off && off.row.refuseMultipleRequests === false) || false;
-}, test.limit.quick);
+});
 
 test.run('search answers items and more, ranked by the words: a row whose label holds the text comes first', 0.2, async function () {
   const r = await ask('search', { text: 'renamed' });
   return (ok(r) && Array.isArray(r.body.items) && typeof r.body.more === 'boolean' && r.body.items.length > 0 && r.body.items[0].key === W.id) || false;
-}, test.limit.quick);
+});
 test.run('a secret never comes out of search', 0.2, async function () {
   const r = await ask('search', { text: '' });
   return (ok(r) && r.text.indexOf(W.id) !== -1 && r.text.indexOf(SECRET) === -1 && r.text.indexOf(SECOND) === -1) || false;
-}, test.limit.quick);
+});
 
 test.run('delete answers the id, and the row is gone', 0.2, async function () {
   const r = await ask('delete', { id: W.twin });
   const s = await ask('search', { text: '' });
   return (!!W.twin && ok(r) && r.body.id === W.twin && ok(s) && s.text.indexOf(W.twin) === -1 && s.text.indexOf(W.id) !== -1) || false;
-}, test.limit.quick);
+});
 
 test.run('a row and its secrets are kept in the node store: a fresh open of that store finds the row, with its secrets key and other', 0.2, function () {
   if (!W.id) return false;
@@ -157,4 +157,4 @@ test.run('a row and its secrets are kept in the node store: a fresh open of that
   } catch (e) { names = ''; }
   if (store) store.close();
   return names === 'key,other' || false;
-}, test.limit.quick);
+});

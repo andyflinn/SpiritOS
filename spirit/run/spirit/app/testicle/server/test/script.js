@@ -68,30 +68,30 @@ test.run('the provided node comes up again with testicle switched on over its ow
   [SCRIPT, SUITE, UNSERVABLE_SCRIPT, UNSERVABLE_SUITE].forEach(function (f) { W.P.plant(f, FAKE); });
   W.up = await switched(true);
   return W.up || false;
-}, test.limit.long, { why: 'it switches testicle off and on again in the provided node, over a state of its own, and waits for testicle to answer' });
+}, { why: 'it switches testicle off and on again in the provided node, over a state of its own, and waits for testicle to answer' });
 test.run('a verb testicle has not is refused, and that refusal is known', 0.2, async function () {
   if (!W.up) return false;
   W.none = await call(W.base, 'spirit.app.testicle.zzNoSuchVerb', {});
   return (W.none.status >= 400 && W.none.status !== 0) || false;
-}, test.limit.quick);
+});
 const asNone = function (r) { return !!W.none && r.status === W.none.status && codeOf(r) === codeOf(W.none); };
 test.run('it serves the eight table verbs, run, busy, preferences, subscribe and unsubscribe: none is refused as a verb it has not', 0.2, async function () {
   if (!W.up || !W.none) return false;
   const asked = await Promise.all(SERVED.map(function (v) { return call(W.base, 'spirit.app.testicle.' + v, {}); }));
   return asked.every(function (r) { return r.status !== 0 && !asNone(r); }) || false;
-}, test.limit.quick);
+});
 
 test.run('an op among a table verb\'s arguments is refused at the door', 0.2, async function () {
   if (!W.up) return false;
   const r = await ask('script.get', { script: SCRIPT, op: 'get' });
   return r.status === 400 ? true : false;
-}, test.limit.quick);
+});
 test.run('script.get answers the row of the script it names', 0.2, async function () {
   if (!W.up) return false;
   let r = null;
   await until(function () { return ask('script.get', { script: SCRIPT }).then(function (a) { r = a; return a.status === 200; }); }, 60000);
   return (!!r && r.status === 200 && !!r.body && r.body.name === SCRIPT) || false;
-}, test.limit.slow, { why: 'it waits for testicle to have read its tree at start' });
+}, { why: 'it waits for testicle to have read its tree at start' });
 const namesOf = function (r) { return itemsOf(r).map(function (i) { return i.row.name; }); };
 test.run('script.search asked with no words answers a payload of rows, with more a boolean', 0.4, async function () {
   if (!W.up) return false;
@@ -99,29 +99,29 @@ test.run('script.search asked with no words answers a payload of rows, with more
   await until(function () { return ask('script.search', { text: '' }).then(function (a) { r = a; return a.status === 200 && !!a.body && (a.body.items || []).length > 0; }); }, 60000);
   const n = ((r && r.body && r.body.items) || []).length;
   return (!!r && r.status === 200 && n > 0 && typeof r.body.more === 'boolean') || false;
-}, test.limit.slow, { why: 'it waits for testicle to have read its tree at start' });
+}, { why: 'it waits for testicle to have read its tree at start' });
 test.run('script.search items are keyed by the script path, their label the row without a hash and without a deleted field', 0.4, async function () {
   if (!W.up) return false;
   const items = itemsOf(await ask('script.search', { text: '' }));
   return (items.length > 0 && items.every(function (i) {
     return i.key === i.row.name && /^spirit\/.*\.js$/.test(i.key) && 'changed' in i.row && !('hash' in i.row) && !('deleted' in i.row);
   })) || false;
-}, test.limit.quick);
+});
 test.run('script.search with the full path of a script the file cache lacks lists it first', 0.4, async function () {
   if (!W.up) return false;
   const names = namesOf(await ask('script.search', { text: UNSERVABLE_SCRIPT }));
   return names[0] === UNSERVABLE_SCRIPT || false;
-}, test.limit.quick);
+});
 test.run('script.search with the full path of a servable script lists it first', 0.4, async function () {
   if (!W.up) return false;
   const names = namesOf(await ask('script.search', { text: SCRIPT }));
   return names[0] === SCRIPT || false;
-}, test.limit.quick);
+});
 test.run('script.set sets a script\'s class and answers its row', 0.4, async function () {
   if (!W.up) return false;
   const r = await ask('script.set', { script: SCRIPT, browserOnly: false, nodeOnly: true });
   return (r.status === 200 && !!r.body && r.body.name === SCRIPT && r.body.nodeOnly === true && r.body.browserOnly === false) || false;
-}, test.limit.quick);
+});
 test.run('suite.set with success false, then suite.search with result red, lists that suite; result green does not', 0.4, async function () {
   if (!W.up) return false;
   await until(function () { return ask('suite.search', { script: SCRIPT, text: '' }).then(function (a) { return itemsOf(a).some(function (i) { return i.row.suite === SUITE; }); }); }, 60000);
@@ -130,37 +130,37 @@ test.run('suite.set with success false, then suite.search with result red, lists
   const green = itemsOf(await ask('suite.search', { script: SCRIPT, text: '', result: 'green' }));
   const has = function (list) { return list.some(function (i) { return i.row.suite === SUITE; }); };
   return (set.status === 200 && !!set.body && set.body.success === false && has(red) && !has(green) && red.every(function (i) { return i.row.status === 'still red'; })) || false;
-}, test.limit.slow, { why: 'it waits for the suite rows testicle writes at start' });
+}, { why: 'it waits for the suite rows testicle writes at start' });
 test.run('testicle.result with verified false sets a result: testicle.search with result red alone then lists it', 0.4, async function () {
   if (!W.up) return false;
   const set = await ask('testicle.result', { script: SCRIPT, suite: SUITE, test: TITLE, verified: false, severity: 0.5 });
   const red = itemsOf(await ask('testicle.search', { result: 'red' }));
   return (set.status === 200 && red.some(function (i) { return i.row.script === SCRIPT && i.row.suite === SUITE && i.row.test === TITLE; })) || false;
-}, test.limit.quick);
+});
 test.run('testicle.rename of a title no row has is refused no-such-test', 0.2, async function () {
   if (!W.up) return false;
   const r = await ask('testicle.rename', { script: SCRIPT, suite: SUITE, oldTitle: 'zz a title no row has', title: 'zz another title' });
   return (r.status === 404 && codeOf(r) === 'no-such-test') || false;
-}, test.limit.quick);
+});
 test.run('script.hold without a script is refused', 0.2, async function () {
   if (!W.up) return false;
   const r = await ask('script.hold', {});
   return r.status === 400 ? true : false;
-}, test.limit.quick);
+});
 test.run('script.hold of the script whose red result was just set, asked without holder, answers it unheld', 0.4, async function () {
   if (!W.up) return false;
   const r = await ask('script.hold', { script: SCRIPT });
   return (r.status === 200 && !!r.body && r.body.holder === '') || false;
-}, test.limit.quick);
+});
 
 test.run('busy answers a boolean', 0.2, async function () {
   if (!W.up) return false;
   const r = await call(W.base, 'spirit.app.testicle.busy', {});
   return (r.status === 200 && (typeof r.body === 'boolean' || (!!r.body && typeof r.body.busy === 'boolean'))) || false;
-}, test.limit.quick);
+});
 test.run('preferences asked with nothing answers one object, preferences: interactive true and scriptJson false by default', 0.2, async function () {
   if (!W.up) return false;
   const r = await call(W.base, 'spirit.app.testicle.preferences', {});
   const p = r.body && r.body.preferences;
   return (r.status === 200 && !!p && p.interactive === true && p.scriptJson === false) || false;
-}, test.limit.quick);
+});

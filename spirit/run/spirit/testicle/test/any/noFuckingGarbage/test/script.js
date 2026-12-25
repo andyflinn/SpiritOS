@@ -27,7 +27,7 @@ const STRAY = plant('spirit/zz/test/nothing-laid.html', '<div></div>\n');
 const RULE_TITLE = 'every file in a test folder matches a production file: none is garbage';
 async function verdict(scriptPath, title) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks(scriptPath, { test: T, run: PLANT, files: function () { return SPIRIT.requireScript('spirit/testicle/run/none/script.js').filesOf(PLANT); }, spirit: SPIRIT, node: { node: null } });
   for (const t of kept) {
     let v = null;
@@ -39,25 +39,25 @@ async function verdict(scriptPath, title) {
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('a planted test of the module beside its folder, its spec with it, keeps the rule', 0.4, async function () {
   return (await verdict(KEEPS, RULE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted test named after no module is red', 0.4, async function () {
   return (await verdict(BREAKS, RULE_TITLE)) === false;
-}, test.limit.quick);
+});
 test.run('the record testicle keeps beside a test (test/script.json beside test/script.js) keeps the rule', 0.4, async function () {
   return (await verdict(RECORD, RULE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a json in a test folder beside no test of its name is red', 0.4, async function () {
   return (await verdict(LOST_RECORD, RULE_TITLE)) === false;
-}, test.limit.quick);
+});
 test.run('a laid page named after the folder of a script.js module keeps the rule', 0.4, async function () {
   return (await verdict(LAID, RULE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a laid page named after no module nor folder is red', 0.4, async function () {
   return (await verdict(STRAY, RULE_TITLE)) === false;
-}, test.limit.quick);
+});
 
 const REPO = path.resolve(RUN, '..', '..');
 const TREE_ROUTE = 'spirit/testicle/test/noFuckingGarbage/test/tree';
@@ -100,45 +100,45 @@ test.run('a scratch tree is made of the tracked files and the planted scripts, i
   const listed = jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run/spirit/zzGarbage'], cwd: root }).split('\n').filter(Boolean);
   const planted = Object.keys(TREE_PLANT).filter(function (f) { return f.indexOf('spirit/zzGarbage/') === 0; });
   return (planted.length === 4 && listed.length === planted.length) || false;
-}, test.limit.long, { why: 'it copies every tracked file into a scratch tree' });
+}, { why: 'it copies every tracked file into a scratch tree' });
 
 test.run('the rule holds the check "every production script has its own test", at severity 0.2', 0.2, function () {
   const src = fs.readFileSync(RULE_FILE, 'utf8');
   return /test\.over\(\s*'every production script has its own test'\s*,\s*0\.2\s*,/.test(src) || false;
-}, test.limit.quick);
+});
 
 test.run('over the whole tree, with a script missing its own test, the check is red', 0.2, async function () {
   if (!run) return false;
   const l = await lineOf('');
   return (!!l && l.red) || false;
-}, test.limit.slow, { why: 'it runs the none runner over the whole scratch tree' });
+}, { why: 'it runs the none runner over the whole scratch tree' });
 test.run('handed spirit.js, it judges the whole tree the same', 0.2, async function () {
   if (!run) return false;
   const l = await lineOf('spirit/script.js');
   return (!!l && l.red) || false;
-}, test.limit.slow, { why: 'it runs the none runner over the whole scratch tree' });
+}, { why: 'it runs the none runner over the whole scratch tree' });
 
 test.run('handed a script with its own test, the check is green', 0.2, async function () {
   if (!run) return false;
   const l = await lineOf(HAS);
   return (!!l && !l.red) || false;
-}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+}, { why: 'it runs the none runner in the scratch tree' });
 test.run('handed a script with no own test, the check is red, under that script', 0.2, async function () {
   if (!run) return false;
   const l = await lineOf(LACKS);
   return (!!l && l.red && l.script.indexOf(LACKS) !== -1) || false;
-}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+}, { why: 'it runs the none runner in the scratch tree' });
 const NAME_CHECK = 'a product script is called <name>/script.js';
 test.run('handed spirit/element/codeEditor/script.js, our editor element, the script.js name check is made and green: no script is let off it', 0.2, async function () {
   if (!run || !fs.existsSync(path.join(run, 'spirit', 'element', 'codeEditor', 'script.js'))) return false;
   const l = await lineOf('spirit/element/codeEditor/script.js', NAME_CHECK);
   return (!!l && !l.red) || false;
-}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+}, { why: 'it runs the none runner in the scratch tree' });
 test.run('handed another ./<name>.js, the script.js name check is red under it', 0.2, async function () {
   if (!run) return false;
   const l = await lineOf(LACKS, NAME_CHECK);
   return (!!l && l.red && l.script.indexOf(LACKS) !== -1) || false;
-}, test.limit.slow, { why: 'it runs the none runner in the scratch tree' });
+}, { why: 'it runs the none runner in the scratch tree' });
 
 test.run('it starts no git for the tree: it reads the files it is handed in tools.files', 0.2, async function () {
   const jobs = spirit.requireScript('spirit/job/run/script.js');
@@ -154,7 +154,7 @@ test.run('it starts no git for the tree: it reads the files it is handed in tool
     const tools = { files: function () { listed += 1; return S.requireScript('spirit/testicle/run/none/script.js').filesOf(RUN_AT); }, run: RUN_AT, spirit: S, node: { node: null }, batch: batch, forbids: {} };
     for (const one of TWO) {
       const bodies = [];
-      tools.test = { limit: test.limit, run: function (t, sev, body) { bodies.push(body); }, over: function (t, sev, files, judgeOne) { bodies.push(async function () { const l = typeof files === 'function' ? await files() : files; if (Array.isArray(l)) for (const f of l.slice(0, 3)) await judgeOne(f); }); }, hold: function () {}, release: function () {}, after: function () {}, forScript: function (s, fn) { fn(); } };
+      tools.test = { run: function (t, sev, body) { bodies.push(body); }, over: function (t, sev, files, judgeOne) { bodies.push(async function () { const l = typeof files === 'function' ? await files() : files; if (Array.isArray(l)) for (const f of l.slice(0, 3)) await judgeOne(f); }); }, hold: function () {}, release: function () {}, after: function () {}, forScript: function (s, fn) { fn(); } };
       try { RULE.checks(one, tools); } catch (e) {  }
       for (const b of bodies) { try { await b(); } catch (e) {  } }
     }
@@ -163,4 +163,4 @@ test.run('it starts no git for the tree: it reads the files it is handed in tool
     await judge(true); await judge(false);
     return (asked === 0 && listed > 0) || false;
   } finally { Object.assign(jobs, was); }
-}, test.limit.slow, { why: 'it judges two scripts of the checkout four times, reading the tree' });
+}, { why: 'it judges two scripts of the checkout four times, reading the tree' });

@@ -29,16 +29,16 @@ const open = async function (url) {
 test.run('spirit/app/testicle/job/headlessbrowser/script.js exists and loads, handing out ensure, newPage, isUp and stop', 0.2, function () {
   try { B = LOADER.requireScript(SUBJECT); } catch (e) { B = null; }
   return (!!B && ['ensure', 'newPage', 'isUp', 'stop'].every(function (k) { return typeof B[k] === 'function'; })) || false;
-}, test.limit.quick);
+});
 test.run('the job is intrinsic and internal: its manifest says intrinsic, and it serves no node verb', 0.4, function () {
   let m = null; try { m = JSON.parse(fs.readFileSync(path.join(APP, 'manifest.json'), 'utf8')); } catch (e) { return false; }
   const verbFiles = fs.readdirSync(APP).filter(function (f) { return /\.json$/.test(f) && f !== 'manifest.json'; });
   return (m.intrinsic === true && !verbFiles.length && !!B && !('verbs' in B)) || false;
-}, test.limit.quick);
+});
 test.run('no browser is started until the first page is asked for: isUp is false after loading the job', 0.4, function () {
   if (!B) return false;
   return B.isUp() === false || false;
-}, test.limit.quick);
+});
 test.run('newPage answers a fresh page of that browser that takes a DevTools command', 0.8, async function () {
   if (!B) return false;
   try {
@@ -47,7 +47,7 @@ test.run('newPage answers a fresh page of that browser that takes a DevTools com
     await page.close();
     return two === 2 || false;
   } finally { await B.stop(); }
-}, test.limit.slow, WHY);
+}, WHY);
 test.run('each page is a context of its own: what one page stores for an origin, another page of the same origin does not see', 0.9, async function () {
   if (!B) return false;
   const s = await serve();
@@ -61,7 +61,7 @@ test.run('each page is a context of its own: what one page stores for an origin,
     await a.close(); await b.close();
     return (seen === 'null|' && same === 'one') || false;
   } finally { s.close(); await B.stop(); }
-}, test.limit.slow, WHY);
+}, WHY);
 test.run('close of a page ends its context: the browser stays up with the other pages', 0.8, async function () {
   if (!B) return false;
   try {
@@ -71,7 +71,7 @@ test.run('close of a page ends its context: the browser stays up with the other 
     const still = await evaluate(b, '2 + 2');
     return (still === 4 && B.isUp() === true) || false;
   } finally { await B.stop(); }
-}, test.limit.slow, WHY);
+}, WHY);
 test.run('a page left for another lets go of its stream: eight pages in a row each get theirs, and only the last one stays open', 0.9, async function () {
   if (!B) return false;
   const until = LOADER.requireScript('spirit/testicle/headLessChrome/script.js').until;
@@ -93,10 +93,10 @@ test.run('a page left for another lets go of its stream: eight pages in a row ea
     }
     return true;
   } finally { await B.stop(); s.closeAllConnections(); s.close(); }
-}, test.limit.slow, WHY);
+}, WHY);
 test.run('with a Chrome handed in SPIRIT_CHROME_PORT, ensure answers that port and starts no browser of its own, and stop leaves the handed one up', 0.9, async function () {
   if (!B || !HANDED) return false;
   const b = await B.ensure();
   await B.stop();
   return (String(b.port) === HANDED && b.pid === 0 && await answers(HANDED)) || false;
-}, test.limit.quick);
+});

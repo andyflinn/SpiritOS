@@ -58,7 +58,7 @@ test.run('a scratch node of its own comes up with two planted apps, and Chrome o
   await chrome.send('Page.navigate', { url: node.base + '/' });
   await until(function () { return chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   return true;
-}, test.limit.slow, { why: 'it starts a scratch node and opens it in Chrome' });
+}, { why: 'it starts a scratch node and opens it in Chrome' });
 test.run('it loads through requireScript as spirit.element.search.job.detail, whose create takes a host, an id and close', 0.2, async function () {
   if (!call) return false;
   loaded = await chrome.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/search/job/detail/script.js"); }).then(function () { window.pageErrors = []; window.addEventListener("error", function () { window.pageErrors.push(1); }); window.closes = []; var J = spirit.element.search.job.detail; return J && typeof J.create === "function" ? "loaded" : ""; }, function () { return ""; })');
@@ -67,7 +67,7 @@ test.run('it loads through requireScript as spirit.element.search.job.detail, wh
   buttons = function () { return chrome.evaluate('Array.prototype.filter.call(document.querySelectorAll("#box button"), function (b) { return b.getClientRects().length; }).map(function (b) { return String(b.textContent).trim(); })'); };
   press = function (w) { return chrome.evaluate('(function () { var b = Array.prototype.filter.call(document.querySelectorAll("#box button"), function (x) { return x.getClientRects().length && String(x.textContent).trim() === ' + JSON.stringify(w) + '; })[0]; if (b) b.click(); return !!b; }())'); };
   return loaded === 'loaded' ? true : false;
-}, test.limit.slow, { why: 'the page loads the element from the node' });
+}, { why: 'the page loads the element from the node' });
 
 test.run('it shows spirit.fs, running', 0.2, async function () {
   if (loaded !== 'loaded') return false;
@@ -75,57 +75,57 @@ test.run('it shows spirit.fs, running', 0.2, async function () {
   const shown = await until(function () { return text().then(function (t) { return t.indexOf('spirit.fs') !== -1 && /running/.test(t); }); }, 10000);
   t1 = await text();
   return shown ? true : false;
-}, test.limit.slow, { why: 'it waits for the detail to show spirit.fs' });
+}, { why: 'it waits for the detail to show spirit.fs' });
 test.run('it shows its Status fact', 0.2, function () {
   if (t1 === undefined) return false;
   return t1.indexOf('Status') !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('it shows its Id fact', 0.2, function () {
   if (t1 === undefined) return false;
   return t1.indexOf('Id') !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('it shows its Kind fact', 0.2, function () {
   if (t1 === undefined) return false;
   return t1.indexOf('Kind') !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('it shows its Updated fact', 0.2, function () {
   if (t1 === undefined) return false;
   return t1.indexOf('Updated') !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('spirit.fs offers no Cancel and no Delete', 0.2, async function () {
   if (t1 === undefined) return false;
   const b1 = await buttons();
   return b1.indexOf('Cancel') === -1 && b1.indexOf('Delete') === -1 ? true : false;
-}, test.limit.quick);
+});
 
 test.run('it shows its events box', 0.2, function () {
   if (t1 === undefined) return false;
   return /Events/.test(t1) ? true : false;
-}, test.limit.quick);
+});
 const touched = 'zzTouched/zz-touched-' + Date.now() + '.txt';
 test.run('a file is saved through fs.save', 0.2, async function () {
   if (!call) return false;
   const saved = await call('spirit.fs.save', { path: touched, content: 'a change for spirit.fs to report\n' });
   return saved.status >= 200 && saved.status < 300 ? true : false;
-}, test.limit.slow, { why: 'it saves a file on the node and waits for its answer' });
+}, { why: 'it saves a file on the node and waits for its answer' });
 test.run('a file change on the node shows as a new event line, no reload', 0.2, async function () {
   if (t1 === undefined) return false;
   heard = await until(function () { return chrome.evaluate('Array.prototype.some.call(document.querySelectorAll("#box [data-event]"), function (l) { return String(l.textContent).indexOf(' + JSON.stringify(path.basename(touched)) + ') !== -1; })'); }, 15000);
   return heard ? true : false;
-}, test.limit.slow, { why: 'it waits for the file change to reach the page' });
+}, { why: 'it waits for the file change to reach the page' });
 test.run('a click puts the event line into the Extract box, written out as JSON indented by two spaces', 0.2, async function () {
   if (!heard) return false;
   await chrome.evaluate('(function () { var l = document.querySelectorAll("#box [data-event]"); l[l.length - 1].click(); return true; }())');
   const pretty = await until(function () { return chrome.evaluate('(function () { var cm = document.querySelector("#box .CodeMirror"); var v = cm && cm.CodeMirror ? cm.CodeMirror.getValue() : ""; return v.indexOf("\\n") !== -1 && /^\\s*[{\\[]/.test(v); }())'); }, 5000);
   return pretty ? true : false;
-}, test.limit.slow, { why: 'it waits for the Extract box to fill' });
+}, { why: 'it waits for the Extract box to fill' });
 
 test.run('zzsleep is switched on', 0.2, async function () {
   if (!call) return false;
   await until(function () { return call('spirit.app.search', { q: 'zzsleep' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === 'spirit.app.zzsleep'; }); }); }, 30000);
   const on = await call('spirit.app.active', { key: 'spirit.app.zzsleep', active: true });
   return on.status === 200 ? true : false;
-}, test.limit.slow, { why: 'it waits for the app list, then switches the app on' });
+}, { why: 'it waits for the app list, then switches the app on' });
 test.run('a running cgi app\'s job offers neither Cancel nor Delete', 0.2, async function () {
   if (loaded !== 'loaded') return false;
   const running = await until(function () { return jobOf('spirit.app.zzsleep').then(function (j) { return !!j && j.status === 'running'; }); }, 10000);
@@ -134,7 +134,7 @@ test.run('a running cgi app\'s job offers neither Cancel nor Delete', 0.2, async
   const shown = await until(function () { return text().then(function (t) { return t.indexOf('zzsleep') !== -1 && /running/.test(t); }); }, 10000);
   const b = await buttons();
   return (!!shown && b.indexOf('Cancel') === -1 && b.indexOf('Delete') === -1) ? true : false;
-}, test.limit.long, { why: 'it waits for the job to run and the detail to show it' });
+}, { why: 'it waits for the job to run and the detail to show it' });
 
 test.run('zzfail is switched on and run', 0.2, async function () {
   if (!call) return false;
@@ -143,44 +143,44 @@ test.run('zzfail is switched on and run', 0.2, async function () {
   await until(function () { return jobOf('spirit.app.zzfail').then(function (j) { return !!j; }); }, 15000);
   const ran = await call('spirit.app.zzfail.run', {});
   return on.status === 200 && ran.status === 200 ? true : false;
-}, test.limit.slow, { why: 'it waits for the app list, switches the app on and runs it' });
+}, { why: 'it waits for the app list, switches the app on and runs it' });
 test.run('zzfail fails and stays listed', 0.2, async function () {
   if (!call) return false;
   return (await until(function () { return jobOf('spirit.app.zzfail').then(function (j) { return !!j && j.status === 'failed'; }); }, 10000)) ? true : false;
-}, test.limit.slow, { why: 'it waits for the job to fail' });
+}, { why: 'it waits for the job to fail' });
 test.run('a job that has ended offers Delete and no Cancel', 0.2, async function () {
   if (loaded !== 'loaded') return false;
   await mount('spirit.app.zzfail');
   return (await until(function () { return buttons().then(function (b) { return b.indexOf('Delete') !== -1 && b.indexOf('Cancel') === -1; }); }, 10000)) ? true : false;
-}, test.limit.slow, { why: 'it waits for the Delete button to show' });
+}, { why: 'it waits for the Delete button to show' });
 test.run('Delete deletes the job on the node', 0.2, async function () {
   if (loaded !== 'loaded') return false;
   await press('Delete');
   return (await until(function () { return jobOf('spirit.app.zzfail').then(function (j) { return !j; }); }, 10000)) ? true : false;
-}, test.limit.slow, { why: 'it waits for the node to delete the job' });
+}, { why: 'it waits for the node to delete the job' });
 test.run('after Delete the screen goes with the job, as close is called', 0.2, async function () {
   if (loaded !== 'loaded') return false;
   return (await until(function () { return chrome.evaluate('window.closes.length >= 1'); }, 5000)) ? true : false;
-}, test.limit.slow, { why: 'it waits for close to be called' });
+}, { why: 'it waits for close to be called' });
 
 test.run('a job not there says it is no longer listed', 0.2, async function () {
   if (loaded !== 'loaded') return false;
   await mount('spirit.app.zzNeverThere');
   return (await until(function () { return text().then(function (t) { return /no longer listed/i.test(t); }); }, 8000)) ? true : false;
-}, test.limit.slow, { why: 'it waits for the detail to say the job is gone' });
+}, { why: 'it waits for the detail to say the job is gone' });
 test.run('a job not there shows no button', 0.2, async function () {
   if (loaded !== 'loaded') return false;
   const b3 = await buttons();
   return b3.indexOf('Cancel') === -1 && b3.indexOf('Delete') === -1 ? true : false;
-}, test.limit.quick);
+});
 
 test.run('destroy empties its host', 0.2, async function () {
   if (loaded !== 'loaded') return false;
   const empty = await chrome.evaluate('(function () { window.made.destroy(); window.made = null; return document.getElementById("box").children.length === 0; }())');
   return empty === true ? true : false;
-}, test.limit.quick);
+});
 test.run('the page threw nothing', 0.2, async function () {
   if (loaded !== 'loaded') return false;
   const errors = JSON.parse(await chrome.evaluate('JSON.stringify(window.pageErrors)'));
   return errors.length === 0 ? true : false;
-}, test.limit.quick);
+});

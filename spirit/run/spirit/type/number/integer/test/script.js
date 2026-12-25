@@ -16,12 +16,12 @@ test.run('spirit/type/number/integer/script.js exists and loads', 0.2, function 
   if (!fs.existsSync(FILE)) return false;
   try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
   return (!!T && typeof T === 'object') || false;
-}, test.limit.quick);
+});
 test.run('isValid answers true, the boolean, for 0, 3, -7', 0.4, function () {
   if (!T) return false;
   try { return [0, 3, -7].every(function (v) { return T.isValid(v) === true; }) || false; } catch (e) { return false; }
-}, test.limit.quick);
+});
 test.run('isValid throws an error for 3.5, "3", NaN, Infinity, null', 0.4, function () {
   if (!T) return false;
   return [3.5, '3', NaN, Infinity, null].every(throws) || false;
-}, test.limit.quick);
+});

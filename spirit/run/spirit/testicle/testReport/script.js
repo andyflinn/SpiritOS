@@ -190,7 +190,6 @@ const afters = [];
 let started = false;
 function start() { if (!started) { started = true; ownImmediate(runAll); } }
 test.runVariables = RUN_VARIABLES;
-test.limit = Object.freeze({ quick: 1000, slow: 15000, long: 30000 });
 let forScript = '';
 test.forScript = function (script, fn) {
   const was = forScript;
@@ -215,21 +214,21 @@ let drains = [];
 let fed = false;
 test.feed = function (on) { fed = !!on; start(); wake(); };
 test.drained = function () { return new Promise(function (r) { drains.push(r); start(); wake(); }); };
-test.run = function (title, severity, body, limitMs, opts) {
+test.run = function (title, severity, body, opts) {
   const own = opts && typeof opts.script === 'string' && opts.script ? opts.script : forScript;
   const ruleModule = opts && typeof opts.module === 'string' ? opts.module : '';
   const why = opts && typeof opts.why === 'string' ? opts.why.trim() : '';
   const ownSuite = opts && typeof opts.suite === 'string' ? opts.suite : '';
-  queue.push({ title: title, severity: severity, body: body, limit: limitMs, why: why, script: own, module: ruleModule, suite: ownSuite, setup: !!opts && opts.setup === true });
+  queue.push({ title: title, severity: severity, body: body, why: why, script: own, module: ruleModule, suite: ownSuite, setup: !!opts && opts.setup === true });
   start();
   wake();
 };
-test.over = function (title, severity, files, judge, limitMs, opts) {
+test.over = function (title, severity, files, judge, opts) {
   const own = opts && typeof opts.script === 'string' && opts.script ? opts.script : forScript;
   const ruleModule = opts && typeof opts.module === 'string' ? opts.module : '';
   const why = opts && typeof opts.why === 'string' ? opts.why.trim() : '';
   const ownSuite = opts && typeof opts.suite === 'string' ? opts.suite : '';
-  const t = { title: title, severity: severity, limit: limitMs, why: why, script: own, module: ruleModule, suite: ownSuite, over: true, judge: judge };
+  const t = { title: title, severity: severity, why: why, script: own, module: ruleModule, suite: ownSuite, over: true, judge: judge };
   t.body = typeof judge !== 'function' ? null : async function () {
     const list = typeof files === 'function' ? await files() : files;
     if (!Array.isArray(list)) return false;
@@ -280,6 +279,7 @@ if (process.channel) process.channel.unref();
 const cutHeld = [];
 const TIMED_FACTOR = 1.5;
 const LEAST_MS = 50;
+const NO_BEST_MS = 1000;
 const GAP_MARGIN_MS = 100;
 let resultsGiven = 0;
 function engineLimits() { return SPIRIT.requireScript('spirit/app/testicle/engine/limits/script.js'); }
@@ -311,7 +311,7 @@ function bestTimes() {
 function bodyHash(t) { return require('crypto').createHash('sha256').update(String(t.over ? t.judge : t.body)).digest('hex').slice(0, 32); }
 function limitOf(t) {
   const best = Number(bestTimes()[bodyHash(t)]);
-  const own = best > 0 ? Math.max(LEAST_MS, Math.ceil(best * TIMED_FACTOR)) : test.limit.quick;
+  const own = best > 0 ? Math.max(LEAST_MS, Math.ceil(best * TIMED_FACTOR)) : NO_BEST_MS;
   let granted = 0;
   try { granted = SPIRIT.requireScript('spirit/testPermit/script.js').grantFor(t.suite || SUITE_FILE, cutTitle(t.title), bodyHash(t)); } catch (e) { granted = 0; }
   return Math.max(own, granted);
@@ -324,7 +324,6 @@ function one(t) {
     current = t;
     const cut = gapCut();
     const limit = Math.min(limitOf(t), cut);
-    const unsaid = Number(t.limit) > test.limit.quick && !t.why;
     const hung = function () { if (!t.done) t.tookMs = Math.max(1, Date.now() - began); settle(t, { pass: false, crash: true, hung: true }); };
     const over = t.setup ? function () { t.late = true; } : hung;
     let timer = ownTimeout(over, limit);
@@ -354,7 +353,7 @@ function one(t) {
       if (late()) { hung(); return; }
       t.tookMs = Math.max(1, Date.now() - began);
       if (v === true && t.tookMs > limit) t.needed = 'needed ' + t.tookMs + ' ms, past its fixed ' + limit + ' ms';
-      settle(t, { pass: v === true && !unsaid });
+      settle(t, { pass: v === true });
     }, function () { settle(t, { pass: false, crash: true }); });
   }).then(function () { clearTimeout(wall); resultsGiven += 1; current = null; });
 }

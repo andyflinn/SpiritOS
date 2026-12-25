@@ -45,22 +45,22 @@ function forbidsOf(list, root, load) {
 
 function threw(dir, t) {
   const fail = function () { return false; };
-  if (dir === 'spirit/testicle/test/any/generalRules') t.run('its general rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/test/any/branchRules') t.run('its branch rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/test/any/titleRules') t.run('its title rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/test/any/noFuckingGarbage') t.run('its garbage rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/test/any/searchRules') t.run('its search rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/test/any/testReachRules') t.run('its test reach rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/test/any/verbOpRules') t.run('its verb op rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/test/any/typeRules') t.run('its type rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/test/app/any/folderRules') t.run('its app folder rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/test/app/any/singularRules') t.run('its job and event singular rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/test/app/any/appAppRules') t.run('its app app rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/test/node/placeRules') t.run('its node place rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/test/browser/placeRules') t.run('its browser place rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/test/browser/pageRules') t.run('its page rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else if (dir === 'spirit/testicle/test/app/browser/mountRules') t.run('its app mount rules make their tests without throwing', 0.2, fail, t.limit.quick);
-  else t.run('a general part of it makes its tests without throwing', 0.2, fail, t.limit.quick);
+  if (dir === 'spirit/testicle/test/any/generalRules') t.run('its general rules make their tests without throwing', 0.2, fail);
+  else if (dir === 'spirit/testicle/test/any/branchRules') t.run('its branch rules make their tests without throwing', 0.2, fail);
+  else if (dir === 'spirit/testicle/test/any/titleRules') t.run('its title rules make their tests without throwing', 0.2, fail);
+  else if (dir === 'spirit/testicle/test/any/noFuckingGarbage') t.run('its garbage rules make their tests without throwing', 0.2, fail);
+  else if (dir === 'spirit/testicle/test/any/searchRules') t.run('its search rules make their tests without throwing', 0.2, fail);
+  else if (dir === 'spirit/testicle/test/any/testReachRules') t.run('its test reach rules make their tests without throwing', 0.2, fail);
+  else if (dir === 'spirit/testicle/test/any/verbOpRules') t.run('its verb op rules make their tests without throwing', 0.2, fail);
+  else if (dir === 'spirit/testicle/test/any/typeRules') t.run('its type rules make their tests without throwing', 0.2, fail);
+  else if (dir === 'spirit/testicle/test/app/any/folderRules') t.run('its app folder rules make their tests without throwing', 0.2, fail);
+  else if (dir === 'spirit/testicle/test/app/any/singularRules') t.run('its job and event singular rules make their tests without throwing', 0.2, fail);
+  else if (dir === 'spirit/testicle/test/app/any/appAppRules') t.run('its app app rules make their tests without throwing', 0.2, fail);
+  else if (dir === 'spirit/testicle/test/node/placeRules') t.run('its node place rules make their tests without throwing', 0.2, fail);
+  else if (dir === 'spirit/testicle/test/browser/placeRules') t.run('its browser place rules make their tests without throwing', 0.2, fail);
+  else if (dir === 'spirit/testicle/test/browser/pageRules') t.run('its page rules make their tests without throwing', 0.2, fail);
+  else if (dir === 'spirit/testicle/test/app/browser/mountRules') t.run('its app mount rules make their tests without throwing', 0.2, fail);
+  else t.run('a general part of it makes its tests without throwing', 0.2, fail);
 }
 
 function reporterFor(dir, t) {
@@ -192,6 +192,6 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/run
   if (!given.length) test.run('the tree is read once for every whole-tree rule: every tracked file of the repository, within three seconds', 0.6, function () {
     const r = readTree();
     return (r.files > 100 && r.ms <= TREE_MS) || false;
-  }, test.limit.slow, { why: 'it reads every tracked file of the repository once, for all the whole-tree rules after it; it holds itself to three seconds' });
+  }, { why: 'it reads every tracked file of the repository once, for all the whole-tree rules after it; it holds itself to three seconds' });
   runModules('none', list, given, { test: test, run: RUN, spirit: SPIRIT, node: { node: null }, forbids: forbidsOf(list) });
 }

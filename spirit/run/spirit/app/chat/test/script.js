@@ -18,7 +18,7 @@ test.after(function () {
 test.run('it lists its verbs', 0.2, function () {
   try { const at = require.resolve(FILE); delete require.cache[at]; const v = require(at).verbs; X.verbs = Array.isArray(v) ? v.slice() : null; } catch (e) { X.verbs = null; }
   return !!X.verbs && X.verbs.length > 0 ? true : false;
-}, test.limit.quick);
+});
 test.run('it requires nothing but the spirit object, its companion client and the five verbs\' description: it is an interface', 0.2, function () {
   const file = FILE;
   const companion = 'spirit/app/chat/client/script.js';
@@ -26,22 +26,22 @@ test.run('it requires nothing but the spirit object, its companion client and th
   const names = (src.match(/require(?:Script)?\s*\(\s*['"][^'"]+['"]\s*\)/g) || []).map(function (r) { return r.replace(/^require(?:Script)?\s*\(\s*['"]|['"]\s*\)$/g, ''); });
   const asRun = function (n) { return /^\./.test(n) ? path.relative(RUN, path.resolve(path.dirname(file), n)).split(path.sep).join('/') : n; };
   return names.length > 0 && names.map(asRun).every(function (n) { return n === 'spirit/script.js' || n === companion || n === 'spirit/server/app/verbs/script.js'; }) ? true : false;
-}, test.limit.quick);
+});
 test.run('it lists line.write, which the server serves', 0.2, function () {
   return X.verbs && X.verbs.indexOf('line.write') !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('it lists line.receive, which the server serves', 0.2, function () {
   return X.verbs && X.verbs.indexOf('line.receive') !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('it lists chat.read, which the server serves', 0.2, function () {
   return X.verbs && X.verbs.indexOf('chat.read') !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('it lists chat.search, which the server serves', 0.2, function () {
   return X.verbs && X.verbs.indexOf('chat.search') !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('it lists chats.search, which the server serves', 0.2, function () {
   return X.verbs && X.verbs.indexOf('chats.search') !== -1 ? true : false;
-}, test.limit.quick);
+});
 
 test.run('on a scratch node with the chat app switched on, the chat server answers', 0.2, async function () {
   const node = X.node = await H.providedNode({ servers: ['spirit.app.chat'] });
@@ -52,46 +52,46 @@ test.run('on a scratch node with the chat app switched on, the chat server answe
   await X.call('spirit.app.active', { key: 'spirit.app.chat', active: true });
   const up = await H.until(function () { return X.call('spirit.app.chat.chats.search', {}).then(function (r) { return r.status === 200; }); }, 40000);
   return up ? true : false;
-}, test.limit.slow, { why: 'it starts a scratch node and waits for chat' });
+}, { why: 'it starts a scratch node and waits for chat' });
 
 test.run('asked for the branch spirit.app.chat, the node answers a list holding every verb of chat\'s interface file', 0.2, async function () {
   if (!X.call) return false;
   const own = X.verbs || [];
   const fam = await X.call('spirit.verb', { branch: 'spirit.app.chat', which: '' });
   return (fam.status === 200 && fam.body && Array.isArray(fam.body.verbs) && own.length > 0 && own.every(function (v) { return fam.body.verbs.indexOf(v) !== -1; })) || false;
-}, test.limit.quick);
+});
 test.run('asked for the old branch chatClerver, the node answers no verb', 0.2, async function () {
   if (!X.call) return false;
   const old = await X.call('spirit.verb', { branch: 'spirit.app.chatclerver', which: '' });
   return (old.status === 200 && old.body && Array.isArray(old.body.verbs) && old.body.verbs.length === 0) || false;
-}, test.limit.quick);
+});
 
 const served = async function (v) {
   if (!X.call) return false;
   const r = await X.call('spirit.app.chat.' + v, {});
   return r.status !== 404 && !/no.such.verb/i.test(r.text) ? true : false;
 };
-test.run('spirit.app.chat.chat.read is a verb of the node', 0.2, function () { return served('chat.read'); }, test.limit.quick);
-test.run('spirit.app.chat.chat.search is a verb of the node', 0.2, function () { return served('chat.search'); }, test.limit.quick);
-test.run('spirit.app.chat.chats.search is a verb of the node', 0.2, function () { return served('chats.search'); }, test.limit.quick);
-test.run('spirit.app.chat.line.receive is a verb of the node', 0.2, function () { return served('line.receive'); }, test.limit.quick);
-test.run('spirit.app.chat.line.write is a verb of the node', 0.2, function () { return served('line.write'); }, test.limit.quick);
+test.run('spirit.app.chat.chat.read is a verb of the node', 0.2, function () { return served('chat.read'); });
+test.run('spirit.app.chat.chat.search is a verb of the node', 0.2, function () { return served('chat.search'); });
+test.run('spirit.app.chat.chats.search is a verb of the node', 0.2, function () { return served('chats.search'); });
+test.run('spirit.app.chat.line.receive is a verb of the node', 0.2, function () { return served('line.receive'); });
+test.run('spirit.app.chat.line.write is a verb of the node', 0.2, function () { return served('line.write'); });
 
 test.run('chat.read without the peer it requires is refused 400', 0.2, async function () {
   if (!X.call) return false;
   const noPeer = await X.call('spirit.app.chat.chat.read', { before: 0, after: 0 });
   return noPeer.status === 400 ? true : false;
-}, test.limit.quick);
+});
 test.run('line.write without the to it requires is refused 400', 0.2, async function () {
   if (!X.call) return false;
   const noTo = await X.call('spirit.app.chat.line.write', { text: 'zz to nobody' });
   return noTo.status === 400 ? true : false;
-}, test.limit.quick);
+});
 test.run('an argument it does not list is refused 400', 0.2, async function () {
   if (!X.call) return false;
   const stray = await X.call('spirit.app.chat.chats.search', { zz: 1 });
   return stray.status === 400 ? true : false;
-}, test.limit.quick);
+});
 
 const CHAT = path.join(RUN, 'spirit', 'app', 'chat');
 const at = function (rel) { try { return fs.statSync(path.join(CHAT, rel)).isFile(); } catch (e) { return false; } };
@@ -111,26 +111,26 @@ const MOVED = [
 const STAY = ['chat.read.json', 'chat.search.json', 'chats.search.json', 'line.receive.json', 'line.write.json', 'AGENTS.md'];
 test.run('none of chat\'s old files is left where it stood', 0.4, function () {
   return MOVED.every(function (m) { return !at(m[0]); }) || false;
-}, test.limit.quick);
+});
 test.run('each of chat\'s files stands where the box moves it', 0.4, function () {
   return MOVED.every(function (m) { return at(m[1]); }) || false;
-}, test.limit.quick);
+});
 test.run('chat\'s verb files and its AGENTS.md stay where they are', 0.4, function () {
   return STAY.every(at) || false;
-}, test.limit.quick);
+});
 test.run('chat\'s manifest.json is the box\'s: icon, label and intrinsic false, and nothing else', 0.4, function () {
   let j = null; try { j = JSON.parse(fs.readFileSync(path.join(CHAT, 'manifest.json'), 'utf8')); } catch (e) { return false; }
   return (JSON.stringify(Object.keys(j).sort()) === '["icon","intrinsic","label"]' && j.icon === '💬' && j.label === 'Chat' && j.intrinsic === false) || false;
-}, test.limit.quick);
+});
 test.run('spirit.isAppPath takes chat for a new-format app, and spirit.isBranchPath for a branch', 0.4, function () {
   const has = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };
   const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
   return (S.isAppPath('spirit/app/chat', has, read) === true && !has('spirit/app/chat/chat.json') && S.isBranchPath('spirit/app/chat', has) === true) || false;
-}, test.limit.quick);
+});
 test.run('chat\'s own type chatWho stands in chat\'s type tree, with its test, and not in spirit/type/', 0.4, function () {
   const t = path.join(RUN, 'spirit', 'type', 'string', 'chatWho');
   return (at('type/string/chatWho/script.js') && at('type/string/chatWho/test/script.js') && !fs.existsSync(t)) || false;
-}, test.limit.quick);
+});
 test.run('no production file of the tree names chat\'s old paths or the old place of chatWho', 0.4, function () {
   let files = [];
   try { files = jobRun.output({ command: 'git', args: ['ls-files', '--cached', '--others', '--exclude-standard'], cwd: RUN }).split('\n').filter(Boolean).map(function (f) { return f.replace(/^spirit\/run\//, ''); }); } catch (e) { return false; }
@@ -139,4 +139,4 @@ test.run('no production file of the tree names chat\'s old paths or the old plac
     let t = ''; try { t = fs.readFileSync(path.join(RUN, f), 'utf8'); } catch (e) { return true; }
     return olds.every(function (o) { return t.indexOf(o) === -1; });
   }) || false;
-}, test.limit.slow, { why: 'it reads every file of the tree' });
+}, { why: 'it reads every file of the tree' });

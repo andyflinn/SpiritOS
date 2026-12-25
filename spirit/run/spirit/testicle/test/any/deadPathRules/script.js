@@ -94,7 +94,7 @@ function checks(scriptPath, tools) {
     let text = '';
     try { text = fs.readFileSync(inRepo(doc), 'utf8'); } catch (e) { return false; }
     return namedPaths(unforbidden(doc, text), DOC_QUOTE).every(function (p) { return stands(doc, p); });
-  }, test.limit.slow, { why: 'it reads every tracked document of the repository' });
+  }, { why: 'it reads every tracked document of the repository' });
   const scripts = function () {
     let out = '';
     try { out = jobRun.output({ command: 'git', args: ['ls-files', '--', '*.js'], cwd: REPO }); } catch (e) { return null; }
@@ -105,7 +105,7 @@ function checks(scriptPath, tools) {
     let text = '';
     try { text = fs.readFileSync(inRepo(f), 'utf8'); } catch (e) { return false; }
     return namedPaths(commentsOf(unforbidden(f, text)), COMMENT_QUOTE).every(function (p) { return stands(f, p); });
-  }, test.limit.slow, { why: 'it reads every tracked script of the repository' });
+  }, { why: 'it reads every tracked script of the repository' });
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };

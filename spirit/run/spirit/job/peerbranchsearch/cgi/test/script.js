@@ -131,37 +131,37 @@ function parent() {
   test.run('run {targetBranch} writes targetBranch\'s remote.json: the contacts that let this node in, one that says owner-only among them', 0.2, async function () {
     T.cgi = await search('spirit.app.icons', path.join('app', 'icons'), true);
     return JSON.stringify(keys(T.cgi)) === JSON.stringify(WANT) || false;
-  }, test.limit.slow, slow);
+  }, slow);
   test.run('a run replaces the list: a node known before that did not answer is gone', 0.2, function () {
     return !!T.cgi && keys(T.cgi).length > 0 && keys(T.cgi).indexOf(OLD) === -1 || false;
-  }, test.limit.quick);
+  });
   test.run('a run keeps the choice remote.json holds', 0.2, function () {
     return !!T.cgi && keys(T.cgi).indexOf(OPEN) !== -1 && T.cgi.held.current === CHOSEN || false;
-  }, test.limit.quick);
+  });
   test.run('the job writes remote.json by rename, never over the standing file', 0.2, function () {
     return !!T.cgi && keys(T.cgi).indexOf(OPEN) !== -1 && fs.statSync(T.cgi.file).ino !== T.cgi.ino || false;
-  }, test.limit.quick);
+  });
   test.run('each contact is asked remote on targetBranch, all at once: none waits for the silent one before it', 0.2, function () {
     const q = ((T.cgi && T.cgi.seen) || []).filter(function (s) { return s.asked; });
     if (q.length !== CONTACTS.length) return false;
     const at = q.map(function (s) { return s.at; });
     return q.every(function (s) { return /spirit\/app\/icons\/script\.js$/.test(s.script); }) && Math.max.apply(null, at) - Math.min.apply(null, at) < 1000 || false;
-  }, test.limit.quick);
+  });
   test.run('the run ends within 5 seconds though a contact never answers, and the job leaves by itself', 0.2, function () {
     return !!T.cgi && T.cgi.left === true && T.cgi.ms <= 6000 && keys(T.cgi).indexOf(OPEN) !== -1 || false;
-  }, test.limit.quick);
+  });
   test.run('the new list is published under targetBranch', 0.2, function () {
     return ((T.cgi && T.cgi.seen) || []).some(function (s) {
       const t = JSON.stringify(s.reported || null);
       return t.indexOf('"spirit.app.icons"') !== -1 && t.indexOf('"remote"') !== -1 && t.indexOf(OPEN) !== -1;
     }) || false;
-  }, test.limit.quick);
+  });
   test.run('a server app as targetBranch gets the same list as a cgi app', 0.2, async function () {
     T.server = await search('spirit.app.desk', path.join('app', 'desk'), true);
     return JSON.stringify(keys(T.server)) === JSON.stringify(WANT) && JSON.stringify(keys(T.server)) === JSON.stringify(keys(T.cgi)) || false;
-  }, test.limit.slow, slow);
+  }, slow);
   test.run('run is the owner\'s: a peer is refused and the list stays', 0.2, async function () {
     const o = await search('spirit.app.icons', path.join('app', 'icons'), false);
     return !!o.answer && o.answer.status === 403 && JSON.stringify(keys(o)) === JSON.stringify([OLD]) || false;
-  }, test.limit.slow, slow);
+  }, slow);
 }

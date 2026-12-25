@@ -66,15 +66,15 @@ function expected() {
   return out;
 }
 let all = null;
-test.run('there are production scripts to judge for their date columns', 0.2, function () { all = all || columns(); return FILES.filter(function (f) { return /\.js$/.test(f); }).length > 0 || false; }, test.limit.quick);
+test.run('there are production scripts to judge for their date columns', 0.2, function () { all = all || columns(); return FILES.filter(function (f) { return /\.js$/.test(f); }).length > 0 || false; });
 test.over('every table column that holds a time is INTEGER', 0.4, function () { all = all || columns(); return scriptPath || all.length ? all.map(function (x) { return x.key; }) : null; }, function (key) {
   const hit = (all || []).filter(function (x) { return x.key === key; })[0];
   return !!hit && hit.type === 'INTEGER';
-}, test.limit.quick);
+});
 if (!scriptPath || EXPECTED[scriptPath]) test.over('every old TEXT time column has its INTEGER: created, received, refusedMs, born', 0.4, function () { return expected().map(function (x) { return x.key; }); }, function (key) {
   const hit = expected().filter(function (x) { return x.key === key; })[0];
   return !!hit && hit.type === 'INTEGER';
-}, test.limit.quick);
+});
 const TYPED_MAP = /([A-Za-z_$][\w$]*)\s*:\s*['"]text['"]/g;
 const TYPED_PAIR = /\[\s*['"]([A-Za-z_$][\w$]*)['"]\s*,\s*["'`]\s*TEXT\b/g;
 function typedTexts(f) {
@@ -83,7 +83,7 @@ function typedTexts(f) {
   [TYPED_MAP, TYPED_PAIR].forEach(function (re) { re.lastIndex = 0; let m; while ((m = re.exec(src))) if (holdsTime(m[1])) out.push(m[1]); });
   return out;
 }
-test.over('no column list types a time as text', 0.4, function () { const l = FILES.filter(function (f) { return /\.js$/.test(f); }); return l.length ? l : null; }, function (f) { return typedTexts(f).length === 0; }, test.limit.quick);
+test.over('no column list types a time as text', 0.4, function () { const l = FILES.filter(function (f) { return /\.js$/.test(f); }); return l.length ? l : null; }, function (f) { return typedTexts(f).length === 0; });
 }
 
 const FORBIDS_NAMES = [];

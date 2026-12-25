@@ -25,30 +25,30 @@ test.run('its script.js lists DEBUG, listener, remote, subscribe and unsubscribe
   const v = listed();
   const names = Array.isArray(v) ? v.slice() : Object.keys(v || {});
   return JSON.stringify(names.sort()) === JSON.stringify(FIVE.slice().sort());
-}, test.limit.quick);
+});
 test.run('each of the five has its <verb>.json, its request and its reply described by spirit.type paths', 0.6, function () {
   return FIVE.every(function (v) {
     const j = described(v);
     return !!j && !!j.request && typed(j.request) && Object.prototype.hasOwnProperty.call(j, 'reply') && typed(j.reply);
   });
-}, test.limit.quick);
+});
 test.run('DEBUG takes nothing or on, a true or false', 0.4, function () {
   return takes('debug', {}) && takes('debug', { on: true }) && refuses('debug', { on: 'yes' }) && refuses('debug', { zz: 1 });
-}, test.limit.quick);
+});
 test.run('listener takes json, a JSON string, and requires it', 0.4, function () {
   return takes('listener', { json: '[]' }) && refuses('listener', {}) && refuses('listener', { json: 5 });
-}, test.limit.quick);
+});
 test.run('remote takes nothing or id, a node\'s key', 0.4, function () {
   return takes('remote', {}) && takes('remote', { id: 'MCowBQYDK2VwAyEA' + 'A'.repeat(43) + '=' }) && refuses('remote', { id: 'abc' }) && refuses('remote', { id: 5 }) && refuses('remote', { zz: 1 });
-}, test.limit.quick);
+});
 test.run('subscribe takes branch, and run and since beside it or not', 0.4, function () {
   return takes('subscribe', { branch: 'spirit.app.desk' }) && takes('subscribe', { branch: 'spirit.app.desk', run: 'a1', since: 3 }) &&
     refuses('subscribe', {}) && refuses('subscribe', { branch: 'spirit.app.desk', since: 'x' });
-}, test.limit.quick);
+});
 test.run('unsubscribe takes nothing', 0.4, function () {
   return takes('unsubscribe', {}) && refuses('unsubscribe', { zz: 1 });
-}, test.limit.quick);
+});
 test.run('it has no client script and is no branch', 0.6, function () {
   return fs.existsSync(at('script.js')) && !fs.existsSync(at('client/script.js')) &&
     SPIRIT.isBranchPath(DIR, function (q) { return fs.existsSync(path.join(RUN, q)); }) === false;
-}, test.limit.quick);
+});

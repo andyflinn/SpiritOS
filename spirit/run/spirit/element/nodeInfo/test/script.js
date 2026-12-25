@@ -155,106 +155,106 @@ let w, NI, host, made, said, label, desc, card, N, all, refused, h2, m2, N2, sil
   h6, m6, letRel, late2, h7, m7, broken, h8;
 test.run('spirit/element/nodeInfo/script.js is there', 0.2, function () {
   return (!!SRC) ? true : false;
-}, test.limit.quick);
+});
 test.run('it places nodeInfo at spirit.element.nodeInfo, with a create', 0.2, function () {
   w = world();
   NI = w.els.nodeInfo;
   return (!!NI && typeof NI.create === 'function') ? true : false;
-}, test.limit.quick);
+});
 test.run('it requires spirit/element/changeMyLabel/script.js', 0.2, function () {
   return (w.required.indexOf('spirit/element/changeMyLabel/script.js') !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('it requires spirit/element/changeMyDescription/script.js', 0.2, function () {
   return (w.required.indexOf('spirit/element/changeMyDescription/script.js') !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('it requires spirit/element/joinForm/script.js', 0.2, function () {
   return (w.required.indexOf('spirit/element/joinForm/script.js') !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('it requires spirit/element/faceForm/script.js', 0.2, function () {
   return (w.required.indexOf('spirit/element/faceForm/script.js') !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('it requires spirit/element/rowForm/script.js', 0.2, function () {
   return (w.required.indexOf('spirit/element/rowForm/script.js') !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('it requires spirit/element/panel/script.js', 0.2, function () {
   return (w.required.indexOf('spirit/element/panel/script.js') !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('it requires the rotate key dialog only when the dialog is opened', 0.2, function () {
   return (w.required.indexOf('spirit/element/rotateKey/script.js') === -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('it uses neither spirit.shell.activateApp nor a dialog of the old shell', 0.2, function () {
   return (!/\bactivateApp\b|\bspirit\.shell\b|\bcallDialog\b/.test(CODE)) ? true : false;
-}, test.limit.quick);
+});
 test.run('it asks through the spirit object\'s branches, never through an api, an api verb or peerPost', 0.2, function () {
   return (!/\bapi\s*\.(?!js\b)|\.verb\s*\(|\bpeerPost\b/.test(CODE)) ? true : false;
-}, test.limit.quick);
+});
 test.run('nothing in it ticks, because it sets no timer', 0.2, function () {
   return (!/\bsetInterval\b|\bsetTimeout\b/.test(CODE)) ? true : false;
-}, test.limit.quick);
+});
 test.run('it has no relay table, no push of the name to every relay and no rename', 0.2, function () {
   return (!/What each relay calls you/.test(SRC) && !/infoDrawRelays|infoPush|infoPushed|rename\s*:/.test(SRC)) ? true : false;
-}, test.limit.quick);
+});
 test.run('create, given a container and options, answers a ready promise and a destroy', 0.2, function () {
   host = node('<container>');
   made = NI.create(host, {});
   return (!!made && typeof made.destroy === 'function' && made.ready && typeof made.ready.then === 'function') ? true : false;
-}, test.limit.quick);
+});
 test.run('its heading says What this node says about itself', 0.2, async function () {
   await made.ready;
   await settle();
   said = text(host);
   return (/What this node says about itself/.test(said)) ? true : false;
-}, test.limit.quick);
+});
 test.run('the one note before the boxes says these two are answered to anybody who asks', 0.2, function () {
   return (said.indexOf('Anybody who asks this node is told these two things, whether or not you have ever met. Nothing else about this box is answered to a stranger.') !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('it has a slot for its name', 0.2, function () {
   return (!!w.slot(host, 'name')) ? true : false;
-}, test.limit.quick);
+});
 test.run('it has a slot for its description', 0.2, function () {
   return (!!w.slot(host, 'description')) ? true : false;
-}, test.limit.quick);
+});
 test.run('it has a slot for its said', 0.2, function () {
   return (!!w.slot(host, 'said')) ? true : false;
-}, test.limit.quick);
+});
 test.run('it has a slot for its email', 0.2, function () {
   return (!!w.slot(host, 'email')) ? true : false;
-}, test.limit.quick);
+});
 test.run('it has a slot for its face', 0.2, function () {
   return (!!w.slot(host, 'face')) ? true : false;
-}, test.limit.quick);
+});
 test.run('it has a slot for its rotate', 0.2, function () {
   return (!!w.slot(host, 'rotate')) ? true : false;
-}, test.limit.quick);
+});
 test.run('it empties its container and draws into one fill box', 0.2, function () {
   return (host.innerHTML === '' && host.kids.length === 1 && /\bfill\b/.test(host.kids[0].className)) ? true : false;
-}, test.limit.quick);
+});
 test.run('the name is changeMyLabel, in the name slot', 0.2, function () {
   label = w.made.filter(function (m) { return m.kind === 'label'; });
   desc = w.made.filter(function (m) { return m.kind === 'description'; });
   return (label.length === 1 && label[0].host === w.slot(host, 'name')) ? true : false;
-}, test.limit.quick);
+});
 test.run('the description is changeMyDescription, in the description slot', 0.2, function () {
   return (desc.length === 1 && desc[0].host === w.slot(host, 'description')) ? true : false;
-}, test.limit.quick);
+});
 test.run('each field is made with its container alone, handed no api, and gets what it needs itself', 0.2, function () {
   return (w.made.every(function (m) { return m.args === 1 && m.opts === undefined; })) ? true : false;
-}, test.limit.quick);
+});
 test.run('it asks the spirit branch\'s card once, with an empty object', 0.2, function () {
   card = w.calls.filter(function (c) { return c.name === 'spirit.card'; });
   return (card.length === 1 && JSON.stringify(card[0].args) === '{}') ? true : false;
-}, test.limit.quick);
+});
 test.run('it requires spirit/script.js, no data.js, and keeps spirit.card\'s answer in the spirit branch\'s client', 0.2, function () {
   N = w.spiritBranch.client;
   return (w.required.indexOf('spirit/script.js') !== -1 && !w.required.some(function (p) { return /data\.js$/.test(p); }) && !!N && !!N.card.get() && N.card.get().name === 'Andy' && N.card.get().description === 'a node') ? true : false;
-}, test.limit.quick);
+});
 test.run('a card read says nothing', 0.2, function () {
   return (w.slot(host, 'said').textContent === '') ? true : false;
-}, test.limit.quick);
+});
 test.run('no key is shown, neither the node\'s nor a relay\'s', 0.2, function () {
   all = host.kids.map(function (k) { return k.innerHTML; }).join('') + under(host).map(function (k) { return k.innerHTML + k.textContent; }).join('');
   return (!/NODEKEY|RELAYKEY/.test(all) && !/\bkey\b/i.test(said.replace(/cipher key/g, ''))) ? true : false;
-}, test.limit.quick);
+});
 test.run('a card refused is said in the node\'s words, and nothing is kept', 0.2, async function () {
   refused = world({ card: function () { return { status: 403, body: { error: 'owner only' } }; } });
   h2 = node('<container>');
@@ -263,7 +263,7 @@ test.run('a card refused is said in the node\'s words, and nothing is kept', 0.2
   await settle();
   N2 = refused.spiritBranch.client;
   return (/owner only/.test(refused.slot(h2, 'said').textContent) && !(N2 && N2.card.get())) ? true : false;
-}, test.limit.quick);
+});
 test.run('a node that does not answer is said as spirit.card did not answer', 0.2, async function () {
   silent = world({ card: function () { return { status: 0, body: null }; } });
   h3 = node('<container>');
@@ -271,32 +271,32 @@ test.run('a node that does not answer is said as spirit.card did not answer', 0.
   await m3.ready;
   await settle();
   return (/spirit\.card did not answer/.test(silent.slot(h3, 'said').textContent)) ? true : false;
-}, test.limit.quick);
+});
 test.run('it asks spirit.relay.status once, with an empty string', 0.2, function () {
   const asked = w.calls.filter(function (c) { return c.name === 'contact.search'; })[0];
   return (w.statuses === 1 && !!asked && asked.args && asked.args.relay === true && asked.args.keep === true) ? true : false;
-}, test.limit.quick);
+});
 test.run('the email form (joinForm) stands above the face form (faceForm), each in its slot', 0.2, function () {
   join = w.forms.filter(function (f) { return f.form === 'join'; }).pop();
   face = w.forms.filter(function (f) { return f.form === 'face'; }).pop();
   return (!!join && !!face && join.host === w.slot(host, 'email') && face.host === w.slot(host, 'face')) ? true : false;
-}, test.limit.quick);
+});
 const urls = function (f) { return f.o.relays.map(function (r) { return r.url; }).join(','); };
 test.run('each is handed every relay relay.status lists (the email form always; the face form picks a seated, starred one itself)', 0.2, function () {
   return (urls(join) === ROWS.map(function (r) { return r.url; }).join(',') && urls(face) === urls(join)) ? true : false;
-}, test.limit.quick);
+});
 test.run('the email form is not narrowed to the seated, so Join shows with no seat held; no form is handed an escape, each has its own', 0.2, function () {
   return (!('pick' in join.o) && !('escape' in join.o) && !('escape' in face.o)) ? true : false;
-}, test.limit.quick);
+});
 test.run('the face form is handed a reload', 0.2, function () {
   return (typeof face.o.reload === 'function') ? true : false;
-}, test.limit.quick);
+});
 test.run('its reload asks relay.status again and draws both forms again', 0.2, async function () {
   nForms = w.forms.length;
   await face.o.reload();
   await settle();
   return (w.statuses === 2 && w.forms.length === nForms + 2) ? true : false;
-}, test.limit.quick);
+});
 test.run('the fields and the card do not wait for the relays', 0.2, async function () {
   letRelays = null;
   slow = world({ relaysHeld: new Promise(function (r) { letRelays = r; }) });
@@ -305,12 +305,12 @@ test.run('the fields and the card do not wait for the relays', 0.2, async functi
   await m4.ready;
   await settle();
   return (slow.made.length === 2 && !!(slow.spiritBranch.client && slow.spiritBranch.client.card.get()) && slow.forms.length === 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('the forms are drawn when the relays land', 0.2, async function () {
   letRelays(answered(ROWS));
   await settle();
   return (slow.forms.length === 2) ? true : false;
-}, test.limit.quick);
+});
 test.run('with relay.status refused, the forms are drawn over no relay and nothing is thrown', 0.2, async function () {
   none = world({ relaysRefused: true });
   h5 = node('<container>');
@@ -318,39 +318,39 @@ test.run('with relay.status refused, the forms are drawn over no relay and nothi
   await m5.ready;
   await settle();
   return (none.forms.length === 2 && none.forms.every(function (f) { return Array.isArray(f.o.relays) && f.o.relays.length === 0; })) ? true : false;
-}, test.limit.quick);
+});
 test.run('one rowForm stands in the rotate slot, with the icon 🆘 and the button Rotate this node\'s cipher key', 0.2, function () {
   rf = w.rotate();
   return (!!rf && w.rowForms.filter(function (f) { return /Rotate/.test(f.opts.button || ''); }).length === 1 && rf.opts.icon === '🆘' && rf.opts.button === 'Rotate this node\'s cipher key' && rf.container === w.slot(host, 'rotate')) ? true : false;
-}, test.limit.quick);
+});
 test.run('the rotate rowForm\'s span holds nothing', 0.2, function () {
   return (rf.span.kids.length === 0 && rf.span.nodes.length === 0 && !String(rf.span.innerHTML || '').trim()) ? true : false;
-}, test.limit.quick);
+});
 test.run('it draws no button of its own', 0.2, function () {
   return (!/<button/.test(host.kids.map(function (k) { return k.innerHTML; }).join('') + under(host).map(function (k) { return k.innerHTML; }).join(''))) ? true : false;
-}, test.limit.quick);
+});
 test.run('it makes one stack with panel.create over its box and its page, so a layer covers all of Info', 0.2, function () {
   return (w.panels.length === 1 && w.panels[0].host === host.kids[0] && !!w.panels[0].under && w.panels[0].under === host.kids[0].kids[0]) ? true : false;
-}, test.limit.quick);
+});
 test.run('the rotate button opens rotateKey in that stack as 🆘 Rotate this node\'s cipher key, with a fill', 0.2, async function () {
   rf.button.fire('click');
   await settle();
   op = w.panels[0] && w.panels[0].opens[0];
   return (!!op && op.key === 'rotateKey' && op.spec.icon === '🆘' && op.spec.label === 'Rotate this node\'s cipher key' && typeof op.spec.fill === 'function') ? true : false;
-}, test.limit.quick);
+});
 test.run('pressing the rotate button rotates nothing, since the dialog does that on its own two presses', 0.2, function () {
   return (w.calls.filter(function (c) { return /rotate/i.test(c.name); }).length === 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('its fill loads spirit/element/rotateKey/script.js and makes spirit.element.rotateKey in the layer\'s pane, to destroy', 0.2, async function () {
   pane = node('<pane>');
   filled = await op.spec.fill(pane, function () { return false; });
   return (w.required.indexOf('spirit/element/rotateKey/script.js') !== -1 && w.rotateKeys.length === 1 && w.rotateKeys[0].pane === pane && filled === w.rotateKeys[0]) ? true : false;
-}, test.limit.quick);
+});
 test.run('a layer closed before the dialog loads gets nothing made', 0.2, async function () {
   pane2 = node('<pane>');
   notFilled = await op.spec.fill(pane2, function () { return true; });
   return (notFilled === null && w.rotateKeys.length === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('handed a mounter\'s open, it makes no stack of its own', 0.2, async function () {
   wo = world();
   opened = [];
@@ -359,25 +359,25 @@ test.run('handed a mounter\'s open, it makes no stack of its own', 0.2, async fu
   await mo.ready;
   await settle();
   return (wo.panels.length === 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('then the rotate button opens rotateKey through the open it was handed', 0.2, async function () {
   wo.rotate().button.fire('click');
   await settle();
   return (opened.length === 1 && opened[0].key === 'rotateKey' && opened[0].spec.label === 'Rotate this node\'s cipher key' && typeof opened[0].spec.fill === 'function') ? true : false;
-}, test.limit.quick);
+});
 test.run('destroy destroys both fields', 0.2, function () {
   made.destroy();
   return (w.destroyed.indexOf('label') !== -1 && w.destroyed.indexOf('description') !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('destroy destroys both forms, each made once by its create', 0.2, function () {
   return (w.destroyed.indexOf('joinForm') !== -1 && w.destroyed.indexOf('faceForm') !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('destroy destroys its stack, the open dialog with it', 0.2, function () {
   return (w.panels[0].destroyed === true) ? true : false;
-}, test.limit.quick);
+});
 test.run('destroy empties its container', 0.2, function () {
   return (host.innerHTML === '' && host.kids.length === 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('a card that lands after destroy is not kept', 0.2, async function () {
   letCard = null;
   late = world({ cardHeld: new Promise(function (r) { letCard = r; }), relaysHeld: new Promise(function () {}) });
@@ -388,7 +388,7 @@ test.run('a card that lands after destroy is not kept', 0.2, async function () {
   letCard(CARD);
   await settle();
   return (!(late.spiritBranch.client && late.spiritBranch.client.card.get())) ? true : false;
-}, test.limit.quick);
+});
 test.run('relays that land after destroy draw no form', 0.2, async function () {
   letRel = null;
   late2 = world({ relaysHeld: new Promise(function (r) { letRel = r; }) });
@@ -399,14 +399,14 @@ test.run('relays that land after destroy draw no form', 0.2, async function () {
   letRel(answered(ROWS));
   await settle();
   return (late2.forms.length === 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('a part refused is said by its error: spirit/element/changeMyLabel/script.js could not be loaded', 0.2, async function () {
   broken = world({ refuse: ['spirit/element/changeMyLabel/script.js'] });
   h8 = node('<container>');
   broken.els.nodeInfo.create(h8, {});
   await settle();
   return (broken.slot(h8, 'said').textContent === 'spirit/element/changeMyLabel/script.js could not be loaded: not-found') ? true : false;
-}, test.limit.quick);
+});
 
 formsPart();
 partsPart();
@@ -518,37 +518,37 @@ function formsPart() {
   test.run('Info is made, with its email and face slots', 0.2, async function () {
     plain = await info(rows(''));
     return (!!plain.made && !!plain.email && !!plain.face) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the real joinForm.js and faceForm.js ran on the page', 0.2, function () {
     placed = plain.S.element;
     return (!!placed.joinForm && !!placed.faceForm) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('with seats on A and O and none starred, the email form shows', 0.2, function () {
     return (plain.shows(plain.email, '.sp-join-email')) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('with A starred, the email form shows', 0.2, async function () {
     starred = await info(rows('A'));
     return (starred.shows(starred.email, '.sp-join-email')) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('with no seat on any relay, the email form still shows', 0.2, async function () {
     unseated = await info(rows('').map(function (r) { return Object.assign({}, r, { claimed: false, owned: false }); }));
     return (unseated.shows(unseated.email, '.sp-join-email')) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('with no relay that sends mail, Info shows no email field', 0.2, async function () {
     const bare = await info(rows('').map(function (r) { return Object.assign({}, r, { services: { sendMail: false } }); }));
     return (!bare.shows(bare.email, '.sp-join-email')) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('with no relay starred, no face form shows', 0.2, function () {
     return (!plain.shows(plain.face, '.sp-face-name')) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('with A faceable, the face form shows', 0.2, function () {
     return (starred.shows(starred.face, '.sp-face-name')) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the face form offers one relays with with a faceable mark', 0.2, function () {
     drawn = starred.face ? [starred.face].concat(under(starred.face)).map(function (k) { return k.innerHTML; }).join(' ') : '';
     opts = (drawn.match(/<option value="([^"]*)"/g) || []).map(function (o) { return o.replace(/^<option value="|"$/g, ''); });
     return (opts.length === 1 && opts[0] === 'https://a.example') ? true : false;
-  }, test.limit.quick);
+  });
 }
 
 function partsPart() {
@@ -564,16 +564,16 @@ function partsPart() {
   test.run('all of Info is in one element, spirit/element/nodeInfo/script.js, and its code is there', 0.2, function () {
     nodeInfo = code(path.join(RUN, 'spirit', 'element', 'nodeInfo', 'script.js'));
     return (nodeInfo.length > 0) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('nodeInfo asks relay.status, the relays this node holds a seat on', 0.2, function () {
     return (/'spirit\/contact\/script\.js'/.test(nodeInfo) && /\.search\(\{[^}]*relay:\s*true/.test(nodeInfo)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('nodeInfo puts the card from spirit.card into the spirit branch\'s client', 0.2, function () {
     return (/'spirit\/script\.js'/.test(nodeInfo) && /\.client\W{1,4}card\W{1,4}keep\b/.test(nodeInfo)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('nodeInfo draws the rotate button', 0.2, function () {
     return (/Rotate this node/.test(nodeInfo)) ? true : false;
-  }, test.limit.quick);
+  });
 }
 
 function rotatePart() {
@@ -624,42 +624,42 @@ function rotatePart() {
   test.run('nodeInfo opens no dialog of the old shell, through callDialog or otherwise', 0.2, function () {
     ni = code(path.join(RUN, 'spirit', 'element', 'nodeInfo', 'script.js'));
     return (ni.length > 0 && !/\bcallDialog\b/.test(ni)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the provided node answers', 0.2, async function () {
     c = null;
     N = await providedNode();
     return (N.up) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the node answers its card', 0.2, async function () {
     if (!N || !N.up) return false;
     card0 = await call(N.base, 'spirit.card', {});
     return (card0.status === 200 && !!card0.body) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('Chrome is on this machine', 0.2, function () {
     if (!N || !N.up) return false;
     where = findChrome();
     return (!!where) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('a Chrome page opens', 0.2, async function () {
     if (!N || !N.up) return false;
     if (!where) return false;
     c = await providedPage(where);
     return (!c.error) ? true : false;
-  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+  }, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   test.run('the face page has its spirit', 0.2, async function () {
     if (!N || !N.up) return false;
     if (!where) return false;
     if (!c || c.error) return false;
     await c.send('Page.navigate', { url: N.base + '/' });
     return (await until(function () { return c.evaluate('!!(window.spirit && window.spirit.readyPromise && window.spirit.eventStream && document.body)'); }, 20000)) ? true : false;
-  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+  }, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   test.run('the page\'s spirit.rotateCipher is replaced by a recorder that refuses', 0.2, async function () {
     if (!N || !N.up) return false;
     if (!where) return false;
     if (!c || c.error) return false;
     spy = await c.evaluate('window.spirit.readyPromise.then(function () { var S = window.spirit; window.__rotations = 0; if (!S.nodeFacts) return false; return Promise.resolve(S.requireScript("spirit/script.js")).then(function (N) { if (!N || typeof N["rotate.cipher"] !== "function") return false; N["rotate.cipher"] = function () { window.__rotations += 1; return Promise.resolve({ status: 403, body: { ok: false, error: "refused by the test" } }); }; return "spied"; }); })');
     return (spy === 'spied') ? true : false;
-  }, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+  }, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
   const T = function (expr) { return c.evaluate('window.__t.' + expr); };
   const waitFor = function (expr, ms) { return until(function () { return c.evaluate('(function () { with (window.__t) { return !!(' + expr + '); } }())'); }, ms || 8000); };
   const rotations = function () { return c.evaluate('window.__rotations'); };
@@ -671,14 +671,14 @@ function rotatePart() {
     await c.evaluate('window.__in = "zzBox"');
     shell = await c.evaluate('(function () { var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999;display:flex;flex-direction:column"; document.body.appendChild(b); return Promise.resolve(spirit.requireScript("spirit/element/script.js")).then(function (shellAnswer) { window.__shell = shellAnswer.create(b); return "made"; }, function () { return false; }); }())');
     return (shell === 'made' && await waitFor('tiles().indexOf("spirit.app.file") !== -1', 10000)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('Info opens from its tile, showing its name field and its rotate button', 0.2, async function () {
     if (!N || !N.up) return false;
     if (!where) return false;
     if (!c || c.error) return false;
     infoOpen = (await waitFor('tiles().indexOf("spirit.app.info") !== -1', 6000)) && (await T('tile("spirit.app.info")')) && await waitFor('count("[data-field=label]") === 1 && buttons().some(function (b) { return /^Rotate this node.s cipher key$/.test(b); })', 10000);
     return (infoOpen) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the rotate button opens the dialog, and its explanation shows', 0.2, async function () {
     if (!N || !N.up) return false;
     if (!where) return false;
@@ -688,14 +688,14 @@ function rotatePart() {
     await T('press("Rotate this node\'s cipher key")');
     over = await waitFor('says(' + JSON.stringify(EXPLAINED.slice(1)) + ').length === 0', 8000);
     return (over) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('with the dialog over Info, Info\'s fields are out of view', 0.2, async function () {
     if (!N || !N.up) return false;
     if (!where) return false;
     if (!c || c.error) return false;
     if (!infoOpen) return false;
     return (over && (await T('count("[data-field=label]")')) === 0 && (await T('count("[data-field=description]")')) === 0) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('like fstat, one layer of panel.js lies over all of Info, with one bar in view, its own', 0.2, async function () {
     if (!N || !N.up) return false;
     if (!where) return false;
@@ -703,7 +703,7 @@ function rotatePart() {
     if (!infoOpen) return false;
     bars = await T('bars()');
     return (over && bars.length === 1 && short(bars) !== short(before) && (await T('count(".app-container-close")')) === 1) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the layer shows its button Rotate the key', 0.2, async function () {
     if (!N || !N.up) return false;
     if (!where) return false;
@@ -711,7 +711,7 @@ function rotatePart() {
     if (!infoOpen) return false;
     layerButton = over && await waitFor('buttons().indexOf(' + JSON.stringify(BUTTON) + ') !== -1', 4000);
     return (layerButton) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('in the layer, one press arms the button, which then says Rotate the key: press again', 0.2, async function () {
     if (!N || !N.up) return false;
     if (!where) return false;
@@ -720,14 +720,14 @@ function rotatePart() {
     if (layerButton) await T('press(' + JSON.stringify(BUTTON) + ')');
     armed = layerButton && await waitFor('buttons().indexOf(' + JSON.stringify(ARMED) + ') !== -1', 4000);
     return (armed) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('in the layer, one press rotates nothing', 0.2, async function () {
     if (!N || !N.up) return false;
     if (!where) return false;
     if (!c || c.error) return false;
     if (!infoOpen) return false;
     return (armed && (await rotations()) === 0) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the layer\'s ✕ shows Info again, with the dialog out of view', 0.2, async function () {
     if (!N || !N.up) return false;
     if (!where) return false;
@@ -736,14 +736,14 @@ function rotatePart() {
     closed = over && await T('closeLast()');
     back = closed && await waitFor('count("[data-field=label]") === 1 && count("[data-field=description]") === 1 && says([' + JSON.stringify(EXPLAINED[1]) + ']).length === 1', 6000);
     return (back) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('after the ✕, Info\'s bar is the one in view again', 0.2, async function () {
     if (!N || !N.up) return false;
     if (!where) return false;
     if (!c || c.error) return false;
     if (!infoOpen) return false;
     return (back && short(await T('bars()')) === short(before)) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the node\'s card is as it was', 0.2, async function () {
     if (!N || !N.up) return false;
     if (!where) return false;
@@ -751,7 +751,7 @@ function rotatePart() {
     if (!infoOpen) return false;
     card1 = await call(N.base, 'spirit.card', {});
     return (card0.status === 200 && card1.status === 200 && card1.text === card0.text) ? true : false;
-  }, test.limit.quick);
+  });
   test.after(function () {
     try { if (c && c.sock) c.sock.close(); } catch (e) {  }
     try { if (c && c.kid) c.kid.kill(); } catch (e) {  }

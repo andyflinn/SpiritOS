@@ -20,7 +20,7 @@ function runOf(side) { return path.join(ROOT, side, 'spirit', 'run'); }
 function gitTree(side) { return gitOk(side, ['init', '-q']) && gitOk(side, ['add', '-A']); }
 async function verdict(side, title) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { return true; } }); } };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { return true; } }); } };
   RULE.checks('', { test: T, run: runOf(side), spirit: SPIRIT, node: { node: null }, forbids: {} });
   const one = kept.filter(function (t) { return t.title === title; })[0];
   if (!one) return null;
@@ -47,25 +47,25 @@ const READ = 'no production script tells a twig general test by its name: none h
 const TITLE = 'no file is a twig general test: none is named -child- or -sibling-, so every general test is a rule module of the product';
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('the planted repositories are git trees', 0.2, function () {
   return Object.keys(MADE).every(function (k) { return MADE[k]; }) || false;
-}, test.limit.quick);
+});
 test.run('a repository with no -child- or -sibling- file keeps the rule, whatever its files say', 0.8, async function () {
   return ((await verdict('clean', TITLE)) === true && (await verdict('words', TITLE)) === true) || false;
-}, test.limit.quick);
+});
 test.run('a suite named -sibling- under a test folder is red', 0.8, async function () {
   return (await verdict('sibling', TITLE)) === false;
-}, test.limit.quick);
+});
 test.run('a suite named -child- under a test folder is red', 0.8, async function () {
   return (await verdict('child', TITLE)) === false;
-}, test.limit.quick);
+});
 test.run('a file of any kind whose name carries -child- or -sibling- under a test folder is red', 0.8, async function () {
   return (await verdict('named', TITLE)) === false;
-}, test.limit.quick);
+});
 test.run('a production script that holds the pattern -(child|sibling)- or the text -sibling- is red on the reading rule', 0.8, async function () {
   return ((await verdict('prod', READ)) === false && (await verdict('prodLiteral', READ)) === false) || false;
-}, test.limit.quick);
+});
 test.run('a clean repository, and a test that only names such a file, keep the reading rule', 0.8, async function () {
   return ((await verdict('clean', READ)) === true && (await verdict('prodTest', READ)) === true && (await verdict('words', READ)) === true) || false;
-}, test.limit.quick);
+});

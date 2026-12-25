@@ -25,7 +25,7 @@ test.run('a scratch node comes up on a copy of the tree of its own', 0.2, async 
   if (!(W.N.up && !!W.N.root)) return false;
   W.run = path.join(W.N.root, 'spirit', 'run');
   return true;
-}, test.limit.slow, { why: 'it starts a scratch node with the desk server' });
+}, { why: 'it starts a scratch node with the desk server' });
 test.after(async function () {
   const N = W.N || {};
   try { if (N.child) N.child.kill(); } catch (e) {  }
@@ -45,7 +45,7 @@ test.run('no branch the node lists holds a file system verb', 0.2, async functio
     if (!verbs || verbs.some(function (v) { return /^FS\./.test(v); })) withFs.push(b);
   }
   return withFs.length === 0 || false;
-}, test.limit.slow, { why: 'it asks every branch the node lists for its verbs, one call each' });
+}, { why: 'it asks every branch the node lists for its verbs, one call each' });
 
 function before(c) { const disk = path.join(W.run, c.run); return fs.existsSync(disk) ? fs.readFileSync(disk, 'utf8') : null; }
 function there(c) { if (noNode()) return false; return before(c) !== null || false; }
@@ -61,9 +61,9 @@ async function refused(c) {
   if (after !== was) { try { fs.writeFileSync(disk, was); } catch (e) {  } }
   return kept || false;
 }
-test.run('the contact api file is there on the scratch node', 0.2, function () { return there(CORE[0]); }, test.limit.quick);
-test.run('saving and deleting the contact api file through the contact branch are refused, and the file is unchanged', 0.8, function () { return refused(CORE[0]); }, test.limit.quick);
-test.run('the app api file is there on the scratch node', 0.2, function () { return there(CORE[1]); }, test.limit.quick);
-test.run('saving and deleting the app api file through the app branch are refused, and the file is unchanged', 0.8, function () { return refused(CORE[1]); }, test.limit.quick);
-test.run('desk.json is there on the scratch node', 0.2, function () { return there(CORE[2]); }, test.limit.quick);
-test.run('saving and deleting desk.json through the desk branch are refused, and the file is unchanged', 0.8, function () { return refused(CORE[2]); }, test.limit.quick);
+test.run('the contact api file is there on the scratch node', 0.2, function () { return there(CORE[0]); });
+test.run('saving and deleting the contact api file through the contact branch are refused, and the file is unchanged', 0.8, function () { return refused(CORE[0]); });
+test.run('the app api file is there on the scratch node', 0.2, function () { return there(CORE[1]); });
+test.run('saving and deleting the app api file through the app branch are refused, and the file is unchanged', 0.8, function () { return refused(CORE[1]); });
+test.run('desk.json is there on the scratch node', 0.2, function () { return there(CORE[2]); });
+test.run('saving and deleting desk.json through the desk branch are refused, and the file is unchanged', 0.8, function () { return refused(CORE[2]); });

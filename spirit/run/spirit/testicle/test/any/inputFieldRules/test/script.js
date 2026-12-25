@@ -17,7 +17,7 @@ function plant(side, rel, text) { return write(path.join(runOf(side), rel), text
 function plantRepo(side, rel, text) { return write(path.join(ROOT, side, rel), text); }
 async function verdict(side, scriptPath, title) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks(scriptPath, { test: T, run: runOf(side), spirit: SPIRIT, node: { node: null }, forbids: {} });
   const one = kept.filter(function (t) { return t.title === title; })[0];
   if (!one) return null;
@@ -29,19 +29,19 @@ const BREAKS = plant('one', 'spirit/zzBreaks/script.js', '\'use strict\';\nconst
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 const RULE_TITLE = 'each input field it makes is handed to fieldInput.attach with the full path of its field\'s type file';
 test.run('a planted script that hands its field to fieldInput.attach with a type file\'s full path keeps the rule', 0.4, async function () {
   return (await verdict('one', KEEPS, RULE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted script that hands its field a word of its own is red', 0.4, async function () {
   return (await verdict('one', BREAKS, RULE_TITLE)) === false;
-}, test.limit.quick);
+});
 const RELAY_PAGE = plant('one', 'spirit/script.js', '\'use strict\';\nconst field = document.createElement(\'input\');\n');
 test.run('a field the relay serves, in spirit/script.js, is not judged by the rule', 0.4, async function () {
   return (await verdict('one', RELAY_PAGE, RULE_TITLE)) === null;
-}, test.limit.quick);
+});
 test.run('the same field in any other script is red', 0.4, async function () {
   const other = plant('one', 'spirit/zzRelayLike/script.js', '\'use strict\';\nconst field = document.createElement(\'input\');\n');
   return (await verdict('one', other, RULE_TITLE)) === false;
-}, test.limit.quick);
+});

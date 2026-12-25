@@ -35,11 +35,11 @@ test.after(async function () {
 test.run('spirit.requireScript of its path hands back the branch, its verbs table among it', 0.2, async function () {
   try { W.branch = await Promise.resolve(LOADER.requireScript(SUBJECT)); } catch (e) { W.branch = null; }
   return (!!W.branch && !!W.branch.verbs && typeof W.branch.verbs === 'object' && Object.keys(W.branch.verbs).length > 0) || false;
-}, test.limit.quick);
+});
 test.run('requiring it brings its client, at spirit.relay.client', 0.2, function () {
   const S = globalThis.spirit;
   return (!!W.branch && !!S.relay && !!S.relay.client && typeof S.relay.client === 'object' && W.branch.client === S.relay.client) || false;
-}, test.limit.quick);
+});
 test.run('every argument of every verb is a spirit.type rule: its script answers isValid, and takes its own default value', 0.2, function () {
   const verbs = (W.branch && W.branch.verbs) || {};
   const rules = [];
@@ -52,7 +52,7 @@ test.run('every argument of every verb is a spirit.type rule: its script answers
     if (!T || typeof T.isValid !== 'function' || typeof T.defaultValue !== 'function') return false;
     try { return T.isValid(T.defaultValue()) === true; } catch (e) { return false; }
   }) || false;
-}, test.limit.quick);
+});
 test.run('it declares exactly the verbs the relay\'s node work answers on a relay', 0.2, function () {
   const S = globalThis.spirit;
   const was = S.IS_RELAY;
@@ -64,12 +64,12 @@ test.run('it declares exactly the verbs the relay\'s node work answers on a rela
   } catch (e) { mounted = null; } finally { S.IS_RELAY = was; }
   const declared = Object.keys((W.branch && W.branch.verbs) || {}).sort();
   return (!!mounted && declared.length > 0 && same(Object.keys(mounted).sort(), declared)) || false;
-}, test.limit.quick);
+});
 
 test.run('a scratch relay comes up', 0.2, async function () {
   W.relay = await scratchRelay();
   return (!!W.relay && W.relay.up) || false;
-}, test.limit.long, { why: 'it starts a scratch relay' });
+}, { why: 'it starts a scratch relay' });
 test.run('every verb it declares is a verb at the relay\'s one door, as a call or as an upload', 0.2, async function () {
   if (!W.relay || !W.relay.up || !W.branch) return false;
   const verbs = Object.keys(W.branch.verbs);
@@ -81,11 +81,11 @@ test.run('every verb it declares is a verb at the relay\'s one door, as a call o
     if (!r.status || noVerb(r)) return false;
   }
   return verbs.length > 0;
-}, test.limit.long, { why: 'it calls every declared verb at the scratch relay' });
+}, { why: 'it calls every declared verb at the scratch relay' });
 test.run('a verb it does not declare is no verb at the relay\'s door', 0.2, async function () {
   if (!W.relay || !W.relay.up) return false;
   return noVerb(await ask(W.relay.base, 'spirit.relay.zzNoSuchVerb', {})) || false;
-}, test.limit.quick);
+});
 test.run('a verb called without its required arguments is refused 400, the refusal naming one it declares required', 0.2, function () {
   const verbs = (W.branch && W.branch.verbs) || {};
   const judged = Object.keys(verbs).filter(function (v) { return required(verbs[v]).length > 0; });
@@ -94,23 +94,23 @@ test.run('a verb called without its required arguments is refused 400, the refus
     const r = W.at[v];
     return !!r && r.status === 400 && !!r.body && r.body.code === 'bad-request' && required(verbs[v]).indexOf(r.body.argument) !== -1;
   }) || false;
-}, test.limit.quick);
+});
 test.run('a verb that requires no argument is never refused for one', 0.2, function () {
   const verbs = (W.branch && W.branch.verbs) || {};
   const judged = Object.keys(verbs).filter(function (v) { return required(verbs[v]).length === 0; });
   if (!judged.length) return false;
   return judged.every(function (v) { const r = W.at[v]; return !!r && !!r.status && !(r.body && r.body.argument); }) || false;
-}, test.limit.quick);
+});
 test.run('the scratch relay is let go', 0.2, async function () {
   try { if (W.relay) await W.relay.release(); } catch (e) { return false; }
   W.relay = null;
   return true;
-}, test.limit.long, { why: 'it stops the scratch relay' });
+}, { why: 'it stops the scratch relay' });
 
 test.run('a scratch node comes up', 0.2, async function () {
   W.node = await scratchNode();
   return (!!W.node && W.node.up) || false;
-}, test.limit.long, { why: 'it starts a scratch node' });
+}, { why: 'it starts a scratch node' });
 test.run('on a node no verb it declares is served: each is no such verb at the node\'s door', 0.2, async function () {
   if (!W.node || !W.node.up || !W.branch) return false;
   const verbs = Object.keys(W.branch.verbs);
@@ -119,4 +119,4 @@ test.run('on a node no verb it declares is served: each is no such verb at the n
     if (!(r.status === 400 && r.body && /no such verb/.test(String(r.body.error || '')))) return false;
   }
   return verbs.length > 0;
-}, test.limit.long, { why: 'it calls every declared verb at the scratch node' });
+}, { why: 'it calls every declared verb at the scratch node' });

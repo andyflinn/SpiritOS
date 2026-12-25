@@ -16,7 +16,7 @@ test.run('spirit/app/agent/persona/script.js exposes an object holding table, ne
   const r = childNode.run({ args: ['-e', "require('./spirit/script.js'); let m = null; try { m = spirit.requireScript('spirit/app/agent/persona/script.js'); } catch (e) { m = null; } process.stdout.write(JSON.stringify({ t: typeof m, k: ['table'].map(function (k) { return m ? typeof m[k] : ''; }) }));"], cwd: run, limitMs: 20000 });
   let o = null; try { o = JSON.parse(r.stdout); } catch (e) { o = null; }
   return (!!o && o.t === 'object' && o.k.length === 1 && o.k.every(function (k) { return k === 'function'; })) || false;
-}, test.limit.quick);
+});
 const tempFolder = S.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/agent/table/persona/test/server/' + name + tempAsked); }
@@ -37,7 +37,7 @@ test.after(function () { try { if (X.scratch) fs.rmSync(X.scratch, { recursive: 
 test.run('it has server.js, and list.js and row.js in the app\'s element folder', 0.2, function () {
   const files = [path.join(DIR, 'script.js'), path.join(EL, 'list', 'script.js'), path.join(EL, 'row', 'script.js')];
   return files.every(function (f) { return fs.existsSync(f); }) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('server.js, given its context, answers the table with its verbs add, set, delete, get and search and its has function', 0.2, function () {
   if (!fs.existsSync(path.join(DIR, 'script.js'))) return false;
@@ -48,20 +48,20 @@ test.run('server.js, given its context, answers the table with its verbs add, se
   const t = X.t = ctx.tables.persona = S.requireScript('spirit/app/agent/persona/script.js').table(ctx);
   X.cols = db.prepare('PRAGMA table_info("persona")').all().map(function (c) { return c.name; });
   return t && t.verbs && ['add', 'set', 'delete', 'get', 'search'].every(function (v) { return !!t.verbs[v] && typeof t.verbs[v].handler === 'function'; }) && typeof t.has === 'function' ? true : false;
-}, test.limit.quick);
+});
 const has = function (c) { return X.cols.indexOf(c) !== -1 ? true : false; };
-test.run('the persona table has an id column', 0.2, function () { return has('id'); }, test.limit.quick);
-test.run('the persona table has a privateKey column', 0.2, function () { return has('privateKey'); }, test.limit.quick);
-test.run('the persona table has a sealPublicKey column', 0.2, function () { return has('sealPublicKey'); }, test.limit.quick);
-test.run('the persona table has a sealPrivateKey column', 0.2, function () { return has('sealPrivateKey'); }, test.limit.quick);
-test.run('the persona table has an icon column', 0.2, function () { return has('icon'); }, test.limit.quick);
-test.run('the persona table has a label column', 0.2, function () { return has('label'); }, test.limit.quick);
-test.run('the persona table has a persona column', 0.2, function () { return has('persona'); }, test.limit.quick);
-test.run('the persona table has no bundle column', 0.2, function () { return !has('bundle'); }, test.limit.quick);
-test.run('the persona table has a model column', 0.2, function () { return has('model'); }, test.limit.quick);
-test.run('the persona table has no provider column', 0.2, function () { return !has('provider'); }, test.limit.quick);
-test.run('the persona table has a temperature column (box v18, point 11)', 0.2, function () { return has('temperature'); }, test.limit.quick);
-test.run('the persona table has no other column', 0.2, function () { return X.cols.length === 9 ? true : false; }, test.limit.quick);
+test.run('the persona table has an id column', 0.2, function () { return has('id'); });
+test.run('the persona table has a privateKey column', 0.2, function () { return has('privateKey'); });
+test.run('the persona table has a sealPublicKey column', 0.2, function () { return has('sealPublicKey'); });
+test.run('the persona table has a sealPrivateKey column', 0.2, function () { return has('sealPrivateKey'); });
+test.run('the persona table has an icon column', 0.2, function () { return has('icon'); });
+test.run('the persona table has a label column', 0.2, function () { return has('label'); });
+test.run('the persona table has a persona column', 0.2, function () { return has('persona'); });
+test.run('the persona table has no bundle column', 0.2, function () { return !has('bundle'); });
+test.run('the persona table has a model column', 0.2, function () { return has('model'); });
+test.run('the persona table has no provider column', 0.2, function () { return !has('provider'); });
+test.run('the persona table has a temperature column (box v18, point 11)', 0.2, function () { return has('temperature'); });
+test.run('the persona table has no other column', 0.2, function () { return X.cols.length === 9 ? true : false; });
 const B = { pid: '' };
 test.run('a persona keeps no bundle: a set naming one leaves no bundle on it', 0.2, function () {
   if (!X.t) return false;
@@ -69,7 +69,7 @@ test.run('a persona keeps no bundle: a set naming one leaves no bundle on it', 0
   try { call(X.t.verbs.set, { id: B.pid, bundle: '7' }); } catch (e) {  }
   const got = call(X.t.verbs.get, { id: B.pid });
   return got && !('bundle' in got) && got.persona === 'p' ? true : false;
-}, test.limit.quick);
+});
 test.run('a persona keeps its model, with its text as it was', 0.2, function () {
   if (!B.pid) return false;
   const M = require('crypto').generateKeyPairSync('ed25519').publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
@@ -77,7 +77,7 @@ test.run('a persona keeps its model, with its text as it was', 0.2, function () 
   const withM = call(X.t.verbs.get, { id: B.pid });
   call(X.t.verbs.delete, { id: B.pid });
   return withM && withM.model === M && withM.persona === 'p' ? true : false;
-}, test.limit.quick);
+});
 
 const TEXT = 'You are careful.\nYou answer short.';
 test.run('a persona is added with its text, kept as typed, lines and all', 0.2, function () {
@@ -85,17 +85,17 @@ test.run('a persona is added with its text, kept as typed, lines and all', 0.2, 
   X.added = call(X.t.verbs.add, { icon: '🎭', label: 'Careful', persona: TEXT });
   const got = X.added.id ? call(X.t.verbs.get, { id: X.added.id }) : null;
   return got && got.persona === TEXT && got.label === 'Careful' ? true : false;
-}, test.limit.quick);
+});
 test.run('a set of its label keeps its text', 0.2, function () {
   if (!X.added || !X.added.id) return false;
   call(X.t.verbs.set, { id: X.added.id, label: 'Renamed' });
   return call(X.t.verbs.get, { id: X.added.id }).persona === TEXT ? true : false;
-}, test.limit.quick);
+});
 test.run('a persona deleted takes no grants with it, because grants are a job\'s', 0.2, function () {
   if (!X.added || !X.added.id) return false;
   const dropped = X.dropped;
   return dropped.length === 0 && (call(X.t.verbs.delete, { id: X.added.id }).id === X.added.id) && dropped.length === 0 ? true : false;
-}, test.limit.quick);
+});
 
 const V = { before: 0, noIcon: null, noLabel: null, whole: null };
 const rowsNow = function () { return X.db.prepare('SELECT COUNT(*) AS n FROM "persona"').get().n; };
@@ -106,23 +106,23 @@ test.run('an add without its icon or its label, or with a label of blanks, is re
   V.noLabel = call(X.t.verbs.add, { icon: '🎭' });
   const blank = call(X.t.verbs.add, { icon: '🎭', label: '  ' });
   return [V.noIcon, V.noLabel, blank].every(function (r) { return r.refusal && !r.id; }) && rowsNow() === V.before ? true : false;
-}, test.limit.quick);
+});
 test.run('each refusal names the field missing', 0.2, function () {
   if (!V.noIcon) return false;
   return (/icon/i).test(String(V.noIcon.why)) && /label/i.test(String(V.noLabel.why)) ? true : false;
-}, test.limit.quick);
+});
 test.run('a persona with its icon and its label is added', 0.2, function () {
   if (!X.t) return false;
   V.whole = call(X.t.verbs.add, { icon: '🎭', label: 'Whole' });
   return V.whole.id && rowsNow() === V.before + 1 ? true : false;
-}, test.limit.quick);
+});
 test.run('a change that would empty its label is refused, and the row is kept', 0.2, function () {
   if (!V.whole || !V.whole.id) return false;
   const emptied = call(X.t.verbs.set, { id: V.whole.id, label: '' });
   const verdict = emptied.refusal && call(X.t.verbs.get, { id: V.whole.id }).label === 'Whole' ? true : false;
   call(X.t.verbs.delete, { id: V.whole.id });
   return verdict;
-}, test.limit.quick);
+});
 
 test.run('a search answers the id, the icon and the label of a row, nothing else', 0.2, function () {
   if (!X.t) return false;
@@ -132,7 +132,7 @@ test.run('a search answers the id, the icon and the label of a row, nothing else
   try { listedRow = (call(t.verbs.search, { text: 'Listed one' }).items || []).map(function (i) { return JSON.parse(i.label); }).filter(function (r) { return r.id === listedId; })[0]; } catch (e) { listedRow = null; }
   call(t.verbs.delete, { id: listedId });
   return listedRow && listedRow.icon === '🧪' && listedRow.label === 'Listed one' && JSON.stringify(Object.keys(listedRow).sort()) === '["icon","id","label","temperature"]' ? true : false;
-}, test.limit.quick);
+});
 
 const detail = { open: function () {}, look: function (t2) { return { icon: '🎭', name: 'Persona', title: 'Personas', table: t2 }; } };
 const box = { innerHTML: '' };
@@ -159,25 +159,25 @@ test.run('the page files place spirit.element.table.persona.list and row', 0.2, 
   const T = global.window.spirit.element.table.persona || {};
   X.E = { personaTable: T.list, personaRow: T.row };
   return X.E.personaTable && typeof X.E.personaTable.create === 'function' && X.E.personaRow && typeof X.E.personaRow.create === 'function' ? true : false;
-}, test.limit.quick);
+});
 test.run('list.js requires the shared element and its own row element', 0.2, async function () {
   if (!X.E.personaTable || !X.E.personaRow) return false;
   X.list = X.E.personaTable.create(box, detail);
   await settle();
   const made = X.made;
   return made.required.indexOf('spirit/element/table/list/script.js') !== -1 && made.required.indexOf('spirit/element/table/persona/row/script.js') !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('it builds on agentTable, in its box, for the persona table, with the detail pane and no api, and the shared Add', 0.2, function () {
   if (!X.list) return false;
   const made = X.made;
   const o = X.o = made.tables[0] && made.tables[0].o;
   return made.tables.length === 1 && made.tables[0].c === box && o.table === 'persona' && !('api' in o) && o.detail === detail && !o.add ? true : false;
-}, test.limit.quick);
+});
 test.run('its refresh and destroy are the shared element\'s', 0.2, function () {
   if (!X.list) return false;
   X.list.refresh(); X.list.destroy();
   return X.made.refreshed && X.made.destroyed ? true : false;
-}, test.limit.quick);
+});
 test.run('a row it opens is a personaRow, built on agentRow, in the box it is handed, with its id and its added flag and no api', 0.2, async function () {
   if (!X.o) return false;
   const made = X.made;
@@ -186,30 +186,30 @@ test.run('a row it opens is a personaRow, built on agentRow, in the box it is ha
   await settle();
   const r = X.r = made.rows[0] && made.rows[0].o;
   return made.rows.length === 1 && made.rows[0].c === into && r.table === 'persona' && !('api' in r) && r.id === 'K1' && r.added === false ? true : false;
-}, test.limit.quick);
+});
 test.run('it hands the editor the persona table\'s mandatory fields, icon and label', 0.2, function () {
   const r = X.r;
   return r && JSON.stringify(r.required) === JSON.stringify(['icon', 'label']) ? true : false;
-}, test.limit.quick);
+});
 test.run('its title row has the persona table\'s look', 0.2, function () {
   const r = X.r;
   return r && r.look && r.look.icon === '🎭' && r.look.table === 'persona' ? true : false;
-}, test.limit.quick);
+});
 test.run("the persona editor's fields in order: label, the persona as code, the model picked, the temperature, and no bundle", 0.2, function () {
   const r = X.r;
   return r && JSON.stringify(r.fields.map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'name', ''], ['persona', 'code', ''], ['model', 'pick', 'model'], ['temperature', 'slider', '']])
     ? true : false;
-}, test.limit.quick);
+});
 test.run('the model is not mandatory, as the job\'s is not', 0.2, function () {
   const r = X.r;
   return r && JSON.stringify(r.required) === JSON.stringify(['icon', 'label']) ? true : false;
-}, test.limit.quick);
+});
 
 const job = function (agent, module) { return { id: 'job-agent', module: module || 'spirit.app.agent', data: {}, app: { agent: agent } }; };
 test.run('its page files require no data script', 0.2, function () {
   if (!X.made) return false;
   return !X.made.required.slice(X.made.from).some(function (p) { return (/data\.js$/).test(p); }) ? true : false;
-}, test.limit.quick);
+});
 test.run('the persona page requires the agent interface, and the persona branch it reads is the home node\'s spirit.app.agent/persona', 0.2, function () {
   if (!X.made) return false;
   if (X.made.required.slice(X.made.from).indexOf('spirit/app/agent/script.js') === -1) return false;
@@ -217,7 +217,7 @@ test.run('the persona page requires the agent interface, and the persona branch 
   const AD = X.AD = (((global.window.spirit || {}).app || {}).agent || {}).client;
   X.BRANCH = 'spirit.app.agent/persona';
   return !!AD && typeof AD.branch === 'function' && AD.branch('persona') === X.BRANCH ? true : false;
-}, test.limit.quick);
+});
 test.run('a persona row on the stream lands at spirit.app.agent/persona/<id>, and the branch\'s watcher hears it', 0.2, function () {
   if (!X.AD) return false;
   const DATA = STORE, AD = X.AD, BRANCH = X.BRANCH;
@@ -226,19 +226,19 @@ test.run('a persona row on the stream lands at spirit.app.agent/persona/<id>, an
   DATA.takeJob(job({ table: 'persona', row: { id: 'KT', label: 'First', extra: 1 } }));
   off();
   return AD.row('persona', 'KT') && AD.row('persona', 'KT').label === 'First' && heard.indexOf(BRANCH + '/KT') !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('a changed row is merged, so what it names changes and what it does not name stays', 0.2, function () {
   if (!X.AD) return false;
   const DATA = STORE, AD = X.AD;
   DATA.takeJob(job({ table: 'persona', row: { id: 'KT', label: 'Renamed' } }));
   return AD.row('persona', 'KT') && AD.row('persona', 'KT').label === 'Renamed' && AD.row('persona', 'KT').extra === 1 ? true : false;
-}, test.limit.quick);
+});
 test.run('a row removed, by its id, is gone', 0.2, function () {
   if (!X.AD) return false;
   const DATA = STORE, AD = X.AD;
   DATA.takeJob(job({ table: 'persona', id: 'KT', removed: true }));
   return !AD.row('persona', 'KT') && !('KT' in tableAt(DATA, X.BRANCH)) ? true : false;
-}, test.limit.quick);
+});
 test.run('another table\'s rows, another module\'s rows and a row with no id write nothing here', 0.2, function () {
   if (!X.AD) return false;
   const DATA = STORE;
@@ -247,7 +247,7 @@ test.run('another table\'s rows, another module\'s rows and a row with no id wri
   DATA.takeJob(job({ table: 'persona', row: { id: 'KX', label: 'from the desk' } }, 'spirit.app.desk'));
   DATA.takeJob(job({ table: 'persona', row: { label: 'no id' } }));
   return JSON.stringify(tableAt(DATA, X.BRANCH)) === before ? true : false;
-}, test.limit.quick);
+});
 test.after(function () {
   try { if (X.db) X.db.close(); } catch (e) {  }
   try { require('fs').rmSync(tempFolder.path('spirit/app/agent/table/persona/test/server'), { recursive: true, force: true }); } catch (e) {  }

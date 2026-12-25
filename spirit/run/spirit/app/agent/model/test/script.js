@@ -17,7 +17,7 @@ test.run('spirit/app/agent/model/script.js exposes an object holding table, neve
   const r = childNode.run({ args: ['-e', "require('./spirit/script.js'); let m = null; try { m = spirit.requireScript('spirit/app/agent/model/script.js'); } catch (e) { m = null; } process.stdout.write(JSON.stringify({ t: typeof m, k: ['table'].map(function (k) { return m ? typeof m[k] : ''; }) }));"], cwd: run, limitMs: 20000 });
   let o = null; try { o = JSON.parse(r.stdout); } catch (e) { o = null; }
   return (!!o && o.t === 'object' && o.k.length === 1 && o.k.every(function (k) { return k === 'function'; })) || false;
-}, test.limit.quick);
+});
 const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 let tempAsked = 0;
 function ownTemp(name) { tempAsked += 1; return tempFolder('spirit/app/agent/table/model/test/server/' + name + tempAsked); }
@@ -38,7 +38,7 @@ test.after(function () { try { if (X.scratch) fs.rmSync(X.scratch, { recursive: 
 test.run('it has server.js, and list.js and row.js in the app\'s element folder', 0.2, function () {
   const files = [path.join(DIR, 'script.js'), path.join(EL, 'list', 'script.js'), path.join(EL, 'row', 'script.js')];
   return files.every(function (f) { return fs.existsSync(f); }) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('script.js, handed a context, answers the model table with its verbs add, set, delete, get, search and fill, and has', 0.2, function () {
   if (!fs.existsSync(path.join(DIR, 'script.js'))) return false;
@@ -48,64 +48,64 @@ test.run('script.js, handed a context, answers the model table with its verbs ad
   const t = X.t = ctx.tables.model = SPIRIT.requireScript('spirit/app/agent/model/script.js').table(ctx);
   X.cols = db.prepare('PRAGMA table_info("model")').all().map(function (c) { return c.name; });
   return t && t.verbs && ['add', 'set', 'delete', 'get', 'search', 'fill'].every(function (v) { return !!t.verbs[v] && typeof t.verbs[v].handler === 'function'; }) && typeof t.has === 'function' ? true : false;
-}, test.limit.quick);
+});
 const has = function (c) { return X.cols.indexOf(c) !== -1 ? true : false; };
-test.run('the model table has an id column', 0.2, function () { return has('id'); }, test.limit.quick);
-test.run('the model table has a privateKey column', 0.2, function () { return has('privateKey'); }, test.limit.quick);
-test.run('the model table has a sealPublicKey column', 0.2, function () { return has('sealPublicKey'); }, test.limit.quick);
-test.run('the model table has a sealPrivateKey column', 0.2, function () { return has('sealPrivateKey'); }, test.limit.quick);
-test.run('the model table has an icon column', 0.2, function () { return has('icon'); }, test.limit.quick);
-test.run('the model table has a label column', 0.2, function () { return has('label'); }, test.limit.quick);
-test.run('the model table has an offer column, the pairing it came from', 0.2, function () { return has('offer'); }, test.limit.quick);
-test.run('the model table has a capabilities column', 0.2, function () { return has('capabilities'); }, test.limit.quick);
-test.run('the model table has a task column, the provider\'s word for the model\'s task', 0.2, function () { return has('task'); }, test.limit.quick);
-test.run('the model table has a useProbability column', 0.2, function () { return has('useProbability'); }, test.limit.quick);
+test.run('the model table has an id column', 0.2, function () { return has('id'); });
+test.run('the model table has a privateKey column', 0.2, function () { return has('privateKey'); });
+test.run('the model table has a sealPublicKey column', 0.2, function () { return has('sealPublicKey'); });
+test.run('the model table has a sealPrivateKey column', 0.2, function () { return has('sealPrivateKey'); });
+test.run('the model table has an icon column', 0.2, function () { return has('icon'); });
+test.run('the model table has a label column', 0.2, function () { return has('label'); });
+test.run('the model table has an offer column, the pairing it came from', 0.2, function () { return has('offer'); });
+test.run('the model table has a capabilities column', 0.2, function () { return has('capabilities'); });
+test.run('the model table has a task column, the provider\'s word for the model\'s task', 0.2, function () { return has('task'); });
+test.run('the model table has a useProbability column', 0.2, function () { return has('useProbability'); });
 test.run('the model table has no other column: no providerId, no model name, and no offerIcon, which is shown, not kept', 0.2, function () {
   return X.cols.length === 10 ? true : false;
-}, test.limit.quick);
+});
 
 test.run('a model keeps its label, the model name, and its capabilities as a list', 0.2, async function () {
   if (!X.t) return false;
   X.added = call(X.t.verbs.add, { label: 'unsloth/Qwen3-30B-A3B-Instruct-GGUF', capabilities: JSON.stringify(['text', 'tools']) });
   const got = X.added.id ? await call(X.t.verbs.get, { id: X.added.id }) : null;
   return got && got.label === 'unsloth/Qwen3-30B-A3B-Instruct-GGUF' && JSON.stringify(got.capabilities) === '["text","tools"]' ? true : false;
-}, test.limit.quick);
+});
 test.run('capabilities that are not a list of words are refused', 0.2, function () {
   if (!X.t) return false;
   return call(X.t.verbs.add, { label: 'Lost', capabilities: '{"text":true}' }).refusal === 'bad-request' ? true : false;
-}, test.limit.quick);
+});
 test.run('a model naming a providerId is refused', 0.2, function () {
   if (!X.t) return false;
   const gone = SPIRIT.requireScript('spirit/relayAuth/script.js').generateIdentity('').publicKey;
   return !!call(X.t.verbs.add, { label: 'Old', providerId: gone }).refusal || false;
-}, test.limit.quick);
+});
 test.run('fill with any other argument is refused', 0.2, function () {
   if (!X.added || !X.added.id) return false;
   return !!call(X.t.verbs.fill, { provider: X.added.id, id: X.added.id }).refusal || false;
-}, test.limit.quick);
+});
 test.run('a model with no pairing is got with an empty offerIcon', 0.2, async function () {
   if (!X.added || !X.added.id) return false;
   const got = await call(X.t.verbs.get, { id: X.added.id });
   return got && got.offerIcon === '' ? true : false;
-}, test.limit.quick);
+});
 test.run('a search answers the id, the label, offerIcon, task and useProbability, nothing else', 0.2, async function () {
   if (!X.t) return false;
   const r = await call(X.t.verbs.search, { text: 'Qwen' });
   let found = null;
   try { found = Object.assign({ id: r.items[0].key }, JSON.parse(r.items[0].label)); } catch (e) { found = null; }
   return found && found.id === X.added.id && JSON.stringify(Object.keys(found).sort()) === '["id","label","offerIcon","task","useProbability"]' ? true : false;
-}, test.limit.quick);
+});
 test.run('a model added with no useProbability is got with 0', 0.2, async function () {
   if (!X.added || !X.added.id) return false;
   const got = await call(X.t.verbs.get, { id: X.added.id });
   return got && got.useProbability === 0 ? true : false;
-}, test.limit.quick);
+});
 test.run('a model keeps the useProbability it is set, 0 and 1 included', 0.2, async function () {
   if (!X.added || !X.added.id) return false;
   const seen = [];
   for (const v of [0.25, 1, 0]) { call(X.t.verbs.set, { id: X.added.id, useProbability: v }); seen.push((await call(X.t.verbs.get, { id: X.added.id })).useProbability); }
   return JSON.stringify(seen) === '[0.25,1,0]' ? true : false;
-}, test.limit.quick);
+});
 test.run('a useProbability below 0, above 1 or no number is refused, by add and by set, and the row keeps its own', 0.2, async function () {
   if (!X.added || !X.added.id) return false;
   call(X.t.verbs.set, { id: X.added.id, useProbability: 0.5 });
@@ -113,13 +113,13 @@ test.run('a useProbability below 0, above 1 or no number is refused, by add and 
   const added = [-0.5, 1.5, 'high'].map(function (v) { return call(X.t.verbs.add, { label: 'zz-bad-prob', useProbability: v }); });
   const got = await call(X.t.verbs.get, { id: X.added.id });
   return refusals.every(function (r) { return !!r; }) && added.every(function (r) { return !!r.refusal && !r.id; }) && got.useProbability === 0.5 ? true : false;
-}, test.limit.quick);
+});
 test.run('a model added with a useProbability keeps it', 0.2, async function () {
   if (!X.t) return false;
   const r = call(X.t.verbs.add, { label: 'zz-rated', useProbability: 0.9 });
   const got = r.id ? await call(X.t.verbs.get, { id: r.id }) : null;
   return got && got.useProbability === 0.9 ? true : false;
-}, test.limit.quick);
+});
 test.run('a search narrows to the rows holding the useProbability it names', 0.2, async function () {
   if (!X.t) return false;
   call(X.t.verbs.add, { label: 'zz-narrow-a', useProbability: 0.3 });
@@ -127,7 +127,7 @@ test.run('a search narrows to the rows holding the useProbability it names', 0.2
   const r = await call(X.t.verbs.search, { text: 'zz-narrow', useProbability: 0.6 });
   const labels = (r.items || []).map(function (i) { try { return JSON.parse(i.label).label; } catch (e) { return ''; } });
   return labels.length === 1 && labels[0] === 'zz-narrow-b' ? true : false;
-}, test.limit.quick);
+});
 test.run('a search with no words, over more models than one answer holds, delivers the rated models first, the better rated first', 0.2, async function () {
   if (!X.t) return false;
   for (let i = 0; i < 100; i++) call(X.t.verbs.add, { label: 'zz-fill-' + i + '-' + 'x'.repeat(40) });
@@ -140,14 +140,14 @@ test.run('a search with no words, over more models than one answer holds, delive
   const falls = rates.every(function (v, k) { return k === 0 || rates[k - 1] >= v; });
   const head = rates.filter(function (v) { return v > 0; }).length;
   return !!r.more && falls && ids.indexOf(high.id) >= 0 && ids.indexOf(high.id) < head && ids.indexOf(low.id) >= 0 && ids.indexOf(low.id) < head && ids.indexOf(high.id) < ids.indexOf(low.id) ? true : false;
-}, test.limit.quick);
+});
 test.run('each model row the server publishes carries offerIcon', 0.2, function () {
   if (!X.t) return false;
   X.published.length = 0;
   call(X.t.verbs.add, { label: 'second' });
   const pub = X.published.filter(function (x) { return x.agent && x.agent.table === 'model' && x.agent.row; })[0];
   return pub && pub.agent.row.offerIcon === '' ? true : false;
-}, test.limit.quick);
+});
 
 const detail = { open: function () {}, look: function (t2) { return { icon: '🧠', name: 'Model', title: 'Models', table: t2 }; } };
 test.run('list.js and row.js place the agent app\'s model list and model row elements on the spirit object', 0.2, function () {
@@ -173,25 +173,25 @@ test.run('list.js and row.js place the agent app\'s model list and model row ele
   const T = page.spirit.element.table.model || {};
   X.E = { modelTable: T.list, modelRow: T.row };
   return X.E.modelTable && typeof X.E.modelTable.create === 'function' && X.E.modelRow && typeof X.E.modelRow.create === 'function' ? true : false;
-}, test.limit.quick);
+});
 test.run('list.js requires the shared element and its own row element', 0.2, async function () {
   if (!X.E.modelTable || !X.E.modelRow) return false;
   X.list = X.E.modelTable.create({ innerHTML: '', querySelector: function () { return null; } }, detail);
   await settle();
   const made = X.made;
   return made.required.indexOf('spirit/element/table/list/script.js') !== -1 && made.required.indexOf('spirit/element/table/model/row/script.js') !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('the model list builds on agentTable, in its box, for the model table, with the detail pane, no api and no Add button', 0.2, function () {
   if (!X.list) return false;
   const made = X.made;
   const o = X.o = made.tables[0] && made.tables[0].o;
   return made.tables.length === 1 && !!made.tables[0].c && o.table === 'model' && !('api' in o) && o.detail === detail && o.add === false ? true : false;
-}, test.limit.quick);
+});
 test.run('the model list\'s refresh and destroy are the shared element\'s', 0.2, function () {
   if (!X.list) return false;
   X.list.refresh(); X.list.destroy();
   return X.made.refreshed && X.made.destroyed ? true : false;
-}, test.limit.quick);
+});
 test.run('a row it opens is a modelRow, built on agentRow, in the box it is handed, with its id and added, no api', 0.2, async function () {
   if (!X.o) return false;
   const made = X.made;
@@ -200,31 +200,31 @@ test.run('a row it opens is a modelRow, built on agentRow, in the box it is hand
   await settle();
   const r = X.r = made.rows[0] && made.rows[0].o;
   return made.rows.length === 1 && made.rows[0].c === into && r.table === 'model' && !('api' in r) && r.id === 'KM' && r.added === false ? true : false;
-}, test.limit.quick);
+});
 test.run('its title row has the model table\'s look', 0.2, function () {
   const r = X.r;
   return r && r.look && r.look.icon === '🧠' && r.look.table === 'model' ? true : false;
-}, test.limit.quick);
+});
 test.run('the model editor\'s fields beside useProbability are all shown, never picked: its label, its offer and its capabilities; useProbability is edited, not shown', 0.2, function () {
   const r = X.r;
   const rest = r ? r.fields.filter(function (f) { return f.field !== 'useProbability'; }) : [];
   const rate = r ? r.fields.filter(function (f) { return f.field === 'useProbability'; })[0] : null;
   return !!r && !!rate && rate.kind !== 'output' && JSON.stringify(rest.map(function (f) { return [f.field, f.kind, f.pick || '']; })) === JSON.stringify([['label', 'output', ''], ['offer', 'output', ''], ['capabilities', 'output', '']])
     ? true : false;
-}, test.limit.quick);
+});
 
 const job = function (agent, module) { return { id: 'job-agent', module: module || 'spirit.app.agent', data: {}, app: { agent: agent } }; };
 test.run('its page files require no data script', 0.2, function () {
   if (!X.made) return false;
   return !X.made.required.some(function (p) { return (/data\.js$/).test(p); }) ? true : false;
-}, test.limit.quick);
+});
 test.run('the page files require spirit/app/agent/script.js, and its model branch is the home node\'s spirit.app.agent/model branch', 0.2, function () {
   if (!X.made || X.made.required.indexOf('spirit/app/agent/script.js') === -1) return false;
   const DATA = STORE;
   const AD = X.AD = (((X.page.spirit || {}).app || {}).agent || {}).client;
   X.BRANCH = 'spirit.app.agent/model';
   return !!AD && typeof AD.branch === 'function' && AD.branch('model') === X.BRANCH ? true : false;
-}, test.limit.quick);
+});
 test.run('a model row on the stream lands at spirit.app.agent/model/<id>, and the branch\'s watcher hears it', 0.2, function () {
   if (!X.AD) return false;
   const DATA = STORE, AD = X.AD, BRANCH = X.BRANCH;
@@ -233,19 +233,19 @@ test.run('a model row on the stream lands at spirit.app.agent/model/<id>, and th
   DATA.takeJob(job({ table: 'model', row: { id: 'KT', label: 'First', extra: 1 } }));
   off();
   return AD.row('model', 'KT') && AD.row('model', 'KT').label === 'First' && heard.indexOf(BRANCH + '/KT') !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('a changed row is merged: what it names changes, what it does not stays', 0.2, function () {
   if (!X.AD) return false;
   const DATA = STORE, AD = X.AD;
   DATA.takeJob(job({ table: 'model', row: { id: 'KT', label: 'Renamed' } }));
   return AD.row('model', 'KT') && AD.row('model', 'KT').label === 'Renamed' && AD.row('model', 'KT').extra === 1 ? true : false;
-}, test.limit.quick);
+});
 test.run('a row removed, by its id, is gone', 0.2, function () {
   if (!X.AD) return false;
   const DATA = STORE, AD = X.AD;
   DATA.takeJob(job({ table: 'model', id: 'KT', removed: true }));
   return !AD.row('model', 'KT') && !('KT' in tableAt(DATA, X.BRANCH)) ? true : false;
-}, test.limit.quick);
+});
 test.run('another table\'s rows, another module\'s, and a row with no id write nothing here', 0.2, function () {
   if (!X.AD) return false;
   const DATA = STORE;
@@ -254,7 +254,7 @@ test.run('another table\'s rows, another module\'s, and a row with no id write n
   DATA.takeJob(job({ table: 'model', row: { id: 'KX', label: 'from the desk' } }, 'spirit.app.desk'));
   DATA.takeJob(job({ table: 'model', row: { label: 'no id' } }));
   return JSON.stringify(tableAt(DATA, X.BRANCH)) === before ? true : false;
-}, test.limit.quick);
+});
 test.after(function () {
   try { if (X.db) X.db.close(); } catch (e) {  }
   try { require('fs').rmSync(tempFolder.path('spirit/app/agent/table/model/test/server'), { recursive: true, force: true }); } catch (e) {  }

@@ -33,11 +33,11 @@ test.run('run with no argument, publishdata does not stop at its usage', 0.2, as
     W.status = r.status;
     return (r.status !== 2 && !/usage:/.test(W.said)) ? true : false;
   } finally { try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) {  } }
-}, test.limit.quick);
+});
 test.run('run with no argument, publishdata goes on past its arguments to its first step', 0.2, function () {
   if (typeof W.said !== 'string') return false;
   return (W.status === 1) ? true : false;
-}, test.limit.quick);
+});
 
 let want, readme;
 
@@ -50,12 +50,12 @@ function testicleCounts() {
 test.run('publishdata opens testicle\'s database only through spirit/app/testicle/database/script.js, and names no testicle.db of its own', 0.4, function () {
   const src = code(FILE);
   return (src.indexOf("requireScript('spirit/app/testicle/database/script.js')") !== -1 && src.indexOf('testicle.db') === -1 && !/verify\.db/.test(src)) ? true : false;
-}, test.limit.quick);
+});
 test.run('agentReadme.js stands beside publishdata.js and loads', 0.2, function () {
   readme = null;
   try { readme = require(path.join(HERE, 'agentReadme', 'script.js')); } catch (e) { readme = null; }
   return (!!readme && typeof readme.write === 'function') ? true : false;
-}, test.limit.quick);
+});
 
 
 function codeNoHtml(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1').replace(/<!--[\s\S]*?-->/g, ''); } catch (e) { return ''; } }
@@ -63,7 +63,7 @@ function codeNoHtml(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\
 test.run('publishdata posts nothing to the desk', 0.2, function () {
   const pub = codeNoHtml(path.join(RUN, 'spirit', 'app', 'testicle', 'job', 'publishdata', 'cgi', 'script.js'));
   return (!!pub && !/chat\.add/.test(pub)) ? true : false;
-}, test.limit.quick);
+});
 
 const { DatabaseSync } = require('node:sqlite');
 const TMP = ownTemp('run');
@@ -271,7 +271,7 @@ test.run('a scratch clone is made with a bare origin beside it and a traffic log
   WR.COMMIT = git(TREE, ['rev-parse', '--short', 'HEAD']).out;
   WR.ready = fs.existsSync(path.join(CLONE, 'README.md')) && fs.existsSync(PD_FILE) && fs.existsSync(PLANTED_DB) && !!WR.COMMIT;
   return WR.ready || false;
-}, test.limit.slow, { why: 'it makes a bare origin and two clones with git, and commits and pushes in one' });
+}, { why: 'it makes a bare origin and two clones with git, and commits and pushes in one' });
 
 const TIMES_FILE = path.join(TREE_RUN, 'spirit', 'state', 'app', 'testicle', 'job', 'publishdata', 'data', 'times.json');
 const WHEN = { start: 0, end: 0 };
@@ -281,38 +281,38 @@ test.run('with no port given or handed by its node, publishdata exits 2, prints 
   if (!WR.ready) return false;
   u = await publish(CLONE, []);
   return (u.status === 2 && u.out === '' && u.err === '' && u.asks.length === 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('with no port and --debug true, publishdata exits 2 with its usage', 0.2, async function () {
   if (!WR.ready) return false;
   const d = await publish(CLONE, ['--debug', 'true']);
   return (d.status === 2 && /^usage: node spirit\/run\/spirit\/app\/testicle\/job\/publishdata\/cgi\/script\.js \[<port of its node>\]/.test(d.err)) ? true : false;
-}, test.limit.quick);
+});
 test.run('run outside a git clone, publishdata exits 1 saying so and asks nothing', 0.2, async function () {
   if (!WR.ready) return false;
   nogit = await publish(ownTemp('nogit'), ['45440', '--only', 'packets', '--out', path.join(TMP, 'x')]);
   return (nogit.status === 1 && onJob(nogit, 'not in a git clone') && nogit.asks.length === 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('a failed run prints nothing: run outside a git clone, nothing on its stdout or its stderr', 0.4, function () {
   if (!nogit) return false;
   return silent(nogit) || false;
-}, test.limit.quick);
+});
 test.run('a run that fails ends its job failed: run outside a git clone, its job ends status failed', 0.4, function () {
   if (!nogit) return false;
   return nogit.jobs.some(function (j) { return j.status === 'failed'; }) || false;
-}, test.limit.quick);
+});
 test.run('a failed run\'s job holds the reason: run outside a git clone, its error says not in a git clone', 0.4, function () {
   if (!nogit) return false;
   return nogit.jobs.some(function (j) { return j.status === 'failed' && /not in a git clone/.test(j.error); }) || false;
-}, test.limit.quick);
+});
 test.run('a run that fails before any step finished stores no times: run outside a git clone, no times.json', 0.4, function () {
   if (!nogit) return false;
   return (nogit.status === 1 && !fs.existsSync(TIMES_FILE)) || false;
-}, test.limit.quick);
+});
 test.run('in a clone with no traffic log, publishdata exits 1 naming where it looked', 0.2, async function () {
   if (!WR.ready) return false;
   nolog = await publish(BARE_CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'y'), '--asks', '1']);
   return (nolog.status === 1 && onJob(nolog, 'no traffic log at ' + path.join(BARE_CLONE, 'spirit', 'run', 'spirit', 'state', 'node.db'))) ? true : false;
-}, test.limit.slow, { why: 'it runs publishdata as a process' });
+}, { why: 'it runs publishdata as a process' });
 
 const MEASURED = { member: { perStream: 20000, n: 100, steps: 4 }, nodeAtRestMB: 80, relayAtRestRss: 90000000,
   loop: { median: 1, max: 2 }, relayed: { median: 10, max: 20, crypto: 1 },
@@ -328,62 +328,62 @@ test.run('run with --only packets and --out, publishdata exits 0 saying it wrote
   WR.before = testicleCounts();
   r = await publish(CLONE, ['45440', '--only', 'packets', '--out', OUT, '--asks', '3'], STOOD_IN);
   return (r.status === 0 && onJob(r, 'written to ' + OUT)) ? true : false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
+}, { why: 'it runs publishdata as a process, its measurement stood in' });
 test.run('publishdata names its platform, and its commit by the tree it runs from', 0.2, function () {
   if (!WR.ready) return false;
   return onJob(r, 'platform ' + PLATFORM + ', commit ' + WR.COMMIT + ', into ' + OUT) || false;
-}, test.limit.quick);
+});
 test.run('publishdata asks testicle busy at least 3 times, read-only, and nothing but busy, run.all.cancel and preferences', 0.2, function () {
   if (!WR.ready) return false;
   pg = r.asks.filter(function (a) { return a.verb === 'busy'; });
   return (pg.length >= 3 && pg.every(function (a) { return JSON.stringify(a.args) === '{}'; }) && r.asks.every(function (a) { return a.verb === 'busy' || a.verb === 'run.all.cancel' || a.verb === 'preferences'; })) ? true : false;
-}, test.limit.quick);
+});
 test.run('every ask goes through the testicle branch, on the spirit object', 0.2, function () {
   if (!WR.ready) return false;
   return (r.required.length > 0 && r.required.every(function (a) { return a.require === WR.BRANCH; })) ? true : false;
-}, test.limit.quick);
+});
 test.run('packets.json names the platform, no agent, the commit, the asks and when', 0.2, function () {
   if (!WR.ready) return false;
   p = null;
   try { p = JSON.parse(fs.readFileSync(path.join(OUT, 'packets.json'), 'utf8')); } catch (e) { p = null; }
   return (p && p.platform === PLATFORM && !('agent' in p) && p.commit === WR.COMMIT && p.asks === 3 && Number.isInteger(p.measuredAt) && p.measuredAt > 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('packets.json counts as posts the closing rows since it began: replies in, and requests out refused or unanswered', 0.2, function () {
   if (!WR.ready) return false;
   return (p && p.posts === 4) ? true : false;
-}, test.limit.quick);
+});
 test.run('packets.json gives the queue wait as the median and worst of the rows that carry waitMs', 0.2, function () {
   if (!WR.ready) return false;
   return (p && p.waitMs.median === 10 && p.waitMs.max === 20) ? true : false;
-}, test.limit.quick);
+});
 test.run('packets.json gives each row\'s flight as its ms less its wait', 0.2, function () {
   if (!WR.ready) return false;
   return (p && p.flight.median === 30 && p.flight.max === 35) ? true : false;
-}, test.limit.quick);
+});
 test.run('packets.json counts as retried the rows that took more than one attempt', 0.2, function () {
   if (!WR.ready) return false;
   return (p && p.retried === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('packets.json counts refusals by code, else by outcome', 0.2, function () {
   if (!WR.ready) return false;
   return (p && JSON.stringify(p.refusals) === JSON.stringify({ 'not-granted': 1, 'no-answer': 1 })) ? true : false;
-}, test.limit.quick);
+});
 test.run('packets.md says the same as packets.json', 0.2, function () {
   if (!WR.ready) return false;
   pmd = fs.existsSync(path.join(OUT, 'packets.md')) ? fs.readFileSync(path.join(OUT, 'packets.md'), 'utf8') : '';
   return (pmd.indexOf('# Packets: ' + PLATFORM) === 0 && pmd.indexOf('| queue wait (ms) | 10 | 20 |') !== -1 && pmd.indexOf('| flight (ms) | 30 | 35 |') !== -1 && pmd.indexOf('4 posts, 1 needed more than one try, refusals: {"not-granted":1,"no-answer":1}.') !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('platform.md names the platform, no agent, the commit and the box', 0.2, function () {
   if (!WR.ready) return false;
   plat = fs.existsSync(path.join(OUT, 'platform.md')) ? fs.readFileSync(path.join(OUT, 'platform.md'), 'utf8') : '';
   return (plat.indexOf('# ' + PLATFORM) === 0 && plat.indexOf('| agent |') === -1 && plat.indexOf('`' + WR.COMMIT + '`') !== -1 && plat.indexOf('| node | ' + process.version + ' |') !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('testState.json holds testicle\'s current tests, read only, with no suite run', 0.2, function () {
   if (!WR.ready) return false;
   ts = null;
   try { ts = JSON.parse(fs.readFileSync(path.join(OUT, 'testState.json'), 'utf8')); } catch (e) { ts = null; }
   return (ts && ts.platform === PLATFORM && !('agent' in ts) && ts.commit === WR.COMMIT && ts.tests === ts.green + ts.red && Array.isArray(ts.suites) && Array.isArray(ts.reds) && ts.reds.length === ts.red && /no suite was run/.test(ts.from) && /testicle/.test(ts.from) && !/verify/i.test(ts.from)) ? true : false;
-}, test.limit.quick);
+});
 test.run('testState.json\'s test and red counts match testicle\'s current rows, and every red names its script, suite and test', 0.2, function () {
   if (!ts) return false;
   const now = testicleCounts();
@@ -391,18 +391,18 @@ test.run('testState.json\'s test and red counts match testicle\'s current rows, 
   const fits = function (c) { return !!c && ts.tests === c.all && ts.red === c.red; };
   const named = (ts.reds || []).every(function (x) { return !!x.script && !!x.suite && !!(x.test || x.title); });
   return ((fits(WR.before) || fits(now)) && named) ? true : false;
-}, test.limit.quick);
+});
 test.run('testState.md is titled for its platform and holds the reds under "## Red"', 0.2, function () {
   if (!WR.ready) return false;
   tsmd = fs.existsSync(path.join(OUT, 'testState.md')) ? fs.readFileSync(path.join(OUT, 'testState.md'), 'utf8') : '';
   return (tsmd.indexOf('# Test state: ' + PLATFORM) === 0 && tsmd.indexOf('\n## Red\n') !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('cognitive reds are out of testState.json\'s tests and reds, and stand in a list of their own, cognitive', 0.8, function () {
   if (!ts) return false;
   const list = Array.isArray(ts.cognitive) ? ts.cognitive : [];
   const code = PLANTED_TESTS.filter(function (r) { return !isCog(r[1]); });
   return (ts.tests === code.length && ts.red === code.filter(function (r) { return r[3] === 0; }).length && (ts.reds || []).every(function (x) { return !isCog(x.suite); }) && list.length === 2 && list.every(function (x) { return (x.script === ZA || x.script === ZB) && isCog(x.suite) && /^zz gap/.test(x.title || x.test || ''); })) || false;
-}, test.limit.quick);
+});
 const cognitiveSection = function () { return (tsmd.split('\n## Cognitive\n')[1] || '').split('\n## ')[0].split('\n'); };
 const cognitiveRows = function () { return cognitiveSection().filter(function (l) { return /^\|/.test(l) && l.indexOf('🔵') !== -1; }); };
 const rowOfScript = function (script) { return cognitiveRows().filter(function (l) { return l.indexOf(script) !== -1; })[0] || ''; };
@@ -410,25 +410,25 @@ test.run('testState.md tells them apart: under "## Cognitive" a table, one 🔵 
   if (!tsmd) return false;
   const red = (tsmd.split('\n## Red\n')[1] || '').split('\n## ')[0];
   return (cognitiveRows().length === 2 && !!rowOfScript(ZA) && !!rowOfScript(ZB) && red.indexOf('zz gap') === -1 && red.indexOf('🔵') === -1) || false;
-}, test.limit.quick);
+});
 test.run('the cognitive table lists the newest checked first', 0.6, function () {
   if (!tsmd) return false;
   const rows = cognitiveRows();
   return (rows.length === 2 && rows[0].indexOf(ZB) !== -1 && rows[1].indexOf(ZA) !== -1) || false;
-}, test.limit.quick);
+});
 test.run('what every row would repeat titles the table, said once, and no row carries it or a time', 0.8, function () {
   if (!tsmd) return false;
   const said = cognitiveSection().join('\n').split('zz gap title').length - 1;
   return (said === 1 && cognitiveRows().length === 2 && cognitiveRows().every(function (l) { return l.indexOf('zz gap title') === -1 && !/\d{10}/.test(l); })) || false;
-}, test.limit.quick);
+});
 test.run('a row gives the file, then its highest confidence, then its highest severity, from the latest run of its gaps, two decimals at most', 0.8, function () {
   if (!tsmd) return false;
   const cells = function (script) { const all = rowOfScript(script).split('|').map(function (c) { return c.trim(); }).filter(Boolean); const i = all.findIndex(function (c) { return c.indexOf(script) !== -1; }); return all.slice(i + 1, i + 3).map(Number); };
   return (String(cells(ZA)) === '0.95,0.9' && String(cells(ZB)) === '0.81,0.46') || false;
-}, test.limit.quick);
+});
 test.run('testState.md holds no raw millisecond time and no number with more than two decimals', 0.6, function () {
   return (!!tsmd && tsmd.indexOf('zz b third red') !== -1 && !/\b\d{13}\b/.test(tsmd) && !/\d\.\d{3,}/.test(tsmd)) || false;
-}, test.limit.quick);
+});
 let RL = [];
 const bulletsUnder = function (heading) {
   const i = RL.indexOf(heading);
@@ -443,7 +443,7 @@ test.run('the README is written beside them, titled "# Info and Measurements on 
   readmeMd = fs.existsSync(path.join(OUT, 'README.md')) ? fs.readFileSync(path.join(OUT, 'README.md'), 'utf8') : '';
   RL = readmeMd.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
   return RL[0] === '# Info and Measurements on ' + PLATFORM || false;
-}, test.limit.quick);
+});
 test.run('the README\'s second line says, in bold, the day and the UTC time the measurements were taken, and for which commit', 0.2, function () {
   if (!RL.length) return false;
   const stamp = function (d) {
@@ -453,11 +453,11 @@ test.run('the README\'s second line says, in bold, the day and the UTC time the 
   const now = Date.now();
   const want = [0, 1, 2].map(function (m) { return 'Measurements were taken on **' + stamp(new Date(now - m * 60000)) + '** for repository commit **' + WR.COMMIT + '**'; });
   return want.indexOf(RL[1]) !== -1 || false;
-}, test.limit.quick);
+});
 test.run('the README\'s line after that is the heading "## The Machine the Measurements come from"', 0.2, function () {
   if (!RL.length) return false;
   return RL[2] === '## The Machine the Measurements come from' || false;
-}, test.limit.quick);
+});
 let MACH = null;
 test.run('under the machine heading come six bullets: OS, OS version, Node.js version, total RAM, CPU and architecture, in order', 0.2, function () {
   if (!RL.length) return false;
@@ -467,38 +467,38 @@ test.run('under the machine heading come six bullets: OS, OS version, Node.js ve
   b.forEach(function (l) { const m = /^- \*\*([^*]+)\*\*: (.+)$/.exec(l); if (m) MACH[m[1]] = m[2]; });
   const got = b.map(function (l) { return (/^- \*\*([^*]+)\*\*:/.exec(l) || [])[1] || l; });
   return JSON.stringify(got) === JSON.stringify(labels) || false;
-}, test.limit.quick);
+});
 test.run('OS/Platform is node.js\'s name of this system', 0.2, function () {
   if (!MACH) return false;
   const v = String(MACH['OS/Platform'] || '');
   return (v.indexOf(os.type()) !== -1 || v.indexOf(os.platform()) !== -1) || false;
-}, test.limit.quick);
+});
 test.run('OS Version is node.js\'s release of this system', 0.2, function () {
   if (!MACH) return false;
   const v = String(MACH['OS Version'] || '');
   return (v.indexOf(os.release()) !== -1 || (typeof os.version === 'function' && v.indexOf(os.version()) !== -1)) || false;
-}, test.limit.quick);
+});
 test.run('Node.js Version is this node.js\'s', 0.2, function () {
   if (!MACH) return false;
   return String(MACH['Node.js Version'] || '').indexOf(process.version) !== -1 || false;
-}, test.limit.quick);
+});
 test.run('Total RAM is this machine\'s, in MB or GB', 0.2, function () {
   if (!MACH) return false;
   const m = /([\d.,]+)\s*(MB|GB)/.exec(String(MACH['Total RAM'] || ''));
   const bytes = m ? numberIn(m[1]) * (m[2] === 'GB' ? 1073741824 : 1048576) : 0;
   return (bytes > 0 && Math.abs(bytes - os.totalmem()) / os.totalmem() < 0.05) || false;
-}, test.limit.quick);
+});
 test.run('CPU is its model and its number of cores', 0.2, function () {
   if (!MACH) return false;
   const v = String(MACH.CPU || '');
   const cpus = os.cpus();
   const model = String((cpus[0] && cpus[0].model) || '').trim().replace(/\s+/g, ' ');
   return (!!model && v.replace(/\s+/g, ' ').indexOf(model) !== -1 && new RegExp('\\b' + cpus.length + '\\b').test(v.replace(model, ''))) || false;
-}, test.limit.quick);
+});
 test.run('Architecture is node.js\'s (x64, arm64)', 0.2, function () {
   if (!MACH) return false;
   return String(MACH.Architecture || '').trim() === os.arch() || false;
-}, test.limit.quick);
+});
 let SUM = null;
 const ISSUES_AT = 4;
 const issuesIn = function (b) { const m = /^- The product tree, right now, has (\d[\d,]*) outstanding issues in the test database\.$/.exec(b || ''); return m ? Number(m[1].replace(/,/g, '')) : null; };
@@ -507,29 +507,29 @@ test.run('the README\'s "## Summary" comes after the machine, with seven bullets
   SUM = bulletsUnder('## Summary');
   const n = SUM ? issuesIn(SUM[ISSUES_AT]) : null;
   return (!!SUM && RL.indexOf('## Summary') > RL.indexOf('## The Machine the Measurements come from') && n !== null && SUM.length === (n > 0 ? 7 : 5)) || false;
-}, test.limit.quick);
+});
 test.run('the first summary bullet gives the members a 512 MB relay serves with every stream full, and idle, within the relay\'s own rule', 0.2, function () {
   if (!SUM) return false;
   const m = /^- A SpiritOS relay given 512 MB of RAM serves at least ([\d,]+) members with every stream full, and up to ([\d,]+) idle ones\.$/.exec(SUM[0] || '');
   const limits = SP.requireScript('spirit/limits/script.js');
   const most = Math.floor(512 * 1048576 / (limits.SEAT_STREAMS * limits.STREAM_BACKLOG_MAX));
   return (!!m && numberIn(m[1]) > 0 && numberIn(m[1]) <= most && numberIn(m[2]) > numberIn(m[1])) || false;
-}, test.limit.quick);
+});
 test.run('the second Summary bullet is "A SpiritOS node at rest uses <MB> MB of RAM."', 0.2, function () {
   if (!SUM) return false;
   const m = /^- A SpiritOS node at rest uses ([\d.,]+) MB of RAM\.$/.exec(SUM[1] || '');
   return (!!m && numberIn(m[1]) > 0 && numberIn(m[1]) < os.totalmem() / 1048576) || false;
-}, test.limit.quick);
+});
 test.run('the third Summary bullet is "A call to a node on its own machine answers in <ms> ms, the slowest in <ms> ms."', 0.2, function () {
   if (!SUM) return false;
   const m = /^- A call to a node on its own machine answers in ([\d.]+) ms, the slowest in ([\d.]+) ms\.$/.exec(SUM[2] || '');
   return (!!m && Number(m[1]) > 0 && Number(m[1]) <= Number(m[2])) || false;
-}, test.limit.quick);
+});
 test.run('the fourth summary bullet gives a card request\'s time through a relay, its slowest, and the sealing and signing within it', 0.2, function () {
   if (!SUM) return false;
   const m = /^- A card request through a relay takes ([\d.]+) ms, the slowest ([\d.]+) ms; sealing and signing take ([\d.]+) ms of it\.$/.exec(SUM[3] || '');
   return (!!m && Number(m[1]) > 0 && Number(m[1]) <= Number(m[2]) && Number(m[3]) > 0 && Number(m[3]) <= Number(m[1])) || false;
-}, test.limit.quick);
+});
 const tracked = function (rel) { return /^spirit\/[\w./-]+\.js$/.test(rel) && PLANTED_TESTS.some(function (r) { return r[0] === rel || r[1] === rel; }); };
 const leads = function (rel, n, at) {
   const count = Object.create(null);
@@ -540,35 +540,35 @@ const leads = function (rel, n, at) {
 test.run('the fifth Summary bullet is "The product tree, right now, has <number> outstanding issues in the test database."', 0.4, function () {
   if (!SUM) return false;
   return /^- The product tree, right now, has \d[\d,]* outstanding issues in the test database\.$/.test(SUM[ISSUES_AT] || '') || false;
-}, test.limit.quick);
+});
 test.run('the outstanding issues the README counts leave the cognitive reds out', 0.6, function () {
   if (!SUM) return false;
   return issuesIn(SUM[ISSUES_AT]) === PLANTED_TESTS.filter(function (r) { return r[3] === 0 && !isCog(r[1]); }).length || false;
-}, test.limit.quick);
+});
 test.run('the README says a sentence about cognitive gaps', 0.6, function () {
   return /cognitive[^\n]*\./i.test(readmeMd) || false;
-}, test.limit.quick);
+});
 test.run('the sixth Summary bullet names the leading module, a script of the tree, with its count of the issues', 0.4, function () {
   if (!SUM) return false;
   if (issuesIn(SUM[ISSUES_AT]) === 0) return SUM.length === 5 || false;
   const m = /^- The leading module responsible for that count is (\S+), with (\d[\d,]*) of them\.$/.exec(SUM[ISSUES_AT + 1] || '');
   const n = m ? Number(m[2].replace(/,/g, '')) : 0;
   return (!!m && tracked(m[1]) && leads(m[1], n, 0) && n <= issuesIn(SUM[ISSUES_AT])) || false;
-}, test.limit.quick);
+});
 test.run('the seventh Summary bullet names the leading test suite, a suite of the tree, with its count of the issues', 0.4, function () {
   if (!SUM) return false;
   if (issuesIn(SUM[ISSUES_AT]) === 0) return SUM.length === 5 || false;
   const m = /^- The leading test suite contributing to the error count is (\S+), with (\d[\d,]*) of them\.$/.exec(SUM[ISSUES_AT + 2] || '');
   const n = m ? Number(m[2].replace(/,/g, '')) : 0;
   return (!!m && tracked(m[1]) && (/(^|\/)test\//.test(m[1]) || /^spirit\/testicle\/run\/[^/]+\/script\.js$/.test(m[1])) && leads(m[1], n, 1) && n <= issuesIn(SUM[ISSUES_AT])) || false;
-}, test.limit.quick);
+});
 test.run('no file publishdata wrote holds the raw iterations of a measurement', 0.2, function () {
   if (!WR.ready) return false;
   const long = function (v) { return Array.isArray(v) ? (v.length >= 100 && v.every(function (x) { return typeof x === 'number'; })) || v.some(long) : (!!v && typeof v === 'object' && Object.keys(v).some(function (k) { return long(v[k]); })); };
   const json = fs.existsSync(OUT) ? fs.readdirSync(OUT).filter(function (f) { return /\.json$/.test(f); }) : [];
   const holding = json.filter(function (f) { try { return long(JSON.parse(fs.readFileSync(path.join(OUT, f), 'utf8'))); } catch (e) { return false; } });
   return (json.length > 0 && !holding.length) || false;
-}, test.limit.quick);
+});
 let LINKS = null;
 test.run('the README\'s "## Details" comes after Summary, its bullets links to documents beside the README, the first testState.md', 0.2, function () {
   if (!RL.length) return false;
@@ -576,7 +576,7 @@ test.run('the README\'s "## Details" comes after Summary, its bullets links to d
   LINKS = (b || []).map(function (l) { return (/^- .*\]\(([^)]+)\)/.exec(l) || [])[1] || ''; });
   const missing = LINKS.filter(function (f) { return !f || !fs.existsSync(path.join(OUT, f)); });
   return (!!b && RL.indexOf('## Details') > RL.indexOf('## Summary') && LINKS.length >= 3 && LINKS[0] === 'testState.md' && !missing.length) || false;
-}, test.limit.quick);
+});
 const GENERAL_SUITE = /spirit\/testicle\/run\/[^/]+\/script\.js\b/;
 const linkedDoc = function (f) { try { return fs.readFileSync(path.join(OUT, f), 'utf8').split('\n'); } catch (e) { return []; } };
 const firstDocWith = function (pick) { for (let i = 1; i < (LINKS || []).length; i++) if (linkedDoc(LINKS[i]).some(pick)) return i; return -1; };
@@ -586,13 +586,13 @@ test.run('a linked document lists the general suites, each with the production f
   if (!LINKS) return false;
   const i = firstDocWith(generalLine);
   return i > 0 || false;
-}, test.limit.quick);
+});
 test.run('a second linked document, after that one, lists each production script\'s own suite with its green and red counts', 0.2, function () {
   if (!LINKS) return false;
   const g = firstDocWith(generalLine);
   const o = firstDocWith(ownLine);
   return (g > 0 && o > g) || false;
-}, test.limit.quick);
+});
 const GT = { suites: null, ms: null };
 const generalDocLines = function () { return linkedDoc('generalTests.md'); };
 const COLS = ['test', 'reach', 'slowest', 'fastest', 'average', 'green', 'red', 'probability of failure'];
@@ -626,7 +626,7 @@ const eachGeneral = function (judge) { const all = listed(); return (all.length 
 const eachTimed = function (judge) { const all = listed().filter(function (g) { return g.times.length > 0; }); return (all.length > 0 && all.every(function (g) { return judge(g, lineOf(g.suite)); })) || false; };
 test.run('generalTests.md gives each general test its reach, the number of script files it tested', 0.2, function () {
   return eachGeneral(function (g, l) { return countIn(l, 'reach') === g.scripts.length; });
-}, test.limit.quick);
+});
 test.run("below generalTests.md's table, each heading has a line of fine print saying what it means", 0.2, function () {
   const lines = generalDocLines();
   const h = lines.findIndex(function (l) { return /^\|/.test(l) && cellsOf(l).join('|') === COLS.join('|'); });
@@ -637,22 +637,22 @@ test.run("below generalTests.md's table, each heading has a line of fine print s
   return COLS.every(function (word) {
     return below.some(function (p) { const head = p.split(':')[0].toLowerCase(); return p.indexOf(':') !== -1 && head.split(/\s*,\s*/).indexOf(word.toLowerCase()) !== -1 && p.length > head.length + 3; });
   }) || false;
-}, test.limit.quick);
+});
 test.run('generalTests.md gives each timed general test its slowest run on one script, in seconds', 0.2, function () {
   return eachTimed(function (g, l) { return secondsIn(l, 'slowest') === sec(Math.max.apply(null, g.times)); });
-}, test.limit.quick);
+});
 test.run('generalTests.md gives each timed general test its fastest run on one script, in seconds', 0.2, function () {
   return eachTimed(function (g, l) { return secondsIn(l, 'fastest') === sec(Math.min.apply(null, g.times)); });
-}, test.limit.quick);
+});
 test.run('generalTests.md gives each timed general test its average run per script, in seconds', 0.2, function () {
   return eachTimed(function (g, l) { return secondsIn(l, 'average') === sec(g.times.reduce(function (a, b) { return a + b; }, 0) / g.times.length); });
-}, test.limit.quick);
+});
 test.run('generalTests.md gives each general test its green count', 0.2, function () {
   return eachGeneral(function (g, l) { return countIn(l, 'green') === g.green; });
-}, test.limit.quick);
+});
 test.run('generalTests.md gives each general test its red count', 0.2, function () {
   return eachGeneral(function (g, l) { return countIn(l, 'red') === g.red; });
-}, test.limit.quick);
+});
 test.run('generalTests.md gives each general test its probability of failure, reds over reds and greens', 0.2, function () {
   return eachGeneral(function (g, l) {
     const m = /^(\d+(?:\.\d+)?)\s*(%?)$/.exec(String(cellOf(l, 'probability of failure') || ''));
@@ -661,21 +661,21 @@ test.run('generalTests.md gives each general test its probability of failure, re
     const places = (m[1].split('.')[1] || '').length + (m[2] ? 2 : 0);
     return Math.abs(shown - g.red / (g.green + g.red)) <= 0.5 * Math.pow(10, -places) + 1e-12;
   });
-}, test.limit.quick);
+});
 const withReds = function () { return listed().filter(function (g) { return g.red > 0; }); };
 const withoutReds = function () { return listed().filter(function (g) { return g.red === 0; }); };
 test.run('generalTests.md starts the row of a general test with reds with ❌', 0.2, function () {
   const all = withReds();
   return (all.length > 0 && all.every(function (g) { return /^❌ /.test(cellsOf(lineOf(g.suite))[0]); })) || false;
-}, test.limit.quick);
+});
 test.run('generalTests.md shows a general test\'s red count as ❌ <n> when it has reds', 0.2, function () {
   const all = withReds();
   return (all.length > 0 && all.every(function (g) { return cellOf(lineOf(g.suite), 'red') === '❌ ' + g.red; })) || false;
-}, test.limit.quick);
+});
 test.run('generalTests.md starts the row of a general test with no red with ✅', 0.2, function () {
   const all = withoutReds();
   return (all.length > 0 && all.every(function (g) { return /^✅ /.test(cellsOf(lineOf(g.suite))[0]); })) || false;
-}, test.limit.quick);
+});
 const redFiles = function () {
   const by = {};
   ((ts && ts.reds) || []).forEach(function (x) { const b = by[x.script] || (by[x.script] = { script: x.script, max: -1, count: 0, reds: [] }); b.count += 1; b.reds.push(x); if (Number(x.severity) > b.max) b.max = Number(x.severity); });
@@ -698,7 +698,7 @@ test.run('testState.md starts with a table of the ten files with the most severe
   if (!ts || !tsmd) return false;
   const want = redFiles().slice(0, 10).map(function (b) { return b.script; }).sort();
   return (redFiles().length > 10 && String(topRows().map(fileIn).sort()) === String(want) && bySeverity(topRows())) || false;
-}, test.limit.quick);
+});
 const redsNotOnTop = function () {
   return redFiles().reduce(function (all, b, i) {
     const worst = i < 10 ? b.reds.filter(function (x) { return Number(x.severity) === b.max; })[0] : null;
@@ -714,31 +714,31 @@ const redKeyOf = function (l) {
 test.run('a row of the top table reads ❌, file, reds, highest severity, then its worst check by suite and title', 0.4, function () {
   if (!ts || !tsmd) return false;
   return (topRows().length === 10 && topRows().every(rightRow)) || false;
-}, test.limit.quick);
+});
 test.run('the table under "## Red" has one row for every red but the ten shown on top: ❌, file, severity, suite and title', 0.6, function () {
   if (!ts || !tsmd) return false;
   const want = redsNotOnTop().map(function (x) { return x.script + '|' + x.suite + '|' + x.title; }).sort();
   return (want.length > 0 && String(restRows().map(redKeyOf).sort()) === String(want)) || false;
-}, test.limit.quick);
+});
 test.run('the table under "## Red" lists the most severe first', 0.4, function () {
   const rows = restRows();
   return (rows.length > 1 && rows.every(function (l, i) { return i === 0 || Number(cellsIn(rows[i - 1])[2]) >= Number(cellsIn(l)[2]); })) || false;
-}, test.limit.quick);
+});
 test.run('run with --only packets, publishdata runs no harness', 0.2, function () {
   if (!WR.ready) return false;
   return (!!r && !onJob(r, 'measurePlatform') && !onJob(r, 'harness and capacity')) ? true : false;
-}, test.limit.quick);
+});
 test.run('run with --out, publishdata commits nothing and posts nothing', 0.2, function () {
   if (!WR.ready) return false;
   return (git(CLONE, ['rev-parse', 'HEAD']).out === headBefore && r.asks.every(function (a) { return a.args.name !== 'chat.add'; })) ? true : false;
-}, test.limit.quick);
+});
 test.run('the node\'s own traffic log is read in place, untouched', 0.2, function () {
   if (!WR.ready) return false;
   origDb = new DatabaseSync(path.join(CLONE, 'spirit', 'run', 'spirit', 'state', 'node.db'), { readOnly: true });
   rowsNow = origDb.prepare('SELECT COUNT(*) AS n FROM traffic').get().n;
   origDb.close();
   return (rowsNow === ROWS.length) ? true : false;
-}, test.limit.quick);
+});
 
 const OTHER = ['windows', 'wsl', 'ubuntu'].filter(function (x) { return x !== PLATFORM; })[0];
 test.run('the whole run exits 0 saying it published platform/<platform>/', 0.2, async function () {
@@ -762,13 +762,13 @@ test.run('the whole run exits 0 saying it published platform/<platform>/', 0.2, 
   w = await publish(CLONE, ['45440', '--asks', '2'], STOOD_IN);
   WHEN.end = Date.now();
   return (w.status === 0 && onJob(w, 'published platform/' + PLATFORM + '/')) ? true : false;
-}, test.limit.slow, { why: 'it runs publishdata and git as processes, its measurement stood in' });
+}, { why: 'it runs publishdata and git as processes, its measurement stood in' });
 test.run('a finished full run writes times.json: its ms a positive number and its steps five numbers, one for each step of the job', 0.4, function () {
   if (!w || w.status !== 0) return false;
   let f = null;
   try { f = JSON.parse(fs.readFileSync(TIMES_FILE, 'utf8')); } catch (e) { f = null; }
   return (!!f && typeof f.ms === 'number' && f.ms > 0 && Array.isArray(f.steps) && f.steps.length === 5 && f.steps.every(function (x) { return typeof x === 'number' && x >= 0; })) || false;
-}, test.limit.quick);
+});
 function dayOf(at) { return at.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) + ', ' + at.toISOString().slice(11, 16) + ' UTC'; }
 function saysWhen(name) {
   if (!WR.ready || !w || !(WHEN.end >= WHEN.start) || !WHEN.start) return false;
@@ -777,87 +777,87 @@ function saysWhen(name) {
   for (let t = Math.floor(WHEN.start / 60000) * 60000; t <= WHEN.end; t += 60000) { if (text.indexOf(dayOf(new Date(t))) !== -1) return true; }
   return false;
 }
-test.run('README.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('README.md'); }, test.limit.quick);
-test.run('packets.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('packets.md'); }, test.limit.quick);
-test.run('platform.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('platform.md'); }, test.limit.quick);
-test.run('testState.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('testState.md'); }, test.limit.quick);
-test.run('generalTests.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('generalTests.md'); }, test.limit.quick);
-test.run('ownSuites.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('ownSuites.md'); }, test.limit.quick);
-test.run('relayMemory.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('relayMemory.md'); }, test.limit.quick);
+test.run('README.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('README.md'); });
+test.run('packets.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('packets.md'); });
+test.run('platform.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('platform.md'); });
+test.run('testState.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('testState.md'); });
+test.run('generalTests.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('generalTests.md'); });
+test.run('ownSuites.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('ownSuites.md'); });
+test.run('relayMemory.md says the day and the UTC time it was made, a minute within the run', 0.2, function () { return saysWhen('relayMemory.md'); });
 test.run('the whole run has no harness step, so nothing runs measurePlatform', 0.2, function () {
   if (!WR.ready) return false;
   return (!!w && !onJob(w, 'measurePlatform') && !onJob(w, 'harness and capacity')) ? true : false;
-}, test.limit.quick);
+});
 test.run('the whole run leaves no worktree behind', 0.2, function () {
   if (!WR.ready) return false;
   return (git(CLONE, ['worktree', 'list', '--porcelain']).out.split('\n').filter(function (l) { return /^worktree /.test(l); }).length === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a count of zero posts is published, and said aloud', 0.2, function () {
   if (!WR.ready) return false;
   return onJob(w, 'the testicle asks counted 0 posts; published as measured') || false;
-}, test.limit.quick);
+});
 test.run('the whole run makes one commit on its clone', 0.2, function () {
   if (!WR.ready) return false;
   head = git(CLONE, ['rev-parse', 'HEAD']).out;
   return (head !== before && git(CLONE, ['rev-parse', head + '^']).out === before) ? true : false;
-}, test.limit.quick);
+});
 test.run('the commit carries the standing grant\'s message', 0.2, function () {
   if (!WR.ready) return false;
   return (git(CLONE, ['log', '-1', '--format=%s', head]).out.indexOf('publish: ' + PLATFORM + ' at ' + WR.COMMIT + ' (platform/' + PLATFORM + '/') === 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('the commit\'s files all lie in platform/<platform>/, but for platform/README.md and the limits file, and none in a folder named after the agent', 0.2, function () {
   if (!WR.ready) return false;
   files = git(CLONE, ['diff-tree', '--no-commit-id', '--name-only', '-r', head]).out.split('\n').filter(Boolean);
   return (files.length > 0 && files.every(function (f) { return f.indexOf('platform/' + PLATFORM + '/') === 0 || f === 'platform/README.md' || f === LIMITS_REL; })) ? true : false;
-}, test.limit.quick);
+});
 test.run('a whole run leaves the limits file of the tree it runs from as it was, byte for byte', 0.4, function () {
   if (!WR.ready || !w) return false;
   return fs.readFileSync(REAL_LIMITS_FILE).equals(REAL_LIMITS) || false;
-}, test.limit.quick);
+});
 test.run('a whole run writes this platform\'s member figure into the limits file of the clone it publishes', 0.4, function () {
   if (!WR.ready || !w) return false;
   const want = MEASURED.member.perStream * SP.requireScript('spirit/limits/script.js').SEAT_STREAMS;
   const line = /^var MEMBER_IDLE_BYTES = \{([^}\n]*)\};$/m.exec(fs.readFileSync(path.join(CLONE, LIMITS_REL), 'utf8'));
   return (!!line && new RegExp('(^|[\\s,{])[\'"]?' + PLATFORM.replace(/[.-]/g, '\\$&') + '[\'"]?:\\s*' + want + '\\b').test(line[1])) || false;
-}, test.limit.quick);
+});
 test.run('the clone\'s limits file is committed with the run', 0.4, function () {
   if (!WR.ready || !files) return false;
   return files.indexOf(LIMITS_REL) !== -1 || false;
-}, test.limit.quick);
+});
 test.run('the commit\'s files include packets, platform and README', 0.2, function () {
   if (!WR.ready) return false;
   return (['packets.json', 'packets.md', 'platform.md', 'README.md'].every(function (f) { return files.indexOf('platform/' + PLATFORM + '/' + f) !== -1; })) ? true : false;
-}, test.limit.quick);
+});
 let PR = null;
 test.run('platform/README.md is committed with the platform\'s files', 0.2, function () {
   if (!WR.ready) return false;
   PR = fs.existsSync(path.join(CLONE, 'platform', 'README.md')) ? fs.readFileSync(path.join(CLONE, 'platform', 'README.md'), 'utf8').split('\n').map(function (l) { return l.trim(); }).filter(Boolean) : null;
   return (files.indexOf('platform/README.md') !== -1 && !!PR) || false;
-}, test.limit.quick);
+});
 test.run('platform/README.md is titled "Measurements exists for the following platforms"', 0.2, function () {
   if (!PR) return false;
   return /^(#+\s*)?Measurements exists for the following platforms$/.test(PR[0] || '') || false;
-}, test.limit.quick);
+});
 test.run('platform/README.md then links each platform folder\'s README.md, this machine\'s and the other\'s, one bullet each, nothing else', 0.2, function () {
   if (!PR) return false;
   const rest = PR.slice(1);
   const named = rest.map(function (l) { const m = /^- \[([a-z0-9._-]+)\]\(([a-z0-9._-]+)\/README\.md\)$/.exec(l); return m && m[1] === m[2] ? m[1] : null; });
   const want = [PLATFORM, OTHER].sort();
   return (named.every(Boolean) && JSON.stringify(named.slice().sort()) === JSON.stringify(want)) || false;
-}, test.limit.quick);
+});
 test.run('only the files publishdata wrote are committed: his tool in the platform folder is not, and his edit is still there', 0.2, function () {
   if (!WR.ready) return false;
   const edited = fs.readFileSync(path.join(CLONE, 'platform', PLATFORM, 'his-tool.txt'), 'utf8');
   return (files.indexOf('platform/' + PLATFORM + '/his-tool.txt') === -1 && /his edit/.test(edited)) ? true : false;
-}, test.limit.quick);
+});
 test.run('what he had staged stays staged, and uncommitted', 0.2, function () {
   if (!WR.ready) return false;
   return (git(CLONE, ['diff', '--cached', '--name-only']).out === 'his-staged.txt') ? true : false;
-}, test.limit.quick);
+});
 test.run('the commit is pushed, so the origin is at it', 0.2, function () {
   if (!WR.ready) return false;
   return (git(ORIGIN, ['rev-parse', 'refs/heads/master']).out === head) ? true : false;
-}, test.limit.quick);
+});
 let moved = '', w2 = null;
 test.run('another clone pushes a commit of its own to the origin', 0.2, function () {
   if (!WR.ready) return false;
@@ -868,18 +868,18 @@ test.run('another clone pushes a commit of its own to the origin', 0.2, function
   git(BARE_CLONE, ['push', '-q', 'origin', 'master']);
   moved = git(ORIGIN, ['rev-parse', 'refs/heads/master']).out;
   return (!!moved && moved !== head) || false;
-}, test.limit.slow, { why: 'it pulls, commits and pushes with git' });
+}, { why: 'it pulls, commits and pushes with git' });
 test.run('published again, publishdata exits 0 though the origin moved on', 0.2, async function () {
   if (!moved) return false;
   w2 = await publish(CLONE, ['45440', '--asks', '1'], STOOD_IN);
   return (w2.status === 0) ? true : false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
+}, { why: 'it runs publishdata as a process, its measurement stood in' });
 test.run('the origin then holds the new commit on top of the other clone\'s', 0.2, function () {
   if (!w2) return false;
   const top = git(ORIGIN, ['rev-parse', 'refs/heads/master']).out;
   const ancestor = git(ORIGIN, ['merge-base', '--is-ancestor', moved, top]).status === 0;
   return (top !== moved && ancestor && git(ORIGIN, ['log', '-1', '--format=%s', top]).out.indexOf('platform/' + PLATFORM + '/') !== -1) ? true : false;
-}, test.limit.quick);
+});
 const THIRD = ['windows', 'wsl', 'ubuntu'].filter(function (x) { return x !== PLATFORM && x !== OTHER; })[0];
 const listOnOrigin = function () {
   const s = git(ORIGIN, ['show', 'refs/heads/master:platform/README.md']).out;
@@ -905,12 +905,12 @@ test.run('published while another machine pushed its platform\'s line to platfor
   git(BARE_CLONE, ['push', '-q', 'origin', 'master']);
   w3 = await publish(CLONE, ['45440', '--asks', '1'], STOOD_IN);
   return (w3.status === 0) ? true : false;
-}, test.limit.slow, { why: 'it pushes with git and runs publishdata, its measurement stood in' });
+}, { why: 'it pushes with git and runs publishdata, its measurement stood in' });
 test.run('the origin\'s platform/README.md then lists every platform folder the origin holds', 0.2, function () {
   if (!w3) return false;
   const want = foldersOnOrigin();
   return (want.length === 3 && JSON.stringify(listOnOrigin()) === JSON.stringify(want)) ? true : false;
-}, test.limit.quick);
+});
 
 let ws = null;
 const SIDE = { before: '' };
@@ -922,47 +922,47 @@ test.run('published from a clone on another branch, publishdata exits 0', 0.2, a
   try { ws = await publish(CLONE, ['45440', '--asks', '1'], STOOD_IN); }
   finally { SIDE.branch = git(CLONE, ['rev-parse', '--abbrev-ref', 'HEAD']).out; git(CLONE, ['checkout', '-q', 'master']); }
   return (ws.status === 0) ? true : false;
-}, test.limit.slow, { why: 'it runs publishdata from a branch, its measurement stood in' });
+}, { why: 'it runs publishdata from a branch, its measurement stood in' });
 test.run('the origin\'s master then holds the publish commit made on the other branch', 0.2, function () {
   if (!ws || !SIDE.before) return false;
   const now = git(ORIGIN, ['rev-parse', 'refs/heads/master']).out;
   const subject = git(ORIGIN, ['log', '-1', '--format=%s', 'refs/heads/master']).out;
   return (now !== SIDE.before && /^publish:/.test(subject)) ? true : false;
-}, test.limit.quick);
+});
 test.run('the origin holds no branch named after the clone\'s other branch', 0.2, function () {
   if (!ws || ws.status !== 0) return false;
   return (git(ORIGIN, ['rev-parse', '--verify', '--quiet', 'refs/heads/side']).status !== 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('the clone is still on its other branch when the run ends', 0.2, function () {
   if (!ws || ws.status !== 0) return false;
   return (SIDE.branch === 'side') ? true : false;
-}, test.limit.quick);
+});
 
 test.run('the whole run publishes its five steps as its job\'s progress, in order, each with words', 0.2, function () {
   if (!WR.ready || !w) return false;
   const pr = w.progress || [];
   const steps = pr.map(function (x) { return x.done; });
   return (pr.length >= 5 && pr.every(function (x, i) { return x.total === 5 && x.text.trim().length > 0 && (i === 0 || x.done >= pr[i - 1].done); }) && [1, 2, 3, 4, 5].every(function (n) { return steps.indexOf(n) !== -1; }) && steps[0] === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a look publishes the steps it takes, and not the commit', 0.2, function () {
   if (!WR.ready || !r) return false;
   const pr = r.progress || [];
   const steps = pr.map(function (x) { return x.done; });
   return (pr.length >= 4 && pr.every(function (x, i) { return x.total === 5 && (i === 0 || x.done >= pr[i - 1].done); }) && [1, 2, 3, 4].every(function (n) { return steps.indexOf(n) !== -1; }) && steps.indexOf(5) === -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a whole run prints nothing: nothing on its stdout or its stderr', 0.2, function () {
   if (!WR.ready || !w) return false;
   return silent(w) || false;
-}, test.limit.quick);
+});
 test.run('a look prints nothing: nothing on its stdout or its stderr', 0.2, function () {
   if (!WR.ready || !r) return false;
   return silent(r) || false;
-}, test.limit.quick);
+});
 test.run('no summary line is posted to Desk', 0.2, function () {
   if (!WR.ready) return false;
   post = w.asks.filter(function (a) { return a.verb !== 'busy' && a.verb !== 'run.all.cancel' && a.verb !== 'preferences'; });
   return (w.asks.length > 0 && post.length === 0) ? true : false;
-}, test.limit.quick);
+});
 
 const TELLS = ['a lab node at rest, 30 s', 'the lab relay', 'six lab nodes on the lab relay']
   .concat([1, 2, 3].map(function (k) { return 'round ' + k + ' of 7: ' + k + (k === 1 ? ' pair' : ' pairs') + ' at once, 180 requests a sender, ' + (180 * k) + ' in all'; }))
@@ -981,19 +981,19 @@ const roundUpdates = function () {
 test.run('the job\'s progress names each of the seven rounds in order, with its pairs or nodes and its 180 requests a sender', 0.4, async function () {
   TOLD.run = await publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'told'), '--asks', '1'], Object.assign({}, STOOD_IN, { PD_TELL: JSON.stringify(TELLS) }));
   return roundUpdates().every(Boolean) || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
+}, { why: 'it runs publishdata as a process, its measurement stood in' });
 test.run('the job\'s progress names the member cost', 0.2, function () {
   const pr = (TOLD.run && TOLD.run.progress) || [];
   return pr.some(function (x) { return /\bmember costs?\b/.test(x.text); }) || false;
-}, test.limit.quick);
+});
 test.run('the rounds come under step 4 of 5, measuring', 0.2, function () {
   const ups = roundUpdates();
   return (ups.every(Boolean) && ups.every(function (x) { return x.done === 4 && x.total === 5; })) || false;
-}, test.limit.quick);
+});
 test.run('a run publishes at most 40 progress updates, never one a second', 0.2, function () {
   const pr = (TOLD.run && TOLD.run.progress) || [];
   return (roundUpdates().every(Boolean) && pr.length <= 40) || false;
-}, test.limit.quick);
+});
 const PAUSE = {};
 const look = async function (name, env) {
   return await publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'pause-' + name), '--asks', '1'], Object.assign({}, STOOD_IN, env));
@@ -1008,13 +1008,13 @@ test.run('found in auto with nothing running, a look asks testicle to go interac
   const all = PAUSE.auto.all || [];
   const set = firstAt(all, setsInteractive(true)), m = firstAt(all, isMeasure);
   return (set !== -1 && m !== -1 && set < m) || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
+}, { why: 'it runs publishdata as a process, its measurement stood in' });
 test.run('found in auto, it sets testicle back to auto after it has measured', 0.4, function () {
   if (!PAUSE.auto) return false;
   const all = PAUSE.auto.all || [];
   const back = lastAt(all, setsInteractive(false)), m = firstAt(all, isMeasure);
   return (m !== -1 && back > m && lastAt(all, function (x) { return x.verb === 'preferences' && !!x.args && !!x.args.preferences && typeof x.args.preferences.interactive === 'boolean'; }) === back) || false;
-}, test.limit.quick);
+});
 test.run('with a run in progress, it measures only once testicle has stopped being busy', 0.4, async function () {
   if (!WR.ready) return false;
   PAUSE.busy = await look('busy', { PD_BUSY_N: '3' });
@@ -1022,7 +1022,7 @@ test.run('with a run in progress, it measures only once testicle has stopped bei
   const set = firstAt(all, setsInteractive(true)), m = firstAt(all, isMeasure);
   const between = all.slice(set + 1, m).filter(function (x) { return x.verb === 'busy'; });
   return (set !== -1 && m > set && between.some(function (x) { return x.answer === true; }) && between.length > 0 && between[between.length - 1].answer === false) || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
+}, { why: 'it runs publishdata as a process, its measurement stood in' });
 test.run('with a run in progress, publishdata cancels testicle\'s run, then sets it interactive, both before it measures', 0.9, function () {
   if (!PAUSE.busy) return false;
   const all = PAUSE.busy.all || [];
@@ -1030,21 +1030,21 @@ test.run('with a run in progress, publishdata cancels testicle\'s run, then sets
   const hold = firstAt(all, setsInteractive(true));
   const m = firstAt(all, isMeasure);
   return (cancel !== -1 && hold > cancel && m > hold) || false;
-}, test.limit.quick);
+});
 test.run('with a run in progress, its job says it waits for testicle, after the pause and before it measures', 0.4, function () {
   if (!PAUSE.busy) return false;
   const all = PAUSE.busy.all || [];
   const set = firstAt(all, setsInteractive(true)), m = firstAt(all, isMeasure);
   const says = firstAt(all, function (x) { return !!x.progress && /testicle/i.test(x.progress.text) && /wait/i.test(x.progress.text); });
   return (set !== -1 && m !== -1 && says > set && says < m) || false;
-}, test.limit.quick);
+});
 test.run('a run whose measuring fails still sets testicle back to auto, as it found it', 0.4, async function () {
   if (!WR.ready) return false;
   PAUSE.fail = await look('fail', { PD_MEASURE_FAIL: '1' });
   const all = PAUSE.fail.all || [];
   const m = firstAt(all, isMeasure), back = lastAt(all, setsInteractive(false));
   return (PAUSE.fail.status !== 0 && firstAt(all, setsInteractive(true)) !== -1 && m !== -1 && back > m) || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
+}, { why: 'it runs publishdata as a process, its measurement stood in' });
 const CRASH = {};
 const crashed = async function (kind) { return CRASH[kind] || (CRASH[kind] = await look('crash-' + kind, { PD_MEASURE_THROW: kind })); };
 const failedWith = function (r, text) { return !!r && (r.jobs || []).some(function (j) { return j.status === 'failed' && String(j.error).indexOf(text) !== -1; }); };
@@ -1052,18 +1052,18 @@ const setBack = function (r) { const all = (r && r.all) || []; const m = firstAt
 test.run('a throw at once in the measuring ends the job failed with its message', 0.4, async function () {
   if (!WR.ready) return false;
   return failedWith(await crashed('sync'), 'zz crashed at once') || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement crashing' });
+}, { why: 'it runs publishdata as a process, its measurement crashing' });
 test.run('a throw in a timer during the measuring ends the job failed with its message', 0.4, async function () {
   if (!WR.ready) return false;
   return failedWith(await crashed('timer'), 'zz crashed in a timer') || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement crashing' });
+}, { why: 'it runs publishdata as a process, its measurement crashing' });
 test.run('a rejection no one handles during the measuring ends the job failed with its message', 0.4, async function () {
   if (!WR.ready) return false;
   return failedWith(await crashed('reject'), 'zz rejected unhandled') || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement crashing' });
-test.run('after a throw at once, testicle is set back to auto as it was found', 0.4, function () { return (!!CRASH.sync && setBack(CRASH.sync)) || false; }, test.limit.quick);
-test.run('after a throw in a timer, testicle is set back to auto as it was found', 0.4, function () { return (!!CRASH.timer && setBack(CRASH.timer)) || false; }, test.limit.quick);
-test.run('after a rejection no one handles, testicle is set back to auto as it was found', 0.4, function () { return (!!CRASH.reject && setBack(CRASH.reject)) || false; }, test.limit.quick);
+}, { why: 'it runs publishdata as a process, its measurement crashing' });
+test.run('after a throw at once, testicle is set back to auto as it was found', 0.4, function () { return (!!CRASH.sync && setBack(CRASH.sync)) || false; });
+test.run('after a throw in a timer, testicle is set back to auto as it was found', 0.4, function () { return (!!CRASH.timer && setBack(CRASH.timer)) || false; });
+test.run('after a rejection no one handles, testicle is set back to auto as it was found', 0.4, function () { return (!!CRASH.reject && setBack(CRASH.reject)) || false; });
 const STALL = {};
 const stalled = async function () {
   if (!STALL.r) STALL.r = await publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'pause-hang'), '--asks', '1', '--stall', '0.3'], Object.assign({}, STOOD_IN, { PD_MEASURE_THROW: 'hang' }));
@@ -1073,18 +1073,18 @@ test.run('a run whose measuring never answers does not end as a success: it exit
   if (!WR.ready) return false;
   const r = await stalled();
   return (!!r && r.status !== 0 && r.status !== null) || false;
-}, test.limit.slow, { why: 'it runs publishdata until its stall limit, shortened to 0.3 s, ends it' });
+}, { why: 'it runs publishdata until its stall limit, shortened to 0.3 s, ends it' });
 test.run('a run whose measuring never answers ends its job failed, the error naming the last line the run said', 0.4, function () {
   if (!STALL.r) return false;
   const last = (STALL.r.progress || []).map(function (p) { return p.text; }).filter(Boolean).pop() || '';
   return (!!last && failedWith(STALL.r, last)) || false;
-}, test.limit.quick);
-test.run('after a run that gave up on a measuring that never answers, testicle is set back to auto as it was found', 0.6, function () { return (!!STALL.r && setBack(STALL.r)) || false; }, test.limit.quick);
+});
+test.run('after a run that gave up on a measuring that never answers, testicle is set back to auto as it was found', 0.6, function () { return (!!STALL.r && setBack(STALL.r)) || false; });
 test.run('in debug mode, a run whose measuring is silent for 0.2 s, under its stall limit of 0.4 s, and then answers finishes, its job not failed', 0.4, async function () {
   if (!WR.ready) return false;
   const r = await publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'pause-silent'), '--asks', '1', '--debug', 'true', '--stall', '0.4'], Object.assign({}, STOOD_IN, { PD_MEASURE_SILENT_MS: '200' }));
   return (r.status === 0 && !(r.jobs || []).some(function (j) { return j.status === 'failed'; })) || false;
-}, test.limit.slow, { why: 'it runs publishdata with its measuring silent 0.2 s' });
+}, { why: 'it runs publishdata with its measuring silent 0.2 s' });
 const modeSets = function (all) { return all.filter(function (x) { return x.verb === 'preferences' && !!x.args && !!x.args.preferences && typeof x.args.preferences.interactive === 'boolean'; }); };
 const modeReads = function (all) { return all.filter(function (x) { return x.verb === 'preferences' && !(x.args && x.args.preferences); }); };
 const lastModeIs = function (all, v) { const sets = modeSets(all); return sets.length > 0 && sets[sets.length - 1].args.preferences.interactive === v; };
@@ -1094,12 +1094,12 @@ test.run('with scripts owed a classification it does not start: the run ends fai
   CLASSIFY.owed = await look('owed', { PD_INTERACTIVE: 'true', PD_OWED: '3' });
   const r = CLASSIFY.owed;
   return (r.status !== 0 && r.status !== null && failedWith(r, '3 scripts are still owed a class') && firstAt(r.all || [], isMeasure) === -1) || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, three scripts owed a classification' });
+}, { why: 'it runs publishdata as a process, three scripts owed a classification' });
 test.run('with scripts owed a classification it neither cancels testicle\'s run nor sets its mode', 0.8, function () {
   if (!CLASSIFY.owed) return false;
   const all = CLASSIFY.owed.all || [];
   return (firstAt(all, function (x) { return x.verb === 'run.all.cancel'; }) === -1 && modeSets(all).length === 0) || false;
-}, test.limit.quick);
+});
 test.run('found interactive, it sets testicle interactive before it measures, and back only after it has measured', 0.9, async function () {
   if (!WR.ready) return false;
   CLASSIFY.kept = await look('kept', { PD_INTERACTIVE: 'true' });
@@ -1107,49 +1107,49 @@ test.run('found interactive, it sets testicle interactive before it measures, an
   const hold = firstAt(all, setsInteractive(true));
   const m = firstAt(all, isMeasure);
   return (CLASSIFY.kept.status === 0 && hold !== -1 && m > hold && lastAt(all, setsInteractive(true)) > m) || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
+}, { why: 'it runs publishdata as a process, its measurement stood in' });
 test.run('found interactive, it puts testicle back to interactive after it has measured, its last mode set', 0.5, function () {
   if (!CLASSIFY.kept) return false;
   const all = CLASSIFY.kept.all || [];
   const m = firstAt(all, isMeasure);
   return (m !== -1 && lastModeIs(all, true) && lastAt(all, setsInteractive(true)) > m) || false;
-}, test.limit.quick);
+});
 test.run('it reads testicle\'s mode once, before it sets any', 0.5, function () {
   if (!CLASSIFY.kept) return false;
   const all = CLASSIFY.kept.all || [];
   const reads = modeReads(all);
   const firstSet = firstAt(all, function (x) { return x.verb === 'preferences' && !!x.args && !!x.args.preferences && typeof x.args.preferences.interactive === 'boolean'; });
   return (reads.length === 1 && firstSet !== -1 && all.indexOf(reads[0]) < firstSet) || false;
-}, test.limit.quick);
+});
 test.run('found in auto, it sets testicle interactive as well and puts it back to auto after it has measured', 0.5, async function () {
   if (!WR.ready) return false;
   CLASSIFY.auto = await look('auto', {});
   const all = CLASSIFY.auto.all || [];
   const m = firstAt(all, isMeasure);
   return (CLASSIFY.auto.status === 0 && firstAt(all, setsInteractive(true)) !== -1 && m !== -1 && lastModeIs(all, false) && lastAt(all, setsInteractive(false)) > m) || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
+}, { why: 'it runs publishdata as a process, its measurement stood in' });
 
 const filesAtSet = function (all) { return all.filter(function (x) { return Object.prototype.hasOwnProperty.call(x, 'modeFileAtSet'); }).map(function (x) { return x.modeFileAtSet; }); };
 test.run('found interactive, publishdata has written spirit/state/job/publishdata/mode.json {interactive: true} before it first sets the mode, and the file is gone after a run that put the mode back itself', 0.7, function () {
   if (!CLASSIFY.kept) return false;
   const seen = filesAtSet(CLASSIFY.kept.all || []);
   return (seen.length > 0 && JSON.stringify(seen[0]) === '{"interactive":true}' && !fs.existsSync(MODE_FILE)) || false;
-}, test.limit.quick);
+});
 test.run('found in auto, the file holds {interactive: false} at its first mode set, whatever the later sets', 0.7, function () {
   if (!CLASSIFY.auto) return false;
   const seen = filesAtSet(CLASSIFY.auto.all || []);
   return (seen.length > 0 && JSON.stringify(seen[0]) === '{"interactive":false}' && !fs.existsSync(MODE_FILE)) || false;
-}, test.limit.quick);
+});
 test.run('a run that ends failed after it put the mode back itself leaves no mode.json', 0.7, function () {
   if (!PAUSE.fail) return false;
   const seen = filesAtSet(PAUSE.fail.all || []);
   return (seen.length > 0 && !fs.existsSync(MODE_FILE)) || false;
-}, test.limit.quick);
+});
 test.run('the mode is read once and the file keeps what was read: every set that follows sees the same file', 0.7, function () {
   if (!CLASSIFY.kept) return false;
   const seen = filesAtSet(CLASSIFY.kept.all || []);
   return (seen.length >= 2 && !!seen[0] && seen.slice(0, -1).every(function (x) { return JSON.stringify(x) === JSON.stringify(seen[0]); })) || false;
-}, test.limit.quick);
+});
 const STOP = {};
 const platformFiles = function () {
   const dir = path.join(CLONE, 'platform', PLATFORM);
@@ -1173,19 +1173,19 @@ test.run('a whole run whose measuring fails exits failed', 0.4, async function (
   STOP.head = git(CLONE, ['rev-parse', 'HEAD']).out;
   STOP.run = await publish(CLONE, ['45440', '--asks', '1'], Object.assign({}, STOOD_IN, { PD_MEASURE_FAIL: '1' }));
   return (STOP.run.status !== 0 && STOP.run.status !== null) || false;
-}, test.limit.slow, { why: 'it runs publishdata and git as processes, its measurement stood in and failing' });
+}, { why: 'it runs publishdata and git as processes, its measurement stood in and failing' });
 test.run('a run that stops leaves the clone working tree as it was, untracked files and their bytes included', 0.4, function () {
   if (!STOP.run) return false;
   return (treeNow() === STOP.status) || false;
-}, test.limit.quick);
+});
 test.run('a run that stops writes and changes no file in platform/<platform>/', 0.4, function () {
   if (!STOP.run) return false;
   return (JSON.stringify(platformFiles()) === STOP.files) || false;
-}, test.limit.quick);
+});
 test.run('a run that stops makes no commit', 0.4, function () {
   if (!STOP.run) return false;
   return (git(CLONE, ['rev-parse', 'HEAD']).out === STOP.head) || false;
-}, test.limit.quick);
+});
 
 const FWD = path.join(TMP, 'forward');
 const AHEAD = 'scratch.txt';
@@ -1204,23 +1204,23 @@ test.run('a clean clone, behind origin by another clone commit outside platform/
   if (git(BARE_CLONE, ['push', '-q', 'origin', 'master']).status !== 0) return false;
   FF.run = await publish(FWD, ['45440', '--asks', '1'], STOOD_IN);
   return (FF.run.status === 0) || false;
-}, test.limit.slow, { why: 'it clones, pushes from another clone and runs publishdata, its measurement stood in' });
+}, { why: 'it clones, pushes from another clone and runs publishdata, its measurement stood in' });
 test.run("after the publish, the clone's working tree is clean", 0.2, function () {
   if (!FF.run || FF.run.status !== 0) return false;
   return (git(FWD, ['status', '--porcelain', '--untracked-files=all']).out === '') || false;
-}, test.limit.quick);
+});
 test.run("after the publish, the other clone's file holds origin's version in the clone", 0.2, function () {
   if (!FF.run || FF.run.status !== 0) return false;
   const theirs = git(ORIGIN, ['show', 'refs/heads/master:' + AHEAD]).out;
   let mine = null; try { mine = fs.readFileSync(path.join(FWD, AHEAD), 'utf8').trim(); } catch (e) { mine = null; }
   return (!!theirs && mine === theirs) || false;
-}, test.limit.quick);
+});
 
 test.run('the real tree\'s limits file is as it was when the suite loaded: no run wrote into it', 0.6, function () {
   let now = null;
   try { now = fs.readFileSync(REAL_LIMITS_FILE); } catch (e) { return false; }
   return now.equals(REAL_LIMITS) || false;
-}, test.limit.quick);
+});
 test.run('started as the node starts it, through the launcher with --pipe, its server stays up and answers on its pipe', 0.8, async function () {
   const pipe = spirit.requireScript('spirit/app/adapter/script.js').pipePathFor(TMP, 'spirit/app/testicle/job/publishdata', process.platform);
   fs.mkdirSync(path.join(TMP, 'served'), { recursive: true });
@@ -1236,7 +1236,7 @@ test.run('started as the node starts it, through the launcher with --pipe, its s
   const alive = !over;
   await kid.terminate();
   return (up && alive) || false;
-}, test.limit.slow, { why: 'it starts publishdata as a process and waits for its pipe' });
+}, { why: 'it starts publishdata as a process and waits for its pipe' });
 test.run('with testicle writing its database as it reads, the test state is still written', 0.8, async function () {
   if (!WR.ready) return false;
   const { Worker } = require('worker_threads');
@@ -1246,13 +1246,13 @@ test.run('with testicle writing its database as it reads, the test state is stil
   const run = held ? await publish(CLONE, ['45440', '--only', 'packets', '--out', dir, '--asks', '1'], STOOD_IN) : null;
   await holder.terminate();
   return (!!run && run.status === 0 && fs.existsSync(path.join(dir, 'testState.json'))) || false;
-}, test.limit.slow, { why: 'it holds the database locked and runs publishdata as a process' });
+}, { why: 'it holds the database locked and runs publishdata as a process' });
 test.run('publishdata asks testicle for its mode alone: no preferences ask carries more than interactive, since testicle pauses by itself while the publishdata job runs (box v40)', 0.9, async function () {
   if (!WR.ready) return false;
   const run = await publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'held'), '--asks', '1'], STOOD_IN);
   const sets = run.all.filter(function (a) { return a.verb === 'preferences' && !!a.args && !!a.args.preferences; });
   return (run.status === 0 && sets.length > 0 && sets.every(function (a) { return JSON.stringify(Object.keys(a.args.preferences)) === '["interactive"]'; })) || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
+}, { why: 'it runs publishdata as a process, its measurement stood in' });
 
 const ETA_STEPS = [20000, 30000, 40000, 50000, 60000];
 const planTimes = function (steps) { fs.mkdirSync(path.dirname(TIMES_FILE), { recursive: true }); fs.writeFileSync(TIMES_FILE, JSON.stringify({ ms: 1, steps: steps })); };
@@ -1266,25 +1266,25 @@ test.run('a run keeps what it measured: the steps it finished are stored as it g
   let f = null;
   try { f = JSON.parse(fs.readFileSync(TIMES_FILE, 'utf8')); } catch (e) { f = null; }
   return (q.status === 0 && !!f && f.ms === 1 && Array.isArray(f.steps) && f.steps.length === 5 && f.steps[0] !== 111111 && f.steps[4] === 111111) || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
+}, { why: 'it runs publishdata as a process, its measurement stood in' });
 test.run('with no times.json saved, no progress of the job carries an eta', 0.6, async function () {
   if (!WR.ready) return false;
   noTimes();
   ETA.none = await etaLook('none');
   return (ETA.none.status === 0 && ETA.none.progress.length >= 4 && ETA.none.progress.every(function (x) { return !('eta' in x); })) || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
+}, { why: 'it runs publishdata as a process, its measurement stood in' });
 test.run('with a times.json of another number of steps, no progress of the job carries an eta', 0.6, async function () {
   if (!WR.ready) return false;
   planTimes([1000, 2000, 3000, 4000]);
   ETA.wrong = await etaLook('wrong');
   return (ETA.wrong.status === 0 && ETA.wrong.progress.length >= 4 && ETA.wrong.progress.every(function (x) { return !('eta' in x); })) || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
+}, { why: 'it runs publishdata as a process, its measurement stood in' });
 test.run('with a times.json of its five steps saved, every progress carries an eta in ms, the time still to go', 0.6, async function () {
   if (!WR.ready) return false;
   planTimes(ETA_STEPS);
   ETA.five = await etaLook('five');
   return (ETA.five.status === 0 && ETA.five.progress.length >= 4 && ETA.five.progress.every(function (x) { return typeof x.eta === 'number' && isFinite(x.eta) && x.eta >= 0; })) || false;
-}, test.limit.slow, { why: 'it runs publishdata as a process, its measurement stood in' });
+}, { why: 'it runs publishdata as a process, its measurement stood in' });
 test.run('the eta of step k is the saved times from step k on, less the time already gone in it: at most that sum and near it', 0.6, function () {
   if (!ETA.five) return false;
   return ETA.five.progress.every(function (x) {
@@ -1292,19 +1292,19 @@ test.run('the eta of step k is the saved times from step k on, less the time alr
     const left = ETA_STEPS.slice(x.done - 1).reduce(function (a, b) { return a + b; }, 0);
     return x.eta <= left && x.eta >= left - 60000;
   }) || false;
-}, test.limit.quick);
+});
 test.run('the eta falls along the run: no progress has a later eta than an earlier one', 0.6, function () {
   if (!ETA.five) return false;
   const etas = ETA.five.progress.map(function (x) { return x.eta; });
   return (etas.length >= 4 && etas.every(function (x, i) { return i === 0 || x <= etas[i - 1]; })) || false;
-}, test.limit.quick);
+});
 test.run('the first step of a run with its five steps saved is told with an eta near the whole of them', 0.6, function () {
   if (!ETA.five) return false;
   const first = ETA.five.progress[0];
   const whole = ETA_STEPS.reduce(function (a, b) { return a + b; }, 0);
   noTimes();
   return (!!first && first.done === 1 && first.eta <= whole && first.eta >= whole - 60000) || false;
-}, test.limit.quick);
+});
 test.run('a node whose key is not the repo owner\'s publishes its platform\'s data all the same: it commits and pushes platform files and files no script record', 0.9, async function () {
   if (!WR.ready) return false;
   const was = fs.readFileSync(IDENTITY_FILE, 'utf8');
@@ -1315,4 +1315,4 @@ test.run('a node whose key is not the repo owner\'s publishes its platform\'s da
   const after = git(TMP, ['--git-dir', ORIGIN, 'rev-parse', 'master']).out;
   const files = after && after !== before ? git(TMP, ['--git-dir', ORIGIN, 'diff', '--name-only', before, after]).out.split('\n').filter(Boolean) : [];
   return (run.status === 0 && files.length > 0 && files.every(function (f) { return f.indexOf('platform/') === 0; }) && /script records: not filed/.test(run.out + run.err + JSON.stringify(run.all))) || false;
-}, test.limit.slow, { why: 'it runs publishdata and git as processes, its measurement stood in, with a node key that is not the owner\'s' });
+}, { why: 'it runs publishdata and git as processes, its measurement stood in, with a node key that is not the owner\'s' });

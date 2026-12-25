@@ -174,7 +174,7 @@ function checks(scriptPath, tools) {
   test.over('no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it', 0.6, files, function (rel) {
     const text = read(rel);
     return text !== null && judgeFile(rel, text, tools.run, exposedOf);
-  }, test.limit.slow, { why: 'it reads each script and asks testicle what every script it uses exposes' });
+  }, { why: 'it reads each script and asks testicle what every script it uses exposes' });
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks, usesOf: usesOf, namesIn: namesIn, judgeFile: judgeFile };

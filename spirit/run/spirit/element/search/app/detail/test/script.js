@@ -82,31 +82,31 @@ test.run('a scratch node comes up, and Chrome opens its face page', 0.2, async f
   if (!node.up || chrome.error) return false;
   await chrome.send('Page.navigate', { url: node.base + '/' });
   return (await until(function () { return chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000)) ? true : false;
-}, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
+}, { why: 'it starts a scratch node and opens Chrome' });
 test.run('it loads through spirit.requireScript', 0.2, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
   loaded = await chrome.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/search/app/detail/script.js"); }).then(function () { var c = document.createElement("div"); c.id = "under-test"; document.body.appendChild(c); return "loaded"; }, function () { return ""; })');
   return loaded === 'loaded' ? true : false;
-}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('spirit.element.search.app.detail.create, given a host and a row, makes a detail', 0.2, async function () {
   if (!node || !node.up || !chrome || chrome.error) return false;
   made = await chrome.evaluate('(function () { window.detail = spirit.element.search.app.detail.create(document.getElementById("under-test"), { row: ' + R + ' }); return !!window.detail; }())');
   return made === true ? true : false;
-}, test.limit.quick);
+});
 test.run('the detail shows the label', 0.2, async function () {
   if (made !== true) return false;
   t = String(await text());
   return t.indexOf(ROW.label) !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('the detail shows the icon', 0.2, async function () {
   if (made !== true) return false;
   return (await html()).indexOf(ROW.icon) !== -1 || /<svg|<img/.test(await html()) ? true : false;
-}, test.limit.quick);
+});
 test.run('destroy empties its host', 0.2, async function () {
   if (made !== true) return false;
   const empty = await chrome.evaluate('(function () { window.detail.destroy(); return document.getElementById("under-test").children.length === 0; }())');
   return empty === true ? true : false;
-}, test.limit.quick);
+});
 
 let runMade, pressed;
 test.run('in the panel, a cgi app with a verb run shows its task row: its label and a Run button', 0.2, async function () {
@@ -114,29 +114,29 @@ test.run('in the panel, a cgi app with a verb run shows its task row: its label 
   await chrome.evaluate('(function () { var c = document.createElement("div"); c.id = "under-run"; document.body.appendChild(c); window.runDetail = spirit.element.search.app.detail.create(c, { row: ' + JSON.stringify(RUN_ROW) + ', panel: true }); return true; }())');
   runMade = !!(await until(function () { return chrome.evaluate('[].some.call(document.querySelectorAll("#under-run button"), function (b) { return b.textContent.trim() === "Run"; })'); }, 8000));
   return runMade && String(await runText()).indexOf(RUN_ROW.label) !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('in the panel, an app that is no cgi app shows no Run button', 0.2, async function () {
   if (!runMade) return false;
   await chrome.evaluate('(function () { var c = document.createElement("div"); c.id = "under-norun"; document.body.appendChild(c); window.noRunDetail = spirit.element.search.app.detail.create(c, { row: ' + R + ', panel: true }); return true; }())');
   const drawn = await chrome.evaluate('document.getElementById("under-norun").children.length > 0');
   const any = await until(function () { return chrome.evaluate('[].some.call(document.querySelectorAll("#under-norun button"), function (b) { return b.textContent.trim() === "Run"; })'); }, 1500);
   return drawn === true && !any ? true : false;
-}, test.limit.slow, { why: 'it looks for 1.5 s for a Run button that must not come' });
+}, { why: 'it looks for 1.5 s for a Run button that must not come' });
 test.run('pressed, the Run button stays busy while the node is asked: disabled, with its turning mark', 0.2, async function () {
   if (!runMade) return false;
   pressed = JSON.parse(await chrome.evaluate('(function () { var b = [].filter.call(document.querySelectorAll("#under-run button"), function (x) { return x.textContent.trim() === "Run"; })[0]; b.click(); return new Promise(function (r) { setTimeout(r, 0); }).then(function () { return JSON.stringify({ disabled: b.disabled, mark: !!b.querySelector(".shell-busy") }); }); }())'));
   return pressed.disabled === true && pressed.mark === true ? true : false;
-}, test.limit.quick);
+});
 test.run('once the node answers, the button is a plain button again', 0.2, async function () {
   if (!pressed) return false;
   const plain = await until(function () { return chrome.evaluate('(function () { var b = document.querySelector("#under-run button"); return !!b && !b.disabled && !b.querySelector(".shell-busy"); }())'); }, 10000);
   return plain === true ? true : false;
-}, test.limit.quick);
+});
 test.run('the press started the app on the node: its job, spirit.app.zzrun, running its script', 0.2, async function () {
   if (!pressed) return false;
   const job = await until(function () { return chrome.evaluate('(function () { var j = window.spirit.job.client.job("spirit.app.zzrun"); return !!(j && j.data && (j.data.args || []).indexOf("spirit/app/zzrun/cgi/script.js") !== -1); }())'); }, 10000);
   return job ? true : false;
-}, test.limit.quick);
+});
 
 let argsMade;
 const argsLook = function () {
@@ -148,29 +148,29 @@ test.run('in the panel, an app whose element is built on the common part has its
   await until(function () { return argsLook().then(function (l) { return !!l.word && l.word.there && !!l.pick && l.pick.there && l.pick.widgets.length > 0 && l.mark === 1; }); }, 15000);
   argsMade = await argsLook();
   return (!!argsMade.word && argsMade.word.there && !!argsMade.pick && argsMade.pick.there && argsMade.mark === 1) || false;
-}, test.limit.long, { why: 'the detail reads the app and draws its form' });
+}, { why: 'the detail reads the app and draws its form' });
 test.run('in the panel, the field of an argument whose type names a face is drawn by that element, and one that names none is a plain input', 0.4, function () {
   if (!argsMade) return false;
   return (argsMade.word.inputs === 1 && argsMade.word.widgets.length === 0 && argsMade.pick.widgets.length === 1 && argsMade.pick.widgets[0] === 'zzFacePick') || false;
-}, test.limit.quick);
+});
 test.run('in the panel, an app with arguments shows one Run button, no second run row', 0.4, function () {
   if (!argsMade) return false;
   return (argsMade.parts === 1 && /Run/.test(argsMade.text)) || false;
-}, test.limit.quick);
+});
 test.run('in the panel, pressed, Run calls the app\'s run with what was typed into the field, and the status line shows what the app published of it', 0.4, async function () {
   if (!argsMade) return false;
   await chrome.evaluate('(function () { var b = document.querySelector("#under-args [data-part=\\"field:word\\"] input"); b.value = "abcword"; b.dispatchEvent(new Event("input", { bubbles: true })); b.dispatchEvent(new Event("change", { bubbles: true })); var r = document.querySelector("#under-args [data-part=run]"); (r.tagName === "BUTTON" ? r : r.querySelector("button")).click(); return true; }())');
   return !!(await until(function () { return argsLook().then(function (l) { return /got abcword/.test(l.text); }); }, 15000)) || false;
-}, test.limit.long, { why: 'it presses Run and waits for the text the app published' });
+}, { why: 'it presses Run and waits for the text the app published' });
 test.run('in the panel, an app whose run takes nothing shows no field, only its Run row', 0.4, async function () {
   if (!runMade) return false;
   const n = await chrome.evaluate('document.querySelectorAll("#under-run [data-part^=\\"field:\\"]").length');
   return n === 0 || false;
-}, test.limit.quick);
+});
 test.run('in the panel, an app whose run takes arguments but whose manifest does not say runArguments keeps the plain Run row: no field', 0.4, async function () {
   if (!argsMade) return false;
   await chrome.evaluate('(function () { var c = document.createElement("div"); c.id = "under-plain"; document.body.appendChild(c); window.plainDetail = spirit.element.search.app.detail.create(c, { row: ' + JSON.stringify(PLAIN_ROW) + ', panel: true }); return true; }())');
   const run = await until(function () { return chrome.evaluate('[].some.call(document.querySelectorAll("#under-plain button"), function (b) { return b.textContent.trim() === "Run"; })'); }, 10000);
   const fields = await chrome.evaluate('document.querySelectorAll("#under-plain [data-part^=\\"field:\\"]").length');
   return (!!run && fields === 0) || false;
-}, test.limit.long, { why: 'the detail reads the app and draws its Run row' });
+}, { why: 'the detail reads the app and draws its Run row' });

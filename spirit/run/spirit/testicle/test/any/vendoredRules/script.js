@@ -92,29 +92,29 @@ function every() {
     if (!E.namedInRepo.has(inRepo[f])) return true;
     const text = fs.readFileSync(path.join(REPO, inRepo[f]), 'utf8');
     return !OLD_NODE_MODULES.test(unforbidden(inRepo[f], TITLES.quotes(inRepo[f]) ? TITLES.out(text) : text));
-  }, test.limit.quick);
+  });
   test.run('.gitignore holds no exception for spirit/run/node_modules', 0.4, function () {
     return !/run\/node_modules/.test(fs.readFileSync(path.join(REPO, '.gitignore'), 'utf8')) || false;
-  }, test.limit.quick);
+  });
   test.over('no code skips node_modules by its own name: every walker reads spirit/path\'s VENDORED_FOLDERS', 0.4, function () {
     const all = E.elementFiles;
     return all && all.length > 100 ? all : null;
   }, function (f) {
     if (!E.skipping) E.skipping = grepped(RUN, ['-E', '[\'"]node_modules[\'"]']);
     return !E.skipping.has(f) || !codeLinesMatching(f, OWN_NODE_MODULES_SKIP).length;
-  }, test.limit.quick);
+  });
 }
 
 function oneFile() {
     if (!NODE_MODULES_ON_PURPOSE.test('spirit/run/' + rel)) test.run('it names no spirit/run/node_modules', 0.4, function () {
       const hits = linesMatching(rel, OLD_NODE_MODULES);
       return !hits.length || false;
-    }, test.limit.quick);
+    });
   if (/\.(js|html)$/.test(rel)) {
       test.run('its code skips no node_modules by its own name', 0.4, function () {
         const hits = codeLinesMatching(rel, OWN_NODE_MODULES_SKIP);
         return !hits.length || false;
-      }, test.limit.quick);
+      });
   }
 }
 

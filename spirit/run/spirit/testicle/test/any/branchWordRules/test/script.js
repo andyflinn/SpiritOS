@@ -44,7 +44,7 @@ plantAt(REPO, 'NOTES.md', '# notes: the ' + W + ' word\n');
 
 function kept(scriptPath) {
   const out = { runs: [], overs: [] };
-  const T = { limit: test.limit, run: function (t, s, body) { out.runs.push({ title: t, body: body }); },
+  const T = { run: function (t, s, body) { out.runs.push({ title: t, body: body }); },
     over: function (t, s, files, judge) { out.overs.push({ title: t, files: files, judge: judge }); },
     after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks(scriptPath, { test: T, run: PLANT, spirit: SPIRIT, forbids: {} });
@@ -73,43 +73,43 @@ async function oneFile(rel) {
 const V = {};
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && RULE.forbids.length > 0 && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('it applies to every path, and to the whole repository', 0.4, function () {
   return (RULE.appliesTo('') === true && RULE.appliesTo('CLAUDE.md') === true && RULE.appliesTo('spirit/zz/script.js') === true) || false;
-}, test.limit.quick);
-test.run('the planted repository is a git tree with spirit/run inside it', 0.2, function () { return GIT.made || false; }, test.limit.quick);
+});
+test.run('the planted repository is a git tree with spirit/run inside it', 0.2, function () { return GIT.made || false; });
 test.run('the rule walks every file of the run', 0.4, async function () {
   V.v = await verdicts();
   return (!!V.v && 'spirit/zzComment/script.js' in V.v && 'spirit/zzClean/script.js' in V.v) || false;
-}, test.limit.quick);
-test.run('a file with the word in a comment is red', 0.4, function () { return (!!V.v && V.v['spirit/zzComment/script.js'] === false) || false; }, test.limit.quick);
-test.run('a file with the word inside a name is red', 0.4, function () { return (!!V.v && V.v['spirit/zzName/script.js'] === false) || false; }, test.limit.quick);
-test.run('a document with the word in capitals is red', 0.4, function () { return (!!V.v && V.v['spirit/zzDoc/script.md'] === false) || false; }, test.limit.quick);
-test.run('a JSON file with the plural of the word is red', 0.4, function () { return (!!V.v && V.v['spirit/zzData/script.json'] === false) || false; }, test.limit.quick);
-test.run('a stylesheet with the word beside the font property is red: only the property is spared', 0.4, function () { return (!!V.v && V.v['spirit/zzBoth/style.css'] === false) || false; }, test.limit.quick);
-test.run('a file without the word keeps the rule', 0.4, function () { return (!!V.v && V.v['spirit/zzClean/script.js'] === true) || false; }, test.limit.quick);
-test.run('the font property in a stylesheet keeps the rule', 0.4, function () { return (!!V.v && V.v['spirit/zzCss/style.css'] === true) || false; }, test.limit.quick);
-test.run('the font property in an inline style keeps the rule', 0.4, function () { return (!!V.v && V.v['spirit/zzInline/page.html'] === true) || false; }, test.limit.quick);
-test.run('the font property as the CSSOM names it keeps the rule', 0.4, function () { return (!!V.v && V.v['spirit/zzCssom/script.js'] === true) || false; }, test.limit.quick);
-test.run("Node's SocketAddress option for an IPv6 address keeps the rule", 0.4, function () { return (!!V.v && V.v['spirit/zzSocket/script.js'] === true) || false; }, test.limit.quick);
-test.run("the word as a name of ours beside Node's SocketAddress option is red: only the option is spared", 0.4, function () { return (!!V.v && V.v['spirit/zzSocketBoth/script.js'] === false) || false; }, test.limit.quick);
-test.run('a binary file keeps the rule', 0.4, function () { return (!!V.v && V.v['spirit/zzBinary/blob.bin'] === true) || false; }, test.limit.quick);
-test.run('vendored code is not judged', 0.4, function () { return (!!V.v && !('spirit/element/codeMirror/zzVendored.js' in V.v)) || false; }, test.limit.quick);
-test.run('node_modules is not judged', 0.4, function () { return (!!V.v && !('spirit/zzNm/node_modules/zz/index.js' in V.v)) || false; }, test.limit.quick);
-test.run('a file git ignores is not judged', 0.4, function () { return (!!V.v && !('spirit/zzIgnored/script.js' in V.v)) || false; }, test.limit.quick);
+});
+test.run('a file with the word in a comment is red', 0.4, function () { return (!!V.v && V.v['spirit/zzComment/script.js'] === false) || false; });
+test.run('a file with the word inside a name is red', 0.4, function () { return (!!V.v && V.v['spirit/zzName/script.js'] === false) || false; });
+test.run('a document with the word in capitals is red', 0.4, function () { return (!!V.v && V.v['spirit/zzDoc/script.md'] === false) || false; });
+test.run('a JSON file with the plural of the word is red', 0.4, function () { return (!!V.v && V.v['spirit/zzData/script.json'] === false) || false; });
+test.run('a stylesheet with the word beside the font property is red: only the property is spared', 0.4, function () { return (!!V.v && V.v['spirit/zzBoth/style.css'] === false) || false; });
+test.run('a file without the word keeps the rule', 0.4, function () { return (!!V.v && V.v['spirit/zzClean/script.js'] === true) || false; });
+test.run('the font property in a stylesheet keeps the rule', 0.4, function () { return (!!V.v && V.v['spirit/zzCss/style.css'] === true) || false; });
+test.run('the font property in an inline style keeps the rule', 0.4, function () { return (!!V.v && V.v['spirit/zzInline/page.html'] === true) || false; });
+test.run('the font property as the CSSOM names it keeps the rule', 0.4, function () { return (!!V.v && V.v['spirit/zzCssom/script.js'] === true) || false; });
+test.run("Node's SocketAddress option for an IPv6 address keeps the rule", 0.4, function () { return (!!V.v && V.v['spirit/zzSocket/script.js'] === true) || false; });
+test.run("the word as a name of ours beside Node's SocketAddress option is red: only the option is spared", 0.4, function () { return (!!V.v && V.v['spirit/zzSocketBoth/script.js'] === false) || false; });
+test.run('a binary file keeps the rule', 0.4, function () { return (!!V.v && V.v['spirit/zzBinary/blob.bin'] === true) || false; });
+test.run('vendored code is not judged', 0.4, function () { return (!!V.v && !('spirit/element/codeMirror/zzVendored.js' in V.v)) || false; });
+test.run('node_modules is not judged', 0.4, function () { return (!!V.v && !('spirit/zzNm/node_modules/zz/index.js' in V.v)) || false; });
+test.run('a file git ignores is not judged', 0.4, function () { return (!!V.v && !('spirit/zzIgnored/script.js' in V.v)) || false; });
 test.run('a file outside spirit/run with the word makes the outside check red', 0.4, async function () {
   return (await outsideVerdict()) === false || false;
-}, test.limit.quick);
+});
 test.run('with that file cleaned, the outside check keeps the rule', 0.4, async function () {
   plantAt(REPO, 'NOTES.md', '# notes\n');
   return (await outsideVerdict()) === true || false;
-}, test.limit.quick);
+});
 test.run('asked about one file holding the word, it answers red', 0.4, async function () {
   return (await oneFile('spirit/zzComment/script.js')) === false || false;
-}, test.limit.quick);
+});
 test.run('asked about one file without it, it answers green', 0.4, async function () {
   return (await oneFile('spirit/zzClean/script.js')) === true || false;
-}, test.limit.quick);
+});
 
 test.run('in a batch it asks git for the tree once, however many scripts it judges; outside a batch it asks again for every script', 0.2, async function () {
   const jobs = spirit.requireScript('spirit/job/run/script.js');
@@ -124,7 +124,7 @@ test.run('in a batch it asks git for the tree once, however many scripts it judg
     const tools = { run: RUN_AT, spirit: S, node: { node: null }, batch: batch, forbids: {} };
     for (const one of TWO) {
       const bodies = [];
-      tools.test = { limit: test.limit, run: function (t, sev, body) { bodies.push(body); }, over: function (t, sev, files, judgeOne) { bodies.push(async function () { const l = typeof files === 'function' ? await files() : files; if (Array.isArray(l)) for (const f of l.slice(0, 3)) await judgeOne(f); }); }, hold: function () {}, release: function () {}, after: function () {}, forScript: function (s, fn) { fn(); } };
+      tools.test = { run: function (t, sev, body) { bodies.push(body); }, over: function (t, sev, files, judgeOne) { bodies.push(async function () { const l = typeof files === 'function' ? await files() : files; if (Array.isArray(l)) for (const f of l.slice(0, 3)) await judgeOne(f); }); }, hold: function () {}, release: function () {}, after: function () {}, forScript: function (s, fn) { fn(); } };
       try { RULE.checks(one, tools); } catch (e) {  }
       for (const b of bodies) { try { await b(); } catch (e) {  } }
     }
@@ -134,4 +134,4 @@ test.run('in a batch it asks git for the tree once, however many scripts it judg
     asked = 0; await judge(false); const outside = asked;
     return (inBatch > 0 && outside === inBatch * 2) || false;
   } finally { Object.assign(jobs, was); }
-}, test.limit.slow, { why: 'it judges two scripts of the checkout four times, reading the tree' });
+}, { why: 'it judges two scripts of the checkout four times, reading the tree' });

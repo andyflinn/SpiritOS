@@ -29,11 +29,11 @@ const read = async function () {
 
 test.run('job.js is there, and the old spirit monitor is gone', 0.4, function () {
   return !!readCode() && !fs.existsSync(OLD) ? true : false;
-}, test.limit.quick);
+});
 test.run('it requires each of the six job tiles, and reads no stats itself', 0.4, function () {
   const code = readCode();
   return code && NAMES.every(function (n) { return code.indexOf("'spirit/element/monitor/job/" + n + "/script.js'") !== -1; }) && !/\.stats\b|job\.data\.job\(/.test(code) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('a scratch node comes up with a Chrome page on its face', 0.2, async function () {
   W.node = await providedNode();
@@ -42,26 +42,26 @@ test.run('a scratch node comes up with a Chrome page on its face', 0.2, async fu
   await W.chrome.send('Page.navigate', { url: W.node.base + '/' });
   W.page = !!(await until(function () { return js('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000));
   return W.page || false;
-}, test.limit.slow, { why: 'it starts a scratch node and opens it in Chrome' });
+}, { why: 'it starts a scratch node and opens it in Chrome' });
 test.run('it loads through spirit.requireScript, at spirit.element.monitor.job, with a create, the six tiles beside it', 0.2, async function () {
   if (!W.page) return false;
   W.loaded = await js('window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/element/monitor/job/script.js"); }).then(function () { var j = window.spirit.element.monitor.job; return !!(j && typeof j.create === "function") && ' + JSON.stringify(NAMES) + '.every(function (n) { return j[n] && typeof j[n].create === "function"; }); }, function () { return false; })');
   return W.loaded === true || false;
-}, test.limit.quick);
+});
 test.run('mounted, it lays out the six tiles in one grid, in order: memory, CPU, uptime, event loop delay, connections, jobs running', 0.4, async function () {
   if (!W.loaded) return false;
   await js('(function () { var d = document.body.appendChild(document.createElement("div")); d.className = "fill"; d.style.cssText = "position:fixed;left:0;top:0;width:800px;height:240px;display:flex;flex-direction:column"; window.__box = d; window.__made = window.spirit.element.monitor.job.create(d); return true; })()');
   W.made = !!(await until(function () { return read().then(function (r) { return (r.tiles || []).length === TILES.length; }); }, 10000));
   const r = W.shown = await read();
   return W.made && r.grid && JSON.stringify((r.tiles || []).map(function (t) { return t.name; })) === JSON.stringify(TILES) ? true : false;
-}, test.limit.quick);
+});
 test.run('once the stream\'s reading is in, each tile holds its icon and a value', 0.4, async function () {
   if (!W.made) return false;
   const filled = await until(function () { return read().then(function (r) { return (r.tiles || []).every(function (t) { return t.icon && t.value && t.value !== '–'; }); }); }, 20000);
   return filled ? true : false;
-}, test.limit.slow, { why: 'it waits for the stats to fill every tile' });
+}, { why: 'it waits for the stats to fill every tile' });
 test.run('destroyed, it leaves its container empty, and a later change of the spirit job draws nothing', 0.2, async function () {
   if (!W.made) return false;
   const html = await js('(function () { window.__made.destroy(); var D = window.spirit.client; var at = "spirit.job/jobs/spirit"; var before = D.getPath(at); if (before) { D.setPath(at, Object.assign({}, before, { label: "zzafter" })); D.setPath(at, before); } return window.__box.innerHTML; })()');
   return html === '' ? true : false;
-}, test.limit.quick);
+});

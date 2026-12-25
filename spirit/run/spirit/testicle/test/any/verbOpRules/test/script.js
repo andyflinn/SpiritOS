@@ -27,7 +27,7 @@ const ONE = 'none of its verbs takes an op: each action is a verb of its own';
 const TREE = 'no verb takes an op: each action is a verb of its own, with its own verb file';
 async function verdict(scriptPath, title) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks(scriptPath, { test: T, run: PLANT, files: function () { return SPIRIT.requireScript('spirit/testicle/run/none/script.js').filesOf(PLANT); }, spirit: SPIRIT, node: { node: null } });
   const one = kept.filter(function (t) { return t.title === title; })[0];
   if (!one) return null;
@@ -36,32 +36,32 @@ async function verdict(scriptPath, title) {
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('a planted branch whose verb takes no op keeps the rule', 0.4, async function () {
   return (await verdict(KEEPS, ONE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted branch whose verb takes an op is red', 0.4, async function () {
   return (await verdict(BREAKS, ONE)) === false;
-}, test.limit.quick);
+});
 test.run('the verb file itself is judged the same', 0.4, async function () {
   return ((await verdict('spirit/zz/breaks/table.json', ONE)) === false && (await verdict('spirit/zz/keeps/add.json', ONE)) === true) || false;
-}, test.limit.quick);
+});
 test.run('a script with no verb file beside it is told nothing', 0.4, async function () {
   plant('spirit/zz/none/script.js', "module.exports = {};\n");
   return (await verdict('spirit/zz/none/script.js', ONE)) === null;
-}, test.limit.quick);
+});
 test.run('judging the tree, one verb with an op turns it red', 0.4, async function () {
   return (await verdict('', TREE)) === false;
-}, test.limit.quick);
+});
 test.run('judging the tree with no verb taking an op, it is green', 0.4, async function () {
   plant('spirit/zz/breaks/table.json', '{ "request": { "id": "x?" } }\n');
   return (await verdict('', TREE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted verb that reads when given nothing and sets when given a field is not judged: no get-and-set title is said, and the op check keeps it', 0.4, async function () {
   const oneTitle = 'none of its verbs gets and sets in one: a read verb and a set verb are two';
   const treeTitle = 'no verb gets and sets in one: a whole-optional request its reply echoes is a read verb and a set verb';
   return (await verdict(SETS, oneTitle)) === null && (await verdict('', treeTitle)) === null && (await verdict(SETS, ONE)) === true;
-}, test.limit.quick);
+});
 
 test.run('it starts no git for the tree: it reads the files it is handed in tools.files', 0.2, async function () {
   const jobs = spirit.requireScript('spirit/job/run/script.js');
@@ -77,7 +77,7 @@ test.run('it starts no git for the tree: it reads the files it is handed in tool
     const tools = { files: function () { listed += 1; return S.requireScript('spirit/testicle/run/none/script.js').filesOf(RUN_AT); }, run: RUN_AT, spirit: S, node: { node: null }, batch: batch, forbids: {} };
     for (const one of TWO) {
       const bodies = [];
-      tools.test = { limit: test.limit, run: function (t, sev, body) { bodies.push(body); }, over: function (t, sev, files, judgeOne) { bodies.push(async function () { const l = typeof files === 'function' ? await files() : files; if (Array.isArray(l)) for (const f of l.slice(0, 3)) await judgeOne(f); }); }, hold: function () {}, release: function () {}, after: function () {}, forScript: function (s, fn) { fn(); } };
+      tools.test = { run: function (t, sev, body) { bodies.push(body); }, over: function (t, sev, files, judgeOne) { bodies.push(async function () { const l = typeof files === 'function' ? await files() : files; if (Array.isArray(l)) for (const f of l.slice(0, 3)) await judgeOne(f); }); }, hold: function () {}, release: function () {}, after: function () {}, forScript: function (s, fn) { fn(); } };
       try { RULE.checks(one, tools); } catch (e) {  }
       for (const b of bodies) { try { await b(); } catch (e) {  } }
     }
@@ -86,4 +86,4 @@ test.run('it starts no git for the tree: it reads the files it is handed in tool
     await judge(true); await judge(false);
     return (asked === 0 && listed > 0) || false;
   } finally { Object.assign(jobs, was); }
-}, test.limit.slow, { why: 'it judges two scripts of the checkout four times, reading the tree' });
+}, { why: 'it judges two scripts of the checkout four times, reading the tree' });

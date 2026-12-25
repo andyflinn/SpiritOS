@@ -69,12 +69,12 @@ test.run('a scratch node comes up with three apps planted, and Chrome opens its 
   if (!node.up || chrome.error) return false;
   await chrome.send('Page.navigate', { url: node.base + '/' });
   return (await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise && document.body)'); }, 20000)) ? true : false;
-}, test.limit.slow, { why: 'it starts a scratch node with apps and opens Chrome' });
+}, { why: 'it starts a scratch node with apps and opens Chrome' });
 test.run('it loads through spirit.requireScript', 0.2, async function () {
   if (!chrome || chrome.error) return false;
   loaded = await chrome.evaluate('Promise.resolve(spirit.requireScript("spirit/element/monitor/task/script.js")).then(function () { return spirit.element.monitor.task && typeof spirit.element.monitor.task.create === "function" ? "loaded" : "no create"; })');
   return loaded === 'loaded' || false;
-}, test.limit.slow, { why: 'it loads the element and what it needs into the page' });
+}, { why: 'it loads the element and what it needs into the page' });
 
 let newShown;
 test.run('for a cgi app with a verb run it shows a row form with its manifest\'s icon and label, and a Run button', 0.4, async function () {
@@ -83,7 +83,7 @@ test.run('for a cgi app with a verb run it shows a row form with its manifest\'s
   newShown = await waitFor('zznewtask', function (l) { return l.button === 'Run'; });
   const l = await look('zznewtask');
   return !!newShown && l.line === NEW_TASK.label && l.html.indexOf(NEW_TASK.icon) !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('for an app of the old node.run kind, a face-only app, or no app at all, it shows nothing', 0.4, async function () {
   if (loaded !== 'loaded') return false;
   await mount('zzoldrun');
@@ -93,7 +93,7 @@ test.run('for an app of the old node.run kind, a face-only app, or no app at all
   if (!(await waitFor('zzcontrol', function (l) { return l.button === 'Run'; }))) return false;
   const seen = [await look('zzoldrun'), await look('zzface'), await look('zzwhatever')];
   return seen.every(function (l) { return !l.form && !l.button && l.text === ''; }) ? true : false;
-}, test.limit.slow, { why: 'it waits until an app mounted after them is drawn' });
+}, { why: 'it waits until an app mounted after them is drawn' });
 
 const cancelButton = function (app) { return chrome.evaluate('(function () { var c = document.getElementById("task-' + app + '"); var bs = c ? Array.prototype.slice.call(c.querySelectorAll("button")) : []; var b = bs.filter(function (x) { return /^\\s*Cancel\\s*$/.test(x.textContent || ""); })[0]; return b ? (b.offsetParent !== null ? "shown" : "hidden") : "none"; }())'); };
 const pressCancel = function (app) { return chrome.evaluate('(function () { var c = document.getElementById("task-' + app + '"); var bs = c ? Array.prototype.slice.call(c.querySelectorAll("button")) : []; var b = bs.filter(function (x) { return /^\\s*Cancel\\s*$/.test(x.textContent || ""); })[0]; if (!b) return false; b.click(); return true; }())'); };
@@ -101,30 +101,30 @@ test.run('with no job running the row has no Cancel button shown', 0.4, async fu
   if (!newShown) return false;
   const c = await cancelButton('zznewtask');
   return (c === 'none' || c === 'hidden') || false;
-}, test.limit.quick);
+});
 let ran;
 test.run('pressed, Run is busy while the node is asked: disabled, with its turning mark', 0.4, async function () {
   if (!newShown) return false;
   ran = await press('zznewtask');
   return ran.disabled === true && ran.mark === true ? true : false;
-}, test.limit.quick);
+});
 let running;
 test.run('pressed, Run calls the cgi app\'s verb run: the line shows the text that run published, and the button stays Run', 0.4, async function () {
   if (!ran) return false;
   running = await waitFor('zznewtask', function (l) { return l.line === NEW_TASK.label + ': new halfway' && l.button === 'Run'; }, 15000);
   return running ? true : false;
-}, test.limit.long, { why: 'it presses Run and waits for the text run published' });
+}, { why: 'it presses Run and waits for the text run published' });
 test.run('pressed again while that run goes, the node refuses it, and the refusal is said below the bubble', 0.4, async function () {
   if (!running) return false;
   await press('zznewtask');
   const said = await until(function () { return look('zznewtask').then(function (l) { return /already[ -]running/.test(l.text) ? l : null; }); }, 15000);
   return said ? true : false;
-}, test.limit.long, { why: 'it presses Run during a run and waits for the refusal' });
+}, { why: 'it presses Run during a run and waits for the refusal' });
 test.run('while the job runs the row shows a Cancel button beside the status line', 0.4, async function () {
   if (!running) return false;
   const shown = await until(function () { return cancelButton('zznewtask').then(function (c) { return c === 'shown'; }); }, 15000);
   return !!shown || false;
-}, test.limit.long, { why: 'it waits for the job line to say it runs' });
+}, { why: 'it waits for the job line to say it runs' });
 test.run('pressed, Cancel ends the job through job.cancel: the button goes, and a new Run is taken, not refused as already running', 0.4, async function () {
   if (!running) return false;
   if (!(await pressCancel('zznewtask'))) return false;
@@ -134,7 +134,7 @@ test.run('pressed, Cancel ends the job through job.cancel: the button goes, and 
   let l = null;
   await waitFor('zznewtask', function (x) { if (x.line === NEW_TASK.label + ': new halfway' || /already[ -]running/.test(x.text)) { l = x; return true; } return false; }, 15000);
   return (!!l && l.line === NEW_TASK.label + ': new halfway' && !/already[ -]running/.test(l.text)) || false;
-}, test.limit.long, { why: 'it presses Cancel and runs the job again' });
+}, { why: 'it presses Cancel and runs the job again' });
 const mountWith = function (app) { return chrome.evaluate('(function () { var c = document.createElement("div"); c.id = "task-' + app + '"; document.body.appendChild(c); window["t_' + app + '"] = spirit.element.monitor.task.create(c, { id: "spirit.app.' + app + '", args: function () { return { word: "zzvalue" }; } }); return true; }())'); };
 test.run('given a function that gives its args, a press calls run with them: the line shows what run published of them', 0.4, async function () {
   if (loaded !== 'loaded') return false;
@@ -144,7 +144,7 @@ test.run('given a function that gives its args, a press calls run with them: the
   await press('zzargtask');
   const got = await waitFor('zzargtask', function (l) { return l.line === 'Zz Arg Task: got zzvalue'; }, 15000);
   return !!got || false;
-}, test.limit.long, { why: 'it presses Run and waits for the text run published' });
+}, { why: 'it presses Run and waits for the text run published' });
 const TASKJOB = 'spirit.app.zznewtask';
 const feedTask = function (job) { return chrome.evaluate('(function () { window.__fedTask = false; Promise.resolve(window.spirit.requireScript("spirit/client/script.js")).then(function (m) { m.takeJob(' + JSON.stringify(job) + '); window.__fedTask = true; }); return true; }())').then(function () { return until(function () { return chrome.evaluate('window.__fedTask === true'); }, 10000); }); };
 async function taskEndsAfterFive(status, want) {
@@ -162,15 +162,15 @@ async function taskEndsAfterFive(status, want) {
 }
 test.run('a job that finished shows finished on the line for five seconds, then the row is as it was before the run: the label and Run', 0.6, function () {
   return taskEndsAfterFive('completed', 'finished');
-}, test.limit.long, { why: 'it feeds a running and an ended job and waits out the five seconds' });
+}, { why: 'it feeds a running and an ended job and waits out the five seconds' });
 test.run('a job that was cancelled shows cancelled on the line for five seconds, then the row is as it was before the run', 0.6, function () {
   return taskEndsAfterFive('cancelled', 'cancelled');
-}, test.limit.long, { why: 'it feeds a running and an ended job and waits out the five seconds' });
+}, { why: 'it feeds a running and an ended job and waits out the five seconds' });
 test.run('a job that failed shows failed on the line for five seconds, then the row is as it was before the run', 0.6, function () {
   return taskEndsAfterFive('failed', 'failed');
-}, test.limit.long, { why: 'it feeds a running and an ended job and waits out the five seconds' });
+}, { why: 'it feeds a running and an ended job and waits out the five seconds' });
 test.run('destroyed, it leaves its container empty', 0.2, async function () {
   if (!newShown) return false;
   const html = await chrome.evaluate('(function () { window.t_zznewtask.destroy(); return document.getElementById("task-zznewtask").innerHTML; }())');
   return html === '' ? true : false;
-}, test.limit.quick);
+});

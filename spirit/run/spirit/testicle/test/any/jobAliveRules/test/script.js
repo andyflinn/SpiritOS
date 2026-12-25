@@ -28,7 +28,7 @@ async function said(scriptPath) {
   const RULE = module_();
   if (!RULE) return null;
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function () {}, after: function () {}, forScript: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function () {}, after: function () {}, forScript: function () {} };
   RULE.checks(scriptPath, { test: T, run: PLANT, spirit: SPIRIT, node: { node: null } });
   const out = [];
   for (const k of kept) {
@@ -44,13 +44,13 @@ const someRed = function (r) { return r !== null && r.some(function (x) { return
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   const RULE = module_();
   return (!!RULE && typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
-test.run('a face that asks running and aliveFor is green, and the rule says something about it', 0.6, async function () { return allGreen(await said(GOOD)); }, test.limit.quick);
-test.run('a face that compares one status word to paint a text is green: that is display, no list', 0.6, async function () { return allGreen(await said(SHOWN)); }, test.limit.quick);
-test.run('an array of other words is no list of ending words: green', 0.6, async function () { return allGreen(await said(OTHERS)); }, test.limit.quick);
-test.run('a face holding the four ending words in a list to judge alive is red', 0.6, async function () { return someRed(await said(BAD)); }, test.limit.quick);
-test.run('a list in double quotes, under an app\'s element, is red too', 0.6, async function () { return someRed(await said(BAD_DQ)); }, test.limit.quick);
-test.run('a list of two ending words is red', 0.6, async function () { return someRed(await said(BAD_VAR)); }, test.limit.quick);
+});
+test.run('a face that asks running and aliveFor is green, and the rule says something about it', 0.6, async function () { return allGreen(await said(GOOD)); });
+test.run('a face that compares one status word to paint a text is green: that is display, no list', 0.6, async function () { return allGreen(await said(SHOWN)); });
+test.run('an array of other words is no list of ending words: green', 0.6, async function () { return allGreen(await said(OTHERS)); });
+test.run('a face holding the four ending words in a list to judge alive is red', 0.6, async function () { return someRed(await said(BAD)); });
+test.run('a list in double quotes, under an app\'s element, is red too', 0.6, async function () { return someRed(await said(BAD_DQ)); });
+test.run('a list of two ending words is red', 0.6, async function () { return someRed(await said(BAD_VAR)); });
 test.run('appliesTo says yes to a face, no to a test, a non-face script, a vendored file and the three excepted faces', 0.6, function () {
   const RULE = module_();
   const v = SPIRIT.requireScript('spirit/path/script.js');
@@ -62,4 +62,4 @@ test.run('appliesTo says yes to a face, no to a test, a non-face script, a vendo
     && RULE.appliesTo('spirit/job/client/script.js') === false
     && RULE.appliesTo(vendored + '/element/lib.js') === false
     && RULE.EXCEPT.length === 3 && RULE.EXCEPT.every(function (e) { return RULE.appliesTo(e) === false; });
-}, test.limit.quick);
+});

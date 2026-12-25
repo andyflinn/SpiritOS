@@ -64,9 +64,9 @@ function checks(scriptPath, tools) {
     const out = (asked ? besideOf(RUN, asked) : tools.files().all.filter(function (rel) { return !!verbOf(rel); })).sort();
     return out.length ? out : null;
   };
-  test.over('every verb file asks one defined type: its request is the path of a spirit/type script that is there, never a list of fields', 0.6, files, asksAType, test.limit.quick);
-  test.over('every verb file answers one defined type: its reply is the path of a type script that is there, under spirit/type/ or the type/ folder of a branch, never a list of fields', 0.6, files, answersAType, test.limit.quick);
-  test.over('every verb file asks a typed request: no member of its request type, at any depth, is the untyped payload type, spirit.publish alone excepted', 0.6, files, asksTyped, test.limit.quick);
+  test.over('every verb file asks one defined type: its request is the path of a spirit/type script that is there, never a list of fields', 0.6, files, asksAType);
+  test.over('every verb file answers one defined type: its reply is the path of a type script that is there, under spirit/type/ or the type/ folder of a branch, never a list of fields', 0.6, files, answersAType);
+  test.over('every verb file asks a typed request: no member of its request type, at any depth, is the untyped payload type, spirit.publish alone excepted', 0.6, files, asksTyped);
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };

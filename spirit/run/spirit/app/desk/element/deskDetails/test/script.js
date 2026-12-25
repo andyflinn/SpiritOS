@@ -288,23 +288,23 @@ test.run('the details list three panels: the box, the red Qs and the plunger', 0
   try { S.panels = at ? (new Function('return ' + at[1]))() : null; } catch (e) { S.panels = null; }
   const keys = Array.isArray(S.panels) ? S.panels.map(function (p) { return p.key; }) : null;
   return (!!keys && JSON.stringify(keys) === JSON.stringify(['box', 'qs', 'blocks'])) || false;
-}, test.limit.quick);
+});
 test.run('every panel names its icon as the glyph itself', 0.2, function () {
   const keyed = (S.panels || []).filter(function (p) { return !p.icon || KEY.test(p.icon); });
   return (!!S.panels && !keyed.length) || false;
-}, test.limit.quick);
+});
 test.run('deskDetails.js names no icon table', 0.2, function () {
   return !/iconIndex|\bICON\b/.test(S.code) || false;
-}, test.limit.quick);
+});
 
 test.run('it requires spirit/element/armingButton/script.js through spirit.requireScript', 0.2, async function () {
   const w0 = await opened(GOAL);
   return w0.required.indexOf('spirit/element/armingButton/script.js') !== -1 || false;
-}, test.limit.quick);
+});
 test.run('nothing hand-rolled is left: no data-armed, no armUntilElsewhere, no armed flag of its own', 0.2, function () {
   const left = ['data-armed', 'armUntilElsewhere', 'ddArmed', 'ddDisarm', 'armedClose', 'armedAll', "classList.add('armed')"].filter(function (s) { return S.plain.indexOf(s) !== -1; });
   return !left.length || false;
-}, test.limit.quick);
+});
 
 test.run('Done is a plain press, with no warning mark and no arming, that sends desk.press.done on the first press', 0.2, async function () {
   const w = await opened(GOAL);
@@ -316,57 +316,57 @@ test.run('Done is a plain press, with no warning mark and no arming, that sends 
   w.document.click(b); await settle();
   const sent = w.writes().slice(before);
   return (label === 'Done' && !armed && sent.length === 1 && JSON.stringify(sent[0]) === JSON.stringify(press('done'))) || false;
-}, test.limit.quick);
+});
 test.run('no Verify button, no run and nothing of a verifier loaded, even where the facts offer verify', 0.2, async function () {
   const w = await opened(Object.assign({}, GOAL, { buttons: GOAL.buttons.concat(['verify']) }));
   const loaded = w.required.filter(function (r) { return /verif|RunStatus/i.test(r); });
   return (!w.document.getElementById('dd-verify') && !w.document.getElementById('dd-run') && !loaded.length) || false;
-}, test.limit.quick);
+});
 test.run('it asks for no suites', 0.2, async function () {
   const w = await opened(ITEM);
   const asked = w.asked.filter(function (a) { return /suites/.test(a.name); }).map(function (a) { return a.name; });
   return (!asked.length && !panelIcon(w, 'suites')) || false;
-}, test.limit.quick);
+});
 test.run('Go all is an arming button that says "Go all: sure?" on the first press and sends desk.press.go-all on the second', 0.2, function () {
   return goalPress('dd-go-all', 'Go all: sure?', press('go-all'));
-}, test.limit.quick);
+});
 test.run('Delete is an arming button that says "Delete: sure?" on the first press and sends desk.item.delete on the second', 0.2, function () {
   return goalPress('dd-delete', 'Delete: sure?', { name: 'item.delete', args: { id: 'goal/G9' } });
-}, test.limit.quick);
+});
 test.run('Abandon is an arming button that says "Sure? Abandon the goal" on the first press and sends desk.press.abandon on the second', 0.2, function () {
   return goalPress('dd-abandon', 'Sure? Abandon the goal', press('abandon'));
-}, test.limit.quick);
+});
 test.run('Close on a goal with an item open asks "are you sure? 1 open" on the first press and closes on the second', 0.2, async function () {
   const w = await opened(GOAL, [], { kept: { 'goal/G9.1': { id: 'goal/G9.1', goal: 'goal/G9', status: 'open' }, 'goal/G9.2': { id: 'goal/G9.2', goal: 'goal/G9', status: 'done' } } });
   return pressed(await twoPress(w, byId(w, 'dd-close'), 'are you sure? 1 open', press('close')));
-}, test.limit.quick);
+});
 
 test.run('Close on an open item is an arming button that says "Close: sure?" on the first press and sends desk.press.close on the second', 0.2, async function () {
   const w = await opened(ITEM);
   return pressed(await twoPress(w, byId(w, 'dd-close'), 'Close: sure?', { name: 'press.close', args: { id: 'goal/G9.1' } }));
-}, test.limit.quick);
+});
 test.run('Close on a done item is an arming button, armed on the first press with nothing sent, that sends desk.press.close on the second', 0.2, async function () {
   const w = await opened(Object.assign({}, ITEM, { status: 'done' }));
   return pressed(await twoPressArmed(w, byId(w, 'dd-close'), { name: 'press.close', args: { id: 'goal/G9.1' } }));
-}, test.limit.quick);
+});
 test.run('Close on a goal with nothing open only arms on the first press, and closes on the second', 0.2, async function () {
   const w = await opened({ id: 'goal/G8', title: 'A goal', goal: '', status: 'open', buttons: ['close'] });
   return pressed(await twoPressArmed(w, byId(w, 'dd-close'), { name: 'press.close', args: { id: 'goal/G8' } }));
-}, test.limit.quick);
+});
 
 const QS = [{ number: 'Q1', kind: 'Q', state: 'open', words: 'Shall it?' }];
 test.run('a red Q\'s remove is an arming button, armed on the first press, that sends desk.chat.add on the second', 0.2, async function () {
   const w = await opened(ITEM, QS); w.document.click(panelIcon(w, 'qs')); await settle();
   return pressed(await twoPressAny(w, function () { return w.document.querySelector('[data-qclear="Q1"]'); }, { name: 'chat.add', args: { id: 'goal/G9.1', text: 'Q1: clear' } }));
-}, test.limit.quick);
+});
 test.run('End design is an arming button, armed on the first press, that sends desk.press.end-design on the second', 0.2, async function () {
   const w = await opened({ id: 'goal/G9.2', title: 'In design', goal: 'goal/G9', status: 'open', buttons: ['end-design'] });
   return pressed(await twoPressAny(w, byId(w, 'dd-end-design'), { name: 'press.end.design', args: { id: 'goal/G9.2' } }));
-}, test.limit.quick);
+});
 test.run('Start design is an arming button, armed on the first press, that sends desk.press.start-design on the second', 0.2, async function () {
   const w = await opened({ id: 'goal/G9.3', title: 'Out of design', goal: 'goal/G9', status: 'open', buttons: ['start-design'] });
   return pressed(await twoPressAny(w, byId(w, 'dd-start-design'), { name: 'press.start.design', args: { id: 'goal/G9.3' } }));
-}, test.limit.quick);
+});
 
 async function renameOpens(subject) {
   const g = await opened(subject);
@@ -385,10 +385,10 @@ async function renameSends(subject) {
   const renamed = g.asked.filter(function (a) { return a.branch === DESK_API && a.name === 'item.rename'; }).pop();
   return (!!renamed && renamed.args.title === subject.title + ' renamed') || false;
 }
-test.run('on an item, Rename opens its field holding the item\'s title, An item', 0.2, function () { return renameOpens(ITEM); }, test.limit.quick);
-test.run('on an item, Save sends the edited title', 0.2, function () { return renameSends(ITEM); }, test.limit.quick);
-test.run('on a goal, Rename opens its field holding the goal\'s title, A goal', 0.2, function () { return renameOpens(GOAL); }, test.limit.quick);
-test.run('on a goal, Save sends the edited title', 0.2, function () { return renameSends(GOAL); }, test.limit.quick);
+test.run('on an item, Rename opens its field holding the item\'s title, An item', 0.2, function () { return renameOpens(ITEM); });
+test.run('on an item, Save sends the edited title', 0.2, function () { return renameSends(ITEM); });
+test.run('on a goal, Rename opens its field holding the goal\'s title, A goal', 0.2, function () { return renameOpens(GOAL); });
+test.run('on a goal, Save sends the edited title', 0.2, function () { return renameSends(GOAL); });
 
 const RULED = Object.assign({}, ITEM, { id: 'goal/G9.5', rules: Array.from({ length: 12 }, function (x, i) { return { key: 'rule/' + (i + 1), version: 1 }; }) });
 const walk = function (n, out) { out.push(n); (n.children || []).forEach(function (c) { walk(c, out); }); return out; };
@@ -405,7 +405,7 @@ test.run('the details panel has no rules icon', 0.2, async function () {
   const rw = ruleWorld(); await rw.open();
   S.rw = rw;
   return !panelIcon(rw, 'rules') || false;
-}, test.limit.quick);
+});
 
 const walkAll = function (n, out) { out.push(n); (n.children || []).forEach(function (c) { walkAll(c, out); }); return out; };
 const inside = function (n, box) { for (let p = n; p; p = p.parentNode) { if (p === box) return true; } return false; };
@@ -414,49 +414,49 @@ test.run('the question and its poster both show', 0.2, async function () {
   asker.document.click(panelIcon(asker, 'qs')); await settle();
   const qsText = asker.document.getElementById('dd-panel').textContent;
   return (qsText.indexOf('Whose question?') !== -1 && qsText.indexOf('claude-windows') !== -1) || false;
-}, test.limit.quick);
+});
 
 test.run('deskDetails.js names no appHeader', 0.2, function () {
   return !/appHeader/.test(S.plain) || false;
-}, test.limit.quick);
+});
 test.run('the shell\'s title bar says the id, the title and the status', 0.2, async function () {
   const wt = await opened(Object.assign({}, ITEM, { id: 'goal/G9.7', title: 'A titled item', status: 'running' }));
   const lastTitle = wt.titles[wt.titles.length - 1] || '';
   return (lastTitle.indexOf('goal/G9.7') !== -1 && lastTitle.indexOf('A titled item') !== -1 && lastTitle.indexOf('running') !== -1) || false;
-}, test.limit.quick);
+});
 test.run('it requires spirit/element/workBench/script.js through spirit.requireScript', 0.2, async function () {
   const wb = S.wb = await opened(ITEM);
   S.bench = wb.benches[0] || null;
   return wb.required.indexOf('spirit/element/workBench/script.js') !== -1 || false;
-}, test.limit.quick);
+});
 test.run('it makes one workBench, inside its own body', 0.2, function () {
   const wb = S.wb, bench = S.bench;
   if (!wb) return false;
   return (wb.benches.length === 1 && !!bench && inside(bench.container, wb.document.getElementById('dd-body'))) || false;
-}, test.limit.quick);
+});
 test.run('the left strip is today\'s panels, each its icon, in order', 0.2, function () {
   const bench = S.bench;
   const leftNames = bench ? (bench.opts.left || []).map(function (t) { return t.name + ' ' + t.icon; }) : [];
   const panelNames = (S.panels || []).map(function (p) { return p.key + ' ' + p.icon; });
   return (!!bench && JSON.stringify(leftNames) === JSON.stringify(panelNames)) || false;
-}, test.limit.quick);
+});
 test.run('the right side is left blank: no tool on it', 0.2, function () {
   const bench = S.bench;
   return (!!bench && !(bench.opts.right || []).length) || false;
-}, test.limit.quick);
+});
 test.run('the button row stands above the workBench, outside it, the whole width', 0.2, function () {
   const wb = S.wb, bench = S.bench;
   if (!wb) return false;
   const row = wb.document.getElementById('dd-name-row');
   const benchOrder = walkAll(wb.document.root, []);
   return (!!row && !!bench && !inside(row, bench.root) && benchOrder.indexOf(row) < benchOrder.indexOf(bench.root)) || false;
-}, test.limit.quick);
+});
 test.run('a left icon shows its panel in the workBench\'s left pane', 0.2, async function () {
   const wb = S.wb, bench = S.bench;
   if (!wb) return false;
   if (bench) { const qsIcon = panelIcon(wb, 'qs'); if (qsIcon) { wb.document.click(qsIcon); await settle(); } }
   return (!!bench && bench.shown('left') === 'qs' && !!wb.document.querySelector('[data-qclear], #dd-panel') && inside(wb.document.querySelector('[data-qclear], #dd-panel'), bench.root)) || false;
-}, test.limit.quick);
+});
 test.run('the chat and its input are in the workBench\'s centre', 0.2, function () {
   const wb = S.wb;
   if (!wb) return false;
@@ -464,11 +464,11 @@ test.run('the chat and its input are in the workBench\'s centre', 0.2, function 
   const chatLog = wb.document.getElementById('dd-chat');
   const say = wb.document.getElementById('dd-say');
   return (!!centre && [chatLog, say].every(function (n) { return n && inside(n, centre); })) || false;
-}, test.limit.quick);
+});
 test.run('the workBench holds no chat search', 0.2, function () {
   if (!S.wb) return false;
   return !S.wb.document.getElementById('dd-chat-find') || false;
-}, test.limit.quick);
+});
 test.run('the chat stands above its input', 0.2, function () {
   const wb = S.wb;
   if (!wb) return false;
@@ -476,13 +476,13 @@ test.run('the chat stands above its input', 0.2, function () {
   const say = wb.document.getElementById('dd-say');
   const order2 = walkAll(wb.document.root, []);
   return (!!chatLog && !!say && order2.indexOf(chatLog) < order2.indexOf(say)) || false;
-}, test.limit.quick);
+});
 test.run('the chat input can be resized up and down only', 0.2, function () {
   if (!S.wb) return false;
   const say = S.wb.document.getElementById('dd-say');
   const sayStyle = String((say && say.attrs && say.attrs.style) || '');
   return /resize\s*:\s*vertical/.test(sayStyle) || false;
-}, test.limit.quick);
+});
 
 const CHATTY = Object.assign({}, ITEM, { id: 'goal/G9.6' });
 const L1 = { by: 'andy', created: Date.UTC(2026, 9, 27, 10, 0, 0), text: 'the first line' };
@@ -504,33 +504,33 @@ test.run('it opens with the two lines, the newest at the bottom', 0.2, async fun
   S.cw = cw;
   const before = S.before = shownNow();
   return (before.length === 2 && /first/.test(before[0].textContent) && /second/.test(before[1].textContent)) || false;
-}, test.limit.quick);
+});
 test.run('it opens pinned to the bottom, at the newest line', 0.2, function () {
   if (!S.cw) return false;
   return pinned() || false;
-}, test.limit.quick);
+});
 test.run('a new line on the stream is put in at the bottom', 0.2, async function () {
   if (!S.cw) return false;
   if (S.heard) { S.heard({ change: 50, table: 'chat', id: CHATTY.id, row: L3 }); await settle(); }
   const afterLine = S.afterLine = shownNow();
   return (afterLine.length === 3 && /third/.test(afterLine[2].textContent)) || false;
-}, test.limit.quick);
+});
 test.run('after a new line it is pinned to the bottom still', 0.2, function () {
   if (!S.cw) return false;
   return pinned() || false;
-}, test.limit.quick);
+});
 test.run('the two lines already shown are the same elements as before: not drawn again', 0.2, function () {
   const before = S.before, afterLine = S.afterLine;
   if (!before || !afterLine) return false;
   return (afterLine.length === 3 && afterLine[0] === before[0] && afterLine[1] === before[1]) || false;
-}, test.limit.quick);
+});
 test.run('a change that is no chat line (a check) repaints the panel and leaves every chat line as it was', 0.2, async function () {
   const before = S.before, afterLine = S.afterLine;
   if (!before || !afterLine) return false;
   if (S.heard) { S.heard({ change: 51, table: 'checks', id: CHATTY.id, row: { number: 'Q1', kind: 'Q', state: 'open', words: 'Shall it?' } }); await settle(); }
   const afterOther = shownNow();
   return (afterOther.length === 3 && afterOther[0] === before[0] && afterOther[1] === before[1] && afterOther[2] === afterLine[2]) || false;
-}, test.limit.quick);
+});
 const OPENED = '/spirit/app/desk/element/deskDetails/test/deskDetails-opened.html';
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 function stop(page) {
@@ -550,71 +550,71 @@ test.run('Chrome opens the provided node with its DEBUG on, and its page measure
   const s = await page.evaluate('window.opened()').catch(function () { return ''; });
   try { S.m = JSON.parse(s); } catch (e) { S.m = null; }
   return !!S.m || false;
-}, test.limit.slow, { why: 'it opens a page of the provided node in Chrome' });
+}, { why: 'it opens a page of the provided node in Chrome' });
 test.run('the page does not scroll, and the chat input is on screen', 0.2, function () {
   const m = S.m;
   if (!m) return false;
   return (!m.scrolls && !!m.say && m.say.bottom <= m.window) || false;
-}, test.limit.quick);
+});
 test.run('the chat is pinned to its bottom: scrolled to its end', 0.2, function () {
   const m = S.m;
   if (!m) return false;
   return (!!m.chatEnd && m.chatEnd.top >= m.chatEnd.end - 1) || false;
-}, test.limit.quick);
+});
 test.run('the newest line is the last, and shows whole at the bottom', 0.2, function () {
   const m = S.m;
   if (!m) return false;
   return (!!m.newest && /line 199/.test(m.newest.text) && !!m.chat && m.newest.bottom <= m.chat.bottom + 1) || false;
-}, test.limit.quick);
+});
 test.run('at open a left panel shows, as the details did before the workBench', 0.2, function () {
   const m = S.m;
   if (!m) return false;
   return (!!m.leftShown && m.panelAtOpen > 0) || false;
-}, test.limit.quick);
+});
 async function pageAnswer(expr) { try { return JSON.parse(await S.page.evaluate(expr)); } catch (e) { return null; } }
 test.run('the box is a CodeMirror editor showing line numbers', 0.2, async function () {
   if (!S.m) return false;
   const v = S.box = await pageAnswer('window.boxView()');
   return (!!v && v.codeMirror === true && v.numbers > 0) || false;
-}, test.limit.slow, { why: 'it opens the box panel and waits 1.2 s' });
+}, { why: 'it opens the box panel and waits 1.2 s' });
 test.run('the editor holds the box\'s text, every line of it, the needle line among them', 0.2, function () {
   if (!S.m) return false;
   const v = S.box;
   const want = Array(250).join('a box line\n') + 'the needle line\n' + Array(50).join('a box line\n');
   return (!!v && v.text === want) || false;
-}, test.limit.quick);
+});
 test.run('above the box stands its last stored version', 0.2, function () {
   if (!S.m) return false;
   const v = S.box;
   return (!!v && /\b37\b/.test(String(v.above))) || false;
-}, test.limit.quick);
+});
 test.run('there is no find field beside the box, which is a CodeMirror editor with its own search', 0.2, function () {
   if (!S.m) return false;
   const v = S.box;
   return (!!v && v.codeMirror === true && v.find === false) || false;
-}, test.limit.quick);
+});
 test.run('leaving the box changed writes his text, on the version it read', 0.2, async function () {
   if (!S.m) return false;
   const t = await pageAnswer('window.boxTake()');
   return (!!t && !!t.wrote && t.wrote.text === 'his new text' && t.wrote.version === 37) || false;
-}, test.limit.quick);
+});
 test.run('the detail holds one rowForm with ➕, "Add blocking item", a title input and an Add button', 0.4, async function () {
   if (!S.m) return false;
   const p = S.plunger = await pageAnswer('window.plunger()');
   return (!!p && p.forms === 1 && p.icon === true && p.input === true && p.button === 'Add') || false;
-}, test.limit.quick);
+});
 test.run('its Add, with a title typed, adds an item of that title blocking the item the detail is of', 0.4, function () {
   const a = (S.plunger || {}).add;
   return (!!a && a.title === 'zz the plunger\'s item' && a.blocks === 'goal/G9.1' && a.goal === 'goal/G9') || false;
-}, test.limit.quick);
+});
 async function fullHeight(key) {
   if (!S.m) return false;
   const p = S.panel = await pageAnswer('window.panel(' + JSON.stringify(key) + ')');
   const full = !!p && !p.error && !p.paneScrolls && !!p.scroller && p.scroller.bottom >= p.pane.bottom - 24 && p.scroller.bottom <= p.pane.bottom + 1;
   return full || false;
 }
-test.run('the box panel fills the pane\'s height when first opened, and its list scrolls inside it down to the bottom', 0.2, function () { return fullHeight('box'); }, test.limit.slow, { why: 'it opens the panel and waits 800 ms' });
-test.run('the qs panel fills the pane\'s height when first opened, and its list scrolls inside it down to the bottom', 0.2, async function () { const full = await fullHeight('qs'); stopOpened(); return full; }, test.limit.slow, { why: 'it opens the panel and waits 800 ms' });
+test.run('the box panel fills the pane\'s height when first opened, and its list scrolls inside it down to the bottom', 0.2, function () { return fullHeight('box'); }, { why: 'it opens the panel and waits 800 ms' });
+test.run('the qs panel fills the pane\'s height when first opened, and its list scrolls inside it down to the bottom', 0.2, async function () { const full = await fullHeight('qs'); stopOpened(); return full; }, { why: 'it opens the panel and waits 800 ms' });
 
 const DESK_ID = 'spirit.app.desk';
 const call = function (verb, args) {
@@ -658,35 +658,35 @@ test.run('there is an item done, and an item in design mode offering Delete', 0.
   await page.evaluate("(function () { var d = document.createElement('div'); d.id = 'zzDesk'; d.style.height = '800px'; document.body.appendChild(d); return Promise.resolve(window.spirit.requireScript('spirit/app/desk/element/script.js')).then(function (E) { E.create(d, {}); return true; }); })()");
   S.readyPromise = true;
   return (before.done.status === 'done' && (before.design.buttons || []).indexOf('delete') !== -1) || false;
-}, test.limit.long, { why: 'it waits for the desk on the provided node and opens a page in Chrome' });
+}, { why: 'it waits for the desk on the provided node and opens a page in Chrome' });
 test.run('the detail of "A done item to close" offers Close', 0.2, function () {
   return detailOffers('A done item to close', 'dd-close', 'Close');
-}, test.limit.quick);
+});
 test.run('with its Close pressed once, the item is still done and nothing is closed', 0.2, async function () {
   if (!S.readyPromise) return false;
   S.closeArmed = await pressOnce('dd-close');
   const afterClose = await state(S.done.id);
   return afterClose.status === 'done' || false;
-}, test.limit.slow, { why: 'it presses Close and waits for it to arm' });
+}, { why: 'it presses Close and waits for it to arm' });
 test.run('its Close then stands armed, waiting for the second press', 0.2, function () {
   return S.closeArmed === true || false;
-}, test.limit.quick);
+});
 test.run('the detail of "A design item to delete" offers Delete', 0.2, async function () {
   if (!S.readyPromise) return false;
   await shut();
   return detailOffers('A design item to delete', 'dd-delete', 'Delete');
-}, test.limit.quick);
+});
 test.run('with its Delete pressed once, the item is still there, its status as before and still offering Delete, and nothing is deleted', 0.2, async function () {
   if (!S.readyPromise) return false;
   S.deleteArmed = await pressOnce('dd-delete');
   const design = S.design, before = S.beforePress;
   const afterDelete = await state(design.id);
   return (afterDelete.id === design.id && afterDelete.status === before.design.status && afterDelete.status !== 'closed' && (afterDelete.buttons || []).indexOf('delete') !== -1) || false;
-}, test.limit.slow, { why: 'it presses Delete and waits for it to arm' });
+}, { why: 'it presses Delete and waits for it to arm' });
 test.run('its Delete then stands armed, waiting for the second press', 0.2, function () {
   stopPressing();
   return S.deleteArmed === true || false;
-}, test.limit.quick);
+});
 
 function nestSearch(o) { Object.keys(o).forEach(function (k) { if (k !== 'search' && k.indexOf('search.') !== 0) return; var v = o[k]; delete o[k]; var ks = k.split('.'); var at = o; ks.slice(0, -1).forEach(function (p) { at = at[p] = at[p] || {}; }); var last = ks[ks.length - 1]; at[last] = Object.assign(at[last] || {}, v); }); return o; }
 
@@ -695,11 +695,11 @@ const DESK = path.join(RUN, 'spirit', 'app', 'desk');
 test.run('the item detail has no find field over its box', 0.2, function () {
   const details = S.details = codeOf(path.join(DESK, 'element', 'deskDetails', 'script.js'));
   return (!!details && !/data-box-find/.test(details)) || false;
-}, test.limit.quick);
+});
 test.run('the item detail has no chat search', 0.2, function () {
   const details = S.details;
   return (!!details && !/dd-chat-find|ddMountChatFind/.test(details)) || false;
-}, test.limit.quick);
+});
 
 
 {
@@ -788,29 +788,29 @@ test.run('a node with agent and desk, the review job file, and an item with a bo
   W.chrome = await NODE.providedPage(NODE.findChrome());
   if (!W.item || !W.chrome || W.chrome.error) return false;
   return (await openItem('Review me')) || false;
-}, test.limit.long, { why: 'it waits for two app servers on the provided node and opens a page in Chrome' });
+}, { why: 'it waits for two app servers on the provided node and opens a page in Chrome' });
 test.run('the item detail shows a Review button', 0.2, async function () {
   if (!W.chrome) return false;
   return !!(await NODE.until(function () { return page('!!' + reviewButton); }, 10000)) || false;
-}, test.limit.slow, { why: 'the page draws the detail' });
+}, { why: 'the page draws the detail' });
 test.run('Review sends its job with the callback spirit.app.desk.chat.reply, into answer, and no longer chat.add', 0.2, function () {
   const at = /function ddReview\(\)[\s\S]*?\r?\n\}\r?\n/.exec(S.code || '');
   const body = at ? at[0] : '';
   return (!!body && /call:\s*'spirit\.app\.desk\.chat\.reply'/.test(body) && /into:\s*'answer'/.test(body) && !/chat\.add/.test(body)) || false;
-}, test.limit.quick);
+});
 test.run('with Review pressed, the job gets the item\'s title and box in its header', 0.2, async function () {
   if (!W.chrome || !(await page('!!' + reviewButton))) return false;
   if (!(await press())) return false;
   await NODE.until(function () { return Promise.resolve(completions().length > 0); }, 15000);
   const m = (completions()[0] && completions()[0].body.messages) || [];
   return (m.length === 1 && m[0].content === 'revjob\nTitle: Review me\nDescription:\nthe box words') || false;
-}, test.limit.slow, { why: 'the call goes out' });
+}, { why: 'the call goes out' });
 test.run('the answer lands as a line in that item\'s chat, opening from: job/model/provider', 0.2, async function () {
   if (!completions().length) return false;
   let got = [];
   await NODE.until(async function () { got = await jobLines(W.item); return got.length > 0; }, 15000);
   return (got.length === 1 && got[0] === 'from: review/m-rev/local-rev\n\nfinding1') || false;
-}, test.limit.slow, { why: 'the callback is waited for' });
+}, { why: 'the callback is waited for' });
 test.run('with the only model rated 0 and Review pressed, the line says Not answered: no model is rated above 0', 0.2, async function () {
   if (!W.chrome || !completions().length || !W.model || !W.third) return false;
   await door('spirit.app.agent.model.set', { id: W.model, useProbability: 0 });
@@ -822,7 +822,7 @@ test.run('with the only model rated 0 and Review pressed, the line says Not answ
   await NODE.until(async function () { got = await jobLines(W.third); return got.length > 0; }, 15000);
   await door('spirit.app.agent.model.set', { id: W.model, useProbability: 1 });
   return (completions().length === n && got.length === 1 && got[0].indexOf('from: review') === 0 && got[0].indexOf('Not answered: no model is rated above 0') !== -1) || false;
-}, test.limit.long, { why: 'the stand-in is asked for nothing, the callback is waited for' });
+}, { why: 'the stand-in is asked for nothing, the callback is waited for' });
 test.run('with the page closed right after Review is pressed, the line still lands', 0.2, async function () {
   if (!W.chrome || !completions().length) return false;
   W.hold = true;
@@ -838,7 +838,7 @@ test.run('with the page closed right after Review is pressed, the line still lan
   await NODE.until(async function () { got = await jobLines(W.second); return got.length > 0; }, 25000);
   await stop();
   return (completions().length === n + 1 && got.length === 1 && got[0].indexOf('from: review/m-rev/local-rev\n\n') === 0) || false;
-}, test.limit.long, { why: 'the stand-in answers once the page is gone' });
+}, { why: 'the stand-in answers once the page is gone' });
 }
 
 test.run('the review prompt is a job file of the desk, a cognitiveJob with the title and the box to fill in', 0.5, function () {
@@ -846,8 +846,8 @@ test.run('the review prompt is a job file of the desk, a cognitiveJob with the t
   let job = null;
   try { job = JSON.parse(fs.readFileSync(at, 'utf8')); } catch (e) { job = null; }
   return (!!job && typeof job.prompt === 'string' && job.prompt.indexOf('&title') !== -1 && job.prompt.indexOf('&box') !== -1) || false;
-}, test.limit.quick);
+});
 test.run('the Review button runs that file, and no job picker is left: no job table is searched', 0.5, function () {
   const code = fs.readFileSync(FILE, 'utf8').replace(/\r\n/g, '\n');
   return (code.indexOf('spirit/app/desk/cognitive/job/review.json') !== -1 && code.indexOf("table: 'job'") === -1 && code.indexOf('Pick a job') === -1) || false;
-}, test.limit.quick);
+});

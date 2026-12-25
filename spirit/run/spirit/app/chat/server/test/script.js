@@ -23,31 +23,31 @@ test.run('spirit/app/chat/manifest.json is there', 0.2, function () {
   X.own = json(path.join(APP, 'manifest.json'));
   X.id = X.own || {};
   return X.own ? true : false;
-}, test.limit.quick);
-test.run('it has an icon', 0.2, function () { return typeof X.id.icon === 'string' && X.id.icon.trim() !== '' ? true : false; }, test.limit.quick);
-test.run('its label is Chat', 0.2, function () { return X.id.label === 'Chat' ? true : false; }, test.limit.quick);
-test.run('it is not intrinsic', 0.2, function () { return !!X.own && X.id.intrinsic !== true ? true : false; }, test.limit.quick);
+});
+test.run('it has an icon', 0.2, function () { return typeof X.id.icon === 'string' && X.id.icon.trim() !== '' ? true : false; });
+test.run('its label is Chat', 0.2, function () { return X.id.label === 'Chat' ? true : false; });
+test.run('it is not intrinsic', 0.2, function () { return !!X.own && X.id.intrinsic !== true ? true : false; });
 const PARTS = SPIRIT.appParts('spirit/app/chat');
 const isPart = function (rel) { try { return fs.statSync(path.join(RUN, rel)).isFile(); } catch (e) { return false; } };
 test.run('its face is element/script.js, so the shell mounts it', 0.2, function () {
   return !!X.own && isPart(PARTS.face) && !('shell' in X.own) ? true : false;
-}, test.limit.quick);
+});
 test.run('its server is server/script.js, with its interface and client, so the node runs it', 0.2, function () {
   const has = function (rel) { return isPart(rel); };
   const read = function (rel) { try { return fs.readFileSync(path.join(RUN, rel), 'utf8'); } catch (e) { return null; } };
   return !!X.own && isPart(PARTS.server) && isPart(PARTS.script) && isPart(PARTS.client) && !('node' in X.own) && SPIRIT.isAppPath('spirit/app/chat', has, read) === true ? true : false;
-}, test.limit.quick);
+});
 
 test.run('server/script.js loads chat\'s engine, spirit/app/chat/engine/script.js, for the node', 0.2, function () {
   X.src = code(path.join(APP, 'server', 'script.js'));
   return (/spirit\/app\/chat\/engine\/script\.js/).test(X.src) ? true : false;
-}, test.limit.quick);
+});
 test.run('element/script.js stands for a page, and server/script.js does not load it', 0.2, function () {
   return fs.existsSync(path.join(APP, 'element', 'script.js')) && !/element\.js/.test(X.src) ? true : false;
-}, test.limit.quick);
+});
 test.run('server/script.js draws nothing itself', 0.2, function () {
   return X.src !== '' && !/innerHTML|activateApp/.test(X.src) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('its server answers spirit.app.chat.chats.search', 0.2, async function () {
   const node = X.node = await H.providedNode({ servers: ['spirit.app.chat'] });
@@ -58,7 +58,7 @@ test.run('its server answers spirit.app.chat.chats.search', 0.2, async function 
   await X.call('spirit.app.active', { key: 'spirit.app.chat', active: true });
   const up = await H.until(function () { return X.call('spirit.app.chat.chats.search', {}).then(function (r) { return r.status === 200; }); }, 40000);
   return up ? true : false;
-}, test.limit.slow, { why: 'it starts a scratch node and asks its chat server' });
+}, { why: 'it starts a scratch node and asks its chat server' });
 const jobOf = async function () { return (await SPIRIT.requireScript('spirit/testicle/jobStream/script.js').jobOf(X.node.base, 'spirit.app.chat')) || {}; };
 if (process.platform === 'linux') {
   test.run('the process the node runs for it is spirit/app/chat/server/script.js', 0.2, async function () {
@@ -68,13 +68,13 @@ if (process.platform === 'linux') {
     let cmd = '';
     try { cmd = pid ? fs.readFileSync('/proc/' + pid + '/cmdline', 'utf8').split('\0').join(' ') : ''; } catch (e) { cmd = ''; }
     return (/spirit\/app\/chat\/server\/script\.js/).test(cmd) ? true : false;
-  }, test.limit.slow, { why: 'it reads the node\'s job stream, a stream opened and its first answer awaited' });
+  }, { why: 'it reads the node\'s job stream, a stream opened and its first answer awaited' });
 } else {
   test.run('the job the node runs for it names spirit/app/chat/server/script.js', 0.2, async function () {
     if (!X.call) return false;
     const job = await jobOf();
     return (/spirit(\/|\\\\)app(\/|\\\\)chat(\/|\\\\)server(\/|\\\\)script\.js/).test(JSON.stringify(job)) ? true : false;
-  }, test.limit.slow, { why: 'it reads the node\'s job stream, a stream opened and its first answer awaited' });
+  }, { why: 'it reads the node\'s job stream, a stream opened and its first answer awaited' });
 }
 
 test.run('the app selector\'s tiles are drawn on a page', 0.2, async function () {
@@ -88,28 +88,28 @@ test.run('the app selector\'s tiles are drawn on a page', 0.2, async function ()
   const tiles = await page.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/script.js"); }).then(function (E) { window.pageErrors = []; window.addEventListener("error", function (e) { window.pageErrors.push(true); }); var c = document.createElement("div"); c.id = "faces"; c.style.cssText = "position:fixed;left:0;top:0;width:1200px;height:760px;display:flex;flex-direction:column;background:#111;z-index:9"; document.body.appendChild(c); window.fsel = E.create(c, { face: "tiles" }); if (window.fsel.parentNode !== c) c.appendChild(window.fsel); return "made"; }, function () { return null; })');
   X.TILE = 'Array.prototype.filter.call(document.querySelectorAll("#faces .app-icon"), function (t) { return t.offsetParent !== null && String(t.textContent).indexOf("Chat") !== -1; })[0]';
   return tiles === 'made' ? true : false;
-}, test.limit.slow, { why: 'it opens a page in Chrome and waits for the tiles' });
+}, { why: 'it opens a page in Chrome and waits for the tiles' });
 test.run('Chat has a tile, switched on', 0.2, async function () {
   const page = X.page;
   if (!page || !X.TILE) return false;
   return await H.until(function () { return page.evaluate('!!' + X.TILE); }, 10000) ? true : false;
-}, test.limit.quick);
+});
 test.run('its tile shows 💬', 0.2, async function () {
   const page = X.page;
   if (!page || !X.TILE) return false;
   return await page.evaluate('(function () { var t = ' + X.TILE + '; return !!t && t.textContent.indexOf("💬") !== -1; }())')
     ? true : false;
-}, test.limit.quick);
+});
 test.run('its tile opens the chat, with its input there', 0.2, async function () {
   const page = X.page;
   if (!page || !X.TILE) return false;
   await page.evaluate('(function () { var t = ' + X.TILE + '; if (t) t.click(); return !!t; }())');
   return await H.until(function () { return page.evaluate('(function () { var l = Array.prototype.filter.call(document.querySelectorAll("#faces .app-container"), function (c) { return c.offsetParent !== null; }).pop(); return !!l && Array.prototype.some.call(l.querySelectorAll("textarea"), function (t) { return /Enter sends/.test(t.getAttribute("placeholder") || ""); }); }())'); }, 15000)
     ? true : false;
-}, test.limit.quick);
+});
 test.run('the page threw nothing', 0.2, async function () {
   const page = X.page;
   if (!page || !X.TILE) return false;
   const errs = JSON.parse(await page.evaluate('JSON.stringify(window.pageErrors || [])'));
   return errs.length === 0 ? true : false;
-}, test.limit.quick);
+});

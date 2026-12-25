@@ -15,11 +15,11 @@ let code, rJoin, rChange, rFixed, f;
 test.run('Chrome is on this machine', 0.2, function () {
   W.chrome = H.findChrome();
   return !!W.chrome || false;
-}, test.limit.quick);
+});
 test.run('the node testicle provides is there with its DEBUG on', 0.2, async function () {
   W.node = await H.providedNode();
   return (W.node.up && W.node.debug) || false;
-}, test.limit.slow, { why: 'it takes the node testicle provides' });
+}, { why: 'it takes the node testicle provides' });
 test.run('the page lays out its forms', 0.2, async function () {
   if (!W.chrome || !W.node || !W.node.up) return false;
   W.page = await H.providedPage(W.chrome);
@@ -29,7 +29,7 @@ test.run('the page lays out its forms', 0.2, async function () {
   const s = await W.page.evaluate('window.laid()').catch(function () { return ''; });
   try { m = JSON.parse(s); } catch (e) { m = null; }
   return !!m && !!m.made || false;
-}, test.limit.slow, { why: 'it opens the page in Chrome and waits for it' });
+}, { why: 'it opens the page in Chrome and waits for it' });
 test.after(function () {
   if (W.page && W.page.kid) W.page.kid.kill();
   if (W.node && W.node.child) W.node.child.kill();
@@ -40,87 +40,87 @@ test.run('it loads the rowForm itself', 0.2, function () {
   if (!m) return false;
   code = fs.readFileSync(path.join(spirit.runRoot, 'spirit/element/joinForm/script.js'), 'utf8').replace(/\/\/.*$/gm, '');
   return (/spirit\.requireScript\(\s*['"]spirit\/element\/rowForm\/script\.js['"]/.test(code)) ? true : false;
-}, test.limit.quick);
+});
 test.run('with no seat it draws one rowForm, with the icon ➕ and the button Join', 0.2, function () {
   if (!m) return false;
   rJoin = m.join || {};
   return (rJoin.forms === 1 && rJoin.icon === '➕' && rJoin.button === 'Join') ? true : false;
-}, test.limit.quick);
+});
 test.run('with no seat, its span holds the relay dropdown, then the email input, and nothing else', 0.2, function () {
   if (!m) return false;
   return ((rJoin.span || []).length === 2 && rJoin.span[0].tag === 'SELECT' && rJoin.span[1].tag === 'INPUT' && rJoin.span[1].type === 'email') ? true : false;
-}, test.limit.quick);
+});
 test.run('with no seat, the words Relay and Your email are gone from the bubble', 0.2, function () {
   if (!m) return false;
   return (rJoin.forms === 1 && !/\bRelay\b|Your email|Email address/.test(rJoin.bubbleWords || '')) ? true : false;
-}, test.limit.quick);
+});
 test.run('with no seat, its title Join a relay stands above the bubble', 0.2, function () {
   if (!m) return false;
   return (rJoin.title === 'Join a relay' && rJoin.titleAbove) ? true : false;
-}, test.limit.quick);
+});
 test.run('with no seat, its Join is the rowForm\'s button and the only one', 0.2, function () {
   if (!m) return false;
   return (rJoin.adds === 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('with a seat it draws one rowForm, with the icon ✏️ and the button Change', 0.2, function () {
   if (!m) return false;
   rChange = m.change || {};
   return (rChange.forms === 1 && rChange.icon === '✏️' && rChange.button === 'Change') ? true : false;
-}, test.limit.quick);
+});
 test.run('with a seat, its span holds the relay dropdown, then the email input, and nothing else', 0.2, function () {
   if (!m) return false;
   return ((rChange.span || []).length === 2 && rChange.span[0].tag === 'SELECT' && rChange.span[1].tag === 'INPUT' && rChange.span[1].type === 'email') ? true : false;
-}, test.limit.quick);
+});
 test.run('with a seat, the words Relay and Your email are gone from the bubble', 0.2, function () {
   if (!m) return false;
   return (rChange.forms === 1 && !/\bRelay\b|Your email|Email address/.test(rChange.bubbleWords || '')) ? true : false;
-}, test.limit.quick);
+});
 test.run('with a seat, its title Change email address stands above the bubble', 0.2, function () {
   if (!m) return false;
   return (rChange.title === 'Change email address' && rChange.titleAbove) ? true : false;
-}, test.limit.quick);
+});
 test.run('with a seat, its Change is the rowForm\'s button and the only one', 0.2, function () {
   if (!m) return false;
   return (rChange.adds === 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('fixed to its one relay, it draws one rowForm, with the icon ✏️ and the button Change', 0.2, function () {
   if (!m) return false;
   rFixed = m.fixed || {};
   return (rFixed.forms === 1 && rFixed.icon === '✏️' && rFixed.button === 'Change') ? true : false;
-}, test.limit.quick);
+});
 test.run('fixed to its one relay, its span holds the relay dropdown, then the email input, and nothing else', 0.2, function () {
   if (!m) return false;
   return ((rFixed.span || []).length === 2 && rFixed.span[0].tag === 'SELECT' && rFixed.span[1].tag === 'INPUT' && rFixed.span[1].type === 'email') ? true : false;
-}, test.limit.quick);
+});
 test.run('fixed to its one relay, the words Relay and Your email are gone from the bubble', 0.2, function () {
   if (!m) return false;
   return (rFixed.forms === 1 && !/\bRelay\b|Your email|Email address/.test(rFixed.bubbleWords || '')) ? true : false;
-}, test.limit.quick);
+});
 test.run('fixed to its one relay, its title Change email address stands above the bubble', 0.2, function () {
   if (!m) return false;
   return (rFixed.title === 'Change email address' && rFixed.titleAbove) ? true : false;
-}, test.limit.quick);
+});
 test.run('fixed to its one relay, its Change is the rowForm\'s button and the only one', 0.2, function () {
   if (!m) return false;
   return (rFixed.adds === 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('when fixed, the dropdown holds its one relay and cannot be changed', 0.2, function () {
   if (!m) return false;
   f = (m.fixed && m.fixed.span) || [];
   return (f[0] && f[0].disabled && JSON.stringify(f[0].options) === '["wss://b.example"]') ? true : false;
-}, test.limit.quick);
+});
 test.run('pressed with an email, its button stays busy while the relay is asked: disabled, with its turning mark', 0.2, function () {
   if (!m || !m.asking) return false;
   return (m.asking.disabled === true && m.asking.mark === true) ? true : false;
-}, test.limit.quick);
+});
 test.run('pressed with no email, it says why on a line below the bubble, not in it', 0.2, function () {
   if (!m) return false;
   return (!!m.said && m.saidBelow) ? true : false;
-}, test.limit.quick);
+});
 test.run('the join form requires nothing from spirit/fuckingGarbage/ and reads no spirit.shell', 0.2, function () {
   const c = fs.readFileSync(path.join(RUN, 'spirit', 'element', 'joinForm', 'script.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:\\'"])\/\/.*$/gm, '$1');
   return (!fs.existsSync(path.join(RUN, 'spirit', 'fuckingGarbage')) && !/fuckingGarbage/.test(c) && !/\bshell\s*\.\s*joinLink|spirit\.shell\b/.test(c)) || false;
-}, test.limit.quick);
+});
 
 let o = null;
 test.run('the page mounts the form on a relay that sends mail and on one that does not', 0.2, async function () {
@@ -128,28 +128,28 @@ test.run('the page mounts the form on a relay that sends mail and on one that do
   const s = await W.page.evaluate('window.offers()').catch(function () { return ''; });
   try { o = JSON.parse(s); } catch (e) { o = null; }
   return (!!o && o.made) || false;
-}, test.limit.slow, { why: 'it mounts the form in Chrome and waits for it' });
+}, { why: 'it mounts the form in Chrome and waits for it' });
 test.run('on a relay whose card says services.sendMail it draws the email form', 0.4, function () {
   return (!!o && !!o.mail && o.mail.email === 1) || false;
-}, test.limit.quick);
+});
 test.run('on a relay that sends no mail it draws no email form', 0.4, function () {
   const offered = !!o && Array.isArray(o.emailOffers) && o.emailOffers.some(function (v) { return String(v).indexOf(o.bareUrl) !== -1; });
   return (!!o && !!o.bare && (!offered || o.bare.email === 0)) || false;
-}, test.limit.quick);
+});
 test.run('on a relay that sends no mail it draws an invite field and its label', 0.4, function () {
   return (!!o && !!o.bare && o.bare.invite >= 2) || false;
-}, test.limit.quick);
+});
 test.run('with only relays that send mail it draws the email form and no invite field', 0.4, function () {
   return (!!o && !!o.onlyMail && o.onlyMail.email === 1 && o.onlyMail.invite === 0) || false;
-}, test.limit.quick);
+});
 test.run('on a relay this node owns whose card says no mail yet, it still draws the email form', 0.4, function () {
   return (!!o && !!o.owner && o.owner.email === 1) || false;
-}, test.limit.quick);
+});
 test.run('with no known relay that sends mail, the email form is not shown, and the invite field is', 0.4, function () {
   return (!!o && !!o.none && o.none.email === 0 && o.none.invite >= 2) || false;
-}, test.limit.quick);
+});
 test.run('sent, the invite takes the seat through contact.claim, with the relay\'s key, the invite and its label', 0.4, function () {
   const c = o && Array.isArray(o.claims) ? o.claims[0] : null;
   const filled = (o && o.filled) || [];
   return (!!c && c.key === o.noneKey && filled.indexOf(c.invite) !== -1 && filled.indexOf(c.inviteLabel) !== -1 && c.invite !== c.inviteLabel) || false;
-}, test.limit.quick);
+});

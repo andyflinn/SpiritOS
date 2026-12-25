@@ -15,7 +15,7 @@ test.run('spirit/element/progressBar/script.js exposes an object holding progres
   const r = childNode.run({ args: ['-e', "require('./spirit/script.js'); let m = null; try { m = spirit.requireScript('spirit/element/progressBar/script.js'); } catch (e) { m = null; } process.stdout.write(JSON.stringify({ t: typeof m, k: ['progressBar'].map(function (k) { return m ? typeof m[k] : ''; }) }));"], cwd: run, limitMs: 20000 });
   let o = null; try { o = JSON.parse(r.stdout); } catch (e) { o = null; }
   return (!!o && o.t === 'object' && o.k.length === 1 && o.k.every(function (k) { return k === 'function'; })) || false;
-}, test.limit.quick);
+});
 const SUBJECT = 'spirit/element/progressBar/script.js';
 const FILE = path.join(RUN, SUBJECT);
 
@@ -34,34 +34,34 @@ test.run('it runs on a window of its own and places itself at spirit.element.pro
   await settle();
   P = ((win.spirit.element || {}).progressBar || {}).progressBar;
   return typeof P === 'function' || false;
-}, test.limit.quick);
+});
 
 test.run('done of total draws a progress tag with max the total and value the done, the words done/total and the text', 0.2, function () {
   if (!P) return false;
   const h = P(3, 10, 'files');
   return (/max="10"/.test(tagOf(h)) && /value="3"/.test(tagOf(h)) && wordsOf(h) === '3/10 files' && /^<span class="progress-bar">/.test(h)) || false;
-}, test.limit.quick);
+});
 test.run('with no text the words are done/total alone', 0.2, function () {
   if (!P) return false;
   return wordsOf(P(1, 2)) === '1/2' || false;
-}, test.limit.quick);
+});
 test.run('total 0 shows indeterminate: a progress tag with no value, and the text alone', 0.2, function () {
   if (!P) return false;
   const h = P(5, 0, 'waiting');
   return (!/value=/.test(tagOf(h)) && !/max=/.test(tagOf(h)) && tagOf(h) !== '' && wordsOf(h) === 'waiting') || false;
-}, test.limit.quick);
+});
 test.run('total 0 and no text shows the bar alone, with no words', 0.2, function () {
   if (!P) return false;
   const h = P(0, 0);
   return (tagOf(h) !== '' && wordsOf(h) === null) || false;
-}, test.limit.quick);
+});
 test.run('the bar never runs past the total, nor below 0', 0.2, function () {
   if (!P) return false;
   const over = tagOf(P(12, 10)), under = tagOf(P(-4, 10));
   return (/value="10"/.test(over) && /value="0"/.test(under)) || false;
-}, test.limit.quick);
+});
 test.run('the text is escaped, never markup', 0.2, function () {
   if (!P) return false;
   const h = P(1, 2, '<b>"x" & y</b>');
   return (h.indexOf('<b>') === -1 && h.indexOf('&lt;b&gt;&quot;x&quot; &amp; y&lt;/b&gt;') !== -1) || false;
-}, test.limit.quick);
+});

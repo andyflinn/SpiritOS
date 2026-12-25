@@ -23,7 +23,7 @@ plant(NAMES, "'use strict';\nconst SUITE = 'spirit/zz/other/test/script.js';\nmo
 const RULE_TITLE = 'no production module names or loads a test file or a suite: its requires list holds none';
 async function verdict(scriptPath, title) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks(scriptPath, { test: T, run: PLANT, spirit: SPIRIT, node: { node: null } });
   const one = kept.filter(function (t) { return t.title === title; })[0];
   if (!one) return null;
@@ -32,19 +32,19 @@ async function verdict(scriptPath, title) {
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('it applies to a production script and to no file in a test folder', 0.4, function () {
   return (RULE.appliesTo('spirit/fs/script.js') === true && RULE.appliesTo('spirit/fs/test/script.js') === false) || false;
-}, test.limit.quick);
+});
 test.run('a planted script naming a product script and a test tool keeps the rule', 0.4, async function () {
   return (await verdict(KEEPS, RULE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted script loading a file of its test folder is red', 0.4, async function () {
   return (await verdict(BREAKS, RULE_TITLE)) === false;
-}, test.limit.quick);
+});
 test.run('a planted script only naming a suite by its written path, to run it, is red: a name is in the requires list as a load is', 0.4, async function () {
   return (await verdict(NAMES, RULE_TITLE)) === false;
-}, test.limit.quick);
+});
 
 const READS = 'spirit/zz/reads/script.js';
 const ASKS = 'spirit/zz/asks/script.js';
@@ -52,7 +52,7 @@ plant(READS, "'use strict';\nconst fs = require('fs');\nconst path = require('pa
 plant(ASKS, "'use strict';\nmodule.exports = spirit.requireScript('spirit/zz/asks/test/script.js');\n");
 test.run('a planted script that only reads files of its test folder keeps the rule', 0.6, async function () {
   return (await verdict(READS, RULE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted script that takes code of a test folder through spirit.requireScript is red', 0.6, async function () {
   return (await verdict(ASKS, RULE_TITLE)) === false;
-}, test.limit.quick);
+});

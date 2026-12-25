@@ -86,7 +86,7 @@ function checks(scriptPath, tools) {
   test.over('no product script posts to a node itself: it asks through headLessChrome\'s labCall, the core\'s own door and the three stream reads apart', 0.8, files, function (rel) {
     const text = read(rel);
     return text !== null && ownCalls(rel, text).length === 0;
-  }, test.limit.quick);
+  });
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks, ownCalls: ownCalls };

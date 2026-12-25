@@ -44,26 +44,26 @@ test.run('a scratch node comes up with two providers and a pairing, and Chrome o
   await page('window.spirit.readyPromise.then(function () { return true; })');
   await page(HELPERS);
   return (W.alpha !== '' && W.beta !== '' && W.pair !== '') || false;
-}, test.limit.slow, { why: 'a node and a browser are started' });
+}, { why: 'a node and a browser are started' });
 
 test.run('create puts its root in the container and answers it, a dropdown with nothing picked', 0.2, async function () {
   await mount('a', { ofApi: API, placeholder: 'zpick' });
   const ok = await soon(function () { return page("(function () { var m = T.mounts.a; return !!m.made && m.made.parentNode === m.box && /face-dropdown/.test(m.made.className) && m.made.value === '' && m.made.row === null; }())"); });
   return (!!ok && !!(await says('a', 'zpick'))) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('a pick sets value to the pairing\u2019s id and row to its row, with one change', 0.2, async function () {
   await open('a');
   await press('a', 'zpairone');
   await soon(function () { return page('T.mounts.a.made.value === ' + JSON.stringify(W.pair) + ' && T.mounts.a.changes >= 1'); });
   const got = await page('[T.mounts.a.made.value, (T.mounts.a.made.row || {}).label, T.mounts.a.changes]');
   return (!!got && got[0] === W.pair && got[1] === 'zpairone' && got[2] === 1) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('the mounter\u2019s provider narrows what is offered', 0.2, async function () {
   await mount('b', { ofApi: API, provider: W.beta });
   await open('b');
   const none = await says('b', '(no pairings)');
   return (!!none && (await text('b')).indexOf('zpairone') === -1) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('destroy takes it out of its container', 0.2, async function () {
   return (await page('(function () { var m = T.mounts.a; if (!m || !m.made) return false; m.made.destroy(); return m.box.children.length === 0; }())')) === true;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });

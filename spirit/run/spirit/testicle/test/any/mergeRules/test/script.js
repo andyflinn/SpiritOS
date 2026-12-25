@@ -20,7 +20,7 @@ function runOf(side) { return path.join(ROOT, side, 'spirit', 'run'); }
 function gitTree(side) { return gitOk(side, ['init', '-q']) && gitOk(side, ['add', '-A']); }
 async function verdict(side, title) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { return true; } }); } };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { return true; } }); } };
   RULE.checks('', { test: T, run: runOf(side), spirit: SPIRIT, node: { node: null }, forbids: {} });
   const one = kept.filter(function (t) { return t.title === title; })[0];
   if (!one) return null;
@@ -38,22 +38,22 @@ const MADE = { kept: gitTree('kept'), wrongline: gitTree('wrongline'), missing: 
 const TITLE = 'a committed test/script.json is merged by the theirs driver: .gitattributes holds its line';
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('the planted repositories are git trees', 0.2, function () {
   return (MADE.kept && MADE.wrongline && MADE.missing && MADE.plain) || false;
-}, test.limit.quick);
+});
 test.run('a repository with a committed test/script.json and the line **/test/script.json merge=theirs keeps the rule', 0.8, async function () {
   return (await verdict('kept', TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a repository with a committed test/script.json and a line that names another merge is red', 0.8, async function () {
   return (await verdict('wrongline', TITLE)) === false;
-}, test.limit.quick);
+});
 test.run('a repository with a committed test/script.json and no .gitattributes is red', 0.8, async function () {
   return (await verdict('missing', TITLE)) === false;
-}, test.limit.quick);
+});
 test.run('a repository with no committed test/script.json needs no line and keeps the rule', 0.8, async function () {
   return (await verdict('plain', TITLE)) === true;
-}, test.limit.quick);
+});
 
 const FILE = 'spirit/run/spirit/zzMerge/test/script.json';
 const body = function (text) { return JSON.stringify({ spec: { segment: 'zz', title: text, paragraph: 'p' } }, null, 2) + '\n'; };
@@ -82,4 +82,4 @@ const merged = (function () {
 }());
 test.run('the .gitattributes of the repository, with the theirs driver set in the test repository\'s own config, merges branch b into a: two edits of a test/script.json end as b had it', 0.8, function () {
   return merged === body('from b');
-}, test.limit.quick);
+});

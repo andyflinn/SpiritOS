@@ -22,25 +22,25 @@ test.run('spirit/type/object/subscribed/script.js exists and loads', 0.2, functi
   if (!fs.existsSync(FILE)) return false;
   try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
   return (!!T && typeof T === 'object' && typeof T.isValid === 'function' && typeof T.defaultValue === 'function' && typeof T.ruleDescription === 'function') || false;
-}, test.limit.quick);
+});
 test.run('it holds its members under the one name members, as its answer names them', 0.2, function () {
   return (!!T && JSON.stringify(T.members) === JSON.stringify(MEMBERS)) || false;
-}, test.limit.quick);
+});
 test.run('its defaultValue passes its own isValid', 0.2, function () {
   return (!!T && valid(T.defaultValue())) || false;
-}, test.limit.quick);
+});
 test.run('a value holding every member passes', 0.2, function () {
   return (!!T && valid(full())) || false;
-}, test.limit.quick);
+});
 test.run('a member it does not name is refused', 0.2, function () {
   return (!!T && throws(with_('zzNotAMember', 1))) || false;
-}, test.limit.quick);
+});
 test.run('what is no object is refused: null, a list, a string, a number', 0.2, function () {
   return (!!T && throws(null) && throws([]) && throws('x') && throws(7)) || false;
-}, test.limit.quick);
+});
 test.run('a value missing any of subscribed is refused', 0.2, function () {
   return (!!T && ["subscribed"].every(function (k) { return throws(without(k)); })) || false;
-}, test.limit.quick);
+});
 test.run('a subscribed its type refuses is refused', 0.2, function () {
   return (!!T && throws(with_("subscribed", {"x":1}))) || false;
-}, test.limit.quick);
+});

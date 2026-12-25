@@ -65,8 +65,8 @@ function checks(scriptPath, tools) {
     const out = walk(function (rel) { return under(rel) && !!memberFields(rel); });
     return out.length ? out : null;
   };
-  test.over('every hash field of a verb file, request or reply, is typed spirit.type.string.hex', 0.5, verbFiles, function (rel) { return (verbFields(rel) || []).every(typedHex); }, test.limit.quick);
-  test.over('every hash member of a type is typed spirit.type.string.hex', 0.5, typeFiles, function (rel) { return (memberFields(rel) || []).every(typedHex); }, test.limit.quick);
+  test.over('every hash field of a verb file, request or reply, is typed spirit.type.string.hex', 0.5, verbFiles, function (rel) { return (verbFields(rel) || []).every(typedHex); });
+  test.over('every hash member of a type is typed spirit.type.string.hex', 0.5, typeFiles, function (rel) { return (memberFields(rel) || []).every(typedHex); });
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };

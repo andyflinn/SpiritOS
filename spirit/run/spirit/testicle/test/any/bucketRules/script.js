@@ -48,8 +48,8 @@ test.run('there is a module to judge for its buckets', 0.2, function () {
   if (full) { reach = [path.relative(RUN, full).split(path.sep).join('/')]; return true; }
   reach = SPIRIT.requireScript('spirit/testicle/testModule/script.js').testsFor('').filter(function (t) { return t.test === 'spirit/testicle/run/none/script.js' && t.file; }).map(function (t) { return t.file; });
   return reach.length > 0 || false;
-}, test.limit.quick);
-test.over('it seats every row a search offers its bucket, the words only ranking', 0.4, function () { return reach && reach.length ? reach : null; }, function (f) { return judge(path.join(RUN, f)); }, test.limit.quick);
+});
+test.over('it seats every row a search offers its bucket, the words only ranking', 0.4, function () { return reach && reach.length ? reach : null; }, function (f) { return judge(path.join(RUN, f)); });
 }
 
 const FORBIDS_NAMES = [];

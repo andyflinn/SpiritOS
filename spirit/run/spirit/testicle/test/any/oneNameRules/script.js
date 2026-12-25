@@ -44,7 +44,7 @@ function checks(scriptPath, tools) {
     let text = null;
     try { text = fs.readFileSync(path.join(tools.run, rel), 'utf8'); } catch (e) { text = null; }
     return text === null || !aliasesIn(text).length;
-  }, test.limit.quick);
+  });
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks, aliasesIn: aliasesIn };

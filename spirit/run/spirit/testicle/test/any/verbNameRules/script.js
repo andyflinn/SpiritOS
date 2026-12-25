@@ -64,10 +64,10 @@ function checks(scriptPath, tools) {
     if (!request) return true;
     return !(typeof request.owner === 'string' && request.owner.replace(/\?$/, '') === 'spirit/type/string/word/script.js');
   };
-  test.over('every verb file is named by a route: each step of its name, split at the dots, is a word, a to z', 0.5, files, named, test.limit.quick);
-  test.over('every folder on the way down to a verb file is a word, a to z', 0.5, files, folders, test.limit.quick);
-  if (!asked) test.over('every app folder and every job folder is a word, a to z', 0.5, holders, stepIsWord, test.limit.quick);
-  test.over('no verb file types its owner argument as a word: an owner is a route', 0.5, files, ownerRoute, test.limit.quick);
+  test.over('every verb file is named by a route: each step of its name, split at the dots, is a word, a to z', 0.5, files, named);
+  test.over('every folder on the way down to a verb file is a word, a to z', 0.5, files, folders);
+  if (!asked) test.over('every app folder and every job folder is a word, a to z', 0.5, holders, stepIsWord);
+  test.over('no verb file types its owner argument as a word: an owner is a route', 0.5, files, ownerRoute);
   const listed = function () {
     const out = [];
     (function walk(dir) {
@@ -119,8 +119,8 @@ function checks(scriptPath, tools) {
   const reached = function (dir) {
     return dir.split('/').every(function (step) { try { return WORD.isValid(step) === true; } catch (e) { return false; } });
   };
-  if (!asked) test.over('every branch is reached by folders that are words, from spirit down to and including the branch folder', 0.5, branches, reached, test.limit.quick);
-  if (!asked) test.over('every verb a verbs list of a script names is a verb file of exactly that spelling, capitals included', 0.5, listed, spelled, test.limit.quick);
+  if (!asked) test.over('every branch is reached by folders that are words, from spirit down to and including the branch folder', 0.5, branches, reached);
+  if (!asked) test.over('every verb a verbs list of a script names is a verb file of exactly that spelling, capitals included', 0.5, listed, spelled);
   if (!asked) {
     const retired = ['spirit/type/string/', 'verb', 'Name'].join('');
     test.run('the verb name type is gone, its folder and every tracked file naming its path', 0.5, function () {
@@ -128,7 +128,7 @@ function checks(scriptPath, tools) {
       let hits = '';
       try { hits = jobRun.output({ command: 'git', args: ['grep', '-l', '-I', '-F', retired], cwd: RUN }); } catch (e) { hits = String((e && e.stdout) || ''); }
       return hits.split('\n').filter(Boolean).length === 0;
-    }, test.limit.quick);
+    });
   }
 }
 

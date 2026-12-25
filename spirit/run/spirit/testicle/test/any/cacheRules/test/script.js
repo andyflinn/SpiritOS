@@ -41,7 +41,7 @@ async function said(scriptPath) {
   const RULE = module_();
   if (!RULE) return null;
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); } };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); } };
   RULE.checks(scriptPath, { test: T, run: PLANT, spirit: SPIRIT, node: { node: null } });
   const out = [];
   for (const k of kept) {
@@ -57,20 +57,20 @@ const someRed = function (r) { return r !== null && r.some(function (x) { return
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   const RULE = module_();
   return (!!RULE && typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
-test.run('a script that asks requireScript at each use and keeps nothing is green, and the rule says something about it', 0.5, async function () { return allGreen(await said(ASKS_AT_USE)); }, test.limit.quick);
-test.run('the old keepAnswer, an ANSWER object filled from requireScript by path, is red', 0.6, async function () { return someRed(await said(KEEP_ANSWER)); }, test.limit.quick);
-test.run('the same keeping under other names, a held object and a grab function, is red', 0.6, async function () { return someRed(await said(RENAMED)); }, test.limit.quick);
-test.run('keeping a branch by its path inside the .then of its requireScript is red', 0.6, async function () { return someRed(await said(IN_THEN)); }, test.limit.quick);
-test.run('storing a requireScript answer under its own literal path is red', 0.6, async function () { return someRed(await said(DIRECT)); }, test.limit.quick);
-test.run('an object keyed by path that holds no loaded script, rows of its own, is green', 0.5, async function () { return allGreen(await said(ROWS_BY_PATH)); }, test.limit.quick);
+});
+test.run('a script that asks requireScript at each use and keeps nothing is green, and the rule says something about it', 0.5, async function () { return allGreen(await said(ASKS_AT_USE)); });
+test.run('the old keepAnswer, an ANSWER object filled from requireScript by path, is red', 0.6, async function () { return someRed(await said(KEEP_ANSWER)); });
+test.run('the same keeping under other names, a held object and a grab function, is red', 0.6, async function () { return someRed(await said(RENAMED)); });
+test.run('keeping a branch by its path inside the .then of its requireScript is red', 0.6, async function () { return someRed(await said(IN_THEN)); });
+test.run('storing a requireScript answer under its own literal path is red', 0.6, async function () { return someRed(await said(DIRECT)); });
+test.run('an object keyed by path that holds no loaded script, rows of its own, is green', 0.5, async function () { return allGreen(await said(ROWS_BY_PATH)); });
 test.run('the spirit object, spirit/script.js, the one place a loaded script is kept, is not judged; nor is a test file', 0.5, function () {
   const RULE = module_();
   return (!!RULE && RULE.appliesTo('spirit/script.js') === false && RULE.appliesTo('spirit/zz/keepAnswer/test/script.js') === false && RULE.appliesTo('spirit/zz/keepAnswer/script.js') === true) || false;
-}, test.limit.quick);
+});
 test.run('a vendored file is not judged: appliesTo says no', 0.5, function () {
   const RULE = module_();
   const v = SPIRIT.requireScript('spirit/path/script.js');
   const vendored = (v.VENDORED_FOLDERS || [])[0];
   return (!!RULE && !!vendored && RULE.appliesTo(vendored + '/lib.js') === false) || false;
-}, test.limit.quick);
+});

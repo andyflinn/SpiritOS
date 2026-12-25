@@ -55,16 +55,16 @@ test.run('the picker runs on a bare window', 0.2, async function () {
   made = E.search && E.search.contact === own ? own : null;
   atLoad = required.slice();
   return true;
-}, test.limit.quick);
+});
 test.run('it makes no list of its own, neither a probabilitySearch nor anything of the old shell\'s list search', 0.2, function () {
   if (!code) return false;
   const own = /shellCreateListSearch|listSearch\.js/.test(code) || /\.element\.search\.create\(/.test(code);
   return !own ? true : false;
-}, test.limit.quick);
+});
 test.run('it places itself at spirit.element.search.contact, with a create', 0.2, function () {
   if (!lists) return false;
   return made && typeof made.create === 'function' ? true : false;
-}, test.limit.quick);
+});
 
 test.run('create appends its root to the container it is given and answers that root', 0.2, async function () {
   if (!made || typeof made.create !== 'function') return false;
@@ -75,35 +75,35 @@ test.run('create appends its root to the container it is given and answers that 
   d = lists[0];
   loaded = atLoad.concat(required.slice(from));
   return box.children.length === 1 && box.children[0] === drop ? true : false;
-}, test.limit.quick);
+});
 test.run('on a bare page it requires the one contact list and spirit/contact/script.js, and no data.js, then draws it', 0.2, function () {
   if (!loaded) return false;
   return loaded.indexOf('spirit/element/search/contact/list/script.js') !== -1 && loaded.indexOf('spirit/contact/script.js') !== -1 && !loaded.some(function (p) { return /data\.js$/.test(p); }) ? true : false;
-}, test.limit.quick);
+});
 test.run('the dropdown is the list in its dropdown face, drawn into its root with its words handed on', 0.2, function () {
   if (!box) return false;
   return !!d && d.host === drop && d.o.face === 'dropdown' && d.o.placeholder === 'choose an ID…' && d.o.all === 'every ID' ? true : false;
-}, test.limit.quick);
+});
 test.run('an ID table is handed on whole, with its table, key, label and data', 0.2, function () {
   if (!box) return false;
   return !!d && d.o.table === 'spirit.app.agent.job' && d.o.key === 'id' && d.o.label === 'title' && d.o.data === 'b/branch' ? true : false;
-}, test.limit.quick);
+});
 test.run('at first nothing is chosen, so the value is empty and the row is null', 0.2, function () {
   if (!box) return false;
   return drop.value === '' && drop.row === null && /\bcontact-selector-face-dropdown\b/.test(drop.className) ? true : false;
-}, test.limit.quick);
+});
 test.run('a pick sets value to the key and row to the row, with one bubbling change', 0.2, function () {
   if (!d) return false;
   changes = [];
   drop.addEventListener('change', function (e) { changes.push(e); });
   d.o.pick({ name: 'Night job' }, 'KJ');
   return drop.value === 'KJ' && drop.row && drop.row.name === 'Night job' && changes.length === 1 && changes[0].bubbles === true ? true : false;
-}, test.limit.quick);
+});
 test.run('picking None clears the value and the row', 0.2, function () {
   if (!d) return false;
   d.o.pick(null);
   return drop.value === '' && drop.row === null ? true : false;
-}, test.limit.quick);
+});
 
 const hid = { name: 'offered' };
 test.run('the pane is the same list in its pane face, and it fills its box', 0.2, async function () {
@@ -113,29 +113,29 @@ test.run('the pane is the same list in its pane face, and it fills its box', 0.2
   await settle();
   p = lists[1];
   return !!p && p.o.face === 'pane' && p.o.placeholder === '' && p.o.all === undefined && /\bfill\b/.test(pane.className) ? true : false;
-}, test.limit.quick);
+});
 test.run('the caller\'s hidden filters and statuses are handed on (Chat\'s offered peers and ⌛)', 0.2, function () {
   if (!p) return false;
   return p.o.filters[0] === hid && p.o.statuses === statuses ? true : false;
-}, test.limit.quick);
+});
 test.run('a press in a pane picks, because it hands the list no details and the list opens nothing itself', 0.2, function () {
   if (!p) return false;
   return p.o.details === null ? true : false;
-}, test.limit.quick);
+});
 test.run('a caller that opens something itself has its details function handed on to the list', 0.2, async function () {
   if (!made || typeof made.create !== 'function') return false;
   const opened = [];
   made.create(element('div'), { face: 'pane', details: function (row) { opened.push(row); } });
   await settle();
   return lists[2] && typeof lists[2].o.details === 'function' ? true : false;
-}, test.limit.quick);
+});
 
 test.run('refresh asks the list again, and mark is the list\'s own mark', 0.2, function () {
   if (!p) return false;
   pane.refresh();
   pane.mark('K1', 'waiting');
   return p.refreshed === 1 && JSON.stringify(p.marks) === '[["K1","waiting"]]' ? true : false;
-}, test.limit.quick);
+});
 test.run('a mark said before the list is here is said to it once it is', 0.2, async function () {
   if (!made || typeof made.create !== 'function') return false;
   let release = null;
@@ -147,13 +147,13 @@ test.run('a mark said before the list is here is said to it once it is', 0.2, as
   await settle();
   const e = lists[3];
   return !!e && JSON.stringify(e.marks) === '[["K2","waiting"]]' ? true : false;
-}, test.limit.quick);
+});
 
 test.run('destroy lets its list go and takes itself out of its container', 0.2, function () {
   if (!d) return false;
   drop.destroy();
   return d.destroyed === 1 && box.children.length === 0 ? true : false;
-}, test.limit.quick);
+});
 test.run('a picker destroyed before its list is here draws none', 0.2, async function () {
   if (!made || typeof made.create !== 'function') return false;
   let arrive = null;
@@ -164,4 +164,4 @@ test.run('a picker destroyed before its list is here draws none', 0.2, async fun
   hold = null;
   await settle();
   return lists.length === 4 ? true : false;
-}, test.limit.quick);
+});

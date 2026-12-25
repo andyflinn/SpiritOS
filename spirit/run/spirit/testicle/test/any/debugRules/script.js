@@ -25,7 +25,7 @@ function checks(scriptPath, tools) {
     let held = 0;
     walk(path.join(tools.run, 'spirit', 'DEBUG'), function () { held += 1; });
     return held === 0 || false;
-  }, test.limit.quick);
+  });
   test.run('no script or page names spirit/DEBUG or fetches from its /DEBUG/ route', 0.8, function () {
     let bad = 0;
     walk(tools.run, function (at, rel) {
@@ -35,7 +35,7 @@ function checks(scriptPath, tools) {
       if (NAMES.test(text)) bad += 1;
     });
     return bad === 0 || false;
-  }, test.limit.quick);
+  });
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };

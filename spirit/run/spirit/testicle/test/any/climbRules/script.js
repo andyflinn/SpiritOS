@@ -80,11 +80,11 @@ function checks(scriptPath, tools) {
   test.over('no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself', 0.8, files, function (rel) {
     const text = read(rel);
     return text !== null && (P.isStarter(rel) || !loadsCore(rel, text));
-  }, test.limit.quick);
+  });
   test.over('no script but spirit/script.js climbs from its own folder to the run folder', 0.8, files, function (rel) {
     const text = read(rel);
     return text !== null && (rel === CORE || !climbs(text, P.isStarter(rel) ? rel : ''));
-  }, test.limit.quick);
+  });
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks, loadsCore: loadsCore, climbs: climbs };

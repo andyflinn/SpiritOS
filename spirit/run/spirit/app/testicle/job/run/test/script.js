@@ -26,31 +26,31 @@ suite('tree.js', "const c = require(" + JSON.stringify(path.join(spirit.runRoot,
 test.run('spirit/app/testicle/job/run/script.js exists and loads, handing out start', 0.2, function () {
   try { J = LOADER.requireScript(SUBJECT); } catch (e) { J = null; }
   return (!!J && typeof J.start === 'function') || false;
-}, test.limit.quick);
+});
 test.run('the job is intrinsic and internal: its manifest says intrinsic, and it serves no node verb', 0.4, function () {
   let m = null; try { m = JSON.parse(fs.readFileSync(path.join(APP, 'manifest.json'), 'utf8')); } catch (e) { return false; }
   const verbFiles = fs.readdirSync(APP).filter(function (f) { return /\.json$/.test(f) && f !== 'manifest.json'; });
   return (m.intrinsic === true && !verbFiles.length && !!J && !('verbs' in J)) || false;
-}, test.limit.quick);
+});
 test.run('start answers a handle at once, and done ends with the suite process exit code 0, ended exit, its output lines through onLine', 0.6, async function () {
   if (!J) return false;
   const h = start('green.js');
   const seen = []; h.onLine(function (l) { seen.push(l); });
   const d = await h.done;
   return (typeof h.pid === 'number' && d.exitCode === 0 && d.ended === 'exit' && seen.join() === 'one,two' && typeof d.ms === 'number') || false;
-}, test.limit.quick);
+});
 test.run('a suite that exits with 3 ends with exitCode 3 and ended exit', 0.6, async function () {
   if (!J) return false;
   const d = await start('red.js').done;
   return (d.exitCode === 3 && d.ended === 'exit') || false;
-}, test.limit.quick);
+});
 test.run('limitMs ends a suite that hangs: ended limit, the process gone', 0.6, async function () {
   if (!J) return false;
   const h = start('hang.js', { limitMs: 400 });
   const d = await h.done;
   const gone = await until(function () { return !alive(h.pid); }, 800);
   return (d.ended === 'limit' && gone) || false;
-}, test.limit.quick);
+});
 test.run('kill ends a suite that hangs: ended cancelled, and the processes it started are gone', 0.6, async function () {
   if (!J) return false;
   const h = start('tree.js');
@@ -60,12 +60,12 @@ test.run('kill ends a suite that hangs: ended cancelled, and the processes it st
   const d = await h.done;
   const gone = await until(function () { return !alive(h.pid) && !alive(child); }, 800);
   return (!!child && d.ended === 'cancelled' && gone) || false;
-}, test.limit.quick);
+});
 test.run('a suite that does not exist ends at once with a non-zero exit code, and never hangs the job', 0.6, async function () {
   if (!J) return false;
   const d = await start('nowhere.js').done;
   return (d.exitCode !== 0 && d.ended === 'exit') || false;
-}, test.limit.quick);
+});
 test.run('a suite whose starter dies (testicle switched off, its node gone) does not run on alone: it ends within five seconds', 0.9, async function () {
   if (!J) return false;
   const holder = "const J = require(" + JSON.stringify(path.join(spirit.runRoot, 'spirit', 'script.js')) + ").requireScript('" + SUBJECT + "'); const h = J.start({ suite: 'hang.js', cwd: " + JSON.stringify(ROOT) + " }); console.log('suite ' + h.pid); setInterval(function () {}, 1000);";
@@ -79,4 +79,4 @@ test.run('a suite whose starter dies (testicle switched off, its node gone) does
   const left = alive(pid);
   if (left) { try { process.kill(pid, 'SIGKILL'); } catch (e) { } }
   return !left || false;
-}, test.limit.slow, { why: 'it starts a starter that starts a suite, kills the starter and waits five seconds for the suite to end' });
+}, { why: 'it starts a starter that starts a suite, kills the starter and waits five seconds for the suite to end' });

@@ -17,7 +17,7 @@ function plant(side, rel, text) { return write(path.join(runOf(side), rel), text
 function plantRepo(side, rel, text) { return write(path.join(ROOT, side, rel), text); }
 async function verdict(side, scriptPath, title) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks(scriptPath, { test: T, run: runOf(side), spirit: SPIRIT, node: { node: null }, forbids: {} });
   const one = kept.filter(function (t) { return t.title === title; })[0];
   if (!one) return null;
@@ -44,23 +44,23 @@ plant('sharedUse', 'spirit/app/zzout/client/script.js', "'use strict';\nconst p 
 plant('sharedUse', 'spirit/zzcore/script.js', "'use strict';\nconst p = 'spirit/element/zzpart/script.js';\nmodule.exports = { p: p };\n");
 test.run('an element of its own, beside the face, of an intrinsic app is red: an intrinsic branch keeps its elements under spirit/element/', 0.6, async function () {
   return (await verdict('inOwn', '', OWN_TITLE)) === false;
-}, test.limit.quick);
+});
 test.run('an element of its own, beside the face, of an app that is not intrinsic keeps the rule', 0.6, async function () {
   return (await verdict('outOwn', '', OWN_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('an element under spirit/element/ that only a non-intrinsic app uses is red: it belongs in that app\'s own element folder', 0.6, async function () {
   return (await verdict('onlyOut', '', SHARED_TITLE)) === false;
-}, test.limit.slow, { why: 'it reads every script of a planted tree' });
+}, { why: 'it reads every script of a planted tree' });
 test.run('an element under spirit/element/ that a non-intrinsic app and a core script both use keeps the rule', 0.6, async function () {
   return (await verdict('sharedUse', '', SHARED_TITLE)) === true;
-}, test.limit.slow, { why: 'it reads every script of a planted tree' });
+}, { why: 'it reads every script of a planted tree' });
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 const RULE_TITLE = 'it names no shell/js';
 test.run('a planted script that names no old element home keeps the rule', 0.4, async function () {
   return (await verdict('one', KEEPS, RULE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted script whose comment names the old element home is red', 0.4, async function () {
   return (await verdict('one', BREAKS, RULE_TITLE)) === false;
-}, test.limit.quick);
+});

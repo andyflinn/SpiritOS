@@ -34,7 +34,7 @@ function checks(scriptPath, tools) {
     let text = null;
     try { text = fs.readFileSync(path.join(tools.run, rel), 'utf8'); } catch (e) { return true; }
     return statusLists(text).length === 0;
-  }, test.limit.quick);
+  });
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks, statusLists: statusLists, EXCEPT: EXCEPT };

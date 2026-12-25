@@ -95,63 +95,63 @@ test.after(function () { try { fs.rmSync(tempFolder.path('spirit/app/testicle/jo
 
 test.run('the tool script spirit/app/testicle/job/analyze/script.js is there', 0.2, function () {
   return fs.existsSync(SUBJECT);
-}, test.limit.quick);
+});
 test.run('a scratch run root holds a planted testicle.db, and the tool is started in it with no red', 0.2, function () {
   W.root = tempFolder('spirit/app/testicle/job/analyze/test/world');
   plant(W.root, WORLD);
   W.a = run(W.root, []);
   W.b = run(W.root, []);
   return !!W.a && !!W.b;
-}, test.limit.slow, { why: 'it plants a testicle.db and starts the tool twice' });
+}, { why: 'it plants a testicle.db and starts the tool twice' });
 test.run('it prints one JSON object on stdout and nothing else there', 0.6, function () {
   return !!W.a && W.a.code === 0 && !!W.a.json && typeof W.a.json === 'object' && !Array.isArray(W.a.json);
-}, test.limit.quick);
+});
 const KEYS = ['said', 'red', 'lastGreen', 'blame', 'suspects', 'fixFirst', 'sameTestElsewhere', 'flaky', 'contradicts', 'world', 'unknown'];
 test.run('its keys come in the box order: said, red, lastGreen, blame, suspects, fixFirst, sameTestElsewhere, flaky, contradicts, world, unknown', 0.4, function () {
   if (!W.a || !W.a.json) return false;
   const keys = Object.keys(W.a.json).filter(function (k) { return KEYS.indexOf(k) !== -1; });
   return keys.join() === KEYS.join();
-}, test.limit.quick);
+});
 test.run('handed none, it analyzes the most severe red: it holds on x.js, severity 0.6', 0.6, function () {
   const r = W.a && W.a.json && W.a.json.red;
   return !!r && r.script === X && r.suite === GEN && r.test === RED && Number(r.severity) === 0.6;
-}, test.limit.quick);
+});
 test.run('the red itself carries its reason and when it ran', 0.4, function () {
   const r = W.a && W.a.json && W.a.json.red;
   return !!r && typeof r.reason === 'string' && r.reason.length > 0 && Number(r.tested) === T2;
-}, test.limit.quick);
+});
 test.run('its last green is the one at T0, which had another script hash', 0.4, function () {
   const g = W.a && W.a.json && W.a.json.lastGreen;
   return !!g && Number(g.tested) === T0 && g.sameHashes === false;
-}, test.limit.quick);
+});
 test.run('what to fix first is the setup check of the same run alone, never the script\'s other red', 0.6, function () {
   const f = W.a && W.a.json && W.a.json.fixFirst;
   if (!Array.isArray(f) || !f.length) return false;
   return f.every(function (x) { return x && x.test === SETUP; });
-}, test.limit.quick);
+});
 test.run('the same test red on 25 other scripts is listed 5, with 20 counted as left out', 0.4, function () {
   const j = W.a && W.a.json;
   return !!j && Array.isArray(j.sameTestElsewhere) && j.sameTestElsewhere.length === 5 && Number(j.sameTestElsewhereMore) === 20;
-}, test.limit.quick);
+});
 test.run('z.js, sharing a file with the red and taking turns twice, contradicts it; w.js, green once, and u.js, sharing nothing, do not', 0.4, function () {
   const c = W.a && W.a.json && W.a.json.contradicts;
   return Array.isArray(c) && c.some(function (x) { return x && x.script === Z && x.test === ZT; }) && !c.some(function (x) { return x && (x.script === WS || x.script === U); });
-}, test.limit.quick);
+});
 test.run('the red, whose script hash changed, is not flaky', 0.4, function () {
   return !!W.a && !!W.a.json && W.a.json.flaky === false;
-}, test.limit.quick);
+});
 test.run('what it does not know is a list of plain sentences', 0.2, function () {
   const u = W.a && W.a.json && W.a.json.unknown;
   return Array.isArray(u) && u.every(function (x) { return typeof x === 'string' && x.length > 0; });
-}, test.limit.quick);
+});
 test.run('said is plain words, the same both times the same red is analyzed', 0.4, function () {
   const a = W.a && W.a.json, b = W.b && W.b.json;
   return !!a && !!b && typeof a.said === 'string' && a.said.length > 0 && a.said === b.said;
-}, test.limit.quick);
+});
 test.run('x.js\'s red, its script changed and its own test not, is blamed on the script', 0.6, function () {
   const b = W.a && W.a.json && W.a.json.blame;
   return !!b && b.where === 'in the script';
-}, test.limit.quick);
+});
 function handed(script, suite, title) {
   const db = new DatabaseSync(path.join(W.root, 'spirit', 'state', 'app', 'testicle', 'data', 'testicle.db'), { readOnly: true });
   try { return db.prepare('SELECT * FROM testicle WHERE current = 1 AND script = ? AND suite = ? AND test = ?').get(script, suite, title); } finally { db.close(); }
@@ -164,33 +164,33 @@ function verdictOf(script, suite, title) {
 test.run('q.js\'s red, its own test changed and its script not, is blamed on the test', 0.6, function () {
   const j = verdictOf(Q, QS, QT);
   return !!j && !!j.blame && j.blame.where === 'in the test';
-}, test.limit.slow, { why: 'it starts the tool as a process' });
+}, { why: 'it starts the tool as a process' });
 test.run('r.js\'s red, neither changed and d.js it requires changed after the green, is blamed on a script it requires, d.js named', 0.6, function () {
   const j = verdictOf(R, RS, RT);
   return !!j && !!j.blame && j.blame.where === 'in a script it requires' && JSON.stringify(j.blame).indexOf(D) !== -1;
-}, test.limit.slow, { why: 'it starts the tool as a process' });
+}, { why: 'it starts the tool as a process' });
 test.run('h.js\'s red, in a run that hung, is not in this test, ahead of its changed script hash', 0.6, function () {
   const j = verdictOf(HS, HSS, HT);
   return !!j && !!j.blame && /^not in this test/.test(String(j.blame.where)) && /hung/.test(JSON.stringify(j.blame));
-}, test.limit.slow, { why: 'it starts the tool as a process' });
+}, { why: 'it starts the tool as a process' });
 test.run('n.js\'s red, never green, has no suspects though it requires d.js', 0.4, function () {
   const j = verdictOf(N, NS, NT);
   return !!j && Array.isArray(j.suspects) && j.suspects.length === 0;
-}, test.limit.slow, { why: 'it starts the tool as a process' });
+}, { why: 'it starts the tool as a process' });
 test.run('handed x.js\'s red by its id alone, it analyzes that red', 0.4, function () {
   if (!W.root) return false;
   const row = handed(X, GEN, RED);
   const r = run(W.root, [JSON.stringify({ id: row && row.id })]);
   return r.code === 0 && !!r.json && !!r.json.red && r.json.red.script === X && r.json.red.test === RED;
-}, test.limit.slow, { why: 'it starts the tool as a process' });
+}, { why: 'it starts the tool as a process' });
 test.run('c1.js\'s red, red with c2.js and c3.js within a second, is not in this test: one run red on all', 0.6, function () {
   const j = verdictOf(C[0], CS, CT);
   return !!j && !!j.blame && /^not in this test/.test(String(j.blame.where)) && /one run/.test(String(j.blame.where) + ' ' + String(j.blame.because));
-}, test.limit.slow, { why: 'it starts the tool as a process' });
+}, { why: 'it starts the tool as a process' });
 test.run('e1.js\'s red, red with e2.js and e3.js 5 s apart, is no one run: blamed on its changed script', 0.4, function () {
   const j = verdictOf(E[0], ES, ET);
   return !!j && !!j.blame && j.blame.where === 'in the script';
-}, test.limit.slow, { why: 'it starts the tool as a process' });
+}, { why: 'it starts the tool as a process' });
 test.run('started while testicle.db is held by a write for 2 s, it waits and answers, never failing on a lock', 0.6, async function () {
   if (!W.root) return false;
   const copy = path.join(W.root, REL);
@@ -210,37 +210,37 @@ test.run('started while testicle.db is held by a write for 2 s, it waits and ans
   let j = null;
   try { j = JSON.parse(out); } catch (e) { j = null; }
   return code === 0 && !!j && !!j.red;
-}, test.limit.slow, { why: 'it holds a write on the database for 2 s' });
+}, { why: 'it holds a write on the database for 2 s' });
 test.run('handed f.js\'s red row, it analyzes that one, and finds it flaky: green and red with the same hashes', 0.6, function () {
   if (!W.root) return false;
   const row = JSON.stringify({ script: F, suite: FS_, test: FT, current: 1, verified: 0, tested: T2, judged: 'hf', severity: 0.4, suiteHash: 'sf' });
   const r = run(W.root, [row]);
   const j = r.json;
   return r.code === 0 && !!j && !!j.red && j.red.script === F && j.red.test === FT && j.flaky === true;
-}, test.limit.slow, { why: 'it starts the tool as a process' });
+}, { why: 'it starts the tool as a process' });
 test.run('with --all, the same test on other scripts is listed whole: 25', 0.2, function () {
   if (!W.root) return false;
   const r = run(W.root, ['--all']);
   return r.code === 0 && !!r.json && Array.isArray(r.json.sameTestElsewhere) && r.json.sameTestElsewhere.length === 25;
-}, test.limit.slow, { why: 'it starts the tool as a process' });
+}, { why: 'it starts the tool as a process' });
 test.run('on a testicle.db with nothing red it answers { red: null } and exits 0', 0.4, function () {
   W.empty = tempFolder('spirit/app/testicle/job/analyze/test/empty');
   plant(W.empty, [[X, GEN, RED, 1, 1, T2, 'h2', 0.6, 's1']]);
   const r = run(W.empty, []);
   return r.code === 0 && !!r.json && r.json.red === null;
-}, test.limit.slow, { why: 'it plants a testicle.db and starts the tool' });
+}, { why: 'it plants a testicle.db and starts the tool' });
 test.run('with no testicle.db it says why on stderr, prints nothing on stdout, and exits 1', 0.6, function () {
   W.none = tempFolder('spirit/app/testicle/job/analyze/test/none');
   const r = run(W.none, []);
   return r.code === 1 && r.out.trim() === '' && r.err.trim().length > 0 && !/Cannot find module/.test(r.err);
-}, test.limit.slow, { why: 'it starts the tool as a process' });
+}, { why: 'it starts the tool as a process' });
 test.run('handed a red that is not in testicle.db it says why on stderr and exits 1', 0.4, function () {
   if (!W.root) return false;
   const r = run(W.root, [JSON.stringify({ script: 'spirit/zz/gone.js', suite: 'spirit/zz/test/gone.js', test: 'not there' })]);
   return r.code === 1 && r.out.trim() === '' && r.err.trim().length > 0 && !/Cannot find module/.test(r.err);
-}, test.limit.slow, { why: 'it starts the tool as a process' });
+}, { why: 'it starts the tool as a process' });
 test.run('it leaves testicle.db as it found it', 0.4, function () {
   if (!W.root || !W.a || W.a.code !== 0) return false;
   const db = new DatabaseSync(path.join(W.root, 'spirit', 'state', 'app', 'testicle', 'data', 'testicle.db'), { readOnly: true });
   try { return db.prepare('SELECT count(*) n FROM testicle').get().n === WORLD.length; } finally { db.close(); }
-}, test.limit.quick);
+});

@@ -42,7 +42,7 @@ plant(APP_BREAKS + '/engine/script.js', "'use strict';\nspirit.eventStream.publi
 const RULE_TITLE = 'its manifest has no kind or operated: the node operates the server';
 async function verdict(scriptPath, title) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks(scriptPath, { test: T, run: PLANT, files: function () { return SPIRIT.requireScript('spirit/testicle/run/none/script.js').filesOf(PLANT); }, spirit: SPIRIT, node: { node: null } });
   const one = kept.filter(function (t) { return t.title === title; })[0];
   if (!one) return null;
@@ -51,32 +51,32 @@ async function verdict(scriptPath, title) {
 
 test.run('it hands out appliesTo, its resource node, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'node' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('a folder of the old format, its <name>.json naming no kind, is not judged by the old manifest rule', 0.4, async function () {
   return (await verdict(KEEPS, RULE_TITLE)) === null;
-}, test.limit.quick);
+});
 test.run('a folder of the old format, its <name>.json naming a kind, is not judged by the old manifest rule', 0.4, async function () {
   return (await verdict(BREAKS, RULE_TITLE)) === null;
-}, test.limit.quick);
+});
 const VERB_FILES = 'each verb of its script.js has its <verb>.json, each .json a verb but manifest.json';
 test.run('a new-shape app whose script.js verbs each have their <verb>.json keeps the verb file rule', 0.4, async function () {
   return (await verdict(NEW_KEEPS, VERB_FILES)) === true;
-}, test.limit.quick);
+});
 const AGENTS = 'every branch holds its AGENTS.md, and it is not empty';
 test.run('a branch holding its AGENTS.md keeps the AGENTS.md rule', 0.4, async function () {
   return (await verdict(NEW_KEEPS, AGENTS)) === true;
-}, test.limit.quick);
+});
 test.run('a branch with no AGENTS.md is red', 0.4, async function () {
   return (await verdict(NEW_BREAKS, AGENTS)) === false;
-}, test.limit.quick);
+});
 const NOBRANCH = 'spirit/app/zznobranch';
 plant(NOBRANCH + '/zznobranch.json', JSON.stringify({ identity: { icon: 'n', label: 'No branch' } }));
 test.run('a folder of the old format with its <name>.json alone and no interface is no branch: the AGENTS.md rule does not judge it', 0.4, async function () {
   return (await verdict(NOBRANCH, AGENTS)) === null;
-}, test.limit.quick);
+});
 test.run('a new-shape app with a verb in its script.js and no <verb>.json is red', 0.4, async function () {
   return (await verdict(NEW_BREAKS, VERB_FILES)) === false;
-}, test.limit.quick);
+});
 
 const REQUIRES = 'an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js';
 const NONE_OF_FIVE = 'it declares none of the five verbs spirit/server/app/verbs describes';
@@ -84,28 +84,28 @@ const THROUGH = 'it sends its pages nothing past spirit/server/app: no event str
 const LEAVES = 'its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server\'s';
 test.run('a planted cgi app that leaves by the app server keeps that rule', 0.4, async function () {
   return (await verdict(APP_KEEPS, LEAVES)) === true;
-}, test.limit.quick);
+});
 test.run('a planted cgi app that breaks it is red: leaves by the app server', 0.4, async function () {
   return (await verdict(APP_BREAKS, LEAVES)) === false;
-}, test.limit.quick);
+});
 test.run('a planted cgi app that requires the shared verbs keeps that rule', 0.4, async function () {
   return (await verdict(APP_KEEPS, REQUIRES)) === true;
-}, test.limit.quick);
+});
 test.run('a planted cgi app that breaks it is red: requires the shared verbs', 0.4, async function () {
   return (await verdict(APP_BREAKS, REQUIRES)) === false;
-}, test.limit.quick);
+});
 test.run('a planted cgi app that declares none of the five keeps that rule', 0.4, async function () {
   return (await verdict(APP_KEEPS, NONE_OF_FIVE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted cgi app that breaks it is red: declares none of the five', 0.4, async function () {
   return (await verdict(APP_BREAKS, NONE_OF_FIVE)) === false;
-}, test.limit.quick);
+});
 test.run('a planted cgi app that publishes through the app server keeps that rule', 0.4, async function () {
   return (await verdict(APP_KEEPS, THROUGH)) === true;
-}, test.limit.quick);
+});
 test.run('a planted cgi app that breaks it is red: publishes through the app server', 0.4, async function () {
   return (await verdict(APP_BREAKS, THROUGH)) === false;
-}, test.limit.quick);
+});
 
 {
   const http = require('http');
@@ -119,7 +119,7 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
   const UP = 'the node its runner hands it is up';
   const judged = async function (run, titles) {
     const kept = [];
-    const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+    const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
     RULE.checks(REAL + '/script.js', { test: T, run: run, files: function () { return filesOf(run); }, spirit: SPIRIT, node: { node: H.handed } });
     const body = function (title) { const one = kept.filter(function (t) { return t.title === title; })[0]; return one ? one.body : null; };
     const up = body(UP);
@@ -164,22 +164,22 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
     const port = H.proxy.address().port;
     H.handed = { base: 'http://127.0.0.1:' + port, port: port, root: H.node.root, run: H.node.run, up: true };
     return true;
-  }, test.limit.slow, { why: 'it puts an address in front of the provided node' });
+  }, { why: 'it puts an address in front of the provided node' });
   test.run('a real branch the provided node serves keeps the node part: placed, named in the api list, its verbs, its client', 0.4, async function () {
     if (!H.handed) return false;
     return (await judged(H.node.run, NEW_TITLES)).every(function (v) { return v === true; }) || false;
-  }, test.limit.long, { why: 'it judges a real branch against the provided node' });
+  }, { why: 'it judges a real branch against the provided node' });
   test.run('the rule uses the node it is handed: its calls naming spirit.bundle reach that address', 0.8, function () {
     return (H.reached > 0 && /"spirit\.bundle[".]/.test(H.bodies)) || false;
-  }, test.limit.quick);
+  });
   test.run('judged against that node, the real branch keeps the rule that both sides refuse alike', 0.6, async function () {
     if (!H.handed) return false;
     return (await judged(H.node.run, [SYM_TITLE]))[0] === true;
-  }, test.limit.long, { why: 'it sends every garbage call to the provided node' });
+  }, { why: 'it sends every garbage call to the provided node' });
   test.run('the real branch, each <verb>.json alone describing its request and its reply, keeps the two one-place rules', 0.6, async function () {
     if (!H.handed) return false;
     return (await judged(H.node.run, ONE_TITLES)).every(function (v) { return v === true; }) || false;
-  }, test.limit.long, { why: 'it judges a real branch' });
+  }, { why: 'it judges a real branch' });
   test.run('a copy of that one folder whose script.js declares a verb the node does not serve is red on its verbs and its placing', 0.4, async function () {
     if (!H.handed) return false;
     const run = copyOf('wider', function (at) {
@@ -188,7 +188,7 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
     });
     const got = await judged(run, NEW_TITLES.slice(0, 2));
     return (got[0] === false && got[1] === false) || false;
-  }, test.limit.long, { why: 'it judges a changed copy against the provided node' });
+  }, { why: 'it judges a changed copy against the provided node' });
   test.run('a copy of that one folder whose verb takes another type than the node\'s breaks the rule that both sides refuse alike', 0.6, async function () {
     if (!H.handed) return false;
     const run = copyOf('drift', function (at) {
@@ -197,7 +197,7 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
       fs.writeFileSync(path.join(at, 'get.json'), JSON.stringify(get));
     });
     return (await judged(run, [SYM_TITLE]))[0] === false;
-  }, test.limit.long, { why: 'it sends every garbage call to the provided node' });
+  }, { why: 'it sends every garbage call to the provided node' });
   test.run('a copy of that one folder with its verbs\' arguments in its script.js and no reply described breaks the two one-place rules', 0.6, async function () {
     if (!H.handed) return false;
     const run = copyOf('copies', function (at) {
@@ -212,7 +212,7 @@ test.run('a planted cgi app that breaks it is red: publishes through the app ser
       fs.writeFileSync(path.join(at, 'script.js'), SCRIPT_OF(verbs));
     });
     return (await judged(run, ONE_TITLES)).every(function (v) { return v === false; }) || false;
-  }, test.limit.long, { why: 'it judges a changed copy' });
+  }, { why: 'it judges a changed copy' });
 }
 
 test.run('it starts no git for the tree: it reads the files it is handed in tools.files', 0.2, async function () {
@@ -229,7 +229,7 @@ test.run('it starts no git for the tree: it reads the files it is handed in tool
     const tools = { files: function () { listed += 1; return S.requireScript('spirit/testicle/run/none/script.js').filesOf(RUN_AT); }, run: RUN_AT, spirit: S, node: { node: null }, batch: batch, forbids: {} };
     for (const one of TWO) {
       const bodies = [];
-      tools.test = { limit: test.limit, run: function (t, sev, body) { bodies.push(body); }, over: function (t, sev, files, judgeOne) { bodies.push(async function () { const l = typeof files === 'function' ? await files() : files; if (Array.isArray(l)) for (const f of l.slice(0, 3)) await judgeOne(f); }); }, hold: function () {}, release: function () {}, after: function () {}, forScript: function (s, fn) { fn(); } };
+      tools.test = { run: function (t, sev, body) { bodies.push(body); }, over: function (t, sev, files, judgeOne) { bodies.push(async function () { const l = typeof files === 'function' ? await files() : files; if (Array.isArray(l)) for (const f of l.slice(0, 3)) await judgeOne(f); }); }, hold: function () {}, release: function () {}, after: function () {}, forScript: function (s, fn) { fn(); } };
       try { RULE.checks(one, tools); } catch (e) {  }
       for (const b of bodies) { try { await b(); } catch (e) {  } }
     }
@@ -238,4 +238,4 @@ test.run('it starts no git for the tree: it reads the files it is handed in tool
     await judge(true); await judge(false);
     return (asked === 0 && listed > 0) || false;
   } finally { Object.assign(jobs, was); }
-}, test.limit.slow, { why: 'it judges two scripts of the checkout four times, reading the tree' });
+}, { why: 'it judges two scripts of the checkout four times, reading the tree' });

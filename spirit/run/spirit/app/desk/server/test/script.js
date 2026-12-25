@@ -186,7 +186,7 @@ test.run('a desk server starts for this suite', 0.2, async function () {
   W.up = true;
   await call('subscribe', { branch: ID }, CW);
   return true;
-}, test.limit.slow, { why: 'it starts a desk server' });
+}, { why: 'it starts a desk server' });
 
 test.run('chat.search keeps the lines since a UTC time, and before one', 0.2, async function () {
   if (!W.up) return false;
@@ -200,7 +200,7 @@ test.run('chat.search keeps the lines since a UTC time, and before one', 0.2, as
   const since = said(await call('chat.search', { id: 'goal/G100.1', text: '', by: '', since: mid, before: 0, scope: '' }, CW));
   const before = said(await call('chat.search', { id: 'goal/G100.1', text: '', by: '', since: 0, before: mid, scope: '' }, CW));
   return (since.indexOf('zzNewerLine') !== -1 && since.indexOf('zzOlderLine') === -1 && before.indexOf('zzOlderLine') !== -1 && before.indexOf('zzNewerLine') === -1) || false;
-}, test.limit.quick);
+});
 
 const chatRowOf = async function (text) {
   for (let i = 0; i < 80; i++) {
@@ -219,16 +219,16 @@ const toIs = async function (text, word) {
 };
 test.run('a line "wsl, look here" is published with to wsl, to his pages and to a subscriber', 0.4, function () {
   return toIs('wsl, look here', 'wsl');
-}, test.limit.quick);
+});
 test.run('a line "all: your thoughts?" is published with to all', 0.4, function () {
   return toIs('all: your thoughts?', 'all');
-}, test.limit.quick);
+});
 test.run('a line "cw (a) leaves it clean", its word followed by a space, is published with to cw', 0.4, function () {
   return toIs('cw (a) leaves it clean', 'cw');
-}, test.limit.quick);
+});
 test.run('a line "The plainest rule" is published with to the, its first word lowercased, checked against nothing', 0.4, function () {
   return toIs('The plainest rule', 'the');
-}, test.limit.quick);
+});
 
 test.run('item.add with blocks makes an item of that title whose facts name the item it blocks', 0.4, async function () {
   if (!W.up) return false;
@@ -236,7 +236,7 @@ test.run('item.add with blocks makes an item of that title whose facts name the 
   if (!made || typeof made.id !== 'string' || !made.id) return false;
   const f = await facts(made.id);
   return (f.title === 'zz blocking item' && JSON.stringify(f).indexOf('"' + ITEMS[5] + '"') !== -1) || false;
-}, test.limit.quick);
+});
 
 const tablesOf = function () {
   const db = new DatabaseSync(path.join(W.scratch, 'state', 'desk.db'), { readOnly: true });
@@ -246,13 +246,13 @@ test.run('once the desk runs, its database has no rules, rule_drafts or rule_cha
   if (!W.up) return false;
   const t = tablesOf();
   return (t.indexOf('items') !== -1 && ['rules', 'rule_drafts', 'rule_chat'].every(function (n) { return t.indexOf(n) === -1; })) || false;
-}, test.limit.quick);
+});
 const itemOf = async function (id) { const r = await call('item.get', { id: id }, ANDY); let it = r.item; try { if (typeof it === 'string') it = JSON.parse(it); } catch (e) { it = null; } return it; };
 test.run('an item answers no rules and no phase rules', 0.2, async function () {
   if (!W.up) return false;
   const it = await itemOf(ITEMS[0]);
   return (!!it && !('rules' in it) && !('phaseRules' in it)) || false;
-}, test.limit.quick);
+});
 const askedWrong = async function (v) { try { return await W.client.ask({ [ID]: { [v]: { zzNoSuchArgument: 1 } } }); } catch (e) { return null; } };
 const servesVerb = async function (v) { const r = await askedWrong(v); return !!(r && r.status && r.status !== 503 && r.body && r.body.code !== 'no-such-verb'); };
 const lacksVerb = async function (v) { const r = await askedWrong(v); return !!(r && r.body && r.body.code === 'no-such-verb'); };
@@ -260,12 +260,12 @@ test.run('the desk serves listener, subscribe, unsubscribe and remote in server 
   if (!W.up) return false;
   const served = await Promise.all(['listener', 'subscribe', 'unsubscribe', 'remote'].map(servesVerb));
   return (served.every(Boolean) && await lacksVerb('streamListener')) || false;
-}, test.limit.quick);
+});
 test.run('a goal answers no rules and no phase rules', 0.2, async function () {
   if (!W.up) return false;
   const g = await itemOf(GOAL.id);
   return (!!g && !('rules' in g) && !('phaseRules' in g)) || false;
-}, test.limit.quick);
+});
 
 test.run('a goal pushed whole sends its seven rows several to a post, not one post a row', 0.2, async function () {
   if (!W.up) return false;
@@ -282,30 +282,30 @@ test.run('a goal pushed whole sends its seven rows several to a post, not one po
   const most = pushed.reduce(function (m, p) { return Math.max(m, wholeRows(p)); }, 0);
   const total = pushed.reduce(function (m, p) { return m + wholeRows(p); }, 0);
   return (total >= OTHER_ITEMS.length + 1 && most > 1) || false;
-}, test.limit.quick);
+});
 test.run('each post stays within one payload', 0.2, function () {
   if (!W.pushed) return false;
   return W.pushed.every(function (p) { return Buffer.byteLength(String(p.json), 'utf8') <= 16384; }) || false;
-}, test.limit.quick);
+});
 const currentRows = function (rows) { return rows.filter(function (r) { return r && typeof r === 'object' && typeof r.current === 'string' && !r.verb && !r.table; }); };
 test.run('a goal made current is published as one current row naming it, to his pages and to a subscriber', 0.4, function () {
   if (!W.up) return false;
   const toPages = currentRows(W.node.pages).filter(function (r) { return r.current === OTHER.id; });
   const toCw = currentRows(rowsTo(CW.key, 0)).filter(function (r) { return r.current === OTHER.id; });
   return (toPages.length === 1 && toCw.length === 1 && typeof toCw[0].change === 'number') || false;
-}, test.limit.quick);
+});
 test.run('the goal leaves design mode', 0.2, async function () {
   if (!W.up) return false;
   await call('press.make.current', { id: GOAL.id }, ANDY);
   const ended = await call('press.end.design', { id: GOAL.id }, ANDY);
   return !!ended.change || false;
-}, test.limit.quick);
+});
 
 test.run('his Go on an item with no file listed is taken', 0.2, async function () {
   if (!W.up) return false;
   const go = await call('press.go', { id: 'goal/G100.2' }, ANDY);
   return (!!go.change && go.ok !== false) || false;
-}, test.limit.quick);
+});
 
 
 test.run('a box write too big for one answer has the desk name the room of one answer', 0.2, async function () {
@@ -313,7 +313,7 @@ test.run('a box write too big for one answer has the desk name the room of one a
   const tooBig = await call('box.write', { id: 'goal/G100.4', text: 'x'.repeat(20000), version: 0 }, ANDY);
   W.room = tooBig && tooBig.extra && Number(tooBig.extra.max) > 0 ? Number(tooBig.extra.max) : 0;
   return W.room > 0 || false;
-}, test.limit.quick);
+});
 test.run('a box write to 80% of one answer lands', 0.2, async function () {
   if (!(W.room > 0)) return false;
   const v0 = (await facts('goal/G100.4')).version || 0;
@@ -322,7 +322,7 @@ test.run('a box write to 80% of one answer lands', 0.2, async function () {
   const red = 'y'.repeat(Math.ceil(W.room * 0.8));
   const big = await call('box.write', { id: 'goal/G100.4', text: red, version: v1 }, ANDY);
   return !!big.change || false;
-}, test.limit.quick);
+});
 test.run('after two box writes the desk keeps only the item\'s newest box, with the version it answers', 0.2, async function () {
   if (!(W.room > 0)) return false;
   const v = (await facts('goal/G100.4')).version || 0;
@@ -330,7 +330,7 @@ test.run('after two box writes the desk keeps only the item\'s newest box, with 
   let rows = [];
   try { rows = db.prepare('SELECT version FROM box WHERE goal = 100 AND item = 4').all(); } finally { db.close(); }
   return (v >= 2 && rows.length === 1 && Number(rows[0].version) === v) || false;
-}, test.limit.quick);
+});
 
 const FRESH = { key: 'MCowBQYDK2VwAyEA' + 'deskProductTestFRESH'.padEnd(43, 'A') + '=', label: 'fresh' };
 test.run('a subscribe with no since brings the current goal\'s facts whole, the goal and each of its six items', 0.2, async function () {
@@ -342,34 +342,34 @@ test.run('a subscribe with no since brings the current goal\'s facts whole, the 
   const plainIds = wholeOf(W.plainRows).map(function (r) { return String(r.item.id); });
   return (plain.subscribed === true && W.plainEnded && memberIds.every(function (id) { return plainIds.indexOf(id) !== -1; })) ||
     false;
-}, test.limit.quick);
+});
 test.run('a subscribe with no since brings no chat line, check or box, since it named no position to follow', 0.2, function () {
   if (!W.plainRows) return false;
   return (W.plainEnded && sideOf(W.plainRows).length === 0) || false;
-}, test.limit.quick);
+});
 test.run('a subscribe with since 0 is the same as one with no since', 0.2, async function () {
   if (!W.up) return false;
   const zero = W.node.sent.length;
   await call('subscribe', { branch: ID, since: 0 }, FRESH);
   await waitEnd(FRESH.key, zero);
   return (sideOf(rowsTo(FRESH.key, zero)).length === 0 && wholeOf(rowsTo(FRESH.key, zero)).length >= memberIds.length) || false;
-}, test.limit.quick);
+});
 
 
 test.run('the last entry of a push is its end mark, with full and end both true', 0.2, function () {
   if (!W.plainRows) return false;
   return isEnd(lastOf(W.plainRows)) || false;
-}, test.limit.quick);
+});
 test.run('the end mark comes once per push', 0.2, function () {
   if (!W.plainRows) return false;
   return W.plainRows.filter(isEnd).length === 1 || false;
-}, test.limit.quick);
+});
 test.run('a subscribe with no since brings the current row, naming the goal it pushes whole', 0.4, function () {
   if (!W.plainRows) return false;
   const goalRow = wholeOf(W.plainRows).filter(function (r) { return r.item.goal === ''; })[0];
   const cur = currentRows(W.plainRows);
   return (!!goalRow && cur.length === 1 && cur[0].current === String(goalRow.item.id)) || false;
-}, test.limit.quick);
+});
 
 
 const LIST_GOAL = { id: 'goal/G400', title: 'The list' };
@@ -380,33 +380,33 @@ const search = async function (ask, o) { const r = await ask('items.search', Obj
 test.run('a desk of its own starts for the search cases', 0.2, async function () {
   W.askS = await startDesk('desk-list', {}, [{ goal: LIST_GOAL, items: LIST_ITEMS.map(function (id) { return { id: id, title: 'Item ' + id }; }) }]);
   return !!W.askS || false;
-}, test.limit.slow, { why: 'it starts a desk server' });
+}, { why: 'it starts a desk server' });
 test.run('a search row holds only what the List draws, presses and filters on', 0.2, async function () {
   if (!W.askS) return false;
   const first = W.first = await search(W.askS);
   const extra = {};
   first.rows.forEach(function (row) { Object.keys(row).forEach(function (k) { if (LIST_FIELDS.indexOf(k) === -1 && !(row.goal === '' && GOAL_FIELDS.indexOf(k) !== -1)) extra[k] = true; }); });
   return (first.rows.length > 0 && !Object.keys(extra).length) || false;
-}, test.limit.quick);
+});
 test.run('the first search holds the current goal and all its 25 open items', 0.2, function () {
   const first = W.first;
   if (!first) return false;
   const openShown = LIST_ITEMS.filter(function (id) { return first.keys.indexOf(id) !== -1; });
   return (first.keys.indexOf(LIST_GOAL.id) !== -1 && openShown.length === LIST_ITEMS.length && !first.more) || false;
-}, test.limit.quick);
+});
 test.run('the goal\'s row carries the design state, as item.get says it', 0.2, async function () {
   if (!W.askS) return false;
   await W.askS('press.start.design', { id: LIST_GOAL.id }, ANDY);
   const goalRow = (await search(W.askS)).rows.filter(function (r) { return r.id === LIST_GOAL.id; })[0] || {};
   const whole = JSON.parse((await W.askS('item.get', { id: LIST_GOAL.id }, ANDY)).item || '{}');
   return ('design' in goalRow && goalRow.design === whole.design) || false;
-}, test.limit.quick);
+});
 test.run('the server still searches what the row no longer carries: a chat word finds its item first', 0.2, async function () {
   if (!W.askS) return false;
   await W.askS('chat.add', { id: 'goal/G400.20', text: 'zebrafinch' }, ANDY);
   const byChat = await search(W.askS, { text: 'zebrafinch' });
   return byChat.keys[0] === 'goal/G400.20' || false;
-}, test.limit.quick);
+});
 
 
 
@@ -417,26 +417,26 @@ const searchM = async function (o) { const r = await W.askM('items.search', Obje
 test.run('a desk of its own starts for the include closed filter', 0.2, async function () {
   W.askM = await startDesk('desk-mixed', {}, [{ goal: MIX_GOAL, items: MIX_ITEMS.map(function (id) { return { id: id, title: 'Item ' + id }; }) }]);
   return !!W.askM || false;
-}, test.limit.slow, { why: 'it starts a desk server' });
+}, { why: 'it starts a desk server' });
 test.run('with the 40 oldest items closed, a search without the filter shows only the 5 open ones', 0.2, async function () {
   if (!W.askM) return false;
   await W.askM('press.end.design', { id: MIX_GOAL.id }, ANDY);
   for (const id of CLOSED) await W.askM('press.close', { id: id }, ANDY);
   const without = await searchM({ includeClosed: false });
   return (without.filter(function (k) { return CLOSED.indexOf(k) !== -1; }).length === 0 && OPEN.every(function (k) { return without.indexOf(k) !== -1; })) || false;
-}, test.limit.slow, { why: 'it presses close on 40 items, one by one' });
+}, { why: 'it presses close on 40 items, one by one' });
 test.run('with the include closed filter every open item is still in the answer', 0.2, async function () {
   if (!W.askM) return false;
   const withC = W.withC = await searchM({ includeClosed: true });
   const missing = OPEN.filter(function (k) { return withC.indexOf(k) === -1; });
   return !missing.length || false;
-}, test.limit.quick);
+});
 test.run('with the include closed filter the open items come before the closed ones, and the closed ones show', 0.2, function () {
   const withC = W.withC;
   if (!withC) return false;
   const firstClosed = withC.findIndex(function (k) { return CLOSED.indexOf(k) !== -1; });
   return (firstClosed !== -1 && OPEN.every(function (k) { const at = withC.indexOf(k); return at !== -1 && at < firstClosed; })) || false;
-}, test.limit.quick);
+});
 
 
 const PG = { id: 'goal/G600', title: 'Presses' };
@@ -450,76 +450,76 @@ const refusedWith = function (r, code) { return !!r && !r.change && String(r.cod
 test.run('a desk of its own starts for the press verbs', 0.2, async function () {
   W.askP = await startDesk('dp', {}, [{ goal: PG, items: PI.map(function (id) { return { id: id, title: 'Item ' + id }; }) }, { goal: PO, items: [] }]);
   return !!W.askP || false;
-}, test.limit.slow, { why: 'it starts a desk server' });
+}, { why: 'it starts a desk server' });
 test.run('the desk serves no verb press that switches on what', 0.8, async function () {
   if (!W.askP) return false;
   const r = await W.askP('press', { id: PI[0], what: 'start-design' }, ANDY);
   return (!r.change && r.code === 'no-such-verb') || false;
-}, test.limit.quick);
+});
 test.run('press.go on an item of a goal in design is refused not-offered', 0.4, async function () {
   if (!W.askP) return false;
   return refusedWith(await pressed('go', PI[0]), 'not-offered') || false;
-}, test.limit.quick);
+});
 test.run('each of Andy\'s nine press verbs is refused a member as not-owner', 0.8, async function () {
   if (!W.askP) return false;
   const answers = [];
   for (const what of OWNERS) answers.push(await pressed(what, PI[0], CW));
   return answers.every(function (r) { return refusedWith(r, 'not-owner'); }) || false;
-}, test.limit.quick);
+});
 test.run('press.end-design on a goal ends its design', 0.4, async function () {
   if (!W.askP) return false;
   const r = await pressed('end-design', PG.id);
   return (took(r) && (await factsP(PG.id)).design === false) || false;
-}, test.limit.quick);
+});
 test.run('press.go sets the item running', 0.4, async function () {
   if (!W.askP) return false;
   W.goFrom = W.node.pages.length;
   const r = await pressed('go', PI[0]);
   return (took(r) && (await factsP(PI[0])).status === 'running') || false;
-}, test.limit.quick);
+});
 test.run('what press.go publishes says verb press and what go, as before', 0.8, async function () {
   if (!W.askP || W.goFrom === undefined) return false;
   const said = function () { return W.node.pages.slice(W.goFrom).some(function (r) { return r && r.verb === 'press' && r.what === 'go' && r.item && r.item.id === PI[0]; }); };
   for (let i = 0; i < 40 && !said(); i++) await sleep(50);
   return said() || false;
-}, test.limit.quick);
+});
 test.run('press.done marks the item done', 0.4, async function () {
   if (!W.askP) return false;
   const r = await pressed('done', PI[0]);
   return (took(r) && (await factsP(PI[0])).status === 'done') || false;
-}, test.limit.quick);
+});
 test.run('press.reopen puts a done item back in design', 0.4, async function () {
   if (!W.askP) return false;
   const r = await pressed('reopen', PI[0]);
   const f = await factsP(PI[0]);
   return (took(r) && f.design === true && f.status !== 'done') || false;
-}, test.limit.quick);
+});
 test.run('press.close closes an item', 0.4, async function () {
   if (!W.askP) return false;
   const r = await pressed('close', PI[1]);
   return (took(r) && (await factsP(PI[1])).status === 'closed') || false;
-}, test.limit.quick);
+});
 test.run('press.bring-back by a member brings a closed item back with its alert', 0.4, async function () {
   if (!W.askP) return false;
   const r = await pressed('bring-back', PI[1], CW);
   const f = await factsP(PI[1]);
   return (took(r) && f.status !== 'closed' && f.alert === true) || false;
-}, test.limit.quick);
+});
 test.run('press.design-complete by a member makes the item ready', 0.4, async function () {
   if (!W.askP) return false;
   const r = await pressed('design-complete', PI[2], CW);
   return (took(r) && (await factsP(PI[2])).status === 'ready') || false;
-}, test.limit.quick);
+});
 test.run('press.start-design puts an item in design', 0.4, async function () {
   if (!W.askP) return false;
   const r = await pressed('start-design', PI[3]);
   return (took(r) && (await factsP(PI[3])).design === true) || false;
-}, test.limit.quick);
+});
 test.run('press.go-all on a goal sets its waiting items running', 0.4, async function () {
   if (!W.askP) return false;
   const r = await pressed('go-all', PG.id);
   return (took(r) && (await factsP(PI[4])).status === 'running') || false;
-}, test.limit.quick);
+});
 test.run('press.make-current makes the goal current, published as the one current row', 0.4, async function () {
   if (!W.askP) return false;
   const from = W.node.pages.length;
@@ -527,13 +527,13 @@ test.run('press.make-current makes the goal current, published as the one curren
   const said = function () { return W.node.pages.slice(from).some(function (x) { return x && x.current === PG.id && !x.verb && !x.table; }); };
   for (let i = 0; i < 40 && !said(); i++) await sleep(50);
   return (took(r) && said()) || false;
-}, test.limit.quick);
+});
 test.run('press.abandon takes the goal off the search, closed ones included', 0.4, async function () {
   if (!W.askP) return false;
   const r = await pressed('abandon', PG.id);
   const found = await W.askP('items.search', { text: '', currentGoalOnly: false, goalsOnly: false, includeClosed: true }, ANDY);
   return (took(r) && Array.isArray(found.items) && !found.items.some(function (x) { return x.key === PG.id; })) || false;
-}, test.limit.quick);
+});
 test.run('press.start-design with an empty id, on a desk with nothing open, starts a new goal in design', 0.4, async function () {
   const ask = await startDesk('dn', {}, []);
   if (!ask) return false;
@@ -543,7 +543,7 @@ test.run('press.start-design with an empty id, on a desk with nothing open, star
   if (!found.items || found.items.length !== 1) return false;
   const made = await ask('item.get', { id: found.items[0].key }, ANDY);
   return JSON.parse(made.item || '{}').design === true || false;
-}, test.limit.slow, { why: 'it starts a desk server' });
+}, { why: 'it starts a desk server' });
 
 
 test.after(async function () {

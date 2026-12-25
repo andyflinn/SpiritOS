@@ -15,7 +15,7 @@ test.run('spirit/tempFolder/script.js exposes an object holding tempFolder and p
   const r = childNode.run({ args: ['-e', "require('./spirit/script.js'); let m = null; try { m = spirit.requireScript('spirit/tempFolder/script.js'); } catch (e) { m = null; } process.stdout.write(JSON.stringify({ t: typeof m, k: ['tempFolder', 'path'].map(function (k) { return m ? typeof m[k] : ''; }) }));"], cwd: run, limitMs: 20000 });
   let o = null; try { o = JSON.parse(r.stdout); } catch (e) { o = null; }
   return (!!o && o.t === 'object' && o.k.length === 2 && o.k.every(function (k) { return k === 'function'; })) || false;
-}, test.limit.quick);
+});
 
 const FILE = path.join(RUN, 'spirit', 'tempFolder', 'script.js');
 let T = null;
@@ -33,55 +33,55 @@ test.run('it loads through spirit.requireScript and stands at spirit.tempFolder'
   if (!fs.existsSync(FILE)) return false;
   T = spirit.requireScript('spirit/tempFolder/script.js').tempFolder;
   return typeof T === 'function' && !!spirit.tempFolder && spirit.tempFolder.tempFolder === T || false;
-}, test.limit.quick);
+});
 test.run('a job\'s folder is the system temp folder, then spirit, then the node, then the route', 0.4, function () {
   if (!T) return false;
   const d = T('spirit.app.zzJob', { run: FAKE_RUN }); made.push(path.join(os.tmpdir(), 'spirit', NODE));
   return d === path.join(os.tmpdir(), 'spirit', NODE, 'spirit.app.zzJob') && fs.statSync(d).isDirectory() || false;
-}, test.limit.quick);
+});
 test.run('a suite\'s path makes a folder of each of its parts', 0.4, function () {
   if (!T) return false;
   const d = T('spirit/zz/test/zzSuite', { run: FAKE_RUN });
   return d === path.join(os.tmpdir(), 'spirit', NODE, 'spirit', 'zz', 'test', 'zzSuite') && fs.statSync(d).isDirectory() || false;
-}, test.limit.quick);
+});
 test.run('the node is named by the first 16 hex characters of the sha256 of its key', 0.4, function () {
   if (!T) return false;
   return path.basename(path.dirname(T.path('zzRoute', { run: FAKE_RUN }))) === NODE || false;
-}, test.limit.quick);
+});
 test.run('two runs with different keys never share a folder', 0.4, function () {
   if (!T) return false;
   const other = fs.mkdtempSync(path.join(os.tmpdir(), 'spirit-tempFolder-run-')); made.push(other);
   fs.mkdirSync(path.join(other, 'spirit', 'state'), { recursive: true });
   fs.writeFileSync(path.join(other, 'spirit', 'state', 'identity.json'), JSON.stringify({ publicKey: 'zz-other-key' }));
   return T.path('zzRoute', { run: other }) !== T.path('zzRoute', { run: FAKE_RUN }) || false;
-}, test.limit.quick);
+});
 test.run('no process id is in the path', 0.4, function () {
   if (!T) return false;
   return T.path('spirit.app.zzJob', { run: FAKE_RUN }).split(path.sep).indexOf(String(process.pid)) === -1 || false;
-}, test.limit.quick);
+});
 test.run('asked again, it hands the folder back empty', 0.4, function () {
   if (!T) return false;
   const d = T('spirit.app.zzEmpty', { run: FAKE_RUN });
   fs.writeFileSync(path.join(d, 'left.txt'), 'left behind');
   const again = T('spirit.app.zzEmpty', { run: FAKE_RUN });
   return again === d && fs.readdirSync(d).length === 0 || false;
-}, test.limit.quick);
+});
 test.run('path names the same folder and makes nothing', 0.4, function () {
   if (!T) return false;
   const p = T.path('spirit.app.zzNever', { run: FAKE_RUN });
   return p === path.join(os.tmpdir(), 'spirit', NODE, 'spirit.app.zzNever') && !fs.existsSync(p) || false;
-}, test.limit.quick);
+});
 test.run('a route with an empty part, a . or .. part, or another character is refused', 0.4, function () {
   if (!T) return false;
   const bad = ['', 'a//b', '../x', 'a/./b', 'a b', 'a\\b', '/a', 'a/'];
   return bad.every(function (r) { try { T.path(r, { run: FAKE_RUN }); return false; } catch (e) { return /tempFolder:/.test(e.message); } }) || false;
-}, test.limit.quick);
+});
 test.run('a run with no key yet is named by its own path, hashed the same way', 0.2, function () {
   if (!T) return false;
   const bare = fs.mkdtempSync(path.join(os.tmpdir(), 'spirit-tempFolder-bare-')); made.push(bare);
   const want = crypto.createHash('sha256').update('run:' + path.resolve(bare)).digest('hex').slice(0, 16);
   return path.basename(path.dirname(T.path('zzRoute', { run: bare }))) === want || false;
-}, test.limit.quick);
+});
 
 function childMakes(route, stay) {
   const code = "require('./spirit/script.js'); const d = spirit.requireScript('spirit/tempFolder/script.js').tempFolder(" + JSON.stringify(route) + "); process.stdout.write(d + '\\n');" + (stay ? ' setInterval(function () {}, 1000);' : '');
@@ -98,7 +98,7 @@ test.run('a spot whose process has ended is removed by the next hand-out', 0.2, 
   if (!dir || !fs.existsSync(dir)) return false;
   made.push(T2.tempFolder('zzLeft/other'));
   return !fs.existsSync(dir) || false;
-}, test.limit.slow, { why: 'it runs a child process and waits for its end' });
+}, { why: 'it runs a child process and waits for its end' });
 test.run('a spot whose process still runs stays through another hand-out', 0.2, async function () {
   const T2 = S.requireScript('spirit/tempFolder/script.js');
   const kid = childMakes('zzLeft/alive', true);
@@ -108,14 +108,14 @@ test.run('a spot whose process still runs stays through another hand-out', 0.2, 
     made.push(T2.tempFolder('zzLeft/another'));
     return fs.existsSync(dir) || false;
   } finally { try { kid.kill(); } catch (e) {  } made.push(dir); }
-}, test.limit.slow, { why: 'it runs a child process and waits for its spot' });
+}, { why: 'it runs a child process and waits for its spot' });
 test.run('a process\'s own spot stays through its own next hand-out', 0.2, function () {
   const T2 = S.requireScript('spirit/tempFolder/script.js');
   const mine = T2.tempFolder('zzLeft/mine');
   made.push(mine);
   made.push(T2.tempFolder('zzLeft/mineToo'));
   return fs.existsSync(mine) || false;
-}, test.limit.quick);
+});
 
 const os2 = require('os');
 const ROOTS = path.join(os2.tmpdir(), 'spirit');
@@ -141,20 +141,20 @@ test.run('a hand-out in a fresh process sweeps three planted roots of other node
   const r = childNode.run({ args: ['-e', "require('./spirit/script.js'); const d = spirit.requireScript('spirit/tempFolder/script.js').tempFolder('zzSweepAll/one'); process.stdout.write(d);"], cwd: RUN, limitMs: 20000 });
   if (r.stdout) made.push(r.stdout);
   return (r.exitCode === 0 && !!r.stdout) || false;
-}, test.limit.slow, { why: 'it runs a hand-out in a child process' });
+}, { why: 'it runs a hand-out in a child process' });
 test.run('a spot of a dead process in another node\'s root is removed, and that root with it once no live owner is left', 0.2, function () {
   return (!!PLANT.dead && !fs.existsSync(PLANT.dead.spot) && !fs.existsSync(PLANT.dead.root)) || false;
-}, test.limit.quick);
+});
 test.run('a root no process owns, untouched for an hour, is removed whole', 0.2, function () {
   return (!!PLANT.none && !fs.existsSync(PLANT.none.root)) || false;
-}, test.limit.quick);
+});
 test.run('a root whose owner still runs stays, its spot with it, however old', 0.2, function () {
   const kept = !!PLANT.live && fs.existsSync(PLANT.live.spot);
   if (PLANT.live) try { fs.rmSync(PLANT.live.root, { recursive: true, force: true }); } catch (e) {  }
   return kept || false;
-}, test.limit.quick);
+});
 test.run('the socket file of a door stands directly in the system temp folder, short, the same for the same checkout and app, outside spirit/', 0.2, function () {
   const T = S.requireScript('spirit/tempFolder/script.js');
   const a = T.doorPath('/zzRoot', 'spirit/app/desk');
   return (a === T.doorPath('/zzRoot', 'spirit/app/desk') && a !== T.doorPath('/zzRoot', 'spirit/app/chat') && path.dirname(a) === os.tmpdir() && /^spirit-[0-9a-f]{12}-desk\.sock$/.test(path.basename(a)) && a.length < 107) || false;
-}, test.limit.quick);
+});

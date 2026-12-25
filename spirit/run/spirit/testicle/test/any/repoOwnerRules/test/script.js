@@ -16,7 +16,7 @@ function plant(side, rel, text) { return write(path.join(runOf(side), rel), text
 function plantRepo(side, rel, text) { return write(path.join(ROOT, side, rel), text); }
 async function verdict(side, scriptPath, title) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; for (const f of l) { if (!(await judge(f))) return false; } return true; } }); } };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; for (const f of l) { if (!(await judge(f))) return false; } return true; } }); } };
   RULE.checks(scriptPath, { test: T, run: runOf(side), spirit: SPIRIT, node: { node: null }, forbids: {} });
   const one = kept.filter(function (t) { return t.title === title; })[0];
   if (!one) return null;
@@ -39,16 +39,16 @@ const MADE = { owned: gitTree('owned'), unowned: gitTree('unowned'), plain: gitT
 const TITLE = 'a committed test/script.json needs spirit/repo/owner.json, the owner\'s key';
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('the planted repositories are git trees', 0.2, function () {
   return (MADE.owned && MADE.unowned && MADE.plain) || false;
-}, test.limit.quick);
+});
 test.run('a repository with a committed test/script.json and spirit/repo/owner.json keeps the rule', 0.8, async function () {
   return (await verdict('owned', '', TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a repository with a committed test/script.json and no spirit/repo/owner.json is red', 0.8, async function () {
   return (await verdict('unowned', '', TITLE)) === false;
-}, test.limit.quick);
+});
 test.run('a repository with no committed test/script.json needs no owner.json and keeps the rule', 0.8, async function () {
   return (await verdict('plain', '', TITLE)) === true;
-}, test.limit.quick);
+});

@@ -22,66 +22,66 @@ const W = S.seal(BOB.pub, FROM, TO, TEXT, AT);
 
 test.run('seal answers the wire object: sealed 1, the throwaway key, the nonce, the ciphertext', 0.2, function () {
   return (!!W && W.sealed === 1 && typeof W.e === 'string' && typeof W.n === 'string' && typeof W.c === 'string' && Buffer.from(W.n, 'base64').length === 12) || false;
-}, test.limit.quick);
+});
 test.run('what is carried does not hold the text', 0.2, function () {
   const wire = JSON.stringify(W) + Buffer.from(W.c, 'base64').toString('latin1');
   return (wire.indexOf(TEXT) === -1 && wire.indexOf('quokka') === -1) || false;
-}, test.limit.quick);
+});
 test.run('the recipient opens it: the text, and the time it was sealed', 0.2, function () {
   const o = S.open(BOB.priv, FROM, TO, W);
   return (!!o && o.text === TEXT && o.at === AT.getTime()) || false;
-}, test.limit.quick);
+});
 test.run('it opens from its JSON text as well', 0.2, function () {
   const o = S.open(BOB.priv, FROM, TO, JSON.stringify(W));
   return (!!o && o.text === TEXT) || false;
-}, test.limit.quick);
+});
 test.run('with no time given, the time sealed is now', 0.2, function () {
   const before = Date.now();
   const o = S.open(BOB.priv, FROM, TO, S.seal(BOB.pub, FROM, TO, 'x'));
   const at = o ? o.at : NaN;
   return (at >= before - 1000 && at <= Date.now() + 1000) || false;
-}, test.limit.quick);
+});
 test.run('each seal is its own: the same text twice gives another throwaway key, nonce and ciphertext', 0.2, function () {
   const again = S.seal(BOB.pub, FROM, TO, TEXT, AT);
   return (again.e !== W.e && again.n !== W.n && again.c !== W.c) || false;
-}, test.limit.quick);
+});
 
 test.run('another key cannot open it', 0.2, function () {
   return S.open(EVE.priv, FROM, TO, W) === null || false;
-}, test.limit.quick);
+});
 test.run('re-addressed, it does not open: another sender, or another recipient', 0.2, function () {
   const got = [S.open(BOB.priv, 'eve-signing-key', TO, W), S.open(BOB.priv, FROM, 'eve-signing-key', W)];
   return (got[0] === null && got[1] === null) || false;
-}, test.limit.quick);
+});
 test.run('a ciphertext changed by one byte does not open', 0.2, function () {
   const raw = Buffer.from(W.c, 'base64');
   raw[0] ^= 1;
   return S.open(BOB.priv, FROM, TO, Object.assign({}, W, { c: raw.toString('base64') })) === null || false;
-}, test.limit.quick);
+});
 test.run('a changed nonce or throwaway key does not open', 0.2, function () {
   const n = Buffer.from(W.n, 'base64'); n[0] ^= 1;
   const got = [S.open(BOB.priv, FROM, TO, Object.assign({}, W, { n: n.toString('base64') })), S.open(BOB.priv, FROM, TO, Object.assign({}, W, { e: sealKeys().pub }))];
   return (got[0] === null && got[1] === null) || false;
-}, test.limit.quick);
+});
 test.run('a ciphertext too short to hold its tag does not open', 0.2, function () {
   return S.open(BOB.priv, FROM, TO, Object.assign({}, W, { c: Buffer.alloc(16).toString('base64') })) === null || false;
-}, test.limit.quick);
+});
 test.run('no key, nothing sealed, or bad JSON opens nothing', 0.2, function () {
   const got = [S.open('', FROM, TO, W), S.open(BOB.priv, FROM, TO, { text: TEXT }), S.open(BOB.priv, FROM, TO, '{not json')];
   return got.every(function (x) { return x === null; }) || false;
-}, test.limit.quick);
+});
 test.run('seal refuses, null, with no recipient key, a bad one, or no sender or recipient named: never a plaintext', 0.2, function () {
   const got = [S.seal('', FROM, TO, TEXT), S.seal('bm90IGEga2V5', FROM, TO, TEXT), S.seal(BOB.pub, '', TO, TEXT), S.seal(BOB.pub, FROM, '', TEXT)];
   return got.every(function (x) { return x === null; }) || false;
-}, test.limit.quick);
+});
 
 test.run('isSealed says a seal, as an object or as its JSON, is sealed', 0.2, function () {
   return (S.isSealed(W) === true && S.isSealed(JSON.stringify(W)) === true) || false;
-}, test.limit.quick);
+});
 test.run('isSealed says a plain text, a card-like object, a seal missing a part, and bad JSON are not sealed', 0.2, function () {
   const got = ['hello', { card: 1 }, { sealed: 1, e: W.e, n: W.n }, { sealed: 2, e: W.e, n: W.n, c: W.c }, '{x', null].map(S.isSealed);
   return got.every(function (x) { return x === false; }) || false;
-}, test.limit.quick);
+});
 test.run('the seal\'s label names the construction and its version', 0.2, function () {
   return S.LABEL === 'spirit-seal-v1' || false;
-}, test.limit.quick);
+});

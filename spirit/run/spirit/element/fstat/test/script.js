@@ -80,56 +80,56 @@ function world(o) {
 let naming, media, own, w, V, kinds, viaLink, pieces, r1, seen, r2;
 test.run('spirit/element/fstat/script.js is there', 0.2, function () {
   return (fs.existsSync(FILE)) ? true : false;
-}, test.limit.quick);
+});
 test.run('spirit/element/fileViewer.js is gone', 0.2, function () {
   return (!fs.existsSync(path.join(RUN, 'spirit', 'element', 'fileViewer.js'))) ? true : false;
-}, test.limit.quick);
+});
 test.run('spirit/element/mediaViewer.js is gone', 0.2, function () {
   return (!fs.existsSync(path.join(RUN, 'spirit', 'element', 'mediaViewer.js'))) ? true : false;
-}, test.limit.quick);
+});
 test.run('no code names fileViewer', 0.2, function () {
   naming = codeNaming(/fileViewer/);
   return (!naming.length) ? true : false;
-}, test.limit.quick);
+});
 test.run('no code loads the mediaViewer element', 0.2, function () {
   media = codeNaming(/spirit\/element\/mediaViewer|element\.mediaViewer\b/);
   return (!media.length) ? true : false;
-}, test.limit.quick);
+});
 test.run('its users load spirit/element/fstat/script.js', 0.2, function () {
   return (codeNaming(/spirit\/element\/fstat\/script\.js/).length > 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('its code names neither the old shell, the owner app nor Open with', 0.2, function () {
   own = code(FILE);
   return (!!own && !/\.shell\b|renderAppOfFile|renderOpenWith|launcherId|open-with|owner-app/.test(own)) ? true : false;
-}, test.limit.quick);
+});
 test.run('it puts fstat on window.spirit.element, with create, read, mimeOf and kindOf, as fileViewer had them', 0.2, function () {
   w = world();
   V = w.E;
   return (!w.error && !!V && ['create', 'read', 'mimeOf', 'kindOf'].every(function (k) { return typeof V[k] === 'function'; })) ? true : false;
-}, test.limit.quick);
+});
 test.run('mimeOf reads the extension with case ignored, and a file with no extension is application/octet-stream', 0.2, function () {
   return (V.mimeOf('a/b.MD') === 'text/markdown' && V.mimeOf('noext') === 'application/octet-stream') ? true : false;
-}, test.limit.quick);
+});
 test.run('kindOf answers image, audio, video, code for text, javascript and json, or null', 0.2, function () {
   kinds = { 'image/png': 'image', 'audio/mpeg': 'audio', 'video/mp4': 'video', 'text/markdown': 'code', 'application/javascript': 'code', 'application/json': 'code', 'application/octet-stream': null };
   return (Object.keys(kinds).every(function (m) { return V.kindOf(m) === kinds[m]; })) ? true : false;
-}, test.limit.quick);
+});
 test.run('on a face the sealed link answers a read, with a leading slash dropped and each piece handed on', 0.2, async function () {
   viaLink = world({ link: true });
   pieces = [];
   r1 = await viaLink.E.read('/notes.md', function (p) { pieces.push(p); });
   return (viaLink.fetched[0] && viaLink.fetched[0][0] === 'link' && viaLink.fetched[0][1] === 'notes.md' && r1.status === 200 && pieces.length === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('at home the node\'s own GET answers a read, streamed, with each chunk handed on and the bytes joined', 0.2, async function () {
   seen = [];
   r2 = await V.read('docs/a b.md', function (p) { seen.push(p.length); });
   return (w.fetched[0] && w.fetched[0][1] === '/docs/a%20b.md' && r2.status === 200 && r2.bytes.length === 3 && short(seen) === short([2, 1])) ? true : false;
-}, test.limit.quick);
+});
 test.run('it asks fs.stat for the file and no annotations, since they are the node\'s only', 0.2, async function () {
   V.create(box(), { path: 'docs/a.md' });
   await settle();
   return (w.asked.some(function (a) { return a[0] === 'stat' && a[1] === 'docs/a.md'; }) && !w.asked.some(function (a) { return a[0] === 'annotations'; })) ? true : false;
-}, test.limit.quick);
+});
 test.run('with an old shell on the page it asks it nothing, neither the owner app nor Open with', 0.2, function () {
   return (w.shell.length === 0) ? true : false;
-}, test.limit.quick);
+});

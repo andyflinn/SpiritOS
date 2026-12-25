@@ -39,20 +39,20 @@ test.run('in node, requiring the interface spirit/net/script.js brings it, and i
   try { await Promise.resolve(S.requireScript('spirit/net/script.js')); } catch (e) { threw = e; }
   const X = S.net && S.net.client;
   return (!threw && !!X && typeof X === 'object') || false;
-}, test.limit.quick);
+});
 test.run('run beside spirit.client, it makes its branch there', 0.2, function () {
   try { w = world(); } catch (e) { w = null; return false; }
   return (!!w.X && typeof w.X === 'object') || false;
-}, test.limit.quick);
+});
 
 test.run('it has no reads yet', 0.2, function () {
   if (!w) return false;
   return Object.keys(w.X).length === 0 || false;
-}, test.limit.quick);
+});
 test.run('it translates nothing, so it adds no translator to spirit.client', 0.2, function () {
   if (!w) return false;
   return w.translators.length === 0 || false;
-}, test.limit.quick);
+});
 test.run('a job of every kind the node streams, and a rename, leave its branch\'s cache empty', 0.2, function () {
   if (!w) return false;
   w.job({ id: 'spirit.fs', data: { command: { op: 'createFile', path: 'a.txt' } } });
@@ -62,4 +62,4 @@ test.run('a job of every kind the node streams, and a rename, leave its branch\'
   w.job({ id: 'j1', kind: 'transient', status: 'running', app: { rows: [1] }, data: { row: { id: 1, publicKey: 'k' } } });
   w.D.takeRename({ key: 'k', caption: 'Bob' }, SENDER);
   return w.held() === 0 || false;
-}, test.limit.quick);
+});

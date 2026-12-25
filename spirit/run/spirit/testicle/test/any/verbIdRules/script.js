@@ -40,7 +40,7 @@ function checks(scriptPath, tools) {
     }('spirit'));
     return out.length ? out.sort() : null;
   };
-  test.over('no verb file declares an app id, a branch id or an api path as a 32-byte word', 0.5, files, ok, test.limit.quick);
+  test.over('no verb file declares an app id, a branch id or an api path as a 32-byte word', 0.5, files, ok);
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };

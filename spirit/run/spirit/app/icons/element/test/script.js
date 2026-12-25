@@ -43,7 +43,7 @@ test.run('a scratch node comes up with Icons switched on, and a Chrome page open
   W.chrome = await providedPage(findChrome());
   W.up = !!(W.node.up && !W.chrome.error && W.node.root);
   return W.up || false;
-}, test.limit.slow, { why: 'it starts a scratch node and opens Chrome' });
+}, { why: 'it starts a scratch node and opens Chrome' });
 test.run('the system set is read, and four glyphs it does not hold are found', 0.2, function () {
   if (!W.up) return false;
   const run = path.join(W.node.root, 'spirit', 'run');
@@ -56,41 +56,41 @@ test.run('the system set is read, and four glyphs it does not hold are found', 0
   W.ready = fresh.length >= 4 && !!W.sys;
   W.fresh = fresh;
   return W.ready || false;
-}, test.limit.quick);
+});
 test.run('the icons element loads through requireScript and mounts with spirit.app.icons.element.create, given a container', 0.2, async function () {
   if (!W.ready) return false;
   const made = await mount(W.chrome);
   W.mounted = made === 'made';
   return W.mounted || false;
-}, test.limit.slow, { why: 'it navigates a page to its node and mounts the element' });
+}, { why: 'it navigates a page to its node and mounts the element' });
 
 test.run('the add row has an icon to paste, its keywords, comma separated, and Add', 0.2, async function () {
   if (!W.mounted) return false;
   W.drew = !!(await until(function () { return W.chrome.evaluate('!!' + field('glyph') + ' && !!' + field('keywords') + ' && !!' + button('Add')); }, 10000));
   return W.drew || false;
-}, test.limit.quick);
+});
 test.run('the add row carries ➕', 0.2, async function () {
   if (!W.drew) return false;
   return await W.chrome.evaluate('document.getElementById("box").innerHTML.indexOf("➕") !== -1') ? true : false;
-}, test.limit.quick);
+});
 test.run('the icon field comes first, then its keywords', 0.2, async function () {
   if (!W.drew) return false;
   return await W.chrome.evaluate('(function () { var g = ' + field('glyph') + ', k = ' + field('keywords') + '; return !!(g.compareDocumentPosition(k) & Node.DOCUMENT_POSITION_FOLLOWING); }())') ? true : false;
-}, test.limit.quick);
+});
 test.run('the list shows the set, with its first glyph among it', 0.2, async function () {
   if (!W.drew) return false;
   return await until(function () { return rows(W.chrome).then(function (t) { return t.indexOf(W.sys) !== -1; }); }, 8000) ? true : false;
-}, test.limit.quick);
+});
 test.run('an Add with no icon says paste an icon first', 0.2, async function () {
   if (!W.drew) return false;
   W.t0 = read(W.SET);
   await add(W.chrome, '', 'nothing');
   return await until(function () { return text(W.chrome).then(function (t) { return t.indexOf('paste an icon first') !== -1; }); }, 3000) ? true : false;
-}, test.limit.quick);
+});
 test.run('an Add with no icon writes nothing', 0.2, async function () {
   if (!W.drew) return false;
   return read(W.SET) === W.t0 || false;
-}, test.limit.quick);
+});
 
 test.run('an Add writes the new glyph with its keywords, split at the commas', 0.2, async function () {
   if (!W.drew) return false;
@@ -99,19 +99,19 @@ test.run('an Add writes the new glyph with its keywords, split at the commas', 0
   const wrote = await until(function () { return Promise.resolve(JSON.stringify(inSet()[W.fresh[0]]) === '["first","one"]'); }, 10000);
   W.p1 = await posts();
   return wrote ? true : false;
-}, test.limit.quick);
+});
 test.run('the Add asked spirit.app.icons.icon.add, the app\'s own branch', 0.2, function () {
   if (!W.p1) return false;
   return W.p1.some(function (p) { return (/"call"\s*:\s*"spirit\.app\.icons\.icon\.add"/).test(p); }) || false;
-}, test.limit.quick);
+});
 test.run('the Add asked nothing of the fs branch', 0.2, function () {
   if (!W.p1) return false;
   return !W.p1.some(function (p) { return (/"call"\s*:\s*"fs\./).test(p); }) || false;
-}, test.limit.quick);
+});
 test.run('the list shows the new glyph with no reload', 0.2, async function () {
   if (!W.drew) return false;
   return await until(function () { return rows(W.chrome).then(function (t) { return t.indexOf(W.fresh[0]) !== -1; }); }, 8000) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('adding a glyph already in the set opens its dialog, with its keywords in it and Remove', 0.2, async function () {
   if (!W.drew) return false;
@@ -119,68 +119,68 @@ test.run('adding a glyph already in the set opens its dialog, with its keywords 
   await add(W.chrome, W.fresh[0], 'again');
   const opened = await until(function () { return W.chrome.evaluate('(function () { var k = Array.prototype.filter.call(document.querySelectorAll("#box input"), function (i) { return i.getClientRects().length && !/icon|keyword/i.test(String(i.placeholder || "")); })[0]; return !!k && /first/.test(k.value) && !!' + button('Remove this icon') + '; }())'); }, 5000);
   return opened ? true : false;
-}, test.limit.quick);
+});
 test.run('adding a duplicate leaves the set unwritten', 0.2, function () {
   if (!W.drew) return false;
   return read(W.SET) === W.t1 || false;
-}, test.limit.quick);
+});
 
 test.run('the duplicate\'s dialog is a panel over the whole face, with the glyph on it and the add row under it', 0.2, async function () {
   if (!W.drew) return false;
   W.wasOver = !!(await until(function () { return W.chrome.evaluate(OVER()).then(function (v) { return v === 'over'; }); }, 5000));
   return W.wasOver || false;
-}, test.limit.quick);
+});
 test.run('closing the dialog brings the face back, with the add row on top', 0.2, async function () {
   if (!W.drew) return false;
   await W.chrome.evaluate('(function () { var c = Array.prototype.filter.call(document.querySelectorAll("#box .app-container-close"), function (x) { return x.offsetParent !== null; }).pop(); if (c) c.click(); return !!c; }())');
   const back = await until(function () { return W.chrome.evaluate('(function () { var g = ' + field('glyph') + '; if (!g) return false; var gr = g.getBoundingClientRect(); var top = document.elementFromPoint(gr.left + 2, gr.top + 2); return top === g || g.contains(top); }())'); }, 5000);
   return W.wasOver && back ? true : false;
-}, test.limit.quick);
+});
 test.run('a press on the icon\'s row opens its dialog over the face too', 0.2, async function () {
   if (!W.drew) return false;
   await W.chrome.evaluate('(function () { var rows = Array.prototype.filter.call(document.querySelectorAll("#box tr, #box .list-row"), function (r) { return r.getClientRects().length && String(r.textContent).indexOf(' + JSON.stringify(W.fresh[0]) + ') !== -1; }); var hit = rows[0]; if (!hit) return false; var leaf = Array.prototype.filter.call(hit.querySelectorAll("*"), function (e) { return !e.children.length && e.getClientRects().length; })[0] || hit; leaf.click(); return true; }())');
   return await until(function () { return W.chrome.evaluate(OVER()).then(function (v) { return v === 'over'; }); }, 5000) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('a change of the icon\'s keywords writes them', 0.2, async function () {
   if (!W.drew) return false;
   await W.chrome.evaluate('(function () { var k = Array.prototype.filter.call(document.querySelectorAll("#box input"), function (i) { return i.getClientRects().length && !/icon|keyword/i.test(String(i.placeholder || "")); })[0]; k.value = "changed, again"; k.dispatchEvent(new Event("change", { bubbles: true })); return true; }())');
   return await until(function () { return Promise.resolve(JSON.stringify(inSet()[W.fresh[0]]) === '["changed","again"]'); }, 8000) ? true : false;
-}, test.limit.quick);
+});
 test.run('Remove is an armingButton: a first press arms it', 0.2, async function () {
   if (!W.drew) return false;
   await W.chrome.evaluate('(function () { var b = ' + REMOVE + '; if (b) b.click(); return !!b; }())');
   W.wasArmed = !!(await until(armed, 5000));
   return W.wasArmed;
-}, test.limit.quick);
+});
 test.run('the first press of Remove removes nothing', 0.2, function () {
   if (!W.drew) return false;
   return W.fresh[0] in inSet() || false;
-}, test.limit.quick);
+});
 test.run('a click elsewhere disarms Remove, so the button resets back to its original state', 0.2, async function () {
   if (!W.drew) return false;
   await W.chrome.evaluate('(function () { var b = ' + REMOVE + '; var l = b && b.closest(".app-container"); var t = (l && (l.querySelector(".panel-heading") || l.querySelector("label"))) || document.body; t.click(); return true; }())');
   return W.wasArmed && !!(await until(function () { return armed().then(function (a) { return !a; }); }, 5000));
-}, test.limit.quick);
+});
 test.run('after the disarm still nothing is removed', 0.2, function () {
   if (!W.drew) return false;
   return W.fresh[0] in inSet() || false;
-}, test.limit.quick);
+});
 test.run('a second press of Remove removes the icon from the set', 0.2, async function () {
   if (!W.drew) return false;
   await W.chrome.evaluate('(function () { var b = ' + REMOVE + '; if (b) b.click(); return !!b; }())');
   await until(armed, 5000);
   await W.chrome.evaluate('(function () { var b = ' + REMOVE + '; if (b) b.click(); return !!b; }())');
   return await until(function () { return Promise.resolve(!(W.fresh[0] in inSet())); }, 8000) ? true : false;
-}, test.limit.quick);
+});
 test.run('once the icon is removed, its dialog closes', 0.2, async function () {
   if (!W.drew) return false;
   return await until(function () { return W.chrome.evaluate('!' + REMOVE); }, 5000) ? true : false;
-}, test.limit.quick);
+});
 test.run('the list lets the removed icon go with no reload', 0.2, async function () {
   if (!W.drew) return false;
   return await until(function () { return rows(W.chrome).then(function (t) { return t.indexOf(W.fresh[0]) === -1; }); }, 8000) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('a second page shows the set', 0.2, async function () {
   if (!W.drew) return false;
@@ -190,31 +190,31 @@ test.run('a second page shows the set', 0.2, async function () {
   const m2 = await mount(other);
   W.second = m2 === 'made' && !!(await until(function () { return rows(other).then(function (t) { return t.indexOf(W.sys) !== -1; }); }, 10000));
   return W.second || false;
-}, test.limit.slow, { why: 'it opens a second page in Chrome and waits' });
+}, { why: 'it opens a second page in Chrome and waits' });
 test.run('the other page shows the second new glyph, added on the first, with no reload', 0.2, async function () {
   if (!W.second) return false;
   await W.other.evaluate('window.__posts = []; true');
   await add(W.chrome, W.fresh[1], 'second');
   return await until(function () { return rows(W.other).then(function (t) { return t.indexOf(W.fresh[1]) !== -1; }); }, 10000) ? true : false;
-}, test.limit.quick);
+});
 test.run('the other page asked no search of its own for the new glyph', 0.2, async function () {
   if (!W.second) return false;
   const asked = JSON.parse(await W.other.evaluate('JSON.stringify(window.__posts || [])'));
   return !asked.some(function (p) { return (/"op"\s*:\s*"search"/).test(p); }) || false;
-}, test.limit.quick);
+});
 test.run('an icon deleted elsewhere leaves the other page too', 0.2, async function () {
   if (!W.second) return false;
   await W.chrome.evaluate('(function () { window.__posts = []; return true; }())');
   await W.other.evaluate('window.__posts = []; true');
   await icondelete(W.node, W.fresh[1]);
   return await until(function () { return rows(W.other).then(function (t) { return t.indexOf(W.fresh[1]) === -1; }); }, 10000) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('destroy empties its container', 0.2, async function () {
   if (!W.mounted) return false;
   const empty = await W.chrome.evaluate('(function () { window.made.destroy(); return document.getElementById("box").children.length === 0; }())');
   return empty === true || false;
-}, test.limit.quick);
+});
 
 function icondelete(node, glyph) {
   return labCall(node.port, 'spirit.app.icons.icon.delete', { glyph: glyph }).then(function (r) { return r.text; });

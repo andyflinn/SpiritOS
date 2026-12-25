@@ -22,13 +22,13 @@ function appApp() {
   test.run('the shell app, spirit/app/appSelector.js and spirit/app/appSelector/ are gone', 0.4, function () {
     const gone = ['spirit/app/shell', 'spirit/app/appSelector', 'spirit/app/appSelector.js'].filter(function (p) { return isDir(p) || isFile(p) || TREE.some(function (f) { return f.indexOf(p + '/') === 0; }); });
     return !gone.length ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the app branch is intrinsic, its six parts (changeAppIcon to serverDEBUG) standing in spirit/element/search/app/', 0.4, function () {
     const parts = ['spirit/element/search/app/changeAppIcon/script.js', 'spirit/element/search/app/changeAppLabel/script.js', 'spirit/element/search/app/detail/script.js',
       'spirit/element/search/app/rowFormAppActive/script.js', 'spirit/element/search/app/rowFormToggle/script.js', 'spirit/element/search/app/serverDEBUG/script.js'];
     const missing = parts.filter(function (p) { return !isFile(p); });
     return !missing.length ? true : false;
-  }, test.limit.quick);
+  });
 }
 appApp();
 
@@ -47,10 +47,10 @@ test.over('no app manifest carries shell.true; mount and tile stay its own, and 
   try { j = JSON.parse(fs.readFileSync(path.join(RUN, f), 'utf8')); } catch (e) { return false; }
   if (!j || typeof j !== 'object') return false;
   return !Object.prototype.hasOwnProperty.call(j, 'shell');
-}, test.limit.quick);
+});
 test.run('spirit/app/app/, the shell app, is gone: the one shell is spirit/element/script.js', 0.2, function () {
   return (!fs.existsSync(path.join(RUN, 'spirit', 'app', 'app')) && fs.existsSync(path.join(RUN, 'spirit/element/script.js'))) || false;
-}, test.limit.quick);
+});
 }
 
 const FORBIDS_NAMES = [];

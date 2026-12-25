@@ -40,50 +40,50 @@ let inNode, CACHE, DESK_API, w, wb, wt, threw, wn, ws, chat, checks, wm;
 
 test.run('spirit/app/desk/client/script.js is there', 0.2, function () {
   return (fs.existsSync(FILE)) ? true : false;
-}, test.limit.quick);
+});
 test.run('in node, required by an appServer that subscribes, it answers a cache with keep, shed and answer', 0.2, function () {
   inNode = (function () { try { return require(FILE); } catch (e) { return {}; } }());
   CACHE = inNode && inNode.cache;
   return (!!CACHE && ['keep', 'shed', 'answer'].every(function (f) { return typeof CACHE[f] === 'function'; })) ? true : false;
-}, test.limit.quick);
+});
 test.run('the desk branch\'s api.js holds its verbs alone, with no cache', 0.2, function () {
   DESK_API = (function () { try { return require(path.join(RUN, 'spirit', 'app', 'desk', 'script.js')); } catch (e) { return {}; } }());
   return (!('cache' in DESK_API)) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('with the store it answers the desk branch\'s data with published and took', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
   w = world();
   return (!!w.X && typeof w.X.published === 'function' && typeof w.X.took === 'function') ? true : false;
-}, test.limit.quick);
+});
 
 test.run('goal.whole keeps the item\'s facts and leaves the current goal as it is', 0.2, function () {
   if (!w) return false;
   w.job(whole(it('goal/G9.1', 'goal/G9')));
   return (w.item('goal/G9.1') && w.item('goal/G9.1').title === 'goal/G9.1' && w.current() === '') ? true : false;
-}, test.limit.quick);
+});
 test.run('a current row makes its goal the current one', 0.2, function () {
   if (!w) return false;
   w.job(cur('goal/G11', 1));
   const named = w.current() === 'goal/G11';
   w.job(cur('goal/G9', 1));
   return (named && w.current() === 'goal/G9') ? true : false;
-}, test.limit.quick);
+});
 test.run('an item as a JSON string is read', 0.2, function () {
   if (!w) return false;
   w.job({ verb: 'goal.whole', item: JSON.stringify(it('goal/G9', '')) });
   return (!!w.item('goal/G9')) ? true : false;
-}, test.limit.quick);
+});
 test.run('facts with no id, broken JSON or a non-object keep nothing', 0.2, function () {
   if (!w) return false;
   w.job({ verb: 'goal.whole', item: { title: 'no id' } }); w.job({ verb: 'goal.whole', item: '{broken' }); w.job(null); w.job('text');
   return (w.ids().length === 2) ? true : false;
-}, test.limit.quick);
+});
 test.run('a row that is not goal.whole is kept and drops nothing', 0.2, function () {
   if (!w) return false;
   w.job({ verb: 'item.row', item: it('goal/G7.1', 'goal/G7') });
   return (w.current() === 'goal/G9' && w.item('goal/G9.1') && w.item('goal/G7.1')) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('a second goal pushed whole and named by a current row becomes current, and the first goal\'s items, parts and boxes stay in the cache', 0.2, function () {
   if (!w) return false;
@@ -91,57 +91,57 @@ test.run('a second goal pushed whole and named by a current row becomes current,
   w.job(whole(it('goal/G8.1', 'goal/G8')));
   w.job(cur('goal/G8', 2));
   return (w.current() === 'goal/G8' && !!w.item('goal/G9.1') && !!w.item('goal/G9') && !!w.part('goal/G9.1') && w.part('goal/G9.1').box === 'the box' && !!w.item('goal/G7.1')) ? true : false;
-}, test.limit.quick);
+});
 test.run('the new goal\'s row is kept', 0.2, function () {
   if (!w) return false;
   return (!!w.item('goal/G8.1')) ? true : false;
-}, test.limit.quick);
+});
 test.run('a row of the new goal that came before it was pushed stays', 0.2, function () {
   if (!w) return false;
   w.job({ verb: 'item.row', item: it('goal/G6.1', 'goal/G6') });
   w.job(whole(it('goal/G6', '')));
   w.job(cur('goal/G6', 3));
   return (w.current() === 'goal/G6' && w.item('goal/G6.1') && w.item('goal/G6')) ? true : false;
-}, test.limit.quick);
+});
 test.run('an old goal\'s goal.whole rows replayed after the current row leave the current goal as it is', 0.2, function () {
   if (!w) return false;
   w.job(whole(it('goal/G48.1', 'goal/G48', { status: 'closed' })));
   w.job(whole(it('goal/G48.2', 'goal/G48', { status: 'closed' })));
   return (w.current() === 'goal/G6' && !!w.item('goal/G48.1')) ? true : false;
-}, test.limit.quick);
+});
 test.run('a current row with an empty goal, or one that is no string, changes nothing', 0.2, function () {
   if (!w) return false;
   w.job(cur('', 4)); w.job(cur(5, 4)); w.job(cur(null, 4));
   return (w.current() === 'goal/G6') ? true : false;
-}, test.limit.quick);
+});
 test.run('a goal.whole of the current goal drops nothing', 0.2, function () {
   if (!w) return false;
   w.job(whole(it('goal/G6.2', 'goal/G6')));
   return (w.item('goal/G6.1') && w.item('goal/G6.2')) ? true : false;
-}, test.limit.quick);
+});
 test.run('a removed row deletes its facts and its parts', 0.2, function () {
   if (!w) return false;
   w.job({ item: it('goal/G6.2', 'goal/G6'), removed: true });
   return (!w.item('goal/G6.2') && !w.part('goal/G6.2')) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('the change heard is raised to 5 and not lowered by 3', 0.2, function () {
   if (!w) return false;
   w.job({ change: 5, verb: 'item.row', item: it('goal/G6.1', 'goal/G6') });
   w.job({ change: 3, verb: 'item.row', item: it('goal/G6.1', 'goal/G6') });
   return (w.change() === 5) ? true : false;
-}, test.limit.quick);
+});
 test.run('a change that is not a number is not taken', 0.2, function () {
   if (!w) return false;
   w.job({ change: '9', verb: 'item.row', item: it('goal/G6.1', 'goal/G6') });
   return (w.change() === 5) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('a single row is taken as it comes', 0.2, function () {
   wb = world();
   wb.job({ verb: 'goal.whole', item: it('goal/G9.3', 'goal/G9') });
   return (wb.item('goal/G9.3')) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('item.box is kept as the box and its version, as a number', 0.2, function () {
   wt = world();
@@ -150,30 +150,30 @@ test.run('item.box is kept as the box and its version, as a number', 0.2, functi
   wt.job({ verb: 'item.row', item: it('goal/G5.1', 'goal/G5') });
   wt.X.took('item.box', { id: 'goal/G9.1' }, { box: 'B', version: '4' });
   return (wt.part('goal/G9.1').box === 'B' && wt.part('goal/G9.1').version === 4) ? true : false;
-}, test.limit.quick);
+});
 test.run('item.chat is kept as chat and chatMore, beside what was kept', 0.2, function () {
   if (!wt) return false;
   wt.X.took('item.chat', { id: 'goal/G9.1' }, { chat: [{ by: 'a', at: '1', text: 't' }], chatMore: true });
   return (wt.part('goal/G9.1').chat.length === 1 && wt.part('goal/G9.1').chatMore === true && wt.part('goal/G9.1').box === 'B') ? true : false;
-}, test.limit.quick);
+});
 test.run('an item of another goal, or one with no row, keeps nothing', 0.2, function () {
   if (!wt) return false;
   wt.X.took('item.box', { id: 'goal/G5.1' }, { box: 'no' });
   wt.X.took('item.box', { id: 'goal/G4.4' }, { box: 'no' });
   return (!wt.part('goal/G5.1') && !wt.part('goal/G4.4')) ? true : false;
-}, test.limit.quick);
+});
 test.run('with no id, no answer, a box that is not a string, or another verb, nothing is kept and nothing is thrown', 0.2, function () {
   if (!wt) return false;
   threw = null;
   try { wt.X.took('item.box', {}, { box: 'x' }); wt.X.took('item.box', { id: 'goal/G9.1' }, null); wt.X.took('item.box', { id: 'goal/G9.1' }, { box: 5 }); wt.X.took('item.what', { id: 'goal/G9.1' }, { a: 1 }); } catch (e) { threw = e; }
   return (!threw && wt.part('goal/G9.1').box === 'B') ? true : false;
-}, test.limit.quick);
+});
 test.run('before any current row a part read is not kept, though its goal was pushed whole', 0.2, function () {
   wn = world();
   wn.job(whole(it('goal/G9.1', 'goal/G9')));
   wn.X.took('item.box', { id: 'goal/G9.1' }, { box: 'B' });
   return (!wn.part('goal/G9.1')) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('a box the stream brings is kept though the item was never read', 0.2, function () {
   ws = world();
@@ -182,25 +182,25 @@ test.run('a box the stream brings is kept though the item was never read', 0.2, 
   ws.job(cur('goal/G9', 1));
   ws.job({ table: 'box', id: 'goal/G9.1', row: { text: 'never read' } });
   return (!!ws.part('goal/G9.1') && ws.part('goal/G9.1').box === 'never read') ? true : false;
-}, test.limit.quick);
+});
 test.run('a chat line the stream brings is kept too, though the item was never read', 0.2, function () {
   if (!ws) return false;
   ws.job({ table: 'chat', id: 'goal/G9.2', row: { by: 'a', at: '1', text: 'unread line' } });
   return (!!ws.part('goal/G9.2') && Array.isArray(ws.part('goal/G9.2').chat) && ws.part('goal/G9.2').chat.some(function (l) { return l && l.text === 'unread line'; })) ? true : false;
-}, test.limit.quick);
+});
 test.run('the box and the chat line the stream brings are kept beside the chat read', 0.2, function () {
   if (!ws) return false;
   ws.X.took('item.chat', { id: 'goal/G9.1' }, { chat: [] });
   ws.job({ table: 'box', id: 'goal/G9.1', row: { text: 'x', version: 2 } });
   ws.job({ table: 'chat', id: 'goal/G9.1', row: { by: 'a', at: '1', text: 't' } });
   return (ws.part('goal/G9.1').box === 'x' && ws.part('goal/G9.1').version === 2 && Array.isArray(ws.part('goal/G9.1').chat) && ws.part('goal/G9.1').chat.some(function (l) { return l && l.text === 't'; })) ? true : false;
-}, test.limit.quick);
+});
 test.run('a box row replaces the box read, with its version', 0.2, function () {
   if (!ws) return false;
   ws.X.took('item.box', { id: 'goal/G9.1' }, { box: 'old', version: 1 });
   ws.job({ table: 'box', id: 'goal/G9.1', row: { text: 'new', version: 2 } });
   return (ws.part('goal/G9.1').box === 'new' && ws.part('goal/G9.1').version === 2) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('a new chat line joins, the same line by its by, at and text replaces, and a removed or row-less one changes nothing', 0.2, function () {
   if (!ws) return false;
@@ -211,7 +211,7 @@ test.run('a new chat line joins, the same line by its by, at and text replaces, 
   ws.job({ table: 'chat', id: 'goal/G9.1' });
   chat = ws.part('goal/G9.1').chat;
   return (chat.length === 2 && chat[0].taken === true && chat[1].text === 'u') ? true : false;
-}, test.limit.quick);
+});
 
 test.run('a new check joins, a decided one replaces in place, an answered one goes', 0.2, function () {
   if (!ws) return false;
@@ -222,14 +222,14 @@ test.run('a new check joins, a decided one replaces in place, an answered one go
   ws.job({ table: 'checks', id: 'goal/G9.1', row: { number: '2', state: 'answered' } });
   checks = ws.part('goal/G9.1').checks;
   return (JSON.stringify(checks.map(function (c) { return c.number + ':' + c.state; })) === '["1:decided","3:open"]') ? true : false;
-}, test.limit.quick);
+});
 test.run('a cleared check goes, and so does a removed one, by its number at', 0.2, function () {
   if (!ws) return false;
   ws.job({ table: 'checks', id: 'goal/G9.1', row: { number: '3', state: 'cleared' } });
   ws.job({ table: 'checks', id: 'goal/G9.1', removed: true, at: '1' });
   checks = ws.part('goal/G9.1').checks;
   return (checks.length === 0) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('a job of another module, or an app that is no object, keeps nothing', 0.2, function () {
   wm = world();
@@ -237,13 +237,13 @@ test.run('a job of another module, or an app that is no object, keeps nothing', 
   wm.job(cur('goal/G9', 1), 'spirit.app.files');
   wm.D.takeJob({ id: 'z', module: 'spirit.app.desk', data: {}, app: 'not an object' }, SENDER);
   return (!wm.item('goal/G9.1') && !wm.current()) ? true : false;
-}, test.limit.quick);
+});
 test.run('published takes a row handed to it directly', 0.2, function () {
   if (!wm) return false;
   wm.X.published(whole(it('goal/G9.1', 'goal/G9')));
   wm.X.published(cur('goal/G12', 1));
   return (wm.item('goal/G9.1') && wm.current() === 'goal/G12') ? true : false;
-}, test.limit.quick);
+});
 
 function code(f) { try { return fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1').replace(/<!--[\s\S]*?-->/g, ''); } catch (e) { return ''; } }
 const DESK = path.join(RUN, 'spirit', 'app', 'desk');
@@ -251,4 +251,4 @@ const DESK = path.join(RUN, 'spirit', 'app', 'desk');
 test.run('the desk page cache treats no goal/G0 apart', 0.2, function () {
   const cache = code(path.join(DESK, 'client', 'script.js'));
   return (!!cache && !/goal\/G0['"]/.test(cache)) ? true : false;
-}, test.limit.quick);
+});

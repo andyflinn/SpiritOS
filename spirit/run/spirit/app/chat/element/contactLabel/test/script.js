@@ -56,60 +56,60 @@ let box, boxed, plain, edit, b1, b2, b3, a2, unknown, failed, placed, waiting, l
 test.run('it registers spirit.app.chat.element.contactLabel with a create, and createContactLabel no more', 0.2, function () {
   made = PAGE_LOAD.runAsPage(FILE);
   return (made && typeof made.create === 'function' && (((window.spirit.app || {}).chat || {}).element || {}).contactLabel === made && !('createContactLabel' in window.spirit)) ? true : false;
-}, test.limit.quick);
+});
 test.run('create appends the label to the container it is given and answers it', 0.2, function () {
   box = createElement('div');
   boxed = made.create(box, { key: 'KA', caption: 'Anna' });
   return (box.children.length === 1 && box.children[0] === boxed && boxed.parentNode === box) ? true : false;
-}, test.limit.quick);
+});
 test.run('the label is a span of class contact-label, with contact-label-editable when editable and the caller\'s class added', 0.2, function () {
   plain = make({ key: 'KA', caption: 'Anna', className: 'x' });
   edit = make({ key: 'KA', caption: 'Anna', editable: true });
   return (plain.tagName === 'span' && plain.className === 'contact-label x' && edit.className === 'contact-label contact-label-editable') ? true : false;
-}, test.limit.quick);
+});
 test.run('the label holds a text span showing the caption given, and an error span', 0.2, function () {
   return (plain.children[0].className === 'contact-label-text' && plain.children[1].className === 'contact-label-error' && textOf(plain) === 'Anna') ? true : false;
-}, test.limit.quick);
+});
 test.run('a label given no caption is blank while unanswered, never the key', 0.2, function () {
   b1 = make({ key: 'KB' });
   b2 = make({ key: 'KB' });
   return (textOf(b1) === '' && textOf(b2) === '') ? true : false;
-}, test.limit.quick);
+});
 test.run('both labels show the book\'s caption, with contact.get asked once for the two', 0.2, async function () {
   await tick();
   return (textOf(b1) === 'Bert' && textOf(b2) === 'Bert' && gets('KB') === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a name already known draws at once, asking nothing', 0.2, function () {
   b3 = make({ key: 'KB' });
   return (textOf(b3) === 'Bert' && gets('KB') === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a caption given once is known to every later label of that key', 0.2, function () {
   a2 = make({ key: 'KA' });
   return (textOf(a2) === 'Anna' && gets('KA') === 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('when the book has no name, or the ask fails, the key shows', 0.2, async function () {
   unknown = make({ key: 'KU' });
   failed = make({ key: 'KX' });
   await tick();
   return (textOf(unknown) === 'KU' && textOf(failed) === 'KX') ? true : false;
-}, test.limit.quick);
+});
 test.run('a key the book could not name is asked again by the next label', 0.2, async function () {
   make({ key: 'KU' });
   await tick();
   return (gets('KU') === 2) ? true : false;
-}, test.limit.quick);
+});
 test.run('a rename of its key redraws it; other keys stand', 0.2, function () {
   rename({ key: 'KB', caption: 'Bertie' });
   return (textOf(b1) === 'Bertie' && textOf(b3) === 'Bertie' && textOf(plain) === 'Anna') ? true : false;
-}, test.limit.quick);
+});
 test.run('a rename is known to labels made after it', 0.2, function () {
   return (textOf(make({ key: 'KB' })) === 'Bertie') ? true : false;
-}, test.limit.quick);
+});
 test.run('a rename without a text caption is ignored', 0.2, function () {
   rename({ key: 'KB', caption: 7 });
   rename(null);
   return (textOf(b1) === 'Bertie') ? true : false;
-}, test.limit.quick);
+});
 test.run('a label that left the page stops listening; one never placed keeps listening', 0.2, function () {
   placed = make({ key: 'KP', caption: 'P' });
   waiting = make({ key: 'KP', caption: 'P' });
@@ -119,28 +119,28 @@ test.run('a label that left the page stops listening; one never placed keeps lis
   waiting.isConnected = false;
   rename({ key: 'KP', caption: 'P3' });
   return (textOf(placed) === 'P2' && textOf(waiting) === 'P3') ? true : false;
-}, test.limit.quick);
+});
 test.run('the listener of the label that left the page is off the document', 0.2, function () {
   listening = (doc.listeners['contact.rename'] || []).length;
   rename({ key: 'KP', caption: 'P4' });
   return ((doc.listeners['contact.rename'] || []).length === listening && textOf(placed) === 'P2') ? true : false;
-}, test.limit.quick);
+});
 test.run('a display label has no click', 0.2, function () {
   return (!(plain.listeners.click || []).length) ? true : false;
-}, test.limit.quick);
+});
 test.run('a click opens an input holding the caption, before the error span, the text hidden', 0.2, function () {
   edit.fire('click');
   input = inputOf(edit);
   return (input && input.className === 'contact-label-input' && input.value === 'Anna' && edit.children[0].hidden === true && edit.children.indexOf(input) === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('a second click opens no second input', 0.2, function () {
   edit.fire('click');
   return (edit.children.filter(function (c) { return c.tagName === 'input'; }).length === 1) ? true : false;
-}, test.limit.quick);
+});
 test.run('Escape closes the input and the text comes back', 0.2, function () {
   input.fire('keydown', { key: 'Escape' });
   return (!inputOf(edit) && edit.children[0].hidden === false) ? true : false;
-}, test.limit.quick);
+});
 test.run('an empty name asks nothing, and the input stays', 0.2, async function () {
   edit.fire('click');
   n = asked.length;
@@ -148,20 +148,20 @@ test.run('an empty name asks nothing, and the input stays', 0.2, async function 
   inputOf(edit).fire('keydown', { key: 'Enter' });
   await tick();
   return (asked.length === n && inputOf(edit)) ? true : false;
-}, test.limit.quick);
+});
 test.run('a name the rule refuses is said, and not asked', 0.2, async function () {
   inputOf(edit).value = 'far too long';
   inputOf(edit).fire('keydown', { key: 'Enter' });
   await tick();
   return (asked.length === n && whyOf(edit) === 'too long') ? true : false;
-}, test.limit.quick);
+});
 test.run('a refusal from the node is said, the name kept', 0.2, async function () {
   labelRefuse = 'node says no';
   inputOf(edit).value = 'Ann';
   inputOf(edit).fire('keydown', { key: 'Enter' });
   await tick();
   return (whyOf(edit) === 'node says no' && inputOf(edit) && textOf(edit) === 'Anna') ? true : false;
-}, test.limit.quick);
+});
 test.run('a good name is trimmed and asked of contact.label by the key', 0.2, async function () {
   labelRefuse = null;
   labelAnswer = { caption: 'Annie' };
@@ -170,10 +170,10 @@ test.run('a good name is trimmed and asked of contact.label by the key', 0.2, as
   await tick();
   lab = asked[asked.length - 1];
   return (lab.verb === 'contact.label' && lab.body.publicKey === 'KA' && lab.body.myLabel === 'Ann') ? true : false;
-}, test.limit.quick);
+});
 test.run('the caption the node answers is drawn and known, the input is closed and the error is cleared', 0.2, function () {
   return (textOf(edit) === 'Annie' && !inputOf(edit) && whyOf(edit) === '' && textOf(make({ key: 'KA' })) === 'Annie') ? true : false;
-}, test.limit.quick);
+});
 test.run('an answer with no caption draws the name typed', 0.2, async function () {
   labelAnswer = {};
   edit.fire('click');
@@ -181,7 +181,7 @@ test.run('an answer with no caption draws the name typed', 0.2, async function (
   inputOf(edit).fire('keydown', { key: 'Enter' });
   await tick();
   return (textOf(edit) === 'Anja') ? true : false;
-}, test.limit.quick);
+});
 test.run('a name the rule refuses is refused even while the label type is still loading: nothing is asked before it lands, and its refusal is said after', 0.4, async function () {
   let land = null;
   STANDS['spirit/type/string/label/script.js'] = new Promise(function (r) { land = r; });
@@ -196,7 +196,7 @@ test.run('a name the rule refuses is refused even while the label type is still 
   await tick(); await tick();
   STANDS['spirit/type/string/label/script.js'] = labelType;
   return (nothingYet && asked.length === before && whyOf(late) === 'too long' && inputOf(late)) ? true : false;
-}, test.limit.quick);
+});
 test.run('when the label type cannot be loaded, the label says so, its path and the reason, and asks nothing', 0.4, async function () {
   delete STANDS['spirit/type/string/label/script.js'];
   const lost = make({ key: 'KM', caption: 'Mo', editable: true });
@@ -207,4 +207,4 @@ test.run('when the label type cannot be loaded, the label says so, its path and 
   await tick(); await tick();
   STANDS['spirit/type/string/label/script.js'] = labelType;
   return (asked.length === before && whyOf(lost) === 'spirit/type/string/label/script.js could not be loaded: no stand-in for spirit/type/string/label/script.js') ? true : false;
-}, test.limit.quick);
+});

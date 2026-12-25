@@ -34,7 +34,7 @@ function checks(scriptPath, tools) {
   if (scriptPath) return;
   test.run('no script outside the lab module names the lab node folders', 0.8, function () {
     return named().length === 0 || false;
-  }, test.limit.quick);
+  });
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks };

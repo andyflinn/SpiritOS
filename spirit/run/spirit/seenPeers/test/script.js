@@ -48,45 +48,45 @@ const BOB = 'MCowBQYDK2VwAyEAbobbobbobbobbobbobbobbobbobbobbobbobbobbobb=';
 test.run('with no store and no rootDir it refuses, a thrown error: a caller with no store gets no memory', 0.2, function () {
   try { P.createSeenPeers({}); } catch (e) { return /needs a store/.test(e.message) || false; }
   return false;
-}, test.limit.quick);
+});
 test.run('with a rootDir it opens nodeStore there', 0.2, function () {
   const root = path.join(HOME, 'byRoot');
   const s = P.createSeenPeers({ rootDir: root });
   opened.push(nodeStore.open(root));
   return (s.note(ALICE, {}) === true && s.get(ALICE) !== null && fs.existsSync(path.join(root, 'spirit', 'state'))) || false;
-}, test.limit.quick);
+});
 
 const W = { s: null };
 test.run('a store opens on a scratch home with a planted clock', 0.2, function () {
   W.s = P.createSeenPeers({ store: freshStore(), now: tick });
   return !!W.s || false;
-}, test.limit.quick);
+});
 test.run('note with no key is refused, false, and writes nothing', 0.2, function () {
   if (!W.s) return false;
   return (W.s.note('', { label: 'x' }) === false && W.s.note('   ') === false && W.s.size() === 0) || false;
-}, test.limit.quick);
+});
 test.run('a peer noted is got back: its label, and seen as the moment it was noted', 0.2, function () {
   if (!W.s) return false;
   W.s.note(ALICE, { label: 'Alice', rank: P.HOST });
   const r = W.s.get(ALICE);
   return (!!r && r.label === 'Alice' && r.seen === clock && r.lastSeen === clock) || false;
-}, test.limit.quick);
+});
 test.run('a miss is null, never an empty shape', 0.2, function () {
   if (!W.s) return false;
   return (W.s.get(BOB) === null && W.s.get('') === null) || false;
-}, test.limit.quick);
+});
 test.run('rows are keyed by peer, so a peer noted a thousand times has one row', 0.2, function () {
   if (!W.s) return false;
   for (let i = 0; i < 50; i += 1) W.s.note(ALICE, { rank: P.ARRIVED });
   return W.s.size() === 1 || false;
-}, test.limit.quick);
+});
 test.run('no route is kept, so a row carries no route, via or road', 0.2, function () {
   if (!W.s) return false;
   W.s.note(ALICE, { rank: P.ARRIVED, route: 'https://relay.example', via: 'x' });
   const r = W.s.get(ALICE) || {};
   const found = Object.keys(r).filter(function (k) { return /route|via|road/i.test(k); });
   return (Object.keys(r).length > 0 && found.length === 0) || false;
-}, test.limit.quick);
+});
 
 test.run('a label learned is not blanked by a later note that has none, and seen still moves', 0.2, function () {
   if (!W.s) return false;
@@ -95,35 +95,35 @@ test.run('a label learned is not blanked by a later note that has none, and seen
   W.s.note(BOB, { rank: P.ARRIVED });
   const r = W.s.get(BOB);
   return (r.label === 'Bob' && r.seen > before) || false;
-}, test.limit.quick);
+});
 test.run('a worse-ranked label arriving later does not overwrite a better one', 0.2, function () {
   if (!W.s) return false;
   W.s.note(ALICE, { label: 'Alice (said by a partner)', rank: P.HEARSAY });
   const r = W.s.get(ALICE);
   return r.label === 'Alice' || false;
-}, test.limit.quick);
+});
 test.run('a label of the same or a better rank wins: the host\'s rename lands', 0.2, function () {
   if (!W.s) return false;
   W.s.note(ALICE, { label: 'Alice R.', rank: P.HOST });
   W.s.note(BOB, { label: 'Robert', rank: P.HOST });
   return (W.s.get(ALICE).label === 'Alice R.' && W.s.get(BOB).label === 'Robert') || false;
-}, test.limit.quick);
+});
 test.run('a note that names no rank is HEARSAY: it loses to a proved label and wins only an empty row', 0.2, function () {
   const s = P.createSeenPeers({ store: freshStore(), now: tick });
   s.note(ALICE, { label: 'proved', rank: P.PROVED });
   s.note(ALICE, { label: 'unstated' });
   s.note(BOB, { label: 'unstated' });
   return (s.get(ALICE).label === 'proved' && s.get(BOB).label === 'unstated' && s.get(BOB).labelRank === P.HEARSAY) || false;
-}, test.limit.quick);
+});
 test.run('the ranks are HOST 1, PROVED 2, ARRIVED 3 and HEARSAY 4, and the lower wins', 0.2, function () {
   return (P.HOST === 1 && P.PROVED === 2 && P.ARRIVED === 3 && P.HEARSAY === 4) || false;
-}, test.limit.quick);
+});
 
 test.run('a caller holding the moment the word was said passes it as seen, and that is stamped', 0.2, function () {
   const s = P.createSeenPeers({ store: freshStore(), now: tick });
   s.note(ALICE, { seen: 777 });
   return s.get(ALICE).seen === 777 || false;
-}, test.limit.quick);
+});
 test.run('presence is three-valued: nothing said is null, and a note saying nothing never marks somebody away', 0.2, function () {
   const s = P.createSeenPeers({ store: freshStore(), now: tick });
   s.note(ALICE, {});
@@ -133,20 +133,20 @@ test.run('presence is three-valued: nothing said is null, and a note saying noth
   const still = s.get(ALICE).present;
   s.note(ALICE, { present: false });
   return (none === null && still === true && s.get(ALICE).present === false) || false;
-}, test.limit.quick);
+});
 test.run('relay: true is kept, and the flag never goes back to false here', 0.2, function () {
   const s = P.createSeenPeers({ store: freshStore(), now: tick });
   s.note(ALICE, { relay: true });
   s.note(ALICE, { relay: false });
   s.note(ALICE, {});
   return s.get(ALICE).relay === true || false;
-}, test.limit.quick);
+});
 
 test.run('set writes a row\'s flags, the row made when there is none, and answers the row', 0.2, function () {
   const s = P.createSeenPeers({ store: freshStore(), now: tick });
   const r = s.set(BOB, { keep: true, myLabel: 'my Bob' });
   return (!!r && r.keep === true && r.myLabel === 'my Bob' && s.get(BOB).keep === true) || false;
-}, test.limit.quick);
+});
 test.run('listed is the kept and the owned rows only, so a peer merely seen is not listed', 0.2, function () {
   const s = P.createSeenPeers({ store: freshStore(), now: tick });
   s.note(ALICE, { label: 'seen only' });
@@ -154,26 +154,26 @@ test.run('listed is the kept and the owned rows only, so a peer merely seen is n
   s.set('MCowmine', { mine: true });
   const keys = s.listed().map(function (r) { return r.publicKey; }).sort();
   return keys.join() === [BOB, 'MCowmine'].sort().join() || false;
-}, test.limit.quick);
+});
 test.run('forget removes the row itself', 0.2, function () {
   const s = P.createSeenPeers({ store: freshStore(), now: tick });
   s.note(ALICE, {});
   s.note(BOB, {});
   s.forget(ALICE);
   return (s.get(ALICE) === null && s.get(BOB) !== null && s.size() === 1) || false;
-}, test.limit.quick);
+});
 test.run('reset empties the table', 0.2, function () {
   const s = P.createSeenPeers({ store: freshStore(), now: tick });
   s.note(ALICE, {});
   s.set(BOB, { keep: true });
   s.reset();
   return s.size() === 0 || false;
-}, test.limit.quick);
+});
 
 test.run('the default bound is twenty megabytes, Andy\'s anchor: "say 20 MBytes = 10 jpeg images"', 0.2, function () {
   const s = P.createSeenPeers({ store: freshStore() });
   return (P.MAX_BYTES === 20 * 1024 * 1024 && s.maxBytes === P.MAX_BYTES) || false;
-}, test.limit.quick);
+});
 test.run('there is no age limit, so a row a year old is not forgotten while there is room', 0.2, function () {
   let t = 0;
   const s = P.createSeenPeers({ store: freshStore(), now: function () { return t; } });
@@ -182,7 +182,7 @@ test.run('there is no age limit, so a row a year old is not forgotten while ther
   t = 1 + 400 * 24 * 3600 * 1000;
   s.note(BOB, {});
   return (s.get(ALICE) !== null && s.size() === 2) || false;
-}, test.limit.quick);
+});
 
 const F = { store: null, bytes: 0, kept: [], ignored: [], plain: [] };
 test.run('a store holds 600 rows with long labels, 20 kept, 40 ignored as the oldest, and the rest plain', 0.2, function () {
@@ -197,7 +197,7 @@ test.run('a store holds 600 rows with long labels, 20 kept, 40 ignored as the ol
   }
   F.bytes = s.bytes();
   return (s.size() === 600 && F.bytes > 0) || false;
-}, test.limit.quick);
+});
 test.run('over its bound it sheds plain rows first, oldest first, before an ignored one; never a kept one', 0.2, function () {
   if (!F.store) return false;
   const s = P.createSeenPeers({ store: F.store, maxBytes: Math.floor(F.bytes / 2) });
@@ -206,14 +206,14 @@ test.run('over its bound it sheds plain rows first, oldest first, before an igno
   const ignoredLeft = F.ignored.filter(function (k) { return s.get(k) !== null; }).length;
   const plainLeft = F.plain.filter(function (k) { return s.get(k) !== null; }).length;
   return (n < 600 && keptLeft === 20 && ignoredLeft === 40 && plainLeft < F.plain.length && s.bytes() <= s.maxBytes) || false;
-}, test.limit.quick);
+});
 test.run('a note sheds too: the bound holds after a write, not only when asked the size', 0.2, function () {
   if (!F.store) return false;
   const s = P.createSeenPeers({ store: F.store, maxBytes: Math.floor(F.bytes / 4) });
   s.note('MCowNEWONE', { label: 'n' });
   const onlyKept = F.kept.every(function (k) { return s.get(k) !== null; }) && F.store.contact.size() === F.kept.length;
   return (F.store.contact.bytes() <= s.maxBytes || onlyKept) && F.plain.every(function (k) { return s.get(k) === null; }) || false;
-}, test.limit.quick);
+});
 test.run('roomToAdd counts the store full when kept rows alone spend the cap; then a kept row needs no room, a new one is refused', 0.2, function () {
   if (!F.store) return false;
   const s = P.createSeenPeers({ store: F.store, maxBytes: 1 });
@@ -221,9 +221,9 @@ test.run('roomToAdd counts the store full when kept rows alone spend the cap; th
   const forKept = s.roomToAdd(F.kept[0]);
   const keptLeft = F.kept.filter(function (k) { return s.get(k) !== null; }).length;
   return (forNew === false && forKept === true && keptLeft === 20 && s.size() === 20) || false;
-}, test.limit.quick);
+});
 test.run('roomToAdd answers yes when there is room under the bound', 0.2, function () {
   const s = P.createSeenPeers({ store: freshStore(), now: tick });
   s.note(ALICE, {});
   return s.roomToAdd(BOB) === true || false;
-}, test.limit.quick);
+});

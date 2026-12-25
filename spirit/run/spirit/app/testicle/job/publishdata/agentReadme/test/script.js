@@ -24,48 +24,48 @@ let R, s, less, noWhen, m;
 test.run('its scratch folder lies outside the run folder, so it makes no folder at the run root', 0.2, function () {
   const rel = path.relative(RUN, TMP);
   return (/^\.\.([\\/]|$)/.test(rel) || path.isAbsolute(rel)) || false;
-}, test.limit.quick);
+});
 test.run('it exports write, summaryOf and machineOf', 0.2, function () {
   R = null;
   try { R = require(FILE); } catch (e) { return false; }
   return (R && typeof R.write === 'function' && typeof R.summaryOf === 'function' && typeof R.machineOf === 'function') ? true : false;
-}, test.limit.quick);
+});
 
 test.run('the members are the members the relay admits in 512 MB of RAM, every one at full blast', 0.2, function () {
   if (!R) return false;
   s = R.summaryOf(CAP);
   return (typeof limits.membersFor === 'function' && s && s.members === limits.membersFor(512, 100) && s.members > 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('the streams are the members times the streams of a seat, in 512 MB of RAM', 0.2, function () {
   if (!R) return false;
   return (s && s.streams === s.members * limits.SEAT_STREAMS && s.perMember === limits.SEAT_STREAMS && s.ramMB === 512) ? true : false;
-}, test.limit.quick);
+});
 test.run('the peers are 512 MB of disk over the measured bytes of a peer', 0.2, function () {
   if (!R) return false;
   return (s && s.peers === Math.floor(512 * MB / 2048) && s.diskMB === 512) ? true : false;
-}, test.limit.quick);
+});
 test.run('it carries when and at which commit capacity was measured', 0.2, function () {
   if (!R) return false;
   return (s && s.measuredAt === CAP.measuredAt && s.commit === CAP.commit) ? true : false;
-}, test.limit.quick);
+});
 test.run('more memory at rest is fewer members', 0.2, function () {
   if (!R) return false;
   less = R.summaryOf(Object.assign({}, CAP, { relayAtRestRss: 400 * MB }));
   return (less && less.members < s.members) ? true : false;
-}, test.limit.quick);
+});
 test.run('no measured peer bytes is 0 peers, not infinity', 0.2, function () {
   if (!R) return false;
   return (R.summaryOf(Object.assign({}, CAP, { perReachablePeerBytes: 0 })).peers === 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('no capacity, or no memory at rest measured, is null', 0.2, function () {
   if (!R) return false;
   return (R.summaryOf(null) === null && R.summaryOf({}) === null && R.summaryOf({ relayAtRestRss: 0 }) === null && R.summaryOf({ relayAtRestRss: 'x' }) === null) ? true : false;
-}, test.limit.quick);
+});
 test.run('when, left out, is 0, and commit an empty string', 0.2, function () {
   if (!R) return false;
   noWhen = R.summaryOf({ relayAtRestRss: 10 * MB });
   return (noWhen && noWhen.measuredAt === 0 && noWhen.commit === '') ? true : false;
-}, test.limit.quick);
+});
 
 const SUM = { text: '' };
 test.run('write puts the members a 512 MB relay serves with every stream full, and idle, in the Summary', 0.2, function () {
@@ -79,7 +79,7 @@ test.run('write puts the members a 512 MB relay serves with every stream full, a
   const line = '- A SpiritOS relay given 512 MB of RAM serves at least ' + n(limits.membersFor(512, 100)) + ' members with every stream full, and up to ' +
     n(limits.idleMembersFor(512, 100)) + ' idle ones.';
   return SUM.text.split('\n').indexOf(line) !== -1 || false;
-}, test.limit.quick);
+});
 
 const ROUND = function (nodes, senders, perPeer, slowest, fastest, average) { return { nodes: nodes, senders: senders, perSender: 60, perPeer: perPeer, posts: 60 * senders, slowest: slowest, fastest: fastest, average: average, refused: 0 }; };
 const ROUNDS = { divisor: 12,
@@ -103,43 +103,43 @@ test.run('write gives each round of group 1 a line naming its pairs with its slo
   try { R.write(out, 'wsl', { at: new Date('2026-12-01T10:00:00Z'), commit: 'abcdef1234567', summary: summary, details: [] }); } catch (e) { return false; }
   try { RD.lines = fs.readFileSync(path.join(out, 'README.md'), 'utf8').split('\n'); } catch (e) { return false; }
   return ORDER.slice(0, 3).every(function (o) { const i = lineOf(RD.lines, ROUNDS[o[0]][o[1]]); return i !== -1 && o[2].test(RD.lines[i]); }) || false;
-}, test.limit.quick);
+});
 test.run('write gives each round of group 2 a line naming its nodes with its slowest, fastest and average request', 0.2, function () {
   if (!RD.lines) return false;
   return ORDER.slice(3).every(function (o) { const i = lineOf(RD.lines, ROUNDS[o[0]][o[1]]); return i !== -1 && o[2].test(RD.lines[i]); }) || false;
-}, test.limit.quick);
+});
 test.run('the seven round lines run in round order, group 1 by its pairs then group 2 by its nodes, so the curve reads down the page', 0.2, function () {
   if (!RD.lines) return false;
   const at = ORDER.map(function (o) { return lineOf(RD.lines, ROUNDS[o[0]][o[1]]); });
   return (at.every(function (i) { return i !== -1; }) && at.every(function (i, k) { return k === 0 || i > at[k - 1]; })) || false;
-}, test.limit.quick);
+});
 const cellsOf = function (l) { return String(l).replace(/^\s*\|/, '').replace(/\|\s*$/, '').split('|').map(function (c) { return c.trim(); }); };
 const roundRow = function (g, k) { const i = RD.lines ? lineOf(RD.lines, ROUNDS[g][k]) : -1; return i === -1 ? null : cellsOf(RD.lines[i]); };
 test.run('a round with refused posts starts its row with ❌', 0.2, function () {
   const c = roundRow('pairs', '2');
   return (!!c && /^❌ /.test(c[0])) || false;
-}, test.limit.quick);
+});
 test.run('a round with refused posts shows its refused count as ❌ <n>', 0.2, function () {
   const c = roundRow('pairs', '2');
   return (!!c && c[c.length - 1] === '❌ 7') || false;
-}, test.limit.quick);
+});
 test.run('a round with no refused post starts its row with ✅', 0.2, function () {
   const c = roundRow('mesh', '4');
   return (!!c && /^✅ /.test(c[0])) || false;
-}, test.limit.quick);
+});
 test.run('a round with no refused post shows its refused count as a plain 0', 0.2, function () {
   const c = roundRow('mesh', '4');
   return (!!c && c[c.length - 1] === '0') || false;
-}, test.limit.quick);
+});
 const shownTime = function (cells, ms) { return cells.some(function (c) { return c.indexOf(String(ms)) !== -1 || c.indexOf(String(Math.round(ms / 100) / 10)) !== -1 || c.indexOf(Number(ms).toLocaleString('en-US')) !== -1; }); };
 test.run("each round's row carries its requests in all", 0.2, function () {
   if (!RD.lines) return false;
   return ORDER.every(function (o) { const c = roundRow(o[0], o[1]); const posts = ROUNDS[o[0]][o[1]].posts; return !!c && c.some(function (x) { return x.replace(/[^0-9]/g, '') === String(posts); }); }) || false;
-}, test.limit.quick);
+});
 test.run("each round's row carries its whole run time", 0.2, function () {
   if (!RD.lines) return false;
   return ORDER.every(function (o) { const c = roundRow(o[0], o[1]); return !!c && shownTime(c, TOTAL_MS[o[0]][o[1]]); }) || false;
-}, test.limit.quick);
+});
 test.run("every heading of the rounds' table is one word", 0.2, function () {
   if (!RD.lines) return false;
   const first = lineOf(RD.lines, ROUNDS.pairs['1']);
@@ -148,7 +148,7 @@ test.run("every heading of the rounds' table is one word", 0.2, function () {
   if (h < 0 || !/^\s*\|/.test(RD.lines[h])) return false;
   const heads = cellsOf(RD.lines[h]);
   return (heads.length > 1 && heads.every(function (x) { return /^\S+$/.test(x); })) || false;
-}, test.limit.quick);
+});
 const legendOf = function (lines) {
   const first = lineOf(lines, ROUNDS.pairs['1']);
   let h = first - 1;
@@ -168,25 +168,25 @@ test.run("below the rounds' table, each heading has a line of fine print saying 
   return L.heads.every(function (word) {
     return L.below.some(function (l) { const p = plain(l).replace(/^[-•·\s]+/, ''); const head = p.split(':')[0]; return p.indexOf(':') !== -1 && head.split(/\s*,\s*/).indexOf(word) !== -1 && p.length > head.length + 3; });
   }) || false;
-}, test.limit.quick);
+});
 const cellHas = function (cells, n) { return cells.some(function (c) { return hasFig(c, n); }); };
 test.run("each round's row shows its average queue wait", 0.2, function () {
   if (!RD.lines) return false;
   return ORDER.every(function (o) { const c = roundRow(o[0], o[1]); return !!c && cellHas(c, ROUNDS[o[0]][o[1]].wait); }) || false;
-}, test.limit.quick);
+});
 test.run("each round's row shows its average flight", 0.2, function () {
   if (!RD.lines) return false;
   return ORDER.every(function (o) { const c = roundRow(o[0], o[1]); return !!c && cellHas(c, ROUNDS[o[0]][o[1]].flight); }) || false;
-}, test.limit.quick);
+});
 test.run("each round's row shows the relay's processor time per request", 0.2, function () {
   if (!RD.lines) return false;
   return ORDER.every(function (o) { const c = roundRow(o[0], o[1]); return !!c && cellHas(c, ROUNDS[o[0]][o[1]].relay); }) || false;
-}, test.limit.quick);
+});
 test.run('the rounds table has one column more than the ten before, for the relay processor time', 0.2, function () {
   if (!RD.lines) return false;
   const L = legendOf(RD.lines);
   return (!!L && L.heads.length === 11) || false;
-}, test.limit.quick);
+});
 test.run('the Summary names the requests a second one relay carries on a full core, 1000 / its processor ms per request of the 6-node round', 0.2, function () {
   if (!RD.lines) return false;
   const at = RD.lines.indexOf('## Summary');
@@ -195,32 +195,32 @@ test.run('the Summary names the requests a second one relay carries on a full co
   while (end < RD.lines.length && !/^## /.test(RD.lines[end])) end += 1;
   const want = Math.round(1000 / ROUNDS.mesh['6'].relay);
   return RD.lines.slice(at + 1, end).some(function (l) { return /^\s*-\s/.test(l) && hasFig(l.replace(/,/g, ''), want); }) || false;
-}, test.limit.quick);
+});
 
 test.run('the machine\'s platform, arch and OS are this process\'s', 0.2, function () {
   if (!R) return false;
   fs.rmSync(TMP, { recursive: true, force: true });
   m = R.machineOf();
   return (m.platform === process.platform && m.arch === process.arch && m.os === os.type() + ' ' + os.release()) ? true : false;
-}, test.limit.quick);
+});
 test.run('the machine carries its total RAM, and the RAM used within it', 0.2, function () {
   if (!R) return false;
   return (m.totalRamBytes === os.totalmem() && m.usedRamBytes > 0 && m.usedRamBytes <= m.totalRamBytes) ? true : false;
-}, test.limit.quick);
+});
 test.run('the machine names node.js by its version and its path', 0.2, function () {
   if (!R) return false;
   return (m.node.version === process.version && m.node.path === process.execPath) ? true : false;
-}, test.limit.quick);
+});
 test.run('the machine carries a count of SpiritOS node processes', 0.2, function () {
   if (!R) return false;
   return (Number.isInteger(m.spiritNodes) && m.spiritNodes >= 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('the machine carries when it was asked', 0.2, function () {
   if (!R) return false;
   return (Number.isInteger(m.at) && Math.abs(Date.now() - m.at) < 60000) ? true : false;
-}, test.limit.quick);
+});
 test.run('listOf links every platform it is given, each once, sorted by name, whatever the system calls itself', 0.2, function () {
   if (!R) return false;
   const want = ['# Measurements exists for the following platforms', '', '- [debian-arm64](debian-arm64/README.md)', '- [fedora](fedora/README.md)', '- [freebsd](freebsd/README.md)', '- [opensuse-tumbleweed](opensuse-tumbleweed/README.md)', '- [ubuntu](ubuntu/README.md)', '- [windows](windows/README.md)', '- [wsl](wsl/README.md)', ''].join('\n');
   return R.listOf(['wsl', 'fedora', 'windows', 'opensuse-tumbleweed', 'ubuntu', 'freebsd', 'debian-arm64', 'fedora', '', 'README.md'.toUpperCase()]) === want || false;
-}, test.limit.quick);
+});

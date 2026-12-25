@@ -29,48 +29,48 @@ test.run('make is asked for the planted node\'s branch, spirit/app/thing/thing, 
   put = L.filter(function (e) { return e.call === 'thing.put' && !e.also; }).map(function (e) { return e.args; });
   ping = L.filter(function (e) { return e.call === 'thing.ping' && !e.also; }).map(function (e) { return e.args; });
   return (put.length > 0 && ping.length > 0) || false;
-}, test.limit.quick);
+});
 
 test.run('make answers JSON, typed as application/json with charset utf-8', 0.2, function () {
   if (!N) return false;
   return (N.type === 'application/json; charset=utf-8' && Array.isArray(L)) || false;
-}, test.limit.quick);
+});
 test.run('make answers null for an address that is not .json', 0.2, async function () {
   const got = await G.make({ module: 'spirit/app/thing/thing', ext: 'html', server: node });
   return got === null || false;
-}, test.limit.quick);
+});
 test.run('make answers null for a server that says nothing about itself', 0.2, async function () {
   const a = await G.make({ module: 'spirit/app/thing/thing', ext: 'json', server: {} });
   const b = await G.make({ module: 'spirit/app/thing/thing', ext: 'json' });
   return (a === null && b === null) || false;
-}, test.limit.quick);
+});
 test.run('the branch is the module\'s name, so a module of another name, with no verbs of its own in the tree, gets null', 0.2, async function () {
   const got = await G.make({ module: 'spirit/app/thing/other', ext: 'json', server: node });
   const none = await G.make({ module: 'spirit/app/x/thing', ext: 'json', server: { kind: 'node', verbs: function () { return { thing: {} }; } } });
   return (got === null && none === null) || false;
-}, test.limit.quick);
+});
 
 test.run('on a node each entry is a call naming <branch>.<verb>, with its args', 0.2, function () {
   if (!L) return false;
   const bad = L.filter(function (e) { return !/^thing\.(put|ping)$/.test(e.call) || !('args' in e); });
   return !bad.length || false;
-}, test.limit.quick);
+});
 test.run('on a node each verb also gets a call naming two verbs at once', 0.2, function () {
   if (!L) return false;
   const two = L.filter(function (e) { return e.also; }).map(function (e) { return e.call + '+' + e.also; }).sort();
   return JSON.stringify(two) === JSON.stringify(['thing.ping+thing.ping', 'thing.put+thing.put']) || false;
-}, test.limit.quick);
+});
 test.run('on a relay each entry is its ask, a body holding the verb and its args, and none names two verbs', 0.2, function () {
   if (!Array.isArray(Rl)) return false;
   const bad = Rl.filter(function (e) { return !e.body || Object.keys(e).length !== 1 || Object.keys(e.body).length !== 1 || ['put', 'ping'].indexOf(Object.keys(e.body)[0]) === -1; });
   return (Rl.length > 0 && !bad.length && Rl.length === L.length - 2) || false;
-}, test.limit.quick);
+});
 
 test.run('a verb that takes nothing is sent a string, a number, an array and an argument it does not declare', 0.2, function () {
   if (!L) return false;
   const want = JSON.stringify(['garbage', 12345, [1, 2, 3], { noSuchArgumentFromGarbage: 1 }]);
   return JSON.stringify(ping) === want || false;
-}, test.limit.quick);
+});
 test.run('every argument is given every type JSON.parse makes, and is left out, each alone with the others as declared', 0.2, function () {
   if (!L) return false;
   const keys = Object.keys(REQ);
@@ -87,7 +87,7 @@ test.run('every argument is given every type JSON.parse makes, and is left out, 
     });
   });
   return !miss.length || false;
-}, test.limit.quick);
+});
 test.run('the entries are pairs, not every combination, so any two arguments meet in every pairing of their kinds but both as declared', 0.2, function () {
   if (!L) return false;
   const keys = Object.keys(REQ);
@@ -103,33 +103,33 @@ test.run('the entries are pairs, not every combination, so any two arguments mee
     if (!seen.has(i + ':' + j + ':' + x + ':' + y)) miss.push(true);
   }
   return !miss.length || false;
-}, test.limit.quick);
+});
 test.run('pairs are fewer than every combination', 0.2, function () {
   if (!L) return false;
   return put.length < Math.pow(KINDS.length, Object.keys(REQ).length) || false;
-}, test.limit.quick);
+});
 test.run('there is an extraneous entry with every argument as declared and one the verb does not declare', 0.2, function () {
   if (!L) return false;
   const hit = put.some(function (a) { return a && Object.keys(a).length === 4 && a[EXTRA] === 1 && Object.keys(REQ).every(function (k) { return a[k] === REQ[k]; }); });
   return hit || false;
-}, test.limit.quick);
+});
 test.run('there is an entry with every argument nested 64 deep', 0.2, function () {
   if (!L) return false;
   const depth = function (v) { let n = 0; while (v && typeof v === 'object' && 'x' in v) { v = v.x; n++; } return n; };
   const hit = put.some(function (a) { return a && Object.keys(REQ).every(function (k) { return depth(a[k]) === 64; }); });
   return hit || false;
-}, test.limit.quick);
+});
 test.run('a string argument comes in the sizes 0, 1, 100 and 3/4 of the payload', 0.2, function () {
   if (!L) return false;
   const sizes = [0, 1, 100, Math.floor(limits.PAYLOAD_MAX * 3 / 4)];
   const miss = sizes.filter(function (n) { return !put.some(function (a) { return a && a.name === 'x'.repeat(n); }); });
   return !miss.length || false;
-}, test.limit.quick);
+});
 test.run('a string argument comes with every bad character: a NUL, a lone surrogate, controls, a quote, a backslash, a path piece', 0.2, function () {
   if (!L) return false;
   const miss = BADS.filter(function (re) { return !put.some(function (a) { return a && typeof a.name === 'string' && re.test(a.name); }); });
   return !miss.length || false;
-}, test.limit.quick);
+});
 
 test.run('the bad strings and the long one go alone, with every other argument as declared and nothing added', 0.2, function () {
   if (!L) return false;
@@ -137,7 +137,7 @@ test.run('the bad strings and the long one go alone, with every other argument a
   const bad = BADS.filter(function (re) { return !put.some(function (a) { return alone(a) && typeof a.name === 'string' && re.test(a.name); }); });
   const long = put.some(function (a) { return alone(a) && typeof a.name === 'string' && a.name.length > 1000; });
   return (!bad.length && long) || false;
-}, test.limit.quick);
+});
 test.run('every other entry breaks the shape with an argument of a wrong kind, an argument left out, or one the verb does not declare', 0.2, function () {
   if (!L) return false;
   const keys = Object.keys(REQ);
@@ -148,13 +148,13 @@ test.run('every other entry breaks the shape with an argument of a wrong kind, a
     return !(typeof a.name === 'string' && (a.name.length > 1000 || BADS.some(function (re) { return re.test(a.name); })));
   });
   return !passes.length || false;
-}, test.limit.quick);
+});
 test.run('no entry is the call exactly as the verb declares it', 0.2, function () {
   if (!L) return false;
   return !put.some(function (a) { return JSON.stringify(a) === JSON.stringify(REQ); }) || false;
-}, test.limit.quick);
+});
 test.run('a short plain string goes with an argument the verb does not declare', 0.2, function () {
   if (!L) return false;
   const shorts = put.filter(function (a) { return a && (a.name === '' || a.name === 'x' || a.name === 'x'.repeat(100)) && a.count === REQ.count && a.on === REQ.on; });
   return (shorts.length >= 3 && shorts.every(function (a) { return a[EXTRA] === 1; })) || false;
-}, test.limit.quick);
+});

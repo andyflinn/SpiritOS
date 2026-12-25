@@ -44,13 +44,13 @@ function every(tools) {
     if (typeof tools.before === 'function' && E.node.run) await tools.before(E.node.run);
     for (const id of SERVERS.servers) await labCall(E.node.port, 'spirit.app.active', { key: id, active: true });
     return true;
-  }, test.limit.slow, { why: 'it turns on, on the node it is handed, the servers it needs' });
+  }, { why: 'it turns on, on the node it is handed, the servers it needs' });
   const nodeUp = function () { return !!E.node && E.node.up && E.node.debug; };
 
   test.run('there are product scripts to require, each alone, on the node and on a page', 0.2, function () {
     E.req = productScripts(tools.run).filter(function (f) { return f !== 'spirit/script.js'; });
     return E.req.length > 100 || false;
-  }, test.limit.quick);
+  });
   test.run('some of the product scripts load on a page', 0.2, async function () {
     if (!nodeUp()) return false;
     const chrome = findChrome();
@@ -85,15 +85,15 @@ function every(tools) {
       try { if (pg.profile) fs.rmSync(pg.profile, { recursive: true, force: true }); } catch (e) {  }
     });
     return E.pageLoaded.length > 0 || false;
-  }, test.limit.long, { why: 'it loads each product script on a page in Chrome' });
+  }, { why: 'it loads each product script on a page in Chrome' });
   test.run('every product script that loads on a page stands on the spirit object under its own path', 0.4, function () {
     if (!E.pageLoaded) return false;
     return (E.pageLoaded.length > 0 && !E.pageBad.length) || false;
-  }, test.limit.quick);
+  });
   test.run('every element script\'s module.exports, a factory with a create, stands on the spirit object under its own path', 0.4, function () {
     if (!E.pageLoaded) return false;
     return (E.elementScripts.length > 0 && !E.noFactory.length) || false;
-  }, test.limit.quick);
+  });
 
   test.after(async function () {
     (E.pages || [E.page]).forEach(function (pg) { try { if (pg && pg.kid) pg.kid.kill(); } catch (e) {  } });

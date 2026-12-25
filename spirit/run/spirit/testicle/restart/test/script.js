@@ -20,17 +20,17 @@ test.run('the provided node\'s stop leaves its address answering nothing', 0.4, 
   RS.pid = pidOf(RS.n);
   RS.stopped = await (RS.busy = RS.r.stop());
   return (RS.stopped && !(await answersAt(RS.n.base))) || false;
-}, test.limit.slow, { why: 'it stops the provided node and waits until its address answers nothing' });
+}, { why: 'it stops the provided node and waits until its address answers nothing' });
 test.run('the provided node\'s start brings it back on the same address', 0.4, async function () {
   if (!RS.stopped) return false;
   RS.started = await (RS.busy = RS.r.start());
   return (RS.started && (await answersAt(RS.n.base))) || false;
-}, test.limit.slow, { why: 'it starts the provided node again and waits until it answers' });
+}, { why: 'it starts the provided node again and waits until it answers' });
 test.run('the node started again is noted as the lab node\'s, so the world\'s release stops it', 0.4, function () {
   if (!RS.started) return false;
   const now = pidOf(RS.n);
   return (!!now && now !== RS.pid) || false;
-}, test.limit.quick);
+});
 const parentOf = function (pid) {
   try {
     if (process.platform === 'win32') return Number(jobRun.runSync({ command: 'powershell', args: ['-NoProfile', '-Command', '(Get-CimInstance Win32_Process -Filter "ProcessId=' + pid + '").ParentProcessId'] }).stdout.trim());
@@ -48,13 +48,13 @@ test.run('the node started again is no process the suite left: its parent is not
   const e = envOf(pid);
   const clean = e === null ? process.platform === 'win32' : e.split('\0').every(function (kv) { return !/^SPIRIT_/.test(kv); });
   return (Number.isFinite(p) && p !== process.pid && clean) || false;
-}, test.limit.slow, { why: 'on Windows it asks PowerShell for the parent' });
+}, { why: 'on Windows it asks PowerShell for the parent' });
 test.run('the provided node\'s restart stops it and brings it back on the same address', 0.4, async function () {
   if (!RS.started) return false;
   const before = pidOf(RS.n);
   const up = await (RS.busy = RS.r.restart());
   return (up && (await answersAt(RS.n.base)) && pidOf(RS.n) !== before) || false;
-}, test.limit.slow, { why: 'it restarts the provided node and waits until it answers' });
+}, { why: 'it restarts the provided node and waits until it answers' });
 
 {
   let node, chrome, made, asked0 = 0;
@@ -74,19 +74,19 @@ test.run('the provided node\'s restart stops it and brings it back on the same a
     const linked = await H.until(function () { return chrome.evaluate('window.__r.up === true'); }, 15000);
     asked0 = await chrome.evaluate('window.__r.asked');
     return (!!first && !!linked) || false;
-  }, test.limit.slow, { setup: true, why: 'it opens Chrome on the provided node and waits for the stream' });
+  }, { setup: true, why: 'it opens Chrome on the provided node and waits for the stream' });
   test.run('when the node restarts under the search and the stream is back, the search asks once more by itself, nothing typed', 0.8, async function () {
     if (made !== 'made') return false;
     await (RS.busy = R.restarter(node).restart());
     if (!node.up) return false;
     const again = await H.until(function () { return chrome.evaluate('window.__r.asked > ' + asked0); }, 15000);
     return !!again || false;
-  }, test.limit.slow, { why: 'it restarts the node and waits for the search' });
+  }, { why: 'it restarts the node and waits for the search' });
   test.run('the new answer is merged, so the row the search held and the row it brought are both drawn', 0.8, async function () {
     if (made !== 'made') return false;
     const text = String(await chrome.evaluate('document.body.innerText'));
     return (text.indexOf('answer 1') !== -1 && text.indexOf('answer 2') !== -1) || false;
-  }, test.limit.slow, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
+  }, { why: 'it waits on a Chrome page, which takes past a second on Windows' });
   const free = async function () {
     if (free.done) return;
     free.done = true;
@@ -118,24 +118,24 @@ test.run('a persona row is made before the restart', 0.2, async function () {
   const made = await call(RS.n.base, AGENT + '.persona.add', { icon: '🧙', label: 'zzPersona', persona: 'zz' });
   RS.persona = made.body && made.body.id;
   return !!RS.persona || false;
-}, test.limit.slow, { setup: true, why: 'it switches the agent on and waits for its server' });
+}, { setup: true, why: 'it switches the agent on and waits for its server' });
 test.run('a restarted node starts the active agent\'s server', 0.2, async function () {
   if (!RS.started) return false;
   if (RS.agentWasOn === undefined) RS.agentWasOn = debugAnswers(await call(RS.n.base, AGENT + '.debug', {}));
   await call(RS.n.base, 'spirit.app.active', { key: AGENT, active: true });
   await serverUp(RS.n.base);
   return (await (RS.busy = RS.r.restart()) && await serverUp(RS.n.base)) ? true : false;
-}, test.limit.slow, { why: 'it restarts the provided node' });
+}, { why: 'it restarts the provided node' });
 test.run('after the restart, the agent\'s tile opens the app', 0.2, async function () {
   if (!RS.persona) return false;
   const r = await call(RS.n.base, AGENT + '.persona.search', { text: '' });
   return (r.status === 200 && !!r.body && Array.isArray(r.body.items)) || false;
-}, test.limit.quick);
+});
 test.run('the persona row made before the restart is there', 0.2, async function () {
   if (!RS.persona) return false;
   const r = await call(RS.n.base, AGENT + '.persona.search', { text: 'zzPersona' });
   return (r.status === 200 && !!r.body && (r.body.items || []).some(function (i) { return i.key === RS.persona || String(i.label).indexOf('zzPersona') !== -1; })) || false;
-}, test.limit.quick);
+});
 test.run('the server starts with DEBUG on after the node restarts too', 0.2, async function () {
   if (!RS.persona) return false;
   await call(RS.n.base, AGENT + '.debug', { on: true });
@@ -144,7 +144,7 @@ test.run('the server starts with DEBUG on after the node restarts too', 0.2, asy
   const on = (((await call(RS.n.base, AGENT + '.debug', {})).body) || {}).debug === true;
   await call(RS.n.base, AGENT + '.debug', { on: false });
   return on || false;
-}, test.limit.slow, { why: 'it restarts the node and waits for the server' });
+}, { why: 'it restarts the node and waits for the server' });
 
 const R_RESTART = R;
 test.forScript('spirit/element/search/icon/list/script.js', function () {
@@ -252,51 +252,51 @@ test.run('the provided node, a scratch relay and Chrome come up', 0.2, async fun
     return !!(await until(function () { return chrome.evaluate('window.__box.innerText').then(function (x) { return String(x).indexOf(lastOnly) === -1 && String(x).indexOf(glyph) === -1; }); }, 6000));
   };
   return true;
-}, test.limit.slow, { setup: true, why: 'it asks the provided node, starts a scratch relay and opens Chrome' });
+}, { setup: true, why: 'it asks the provided node, starts a scratch relay and opens Chrome' });
 
 test.run('the list is made', 0.2, async function () {
   if (!open) return false;
   await open(N.base + '/');
   one = await made();
   return one === 'made' ? true : false;
-}, test.limit.slow, { why: 'it opens the face page and makes the list' });
+}, { why: 'it opens the face page and makes the list' });
 test.run('it finds the file\'s last icon by its word', 0.2, async function () {
   if (one !== 'made') return false;
   return (await shows(lastWord, lastOnly)) ? true : false;
-}, test.limit.long, { why: 'it waits for the list to find the word' });
+}, { why: 'it waits for the list to find the word' });
 test.run('it does not find the glyph of the Icons app\'s own file', 0.2, async function () {
   if (one !== 'made') return false;
   return (await lacks('planted', PLANTED)) ? true : false;
-}, test.limit.slow, { why: 'it searches and waits for the rows before to go' });
+}, { why: 'it searches and waits for the rows before to go' });
 test.run('its file is spirit/iconSet.json', 0.2, async function () {
   if (one !== 'made') return false;
   atHome = await seen();
   return atHome.SET === SET ? true : false;
-}, test.limit.quick);
+});
 test.run('it reads that file and no other, through spirit.fs.api.loadFile', 0.2, function () {
   if (!atHome) return false;
   return JSON.stringify(atHome.asks) === JSON.stringify([SET]) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('the list watches the file\'s row, and the fs tree for a reconnect', 0.2, function () {
   if (!atHome) return false;
   return JSON.stringify(atHome.watches.slice().sort()) === JSON.stringify([SET, 'the tree']) ? true : false;
-}, test.limit.quick);
+});
 test.run('the rows stay after the stream connects', 0.2, async function () {
   if (one !== 'made') return false;
   await chrome.evaluate('window.__sameLoad = true; window.__back = 0; new Promise(function (r) { window.spirit.eventStream.subscribe({ onSnapshot: function () { r(1); }, onReconnect: function () { window.__back += 1; } }); })');
   return (await shows(lastWord, lastOnly)) ? true : false;
-}, test.limit.slow, { why: 'it waits for the stream, then for the list to find the word' });
+}, { why: 'it waits for the stream, then for the list to find the word' });
 test.run('a second list on the page has them too', 0.2, async function () {
   if (one !== 'made') return false;
   const two = await made();
   return two === 'made' && await shows(lastWord, lastOnly) ? true : false;
-}, test.limit.slow, { why: 'it makes a second list and waits for its rows' });
+}, { why: 'it makes a second list and waits for its rows' });
 test.run('the file was read once for both lists', 0.2, async function () {
   if (one !== 'made') return false;
   const asks = (await seen()).asks;
   return asks.length === 1 ? true : false;
-}, test.limit.quick);
+});
 test.run('the node goes away and comes back while the page stays open', 0.2, async function () {
   if (one !== 'made') return false;
   const RN = R_RESTART.restarter(N);
@@ -305,43 +305,43 @@ test.run('the node goes away and comes back while the page stays open', 0.2, asy
   await (RS.busy = RN.start());
   const back = await until(function () { return home(N.base, 'spirit.card').then(function (r) { return r.status === 200; }, function () { return false; }); }, 30000);
   return !!back ? true : false;
-}, test.limit.long, { why: 'it stops the provided node and waits for it to start again' });
+}, { why: 'it stops the provided node and waits for it to start again' });
 test.run('the rows are still there after the reconnect', 0.2, async function () {
   if (one !== 'made') return false;
   if (!(await until(function () { return chrome.evaluate('window.__back > 0'); }, 20000))) return false;
   return (await shows(lastWord, lastOnly)) ? true : false;
-}, test.limit.long, { why: 'it waits for the stream to come back, then for the list to find the word' });
+}, { why: 'it waits for the stream to come back, then for the list to find the word' });
 test.run('after the reconnect the file is not read again, since the page kept the set', 0.2, async function () {
   if (one !== 'made') return false;
   const asks = (await seen()).asks;
   return asks.length === 1 ? true : false;
-}, test.limit.quick);
+});
 test.run('all of this happens on the one load of the page', 0.2, async function () {
   if (one !== 'made') return false;
   return (await chrome.evaluate('window.__sameLoad === true')) === true ? true : false;
-}, test.limit.quick);
+});
 
 test.run('the open page has the changed file with no reload', 0.2, async function () {
   if (one !== 'made') return false;
   fs.writeFileSync(path.join(N.root, 'spirit', 'run', SET), JSON.stringify(Object.assign({}, set, { [PLANTED]: ['committedword'] })));
   return (await shows('committedword', PLANTED)) ? true : false;
-}, test.limit.long, { why: 'it waits for the changed file to reach the page' });
+}, { why: 'it waits for the changed file to reach the page' });
 test.run('the changed file arrives on the same load of the page', 0.2, async function () {
   if (one !== 'made') return false;
   return (await chrome.evaluate('window.__sameLoad === true')) === true ? true : false;
-}, test.limit.quick);
+});
 test.run('with the file put back, the page has the planted glyph no more', 0.2, async function () {
   if (one !== 'made') return false;
   fs.writeFileSync(path.join(N.root, 'spirit', 'run', SET), JSON.stringify(set));
   await chrome.evaluate(FINDS('committedword'));
   return !!(await until(function () { return chrome.evaluate('window.__box.innerText').then(function (x) { return String(x).indexOf(PLANTED) === -1; }); }, 6000)) ? true : false;
-}, test.limit.long, { why: 'it waits for the file put back to reach the page' });
+}, { why: 'it waits for the file put back to reach the page' });
 
 test.run('a real node has a real face, logged in', 0.2, async function () {
   if (!open) return false;
   F = await faceOf(N, R);
   return !!F.sid ? true : false;
-}, test.limit.long, { why: 'it logs a face in through the scratch relay' });
+}, { why: 'it logs a face in through the scratch relay' });
 test.run('a face with no star reads no set file', 0.8, async function () {
   if (!F || !F.sid) return false;
   FACE = 'http://' + NAME + '.' + DOMAIN + ':' + R.port + '/';
@@ -349,23 +349,23 @@ test.run('a face with no star reads no set file', 0.8, async function () {
   await open(FACE);
   const got = await chrome.evaluate('Promise.race([window.spirit.readyPromise.then(function () { return window.spirit.requireScript("spirit/fs/script.js"); }).then(function (f) { return f.loadFile(' + JSON.stringify(SET) + '); }).then(function (t) { return typeof t === "string" ? "read" : "none"; }, function () { return "none"; }), new Promise(function (r) { setTimeout(function () { r("none"); }, 10000); })])');
   return got === 'none' ? true : false;
-}, test.limit.slow, { why: 'it opens the face and waits up to 10 s' });
+}, { why: 'it opens the face and waits up to 10 s' });
 
 test.run('the star is put on at home', 0.2, async function () {
   if (!FACE) return false;
   const star = await home(N.base, 'spirit.contact.faceable', { key: R.relayKey, faceable: true });
   return star.status === 200 ? true : false;
-}, test.limit.slow, { why: 'it asks the node to put the star on' });
+}, { why: 'it asks the node to put the star on' });
 test.run('a fresh starred face has the set too', 0.2, async function () {
   if (!FACE) return false;
   await open(FACE);
   return (await made()) === 'made' && await shows(lastWord, lastOnly) ? true : false;
-}, test.limit.long, { why: 'it opens the face and waits for the rows' });
+}, { why: 'it opens the face and waits for the rows' });
 test.run('the starred faces get the set through one read of the file', 0.2, async function () {
   if (!FACE) return false;
   const asks = (await seen()).asks;
   return JSON.stringify(asks) === JSON.stringify([SET]) ? true : false;
-}, test.limit.quick);
+});
 });
 
 test.forScript('spirit/relay/server/script.js', function () {
@@ -500,7 +500,7 @@ test.run('a scratch node seated as the owner of a scratch relay comes up', 0.2, 
   const ownB = (await askNA(NA.a, 'spirit.branch', {})).body;
   NA.own = ownB && Array.isArray(ownB.branches) ? ownB.branches : null;
   return Array.isArray(NA.own) || false;
-}, test.limit.long, { setup: true, why: 'it starts a scratch relay and a scratch node, restarts the node and seats it; every relay check after it runs on them' });
+}, { setup: true, why: 'it starts a scratch relay and a scratch node, restarts the node and seats it; every relay check after it runs on them' });
 test.run('the relay answers the plain card ask as a node does: its receipt carries its node card, signed by the relay', 0.4, async function () {
   if (!NA.rk || !NA.stream) return false;
   const r = await askNA(NA.a, 'spirit.peer.post', { to: NA.rk, text: JSON.stringify({ v: 1, body: { card: true } }) });
@@ -514,7 +514,7 @@ test.run('the relay answers the plain card ask as a node does: its receipt carri
   }
   const fields = end && end.data.status === 'delivered' && typeof end.data.text === 'string' ? nodeCard.verify(end.data.text) : null;
   return (!!fields && fields.publicKey === NA.rk) || false;
-}, test.limit.long, { why: 'it waits up to 15 s for the card post to end' });
+}, { why: 'it waits up to 15 s for the card post to end' });
 async function peerAskNA(call, args, to) {
   const body = { call: call, args: args || {} };
   const code = 'const S = require(' + JSON.stringify(path.join(NA.a.run, 'spirit', 'script.js')) + ');' +
@@ -528,15 +528,15 @@ test.run('the relay answers spirit.branch, as introSpector asks any peer, with i
   const got = await peerAskNA('spirit.branch', {});
   NA.relayTree = got && Array.isArray(got.branches) ? got.branches : null;
   return (!!NA.relayTree && NA.relayTree.length > 0 && NA.relayTree.every(function (n) { return typeof n === 'string'; })) || false;
-}, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
+}, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
 test.run('the relay\'s branch names hold spirit.relay, one more branch beside a node\'s', 0.4, function () {
   return (!!NA.relayTree && NA.relayTree.indexOf('spirit.relay') !== -1) || false;
-}, test.limit.quick);
+});
 test.run('the relay\'s branch names hold every trunk branch a peer may reach that a node\'s own answer names, answered by the node\'s own code', 0.4, function () {
   if (!NA.relayTree || !NA.own) return false;
   const trunk = trunkNA(NA.own).filter(function (k) { return k !== 'spirit.peer'; });
   return (trunk.length > 0 && trunk.every(function (k) { return NA.relayTree.indexOf(k) !== -1; })) || false;
-}, test.limit.quick);
+});
 test.run('asked spirit.verb for spirit.relay, the relay answers its owner every verb of spirit/relay/script.js, sorted, nothing else', 0.4, async function () {
   if (!NA.rk || !NA.a) return false;
   const got = await peerAskNA('spirit.verb', { branch: 'spirit.relay', which: '' });
@@ -544,7 +544,7 @@ test.run('asked spirit.verb for spirit.relay, the relay answers its owner every 
   try { const v = ((await Promise.resolve(LOADER.requireScript('spirit/relay/script.js'))) || {}).verbs; own = (Array.isArray(v) ? v.slice() : Object.keys(v || {})).sort(); } catch (e) { own = []; }
   const verbs = got && Array.isArray(got.verbs) ? got.verbs : null;
   return (own.length > 0 && !!verbs && JSON.stringify(verbs) === JSON.stringify(own)) || false;
-}, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
+}, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
 const nodeStore = LOADER.requireScript('spirit/nodeStore/script.js');
 const ONE = { b: null, kb: '', streamB: null, labelled: null, seated: false };
 test.after(async function () {
@@ -587,10 +587,10 @@ test.run('a second scratch node, zzbee, comes up with the relay on its list and 
   await ONE.b.restart();
   ONE.streamB = listenNA(ONE.b);
   return true;
-}, test.limit.long, { why: 'it starts a scratch node and restarts it' });
+}, { why: 'it starts a scratch node and restarts it' });
 test.run('a claim on the relay writes the member\'s row in the relay\'s contact table, flagged member', 0.6, async function () {
   return !!(await rowUntil(NA.ka, function (x) { return x.member === true; }, 5000)) || false;
-}, test.limit.long, { why: 'it reads the relay\'s node.db for up to 5 s' });
+}, { why: 'it reads the relay\'s node.db for up to 5 s' });
 test.run('spirit.contact answers its owner the same verbs on the relay as on his own node', 0.4, async function () {
   if (!NA.a || !NA.rk) return false;
   const own = await askNA(NA.a, 'spirit.verb', { branch: 'spirit.contact', which: '' });
@@ -598,22 +598,22 @@ test.run('spirit.contact answers its owner the same verbs on the relay as on his
   const mine = own && own.body && Array.isArray(own.body.verbs) ? own.body.verbs.slice().sort() : null;
   const theirs = there && Array.isArray(there.verbs) ? there.verbs.slice().sort() : null;
   return (!!mine && mine.length > 0 && !!theirs && JSON.stringify(mine) === JSON.stringify(theirs)) || false;
-}, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
+}, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
 test.run('on the relay, a member row\'s label is the name the member sent', 0.4, function () {
   const r = relayRow(NA.ka);
   return (!!r && r.label === 'zzown') || false;
-}, test.limit.quick);
+});
 test.run('the owner gives a member his own name on the relay he owns', 0.2, async function () {
   if (!NA.a || !NA.rk) return false;
   ONE.labelled = await peerAskNA('spirit.contact.label', { publicKey: NA.ka, myLabel: 'Zzsecret' });
   return (!!ONE.labelled && ONE.labelled.ok !== false) || false;
-}, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
+}, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
 test.run('the owner\'s search on his relay matches his own name for a member', 0.4, async function () {
   if (!ONE.labelled) return false;
   const got = await peerAskNA('spirit.contact.search', { q: 'Zzsecret' });
   const items = got && Array.isArray(got.items) ? got.items : [];
   return items.some(function (i) { return i && i.key === NA.ka; }) || false;
-}, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
+}, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
 test.run('zzbee takes a seat on the relay by the owner\'s invite, and the owner holds a row for it', 0.2, async function () {
   if (!ONE.streamB || !NA.stream) return false;
   const inv = await relayAsk(NA.a, NA.stream, { invite: { label: 'zzbee', days: 1 } });
@@ -622,14 +622,14 @@ test.run('zzbee takes a seat on the relay by the owner\'s invite, and the owner 
   if (!(await claimed(ONE.b, { key: NA.rk, name: 'zzbee', invite: token, inviteLabel: 'zzbee' }))) return false;
   ONE.seated = await when(function () { return askNA(NA.a, 'spirit.peer.acquire', { publicKey: ONE.kb, publicLabel: 'Zz Bee' }).then(function (r) { return r.status === 201; }); }, 10000);
   return ONE.seated || false;
-}, test.limit.long, { why: 'it mints an invite through the relay and seats the second node' });
+}, { why: 'it mints an invite through the relay and seats the second node' });
 test.run('a stranger\'s search on the relay finds a member by the name the member sent', 0.4, async function () {
   if (!ONE.seated) return false;
   return !!(await when(async function () {
     ONE.byOwn = await relayAsk(ONE.b, ONE.streamB, { search: { q: 'zzown' } });
     return !!ONE.byOwn && ONE.byOwn.text.indexOf(NA.ka) !== -1;
   }, 15000)) || false;
-}, test.limit.long, { why: 'it posts a search to the relay and waits up to 15 s for its receipt' });
+}, { why: 'it posts a search to the relay and waits up to 15 s for its receipt' });
 test.run('a stranger\'s search on the relay is ranked by the members\' own names alone: the owner\'s own name for a member neither raises it nor is answered, nor are the face logins, the email or emailVerified', 0.6, async function () {
   if (!ONE.labelled || !ONE.byOwn || ONE.byOwn.text.indexOf(NA.ka) === -1) return false;
   const byMine = await relayAsk(ONE.b, ONE.streamB, { search: { q: 'Zzsecret' } });
@@ -640,26 +640,26 @@ test.run('a stranger\'s search on the relay is ranked by the members\' own names
   const expected = LOADER.requireScript('spirit/relay/peerRank/script.js').rank(publicOnly, 'Zzsecret').rows.map(function (r) { return r.publicKey; });
   const got = matches.map(function (m) { return m.publicKey; });
   return (JSON.stringify(got) === JSON.stringify(expected) && !/Zzsecret|faceLogins|"email"|emailVerified|myLabel/.test(byMine.text + ONE.byOwn.text)) || false;
-}, test.limit.long, { why: 'it posts a search to the relay and waits up to 15 s for its receipt' });
+}, { why: 'it posts a search to the relay and waits up to 15 s for its receipt' });
 test.run('the owner names zzbee on his home node', 0.2, async function () {
   if (!ONE.seated) return false;
   return (await askNA(NA.a, 'spirit.contact.label', { publicKey: ONE.kb, myLabel: 'Zzbeemine' })).status === 200 || false;
-}, test.limit.quick);
+});
 test.run('the owner\'s own name for a contact reaches the relay he owns that holds the key', 0.6, async function () {
   if (!ONE.seated) return false;
   return !!(await rowUntil(ONE.kb, function (x) { return x.myLabel === 'Zzbeemine'; }, 15000)) || false;
-}, test.limit.long, { why: 'it reads the relay\'s node.db for up to 15 s' });
+}, { why: 'it reads the relay\'s node.db for up to 15 s' });
 test.run('the name the member sent stays beside it on the relay, never overwritten', 0.4, function () {
   const r = relayRow(ONE.kb);
   return (!!r && r.label === 'zzbee' && r.myLabel === 'Zzbeemine') || false;
-}, test.limit.quick);
+});
 test.run('at the owner\'s next connect to his relay, his own names are sent again', 0.6, async function () {
   if (!ONE.kb || !relayRow(ONE.kb)) return false;
   const stale = await peerAskNA('spirit.contact.label', { publicKey: ONE.kb, myLabel: 'Zzstale' });
   if (!stale || stale.ok === false || !(await rowUntil(ONE.kb, function (x) { return x.myLabel === 'Zzstale'; }, 5000))) return false;
   await NA.a.restart();
   return !!(await rowUntil(ONE.kb, function (x) { return x.myLabel === 'Zzbeemine'; }, 20000)) || false;
-}, test.limit.long, { why: 'it restarts the owner\'s node and reads the relay\'s node.db for up to 20 s' });
+}, { why: 'it restarts the owner\'s node and reads the relay\'s node.db for up to 20 s' });
 test.run('on a relay an application for a face name is refused as a relay, where a node refuses it otherwise', 0.6, async function () {
   if (!ONE.seated) return false;
   const node = await askNA(NA.a, 'spirit.contact.face', { key: ONE.kb, name: 'zzface' });
@@ -667,7 +667,7 @@ test.run('on a relay an application for a face name is refused as a relay, where
   const notListed = /no relay on this node/;
   return (node.status === 404 && !!node.body && notListed.test(String(node.body.error || '')) && !!there && there.ok === false &&
     there.argument !== 'key' && there.error === 'a relay applies for no face name' && (there.status === undefined || there.status === 403)) || false;
-}, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
+}, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
 const P11 = { relay: null, rk: '', seated: false };
 test.after(async function () { try { if (P11.relay) await P11.relay.release(); } catch (e) {  } });
 test.run('a relay of one seat, owned by the same node, takes its owner\'s claim into that seat', 0.2, async function () {
@@ -680,7 +680,7 @@ test.run('a relay of one seat, owned by the same node, takes its owner\'s claim 
   NA.stream = listenNA(NA.a);
   P11.seated = await claimed(NA.a, { key: P11.rk, name: 'zzone' });
   return P11.seated || false;
-}, test.limit.long, { why: 'it starts a scratch relay, restarts the owner\'s node and seats it' });
+}, { why: 'it starts a scratch relay, restarts the owner\'s node and seats it' });
 test.run('past its one seat, the relay refuses the owner\'s invite as full', 0.6, async function () {
   if (!P11.seated) return false;
   const r = await askNA(NA.a, 'spirit.peer.post', { to: P11.rk, text: JSON.stringify({ app: 'relay', body: { invite: { label: 'zztwo', days: 1 } } }) });
@@ -696,7 +696,7 @@ test.run('past its one seat, the relay refuses the owner\'s invite as full', 0.6
   const body = parsedNA(text);
   const said = body && body.body ? body.body : body;
   return (!!said && said.ok === false && said.status === 507 && /^this relay is full/.test(String(said.error || ''))) || false;
-}, test.limit.long, { why: 'it posts an invite to the relay and waits up to 15 s for its receipt' });
+}, { why: 'it posts an invite to the relay and waits up to 15 s for its receipt' });
 test.run('a node that only asked the full relay\'s card has a row there, kept by nobody: the shadow', 0.2, async function () {
   if (!P11.seated || !ONE.b || !ONE.kb) return false;
   if ((await askNA(ONE.b, 'spirit.contact.add', { url: P11.relay.base, label: 'Zz One Seat' })).status !== 200) return false;
@@ -709,7 +709,7 @@ test.run('a node that only asked the full relay\'s card has a row there, kept by
   }
   P11.shadow = !!r && r.keep !== true && r.member !== true;
   return P11.shadow || false;
-}, test.limit.long, { why: 'it lists the relay on the second node and reads the relay\'s node.db for up to 10 s' });
+}, { why: 'it lists the relay on the second node and reads the relay\'s node.db for up to 10 s' });
 test.run('past its one seat, the owner\'s add-contact on his relay is refused relay-full, and the key is not kept', 0.6, async function () {
   if (!P11.shadow) return false;
   const said = await peerAskNA('spirit.contact.accept', { publicKey: ONE.kb }, P11.rk);
@@ -718,7 +718,7 @@ test.run('past its one seat, the owner\'s add-contact on his relay is refused re
   try { s = nodeStore.open(P11.relay.run); r = s.contact.get(ONE.kb); } catch (e) { r = null; } finally { try { if (s && s.close) s.close(); } catch (e) {  } }
   return (!!said && said.ok === false && /^this relay is full/.test(String(said.error || '')) && (said.status === undefined || said.status === 507) &&
     !!r && r.keep !== true && r.member !== true) || false;
-}, test.limit.long, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
+}, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
 });
 
 test.forScript('spirit/peer/server/script.js', function () {
@@ -820,61 +820,61 @@ test.run('two scratch nodes come up seated on one scratch relay, A its owner and
   if (!(await made(T.a, NAME + '.acquire', { publicKey: T.kb, publicLabel: 'Zz Bee' }))) return false;
   if (!(await made(T.b, NAME + '.acquire', { publicKey: T.ka, publicLabel: 'Zz Ay' }))) return false;
   return await until(function () { return T.streamB.events.some(function (e) { return e.kind === 'spirit.peer' && !!e.data && e.data.status === 'delivered'; }); }, 10000) || false;
-}, test.limit.long, { setup: true, why: 'it starts a scratch relay and two scratch nodes, restarts A and seats both, B once it holds its invite; every peer check after it runs on them' });
+}, { setup: true, why: 'it starts a scratch relay and two scratch nodes, restarts A and seats both, B once it holds its invite; every peer check after it runs on them' });
 test.run('A\'s spirit.subscribe and B\'s are open, as a face of each opens it, each having heard its snapshot', 0.2, function () {
   return [T.streamA, T.streamB].every(function (s) { return !!s && s.events.some(function (e) { return e.kind === 'snapshot'; }); }) || false;
-}, test.limit.quick);
+});
 test.run('a card asked of B answers 202 with the post\'s hash, a string', 0.2, async function () {
   if (!T.kb || !T.streamA) return false;
   T.card = await postFromA({ to: T.kb, text: JSON.stringify({ v: 1, body: { card: true } }) }, 15000);
   return (T.card.r.status === 202 && typeof T.card.r.body.hash === 'string' && T.card.r.body.hash.length > 0) || false;
-}, test.limit.long, { why: 'it waits up to 15 s for the card post to end' });
+}, { why: 'it waits up to 15 s for the card post to end' });
 test.run('the card post\'s life on A\'s stream is accepted, try 1, delivered, in that order', 0.2, function () {
   if (!T.card || !T.card.hash) return false;
   const st = T.card.life.map(function (e) { return e.data.status; });
   const tryOne = T.card.life.filter(function (e) { return e.data.status === 'try'; });
   return (same(st, ['accepted', 'try', 'delivered']) && tryOne.length === 1 && tryOne[0].data.try === 1) || false;
-}, test.limit.quick);
+});
 test.run('the card post\'s delivered event carries B\'s card, signed by B, as its text', 0.2, function () {
   if (!T.card || !T.card.hash) return false;
   const end = T.card.life.filter(function (e) { return e.data.status === 'delivered'; })[0];
   const fields = end && typeof end.data.text === 'string' ? nodeCard.verify(end.data.text) : null;
   return (!!fields && fields.publicKey === T.kb) || false;
-}, test.limit.quick);
+});
 test.run('a post to B answers 202 with its hash before its delivered event is on A\'s stream', 0.2, async function () {
   if (!T.kb || !T.streamA) return false;
   T.plain = await postFromA({ to: T.kb, text: JSON.stringify({ zz: 1 }) }, 15000);
   const end = T.plain.life.filter(function (e) { return e.data.status === 'delivered'; })[0];
   return (T.plain.r.status === 202 && !!T.plain.hash && !!end && end.at >= T.plain.answeredAt) || false;
-}, test.limit.long, { why: 'it waits up to 15 s for the post to end' });
+}, { why: 'it waits up to 15 s for the post to end' });
 test.run('the post\'s life on A\'s stream is accepted, try 1, delivered, in that order', 0.2, function () {
   if (!T.plain || !T.plain.hash) return false;
   const st = T.plain.life.map(function (e) { return e.data.status; });
   const tryOne = T.plain.life.filter(function (e) { return e.data.status === 'try'; });
   return (same(st, ['accepted', 'try', 'delivered']) && tryOne.length === 1 && tryOne[0].data.try === 1) || false;
-}, test.limit.quick);
+});
 test.run('every event of the post names its queue, the scratch relay\'s url, and carries its queue\'s count of posts, a number', 0.2, function () {
   if (!T.plain || !T.plain.life.length) return false;
   return T.plain.life.every(function (e) {
     return e.data.queue === T.relay.base && typeof e.data.count === 'number' && Number.isInteger(e.data.count) && e.data.count >= 0;
   }) || false;
-}, test.limit.quick);
+});
 test.run('the post\'s delivered event carries no text, B\'s receipt being empty', 0.2, function () {
   if (!T.plain || !T.plain.hash) return false;
   const end = T.plain.life.filter(function (e) { return e.data.status === 'delivered'; })[0];
   return (!!end && !end.data.text) || false;
-}, test.limit.quick);
+});
 test.run('post with via is refused 400 no-such-argument, naming via', 0.2, async function () {
   if (!T.kb) return false;
   const r = await askAt(T.a, NAME + '.post', { to: T.kb, text: JSON.stringify({ zz: 1 }), via: T.relay.base });
   return (r.status === 400 && !!r.body && r.body.code === 'no-such-argument' && r.body.argument === 'via') || false;
-}, test.limit.quick);
+});
 test.run('a post to a key A cannot seal to is refused, and its answer holds no hash', 0.2, async function () {
   const stranger = auth.generateIdentity('zzStranger').publicKey;
   if ((await askAt(T.a, NAME + '.acquire', { publicKey: stranger, publicLabel: 'Zz Stranger' })).status !== 201) return false;
   const r = await askAt(T.a, NAME + '.post', { to: stranger, text: JSON.stringify({ zz: 1 }) });
   return (r.status >= 400 && !!r.body && !('hash' in r.body)) || false;
-}, test.limit.long, { why: 'the node asks the stranger for its card before it refuses' });
+}, { why: 'the node asks the stranger for its card before it refuses' });
 async function askOfA(ask) {
   if (!T.streamB) return null;
   const from = T.streamB.events.length;
@@ -895,14 +895,14 @@ test.run('B, granted spirit.peer by A, asking A for spirit.peer.post is refused'
   if (g.status !== 200 && g.status !== 201) return false;
   const said = await askOfA({ call: 'spirit.peer.post', args: { to: T.rk, text: JSON.stringify({ app: 'relay', body: { card: true } }) } });
   return (!!said && said.ok === false) || false;
-}, test.limit.long, { why: 'B posts its ask to A through the scratch relay and waits up to 15 s for A\'s answer' });
+}, { why: 'B posts its ask to A through the scratch relay and waits up to 15 s for A\'s answer' });
 test.run('B, granted spirit by A, asking A for spirit.subscribe is refused', 0.2, async function () {
   if (!T.streamB || !T.kb) return false;
   const g = await askAt(T.a, 'spirit.grant.add', { key: T.kb, path: 'spirit' });
   if (g.status !== 200 && g.status !== 201) return false;
   const said = await askOfA({ call: 'spirit.subscribe', args: {} });
   return (!!said && said.ok === false) || false;
-}, test.limit.long, { why: 'B posts its ask to A through the scratch relay and waits up to 15 s for A\'s answer' });
+}, { why: 'B posts its ask to A through the scratch relay and waits up to 15 s for A\'s answer' });
 test.run('with B stopped, a post to B with patienceMs 3000 answers 202 and ends expired, 3 to 6 s after it was accepted', 0.2, async function () {
   if (!T.b || !T.kb || !T.streamA) return false;
   try { if (T.streamB) T.streamB.close(); } catch (e) {  }
@@ -912,5 +912,5 @@ test.run('with B stopped, a post to B with patienceMs 3000 answers 202 and ends 
   const acc = p.life.filter(function (e) { return e.data.status === 'accepted'; })[0];
   const end = p.life.filter(function (e) { return ENDS.indexOf(e.data.status) !== -1; })[0];
   return (p.r.status === 202 && !!acc && !!end && end.data.status === 'expired' && end.at - acc.at >= 3000 && end.at - acc.at <= 6000) || false;
-}, test.limit.long, { why: 'it waits up to 9 s for the post to expire' });
+}, { why: 'it waits up to 9 s for the post to expire' });
 });

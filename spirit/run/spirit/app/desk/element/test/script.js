@@ -31,27 +31,27 @@ test.run('a window of its own is made for the file to run on, with a stand-in De
   S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
   W.up = true;
   return true;
-}, test.limit.quick);
+});
 test.run('before the file runs, the page has no desk element', 0.2, function () {
   if (!W.up) return false;
   return at('spirit.app.desk.element') === undefined || false;
-}, test.limit.quick);
+});
 test.run('the file places the desk element on the spirit object, with a create', 0.2, async function () {
   if (!W.up) return false;
   load(FILE);
   await settle();
   W.E = at('spirit.app.desk.element');
   return (!!W.E && typeof W.E.create === 'function') || false;
-}, test.limit.quick);
+});
 test.run('the file asks for the Desk page itself, spirit/app/desk/element/desk/script.js', 0.2, function () {
   if (!W.up) return false;
   return W.required.indexOf(DESK) !== -1 || false;
-}, test.limit.quick);
+});
 test.run('the Desk page keeps its own place on the spirit object beside the desk element', 0.2, function () {
   if (!W.E) return false;
   const d = at('spirit.app.desk.element.desk');
   return (!!d && typeof d.create === 'function') || false;
-}, test.limit.quick);
+});
 test.run('create, handed a container with a title and an open, draws the Desk page in that container, handing it the same title and open', 0.2, function () {
   if (!W.E) return false;
   const c = { id: 'box' };
@@ -60,16 +60,16 @@ test.run('create, handed a container with a title and an open, draws the Desk pa
   W.answer = W.E.create(c, opts);
   const m = W.made[W.made.length - 1];
   return (!!m && m.container === c && m.opts.title === 'Desk' && m.opts.open === open) || false;
-}, test.limit.quick);
+});
 test.run('create answers what the Desk page answers, its destroy with it', 0.2, function () {
   if (!W.answer) return false;
   const m = W.made[W.made.length - 1];
   W.answer.destroy();
   return (W.answer === m && m.destroyed === true) || false;
-}, test.limit.quick);
+});
 test.run('when create is handed no options, the Desk page is handed an empty object', 0.2, function () {
   if (!W.E) return false;
   W.E.create({ id: 'bare' });
   const m = W.made[W.made.length - 1];
   return (!!m && m.opts && typeof m.opts === 'object' && Object.keys(m.opts).length === 0) || false;
-}, test.limit.quick);
+});

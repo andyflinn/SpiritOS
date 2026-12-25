@@ -45,26 +45,26 @@ function inWorker(rel, ms, root) {
 
 test.run('loaded any other way than as a worker\'s main script, it loads nothing and hands out load', 0.4, function () {
   return (typeof NODE_LOAD.load === 'function' && process.listenerCount('uncaughtException') === listening) || false;
-}, test.limit.quick);
+});
 test.run('as a worker, a script that loads is told with no error and its exposed names, and no requires: a script\'s requires come from what its code names, not from its load', 0.4, async function () {
   const r = await inWorker('spirit/nodeCard/script.js');
   return (!!r && r.err === '' && Array.isArray(r.exposed) && r.requires === undefined) || false;
-}, test.limit.slow, { why: 'a worker of its own loads the spirit object and the script' });
+}, { why: 'a worker of its own loads the spirit object and the script' });
 test.run('as a worker, a script that throws as it loads is told with its error', 0.4, async function () {
   let root = '';
   try { root = plantedTree(); } catch (e) { return false; }
   const r = await inWorker(THROWS, 10000, root);
   return (!!r && /zz thrown on load/.test(String(r.err))) || false;
-}, test.limit.slow, { why: 'a worker of its own loads the spirit object and the script' });
+}, { why: 'a worker of its own loads the spirit object and the script' });
 test.run('load answers what it told, to the hearer handed', 0.4, function () {
   const heard = [];
   const r = NODE_LOAD.load('spirit/fs/filter/live/script.js', function (o) { heard.push(o); });
   return (heard.length === 1 && heard[0] === r && r.err === '' && Array.isArray(r.exposed)) || false;
-}, test.limit.quick);
+});
 test.run('for spirit/script.js it files the spirit object\'s own members beside its verbs, the spirit branch\'s client, and the names the core puts on itself on a face page, and no script placed on it: requireScript, runRoot, checkArgs, client, faceLink and faceState among them, no path module, no app branch, and no name that is no spirit helper (_spiritPath)', 0.4, async function () {
   const N = spirit.requireScript('spirit/testicle/scriptClassify/nodeLoad/script.js');
   spirit.requireScript('spirit/path/script.js');
   const r = await Promise.resolve(N.load('spirit/script.js', function () {}));
   const e = (r && r.exposed) || [];
   return (['requireScript', 'runRoot', 'checkArgs', 'callOutcome', 'client', 'faceLink', 'faceState'].every(function (n) { return e.indexOf(n) !== -1; }) && e.indexOf('path') === -1 && e.indexOf('app') === -1 && e.every(function (n) { return /^[A-Za-z]/.test(n); })) || false;
-}, test.limit.quick);
+});

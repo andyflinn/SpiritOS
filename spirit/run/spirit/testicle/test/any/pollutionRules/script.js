@@ -53,14 +53,14 @@ function oneFile() {
     test.run('loaded in a node, it adds nothing to the global object or to process but spirit', 0.7, async function () {
       const g = await nodeGlobalsOf(rel, full);
       return !!g && Array.isArray(g.leaks) && !g.leaks.length || false;
-    }, test.limit.slow, { why: 'it loads the script in the tree of the node its runner hands it' });
+    }, { why: 'it loads the script in the tree of the node its runner hands it' });
   }
   if (/^spirit\/.+\.js$/.test(rel) && !isVendored(rel) && TEMP_DOOR.indexOf(rel) === -1) {
     test.run('it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js', 0.4, function () {
       let src = '';
       try { src = codeOf(fs.readFileSync(full, 'utf8'), true); } catch (e) { return false; }
       return !/\btmpdir\s*\(/.test(src) || false;
-    }, test.limit.quick);
+    });
   }
 }
 

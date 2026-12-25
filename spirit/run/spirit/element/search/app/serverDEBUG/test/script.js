@@ -75,7 +75,7 @@ test.after(function () {
 test.run('the provided node comes up with the two apps planted', 0.2, async function () {
   N = await providedNode({ before: PLANTER.planted(plant, test) });
   return N.up || false;
-}, test.limit.slow, { why: 'it plants two apps and restarts the node to see them' });
+}, { why: 'it plants two apps and restarts the node to see them' });
 
 test.run('once its app is activated, the server answers', 0.2, async function () {
   if (!nodeUp()) return false;
@@ -83,33 +83,33 @@ test.run('once its app is activated, the server answers', 0.2, async function ()
   await call(N.base, 'spirit.app.active', { key: ID, active: true });
   const up = await until(function () { return call(N.base, ID + '.pid').then(function (r) { return r.status === 200 && r.body && r.body.pid > 0; }); }, 30000);
   return up ? true : false;
-}, test.limit.slow, { why: 'it switches the app on and waits for its server to answer' });
+}, { why: 'it switches the app on and waits for its server to answer' });
 
 test.run('with DEBUG switched on, the server\'s job data says debug true', 0.2, async function () {
   if (!nodeUp()) return false;
   await call(N.base, ID + '.debug', { on: true });
   const j1 = await jobOf(N.base, ID);
   return !!j1 && j1.data && j1.data.debug === true ? true : false;
-}, test.limit.slow, { why: 'it reads the job stream of the node' });
+}, { why: 'it reads the job stream of the node' });
 test.run('with DEBUG switched off, the server\'s job data says debug false', 0.2, async function () {
   if (!nodeUp()) return false;
   await call(N.base, ID + '.debug', { on: false });
   const j2 = await jobOf(N.base, ID);
   return !!j2 && j2.data && j2.data.debug === false ? true : false;
-}, test.limit.slow, { why: 'it reads the job stream of the node' });
+}, { why: 'it reads the job stream of the node' });
 test.run('the job\'s data keeps debug false past the server\'s next call', 0.2, async function () {
   if (!nodeUp()) return false;
   await call(N.base, ID + '.pid', {});
   await call(N.base, ID + '.pid', {});
   const j3 = await jobOf(N.base, ID);
   return !!j3 && j3.data && j3.data.debug === false ? true : false;
-}, test.limit.slow, { why: 'it reads the job stream of the node' });
+}, { why: 'it reads the job stream of the node' });
 
 test.run('with DEBUG switched on, node.json says debug true', 0.2, async function () {
   if (!nodeUp()) return false;
   await call(N.base, ID + '.debug', { on: true });
   return (await until(function () { return Promise.resolve(nodeJson().debug === true); }, 8000)) ? true : false;
-}, test.limit.quick);
+});
 test.run('the server, killed, comes back', 0.2, async function () {
   if (!nodeUp()) return false;
   pid = Number(((await call(N.base, ID + '.pid', {})).body || {}).pid);
@@ -117,16 +117,16 @@ test.run('the server, killed, comes back', 0.2, async function () {
   process.kill(pid, 'SIGKILL');
   await until(function () { return Promise.resolve(!alive(pid)); }, 5000);
   return (await until(function () { return call(N.base, ID + '.pid', {}).then(function (r) { return r.status === 200 && r.body && r.body.pid > 0 && r.body.pid !== pid; }); }, 30000)) ? true : false;
-}, test.limit.slow, { why: 'it kills the server and waits for it back' });
+}, { why: 'it kills the server and waits for it back' });
 test.run('the server comes back with DEBUG on, as kept', 0.2, async function () {
   if (!nodeUp()) return false;
   return (((await call(N.base, ID + '.debug', {})).body) || {}).debug === true ? true : false;
-}, test.limit.quick);
+});
 test.run('with DEBUG switched off, node.json says debug false', 0.2, async function () {
   if (!nodeUp()) return false;
   await call(N.base, ID + '.debug', { on: false });
   return (await until(function () { return Promise.resolve(nodeJson().debug === false); }, 8000)) ? true : false;
-}, test.limit.slow, { why: 'it waits for the node to write node.json, slower just after a restart' });
+}, { why: 'it waits for the node to write node.json, slower just after a restart' });
 
 test.run('a Chrome page opens the face shell, and it has its spirit', 0.2, async function () {
   if (!nodeUp()) return false;
@@ -135,19 +135,19 @@ test.run('a Chrome page opens the face shell, and it has its spirit', 0.2, async
   c = await providedPage(where);
   if (c.error) return false;
   return (await open()) ? true : false;
-}, test.limit.slow, { why: 'it opens the face page in Chrome' });
+}, { why: 'it opens the face page in Chrome' });
 test.run('serverDEBUG.js loads through spirit.requireScript and puts its create on spirit.element.search.app.serverDEBUG', 0.2, async function () {
   if (!c || c.error) return false;
   loaded = await c.evaluate('spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/search/app/serverDEBUG/script.js"); }).then(function () { return !!(spirit.element.search.app.serverDEBUG && spirit.element.search.app.serverDEBUG.create); }, function () { return false; })');
   return loaded === true ? true : false;
-}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 
 test.run('for Contacts, which has no server, the DEBUG row shows nothing and takes no space', 0.2, async function () {
   if (loaded !== true) return false;
   await make('spirit.app.contact');
   if (!(await shownAfter('ctl1'))) return false;
   return hidden(await view('spirit.app.contact')) ? true : false;
-}, test.limit.slow, { why: 'it switches a second app server on and waits for its row, mounted after' });
+}, { why: 'it switches a second app server on and waits for its row, mounted after' });
 
 test.run('for Zz Debug with its server switched off, the DEBUG row shows nothing', 0.2, async function () {
   if (loaded !== true) return false;
@@ -156,36 +156,36 @@ test.run('for Zz Debug with its server switched off, the DEBUG row shows nothing
   await make(ID);
   if (!(await shownAfter('ctl2'))) return false;
   return hidden(await view(ID)) ? true : false;
-}, test.limit.slow, { why: 'it stops the server, then waits for a row mounted after it' });
+}, { why: 'it stops the server, then waits for a row mounted after it' });
 test.run('once its app is activated again, the server answers', 0.2, async function () {
   if (!nodeUp()) return false;
   await call(N.base, 'spirit.app.active', { key: ID, active: true });
   return (await until(function () { return call(N.base, ID + '.pid').then(function (r) { return r.status === 200; }); }, 30000)) ? true : false;
-}, test.limit.quick);
+});
 test.run('with the server running and DEBUG off, the row says turn on DEBUG Zz Debug', 0.2, async function () {
   if (loaded !== true) return false;
   return (await until(function () { return view(ID).then(function (v) { return !!v && /turn on DEBUG/i.test(v.text) && v.text.indexOf(LABEL) !== -1; }); }, 10000)) ? true : false;
-}, test.limit.quick);
+});
 test.run('the row has one button to press', 0.2, async function () {
   if (loaded !== true) return false;
   v0 = await view(ID);
   return !!v0 && v0.buttons === 1 ? true : false;
-}, test.limit.quick);
+});
 
 test.run('once the button is pressed, the server\'s DEBUG verb says true', 0.2, async function () {
   if (loaded !== true) return false;
   await pressIn(ID);
   return (await until(function () { return call(N.base, ID + '.debug', {}).then(function (r) { return !!r.body && r.body.debug === true; }); }, 8000)) ? true : false;
-}, test.limit.quick);
+});
 test.run('the row then says turn off DEBUG Zz Debug', 0.2, async function () {
   if (loaded !== true) return false;
   return (await until(function () { return view(ID).then(function (v) { return !!v && /turn off DEBUG/i.test(v.text); }); }, 8000)) ? true : false;
-}, test.limit.quick);
+});
 test.run('with DEBUG switched off elsewhere, the page follows with no reload and says turn on DEBUG again', 0.2, async function () {
   if (loaded !== true) return false;
   await call(N.base, ID + '.debug', { on: false });
   return (await until(function () { return view(ID).then(function (v) { return !!v && /turn on DEBUG/i.test(v.text); }); }, 8000)) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('for a new app server, activated and running, the row says turn on DEBUG with its manifest\'s label', 0.2, async function () {
   if (loaded !== true || !nodeUp()) return false;
@@ -194,38 +194,38 @@ test.run('for a new app server, activated and running, the row says turn on DEBU
   if (!(await until(function () { return call(N.base, NEW_ID + '.pid').then(function (r) { return r.status === 200; }); }, 30000))) return false;
   await make(NEW_ID);
   return (await until(function () { return view(NEW_ID).then(function (v) { return !!v && /turn on DEBUG/i.test(v.text) && v.text.indexOf(NEW_LABEL) !== -1; }); }, 10000)) ? true : false;
-}, test.limit.long, { why: 'it activates a new app server, waits for it to answer, then for the row' });
+}, { why: 'it activates a new app server, waits for it to answer, then for the row' });
 
 test.run('the page opens again', 0.2, async function () {
   if (!c || c.error) return false;
   return (await open()) ? true : false;
-}, test.limit.quick);
+});
 test.run('the detail of Zz Debug is made', 0.2, async function () {
   if (!c || c.error) return false;
   detail = await c.evaluate('spirit.readyPromise.then(function () { return spirit.requireScript("spirit/element/search/app/detail/script.js"); }).then(function () { var b = document.createElement("div"); b.id = "zzDetail"; document.body.appendChild(b); window.__d = spirit.element.search.app.detail.create(b, { row: { key: ' + JSON.stringify(ID) + ', label: ' + JSON.stringify(LABEL) + ', icon: "🐛" }, panel: true }); return true; })');
   return detail === true ? true : false;
-}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('the detail loads changeAppIcon.js and changeAppLabel.js', 0.2, async function () {
   if (detail !== true) return false;
   return (await until(function () { return Promise.resolve(['changeAppIcon', 'changeAppLabel'].every(function (f) { return asked().some(function (u) { return u.indexOf('spirit/element/search/app/' + f + '/script.js') !== -1; }); })); }, 10000)) ? true : false;
-}, test.limit.quick);
+});
 test.run('the DEBUG row comes right after the Deactivate row', 0.2, async function () {
   if (detail !== true) return false;
   return (await until(function () { return order().then(function (o) { const a = o.findIndex(function (t) { return /Deactivate/.test(t); }); return a !== -1 && /\bDEBUG/.test(o[a + 1] || ''); }); }, 10000)) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('every row of the detail carries its own 1em above it', 0.2, async function () {
   if (detail !== true) return false;
   gaps = await c.evaluate('(function () { var b = document.getElementById("zzDetail"); var rows = Array.prototype.slice.call(b.querySelectorAll(".shell-row-form")).filter(function (r) { return r.getBoundingClientRect().height > 0; }); var em = parseFloat(getComputedStyle(b).fontSize); var out = []; for (var i = 1; i < rows.length; i++) out.push(Math.round(rows[i].getBoundingClientRect().top - rows[i - 1].getBoundingClientRect().bottom)); return { em: Math.round(em), gaps: out, margins: rows.map(function (r) { return Math.round(parseFloat(getComputedStyle(r).marginTop)); }) }; }())');
   return !!gaps && gaps.margins.length > 1 && gaps.margins.every(function (m) { return m === gaps.em; }) ? true : false;
-}, test.limit.quick);
+});
 test.run('the gap between two rows of the detail is that 1em, not more', 0.2, function () {
   if (!gaps) return false;
   return gaps.gaps.length > 0 && gaps.gaps.every(function (g) { return Math.abs(g - gaps.em) <= 1; }) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('no uncaught error was thrown on the page during the whole suite', 0.2, function () {
   if (!c || c.error) return false;
   const thrown = c.heard.filter(function (m) { return m.method === 'Runtime.exceptionThrown'; });
   return !thrown.length ? true : false;
-}, test.limit.quick);
+});

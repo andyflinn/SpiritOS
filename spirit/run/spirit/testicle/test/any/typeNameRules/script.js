@@ -44,7 +44,7 @@ if (!String(ARGS[0] || '')) {
   test.over('no product script or .json names a type by a dotted name, spirit.type.<...>', 0.6, function () {
     const files = productCode().concat(productJson());
     return files.length < 100 ? null : files;
-  }, function (f) { return !/['"`]spirit\.type\.[A-Za-z]/.test(unforbidden(f, /\.json$/.test(f) ? rawText(f) : codeText(f))); }, test.limit.quick);
+  }, function (f) { return !/['"`]spirit\.type\.[A-Za-z]/.test(unforbidden(f, /\.json$/.test(f) ? rawText(f) : codeText(f))); });
   const requestOf = function (f) {
     let j = null;
     try { j = JSON.parse(rawText(f)); } catch (e) { return null; }
@@ -62,7 +62,7 @@ if (!String(ARGS[0] || '')) {
       return /^spirit\/([A-Za-z][A-Za-z0-9]*\/)*type(\/[A-Za-z][A-Za-z0-9]*)+\/script\.js$/.test(rule) && shFs.existsSync(shPath.join(SH.run, rule));
     };
     return Object.keys(request).every(function (a) { return leafOk(request[a]); });
-  }, test.limit.quick);
+  });
   test.over('every argument of every branch\'s verbs is a type script by its path', 0.4, function () {
     const files = productCode().filter(function (f) { return /\/script\.js$/.test(f) && f !== 'spirit/script.js' && shFs.existsSync(shPath.join(SH.run, f.replace(/script\.js$/, 'client/script.js'))); });
     return files.length < 3 ? null : files;
@@ -88,7 +88,7 @@ if (!String(ARGS[0] || '')) {
       const members = T && T.members;
       return !members || typeof members !== 'object' || typed(members);
     });
-  }, test.limit.quick);
+  });
 }
 }
 

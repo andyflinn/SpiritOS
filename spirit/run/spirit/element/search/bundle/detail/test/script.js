@@ -70,15 +70,15 @@ test.run('the detail runs on a bare window, with stand-ins for its parts', 0.2, 
   await settle();
   E = global.window.spirit.element || {};
   return true;
-}, test.limit.quick);
+});
 
 test.run('it requires the branch picker, the entry search, the rowForm and the arming button through spirit.requireScript', 0.2, function () {
   if (!required) return false;
   return [PICKER, ENTRY_SEARCH, 'spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js'].every(function (p) { return required.indexOf(p) !== -1; }) ? true : false;
-}, test.limit.quick);
+});
 test.run('it registers spirit.element.search.bundle.detail.create, and no page of its own', 0.2, function () {
   return hasD() && D().open === undefined ? true : false;
-}, test.limit.quick);
+});
 
 test.run("its list is the entry search made in the box as a pane on that bundle, owner and label, with the columns path and delete", 0.2, async function () {
   if (!hasD()) return false;
@@ -88,31 +88,31 @@ test.run("its list is the entry search made in the box as a pane on that bundle,
   list = entryLists[0];
   return (!!list && list.container === box && !!list.o.bundle && list.o.bundle.owner === 'node' && list.o.bundle.label === 'Reader' &&
     list.o.face === 'pane' && JSON.stringify(list.o.columns) === '["path","delete"]') || false;
-}, test.limit.quick);
+});
 
 test.run('its add form is one rowForm in the box, its icon ➕ and its button Add', 0.2, function () {
   if (!box) return false;
   rf = forms[0];
   return forms.filter(function (f) { return f.opts.icon === '➕'; }).length === 1 && !!rf && rf.opts.icon === '➕' && rf.opts.button === 'Add' && all(box).indexOf(rf.root) !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('its span holds the one branch picker, which says choose a branch…', 0.2, function () {
   if (!rf) return false;
   picker = pickers[0];
   return pickers.length === 1 && !!picker && rf.span.kids.length === 1 && rf.span.kids[0] === picker && picker.o.placeholder === 'choose a branch…' ? true : false;
-}, test.limit.quick);
+});
 test.run("its Add is the rowForm's button, and it is the only Add", 0.2, function () {
   if (!rf) return false;
   add = all(box).filter(function (k) { return k.tag === 'button' && /^\s*Add\s*$/.test(k.textContent || ''); });
   const only = add.length === 1 && add[0] === rf.button;
   add = add[0];
   return only || false;
-}, test.limit.quick);
+});
 test.run('Add with no branch chosen asks nothing, and says to choose a branch first', 0.2, async function () {
   if (!add) return false;
   add.dispatchEvent({ type: 'click' });
   await settle();
   return asked.length === 0 && /choose a branch first/.test(text(box)) ? true : false;
-}, test.limit.quick);
+});
 let r0;
 test.run('Add with a branch chosen asks spirit.bundle.entry.add for the bundle, owner and label, and the path, and nothing else', 0.2, async function () {
   if (!add || !picker) return false;
@@ -123,16 +123,16 @@ test.run('Add with a branch chosen asks spirit.bundle.entry.add for the bundle, 
   const a = asked[0] || {};
   return (asked.length === 1 && a.branch === 'entry' && a.call === 'add' && a.owner === 'node' && a.label === 'Reader' && a.path === 'spirit.app.desk' &&
     JSON.stringify(Object.keys(a).sort()) === '["branch","call","label","owner","path"]') || false;
-}, test.limit.quick);
+});
 test.run('an answered add makes the list search again', 0.2, function () {
   if (!list) return false;
   return list.refreshed > r0 ? true : false;
-}, test.limit.quick);
+});
 test.run('the added entry heard on the stream, its owner, label and path its key, is said added', 0.2, function () {
   if (!entryWatches.length) return false;
   entryWatches.forEach(function (fn) { fn('node\nReader\nspirit.app.desk', { owner: 'node', label: 'Reader', path: 'spirit.app.desk' }); });
   return /\badded\b/.test(text(box)) ? true : false;
-}, test.limit.quick);
+});
 test.run('a branch and a verb chosen are sent as one path, the branch, a dot and the verb', 0.2, async function () {
   if (!add || !picker) return false;
   picker.value = 'spirit.app.desk.read';
@@ -143,45 +143,45 @@ test.run('a branch and a verb chosen are sent as one path, the branch, a dot and
   if (p && typeof p.then === 'function') p.then(function () { pressedSaid = text(box); });
   await settle();
   return asked.length === 2 && asked[1].path === 'spirit.app.desk.read' ? true : false;
-}, test.limit.quick);
+});
 test.run("a refused add is said in the box, in the node's words", 0.2, function () {
   return /already in this bundle|already-in-bundle/.test(text(box)) ? true : false;
-}, test.limit.quick);
+});
 test.run('its Add is handed to the rowForm as press, and the press settles only once the node has answered', 0.2, function () {
   return (!!rf && typeof rf.opts.press === 'function' && /already in this bundle|already-in-bundle/.test(String(pressedSaid))) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('a second rowForm below the list holds ❌, the words Delete Reader bundle and entries, and a Delete button', 0.2, function () {
   if (!box) return false;
   dr = forms[1];
   return (!!dr && dr.opts.icon === '❌' && dr.opts.button === 'Delete' && dr.span.textContent === 'Delete Reader bundle and entries' && box.kids.indexOf(dr.root) > box.kids.indexOf(list)) || false;
-}, test.limit.quick);
+});
 test.run('its Delete is an armingButton', 0.2, function () {
   if (!dr) return false;
   del = armed.filter(function (a) { return a.button === dr.button; })[0];
   return !!del && typeof del.o.run === 'function' ? true : false;
-}, test.limit.quick);
+});
 test.run('the second press on Delete asks spirit.bundle.delete for the bundle by its owner and label, and nothing else', 0.2, async function () {
   if (!del) return false;
   await del.o.run(); await settle();
   const d = asked.filter(function (a) { return a.branch === 'bundle' && a.call === 'delete'; });
   return (d.length === 1 && d[0].owner === 'node' && d[0].label === 'Reader' && JSON.stringify(Object.keys(d[0]).sort()) === '["branch","call","label","owner"]') || false;
-}, test.limit.quick);
+});
 test.run("the detail waits to hear the deletion, so the delete's answer closes nothing", 0.2, function () {
   return closed === 0 ? true : false;
-}, test.limit.quick);
+});
 test.run('another bundle being deleted changes nothing, nor one of the same label under another owner', 0.2, function () {
   bundleWatches.forEach(function (fn) { fn('node\nWriter', undefined); fn('spirit.app.desk\nReader', undefined); });
   return closed === 0 ? true : false;
-}, test.limit.quick);
+});
 test.run("its own bundle's row heard again is not taken as its deletion", 0.2, function () {
   bundleWatches.forEach(function (fn) { fn('node\nReader', { owner: 'node', label: 'Reader' }); });
   return closed === 0 ? true : false;
-}, test.limit.quick);
+});
 test.run('once it hears its bundle deleted, it says gone for the tab to close', 0.2, function () {
   bundleWatches.forEach(function (fn) { fn('node\nReader', undefined); });
   return closed === 1 ? true : false;
-}, test.limit.quick);
+});
 
 test.run("a bundle that is not the node's gets no form, and its entries are listed by path with no Delete", 0.2, async function () {
   if (!hasD()) return false;
@@ -191,7 +191,7 @@ test.run("a bundle that is not the node's gets no form, and its entries are list
   await settle();
   const rs = entryLists[entryLists.length - 1];
   return (forms.length === formsBefore && !!rs && rs.container === ro && rs.o.bundle.owner === 'spirit.app.agent' && JSON.stringify(rs.o.columns) === '["path"]') || false;
-}, test.limit.quick);
+});
 
 test.run('create, given a container and a bundle, draws the detail into that container and answers a destroy', 0.2, async function () {
   if (!hasD()) return false;
@@ -201,11 +201,11 @@ test.run('create, given a container and a bundle, draws the detail into that con
   const last = entryLists[entryLists.length - 1];
   made.host = host;
   return (!!last && last.o.bundle.label === 'Third' && all(host).indexOf(last) !== -1 && all(host).indexOf(pickers[pickers.length - 1]) !== -1 && typeof made.destroy === 'function') || false;
-}, test.limit.quick);
+});
 test.run('destroy lets the picker and the list go and leaves its container empty', 0.2, function () {
   if (!made) return false;
   const last = entryLists[entryLists.length - 1];
   const p = pickers[pickers.length - 1];
   made.destroy();
   return last.destroyed === true && p.destroyed === true && made.host.kids.length === 0 ? true : false;
-}, test.limit.quick);
+});

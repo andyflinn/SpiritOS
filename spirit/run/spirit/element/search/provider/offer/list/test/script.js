@@ -45,7 +45,7 @@ test.run('a scratch node comes up with two providers and a pairing, and Chrome o
   await page('window.spirit.readyPromise.then(function () { return true; })');
   await page(HELPERS);
   return (W.alpha !== '' && W.beta !== '' && W.pair !== '') || false;
-}, test.limit.slow, { why: 'a node and a browser are started' });
+}, { why: 'a node and a browser are started' });
 
 test.run('as a dropdown it offers the pairings, and a pick is told to pick', 0.2, async function () {
   await mount('a', { face: 'dropdown' });
@@ -55,13 +55,13 @@ test.run('as a dropdown it offers the pairings, and a pick is told to pick', 0.2
   await soon(function () { return page('T.mounts.a.picked.length > 0'); });
   const got = await page('T.mounts.a.picked');
   return (!!there && !!got && got.length === 1 && got[0][0] === 'zpairone' && got[0][1] === W.pair) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('with neither filter set, the user has a dropdown of apis and one of providers', 0.2, async function () {
   await mount('b', { face: 'dropdown' });
   await open('b');
   await says('b', 'zpairone');
   return (!!(await says('b', 'all apis')) && !!(await says('b', 'all providers'))) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('with both filters set, the user sees neither', 0.2, async function () {
   await mount('c', { face: 'dropdown', ofApi: API, provider: W.alpha });
   await open('c');
@@ -69,36 +69,36 @@ test.run('with both filters set, the user sees neither', 0.2, async function () 
   await painted();
   const t = await text('c');
   return (!!there && t.indexOf('all apis') === -1 && t.indexOf('all providers') === -1) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('with the api set, the user still has the providers', 0.2, async function () {
   await mount('d', { face: 'dropdown', ofApi: API });
   await open('d');
   const there = await says('d', 'all providers');
   await painted();
   return (!!there && (await text('d')).indexOf('all apis') === -1) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('the mounter\u2019s provider narrows what is offered', 0.2, async function () {
   await mount('e', { face: 'dropdown', provider: W.beta });
   await open('e');
   const none = await says('e', '(no pairings)');
   return (!!none && (await text('e')).indexOf('zpairone') === -1) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('in a pane of no one provider there is no Add', 0.2, async function () {
   await mount('f', { face: 'pane', ofApi: API });
   const there = await says('f', 'zpairone');
   await painted();
   return (!!there && (await page("T.shown('f', 'button').some(function (b) { return b.textContent.trim() === 'Add'; })")) === false) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('in a pane of one provider an add the node refuses says why', 0.2, async function () {
   await mount('g', { face: 'pane', provider: W.alpha });
   await says('g', 'zpairone');
   await press('g', 'Add');
   const said = await soon(async function () { return /required|icon|label/i.test(String(await page("T.shown('g', '.job-manifest-note').map(function (x) { return x.textContent; }).join(' ')"))); });
   return !!said || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('destroy empties its container', 0.2, async function () {
   return (await page('(function () { var m = T.mounts.g; if (!m || !m.made) return false; m.made.destroy(); return m.box.innerHTML === ""; }())')) === true;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });
 test.run('a provider picked in the user\'s dropdown leaves only that provider\'s pairings', 0.2, async function () {
   await mount('h', { face: 'dropdown' });
   await open('h');
@@ -107,4 +107,4 @@ test.run('a provider picked in the user\'s dropdown leaves only that provider\'s
   const picked = await press('h', 'zbeta');
   const none = await says('h', '(no pairings)');
   return (!!had && !!opened && !!picked && !!none && (await text('h')).indexOf('zpairone') === -1) || false;
-}, test.limit.slow, { why: 'it waits for the page to draw' });
+}, { why: 'it waits for the page to draw' });

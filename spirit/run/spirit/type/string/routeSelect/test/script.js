@@ -16,16 +16,16 @@ test.run('spirit/type/string/routeSelect/script.js exists and loads', 0.2, funct
   if (!fs.existsSync(FILE)) return false;
   try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
   return (!!T && typeof T === 'object') || false;
-}, test.limit.quick);
+});
 test.run('isValid answers true, the boolean, for "", "get", "chat.add", "item.files.add"', 0.4, function () {
   if (!T) return false;
   try { return ["", "get", "chat.add", "item.files.add"].every(function (v) { return T.isValid(v) === true; }) || false; } catch (e) { return false; }
-}, test.limit.quick);
+});
 test.run('isValid throws an error for "two words", "a..b", ".a", 5, null', 0.4, function () {
   if (!T) return false;
   return ["two words", "a..b", ".a", 5, null].every(throws) || false;
-}, test.limit.quick);
+});
 test.run('defaultValue answers "", which isValid takes', 0.2, function () {
   if (!T) return false;
   try { return T.defaultValue() === '' && T.isValid(T.defaultValue()) === true; } catch (e) { return false; }
-}, test.limit.quick);
+});

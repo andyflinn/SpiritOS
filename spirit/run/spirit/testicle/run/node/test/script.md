@@ -4,7 +4,7 @@ goal/G49.27, step 3. The box (Andy's Go): *"one runner per resource starts it on
 
 `node spirit/testicle/run/node/script.js [<script or folder> ...]` runs every rule module whose resource is `node`, found as `../none/script.js` finds them.
 
-- **One scratch node for the whole run**, started once before any module runs, when a module that shares it applies: its own step, limited to `test.limit.slow`, reported as *"the shared scratch node comes up"*. The node testicle hands its run (`SPIRIT_MOUNT_BASE`) is taken in place of one of its own (`scratchNode({ shared: true })`).
+- **One scratch node for the whole run**, started once before any module runs, when a module that shares it applies: its own step, reported as *"the shared scratch node comes up"*. The node testicle hands its run (`SPIRIT_MOUNT_BASE`) is taken in place of one of its own (`scratchNode({ shared: true })`).
 - The modules sharing it get it as `tools.node.node`; a module with `own: true` an empty holder, so it starts its own.
 - Each script handed is judged by every module it fits before the next script (its success goes out once).
 - Its node is let go once the run ends, unless a module let it go first.

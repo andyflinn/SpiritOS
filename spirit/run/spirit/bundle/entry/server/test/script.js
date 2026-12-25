@@ -32,45 +32,45 @@ test.run('a scratch node comes up, with two bundles of its own', 0.2, async func
   const a = await ask('spirit.bundle.add', { label: ONE });
   const b = await ask('spirit.bundle.add', { label: TWO });
   return (a.status === 200 && b.status === 200) || false;
-}, test.limit.long, { why: 'it takes the node testicle provides' });
+}, { why: 'it takes the node testicle provides' });
 test.run('add puts a whole branch into a bundle by its path, the answer carrying no number', 0.2, async function () {
   const r = await ask(NAME + '.add', { owner: OWN, label: ONE, path: BRANCH });
   return (r.status === 200 && !!r.body && !numbered(r.body)) || false;
-}, test.limit.quick);
+});
 test.run('get by bundle and path answers the entry, owner, label and path, with no number', 0.2, async function () {
   const r = await ask(NAME + '.get', { owner: OWN, label: ONE, path: BRANCH });
   return (r.status === 200 && !!r.body && r.body.owner === OWN && r.body.label === ONE && r.body.path === BRANCH && !numbered(r.body)) || false;
-}, test.limit.quick);
+});
 test.run('an entry a wider one in its bundle already covers is refused already-in-bundle', 0.2, async function () {
   return refusedAs(await ask(NAME + '.add', { owner: OWN, label: ONE, path: VERB }), 'already-in-bundle') || false;
-}, test.limit.quick);
+});
 test.run('adding a wider entry takes out the narrower ones it covers', 0.2, async function () {
   const narrow = await ask(NAME + '.add', { owner: OWN, label: TWO, path: VERB });
   if (narrow.status !== 200) return false;
   const wide = await ask(NAME + '.add', { owner: OWN, label: TWO, path: BRANCH });
   const gone = await ask(NAME + '.get', { owner: OWN, label: TWO, path: VERB });
   return (wide.status === 200 && refusedAs(gone, 'not-in-bundle') && await held(TWO, BRANCH)) || false;
-}, test.limit.quick);
+});
 test.run('get of a path the bundle does not hold is refused not-in-bundle', 0.2, async function () {
   return refusedAs(await ask(NAME + '.get', { owner: OWN, label: ONE, path: 'spirit.grant' }), 'not-in-bundle') || false;
-}, test.limit.quick);
+});
 test.run('search narrowed by bundle answers its entries keyed by path, nothing numbered', 0.2, async function () {
   const r = await ask(NAME + '.search', { owner: OWN, label: ONE });
   const items = (r.body && r.body.items) || [];
   const paths = items.map(function (i) { return (parsed(i.label) || {}).path; });
   return (r.status === 200 && paths.indexOf(BRANCH) !== -1 && items.every(function (i) { return !/^[0-9]+$/.test(String(i.key)) && !numbered(parsed(i.label)); })) || false;
-}, test.limit.quick);
+});
 test.run('a path this node does not serve is refused no-such-branch', 0.2, async function () {
   return refusedAs(await ask(NAME + '.add', { owner: OWN, label: ONE, path: 'spirit.zznosuchbranch' }), 'no-such-branch') || false;
-}, test.limit.quick);
+});
 test.run('a number is no argument: an entry asked by a bundle number is refused no-such-argument', 0.2, async function () {
   return refusedAs(await ask(NAME + '.add', { bundle: 1, path: BRANCH }), 'no-such-argument') || false;
-}, test.limit.quick);
+});
 test.run('delete by bundle and path takes that entry alone', 0.2, async function () {
   const r = await ask(NAME + '.delete', { owner: OWN, label: ONE, path: BRANCH });
   return (r.status === 200 && !(await held(ONE, BRANCH)) && await held(TWO, BRANCH)) || false;
-}, test.limit.quick);
+});
 test.run('spirit.branch.add, get, delete and search are no verbs of the node', 0.2, async function () {
   const asked = await Promise.all(['add', 'get', 'delete', 'search'].map(function (v) { return ask('spirit.branch.' + v, {}); }));
   return asked.every(function (r) { return r.status === 404 || refusedAs(r, 'no-such-verb') || refusedAs(r, 'not-found'); }) || false;
-}, test.limit.quick);
+});

@@ -151,15 +151,15 @@ function every() {
   const floor = function (list) { return list && list.length > 100 ? list : null; };
   test.over('every spirit.requireScript of a written path names a file that exists', 0.4, function () { return floor(E.elementFiles); }, function (f) {
     return !missingRequires(f).length;
-  }, test.limit.quick);
+  });
 
   test.run('the product scripts are read, tests and vendored code left out', 0.2, function () {
     E.scripts = productScripts();
     return E.scripts.length > 100 || false;
-  }, test.limit.quick);
+  });
   test.over('all of them hold the shape', 0.4, function () { return floor(E.scripts); }, function (f) {
     return !shapeBreaks(f);
-  }, test.limit.quick);
+  });
 
   const ruleOf = {};
   test.run('the product scripts are read for the module rules', 0.2, function () {
@@ -167,14 +167,14 @@ function every() {
     E.ruled = all.map(function (f) { return { f: f, r: moduleRules(path.join(RUN, f)) }; });
     E.ruled.forEach(function (x) { ruleOf[x.f] = x.r; });
     return all.length > 100 || false;
-  }, test.limit.quick);
+  });
   const ruledFiles = function () { return floor((E.ruled || []).map(function (x) { return x.f; })); };
   test.over('every one loads only node\'s own modules by a plain require, or is page code', 0.4, ruledFiles, function (f) {
     return !ruleOf[f].early;
-  }, test.limit.quick);
+  });
   test.over('none of their require paths breaks the require rule', 0.4, ruledFiles, function (f) {
     return !ruleOf[f].bad.length;
-  }, test.limit.quick);
+  });
 }
 
 function oneFile() {
@@ -182,27 +182,27 @@ function oneFile() {
       test.run('every spirit.requireScript of a written path in it names a file that exists', 0.4, function () {
         const missing = missingRequires(rel);
         return !missing.length || false;
-      }, test.limit.quick);
+      });
   }
   spiritFirst();
   test.run('none of its require paths breaks the rule', 0.4, function () {
     return !moduleRules(full).bad.length;
-  }, test.limit.quick);
+  });
 }
 function spiritFirst() {
   if (/^spirit\/.+\.js$/.test(rel) && !underTest(rel) && !isVendored(rel)) {
     test.run('it starts with \'use strict\' and loads the tree only through spirit.requireScript', 0.4, function () {
       return !shapeBreaks(rel);
-    }, test.limit.quick);
+    });
   }
   const mr = moduleRules(full);
-  if (mr.page) test.run('it is page code: node never loads it', 0.4, function () { return moduleRules(full).page || false; }, test.limit.quick);
-  else if (mr.spirit) test.run('it sets the global spirit before its first require', 0.4, function () { return !moduleRules(full).early; }, test.limit.quick);
-  else test.run('it loads only node\'s own modules by a plain require', 0.4, function () { return !moduleRules(full).early; }, test.limit.quick);
+  if (mr.page) test.run('it is page code: node never loads it', 0.4, function () { return moduleRules(full).page || false; });
+  else if (mr.spirit) test.run('it sets the global spirit before its first require', 0.4, function () { return !moduleRules(full).early; });
+  else test.run('it loads only node\'s own modules by a plain require', 0.4, function () { return !moduleRules(full).early; });
 }
 
 if (!arg) every();
-else if (!full) test.run('the file handed is there', 0.2, function () { return false; }, test.limit.quick);
+else if (!full) test.run('the file handed is there', 0.2, function () { return false; });
 else oneFile();
 }
 

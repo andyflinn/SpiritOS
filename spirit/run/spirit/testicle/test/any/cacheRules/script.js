@@ -60,7 +60,7 @@ function checks(scriptPath, tools) {
   test.run('it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept', 0.6, function () {
     const text = read(tools.run, rel);
     return text === null || keeps(text).length === 0;
-  }, test.limit.quick);
+  });
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks, keeps: keeps };

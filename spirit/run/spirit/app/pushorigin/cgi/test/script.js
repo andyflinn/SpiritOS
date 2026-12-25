@@ -44,20 +44,20 @@ test.run('a scratch node with pushorigin on, its folder in the tree a clone of i
   fs.mkdirSync(W.tmp, { recursive: true });
   W.node = await H.providedNode({ servers: [APP], before: function (run) { W.nodeRoot = path.resolve(run, '..', '..'); W.root = path.join(run, 'spirit', 'app', 'pushorigin'); cloneOf(W.root); } });
   return (!!W.node && W.node.up && real(W.node.root) === real(W.nodeRoot) && !!head(W.root)) || false;
-}, test.limit.long, { why: 'it starts a scratch node with pushorigin on' });
+}, { why: 'it starts a scratch node with pushorigin on' });
 test.run('the clone its cgi script stands in is that scratch clone, not the repo', 0.8, function () {
   if (!W.root) return false;
   const top = (git(['rev-parse', '--show-toplevel'], path.join(W.root, 'cgi')).stdout || '').trim();
   W.safe = !!top && real(top) === real(W.root) && real(top) !== real(path.resolve(RUN, '..', '..'));
   return W.safe || false;
-}, test.limit.quick);
+});
 test.run('run answers started at once', 0.4, async function () {
   if (!W.safe || !W.node || !W.node.up) return false;
   const t0 = Date.now();
   W.answer = await post(APP + '.run', {});
   W.answerMs = Date.now() - t0;
   return (W.answer.status === 200 && !!W.answer.body && W.answer.body.started === true && W.answerMs < 5000) || false;
-}, test.limit.slow, { why: 'it calls run on the scratch node' });
+}, { why: 'it calls run on the scratch node' });
 function printed(job) { return ((job && job.log) || []).map(function (l) { return String(l.message || ''); }).filter(function (m) { return m !== 'job created'; }); }
 test.run('it prints one line on its job\'s log, saying pushorigin: ok', 0.4, async function () {
   if (!W.answer || W.answer.status !== 200) return false;
@@ -72,20 +72,20 @@ test.run('it prints one line on its job\'s log, saying pushorigin: ok', 0.4, asy
   W.lines = printed(job);
   W.job = job && job.app && job.app.job;
   return (W.lines.length === 1 && /^pushorigin: ok/.test(W.lines[0])) || false;
-}, test.limit.long, { why: 'it waits for the run to end' });
+}, { why: 'it waits for the run to end' });
 test.run('its app\'s job says done, with that line\'s text', 0.4, function () {
   if (!W.lines || !W.lines.length) return false;
   return (!!W.job && W.job.state === 'done' && String(W.job.text || '') === W.lines[0]) || false;
-}, test.limit.quick);
+});
 test.run('origin then holds the clone\'s commit it did not hold', 0.4, function () {
   if (!W.lines || !W.toPush) return false;
   const there = (git(['rev-parse', 'master'], W.origin).stdout || '').trim();
   return (there === W.toPush && head(W.root) === W.toPush) || false;
-}, test.limit.quick);
+});
 const REPO = path.resolve(RUN, '..', '..');
 const repoState = function () { return head(REPO) + ' ' + (git(['rev-parse', '--verify', '-q', 'refs/remotes/origin/master'], REPO).stdout || '').trim(); };
 W.repoBefore = repoState();
 test.run('the repo this suite runs in is as it was: its HEAD and its origin/master untouched', 0.8, function () {
   return (!!W.repoBefore.trim() && repoState() === W.repoBefore) || false;
-}, test.limit.quick);
+});
 

@@ -38,11 +38,11 @@ const rows = function () {
 
 test.run('spirit/element/search/branch/verb/script.js exists', 0.2, function () {
   return fs.existsSync(FILE) || false;
-}, test.limit.quick);
+});
 test.run('it names no shellCreateListSearch', 0.2, function () {
   SRC = fs.readFileSync(FILE, 'utf8');
   return !/shellCreateListSearch/.test(SRC) || false;
-}, test.limit.quick);
+});
 
 test.run('it adds the branch verb selector with a create to window.spirit.element.search.branch.verb, and createApiVerbSelector no more', 0.2, async function () {
   if (!SRC) return false;
@@ -78,55 +78,55 @@ test.run('it adds the branch verb selector with a create to window.spirit.elemen
   E = (win.spirit.element || {});
   if (!(E.search && E.search.branch && E.search.branch.verb === made)) made = null;
   return made && typeof made.create === 'function' && !('createApiVerbSelector' in E) ? true : false;
-}, test.limit.quick);
+});
 test.run('it loads probabilitySearch itself', 0.2, function () {
   if (!made || typeof made.create !== 'function') return false;
   return w.required.indexOf('spirit/element/search/script.js') !== -1 ? true : false;
-}, test.limit.quick);
+});
 test.run('create appends the control to its container and answers it', 0.2, function () {
   if (!made || typeof made.create !== 'function') return false;
   box = node('div');
   verbs = made.create(box, { party: PARTY });
   return box.kids.length === 1 && box.kids[0] === verbs ? true : false;
-}, test.limit.quick);
+});
 test.run('it draws one probabilitySearch dropdown', 0.2, async function () {
   if (!verbs) return false;
   verbs.addEventListener('change', function () { seen.push(verbs.value); });
   await settle();
   l = w.lists[0];
   return !!l && l.opts.face === 'dropdown' ? true : false;
-}, test.limit.quick);
+});
 test.run('its first option, at the top, reads All Verbs', 0.2, function () {
   if (!l) return false;
   return l.opts.all === 'All Verbs' ? true : false;
-}, test.limit.quick);
+});
 
 test.run('with no server it is hidden and lists nothing', 0.2, function () {
   if (!l) return false;
   return verbs.hidden === true && rows().length === 0 ? true : false;
-}, test.limit.quick);
+});
 test.run("show, given a node's answer and a branch, lists the branch script's verbs that answer lets this caller reach", 0.2, async function () {
   if (!l) return false;
   verbs.show(TREE, 'spirit.fs');
   await settle();
   return verbs.hidden === false && short(rows()) === short(['search']) ? true : false;
-}, test.limit.quick);
+});
 test.run('a pick sets its value and fires change', 0.2, function () {
   if (!l) return false;
   l.opts.pick({ key: 'search', name: 'search' }, 'search');
   return verbs.value === 'search' && seen[seen.length - 1] === 'search' ? true : false;
-}, test.limit.quick);
+});
 test.run('All Verbs is a valid choice: its value is the empty string, and change says so', 0.2, function () {
   if (!l) return false;
   l.opts.pick(null, '');
   return verbs.value === '' && seen[seen.length - 1] === '' ? true : false;
-}, test.limit.quick);
+});
 test.run('show with no server hides it and clears the choice', 0.2, function () {
   if (!l) return false;
   l.opts.pick({ key: 'search', name: 'search' }, 'search');
   verbs.show(null, '');
   return verbs.hidden === true && verbs.value === '' && rows().length === 0 ? true : false;
-}, test.limit.quick);
+});
 
 test.run("shown a branch, its list is a view of that branch's own script.js verbs at '<branch>/verbs', kept in no store, no rows of its own", 0.2, async function () {
   if (!made || typeof made.create !== 'function') return false;
@@ -138,9 +138,9 @@ test.run("shown a branch, its list is a view of that branch's own script.js verb
   N = win.spirit.client;
   const kept = (N && N.getPath('spirit.fs/verbs')) || {};
   return w.required.indexOf('spirit/fs/script.js') !== -1 && !w.required.some(function (p) { return /data\.js$/.test(p); }) && Object.keys(kept).length === 0 && short(Object.keys(m.opts.data.whole()).sort()) === short(['loadFile', 'search']) && !!m.opts.data && typeof m.opts.data.whole === 'function' && m.opts.data.path === 'spirit.fs/verbs' && m.opts.rows === undefined ? true : false;
-}, test.limit.quick);
+});
 test.run("shown a branch with no answer to narrow by, it lists every verb the branch's script.js hands out", 0.2, function () {
   if (!N || !m) return false;
   const shown = (m.opts.data.rows() || []).filter(function (r) { return (m.opts.filters || []).every(function (f) { return typeof f.test !== 'function' || f.test(r) > 0; }); }).map(function (r) { return r.name; }).sort();
   return short(shown) === short(['loadFile', 'search']) && mine.hidden === false ? true : false;
-}, test.limit.quick);
+});

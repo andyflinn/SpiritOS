@@ -63,13 +63,13 @@ async function main(argv, opts) {
   const wantNode = NONE.needed('browser', list, given);
   if (NONE.needed('browser', list, given)) {
     const up = await Promise.all([
-      wantNode ? NONE.timed(function () { return bootNode(W, serversFor(given), o.scratch); }, test.limit.slow) : Promise.resolve(null),
-      NONE.timed(function () { return bootChrome(W, o.find, o.share); }, test.limit.slow),
+      wantNode ? NONE.timed(function () { return bootNode(W, serversFor(given), o.scratch); }) : Promise.resolve(null),
+      NONE.timed(function () { return bootChrome(W, o.find, o.share); }),
     ]);
     if (up[0]) { process.env.SPIRIT_MOUNT_BASE = W.node.base; process.env.SPIRIT_MOUNT_RUN = W.node.run; }
     if (up[1] && W.chrome) process.env.SPIRIT_CHROME_PORT = String(W.chrome.port);
-    if (wantNode) test.run('the shared scratch node comes up', 0.2, function () { return up[0] || false; }, test.limit.quick);
-    test.run('the shared Chrome comes up', 0.2, function () { return up[1] || false; }, test.limit.quick);
+    if (wantNode) test.run('the shared scratch node comes up', 0.2, function () { return up[0] || false; });
+    test.run('the shared Chrome comes up', 0.2, function () { return up[1] || false; });
   }
   await NONE.runModules('browser', list, given, tools, 'script');
   test.after(async function () {

@@ -29,52 +29,52 @@ test.run('over a run root with no pairing, a call is refused api-inactive and go
   const id = await take('models');
   const r = of(id)[0];
   return (!!r && !!r.refused && r.refused.code === 'api-inactive' && W.asked.length === 0) || false;
-}, test.limit.quick);
+});
 test.run('a call goes to the provider row\'s url under the api\'s path, with the row\'s key', 0.2, async function () {
   store().providers.add({ id: 'P1', icon: 'a', label: 'a', url: 'http://127.0.0.1:' + W.server.address().port + '/v1/', plugin: '', secrets: JSON.stringify({ key: KEY }), unusable: 0, refuseMultipleRequests: 0 });
   store().offers.add({ id: 'O1', api: API, provider: 'P1', icon: 'a', label: 'a', default: 1, settings: '{}' });
   W.first = await take('complete', { body: { model: 'zm' } });
   const a = W.asked[0];
   return (!!a && a.url === '/v1/chat/completions' && a.method === 'POST' && a.key === 'Bearer ' + KEY && a.body === '{"model":"zm"}') || false;
-}, test.limit.quick);
+});
 test.run('its pieces make the status, the provider\'s text as it came, and finished', 0.2, function () {
   const a = answer(W.first);
   return (!!a && a.status === 200 && a.body === '{"said":"a \\"quoted\\" ünï"}' && a.finished === true) || false;
-}, test.limit.quick);
+});
 test.run('then done names the pairing and the provider', 0.2, function () {
   const d = of(W.first).filter(function (m) { return m.done; })[0];
   return (!!d && d.offer === 'O1' && d.provider === 'P1') || false;
-}, test.limit.quick);
+});
 test.run('after the call it says what it holds in memory', 0.2, function () {
   const last = W.sent[W.sent.length - 1];
   return (!!last && last.memory > 0) || false;
-}, test.limit.quick);
+});
 test.run('a failed answer comes back with its status and marks the provider unusable', 0.2, async function () {
   W.status = 500;
   const id = await take('models', { offer: 'O1' });
   const a = answer(id);
   return (!!a && a.status === 500 && !!store().providers.get('P1').unusable) || false;
-}, test.limit.quick);
+});
 test.run('a good answer clears the mark', 0.2, async function () {
   W.status = 200;
   await take('models', { offer: 'O1' });
   return (!store().providers.get('P1').unusable) || false;
-}, test.limit.quick);
+});
 test.run('a pairing that is not the api\'s is refused no-such-offer', 0.2, async function () {
   const n = W.asked.length;
   const id = await take('models', { offer: 'nothere' });
   const r = of(id)[0];
   return (!!r && !!r.refused && r.refused.code === 'no-such-offer' && W.asked.length === n) || false;
-}, test.limit.quick);
+});
 test.run('a provider not reached is refused provider-unreachable and marked unusable', 0.2, async function () {
   await new Promise(function (r) { W.server.close(r); W.server.closeAllConnections(); });
   const id = await take('models', { offer: 'O1' });
   const r = of(id)[0];
   return (!!r && !!r.refused && r.refused.code === 'provider-unreachable' && !!store().providers.get('P1').unusable) || false;
-}, test.limit.quick);
+});
 test.run('no message to the node carries the key', 0.2, function () {
   return (W.sent.length > 5 && JSON.stringify(W.sent).indexOf(KEY) === -1) || false;
-}, test.limit.quick);
+});
 
 const H = { server: null, held: [], seen: 0 };
 test.after(function () { try { if (H.server) { H.server.close(); H.server.closeAllConnections(); } } catch (e) {  } });
@@ -110,13 +110,13 @@ test.run('at a ticked provider a second request is refused provider-busy and nev
   const both = u.reached === 2;
   await done(u);
   return (refused && landed(t.a.id) && both && landed(u.a.id) && landed(u.b.id)) || false;
-}, test.limit.slow, { why: 'it waits on a stand-in provider' });
+}, { why: 'it waits on a stand-in provider' });
 test.run('the second is refused through another pairing of the same provider too', 0.2, async function () {
   const t = await two('OT', 'OT2');
   const refused = busy(t.b.id) && t.reached === 1;
   await done(t);
   return refused || false;
-}, test.limit.slow, { why: 'it waits on a stand-in provider' });
+}, { why: 'it waits on a stand-in provider' });
 test.run('a model list passes while a request for work is there, and a second request for work does not', 0.2, async function () {
   const n = H.seen;
   const a = work('OT');
@@ -128,7 +128,7 @@ test.run('a model list passes while a request for work is there, and a second re
   const refused = busy(b.id);
   await done({ a: a, b: b });
   return (passed && refused) || false;
-}, test.limit.slow, { why: 'it waits on a stand-in provider' });
+}, { why: 'it waits on a stand-in provider' });
 test.run('no queue: the refused one is not sent once the first has ended, and the next one lands', 0.2, async function () {
   const t = await two('OT');
   const refused = busy(t.b.id);
@@ -141,7 +141,7 @@ test.run('no queue: the refused one is not sent once the first has ended, and th
   letGo();
   await c.ended;
   return (refused && quiet && reached && landed(c.id)) || false;
-}, test.limit.slow, { why: 'it waits on a stand-in provider' });
+}, { why: 'it waits on a stand-in provider' });
 test.run('a request the provider drops unanswered leaves it free for the next', 0.2, async function () {
   const n = H.seen;
   const a = work('OT');
@@ -152,4 +152,4 @@ test.run('a request the provider drops unanswered leaves it free for the next', 
   const taken = t.reached === 1 && !busy(t.a.id) && busy(t.b.id);
   await done(t);
   return (taken && landed(t.a.id)) || false;
-}, test.limit.slow, { why: 'it waits on a stand-in provider' });
+}, { why: 'it waits on a stand-in provider' });

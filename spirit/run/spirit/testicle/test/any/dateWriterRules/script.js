@@ -38,15 +38,15 @@ function callers() {
   return FILES.filter(function (f) { return /\.js$/.test(f) && CALLS.test(code(read(f))); });
 }
 let all = null;
-test.run('there are production scripts to judge for the dates they write', 0.2, function () { all = all || callers(); return FILES.filter(function (f) { return /\.js$/.test(f); }).length > 0 || false; }, test.limit.quick);
+test.run('there are production scripts to judge for the dates they write', 0.2, function () { all = all || callers(); return FILES.filter(function (f) { return /\.js$/.test(f); }).length > 0 || false; });
 if (ABOUT_TIME) test.run('the one shared painter, spirit/time/script.js, is there, handing out utc', 0.2, function () {
   return /\butc\b/.test(read(TIME)) || false;
-}, test.limit.quick);
+});
 test.over('toISOString and toUTCString stand only in the doc writers', 0.4, function () {
   if (scriptPath) return FILES;
   all = all || callers();
   return all.length ? all : (read(TIME) ? [TIME] : null);
-}, function (f) { return WRITERS.indexOf(f) !== -1 || !CALLS.test(code(read(f))); }, test.limit.quick);
+}, function (f) { return WRITERS.indexOf(f) !== -1 || !CALLS.test(code(read(f))); });
 const ISO_CALL = /(^|[^\w$])(?:[\w$]+\.)?iso\s*\(/;
 let isoAll = null;
 function isoCallers() {
@@ -55,14 +55,14 @@ function isoCallers() {
 if (ABOUT_TIME) test.run('the shared helper hands out no iso: no time is made text through it', 0.4, function () {
   const src = code(read(TIME));
   return (!!src && !/module\.exports\s*=\s*\{[^}]*\biso\b/.test(src) && !/exports\.iso\b/.test(src)) || false;
-}, test.limit.quick);
-test.over('no script makes a time text with iso(ms)', 0.4, function () { return FILES.filter(function (f) { return /\.js$/.test(f); }); }, function (f) { return isoCallers().indexOf(f) === -1; }, test.limit.quick);
+});
+test.over('no script makes a time text with iso(ms)', 0.4, function () { return FILES.filter(function (f) { return /\.js$/.test(f); }); }, function (f) { return isoCallers().indexOf(f) === -1; });
 const BY_HAND = /(^|[^\w$.])(new\s+Date\s*\(|Date\s*\.\s*(parse|UTC)\s*\()|\.(getFullYear|getMonth|getDate|getDay|getHours|getMinutes|getSeconds|getMilliseconds|getTimezoneOffset|setHours|setDate|setMonth|setFullYear)\s*\(/;
 let handAll = null;
 function byHand() {
   return handAll || (handAll = FILES.filter(function (f) { return /\.js$/.test(f) && f !== 'spirit/time/script.js' && BY_HAND.test(code(read(f))); }));
 }
-test.over('no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time', 0.4, function () { return FILES.filter(function (f) { return /\.js$/.test(f); }); }, function (f) { return byHand().indexOf(f) === -1; }, test.limit.quick);
+test.over('no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time', 0.4, function () { return FILES.filter(function (f) { return /\.js$/.test(f); }); }, function (f) { return byHand().indexOf(f) === -1; });
 }
 
 const FORBIDS_NAMES = [];

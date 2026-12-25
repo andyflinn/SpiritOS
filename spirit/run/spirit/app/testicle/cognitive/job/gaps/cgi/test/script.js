@@ -15,20 +15,20 @@ test.run('it serves the verbs the app declares, run and complain, and no other',
   const names = (served[1].match(/^\s{2}([a-z]+): \{/gm) || []).map(function (l) { return l.replace(/[\s:{]/g, ''); });
   const declared = require(path.join(APP, 'script.js')).verbs;
   return (JSON.stringify(names) === JSON.stringify(declared)) || false;
-}, test.limit.quick);
+});
 test.run('it hands the agent the job file the app holds, and the callback is its own complain', 0.4, function () {
   const own = code();
   return (own.indexOf("'/cognitive/job/gaps.json'") !== -1 && fs.existsSync(path.join(APP, 'cognitive', 'job', 'gaps.json')) && /APP \+ '\.complain'/.test(own)) || false;
-}, test.limit.quick);
+});
 test.run('it keeps no store of its own: no database and no file of its own is opened but the state.json of a script and the facts copy in its temp folder', 0.4, function () {
   const own = code();
   const writes = own.match(/writeFileSync\([^,]*,/g) || [];
   return (!/node:sqlite|DatabaseSync/.test(own) && writes.length > 0 && writes.every(function (w) { return w === 'writeFileSync(here.file,' || w === 'writeFileSync(file,'; })) || false;
-}, test.limit.quick);
+});
 test.run('its time left is written with spirit.formatTime and it keeps no time formatter of its own', 0.4, function () {
   const own = code();
   return (/\bformatTime\(/.test(own) && !/\blasting\b/.test(own)) || false;
-}, test.limit.quick);
+});
 
 const filesUnder = function (dir) {
   const out = [];
@@ -102,7 +102,7 @@ test.run('the job hands the model the facts of the script as a fourth file, its 
   let ok = !!done && !!a && JSON.stringify(a.words) === JSON.stringify(['script', 'test', 'doc', 'facts']) && !!f && f.exists && !/cognitive/.test(f.text) && /zz spec|"zz"/.test(f.text) && path.relative(w.root, f.path).split(path.sep).slice(0, 2).join('/') === 'spirit/state';
   fs.rmSync(w.base, { recursive: true, force: true });
   return ok || false;
-}, test.limit.slow, { why: 'it runs the job with a stand-in agent that reads the files it is given' });
+}, { why: 'it runs the job with a stand-in agent that reads the files it is given' });
 test.run('after a run of the job that ends in an answer, the checkout holds no file of the job but the script\'s own script.json, and its temp folder holds no file', 0.9, async function () {
   const w = standIn(ANSWER);
   w.mod.exports.run.handler({ script: 'spirit/zzjob/script.js' });
@@ -112,7 +112,7 @@ test.run('after a run of the job that ends in an answer, the checkout holds no f
   const left = filesUnder(path.join(w.root, 'spirit', 'state'));
   fs.rmSync(w.base, { recursive: true, force: true });
   return (!!done && kept && left.length === 0) || false;
-}, test.limit.slow, { why: 'it runs the job with a stand-in agent and lists the files after' });
+}, { why: 'it runs the job with a stand-in agent and lists the files after' });
 test.run('after a run of the job whose answer is refused, the checkout holds no file of the job but the script\'s own script.json, and its temp folder holds no file', 0.9, async function () {
   const w = standIn({ head: { mode: 'not answered', why: 'zz refused' } });
   w.mod.exports.run.handler({ script: 'spirit/zzjob/script.js' });
@@ -122,7 +122,7 @@ test.run('after a run of the job whose answer is refused, the checkout holds no 
   const left = filesUnder(path.join(w.root, 'spirit', 'state'));
   fs.rmSync(w.base, { recursive: true, force: true });
   return (!!done && kept && left.length === 0) || false;
-}, test.limit.slow, { why: 'it runs the job with a stand-in agent that refuses and lists the files after' });
+}, { why: 'it runs the job with a stand-in agent that refuses and lists the files after' });
 test.run('a file left in the facts temp folder by a dead run is gone when the next run asks its first question', 0.9, async function () {
   const w = standIn(ANSWER, true);
   w.mod.exports.run.handler({ script: 'spirit/zzjob/script.js' });
@@ -130,4 +130,4 @@ test.run('a file left in the facts temp folder by a dead run is gone when the ne
   const ok = !!done && w.heard.leftover === false;
   fs.rmSync(w.base, { recursive: true, force: true });
   return ok || false;
-}, test.limit.slow, { why: 'it plants a file where a dead run left one, runs the job with a stand-in agent and looks at the file when the first question is asked' });
+}, { why: 'it plants a file where a dead run left one, runs the job with a stand-in agent and looks at the file when the first question is asked' });

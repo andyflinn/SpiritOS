@@ -64,7 +64,7 @@ function checks(scriptPath, tools) {
   test.over('a database file is named and opened by its owner script alone: every other script reaches its rows through the owner', 0.8, files, function (rel) {
     const text = read(rel);
     return text !== null && strays(rel, text).length === 0;
-  }, test.limit.quick);
+  });
 }
 
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: [], checks: checks, namedDbs: namedDbs, opens: opens, strays: strays };

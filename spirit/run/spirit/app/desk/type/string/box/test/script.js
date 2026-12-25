@@ -16,12 +16,12 @@ test.run('spirit/app/desk/type/string/box/script.js exists and loads', 0.2, func
   if (!fs.existsSync(FILE)) return false;
   try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
   return (!!T && typeof T === 'object') || false;
-}, test.limit.quick);
+});
 test.run('isValid answers true, the boolean, for "", "a\\nb", "a".repeat(T.MAX_BYTES)', 0.4, function () {
   if (!T) return false;
   try { return ["", "a\nb", "a".repeat(T.MAX_BYTES)].every(function (v) { return T.isValid(v) === true; }) || false; } catch (e) { return false; }
-}, test.limit.quick);
+});
 test.run('isValid throws an error for "a".repeat(T.MAX_BYTES + 1), 5, null', 0.4, function () {
   if (!T) return false;
   return ["a".repeat(T.MAX_BYTES + 1), 5, null].every(throws) || false;
-}, test.limit.quick);
+});

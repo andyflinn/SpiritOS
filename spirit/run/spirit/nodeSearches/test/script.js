@@ -61,80 +61,80 @@ test.run('spirit.job.search with no words, or *, is every job in the listing\'s 
   const a = N.jobsSearch({ q: '' }), b = N.jobsSearch({ q: '*' });
   const want = [{ key: 'spirit.fs', label: 'spirit.fs (running)' }, { key: 'natter.relay', label: 'natter.relay (idle)' }, { key: 'desk.loop', label: 'desk.loop (running)' }];
   return (a.status === 200 && !('ok' in a) && short(a.items) === short(want) && short(b.items) === short(want) && a.more === false) || false;
-}, test.limit.quick);
+});
 test.run('spirit.job.search ranks the words over the whole job as it is served, the match first', 0.2, function () {
   const got = keys(N.jobsSearch({ q: 'zanzibar' }));
   return got[0] === 'natter.relay' || false;
-}, test.limit.quick);
+});
 test.run('spirit.job.search is cut by bytes, never by rows: what does not fit says more', 0.2, function () {
   const many = [];
   for (let i = 0; i < 2000; i += 1) many.push({ id: 'job.' + i, status: 'idle' });
   const r = searches(many, []).jobsSearch({ q: '' });
   const bytes = Buffer.byteLength(JSON.stringify({ items: r.items, more: r.more }), 'utf8');
   return (r.more === true && r.items.length > 0 && r.items.length < 2000 && bytes <= limits.PLAINTEXT_MAX) || false;
-}, test.limit.quick);
+});
 
 test.run('spirit.job.get answers one job, without its internals whose names start with an underscore', 0.2, function () {
   const r = N.jobsGet({ key: 'natter.relay' }), fsJob = N.jobsGet({ key: 'spirit.fs' });
   return (r.status === 200 && !('ok' in r) && r.key === 'natter.relay' && !('data' in r.job) && !('app' in r.job) && fsJob.status === 200 && !('_timer' in fsJob.job)) || false;
-}, test.limit.quick);
+});
 test.run('the file watcher hands on nothing of what it published: no data, so no file list and no last command', 0.2, function () {
   const j = N.jobsGet({ key: 'spirit.fs' }).job || {};
   return (!('data' in j) && !('app' in j)) || false;
-}, test.limit.quick);
+});
 test.run('spirit.job.get with no key answers 400 key required, and with an unknown key 404 job not found', 0.2, function () {
   const a = N.jobsGet({}), b = N.jobsGet({ key: 'no.such' });
   return (a.status === 400 && a.error === 'key required' && b.status === 404 && b.error === 'job not found') || false;
-}, test.limit.quick);
+});
 test.run('spirit.job.get of a job too big for a packet is refused, never cut', 0.2, function () {
   const r = searches([{ id: 'huge', status: 'idle', log: [{ timestamp: 1, message: 'x'.repeat(limits.PLAINTEXT_MAX + 10) }] }], []).jobsGet({ key: 'huge' });
   return (!('ok' in r) && r.status === 413) || false;
-}, test.limit.quick);
+});
 
 test.run('fs.search with no words is the whole tree in path order, a folder with its trailing slash', 0.2, function () {
   const got = keys(N.fsSearch({ q: '' }));
   return short(got) === short(['app/', 'app/big.txt', 'app/code.js', 'app/notes.txt', 'app/picture.png', 'app/quokka.txt']) || false;
-}, test.limit.quick);
+});
 test.run('fs.search by words ranks the entries, best first, and lists an entry sharing no letter last: nothing is left out', 0.2, function () {
   const r = N.fsSearch({ q: 'quokka' });
   const tree = [{ name: 'zz', relativePath: 'zz', kind: 'file' }, { name: 'quokka.txt', relativePath: 'app/quokka.txt', kind: 'file' }];
   const two = keys(searches(JOBS, tree).fsSearch({ q: 'quokka.txt' }));
   return (keys(r)[0] === 'app/quokka.txt' && short(two) === short(['app/quokka.txt', 'zz'])) || false;
-}, test.limit.quick);
+});
 test.run('fs.search\'s words are a person\'s, not a pattern: * and ? match nothing special', 0.2, function () {
   const got = keys(N.fsSearch({ q: '*.png' }));
   return got[0] === 'app/picture.png' || false;
-}, test.limit.quick);
+});
 test.run('fs.search is cut by bytes: a tree too big for one answer says more', 0.2, function () {
   const tree = [];
   for (let i = 0; i < 2000; i += 1) tree.push({ name: 'f' + i, relativePath: 'app/f' + i, kind: 'file' });
   const r = searches(JOBS, tree).fsSearch({ q: '' });
   return (r.more === true && r.items.length > 0 && r.items.length < 2000) || false;
-}, test.limit.quick);
+});
 
 const C = N.fsSearch({ q: 'quokka', contents: true });
 const scoreOf = function (k) { const row = (C.items || []).filter(function (i) { return i.key === k; })[0]; try { return row ? JSON.parse(row.label).score : null; } catch (e) { return null; } };
 test.run('with contents set to yes, files are ranked by their contents alone, never by their names: the file holding the words stands above the file named by them, which takes the lowest place', 0.2, function () {
   const got = keys(C);
   return (got.indexOf('app/notes.txt') !== -1 && got.indexOf('app/quokka.txt') !== -1 && got.indexOf('app/notes.txt') < got.indexOf('app/quokka.txt') && scoreOf('app/quokka.txt') === 0 && scoreOf('app/notes.txt') > 0) || false;
-}, test.limit.quick);
+});
 test.run('only text files are read: javascript is and ranks, a png is not read and takes the lowest place', 0.2, function () {
   return (keys(C).indexOf('app/picture.png') !== -1 && scoreOf('app/picture.png') === 0 && scoreOf('app/code.js') > 0) || false;
-}, test.limit.quick);
+});
 test.run('a file above 1 MB is never read: it is listed and takes the lowest place', 0.2, function () {
   return (keys(C).indexOf('app/big.txt') !== -1 && scoreOf('app/big.txt') === 0) || false;
-}, test.limit.quick);
+});
 test.run('each file answers its path, its score and its first matched line', 0.2, function () {
   const row = (C.items || []).filter(function (i) { return i.key === 'app/notes.txt'; })[0];
   let l = null;
   try { l = JSON.parse(row.label); } catch (e) { l = null; }
   return (!!l && l.path === 'app/notes.txt' && l.line === 2 && l.score > 0 && l.score < 1) || false;
-}, test.limit.quick);
+});
 test.run('more matched lines score higher, by m / (m + 10) for m matched lines, never by the file\'s length', 0.2, function () {
   const sc = {};
   (C.items || []).forEach(function (i) { sc[i.key] = JSON.parse(i.label).score; });
   return (sc['app/notes.txt'] > sc['app/code.js'] && keys(C)[0] === 'app/notes.txt') || false;
-}, test.limit.quick);
+});
 test.run('contents set to yes with no words answers the tree by name, never every file read', 0.2, function () {
   return keys(N.fsSearch({ q: '', contents: true })).length === TREE.length || false;
-}, test.limit.quick);
+});

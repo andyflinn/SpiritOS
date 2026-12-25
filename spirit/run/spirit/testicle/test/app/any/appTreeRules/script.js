@@ -42,7 +42,7 @@ function checks(scriptPath, tools) {
   test.over('an intrinsic app holds no type folder and no element but its face, element/script.js', 0.4, intrinsicFiles, function (rel) {
     const app = appOf(rel);
     return rel === app + '/element/script.js';
-  }, test.limit.slow, { why: 'it reads the tree from git' });
+  }, { why: 'it reads the tree from git' });
 
   const READERS = TREE.filter(function (rel) { return /\.(js|json)$/.test(rel) && !inTest(rel); });
   const TEXTS = {};
@@ -70,7 +70,7 @@ function checks(scriptPath, tools) {
     const users = typeUsers(rel).filter(function (f) { return f !== rel && textOf(f).indexOf(rel) !== -1; });
     if (!users.length) return true;
     return users.some(function (u) { const app = appOf(u); return !app || APPS[app] === true; });
-  }, test.limit.slow, { why: 'it reads every script and json of the tree for the names of the types' });
+  }, { why: 'it reads every script and json of the tree for the names of the types' });
 
   const elementFiles = function () {
     return TREE.filter(function (rel) {
@@ -86,7 +86,7 @@ function checks(scriptPath, tools) {
     const apps = users.map(appOf);
     const one = apps[0];
     return !(one && APPS[one] === false && apps.every(function (a) { return a === one; }));
-  }, test.limit.slow, { why: 'it reads every script of the tree for the paths of the elements' });
+  }, { why: 'it reads every script of the tree for the paths of the elements' });
 
   const inTree = function (rel) { return TREE.indexOf(rel) !== -1; };
   const isBranch = function (app) { return isFile(app + '/api.js') || tools.spirit.isBranchPath(app, inTree) === true; };
@@ -102,7 +102,7 @@ function checks(scriptPath, tools) {
       const j = readJson(rel);
       return !!j && typeof j.description === 'string';
     });
-  }, test.limit.quick);
+  });
 }
 
 const FORBIDS_NAMES = [];

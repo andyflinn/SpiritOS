@@ -38,22 +38,22 @@ test.run("a scratch node comes up with two pairings, and Chrome on its page", 0.
   W.pair = idOf(await call('spirit.provider.offer.add', { api: API, provider: W.id, icon: '💬', label: 'zfirst' }));
   W.second = idOf(await call('spirit.provider.offer.add', { api: API, provider: W.id, icon: '💬', label: 'zsecond' }));
   return (W.pair !== '' && W.second !== '') || false;
-}, test.limit.slow, SLOW);
+}, SLOW);
 test.run("create paints label and api, and a Make default button on a row that is not the default", 0.2, async function () {
   await mountRow(await call('spirit.provider.offer.get', { id: W.second }));
   return soon("!!window.zel && zel.kind === 'offer' && " + cell('label') + " === 'zsecond' && " + cell('api') + " === " + JSON.stringify(API) + " && " + cell('default') + " === 'Make default'");
-}, test.limit.slow, SLOW);
+}, SLOW);
 test.run("Make default moves the default to it, and the row repaints", 0.2, async function () {
   await page("zel.act('default', {}).then(function () { return true; })");
   const moved = await soon(cell('default') + " === '✅ default'");
   const held = await call('spirit.provider.offer.get', { id: W.second });
   return (moved && !!held && held['default'] === true) || false;
-}, test.limit.slow, SLOW);
+}, SLOW);
 test.run("a refused Delete is told to say", 0.2, async function () {
   await page("zel.act('delete', {}).then(function () { return true; })");
   const said = await soon('window.zsaid.length === 1');
   return (said && !!(await call('spirit.provider.offer.get', { id: W.second }))) || false;
-}, test.limit.slow, SLOW);
+}, SLOW);
 test.run("Delete arms: one press removes nothing, the second removes the pairing", 0.2, async function () {
   await page('zel.destroy(); zbox.remove(); true');
   await mountRow(await call('spirit.provider.offer.get', { id: W.pair }));
@@ -63,4 +63,4 @@ test.run("Delete arms: one press removes nothing, the second removes the pairing
   await page("(function () { var b = zhosts['delete'].querySelector('button[data-armed]'); if (b) b.click(); })()");
   const gone = !!(await until(async function () { return !(await call('spirit.provider.offer.get', { id: W.pair })); }, 6000));
   return (first && kept && gone) || false;
-}, test.limit.slow, SLOW);
+}, SLOW);

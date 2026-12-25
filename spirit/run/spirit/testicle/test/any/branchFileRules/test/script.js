@@ -17,7 +17,7 @@ function plant(side, rel, text) { return write(path.join(runOf(side), rel), text
 function plantRepo(side, rel, text) { return write(path.join(ROOT, side, rel), text); }
 async function verdict(side, scriptPath, title) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks(scriptPath, { test: T, run: runOf(side), spirit: SPIRIT, node: { node: null }, forbids: {} });
   const one = kept.filter(function (t) { return t.title === title; })[0];
   if (!one) return null;
@@ -29,17 +29,17 @@ const BREAKS = plant('one', 'spirit/zzBreaks/script.js', '\'use strict\';\nconst
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 const RULE_TITLE = 'it loads no branch file by the branch name, only by its full path';
 test.run('a planted script that loads nothing by a branch name keeps the rule', 0.4, async function () {
   return (await verdict('one', KEEPS, RULE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted script that calls cacheManager with a branch name is red', 0.4, async function () {
   return (await verdict('one', BREAKS, RULE_TITLE)) === false;
-}, test.limit.quick);
+});
 const OLD_TITLE = 'its file is no api.js and no data.js';
 const OLD_API = plant('one', 'spirit/zzOld/api.js', '\'use strict\';\nmodule.exports = {};\n');
 const OLD_DATA = plant('one', 'spirit/zzOld/data.js', '\'use strict\';\nmodule.exports = {};\n');
 test.run('a planted api.js or data.js is red on the old branch file names; a script.js keeps it', 0.4, async function () {
   return ((await verdict('one', OLD_API, OLD_TITLE)) === false && (await verdict('one', OLD_DATA, OLD_TITLE)) === false && (await verdict('one', KEEPS, OLD_TITLE)) === true) || false;
-}, test.limit.quick);
+});

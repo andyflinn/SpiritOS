@@ -43,26 +43,26 @@ test.run('a scratch node identity is asked fifty times, saved anew and asked aga
   const r = childNode.run({ args: ['-e', src, root], cwd: RUN, limitMs: 60000 });
   try { seen = JSON.parse(String(r.stdout || '').trim().split('\n').pop()); } catch (e) { seen = null; }
   return !!seen || false;
-}, test.limit.slow, { why: 'it runs the identity reads in a child process' });
+}, { why: 'it runs the identity reads in a child process' });
 test.run('asked fifty times, the identity is read from disc once', 0.2, function () {
   if (!seen) return false;
   return seen.fifty === 1 || false;
-}, test.limit.quick);
+});
 test.run('each caller gets its own copy: a caller changing what it was given changes nothing the next caller gets', 0.2, function () {
   if (!seen) return false;
   return seen.own === true || false;
-}, test.limit.quick);
+});
 test.run('after saveIdentity, the next ask reads identity.json again', 0.2, function () {
   if (!seen) return false;
   return seen.readAfterSave === 1 || false;
-}, test.limit.quick);
+});
 test.run('after saveIdentity, the next ask has the new name', 0.2, function () {
   if (!seen) return false;
   return seen.renamedName === 'second' || false;
-}, test.limit.quick);
+});
 
 test.run('relayAuth hands out no hint signature: neither hintMessage nor hintsSigned', 0.2, function () {
   const auth = require(AUTH);
   const left = ['hintMessage', 'hintsSigned'].filter(function (n) { return typeof auth[n] === 'function'; });
   return (typeof auth.loadIdentity === 'function' && !left.length) || false;
-}, test.limit.quick);
+});

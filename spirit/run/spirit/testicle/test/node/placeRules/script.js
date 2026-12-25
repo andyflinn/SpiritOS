@@ -43,14 +43,14 @@ function checks(scriptPath, tools) {
       const env = path.join(E.run, 'spirit', 'state', 'environment.json');
       if (!fs.existsSync(env)) { fs.mkdirSync(path.dirname(env), { recursive: true }); fs.writeFileSync(env, JSON.stringify({ PORT: Number(new URL(n.base).port) })); }
       return fs.existsSync(path.join(E.run, 'spirit/script.js')) || false;
-    }, test.limit.slow, { why: 'it turns on, on the node it is handed, the apps of the scripts it judges' });
+    }, { why: 'it turns on, on the node it is handed, the apps of the scripts it judges' });
   }
 
   if (!rel) {
     test.run('more than a hundred product scripts are found, each to be required alone on the node and on a page', 0.2, function () {
       E.req = productScripts(RUN);
       return E.req.length > 100 || false;
-    }, test.limit.quick);
+    });
     test.run('some of the product scripts load on the node', 0.2, async function () {
       if (!E.run || !E.req) return false;
       E.nodeLoaded = []; E.nodeBad = []; E.wrote = []; E.printed = []; E.timed = []; E.wired = [];
@@ -73,27 +73,27 @@ function checks(scriptPath, tools) {
         else if (!r.placed) E.nodeBad.push(f);
       }
       return E.nodeLoaded.length > 0 || false;
-    }, test.limit.long, { why: 'it spawns node to require each product script' });
+    }, { why: 'it spawns node to require each product script' });
     test.run('on the node, every script that loads answers at once and stands at spirit.<path minus spirit>', 0.4, function () {
       if (!E.nodeLoaded) return false;
       return (E.nodeLoaded.length > 0 && !E.nodeBad.length) || false;
-    }, test.limit.quick);
+    });
     test.run('on the node, loading a script leaves nothing new in run:// beside spirit/', 0.6, function () {
       if (!E.nodeLoaded) return false;
       return (E.nodeLoaded.length > 0 && !E.wrote.length) || false;
-    }, test.limit.quick);
+    });
     test.run('on the node, a script that loads prints nothing', 0.4, function () {
       if (!E.nodeLoaded) return false;
       return (E.nodeLoaded.length > 0 && !E.printed.length) || false;
-    }, test.limit.quick);
+    });
     test.run('on the node, a script that loads leaves no timer running', 0.4, function () {
       if (!E.nodeLoaded) return false;
       return (E.nodeLoaded.length > 0 && !E.timed.length) || false;
-    }, test.limit.quick);
+    });
     test.run('on the node, every connection a script opens as it loads goes through spirit', 0.6, function () {
       if (!E.nodeLoaded) return false;
       return (E.nodeLoaded.length > 0 && !E.wired.length) || false;
-    }, test.limit.quick);
+    });
     return;
   }
   let asked = null;
@@ -105,29 +105,29 @@ function checks(scriptPath, tools) {
     if (r.program) return true;
     if (r.promise) return false;
     return r.placed || false;
-  }, test.limit.slow, { script: rel, why: 'it spawns node to require the script' });
+  }, { script: rel, why: 'it spawns node to require the script' });
   test.run('on the node, loading it leaves nothing new in run:// beside spirit/', 0.6, async function () {
     const r = await facts();
     return (!!r && Array.isArray(r.runNew) && !r.runNew.length) || false;
-  }, test.limit.slow, { script: rel, why: 'it waits for the script\'s require' });
+  }, { script: rel, why: 'it waits for the script\'s require' });
   test.run('on the node, loading it prints nothing', 0.4, async function () {
     const r = await facts();
     if (!r || r.err) return false;
     if (r.program) return true;
     return (typeof r.printed === 'string' && !r.printed) || false;
-  }, test.limit.slow, { script: rel, why: 'it waits for the script\'s require' });
+  }, { script: rel, why: 'it waits for the script\'s require' });
   test.run('on the node, loading it leaves no timer running', 0.4, async function () {
     const r = await facts();
     if (!r || r.err) return false;
     if (r.program) return true;
     return (typeof r.timers === 'number' && r.timers <= 0) || false;
-  }, test.limit.slow, { script: rel, why: 'it waits for the script\'s require' });
+  }, { script: rel, why: 'it waits for the script\'s require' });
   test.run('on the node, every connection it opens as it loads goes through spirit', 0.6, async function () {
     const r = await facts();
     if (!r || r.err) return false;
     if (r.program) return true;
     return (typeof r.wire === 'number' && r.wire === 0) || false;
-  }, test.limit.slow, { script: rel, why: 'it waits for the script\'s require' });
+  }, { script: rel, why: 'it waits for the script\'s require' });
 }
 
 const FORBIDS_NAMES = [];

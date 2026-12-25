@@ -39,50 +39,50 @@ test.after(async function () {
 
 test.run('spirit/element/contacts/ is gone', 0.2, function () {
   return !fs.existsSync(path.join(RUN, 'spirit', 'element', 'contacts')) || false;
-}, test.limit.quick);
+});
 test.run('spirit/element/search/contact/ holds list/script.js and row/script.js', 0.2, function () {
   return ['list/script.js', 'row/script.js'].every(function (f) { return fs.existsSync(path.join(RUN, 'spirit', 'element', 'search', 'contact', f)); }) || false;
-}, test.limit.quick);
+});
 test.run('no code names spirit/element/contacts/', 0.2, function () {
   const oldElement = codeNaming(/spirit\/element\/contacts\//);
   return !oldElement.length || false;
-}, test.limit.quick);
+});
 
 test.run('shell/contacts/ is gone', 0.2, function () {
   return !fs.existsSync(path.join(RUN, 'shell', 'contacts')) || false;
-}, test.limit.quick);
+});
 test.run('spirit/app/contact/element/script.js is there', 0.2, function () {
   return fs.existsSync(path.join(APP, 'element', 'script.js')) || false;
-}, test.limit.quick);
+});
 test.run('no code names shell/contacts', 0.2, function () {
   const oldApp = codeNaming(/shell\/contacts\b/);
   return !oldApp.length || false;
-}, test.limit.quick);
+});
 const OWN = function () { return readJson(path.join(APP, 'manifest.json')) || {}; };
 const PARTS = SPIRIT.appParts('spirit/app/contact');
 const partThere = function (rel) { return fs.existsSync(path.join(RUN, rel)); };
 test.run('it has an icon', 0.2, function () {
   const id = OWN();
   return (typeof id.icon === 'string' && id.icon.trim() !== '') || false;
-}, test.limit.quick);
+});
 test.run('its label is Contacts, as the old app\'s name', 0.2, function () {
   const id = OWN();
   return id.label === 'Contacts' || false;
-}, test.limit.quick);
+});
 test.run('it is intrinsic, always on as Contacts was before', 0.2, function () {
   const id = OWN();
   return id.intrinsic === true || false;
-}, test.limit.quick);
+});
 test.run('it mounts on the shell, its face element/script.js, and has no server and no cgi', 0.2, function () {
   return (partThere(PARTS.face) && !partThere(PARTS.server) && !partThere(PARTS.cgi)) || false;
-}, test.limit.quick);
+});
 
 
 test.run('the provided node is up for this suite', 0.2, async function () {
   const N = await providedNode();
   W.N = N;
   return N.up || false;
-}, test.limit.quick);
+});
 
 test.run('the node knows a contact', 0.2, async function () {
   if (!W.N || !W.N.up) return false;
@@ -90,17 +90,17 @@ test.run('the node knows a contact', 0.2, async function () {
   W.items = (found.body && found.body.items) || [];
   W.relay = W.items.map(function (i) { return Object.assign({ key: i.key }, parsed(i.label) || {}); }).filter(function (r) { return r.name; })[0] || {};
   return W.items.length > 0 || false;
-}, test.limit.quick);
+});
 test.run('no row of spirit.contact.search carries unansweredInbound, inboundPerDay or outboundPerDay', 0.2, function () {
   if (!W.items) return false;
   return W.items.every(function (i) { const r = parsed(i.label) || {}; return COUNTERS.every(function (k) { return !(k in r); }); }) || false;
-}, test.limit.quick);
+});
 test.run('spirit.contact.get carries none of those counters either', 0.2, async function () {
   if (!W.N || !W.N.up) return false;
   const got = await call(W.N.base, 'spirit.contact.get', { key: (W.relay || {}).key });
   const person = (got.body && (got.body.person || got.body)) || {};
   return got.status === 200 && COUNTERS.every(function (k) { return !(k in person); }) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('a Chrome page opens', 0.2, async function () {
   if (!W.N || !W.N.up) return false;
@@ -109,7 +109,7 @@ test.run('a Chrome page opens', 0.2, async function () {
   W.c = await providedPage(where);
   if (W.c.error) { W.c = null; return false; }
   return true;
-}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 const selector = function (face) {
   return W.c.evaluate('(function () { if (window.__sel) window.__sel.destroy(); var old = document.getElementById("zzBox"); if (old) old.remove(); var b = document.createElement("div"); b.id = "zzBox"; b.className = "fill"; b.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;background:#fff;z-index:9999"; document.body.appendChild(b); return Promise.resolve(spirit.requireScript("spirit/element/script.js")).then(function (E) { window.__sel = E.create(b, { face: ' + JSON.stringify(face) + ' }); return "made"; }); }())');
 };
@@ -123,13 +123,13 @@ test.run('the face shell has its spirit', 0.2, async function () {
   await W.c.send('Page.navigate', { url: W.N.base + '/' });
   W.page = !!(await until(function () { return W.c.evaluate('!!(window.spirit && window.spirit.readyPromise && window.spirit.eventStream && document.body && document.readyState !== "loading")'); }, 20000));
   return W.page || false;
-}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 
 test.run('the tiles show Contacts, with nothing pressed', 0.2, async function () {
   if (!W.page) return false;
   await selector('tiles');
   return await shows('Contacts') ? true : false;
-}, test.limit.quick);
+});
 
 test.run('its tile opens the app, and under Relays the contact the node knows is listed', 0.2, async function () {
   if (!W.page) return false;
@@ -138,7 +138,7 @@ test.run('its tile opens the app, and under Relays the contact the node knows is
   if (!(await shows('Relays'))) return false;
   await press('Relays');
   return await shows(relay.name || 'noderoutes') ? true : false;
-}, test.limit.quick);
+});
 test.run('a contact\'s detail no longer shows the inbound and outbound counters', 0.2, async function () {
   if (!W.page) return false;
   const before = await shown();
@@ -146,7 +146,7 @@ test.run('a contact\'s detail no longer shows the inbound and outbound counters'
   await changed(before);
   const detail = await shown();
   return !/Unanswered inbound|Inbound rate|Outbound rate/.test(detail) || false;
-}, test.limit.quick);
+});
 
 test.run('its detail shows no Activate and no Deactivate', 0.2, async function () {
   if (!W.page) return false;
@@ -157,7 +157,7 @@ test.run('its detail shows no Activate and no Deactivate', 0.2, async function (
   await changed(before);
   const panel = await shown();
   return panel.indexOf('Contacts') !== -1 && !/Activate|Deactivate/.test(panel) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('after app.active switches it off, its tile is still there', 0.2, async function () {
   if (!W.page) return false;
@@ -165,10 +165,10 @@ test.run('after app.active switches it off, its tile is still there', 0.2, async
   await call(W.N.base, 'spirit.app.active', { key: 'contact', active: false });
   await selector('tiles');
   return await shows('Contacts') ? true : false;
-}, test.limit.quick);
+});
 
 test.run('no uncaught error on the page, all the way', 0.2, async function () {
   if (!W.c) return false;
   const thrown = W.c.heard.filter(function (m) { return m.method === 'Runtime.exceptionThrown'; });
   return !thrown.length || false;
-}, test.limit.quick);
+});

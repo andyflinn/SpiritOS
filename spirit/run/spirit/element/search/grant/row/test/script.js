@@ -63,34 +63,34 @@ test.run("the grant row runs on a bare window, with the page's data set real", 0
   loaded = required.slice();
   E = global.window.spirit.element || {};
   return true;
-}, test.limit.quick);
+});
 
 test.run("the grant branch's data is on the page, and each table names a table of its own", 0.2, function () {
   if (!DATA) return false;
   return !!A && typeof A.row === 'function' && typeof NODE.branch === 'string' && NODE.branch !== '' && typeof AGENT.branch === 'string' && AGENT.branch !== '' && NODE.branch !== AGENT.branch ? true
     : false;
-}, test.limit.quick);
+});
 
 test.run('the grant row requires the shared row element and the arming button, and no data script', 0.2, function () {
   if (!A) return false;
   if (!loaded) return false;
   return ['spirit/element/row/script.js', 'spirit/element/armingButton/script.js'].every(function (p) { return loaded.indexOf(p) !== -1; }) && !loaded.some(function (p) { return /data\.js$/.test(p); }) ? true : false;
-}, test.limit.quick);
+});
 test.run('the grant row names no table: no auth verb, no agent grant, and no stream job of its own', 0.2, function () {
   if (!A) return false;
   const names = /auth\.|spirit\.grant\.|agent\.grant|'bundles'|"bundles"|job_id/.test(SRC);
   return !names ? true : false;
-}, test.limit.quick);
+});
 test.run('the grant row registers spirit.element.search.grant.row.create', 0.2, function () {
   if (!A) return false;
   return E.search.grant.row && typeof E.search.grant.row.create === 'function' ? true : false;
-}, test.limit.quick);
+});
 test.run('made with no grants table, the grant row throws nothing and is a row all the same', 0.2, function () {
   if (noRow()) return false;
   let thrown = null; let bare = null;
   try { bare = E.search.grant.row.create({ key: 'K1', path: 'fs.search' }); } catch (e) { thrown = true; }
   return thrown === null && !!bare ? true : false;
-}, test.limit.quick);
+});
 
 const TABLES = {
   node: { name: 'the node\'s grants', g: NODE, id: 'K1', label: 'Bob <b>', row: function (x) { return { key: x.id, path: x.path, label: x.label }; } },
@@ -119,55 +119,55 @@ function fieldsOf(t) { const k = Object.keys(cellsOf(made[t.name].el)); return J
 test.run('a node grant is a row of kind grant, keyed by its id and its path, the id read from the key field', 0.2, function () {
   if (noRow()) return false;
   return keyedOf(TABLES.node);
-}, test.limit.quick);
+});
 test.run('the fields of a node grant are name, path and revoke, with Revoke the rightmost', 0.2, function () {
   if (!made[TABLES.node.name]) return false;
   return fieldsOf(TABLES.node);
-}, test.limit.quick);
+});
 test.run('a node grant shows whose grant it is, read from the label field, and its path, both drawn escaped', 0.2, function () {
   if (!made[TABLES.node.name]) return false;
   return drawnOf(TABLES.node);
-}, test.limit.quick);
+});
 test.run('a node grant mounted has an armingButton as its Revoke, and nothing is revoked yet', 0.2, function () {
   if (!made[TABLES.node.name]) return false;
   return mountOf(TABLES.node);
-}, test.limit.quick);
+});
 test.run('the second press of a node grant\'s Revoke revokes its id and path through the table it was handed', 0.2, async function () {
   if (!made[TABLES.node.name]) return false;
   return revokeOf(TABLES.node);
-}, test.limit.quick);
+});
 test.run('an agent grant is a row of kind grant, keyed by its id and its path, the id read from the job_id field', 0.2, function () {
   if (noRow()) return false;
   return keyedOf(TABLES.agent);
-}, test.limit.quick);
+});
 test.run('the fields of an agent grant are name, path and revoke, with Revoke the rightmost', 0.2, function () {
   if (!made[TABLES.agent.name]) return false;
   return fieldsOf(TABLES.agent);
-}, test.limit.quick);
+});
 test.run('an agent grant shows whose grant it is, read from the job field, and its path, both drawn escaped', 0.2, function () {
   if (!made[TABLES.agent.name]) return false;
   return drawnOf(TABLES.agent);
-}, test.limit.quick);
+});
 test.run('an agent grant mounted has an armingButton as its Revoke, and nothing is revoked yet', 0.2, function () {
   if (!made[TABLES.agent.name]) return false;
   return mountOf(TABLES.agent);
-}, test.limit.quick);
+});
 test.run('the second press of an agent grant\'s Revoke revokes its id and path through the table it was handed', 0.2, async function () {
   if (!made[TABLES.agent.name]) return false;
   return revokeOf(TABLES.agent);
-}, test.limit.quick);
+});
 
 test.run('the grant row\'s code registers no translator and takes no stream', 0.2, function () {
   if (!SRC) return false;
   const takes = /\.translate\s*\(|onJob|\bstream\b|event\.subscribe/.test(SRC);
   return !takes ? true : false;
-}, test.limit.quick);
+});
 test.run('a table with no watch is no table: the row has no Revoke', 0.2, function () {
   if (noRow()) return false;
   const unwatched = grantsTable({ branch: NODE.branch, key: 'key', label: 'label' });
   const nwCells = cellsOf(E.search.grant.row.create({ key: 'K5', path: 'fs.search', label: 'Eve' }, { grants: unwatched }));
   return !('revoke' in nwCells) || !/Revoke/.test(nwCells.revoke || '') ? true : false;
-}, test.limit.quick);
+});
 
 let live;
 test.run('when its row in its branch changes, the grant row repaints whose grant it is', 0.2, async function () {
@@ -178,17 +178,17 @@ test.run('when its row in its branch changes, the grant row repaints whose grant
   V.set('rows/K2\nfs.search', { key: 'K2', path: 'fs.search', label: 'Ann, renamed' });
   await settle();
   return live.row.label === 'Ann, renamed' && /Ann, renamed/.test(lh.name.innerHTML) ? true : false;
-}, test.limit.quick);
+});
 test.run('another grant, or the same key in another table\'s branch, changes nothing here', 0.2, async function () {
   if (!live) return false;
   DATA.setPath(AGENT.branch + '/K2\nfs.search', { job_id: 'K2', path: 'fs.search', job: 'Other table' });
   V.set('rows/K3\nfs.search', { key: 'K3', path: 'fs.search', label: 'Other' });
   await settle();
   return live.row.label === 'Ann, renamed' ? true : false;
-}, test.limit.quick);
+});
 
 test.run('row.js names no deprecated and takes no serves, its comments left out', 0.2, function () {
   let src = '';
   try { src = fs.readFileSync(path.join(RUN, 'spirit/element/search/grant/row/script.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); } catch (e) { return false; }
   return (src.length > 0 && !/deprecated/i.test(src) && !/\bserves\b/.test(src)) ? true : false;
-}, test.limit.quick);
+});

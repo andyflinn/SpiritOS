@@ -44,16 +44,16 @@ test.run('the detail runs on a bare window, the branch scripts it asks stood in'
   const SE = global.window.spirit.element || {};
   D = SE.search && SE.search.branch && SE.search.branch.detail === answer ? answer : null;
   return true;
-}, test.limit.quick);
+});
 test.run('it places itself at spirit.element.search.branch.detail, with a create', 0.2, function () {
   return D && typeof D.create === 'function' ? true : false;
-}, test.limit.quick);
+});
 test.run("shown a branch, it loads that branch's own script.js on this node for its verbs", 0.4, async function () {
   if (!D || typeof D.create !== 'function') return false;
   D.create(node('div'), { branch: 'spirit.grant' });
   await settle();
   return required.indexOf('spirit/grant/script.js') !== -1 || false;
-}, test.limit.quick);
+});
 
 test.run('it lists each verb the branch serves, as its path, sorted', 0.2, async function () {
   if (!D || typeof D.create !== 'function') return false;
@@ -63,35 +63,35 @@ test.run('it lists each verb the branch serves, as its path, sorted', 0.2, async
   const box = host.children[0];
   html = box ? box.innerHTML : '';
   return !!box && /spirit\.fs\.loadFile/.test(html) && /spirit\.fs\.search/.test(html) && html.indexOf('spirit.fs.loadFile') < html.indexOf('spirit.fs.search') ? true : false;
-}, test.limit.quick);
+});
 test.run('each verb is listed with the fields its request takes', 0.2, function () {
   if (html === undefined) return false;
   return /\{ q \}/.test(html) && /\{ path \}/.test(html) ? true : false;
-}, test.limit.quick);
+});
 test.run('it asks the node nothing: no tree, its verbs from the branch script alone', 0.2, function () {
   if (!asked || html === undefined) return false;
   return !asked.length ? true : false;
-}, test.limit.quick);
+});
 test.run('a branch whose script hands no verbs shows it has no verbs', 0.2, async function () {
   if (!D || typeof D.create !== 'function') return false;
   none = node('div');
   D.create(none, { branch: 'spirit.empty' });
   await settle();
   return none.children[0] && /no verbs/.test(none.children[0].innerHTML) ? true : false;
-}, test.limit.quick);
+});
 test.run('what it paints is escaped', 0.2, async function () {
   if (!D || typeof D.create !== 'function') return false;
   odd = node('div');
   D.create(odd, { branch: '<b>' });
   await settle();
   return odd.children[0] && !/<b>/.test(odd.children[0].innerHTML) ? true : false;
-}, test.limit.quick);
+});
 
 test.run('destroy takes it out of its host', 0.2, function () {
   if (!made) return false;
   made.destroy();
   return host.children.length === 0 ? true : false;
-}, test.limit.quick);
+});
 test.run('a detail destroyed before it drew draws nothing', 0.2, async function () {
   if (!D || typeof D.create !== 'function') return false;
   const late = node('div');
@@ -99,4 +99,4 @@ test.run('a detail destroyed before it drew draws nothing', 0.2, async function 
   gone.destroy();
   await settle();
   return late.children.length === 0 ? true : false;
-}, test.limit.quick);
+});

@@ -32,48 +32,48 @@ test.run('in node, requiring spirit/bundle/entry/script.js brings the entry tabl
   try { await Promise.resolve(S.requireScript('spirit/bundle/entry/script.js')); } catch (e) { threw = e; }
   const X = S.bundle && S.bundle.entry && S.bundle.entry.client;
   return (!threw && !!X && typeof X.row === 'function') || false;
-}, test.limit.quick);
+});
 test.run('run beside spirit.client, it makes its reads there: row, rows, watch, keyOf', 0.2, function () {
   try { w = world(); } catch (e) { w = null; return false; }
   return (!!w.X && ['row', 'rows', 'watch', 'keyOf'].every(function (f) { return typeof w.X[f] === 'function'; })) || false;
-}, test.limit.quick);
+});
 test.run('a row of the spirit.bundle.entry job is kept by owner, label and path, as { owner, label, path }, nothing else of it', 0.2, function () {
   if (!w) return false;
   w.job(job({ row: { owner: 'node', label: 'friends', path: 'spirit.fs.read', id: 7, extra: 'dropped' } }));
   return same(w.X.row(K('node', 'friends', 'spirit.fs.read')), { owner: 'node', label: 'friends', path: 'spirit.fs.read' }) || false;
-}, test.limit.quick);
+});
 test.run('keyOf names a row by its owner, its label and its path, each after a newline', 0.2, function () {
   if (!w) return false;
   return (w.X.keyOf({ owner: 'node', label: 'friends', path: 'spirit.fs' }) === K('node', 'friends', 'spirit.fs')) || false;
-}, test.limit.quick);
+});
 test.run('two paths of one bundle are two rows', 0.2, function () {
   if (!w) return false;
   w.job(job({ row: { owner: 'node', label: 'friends', path: 'spirit.contact' } }));
   return same(Object.keys(w.X.rows()).sort(), [K('node', 'friends', 'spirit.contact'), K('node', 'friends', 'spirit.fs.read')]) || false;
-}, test.limit.quick);
+});
 test.run('a row that names no owner, no label or no path keeps nothing', 0.2, function () {
   if (!w) return false;
   w.job(job({ row: { label: 'x', path: 'spirit.fs' } }));
   w.job(job({ row: { owner: 'node', path: 'spirit.fs' } }));
   w.job(job({ row: { owner: 'node', label: 'x' } }));
   return Object.keys(w.X.rows()).length === 2 || false;
-}, test.limit.quick);
+});
 test.run('a row gone is let go', 0.2, function () {
   if (!w) return false;
   w.job(job({ row: { owner: 'node', label: 'friends', path: 'spirit.job' } }));
   const had = !!w.X.row(K('node', 'friends', 'spirit.job'));
   w.job(job({ row: { owner: 'node', label: 'friends', path: 'spirit.job' }, gone: true }));
   return (had && w.X.row(K('node', 'friends', 'spirit.job')) === null) || false;
-}, test.limit.quick);
+});
 test.run('a job of another id keeps nothing', 0.2, function () {
   if (!w) return false;
   w.job({ id: 'spirit.bundle', data: { row: { owner: 'node', label: 'friends', path: 'spirit.net' } } });
   return (w.X.row(K('node', 'friends', 'spirit.net')) === null && Object.keys(w.X.rows()).length === 2) || false;
-}, test.limit.quick);
+});
 test.run('row of no key answers null', 0.2, function () {
   if (!w) return false;
   return (w.X.row(null) === null && w.X.row('') === null && w.X.row(K('node', 'never', 'spirit.fs')) === null) || false;
-}, test.limit.quick);
+});
 test.run('watch hears each change by the row\'s key, undefined once gone, and nothing once released', 0.2, function () {
   if (!w) return false;
   const heard = [];
@@ -83,9 +83,9 @@ test.run('watch hears each change by the row\'s key, undefined once gone, and no
   off();
   w.job(job({ row: { owner: 'node', label: 'h', path: 'spirit.grant' } }));
   return (typeof off === 'function' && same(heard, [[K('node', 'h', 'spirit.peer'), 'spirit.peer'], [K('node', 'h', 'spirit.peer'), undefined]])) || false;
-}, test.limit.quick);
+});
 test.run('branch is the rows\' whole path, spirit.bundle.entry/ and its table, no node in it', 0.2, function () {
   if (!w) return false;
   const pre = 'spirit.bundle.entry/';
   return (typeof w.X.branch === 'string' && w.X.branch.indexOf(pre) === 0 && w.X.branch.length > pre.length && w.X.branch.indexOf(SENDER) === -1) || false;
-}, test.limit.quick);
+});

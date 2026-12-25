@@ -32,16 +32,16 @@ async function mounted() {
 test.run('spirit/element/cognitiveTab/script.js is there and answers create(container)', 0.4, async function () {
   const m = await mounted();
   return (!!m.made && typeof m.made.destroy === 'function') || false;
-}, test.limit.quick);
+});
 test.run('it is a file search panel in the pane face', 0.6, async function () {
   const m = await mounted();
   return (m.panels.length === 1 && m.panels[0].options.face === 'pane') || false;
-}, test.limit.quick);
+});
 test.run('destroy lets the panel go and empties the container', 0.4, async function () {
   const m = await mounted();
   m.made.destroy();
   return (m.panels.length === 1 && m.panels[0].gone === true && m.container.children.length === 0) || false;
-}, test.limit.quick);
+});
 
 async function gapsOf(text) {
   const answers = {
@@ -62,16 +62,16 @@ const COGNITIVE = { cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', 
 test.run('the gaps tab draws the gaps of the cognitive object of the file: the sentence and the quote of each, and the model that answered', 0.8, async function () {
   const said = await gapsOf(JSON.stringify(COGNITIVE));
   return (said.indexOf('gapword zz one') !== -1 && said.indexOf('gapword zz two') !== -1 && said.indexOf('quoteword zz') !== -1 && said.indexOf('m-zz') !== -1) || false;
-}, test.limit.quick);
+});
 test.run('the gaps tab says "nothing wrong" for a cognitive object whose gaps are empty', 0.6, async function () {
   const said = await gapsOf(JSON.stringify({ cognitive: { job: 'spirit.app.testicle.cognitive.job.gaps', head: {}, gaps: [] } }));
   return (said.indexOf('nothing wrong') !== -1) || false;
-}, test.limit.quick);
+});
 test.run('the gaps tab says "not judged" for a file with no cognitive object, an old gaps root with its runs not being read', 0.6, async function () {
   const said = await gapsOf(JSON.stringify({ gaps: { documentationJudged: { runs: [{ head: {}, gaps: [{ sentence: 'gapword old', severity: 0.5, confidence: 0.5, quote: 'q' }] }] } } }));
   return (said.indexOf('not judged') !== -1 && said.indexOf('gapword old') === -1) || false;
-}, test.limit.quick);
+});
 test.run('the gaps tab says "not judged" for a cognitive object that holds only an attempt, no judgement', 0.6, async function () {
   const said = await gapsOf(JSON.stringify({ cognitive: { attempt: { script: 'spirit/zz/script.js', at: 1, state: 'failed', why: 'whyword' } } }));
   return (said.indexOf('not judged') !== -1) || false;
-}, test.limit.quick);
+});

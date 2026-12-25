@@ -37,7 +37,7 @@ test.run('the tree has an app with a face that may be activated, and a cgi app',
   W.cgi = own.filter(function (a) { return a.cgi && !a.face; })[0];
   W.apps = !!W.plain && !!W.cgi;
   return W.apps || false;
-}, test.limit.quick);
+});
 test.run('a scratch node comes up with a Chrome page on its face', 0.2, async function () {
   if (!W.apps) return false;
   W.node = await providedNode();
@@ -47,13 +47,13 @@ test.run('a scratch node comes up with a Chrome page on its face', 0.2, async fu
   await until(function () { return W.chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   W.up = true;
   return true;
-}, test.limit.slow, { why: 'it starts a scratch node and opens a page in Chrome' });
+}, { why: 'it starts a scratch node and opens a page in Chrome' });
 test.run('the app search and the app detail load', 0.2, async function () {
   if (!W.up) return false;
   const loaded = await W.chrome.evaluate('window.spirit.readyPromise.then(function () { return Promise.all([spirit.requireScript("spirit/element/search/app/script.js"), spirit.requireScript("spirit/element/search/app/detail/script.js")]); }).then(function () { return "loaded"; }, function () { return false; })');
   W.loaded = loaded === 'loaded';
   return W.loaded || false;
-}, test.limit.slow, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
+}, { why: 'it loads or waits on a Chrome page, which takes past a second on Windows' });
 test.run('spirit.app holds keys, and no app in it has a createApp, monitor\'s being its element.js', 0.2, async function () {
   if (!W.up) return false;
   try { W.onApp = JSON.parse(await W.chrome.evaluate('(function () { var S = window.spirit; var APPS = []; return Promise.all(["spirit/app/monitor/element/script.js"].map(function (p) { return Promise.resolve(S.requireScript(p)).then(null, function () { return null; }); })).then(function () {' +
@@ -68,11 +68,11 @@ test.run('spirit.app holds keys, and no app in it has a createApp, monitor\'s be
     ' return JSON.stringify(out); }); })()')); } catch (e) { W.onApp = null; }
   const onApp = W.onApp || {};
   return Array.isArray(onApp.apps) && !onApp.apps.length && Array.isArray(onApp.keys) && onApp.keys.length > 0 ? true : false;
-}, test.limit.quick);
+});
 test.run('no helper on spirit.app or on an app it holds is a word', 0.2, function () {
   const onApp = W.onApp || {};
   return Array.isArray(onApp.words) && !onApp.words.length && onApp.judged > 0 ? true : false;
-}, test.limit.quick);
+});
 
 test.run('before the job the tiles draw apps', 0.2, async function () {
   if (!W.loaded) return false;
@@ -89,7 +89,7 @@ test.run('before the job the tiles draw apps', 0.2, async function () {
   const before = JSON.parse(await chrome.evaluate('JSON.stringify(window.before)'));
   W.watching = true;
   return before.length > 0 ? true : false;
-}, test.limit.slow, { why: 'it draws the tiles on the page and waits for them' });
+}, { why: 'it draws the tiles on the page and waits for them' });
 
 test.run('a new app.label for the app is taken', 0.2, async function () {
   if (!W.watching) return false;
@@ -97,7 +97,7 @@ test.run('a new app.label for the app is taken', 0.2, async function () {
   await W.chrome.evaluate('window.want.push(' + JSON.stringify(W.fresh) + '), true');
   const wrote = await ask('spirit.app.label', { key: W.plain.key, label: W.fresh });
   return wrote.status === 200 ? true : false;
-}, test.limit.quick);
+});
 test.run('the apps job reached the page, and the app\'s held row now says its new label', 0.2, async function () {
   if (!W.fresh) return false;
   const plain = W.plain, fresh = W.fresh;
@@ -106,22 +106,22 @@ test.run('the apps job reached the page, and the app\'s held row now says its ne
   await until(function () { return W.chrome.evaluate('(function () { var s = (window.seen || {})[' + JSON.stringify(plain.key) + '] || []; return s.some(function (r) { return !!r && r.label === ' + JSON.stringify(fresh) + '; }) && (window.drawn || []).indexOf(' + JSON.stringify(fresh) + ') !== -1; }())'); }, 6000);
   W.seen = JSON.parse(await W.chrome.evaluate('JSON.stringify(window.seen)'));
   return true;
-}, test.limit.slow, { why: 'it waits for the apps job to reach the page' });
+}, { why: 'it waits for the apps job to reach the page' });
 
 test.run('the apps job wrote the app\'s row', 0.2, function () {
   if (!W.seen) return false;
   return (W.seen[W.plain.key] || []).length > 0 || false;
-}, test.limit.quick);
+});
 test.run('every row of the app the cache held after the job carries the node row\'s fields and no other, no run or runOnly', 0.2, function () {
   if (!W.seen) return false;
   const values = (W.seen[W.plain.key] || []).filter(Boolean);
   return values.length > 0 && values.every(sameFields) ? true : false;
-}, test.limit.quick);
+});
 test.run('once the apps job has reached the page, the app\'s tile shows its new label', 0.2, async function () {
   if (!W.seen) return false;
   W.drawn = JSON.parse(await W.chrome.evaluate('JSON.stringify(window.drawn)'));
   return W.drawn.indexOf(W.fresh) !== -1;
-}, test.limit.quick);
+});
 test.run('with no list on the page, a second apps job reached it', 0.2, async function () {
   if (!W.seen) return false;
   const plain = W.plain;
@@ -132,19 +132,19 @@ test.run('with no list on the page, a second apps job reached it', 0.2, async fu
   await until(function () { return held().then(function (r) { return sameFields(r[W.cgi.key]); }); }, 4000);
   W.after = await held();
   return wrote2.status === 200 && replaced2 ? true : false;
-}, test.limit.slow, { why: 'it sends a second apps job and waits for it' });
+}, { why: 'it sends a second apps job and waits for it' });
 test.run('the cgi app\'s row in the app cache, as the apps job left it, says cgi true and carries the node row\'s fields', 0.2, function () {
   if (!W.after) return false;
   const r = W.after[W.cgi.key];
   return (sameFields(r) && r.cgi === true) ? true : false;
-}, test.limit.quick);
+});
 test.run('the app\'s detail shows Activate', 0.2, async function () {
   if (!W.after) return false;
   await detailOf(W.plain.key, W.fresher);
   return await until(function () { return activateUnder('document.getElementById("detail")').then(function (n) { return n > 0; }); }, 6000) ? true : false;
-}, test.limit.quick);
+});
 test.run('the cgi app\'s detail shows Activate, switched on like any other app', 0.2, async function () {
   if (!W.after) return false;
   await detailOf(W.cgi.key, W.cgi.label);
   return await until(function () { return activateUnder('document.getElementById("detail")').then(function (n) { return n > 0; }); }, 6000) ? true : false;
-}, test.limit.slow, { why: 'it opens the detail and waits for its row' });
+}, { why: 'it opens the detail and waits for its row' });

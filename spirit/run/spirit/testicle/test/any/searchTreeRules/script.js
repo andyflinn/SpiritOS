@@ -41,32 +41,32 @@ function eachSearch(broken) {
 
 test.run('there are eight or more searches, the values search not counted', 0.2, function () {
   return NAMES.length >= 8 || false;
-}, test.limit.quick);
+});
 test.run('the job branch has its search, spirit/element/search/job/script.js', 0.4, function () {
   return NAMES.indexOf('job') !== -1 || false;
-}, test.limit.quick);
+});
 test.run('the job list and its detail no longer stand in spirit/element/', 0.4, function () {
   const astray = ['spirit/element/job.js', 'spirit/element/jobDetail.js'].filter(isFile);
   return !astray.length || false;
-}, test.limit.quick);
+});
 test.run('each search\'s selector is an element placed by its path', 0.4, function () {
   return eachSearch(function (n) { const sel = selectorOf(n); return !(isFile(sel) && placesItself(sel)); });
-}, test.limit.quick);
+});
 test.run('each search\'s list is placed by its path', 0.4, function () {
   return eachSearch(function (n) { const f = partOf(n, 'list'); return !(isFile(f) && placesItself(f)); });
-}, test.limit.quick);
+});
 test.run('each search\'s row is placed by its path', 0.4, function () {
   return eachSearch(function (n) { const f = partOf(n, 'row'); return !(isFile(f) && placesItself(f)); });
-}, test.limit.quick);
+});
 if (TARGETS.some(function (n) { return NO_DETAIL.indexOf(n) === -1; })) {
   test.run('each search that opens a detail has its detail placed by its path', 0.4, function () {
     return eachSearch(function (n) { const f = partOf(n, 'detail'); return !(NO_DETAIL.indexOf(n) !== -1 || (isFile(f) && placesItself(f))); });
-  }, test.limit.quick);
+  });
 }
 if (TARGETS.some(function (n) { return NO_DETAIL.indexOf(n) !== -1; })) {
   test.run('a search whose detail is never opened has no detail', 0.4, function () {
     return eachSearch(function (n) { const f = partOf(n, 'detail'); return !(NO_DETAIL.indexOf(n) === -1 || !isFile(f)); });
-  }, test.limit.quick);
+  });
 }
 test.run('each search\'s selector draws its own list.js', 0.4, function () {
   return eachSearch(function (n) {
@@ -76,30 +76,30 @@ test.run('each search\'s selector draws its own list.js', 0.4, function () {
     const viaAnswer = new RegExp("(?:\\[|requireScript\\()['\"]" + listPath.replace(/\//g, '\\/').replace(/\./g, '\\.') + "['\"](?:\\]|\\))\\.create\\(").test(c) || /\b(list|L)\.create\(/.test(c);
     return !(asked && viaAnswer);
   });
-}, test.limit.quick);
+});
 test.run('each search\'s selector makes no list of its own', 0.4, function () {
   return eachSearch(function (n) {
     const sel = selectorOf(n);
     return /\.element\.search\.create\(|createElement\(['"](button|tr|li)['"]\)/.test(code(sel));
   });
-}, test.limit.quick);
+});
 
 test.run('no list\'s panel or detail stands beside the searches in spirit/element/', 0.4, function () {
   const loose = TREE.filter(function (f) { return ((/^spirit\/element\/[^/]+\.js$/).test(f) && (/(Panel|Detail|Details)\.js$/).test(f)) || (/^spirit\/element\/[^/]+(Panel|Detail|Details)\/script\.js$/).test(f); });
   return !loose.length || false;
-}, test.limit.quick);
+});
 const GRANTS = partOf('grant', 'grantsPanel');
 test.run('the grants panel stands in the grant search, placed by its path', 0.4, function () {
   return (isFile(GRANTS) && placesItself(GRANTS)) || false;
-}, test.limit.quick);
+});
 const RELAY = partOf('contact', 'relayPanel');
 test.run('there is no second contact detail: the relay panel is gone into the contact detail', 0.4, function () {
   return (!isFile(RELAY) && !isFile(SEARCH + '/contact/relayPanel.js')) || false;
-}, test.limit.quick);
+});
 test.run('a contact row opens the contact detail alone, whatever the contact is', 0.4, function () {
   return (!/relayPanel/.test(code(partOf('contact', 'row'))) && /contact\/detail\/script\.js/.test(code(partOf('contact', 'row')))) ||
     false;
-}, test.limit.quick);
+});
 }
 
 function listRowsOwnTheirPanel(ARGS, test, RUN) {
@@ -151,17 +151,17 @@ const judged = files.filter(function (f) { return inReach(f) && fs.existsSync(pa
 if (arg) {
   test.run('the module asked is search.js or a module below it', 0.2, function () {
     return judged.length === 1 || false;
-  }, test.limit.quick);
+  });
 } else {
   test.run('more than ten modules are read', 0.2, function () {
     return judged.length > 10 || false;
-  }, test.limit.quick);
+  });
 }
 test.run('an element finds its parts inside its own container, never by id across the page: no module looks across the page', 0.4, function () {
   if (!judged.length) return false;
   const found = judged.filter(function (rel) { return across(rel).length > 0; });
   return !found.length || false;
-}, test.limit.quick);
+});
 }
 
 

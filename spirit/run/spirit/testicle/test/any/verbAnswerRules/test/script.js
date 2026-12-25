@@ -36,7 +36,7 @@ async function verdict(scriptPath, title) {
   const RULE = module_();
   if (!RULE) return null;
   const kept = [];
-  const T = { limit: test.limit, run: function () {  }, over: function (t, severity, files, judge) { kept.push({ title: t, files: files, judge: judge }); } };
+  const T = { run: function () {  }, over: function (t, severity, files, judge) { kept.push({ title: t, files: files, judge: judge }); } };
   const tools = { test: T, run: PLANT, spirit: SPIRIT, node: { node: null }, files: function () { return SPIRIT.requireScript('spirit/testicle/run/none/script.js').filesOf(PLANT); } };
   RULE.checks(scriptPath, tools);
   const one = kept.filter(function (t) { return t.title === (title || TITLE); })[0];
@@ -51,35 +51,35 @@ async function verdict(scriptPath, title) {
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   const RULE = module_();
   return (!!RULE && typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('it applies to the whole tree and to a script with verb files beside it, not to a script with none', 0.4, function () {
   const RULE = module_();
   return (!!RULE && RULE.appliesTo('') === true && RULE.appliesTo('spirit/fs/script.js') === true && RULE.appliesTo('spirit/element/busyButton/script.js') === false) || false;
-}, test.limit.quick);
+});
 test.run('handed a script whose verbs each answer one type that is there, the empty object included, it is green', 0.6, async function () {
   const v = await verdict('spirit/zzgood/script.js');
   return (!!v && JSON.stringify(v.judged) === JSON.stringify([TYPED, NOTHING]) && v.failing.length === 0) || false;
-}, test.limit.quick);
+});
 test.run('handed a branch whose verb answers a type of the branch\'s own type folder, it is green', 0.6, async function () {
   const v = await verdict('spirit/app/zzapp/script.js');
   return (!!v && JSON.stringify(v.judged) === JSON.stringify([APPVERB]) && v.failing.length === 0) || false;
-}, test.limit.quick);
+});
 test.run('handed a script whose verbs answer a list of fields, a type that is not there, a path outside spirit/type or no answer at all, it is red on each of them', 0.6, async function () {
   const v = await verdict('spirit/zzbad/script.js');
   return (!!v && JSON.stringify(v.failing) === JSON.stringify([FIELDS, MISSING, NONE, ELSEWHERE].sort())) || false;
-}, test.limit.quick);
+});
 test.run('in the whole-tree run it judges every verb file of the file list it is handed, a test folder and a file that is no verb left out, and is red on the bad ones alone', 0.6, async function () {
   const v = await verdict('');
   return (!!v && JSON.stringify(v.judged) === JSON.stringify([FIELDS, MISSING, NONE, ELSEWHERE, ASKGONE, ASKOUT, TYPED, NOTHING, APPVERB].sort()) && JSON.stringify(v.failing) === JSON.stringify([FIELDS, MISSING, NONE, ELSEWHERE].sort())) || false;
-}, test.limit.quick);
+});
 test.run('handed a script whose verbs each ask one type that is there, the empty object included, it is green on the request rule', 0.6, async function () {
   const v = await verdict('spirit/zzgood/script.js', ASKS);
   return (!!v && JSON.stringify(v.judged) === JSON.stringify([TYPED, NOTHING]) && v.failing.length === 0) || false;
-}, test.limit.quick);
+});
 test.run('handed a script whose verbs ask a list of fields, a type that is not there or a path outside spirit/type, it is red on the request rule on each of them', 0.6, async function () {
   const v = await verdict('spirit/zzbad/script.js', ASKS);
   return (!!v && JSON.stringify(v.failing) === JSON.stringify([FIELDS, MISSING, NONE, ELSEWHERE, ASKGONE, ASKOUT].sort())) || false;
-}, test.limit.quick);
+});
 
 const ROUTE_OPEN = 'spirit/testicle/test/any/verbAnswerRules/test/script/open';
 const OPEN_PLANT = path.join(tempFolder(ROUTE_OPEN), 'spirit', 'run');
@@ -106,7 +106,7 @@ async function openVerdict(scriptPath) {
   const RULE = module_();
   if (!RULE) return null;
   const kept = [];
-  const T = { limit: test.limit, run: function () {  }, over: function (t, severity, files, judge) { kept.push({ title: t, files: files, judge: judge }); } };
+  const T = { run: function () {  }, over: function (t, severity, files, judge) { kept.push({ title: t, files: files, judge: judge }); } };
   const tools = { test: T, run: OPEN_PLANT, spirit: SPIRIT, node: { node: null }, files: function () { return SPIRIT.requireScript('spirit/testicle/run/none/script.js').filesOf(OPEN_PLANT); } };
   RULE.checks(scriptPath, tools);
   const one = kept.filter(function (t) { return t.title === TYPED_ASK; })[0];
@@ -120,8 +120,8 @@ async function openVerdict(scriptPath) {
 test.run('handed a script whose verbs ask the untyped payload type, directly, as a member deep in a list or through another type, it is red on each of them, and green on a typed request and on one whose type names itself', 0.6, async function () {
   const v = await openVerdict('spirit/zzopen/script.js');
   return (!!v && JSON.stringify(v.judged) === JSON.stringify([ASKS_DEEP, ASKS_LOOP, ASKS_PLAIN, ASKS_RAW, ASKS_VIA]) && JSON.stringify(v.failing) === JSON.stringify([ASKS_DEEP, ASKS_RAW, ASKS_VIA])) || false;
-}, test.limit.quick);
+});
 test.run('spirit.publish alone may ask the untyped payload type: handed spirit/script.js, its publish verb is green', 0.6, async function () {
   const v = await openVerdict('spirit/script.js');
   return (!!v && JSON.stringify(v.judged) === JSON.stringify([PUBLISH]) && v.failing.length === 0) || false;
-}, test.limit.quick);
+});

@@ -37,65 +37,65 @@ test.run('the relay\'s node.db holds 12 members with the label "crowd", one "sol
   s.close();
   fs.writeFileSync(path.join(W.root, 'spirit', 'state', 'owner.json'), JSON.stringify({ owner: OWNER }));
   return fs.existsSync(DB(W.root)) || false;
-}, test.limit.quick);
+});
 
 test.run('with no verb it says only the counts of members and invites', 0.2, function () {
   if (!W.root) return false;
   const r = said(W.root, []);
   return (r.code === 0 && short(r.lines) === short(['members   15', 'invites   2'])) || false;
-}, test.limit.quick);
+});
 test.run('the key verb prints one member, as JSON', 0.2, function () {
   if (!W.root) return false;
   const r = said(W.root, ['key', key('solo')]);
   let m = null; try { m = JSON.parse(r.lines.join('\n')); } catch (e) { m = null; }
   return (r.code === 0 && m && m.publicKey === key('solo') && m.label === 'solo') || false;
-}, test.limit.quick);
+});
 test.run('the key verb says so for an unknown key, and exits 1', 0.2, function () {
   if (!W.root) return false;
   const r = said(W.root, ['key', key('nobody')]);
   return (r.code === 1 && short(r.lines) === short(['no member with that key'])) || false;
-}, test.limit.quick);
+});
 test.run('the label verb prints every holder of the label, none left out (goal/G49.61: fill the list)', 0.2, function () {
   if (!W.root) return false;
   const r = said(W.root, ['label', 'crowd']);
   const rows = r.lines.filter(function (l) { return /^member /.test(l); });
   return (r.code === 0 && rows.length > 10 && r.lines.indexOf('(first 10 shown)') === -1) || false;
-}, test.limit.quick);
+});
 test.run('for the label verb the owner is owner.json\'s one key, not a mark on a row', 0.2, function () {
   if (!W.root) return false;
   const r = said(W.root, ['label', 'andy']);
   const own = r.lines.filter(function (l) { return l.indexOf('owner  andy  ' + OWNER) === 0; });
   const mem = r.lines.filter(function (l) { return l.indexOf('member andy  ' + key('m-andy')) === 0; });
   return (r.code === 0 && own.length === 1 && mem.length === 1 && r.lines.length === 2) || false;
-}, test.limit.quick);
+});
 test.run('the label verb says so when nobody holds the label, and exits 1', 0.2, function () {
   if (!W.root) return false;
   const r = said(W.root, ['label', 'zed']);
   return (r.code === 1 && short(r.lines) === short(['nobody holds that label'])) || false;
-}, test.limit.quick);
+});
 test.run('no invite token is ever printed', 0.2, function () {
   if (!W.root) return false;
   const all = [said(W.root, []), said(W.root, ['label', 'ann']), said(W.root, ['key', 'secret-token-1'])].map(function (r) { return r.lines.join('\n'); }).join('\n');
   return all.indexOf('secret-token') === -1 || false;
-}, test.limit.quick);
+});
 test.run('an unknown verb, or a verb without its argument, says the usage and exits 1', 0.2, function () {
   if (!W.root) return false;
   const got = [said(W.root, ['roll']), said(W.root, ['key']), said(W.root, ['label'])];
   return got.every(function (r) { return r.code === 1 && r.lines.length === 1 && /^usage: /.test(r.lines[0]); }) || false;
-}, test.limit.quick);
+});
 test.run('with no node.db under the root it says so, exits 1 and makes none, being read-only', 0.2, function () {
   if (!W.empty) return false;
   const r = said(W.empty, []);
   return (r.code === 1 && r.lines.length === 1 && !fs.existsSync(DB(W.empty))) || false;
-}, test.limit.quick);
+});
 test.run('the dump writes nothing: the node.db is byte for byte as before', 0.2, function () {
   if (!W.root) return false;
   const f = DB(W.root);
   const before = fs.readFileSync(f);
   said(W.root, []); said(W.root, ['label', 'crowd']); said(W.root, ['key', OWNER]);
   return Buffer.compare(before, fs.readFileSync(f)) === 0 || false;
-}, test.limit.quick);
+});
 test.run('the scratch roots are removed at the end', 0.2, function () {
   [W.root, W.empty].forEach(function (d) { if (d) fs.rmSync(d, { recursive: true, force: true }); });
   return !(W.root && fs.existsSync(W.root)) || false;
-}, test.limit.quick);
+});

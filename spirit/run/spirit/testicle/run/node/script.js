@@ -24,8 +24,8 @@ async function main(argv, opts) {
   const tools = { test: test, run: NONE.RUN, spirit: SPIRIT, node: ONE, forbids: NONE.forbidsOf(list) };
   test.hold();
   if (NONE.needed('node', list, given, false)) {
-    const up = await NONE.timed(function () { return bootNode(ONE, o.scratch); }, test.limit.slow);
-    test.run('the shared scratch node comes up', 0.2, function () { return up || false; }, test.limit.quick);
+    const up = await NONE.timed(function () { return bootNode(ONE, o.scratch); });
+    test.run('the shared scratch node comes up', 0.2, function () { return up || false; });
   }
   await NONE.runModules('node', list, given, tools, 'script');
   test.after(function () { return letGo(ONE); });

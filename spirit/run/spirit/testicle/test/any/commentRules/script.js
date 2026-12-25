@@ -105,9 +105,9 @@ function checks(scriptPath, tools) {
   test.run('no comment in the script', 0.5, function () {
     const text = read(tools.run, rel);
     return text === null || !hasComment(text);
-  }, test.limit.quick);
+  });
   if (read(tools.run, own) !== null) {
-    test.run('no comment in its test/script.js', 0.5, function () { return !hasComment(read(tools.run, own)); }, test.limit.quick);
+    test.run('no comment in its test/script.js', 0.5, function () { return !hasComment(read(tools.run, own)); });
   }
 }
 

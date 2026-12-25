@@ -27,31 +27,31 @@ suite('tree.js', "const c = require(" + JSON.stringify(path.join(spirit.runRoot,
 test.run('spirit/app/testicle/job/classify/script.js exists and loads, handing out start', 0.2, function () {
   try { J = LOADER.requireScript(SUBJECT); } catch (e) { J = null; }
   return (!!J && typeof J.start === 'function') || false;
-}, test.limit.quick);
+});
 test.run('the job is intrinsic and internal: its manifest says intrinsic, and it serves no node verb', 0.4, function () {
   let m = null; try { m = JSON.parse(fs.readFileSync(path.join(APP, 'manifest.json'), 'utf8')); } catch (e) { return false; }
   const verbFiles = fs.readdirSync(APP).filter(function (f) { return /\.json$/.test(f) && f !== 'manifest.json'; });
   return (m.intrinsic === true && !verbFiles.length && !!J && !('verbs' in J)) || false;
-}, test.limit.quick);
+});
 test.run('start answers a handle at once, and done ends with the classifier process exit code 0, ended exit, its output lines through onLine', 0.6, async function () {
   if (!J) return false;
   const h = start('green.js');
   const seen = []; h.onLine(function (l) { seen.push(l); });
   const d = await h.done;
   return (typeof h.pid === 'number' && d.exitCode === 0 && d.ended === 'exit' && seen.join() === 'one,two' && typeof d.ms === 'number') || false;
-}, test.limit.quick);
+});
 test.run('a classifier that exits with 3 ends with exitCode 3 and ended exit', 0.6, async function () {
   if (!J) return false;
   const d = await start('red.js').done;
   return (d.exitCode === 3 && d.ended === 'exit') || false;
-}, test.limit.quick);
+});
 test.run('limitMs ends a classifier that hangs: ended limit, the process gone', 0.6, async function () {
   if (!J) return false;
   const h = start('hang.js', { limitMs: 400 });
   const d = await h.done;
   const gone = await until(function () { return !alive(h.pid); }, 800);
   return (d.ended === 'limit' && gone) || false;
-}, test.limit.quick);
+});
 test.run('kill ends a classifier that hangs: ended cancelled, and the processes it started are gone', 0.6, async function () {
   if (!J) return false;
   const h = start('tree.js');
@@ -61,16 +61,16 @@ test.run('kill ends a classifier that hangs: ended cancelled, and the processes 
   const d = await h.done;
   const gone = await until(function () { return !alive(h.pid) && !alive(child); }, 800);
   return (!!child && d.ended === 'cancelled' && gone) || false;
-}, test.limit.quick);
+});
 test.run('a classifier that does not exist ends at once with a non-zero exit code, and never hangs the job', 0.6, async function () {
   if (!J) return false;
   const d = await start('nowhere.js').done;
   return (d.exitCode !== 0 && d.ended === 'exit') || false;
-}, test.limit.quick);
+});
 test.run('start hands the scripts to classify to the classifier as its arguments, as the classifier takes them on its command line', 0.6, async function () {
   if (!J) return false;
   const h = start('args.js', { scripts: ['spirit/a/script.js', 'spirit/b/script.js'] });
   const seen = []; h.onLine(function (l) { seen.push(l); });
   const d = await h.done;
   return (d.exitCode === 0 && seen.join() === 'args spirit/a/script.js spirit/b/script.js') || false;
-}, test.limit.quick);
+});

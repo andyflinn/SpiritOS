@@ -54,27 +54,27 @@ test.run('a relay never met before answers its card', 0.2, async function () {
   W = answerer(ROOT, { [URL_A]: statement(A, 'a'), [URL_B]: statement(B, 'b') });
   got = await W.a.relayKey(URL_A);
   return W.asked.length === 1 || false;
-}, test.limit.quick);
+});
 test.run('relayKey answers the relay\'s own public key', 0.2, function () {
   if (!W) return false;
   return got === A.publicKey || false;
-}, test.limit.quick);
+});
 test.run('trust on first use: a relay nobody has met is accepted and its key pinned on disc', 0.2, function () {
   if (!W) return false;
   return relayKeys.pinned(ROOT, URL_A) === A.publicKey || false;
-}, test.limit.quick);
+});
 test.run('one fetch per run: asked again, it answers the same key without asking the relay', 0.2, async function () {
   if (!W) return false;
   const again = await W.a.relayKey(URL_A);
   return (again === A.publicKey && W.asked.length === 1) || false;
-}, test.limit.quick);
+});
 
 test.run('an answer naming no key yields no key and no pin', 0.2, async function () {
   const root = ownTemp('spirit-answerrelay-');
   const s = answerer(root, { 'https://n.example': { ok: true }, 'https://e.example': { relayPublicKey: '' } });
   const r = [await s.a.relayKey('https://n.example'), await s.a.relayKey('https://e.example')];
   return (r.every(function (x) { return x === ''; }) && !relayKeys.pinned(root, 'https://n.example') && !relayKeys.pinned(root, 'https://e.example')) || false;
-}, test.limit.quick);
+});
 test.run('a relay that does not answer, its key ask rejecting or throwing, yields no key, and relayKey never rejects', 0.2, async function () {
   const root = ownTemp('spirit-answerrelay-');
   const s = answerer(root, { 'https://down.example': function () { return Promise.reject(new Error()); }, 'https://boom.example': function () { throw new Error(); } });
@@ -82,14 +82,14 @@ test.run('a relay that does not answer, its key ask rejecting or throwing, yield
   try { r = [await s.a.relayKey('https://down.example'), await s.a.relayKey('https://boom.example')]; }
   catch (e) { return false; }
   return r.every(function (x) { return x === ''; }) || false;
-}, test.limit.quick);
+});
 
 test.run('after a restart the relay is asked again, though its key is pinned: the re-check is once per process', 0.2, async function () {
   if (!W) return false;
   const s = answerer(ROOT, { [URL_A]: statement(A, 'a') });
   const k = await s.a.relayKey(URL_A);
   return (k === A.publicKey && s.asked.length === 1) || false;
-}, test.limit.quick);
+});
 let R = null;
 let rk = null;
 test.run('a relay answering with another key than the pin is refused: no key', 0.2, async function () {
@@ -97,31 +97,31 @@ test.run('a relay answering with another key than the pin is refused: no key', 0
   R = answerer(ROOT, { [URL_A]: statement(A2, 'a') });
   rk = await R.a.relayKey(URL_A);
   return rk === '' || false;
-}, test.limit.quick);
+});
 test.run('the refusal is said out loud: onKeyChanged is told the url, the pinned key and the key answered', 0.2, function () {
   if (!R) return false;
   const c = R.changed[0] || {};
   return (R.changed.length === 1 && c.url === URL_A && c.was === A.publicKey && c.now === A2.publicKey) || false;
-}, test.limit.quick);
+});
 test.run('a refusal never moves the pin: only a deliberate accept does', 0.2, function () {
   if (!R) return false;
   return relayKeys.pinned(ROOT, URL_A) === A.publicKey || false;
-}, test.limit.quick);
+});
 test.run('a refused relay stays refused: asked again, still no key', 0.2, async function () {
   if (!R) return false;
   const again = await R.a.relayKey(URL_A);
   return again === '' || false;
-}, test.limit.quick);
+});
 test.run('onKeyChanged is a witness, never a participant: one that throws changes nothing', 0.2, async function () {
   if (!W) return false;
   const s = answerer(ROOT, { [URL_A]: statement(A2, 'a') }, { onKeyChanged: function () { throw new Error(); } });
   let k;
   try { k = await s.a.relayKey(URL_A); } catch (e) { return false; }
   return (k === '' && relayKeys.pinned(ROOT, URL_A) === A.publicKey) || false;
-}, test.limit.quick);
+});
 test.run('with no onKeyChanged given, a changed key is still refused', 0.2, async function () {
   if (!W) return false;
   const s = answerer(ROOT, { [URL_A]: statement(A2, 'a') }, { onKeyChanged: undefined });
   const k = await s.a.relayKey(URL_A);
   return k === '' || false;
-}, test.limit.quick);
+});

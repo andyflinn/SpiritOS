@@ -36,47 +36,47 @@ test.run('the icon row element runs on a bare window', 0.2, async function () {
   E = global.window.spirit.element || {};
   R = E.search && E.search.icon && E.search.icon.row === answer ? answer : null;
   return true;
-}, test.limit.quick);
+});
 test.run('it places itself at spirit.element.search.icon.row, with a create', 0.2, function () {
   if (!required) return false;
   return (R && typeof R.create === 'function') || false;
-}, test.limit.quick);
+});
 test.run('it loads what it draws with: the shared row element and the icon element', 0.2, function () {
   if (!required) return false;
   return ['spirit/element/row/script.js', 'spirit/element/icon/script.js'].every(function (p) { return required.indexOf(p) !== -1; }) || false;
-}, test.limit.quick);
+});
 test.run('create makes a row of kind icon, keyed by its glyph, with no actions', 0.2, function () {
   if (!R || typeof R.create !== 'function') return false;
   R.create({ glyph: '🙂', keywords: KEYWORDS });
   s = specs[0];
   paint = function (name, v) { const f = s.fields.filter(function (x) { return x.name === name; })[0]; return f ? f.paint(v) : null; };
   return (s && s.kind === 'icon' && s.key === '🙂' && Array.isArray(s.actions) && !s.actions.length) || false;
-}, test.limit.quick);
+});
 test.run('its fields are the glyph and the keywords it is found by', 0.2, function () {
   if (!s) return false;
   const names = s.fields.map(function (f) { return f.name; });
   return (JSON.stringify(names) === JSON.stringify(['glyph', 'keywords']) && s.row.glyph === '🙂' && JSON.stringify(s.row.keywords) === JSON.stringify(KEYWORDS)) || false;
-}, test.limit.quick);
+});
 test.run('a row keyed but with no glyph takes its key as the glyph, and a row with no keywords has none', 0.2, function () {
   if (!R || typeof R.create !== 'function') return false;
   R.create({ key: '⭐' });
   const k = specs[specs.length - 1];
   return (k.key === '⭐' && k.row.glyph === '⭐' && Array.isArray(k.row.keywords) && !k.row.keywords.length) || false;
-}, test.limit.quick);
+});
 test.run('rows share one index', 0.2, function () {
   if (!s) return false;
   return (indexes.length === 1 && specs.every(function (x) { return x.index === specs[0].index; })) || false;
-}, test.limit.quick);
+});
 test.run('the keywords are drawn joined by a comma, escaped', 0.2, function () {
   if (!s) return false;
   const h = paint('keywords', s.row);
   return h === 'smile, happy &lt;face&gt;' || false;
-}, test.limit.quick);
+});
 test.run('while the icon element answers an Error, the glyph is drawn as plain text', 0.2, function () {
   if (!s) return false;
   const h = paint('glyph', { glyph: '<b>' });
   return (h.indexOf('&lt;b&gt;') !== -1 && h.indexOf('<b>') === -1) || false;
-}, test.limit.quick);
+});
 test.run('once the icon element is in, the glyph is the icon element\'s markup', 0.2, async function () {
   if (!s || !iconIn) return false;
   const asked = [];
@@ -84,4 +84,4 @@ test.run('once the icon element is in, the glyph is the icon element\'s markup',
   await settle();
   const h = paint('glyph', s.row);
   return (h.indexOf('<span class="the-icon">🙂</span>') !== -1 && asked.length === 1 && asked[0].glyph === '🙂') || false;
-}, test.limit.quick);
+});

@@ -95,14 +95,14 @@ const stored = function (name, args) { return { status: 200, body: { name: Strin
 let w, host, el, input, rf, save, said, inSpan, spanText, nameBefore, c, N, r, h2, i2, s2;
 test.run('spirit/element/changeMyLabel/script.js exists', 0.2, function () {
   return (fs.existsSync(FILE)) ? true : false;
-}, test.limit.quick);
+});
 test.run('it adds changeMyLabel.create to window.spirit.element', 0.2, function () {
   w = world(stored);
   return (!!w.E.changeMyLabel && typeof w.E.changeMyLabel.create === 'function') ? true : false;
-}, test.limit.quick);
+});
 test.run('it loads fieldInput itself', 0.2, function () {
   return (w.required.indexOf('spirit/element/fieldInput/script.js') !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('its input is marked data-field="label"', 0.2, async function () {
   host = node('host');
   el = w.E.changeMyLabel.create(host);
@@ -112,44 +112,44 @@ test.run('its input is marked data-field="label"', 0.2, async function () {
   save = rf ? rf.button : host.querySelector('[data-label="save"]');
   said = host.querySelector('[data-label="said"]');
   return (!!input) ? true : false;
-}, test.limit.quick);
+});
 test.run('it loads the rowForm itself', 0.2, function () {
   return (w.required.indexOf('spirit/element/rowForm/script.js') !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('its form is one rowForm in its host, its icon ✏️ and its button Save', 0.2, function () {
   return (w.forms.length === 1 && rf.opts.icon === '✏️' && rf.opts.button === 'Save' && under(host).indexOf(rf.root) !== -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('its span says Name, then holds the name input, and nothing else', 0.2, function () {
   inSpan = rf ? under(rf.span) : [];
   spanText = rf ? (String(rf.span.innerHTML).replace(/<[^>]*>/g, ' ') + ' ' + inSpan.map(function (k) { return k.textContent || ''; }).join(' ')).replace(/\s+/g, ' ').trim() : '';
   nameBefore = rf ? (rf.span.innerHTML.indexOf('Name') !== -1 && rf.span.innerHTML.indexOf('Name') < rf.span.innerHTML.indexOf('data-field="label"')) ||
     (rf.span.kids.findIndex(function (k) { return /\bName\b/.test(k.textContent || ''); }) !== -1 && rf.span.kids.findIndex(function (k) { return /\bName\b/.test(k.textContent || ''); }) < rf.span.kids.findIndex(function (k) { return k === input || under(k).indexOf(input) !== -1; })) : false;
   return (!!rf && inSpan.indexOf(input) !== -1 && spanText === 'Name' && nameBefore && !inSpan.some(function (k) { return /^<button|^<select/.test(k.tag) || (/^<input/.test(k.tag) && k !== input); })) ? true : false;
-}, test.limit.quick);
+});
 test.run('its Save is the rowForm\'s button, and it draws no Save of its own', 0.2, function () {
   return (!!rf && !host.querySelector('[data-label="save"]') && !/<button/.test(host.innerHTML)) ? true : false;
-}, test.limit.quick);
+});
 test.run('its message stands below the bubble, not in it', 0.2, function () {
   return (!!rf && !!said && under(rf.root).indexOf(said) === -1) ? true : false;
-}, test.limit.quick);
+});
 test.run('it has its Save and its message, and outside the form nothing but its message', 0.2, function () {
   const outside = under(host).filter(function (k) { return under(rf.root).indexOf(k) === -1 && k !== rf.root && /^<div/.test(k.tag) && k.getAttribute && k.getAttribute('data-label'); });
   return (!!save && !!said && outside.every(function (k) { return k.getAttribute('data-label') === 'said' || k.getAttribute('data-label') === 'form'; })) ? true : false;
-}, test.limit.quick);
+});
 test.run('the input is held at its byte limit by fieldInput, the label type', 0.2, function () {
   return (w.attached.some(function (a) { return a.input === input && a.rule === 'spirit/type/string/label/script.js'; })) ? true : false;
-}, test.limit.quick);
+});
 test.run('set puts the stored name in the field', 0.2, function () {
   el.set('Andy');
   return (input.value === 'Andy') ? true : false;
-}, test.limit.quick);
+});
 test.run('an empty name never reaches the wire, and the field says why', 0.2, async function () {
   input.value = '   ';
   input.fire('input');
   save.fire('click');
   await settle();
   return (w.calls.length === 0 && said.textContent.length > 0) ? true : false;
-}, test.limit.quick);
+});
 test.run('Save asks spirit.setName with the field as typed', 0.2, async function () {
   input.value = '  Bob  ';
   input.fire('input');
@@ -157,28 +157,28 @@ test.run('Save asks spirit.setName with the field as typed', 0.2, async function
   await settle();
   c = w.calls[0];
   return (c && c.name === 'spirit.set.name' && c.args.name === '  Bob  ') ? true : false;
-}, test.limit.quick);
+});
 test.run('the field then shows the name the node stored', 0.2, function () {
   return (input.value === 'Bob') ? true : false;
-}, test.limit.quick);
+});
 test.run('after Save it says saved', 0.2, function () {
   return (/saved/.test(said.textContent)) ? true : false;
-}, test.limit.quick);
+});
 test.run('it requires spirit/script.js and no data.js, and the name the node stored is kept in the spirit branch\'s card', 0.2, function () {
   N = w.nodeApi.client;
   return (w.required.indexOf('spirit/script.js') !== -1 && !w.required.some(function (p) { return /data\.js$/.test(p); }) && !!N && !!N.card.get() && N.card.get().name === 'Bob') ? true : false;
-}, test.limit.quick);
+});
 test.run('a name changed in the card, from elsewhere, redraws the field', 0.2, async function () {
   N.card.keep({ name: 'Eve' });
   await settle();
   return (input.value === 'Eve') ? true : false;
-}, test.limit.quick);
+});
 test.run('Enter saves as Save does', 0.2, async function () {
   input.value = 'Carl';
   input.fire('keydown', { key: 'Enter', preventDefault: function () {} });
   await settle();
   return (w.calls.length === 2 && w.calls[1].args.name === 'Carl') ? true : false;
-}, test.limit.quick);
+});
 test.run('its Save is handed to the rowForm as press, and the press settles only once the node has answered', 0.2, async function () {
   if (!rf || typeof rf.opts.press !== 'function') return false;
   input.value = 'Dora';
@@ -189,7 +189,7 @@ test.run('its Save is handed to the rowForm as press, and the press settles only
   await settle();
   const asked = w.calls.length;
   return (asked === 3 && at === 'saved') ? true : false;
-}, test.limit.quick);
+});
 test.run('the node\'s refusal is said beside the field', 0.2, async function () {
   r = world(function () { return { status: 400, body: { error: 'name reserved' } }; });
   await settle();
@@ -203,4 +203,4 @@ test.run('the node\'s refusal is said beside the field', 0.2, async function () 
   s2.fire('click');
   await settle();
   return (/name reserved/.test(h2.querySelector('[data-label="said"]').textContent) && i2.value === 'Dana') ? true : false;
-}, test.limit.quick);
+});

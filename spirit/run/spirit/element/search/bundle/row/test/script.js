@@ -90,49 +90,49 @@ test.run("the row runs on a bare window, with the page's data set and the bundle
   A = bundleBranch.client;
   loaded = required.slice();
   return true;
-}, test.limit.quick);
+});
 
 test.run("it requires the shared row element through spirit.requireScript, and no arming button, because Delete is the bundle detail's", 0.2, function () {
   if (!required) return false;
   return required.indexOf('spirit/element/row/script.js') !== -1 && required.indexOf('spirit/element/armingButton/script.js') === -1 ? true : false;
-}, test.limit.quick);
+});
 test.run("it requires the bundle branch's interface, spirit/bundle/script.js, which puts the bundle branch's data on the page", 0.2, function () {
   if (!loaded) return false;
   return loaded.indexOf('spirit/bundle/script.js') !== -1 && hasA() ? true : false;
-}, test.limit.quick);
+});
 test.run("as it loads, it requires no client script, as only a branch's script.js requires its client", 0.2, function () {
   if (!loaded) return false;
   return !loaded.some(function (p) { return /data\.js$|\/client\/script\.js$/.test(p); }) ? true : false;
-}, test.limit.quick);
+});
 test.run('it registers spirit.element.search.bundle.row.create', 0.2, function () {
   if (!hasA()) return false;
   return hasRow() ? true : false;
-}, test.limit.quick);
+});
 
 test.run("it is a row element of kind bundle, keyed by the bundle's owner and label, a newline between", 0.2, function () {
   if (!hasRow()) return false;
   el = E.search.bundle.row.create({ owner: 'node', label: 'Read <files>' });
   return (el.kind === 'bundle' && el.key === 'node\nRead <files>' && el.row.label === 'Read <files>' && el.row.owner === 'node' && !('id' in el.row)) || false;
-}, test.limit.quick);
+});
 test.run('its fields are label and owner, in that order', 0.2, function () {
   if (!el) return false;
   cells = cellsOf(el);
   return JSON.stringify(Object.keys(cells)) === '["label","owner"]' ? true : false;
-}, test.limit.quick);
+});
 test.run('the owner is shown as the bundle names it and never as an input, since it never changes after the add', 0.2, function () {
   if (!hasRow()) return false;
   const owCells = cellsOf(E.search.bundle.row.create({ label: 'Agent tools', owner: 'spirit.app.agent' }));
   return /spirit\.app\.agent/.test(owCells.owner || '') && !/<input/.test(owCells.owner || '') ? true : false;
-}, test.limit.quick);
+});
 test.run('the owner is drawn escaped', 0.2, function () {
   if (!hasRow()) return false;
   const oddCells = cellsOf(E.search.bundle.row.create({ label: 'x', owner: 'a<b' }));
   return /a&lt;b/.test(oddCells.owner || '') && !/a<b/.test(oddCells.owner || '') ? true : false;
-}, test.limit.quick);
+});
 test.run('the label is drawn escaped', 0.2, function () {
   if (!cells) return false;
   return (/Read &lt;files>/).test(cells.label || '') && !/<files>/.test(cells.label || '') ? true : false;
-}, test.limit.quick);
+});
 
 test.run('once mounted, its label cell holds no input, whether it was made editable or not', 0.2, async function () {
   if (!hasRow()) return false;
@@ -141,37 +141,37 @@ test.run('once mounted, its label cell holds no input, whether it was made edita
   ed.mount(hosts);
   await settle();
   return !hosts.label.querySelector('input') && !hosts.label.kids.some(function (k) { return /input|textarea/i.test(k.tag || ''); }) ? true : false;
-}, test.limit.quick);
+});
 test.run('the mounted row shows the label escaped', 0.2, function () {
   if (!ed) return false;
   return (/Read &lt;files>|Read <files>/).test(labelText()) && !/<files>/.test(String(hosts.label.innerHTML || '')) ? true : false;
-}, test.limit.quick);
+});
 test.run('the mounted row never asks the node for a set', 0.2, function () {
   if (!ed) return false;
   return asked.every(function (a) { return a.op !== 'set' && a.call !== 'set'; }) ? true : false;
-}, test.limit.quick);
+});
 test.run("another bundle's row changes nothing here", 0.2, async function () {
   if (!ed) return false;
   V.set('rows/node\nSomeone else', { owner: 'node', label: 'Someone else' });
   await settle();
   return ed.row.label === 'Read <files>' && ed.row.owner === 'node' ? true : false;
-}, test.limit.quick);
+});
 
 test.run("a bundle row published lands in the bundle branch's rows by its owner and label, through the client that comes with the script.js the row requires", 0.2, function () {
   if (!hasA()) return false;
   DATA.takeJob({ id: 'spirit.bundle', data: { row: { owner: 'node', label: 'Reader' } } });
   return JSON.stringify(A.row('node\nReader')) === JSON.stringify({ owner: 'node', label: 'Reader' }) ? true : false;
-}, test.limit.quick);
+});
 test.run('a row published again is kept once, under the same key', 0.2, function () {
   if (!hasA()) return false;
   DATA.takeJob({ id: 'spirit.bundle', data: { row: { owner: 'node', label: 'Reader' } } });
   return Object.keys(A.rows()).filter(function (k) { return k === 'node\nReader'; }).length === 1 && !!A.row('node\nReader') ? true : false;
-}, test.limit.quick);
+});
 test.run('a row published as gone is taken out', 0.2, function () {
   if (!hasA()) return false;
   DATA.takeJob({ id: 'spirit.bundle', data: { row: { owner: 'node', label: 'Reader' }, gone: true } });
   return A.row('node\nReader') === null ? true : false;
-}, test.limit.quick);
+});
 test.run('rows of the entry job, rows of another job and a row with no owner or label write nothing in the bundles', 0.2, function () {
   if (!hasA()) return false;
   const before = JSON.stringify(A.rows());
@@ -180,4 +180,4 @@ test.run('rows of the entry job, rows of another job and a row with no owner or 
   DATA.takeJob({ id: 'spirit.bundle', data: { row: { label: 'no owner' } } });
   DATA.takeJob({ id: 'spirit.bundle', data: { row: { owner: 'node' } } });
   return JSON.stringify(A.rows()) === before ? true : false;
-}, test.limit.quick);
+});

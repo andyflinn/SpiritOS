@@ -20,7 +20,7 @@ function runOf(side) { return path.join(ROOT, side, 'spirit', 'run'); }
 function gitTree(side) { return gitOk(side, ['init', '-q']) && gitOk(side, ['add', '-A']); }
 async function verdict(side, title) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { return true; } }); } };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { return true; } }); } };
   RULE.checks('', { test: T, run: runOf(side), spirit: SPIRIT, node: { node: null }, forbids: {} });
   const one = kept.filter(function (t) { return t.title === title; })[0];
   if (!one) return null;
@@ -40,22 +40,22 @@ const MADE = { clean: gitTree('clean'), named: gitTree('named'), slashed: gitTre
 const TITLE = 'no script outside the lab module names the lab node folders';
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('the planted repositories are git trees', 0.2, function () {
   return (MADE.clean && MADE.named && MADE.slashed && MADE.inside && MADE.applab) || false;
-}, test.limit.quick);
+});
 test.run('a repository whose only script naming the lab node folders is the lab module keeps the rule', 0.8, async function () {
   return (await verdict('clean', TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a script outside the lab module that joins the folders lab and node is red', 0.8, async function () {
   return (await verdict('named', TITLE)) === false;
-}, test.limit.quick);
+});
 test.run('a test outside the lab module that writes the path lab/node is red', 0.8, async function () {
   return (await verdict('slashed', TITLE)) === false;
-}, test.limit.quick);
+});
 test.run('the lab module of the testicle app, spirit/app/testicle/lab, and its test may name the folders', 0.8, async function () {
   return (await verdict('applab', TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('the lab module and its own test may name the folders', 0.8, async function () {
   return (await verdict('inside', TITLE)) === true;
-}, test.limit.quick);
+});

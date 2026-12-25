@@ -18,7 +18,7 @@ function plant(side, rel, text) { return write(path.join(runOf(side), rel), text
 function plantRepo(side, rel, text) { return write(path.join(ROOT, side, rel), text); }
 async function verdict(side, scriptPath, title) {
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; if (!Array.isArray(l)) return false; for (const f of l) { let v = false; try { v = await judge(f); } catch (e) { v = false; } if (v !== true) return false; } return true; } }); }, after: function () {}, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   RULE.checks(scriptPath, { test: T, run: runOf(side), spirit: SPIRIT, node: { node: null }, forbids: {} });
   const one = kept.filter(function (t) { return t.title === title; })[0];
   if (!one) return null;
@@ -43,31 +43,31 @@ const MADE = { keeps: gitTree('keeps'), breaks: gitTree('breaks'), suites: gitTr
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('the planted repositories are git trees', 0.2, function () {
   return (MADE.keeps && MADE.breaks && MADE.suites && MADE.top) || false;
-}, test.limit.quick);
+});
 const RULE_TITLE = 'repo://README/ holds no tracked file';
 test.run('a planted repository with a README.md and no README folder keeps the rule', 0.4, async function () {
   return (await verdict('keeps', '', RULE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted repository tracking a file under README/ is red', 0.4, async function () {
   return (await verdict('breaks', '', RULE_TITLE)) === false;
-}, test.limit.quick);
+});
 const STARTER_TITLE = 'no general test names a function that starts a lab node, a lab tree or a browser: no file under spirit/testicle/test/ holds scratchNode, scratchTree, startNodeOn, scratchRelay, scratchFaceRelay, sharedChrome, renewChrome, chromePage, handOut or ensure, anywhere in it';
 test.run('a planted general rule that only takes the node it is handed keeps the starter rule, and its own test folder naming scratchNode is not judged', 0.6, async function () {
   return (await verdict('keeps', '', STARTER_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted general rule that starts a browser only inside an if, when no node is handed, is red', 0.6, async function () {
   return (await verdict('breaks', '', STARTER_TITLE)) === false;
-}, test.limit.quick);
+});
 const SUITE_TITLE = 'no suite names a function that starts a lab node, a lab tree or a browser, but the relay suites, publishdata and the lab tool\'s own suites: no file in a test folder holds one of those words, anywhere in it';
 test.run('a planted relay suite starting a relay, and a suite naming none of the words, keep the suite rule', 0.6, async function () {
   return (await verdict('suites', '', SUITE_TITLE)) === true;
-}, test.limit.quick);
+});
 test.run('a planted suite that starts its own node only inside an if, when none is handed, is red on the suite rule', 0.6, async function () {
   return (await verdict('breaks', '', SUITE_TITLE)) === false;
-}, test.limit.quick);
+});
 test.run('the top-level suite, spirit/test/script.js, starting a node of its own is red on the suite rule: it is read like every other suite', 0.6, async function () {
   return (await verdict('top', '', SUITE_TITLE)) === false;
-}, test.limit.quick);
+});

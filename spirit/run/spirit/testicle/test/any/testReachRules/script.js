@@ -46,12 +46,12 @@ function read() {
 if (!arg) {
   test.run('the scan read every production module, more than a hundred files', 0.2, function () {
     return read().length > 100 || false;
-  }, test.limit.quick);
+  });
 }
 test.over('no production module names or loads a test file or a suite: its requires list holds none', 0.4, function () {
   if (!judged) read();
   return judged;
-}, function (rel) { return reaches(rel).length === 0; }, test.limit.quick);
+}, function (rel) { return reaches(rel).length === 0; });
 }
 
 const FORBIDS_NAMES = [];

@@ -38,23 +38,23 @@ function verbsOf(file, want) {
 }
 const OLD_NAME_CALL = /['"`](jobs|events)\.(search|get|create|cancel|delete|subscribe|publish|list|update)\b|\bspirit\.(jobs|events)\b|\bS\.(jobs|events)\b|\bs\.(jobs|events)\b/;
 function rule0() {
-  test.over('no file or folder is named jobs or events', 0.4, function () { return TREE; }, function (f) { return !/(^|\/)(jobs|events)(\/|[-.])/.test(f); }, test.limit.quick);
+  test.over('no file or folder is named jobs or events', 0.4, function () { return TREE; }, function (f) { return !/(^|\/)(jobs|events)(\/|[-.])/.test(f); });
   test.run('the job branch, spirit/job/, holds api.js and data.js', 0.4, function () {
     return (isFile('spirit/job/script.js') && isFile('spirit/job/client/script.js')) ? true : false;
-  }, test.limit.quick);
+  });
   test.run('the event branch\'s verbs stand in the spirit branch: spirit/script.js, spirit/subscribe.json and spirit/publish.json', 0.4, function () {
     return (isFile('spirit/script.js') && isFile('spirit/subscribe.json') && isFile('spirit/publish.json')) ? true : false;
-  }, test.limit.quick);
-  test.run('the job branch\'s face is spirit/app/job/', 0.4, function () { return isFile('spirit/app/job/manifest.json') ? true : false; }, test.limit.quick);
+  });
+  test.run('the job branch\'s face is spirit/app/job/', 0.4, function () { return isFile('spirit/app/job/manifest.json') ? true : false; });
   test.run('spirit/job/script.js holds the verbs search, get, create, cancel and delete, their words unchanged', 0.4, function () {
     return verbsOf('spirit/job/script.js', ['search', 'get', 'create', 'cancel', 'delete']);
-  }, test.limit.quick);
+  });
   test.run('spirit/script.js holds the verbs subscribe and publish, their words unchanged, beside card, debug, setName, setDescription, rotateCipher, branch and verb', 0.4, function () {
     return verbsOf('spirit/script.js', ['card', 'debug', 'set.name', 'set.description', 'rotate.cipher', 'publish', 'subscribe', 'branch', 'verb']);
-  }, test.limit.quick);
+  });
   test.over('no product file calls a verb by its old name, jobs.* or events.*, nor spirit.jobs or spirit.events', 0.4, function () {
     return TREE.filter(function (f) { return /\.(js|html)$/.test(f) && !/\/test\//.test(f) && !/\/(chokidar|readdirp)\//.test(f); });
-  }, function (f) { return !OLD_NAME_CALL.test(unforbidden(f, code(f))); }, test.limit.quick);
+  }, function (f) { return !OLD_NAME_CALL.test(unforbidden(f, code(f))); });
 }
 rule0();
 }

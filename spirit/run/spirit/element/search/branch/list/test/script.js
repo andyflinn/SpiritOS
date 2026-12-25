@@ -85,69 +85,69 @@ const changes = [];
 
 test.run('list.js names no shellCreateListSearch', 0.2, function () {
   return !/shellCreateListSearch/.test(SERVER_SRC) || false;
-}, test.limit.quick);
+});
 test.run('it loads probabilitySearch itself', 0.2, function () {
   w = world();
   return w.required.indexOf('spirit/element/search/script.js') !== -1 ? true : false;
-}, test.limit.quick);
+});
 
 test.run('it places itself at spirit.element.search.branch.list, with a create, and createAppServerSelector no more', 0.2, function () {
   if (!w) return false;
   made = w.E.search.branch.list;
   return made && typeof made.create === 'function' && !('createAppServerSelector' in w.E) ? true : false;
-}, test.limit.quick);
+});
 test.run('create appends the control to the container it is given and answers it', 0.2, function () {
   if (!made || typeof made.create !== 'function') return false;
   box = node('div');
   servers = made.create(box, { all: 'all servers' });
   return box.kids.length === 1 && box.kids[0] === servers ? true : false;
-}, test.limit.quick);
+});
 test.run('it draws one probabilitySearch dropdown', 0.2, async function () {
   if (!servers) return false;
   servers.addEventListener('change', function () { changes.push(servers.value); });
   await settle();
   sl = w.lists[0];
   return !w.old && !!sl && sl.opts.face === 'dropdown' ? true : false;
-}, test.limit.quick);
+});
 test.run('its None reads what the app names', 0.2, function () {
   if (!sl) return false;
   return sl.opts.all === 'all servers' ? true : false;
-}, test.limit.quick);
+});
 test.run("its rows are the fs cache's branch folders, each by its dotted path, sorted", 0.2, function () {
   if (!sl) return false;
   return short(names(sl)) === short(['spirit.app.desk', 'spirit.fs']) ? true : false;
-}, test.limit.quick);
+});
 test.run('an app folder not switched on is not listed; a node branch is, live or not', 0.2, function () {
   if (!sl) return false;
   const n = names(sl);
   return (n.indexOf('spirit.app.zzOff') === -1 && n.indexOf('spirit.fs') !== -1 && n.indexOf('spirit.app.desk') !== -1) || false;
-}, test.limit.quick);
+});
 test.run('a pick sets its value to the branch\'s dotted path and fires change', 0.2, function () {
   if (!sl) return false;
   sl.opts.pick({ key: 'spirit/fs', path: 'spirit/fs', kind: 'folder', branch: true }, 'spirit/fs');
   return servers.value === 'spirit.fs' && changes[changes.length - 1] === 'spirit.fs' ? true : false;
-}, test.limit.quick);
+});
 test.run('picking None clears its value', 0.2, function () {
   if (!sl) return false;
   sl.opts.pick(null, '');
   return servers.value === '' ? true : false;
-}, test.limit.quick);
+});
 test.run("pointed at a party whose answer names spirit.relay, the list shows spirit.relay, though this node does not mark its folder a branch", 0.4, async function () {
   if (!servers || !w) return false;
   if (names(sl).indexOf('spirit.relay') !== -1) return false;
   await servers.load(function () { return Promise.resolve(['spirit.relay', 'spirit.fs']); }, 'zzrelay'); await settle();
   const now = w.lists[w.lists.length - 1];
   return names(now).indexOf('spirit.relay') !== -1 || false;
-}, test.limit.quick);
+});
 test.run("load lists the fs cache's branches another party's answer names, by the same dotted paths as here", 0.2, async function () {
   if (!sl) return false;
   await servers.load(function () { return Promise.resolve(OTHER); }); await settle();
   const now = w.lists[w.lists.length - 1];
   return short(names(now)) === short(['spirit.fs']) ? true : false;
-}, test.limit.quick);
+});
 
 function nestSearch(o) { Object.keys(o).forEach(function (k) { if (k !== 'search' && k.indexOf('search.') !== 0) return; var v = o[k]; delete o[k]; var ks = k.split('.'); var at = o; ks.slice(0, -1).forEach(function (p) { at = at[p] = at[p] || {}; }); var last = ks[ks.length - 1]; at[last] = Object.assign(at[last] || {}, v); }); return o; }
 test.run('on this node the branch list never asks the node for its api tree (spirit.apiTree)', 0.4, function () {
   if (!w) return false;
   return !w.treeAsked || false;
-}, test.limit.quick);
+});

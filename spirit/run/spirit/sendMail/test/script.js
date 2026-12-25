@@ -38,27 +38,27 @@ function planted() {
 
 test.run('with no mail.json there is no sender: null', 0.2, function () {
   return M.createSender(home(undefined)) === null || false;
-}, test.limit.quick);
+});
 test.run('a mail.json that is not JSON, or not an object, gives no sender: null', 0.2, function () {
   const got = [M.createSender(home('{not json')), M.createSender(home('"mailgun"')), M.createSender(home('null'))];
   return got.every(function (x) { return x === null; }) || false;
-}, test.limit.quick);
+});
 test.run('a mail.json naming no driver sends no mail, whatever settings it holds: no fallback in core (decided by Andy)', 0.2, function () {
   const settings = Object.assign({}, MAILGUN);
   delete settings.driver;
   return M.createSender(home(settings), { fetch: planted().fetch }) === null || false;
-}, test.limit.quick);
+});
 test.run('a driver with no file in sendMail/ is no sender', 0.2, function () {
   return M.createSender(home({ driver: 'carrierPigeon' }), { fetch: planted().fetch }) === null || false;
-}, test.limit.quick);
+});
 test.run('the driver name must be a plain word: a path, a dot, a slash or an upper first letter loads nothing outside sendMail/', 0.2, function () {
   const names = ['../serveCommon', '../sendMail/mailgun', 'mailgun.js', 'sendMail/mailgun', '/etc/passwd', 'Mailgun', ' ', '1mailgun'];
   const made = names.filter(function (d) { return M.createSender(home(Object.assign({}, MAILGUN, { driver: d })), { fetch: planted().fetch }) !== null; });
   return made.length === 0 || false;
-}, test.limit.quick);
+});
 test.run('settings the driver will not take, such as mailgun with no key, give no sender', 0.2, function () {
   return M.createSender(home(Object.assign({}, MAILGUN, { key: '' })), { fetch: planted().fetch }) === null || false;
-}, test.limit.quick);
+});
 
 let S = null;
 let P = null;
@@ -66,17 +66,17 @@ test.run('a mail.json naming mailgun gives a sender of the driver mailgun, with 
   P = planted();
   S = M.createSender(home(MAILGUN), { fetch: P.fetch });
   return (!!S && S.driver === 'mailgun' && typeof S.send === 'function') || false;
-}, test.limit.quick);
+});
 test.run('the driver name is trimmed before it is judged', 0.2, function () {
   const s = M.createSender(home(Object.assign({}, MAILGUN, { driver: ' mailgun ' })), { fetch: planted().fetch });
   return (!!s && s.driver === 'mailgun') || false;
-}, test.limit.quick);
+});
 test.run('send goes through the driver, on the fetch the caller handed, and never the platform fetch', 0.2, async function () {
   if (!S) return false;
   const r = await S.send({ to: 'a@b.example', subject: 'hi', text: 'body' });
   return (r && r.ok === true && P.asked.length === 1 && /^https:\/\/mail\.example\.invalid\//.test(P.asked[0].url) && netFetched.length === 0) || false;
-}, test.limit.quick);
+});
 test.run('the answer is the driver and send alone: no settings, no key', 0.2, function () {
   if (!S) return false;
   return (Object.keys(S).sort().join() === 'driver,send' && JSON.stringify(S).indexOf('k-not-real') === -1) || false;
-}, test.limit.quick);
+});

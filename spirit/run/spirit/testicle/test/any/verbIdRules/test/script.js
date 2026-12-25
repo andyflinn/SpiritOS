@@ -30,7 +30,7 @@ async function verdict(scriptPath) {
   const RULE = module_();
   if (!RULE) return null;
   const kept = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; for (const f of l || []) { if ((await judge(f)) !== true) return false; } return true; } }); } };
+  const T = { run: function (t, severity, body) { kept.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { kept.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; for (const f of l || []) { if ((await judge(f)) !== true) return false; } return true; } }); } };
   RULE.checks(scriptPath, { test: T, run: PLANT, spirit: SPIRIT, node: { node: null } });
   const one = kept.filter(function (t) { return t.title === TITLE; })[0];
   if (!one) return null;
@@ -40,22 +40,22 @@ async function verdict(scriptPath) {
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   const RULE = module_();
   return (!!RULE && typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('it says one test, under the title of the box', 0.4, function () {
   const RULE = module_();
   if (!RULE) return false;
   const titles = [];
-  RULE.checks(PATH_WORD, { test: { limit: test.limit, run: function (t) { titles.push(t); }, over: function (t) { titles.push(t); } }, run: PLANT, spirit: SPIRIT, node: { node: null } });
+  RULE.checks(PATH_WORD, { test: { run: function (t) { titles.push(t); }, over: function (t) { titles.push(t); } }, run: PLANT, spirit: SPIRIT, node: { node: null } });
   return (titles.length === 1 && titles[0] === TITLE) || false;
-}, test.limit.quick);
-test.run('a verb file whose path argument is a word is red', 0.4, async function () { return (await verdict(PATH_WORD)) === false; }, test.limit.quick);
-test.run('a verb file whose branch argument is a word is red', 0.4, async function () { return (await verdict(BRANCH_WORD)) === false; }, test.limit.quick);
-test.run('a verb file whose app argument is a word is red', 0.4, async function () { return (await verdict(APP_WORD)) === false; }, test.limit.quick);
-test.run('an optional word (a trailing ?) is a word too: red', 0.4, async function () { return (await verdict(OPTIONAL_WORD)) === false; }, test.limit.quick);
+});
+test.run('a verb file whose path argument is a word is red', 0.4, async function () { return (await verdict(PATH_WORD)) === false; });
+test.run('a verb file whose branch argument is a word is red', 0.4, async function () { return (await verdict(BRANCH_WORD)) === false; });
+test.run('a verb file whose app argument is a word is red', 0.4, async function () { return (await verdict(APP_WORD)) === false; });
+test.run('an optional word (a trailing ?) is a word too: red', 0.4, async function () { return (await verdict(OPTIONAL_WORD)) === false; });
 test.run('a verb file whose path and branch are the path type is green, an optional word beside them too', 0.4, async function () {
   return ((await verdict(PATH_OK)) === true && (await verdict(BRANCH_OK)) === true) || false;
-}, test.limit.quick);
-test.run('a word named type, name, owner or command is green: only app, branch and path name an id', 0.4, async function () { return (await verdict(OTHER_WORD)) === true; }, test.limit.quick);
-test.run('a json that is no verb file (no request) is green, whatever it holds', 0.4, async function () { return (await verdict(NOT_A_VERB)) === true; }, test.limit.quick);
-test.run('a file in a test folder is not judged', 0.4, async function () { return (await verdict(IN_TEST)) === true; }, test.limit.quick);
-test.run('handed no file it judges every verb file of the tree: red while one declares an id as a word', 0.4, async function () { return (await verdict('')) === false; }, test.limit.quick);
+});
+test.run('a word named type, name, owner or command is green: only app, branch and path name an id', 0.4, async function () { return (await verdict(OTHER_WORD)) === true; });
+test.run('a json that is no verb file (no request) is green, whatever it holds', 0.4, async function () { return (await verdict(NOT_A_VERB)) === true; });
+test.run('a file in a test folder is not judged', 0.4, async function () { return (await verdict(IN_TEST)) === true; });
+test.run('handed no file it judges every verb file of the tree: red while one declares an id as a word', 0.4, async function () { return (await verdict('')) === false; });

@@ -13,9 +13,11 @@ function watchStarts(into) {
 }
 
 function hashOf(body) { return crypto.createHash('sha256').update(String(body)).digest('hex').slice(0, 32); }
-function recorder(limit, times) {
+const NO_BEST_MS = 1000;
+function recorder(times, noBestMs) {
+  const fallback = Number(noBestMs) > 0 ? Number(noBestMs) : NO_BEST_MS;
   const R = { verdicts: [], script: '', queue: [], busy: false, holds: 0, afters: [], hear: [] };
-  const limitOf = function (body) { const best = Number((times || {})[hashOf(body)]); return best > 0 ? Math.ceil(best * 1.5) : limit.quick; };
+  const limitOf = function (body) { const best = Number((times || {})[hashOf(body)]); return best > 0 ? Math.ceil(best * 1.5) : fallback; };
   R.tell = function () { R.hear.splice(0).forEach(function (f) { f(); }); };
   const pump = function () {
     if (R.busy || !R.queue.length) return;
@@ -33,13 +35,12 @@ function recorder(limit, times) {
     });
   };
   R.test = {
-    limit: limit,
     hold: function () { R.holds += 1; },
     release: function () { R.holds = Math.max(0, R.holds - 1); R.tell(); },
     waits: function (p) { return Promise.resolve(p); },
     after: function (fn) { R.afters.push(fn); },
     forScript: function (s, fn) { const was = R.script; R.script = String(s || ''); try { fn(); } finally { R.script = was; } },
-    run: function (title, severity, body, limitMs, opts) { R.queue.push({ title: String(title), severity: severity, body: body, script: (opts && opts.script) || R.script }); pump(); },
+    run: function (title, severity, body, opts) { R.queue.push({ title: String(title), severity: severity, body: body, script: (opts && opts.script) || R.script }); pump(); },
   };
   R.until = function (ok) { return new Promise(function (r) { const again = function () { if (ok()) r(true); else R.hear.push(again); }; again(); }); };
   R.of = function (script) { return R.verdicts.filter(function (v) { return v.script === script; }); };
@@ -48,7 +49,7 @@ function recorder(limit, times) {
 
 function called(main, argv, opts) {
   const o = opts || {};
-  const R = recorder(o.limit, o.times);
+  const R = recorder(o.times, o.noBestMs);
   R.ended = false;
   R.started = [];
   const unwatch = watchStarts(R.started);

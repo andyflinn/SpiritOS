@@ -32,15 +32,15 @@ test.run('spirit/contact/hub/script.js is there', 0.2, function () {
   W.there = fs.existsSync(HUB);
   W.c = W.there ? code(HUB) : '';
   return W.there || false;
-}, test.limit.quick);
+});
 test.run('hub.js\'s code, with its comments left out, still holds its functions (shadow, learnPresence), so the read sees code', 0.2, function () {
   return (/\bfunction shadow\(/.test(W.c || '') && /\bfunction learnPresence\(/.test(W.c || '')) || false;
-}, test.limit.quick);
+});
 test.run('the one decoder, arrivals.js envelopeOf, is there', 0.2, function () {
   let envelopeOf = null;
   try { envelopeOf = SPIRIT.requireScript('spirit/peer/arrivals/script.js').envelopeOf; } catch (e) { envelopeOf = null; }
   return typeof envelopeOf === 'function' || false;
-}, test.limit.quick);
+});
 
 test.run('hub.js\'s code has no packet.decode, nor any decode of its own', 0.2, function () {
   if (!W.there) return false;
@@ -50,7 +50,7 @@ test.run('hub.js\'s code has no packet.decode, nor any decode of its own', 0.2, 
     if (/\bpacket\.decode\b|\.decode\s*\(|\bdecode\s*\(/.test(s)) offenders++;
   });
   return !offenders || false;
-}, test.limit.quick);
+});
 
 const PEER_KEY = 'MCowBQYDK2VwAyEAROUTEROUTEROUTEROUTEROUTEROUTEROUTEROUTEROU=';
 let chosen = null;
@@ -64,11 +64,11 @@ test.run('on a scratch node that once heard a route for a peer, chooseRoute for 
     chosen = hub.chooseRoute({ relaysNaming: function () { return []; }, relaysHeld: function () { return ['https://held.example']; } }, PEER_KEY);
   } catch (e) { return false; }
   return (!!chosen && chosen.relayUrl === 'https://held.example') || false;
-}, test.limit.quick);
+});
 test.run('a post carries no hints: chooseRoute answers none for a peer whose route the node once heard', 0.2, function () {
   if (!chosen) return false;
   return chosen.hints === undefined || false;
-}, test.limit.quick);
+});
 test.after(function () { try { if (W.routeHome) fs.rmSync(W.routeHome, { recursive: true, force: true }); } catch (e) {  } });
 
 const FORGOT_KEY = 'MCowBQYDK2VwAyEAFORGETFORGETFORGETFORGETFORGETFORGETFORGET=';
@@ -95,15 +95,15 @@ test.run('on a scratch node, forgetting a contact answers 200, forgotten', 0.2, 
   } catch (e) { return false; }
   let body = null; try { body = JSON.parse(W.answer.body); } catch (e) { body = null; }
   return (W.answer.status === 200 && !!body && body.forgotten === true) || false;
-}, test.limit.quick);
+});
 test.run('forgetting a contact revokes every grant of its key', 0.2, function () {
   if (!W.store) return false;
   return W.store.paths(FORGOT_KEY).length === 0 || false;
-}, test.limit.quick);
+});
 test.run('forgetting a contact leaves another key\'s grants', 0.2, function () {
   if (!W.store) return false;
   return JSON.stringify(W.store.paths(KEPT_KEY)) === '["desk.chat"]' || false;
-}, test.limit.quick);
+});
 
 const ownCardOf = function (id, owner) {
   const fields = { name: 'a node', description: 'd', publicKey: id.publicKey, sealKey: id.sealPublicKey || 'SEAL', at: 1, owner: owner };
@@ -136,39 +136,39 @@ test.run('on a scratch node, the hub has a handler for faceable and none for own
     W.faceName = Object.keys(W.faceHub).filter(function (k) { return /faceable/i.test(k) && typeof W.faceHub[k] === 'function'; })[0] || '';
   } catch (e) { return false; }
   return (!!W.faceName && !('handleOwn' in W.faceHub)) || false;
-}, test.limit.quick);
+});
 test.run('a relay this node holds a seat on takes 😏, and its row says faceable', 0.2, async function () {
   if (!W.faceName) return false;
   const a = await faceAsk(W.seatedRelay, true);
   const row = SPIRIT.requireScript('spirit/contact/engine/script.js').byPublicKey(W.faceHome, W.seatedRelay) || {};
   return (a.status === 200 && row.faceable === true) || false;
-}, test.limit.quick);
+});
 test.run('a relay with no seat is refused 😏', 0.2, async function () {
   if (!W.faceName) return false;
   const a = await faceAsk(W.loneRelay, true);
   return (a.status >= 400 && a.status < 500) || false;
-}, test.limit.quick);
+});
 test.run('a node is refused 😏, even one whose card names this node', 0.2, async function () {
   if (!W.faceName) return false;
   const a = await faceAsk(W.ownedNode.publicKey, true);
   return (a.status >= 400 && a.status < 500) || false;
-}, test.limit.quick);
+});
 test.run('😏 always comes off', 0.2, async function () {
   if (!W.faceName) return false;
   const off = await faceAsk(W.seatedRelay, false);
   const row = SPIRIT.requireScript('spirit/contact/engine/script.js').byPublicKey(W.faceHome, W.seatedRelay) || {};
   return (off.status === 200 && row.faceable !== true) || false;
-}, test.limit.quick);
+});
 test.run('the star stands on a node whose card names this node, with no verb asked', 0.2, function () {
   if (!W.faceHome) return false;
   const row = SPIRIT.requireScript('spirit/contact/engine/script.js').byPublicKey(W.faceHome, W.ownedNode.publicKey) || {};
   return row.mine === true || false;
-}, test.limit.quick);
+});
 test.run('a node whose card names no owner has no star', 0.2, function () {
   if (!W.faceHome) return false;
   const row = SPIRIT.requireScript('spirit/contact/engine/script.js').byPublicKey(W.faceHome, W.freeNode.publicKey) || {};
   return row.mine !== true || false;
-}, test.limit.quick);
+});
 
 const forgetRelay = function (key) {
   return new Promise(function (resolve) {
@@ -193,17 +193,17 @@ test.run('on a scratch node with three relays listed, noderoutes.net, a seated o
   } catch (e) { return false; }
   const keys = listedKeys();
   return [W.kept, W.seatRelay, W.plainRelay].every(function (k) { return keys.indexOf(k) !== -1; }) || false;
-}, test.limit.quick);
+});
 test.run('forgetting noderoutes.net is refused, and it stays on the list', 0.4, async function () {
   if (!W.relayHub) return false;
   const a = await forgetRelay(W.kept);
   return (a.status >= 400 && a.status < 500 && listedKeys().indexOf(W.kept) !== -1) || false;
-}, test.limit.quick);
+});
 test.run('forgetting a relay still holding this node\'s seat takes it off the list, the relay having been asked nothing', 0.4, async function () {
   if (!W.relayHub) return false;
   const a = await forgetRelay(W.seatRelay);
   return (a.status === 200 && listedKeys().indexOf(W.seatRelay) === -1) || false;
-}, test.limit.quick);
+});
 test.run('leaving a relay that does not answer still clears the seat on this node, and succeeds', 0.4, async function () {
   if (!W.relayHub) return false;
   const relayAuth = SPIRIT.requireScript('spirit/relayAuth/script.js');
@@ -214,7 +214,7 @@ test.run('leaving a relay that does not answer still clears the seat on this nod
   const a = await W.relayHub.relayLeave({ key: 'https://silent.example' }, { router: { post: function () { return Promise.reject(new Error('no answer')); }, relayStatus: function () { return {}; } } });
   const row = relayKeys.byUrl(W.relayHome, 'https://silent.example') || {};
   return (a.status === 200 && a.url === 'https://silent.example' && !('ok' in a) && !row.seated) || false;
-}, test.limit.quick);
+});
 test.run('leaving a relay that answers with a refusal still clears the seat on this node, and succeeds', 0.4, async function () {
   if (!W.relayHub) return false;
   const relayAuth = SPIRIT.requireScript('spirit/relayAuth/script.js');
@@ -225,7 +225,7 @@ test.run('leaving a relay that answers with a refusal still clears the seat on t
   const a = await W.relayHub.relayLeave({ key: 'https://grumpy.example' }, { router: { post: function () { return Promise.resolve({ ok: false, status: 500, error: 'no' }); }, relayStatus: function () { return {}; } } });
   const row = relayKeys.byUrl(W.relayHome, 'https://grumpy.example') || {};
   return (a.status === 200 && !('ok' in a) && !row.seated) || false;
-}, test.limit.quick);
+});
 test.run('leaving a relay whose answer never comes still clears the seat on this node within five seconds, and succeeds', 0.4, async function () {
   if (!W.relayHub) return false;
   const relayAuth = SPIRIT.requireScript('spirit/relayAuth/script.js');
@@ -239,7 +239,7 @@ test.run('leaving a relay whose answer never comes still clears the seat on this
   ]);
   const row = relayKeys.byUrl(W.relayHome, 'https://hanging.example') || {};
   return (a.status === 200 && !('ok' in a) && !a.hung && !row.seated) || false;
-}, test.limit.slow, { why: 'it waits seconds for a relay that never answers' });
+}, { why: 'it waits seconds for a relay that never answers' });
 test.run('leaving a relay this node owns is still refused', 0.4, async function () {
   if (!W.relayHub) return false;
   const relayAuth = SPIRIT.requireScript('spirit/relayAuth/script.js');
@@ -247,12 +247,12 @@ test.run('leaving a relay this node owns is still refused', 0.4, async function 
   seen.set(relayAuth.generateIdentity().publicKey, { relay: true, keep: true, seated: true, url: 'https://mine.example', label: 'mine' });
   const a = await W.relayHub.relayLeave({ key: 'https://mine.example' }, { router: { post: function () { return Promise.resolve({ ok: true }); }, relayStatus: function () { return { 'https://mine.example': {} }; } } });
   return (!('ok' in a) && a.status === 409) || false;
-}, test.limit.quick);
+});
 test.run('forgetting a plain relay, with noderoutes.net still listed, takes it off the list', 0.4, async function () {
   if (!W.relayHub) return false;
   const a = await forgetRelay(W.plainRelay);
   return (a.status === 200 && listedKeys().indexOf(W.plainRelay) === -1 && listedKeys().indexOf(W.kept) !== -1) || false;
-}, test.limit.quick);
+});
 
 const J = { hub: null, me: '' };
 function joinWith(ownerKey) {
@@ -276,18 +276,18 @@ test.run('on a scratch node seated on no relay, its own key known', 0.2, functio
     J.hub = require(HUB).createHub(J.home);
   } catch (e) { return false; }
   return (!!J.hub && typeof J.hub.joinAtStart === 'function' && !!J.me) || false;
-}, test.limit.quick);
+});
 test.run('a card saying no sendMail whose ownerKey is this node\'s own lets its join by email through to the relay', 0.4, async function () {
   if (!J.hub) return false;
   const r = await joinWith(J.me);
   return (r.joins.length === 1 && r.joins[0].email === 'owner@example.org' && !r.lines.some(function (l) { return /sends no mail/.test(l); })) || false;
-}, test.limit.quick);
+});
 test.run('the same card with another ownerKey is still refused: this relay sends no mail, so it takes no join', 0.4, async function () {
   if (!J.hub) return false;
   const other = SPIRIT.requireScript('spirit/relayAuth/script.js').generateIdentity().publicKey;
   const r = await joinWith(other);
   return (r.joins.length === 0 && r.lines.some(function (l) { return /this relay sends no mail, so it takes no join/.test(l); })) || false;
-}, test.limit.quick);
+});
 test.after(function () { try { if (J.home) fs.rmSync(J.home, { recursive: true, force: true }); } catch (e) {  } });
 
 test.run('hub.js ranks no row viaPartner: the code names it nowhere', 0.2, function () {
@@ -295,4 +295,4 @@ test.run('hub.js ranks no row viaPartner: the code names it nowhere', 0.2, funct
   try { t = fs.readFileSync(path.join(RUN, 'spirit', 'contact', 'hub', 'script.js'), 'utf8'); } catch (e) { return false; }
   const code = t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"\\])\/\/[^\n]*/g, '$1');
   return (code.length > 0 && !/viaPartner/.test(code)) || false;
-}, test.limit.quick);
+});

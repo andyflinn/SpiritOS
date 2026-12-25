@@ -67,7 +67,7 @@ test.run('a server with spirit.subscribe on it listens', 0.2, async function () 
   W.w = w;
   W.port = w.server.address().port;
   return !!W.port || false;
-}, test.limit.quick);
+});
 
 test.run('a quiet stream hears a beat each second, with no gap of more than 1.5 s in 4 s', 0.8, async function () {
   if (!W.port) return false;
@@ -89,7 +89,7 @@ test.run('a quiet stream hears a beat each second, with no gap of more than 1.5 
   let worst = 0;
   for (let i = 1; i < marks.length; i++) worst = Math.max(worst, marks[i] - marks[i - 1]);
   return worst <= 1500 || false;
-}, test.limit.slow, { why: 'it listens to the stream for four beats' });
+}, { why: 'it listens to the stream for four beats' });
 test.run('with one stream open, there is one heartbeat and one listener on the jobs', 0.2, async function () {
   if (!W.port) return false;
   const w = W.w;
@@ -98,40 +98,40 @@ test.run('with one stream open, there is one heartbeat and one listener on the j
   const openHeld = w.held();
   return openHeld.timers === 1 && openHeld.jobUpdated === 1 && openHeld.pageStreams === 1 ? true
     : false;
-}, test.limit.quick);
+});
 test.run('the open stream hears a job change', 0.2, async function () {
   if (!W.live) return false;
   W.w.jobs.events.emit('job-updated', { id: 'one' });
   const heardIt = await until(function () { return W.live.heard.join('').indexOf('"id":"one"') !== -1; }, 2000);
   return heardIt || false;
-}, test.limit.quick);
+});
 
 test.run('once its client closes the stream, no heartbeat is left, and no listener on any source', 0.2, async function () {
   if (!W.live) return false;
   W.live.req.destroy();
   const gone = await until(function () { return same(W.w.held(), nothingHeld); }, 3000);
   return gone || false;
-}, test.limit.quick);
+});
 
 test.run('a server\'s stream, while open, witnesses the packets', 0.2, async function () {
   if (!W.port) return false;
   W.reader = await open(W.port, { 'x-spirit-reader': 'server' });
   await until(function () { return W.w.held().packets === 1; }, 2000);
   return W.w.held().packets === 1 || false;
-}, test.limit.quick);
+});
 test.run('once a server\'s stream is closed, nothing is left', 0.2, async function () {
   if (!W.reader) return false;
   W.reader.res.destroy();
   const readerGone = await until(function () { return same(W.w.held(), nothingHeld); }, 3000);
   return readerGone || false;
-}, test.limit.quick);
+});
 
 test.run('after twenty streams are opened and closed, no heartbeat and no listener is left', 0.2, async function () {
   if (!W.port) return false;
   for (let i = 0; i < 20; i++) { const s = await open(W.port, { 'x-spirit-reader': 'server' }); s.req.destroy(); }
   const flat = await until(function () { return same(W.w.held(), nothingHeld); }, 5000);
   return flat || false;
-}, test.limit.quick);
+});
 
 test.run('when one of two streams closes, the other keeps its heartbeat and goes on hearing', 0.2, async function () {
   if (!W.port) return false;
@@ -145,7 +145,7 @@ test.run('when one of two streams closes, the other keeps its heartbeat and goes
   const held = w.held();
   b.req.destroy();
   return held.timers === 1 && bHeard ? true : false;
-}, test.limit.quick);
+});
 
 const { providedNode, until: answered, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
@@ -201,4 +201,4 @@ test.run('a page\'s connect to the node\'s event stream reaches each app server 
   const reached = await until(function () { return selfSubs() > before; }, 8000);
   page.destroy();
   return reached || false;
-}, test.limit.slow, { why: 'it starts a node and waits for its subscribe' });
+}, { why: 'it starts a node and waits for its subscribe' });

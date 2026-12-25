@@ -54,11 +54,11 @@ const until = async function (fn, ms) { for (let i = 0; i < ms / 50; i++) { if (
 
 test.run('spirit/fs/dataset/script.js exists', 0.2, function () {
   return fs.existsSync(path.join(RUN, 'spirit', 'fs', 'dataset', 'script.js')) || false;
-}, test.limit.quick);
+});
 test.run('a scratch node comes up', 0.2, async function () {
   W.node = await H.providedNode({ before: PLANTER.planted(plantOldShape, test) });
   return (!!W.node && W.node.up) || false;
-}, test.limit.slow, { why: 'it starts a scratch node' });
+}, { why: 'it starts a scratch node' });
 const up = function () { return !!W.node && W.node.up; };
 
 test.run('a child process that requires spirit/fs/dataset/script.js alone holds the whole tree in the spirit.fs branch of spirit.client, marked complete', 0.4, async function () {
@@ -66,32 +66,32 @@ test.run('a child process that requires spirit/fs/dataset/script.js alone holds 
   W.kid = caller();
   const whole = await until(function () { return !!W.last && W.last.ready && W.last.rows && W.last.rows.count > 100; }, 30000);
   return whole || false;
-}, test.limit.slow, { why: 'it waits for a child process to hold the tree' });
+}, { why: 'it waits for a child process to hold the tree' });
 
 test.run('spirit/app/testicle, holding script.js, client/script.js and manifest.json, is a row with app true and branch true, and no api field', 0.4, function () {
   const r = row('spirit/app/testicle');
   return (!!r && r.app === true && r.branch === true && !('api' in r)) || false;
-}, test.limit.quick);
+});
 test.run('spirit/app/desk, holding manifest.json, is a row with app true', 0.4, function () {
   const r = row('spirit/app/desk');
   return (!!r && r.app === true) || false;
-}, test.limit.quick);
+});
 test.run('spirit/fs, holding script.js and client/script.js and no manifest, is a row with branch true and app false, and no api field', 0.4, function () {
   const r = row('spirit/fs');
   return (!!r && r.branch === true && !('api' in r) && r.app === false) || false;
-}, test.limit.quick);
+});
 test.run('a folder holding api.js and data.js, no script.js and no manifest, is a row with branch false and app false, and no api field (goal/G49.38: the api mark went)', 0.4, function () {
   const r = row(OLD_SHAPE);
   return (!!r && !('api' in r) && r.branch === false && r.app === false) || false;
-}, test.limit.quick);
+});
 test.run('spirit/app/job, holding manifest.json and no job.js, is a row with app true', 0.4, function () {
   const r = row('spirit/app/job');
   return (!!r && r.app === true) || false;
-}, test.limit.quick);
+});
 test.run('a file, spirit/app/desk/server/script.js, is a row with app false and no api field', 0.4, function () {
   const r = row('spirit/app/desk/server/script.js');
   return (!!r && !('api' in r) && r.app === false) || false;
-}, test.limit.quick);
+});
 test.run("a folder that gains script.js and client/script.js turns branch true in the caller's dataset", 0.4, async function () {
   if (!up() || !W.kid) return false;
   const dir = path.join(W.node.run, 'spirit', 'zzfsflag');
@@ -101,31 +101,31 @@ test.run("a folder that gains script.js and client/script.js turns branch true i
   W.dir = dir;
   const on = await until(function () { const r = row('spirit/zzfsflag'); return !!r && r.branch === true; }, 15000);
   return on || false;
-}, test.limit.slow, { why: 'it waits for the watcher to see the new files' });
+}, { why: 'it waits for the watcher to see the new files' });
 test.run('the same folder losing its client/script.js turns branch false again', 0.4, async function () {
   if (!W.dir) return false;
   fs.rmSync(path.join(W.dir, 'client', 'script.js'), { force: true });
   const off = await until(function () { const r = row('spirit/zzfsflag'); return !!r && r.branch === false; }, 15000);
   return off || false;
-}, test.limit.slow, { why: 'it waits for the watcher to see the file gone' });
+}, { why: 'it waits for the watcher to see the file gone' });
 
 test.run('job.js keeps no tree of its own: no fsTree in its code', 0.4, function () {
   const c = code('spirit/job/engine/script.js');
   return (c !== '' && !/\bfsTree\b/.test(c)) || false;
-}, test.limit.quick);
+});
 test.run('spirit.js knows nothing of fs streaming: it names neither followStream, spirit/fs/client/script.js nor spirit/fs/dataset/script.js', 0.4, function () {
   const c = code('spirit/script.js');
   return (c !== '' && !/followStream|spirit\/fs\/client\/script\.js|spirit\/fs\/dataset\/script\.js/.test(c)) || false;
-}, test.limit.quick);
+});
 
 test.run('a node process\'s dataset holds spirit/server/script.js', 0.2, async function () {
   if (!up() || !W.kid) return false;
   return (await until(function () { return !!row('spirit/server/script.js'); }, 10000)) || false;
-}, test.limit.slow, { why: 'it waits for the child processs dataset row' });
+}, { why: 'it waits for the child processs dataset row' });
 test.run('a node process\'s dataset holds the node\'s own state folder, spirit/state', 0.2, async function () {
   if (!up() || !W.kid) return false;
   return (await until(function () { return !!row('spirit/state'); }, 10000)) || false;
-}, test.limit.slow, { why: 'it waits for the child process dataset row' });
+}, { why: 'it waits for the child process dataset row' });
 const P = {};
 test.after(function () { try { if (P.chrome && P.chrome.kid) P.chrome.kid.kill(); } catch (e) {  } });
 const PAGE_ROWS = "(function () { try { var V = window.spirit.client.viewAt('spirit.fs'); var b = V.branch('files') || {}; return JSON.stringify({ ready: V.ready('files') === true, count: Object.keys(b).length, desk: !!b['spirit/app/desk/element/script.js'], server: !!b['spirit/server/script.js'], state: Object.keys(b).some(function (k) { return k === 'spirit/state' || k.indexOf('spirit/state/') === 0; }) }); } catch (e) { return 'null'; } })()";
@@ -139,10 +139,10 @@ test.run('a page on the node holds the whole servable tree in the spirit.fs bran
   await P.chrome.evaluate("window.spirit && window.spirit.readyPromise ? window.spirit.readyPromise.then(function () { return window.spirit.requireScript('spirit/fs/script.js'); }).then(function () { return true; }, function () { return true; }) : false");
   for (let i = 0; i < 200; i++) { P.rows = await pageRows(); if (P.rows && P.rows.ready && P.rows.desk) break; await H.sleep(50); }
   return (!!P.rows && P.rows.ready && P.rows.desk && P.rows.count > 100) || false;
-}, test.limit.slow, { why: 'it opens a page in Chrome and waits for the tree' });
+}, { why: 'it opens a page in Chrome and waits for the tree' });
 test.run('a page\'s dataset holds spirit/server/script.js, as everything that is on github', 0.2, function () {
   return (!!P.rows && P.rows.ready && P.rows.desk && P.rows.server === true) || false;
-}, test.limit.quick);
+});
 test.run('a page\'s dataset holds nothing of spirit/state', 0.2, function () {
   return (!!P.rows && P.rows.ready && P.rows.desk && P.rows.state === false) || false;
-}, test.limit.quick);
+});

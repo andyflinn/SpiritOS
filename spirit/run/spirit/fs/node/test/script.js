@@ -19,31 +19,31 @@ const ask = function (verb, args) { try { return N.answer(verb, args); } catch (
 
 test.run('spirit.requireScript of its path hands back answer, and nothing else', 0.2, function () {
   return (typeof N.answer === 'function' && same(Object.keys(N), ['answer'])) || false;
-}, test.limit.quick);
+});
 test.run('stat of a file there answers 200 with its size, changed and created', 0.2, function () {
   const r = ask('stat', { path: SUBJECT });
   const size = fs.statSync(path.join(RUN, SUBJECT)).size;
   return (!!r && r.status === 200 && same(Object.keys(r.body).sort(), ['changed', 'created', 'size']) && r.body.size === size && typeof r.body.changed === 'number' && typeof r.body.created === 'number') || false;
-}, test.limit.quick);
+});
 test.run('stat of a file not there answers 200 and the empty object', 0.2, function () {
   const r = ask('stat', { path: 'spirit/fs/node/test/zzNoSuchFile.txt' });
   return (!!r && r.status === 200 && same(r.body, {})) || false;
-}, test.limit.quick);
+});
 test.run('load of a file there answers 200 with its path and text', 0.2, function () {
   const r = ask('load', { path: SUBJECT });
   return (!!r && r.status === 200 && same(r.body, { path: SUBJECT, text: fs.readFileSync(path.join(RUN, SUBJECT), 'utf8') })) || false;
-}, test.limit.quick);
+});
 test.run('load of a file not there answers 404 not-found', 0.2, function () {
   const none = { status: 404, body: { code: 'not-found' } };
   return same(ask('load', { path: 'spirit/fs/node/test/zzNoSuchFile.txt' }), none) || false;
-}, test.limit.quick);
+});
 test.run('load with no path, or no arguments, answers 404 not-found', 0.2, function () {
   const none = { status: 404, body: { code: 'not-found' } };
   return (same(ask('load', {}), none) && same(ask('load', undefined), none)) || false;
-}, test.limit.quick);
+});
 test.run('a verb it does not answer, search among them, answers undefined', 0.2, function () {
   return (N.answer && N.answer('search', { q: 'x' }) === undefined && N.answer('nope', {}) === undefined) || false;
-}, test.limit.quick);
+});
 
 const W = {};
 test.run('the world: a copy of the tree asks its own node half to save and delete', 0.2, function () {
@@ -96,79 +96,79 @@ test.run('the world: a copy of the tree asks its own node half to save and delet
   const r = childNode.run({ args: ['-e', script], cwd: root, limitMs: 20000 });
   try { W.o = JSON.parse(r.stdout.slice(r.stdout.indexOf('{"mSave"'))); } catch (e) { W.o = null; }
   return !!W.o;
-}, test.limit.slow, { why: 'it copies the tree and runs a child process' });
+}, { why: 'it copies the tree and runs a child process' });
 test.run('save writes the file and answers 204', 0.2, function () {
   const o = W.o; if (!o) return false;
   let text = null;
   try { text = fs.readFileSync(path.join(W.root, 'media', 'zzNode', 'saved.txt'), 'utf8'); } catch (e) { text = null; }
   return (same(o.save, { status: 204, body: {} }) && text === 'saved here') || false;
-}, test.limit.quick);
+});
 test.run('save of a root-level file or a core file answers 204, and the file is written', 0.2, function () {
   const o = W.o; if (!o) return false;
   return (same(o.saveRoot, { status: 204, body: {} }) && same(o.saveCore, { status: 204, body: {} })
     && fs.readFileSync(path.join(W.root, 'zzRootLevel.txt'), 'utf8') === 'x'
     && fs.readFileSync(path.join(W.root, 'spirit', 'script.js'), 'utf8') === 'x') || false;
-}, test.limit.quick);
+});
 test.run('save of a file of a vendored folder answers 204, and the file is written', 0.2, function () {
   const o = W.o; if (!o) return false;
   let text = null;
   try { text = fs.readFileSync(path.join(W.root, 'spirit', 'element', 'codeMirror', 'zzOwner.txt'), 'utf8'); } catch (e) { text = null; }
   return (same(o.saveVendored, { status: 204, body: {} }) && text === 'vendored written') || false;
-}, test.limit.quick);
+});
 test.run('save of a sidecar\'s name answers 204, and the file is written', 0.2, function () {
   const o = W.o; if (!o) return false;
   let text = null;
   try { text = fs.readFileSync(path.join(W.root, 'media', 'zzNode', 'zzOwner.txt.sidecar.json'), 'utf8'); } catch (e) { text = null; }
   return (same(o.saveSidecar, { status: 204, body: {} }) && text === 'sidecar written') || false;
-}, test.limit.quick);
+});
 test.run('save into the node\'s own code folder, spirit/server/, answers 204, and the file is written', 0.2, function () {
   const o = W.o; if (!o) return false;
   let text = null;
   try { text = fs.readFileSync(path.join(W.root, 'spirit', 'server', 'zzOwner.txt'), 'utf8'); } catch (e) { text = null; }
   return (same(o.saveUnserved, { status: 204, body: {} }) && text === 'unserved written') || false;
-}, test.limit.quick);
+});
 test.run('load and stat of a file the node never serves to a page answer it', 0.2, function () {
   const o = W.o; if (!o) return false;
   const text = fs.readFileSync(path.join(W.root, 'spirit', 'fs', 'fileSystem', 'script.js'), 'utf8');
   return (!!o.loadUnserved && o.loadUnserved.status === 200 && o.loadUnserved.body.text === text
     && !!o.statUnserved && o.statUnserved.status === 200 && o.statUnserved.body.size === Buffer.byteLength(text, 'utf8')) || false;
-}, test.limit.quick);
+});
 test.run('save to a path of spirit/state/ answers 403 forbidden, and writes nothing', 0.2, function () {
   const o = W.o; if (!o) return false;
   const no = { status: 403, body: { code: 'forbidden' } };
   return (same(o.saveState, no) && same(o.saveStateKept, no) && !fs.existsSync(path.join(W.root, 'spirit', 'state', 'zzOwnerNew.json'))
     && fs.readFileSync(path.join(W.root, 'spirit', 'state', 'zzOwnerState.json'), 'utf8') === 'state kept') || false;
-}, test.limit.quick);
+});
 test.run('load and stat of a path of spirit/state/ answer the owner', 0.2, function () {
   const o = W.o; if (!o) return false;
   return (!!o.loadState && o.loadState.status === 200 && o.loadState.body.text === 'state kept'
     && !!o.statState && o.statState.status === 200 && o.statState.body.size === Buffer.byteLength('state kept', 'utf8')) || false;
-}, test.limit.quick);
+});
 test.run('delete of a path of spirit/state/ answers 403 forbidden, and leaves the file', 0.2, function () {
   const o = W.o; if (!o) return false;
   return (same(o.delState, { status: 403, body: { code: 'forbidden' } }) && fs.existsSync(path.join(W.root, 'spirit', 'state', 'zzOwnerState.json'))) || false;
-}, test.limit.quick);
+});
 test.run('save onto a folder answers 400 bad-path', 0.2, function () {
   const o = W.o; if (!o) return false;
   return same(o.saveFolder, { status: 400, body: { code: 'bad-path' } }) || false;
-}, test.limit.quick);
+});
 test.run('delete removes the file and answers 204, and a file not there answers 204 too', 0.2, function () {
   const o = W.o; if (!o) return false;
   return (same(o.del, { status: 204, body: {} }) && same(o.delMissing, { status: 204, body: {} }) && !fs.existsSync(path.join(W.root, 'media', 'zzNode', 'gone.txt'))) || false;
-}, test.limit.quick);
+});
 test.run('delete of a core file answers 204, and the file is gone', 0.2, function () {
   const o = W.o; if (!o) return false;
   return (same(o.delCore, { status: 204, body: {} }) && !fs.existsSync(path.join(W.root, 'spirit', 'element', 'icon', 'script.js'))) || false;
-}, test.limit.quick);
+});
 test.run('delete of a folder answers 400 bad-path, as a save onto one, and the folder stays', 0.2, function () {
   const o = W.o; if (!o) return false;
   return (same(o.delFolder, { status: 400, body: { code: 'bad-path' } }) && fs.existsSync(path.join(W.root, 'media', 'zzNode', 'aFolder'))) || false;
-}, test.limit.quick);
+});
 
 test.run('a member saves a file of an open folder and reads it back', 0.2, function () {
   const o = W.o; if (!o) return false;
   return (same(o.mSave, { status: 204, body: {} }) && !!o.mLoadOwn && o.mLoadOwn.status === 200 && o.mLoadOwn.body.text === 'member saved') || false;
-}, test.limit.quick);
+});
 test.run('a member is refused 403 forbidden a root file, a vendored file, a sidecar name and a core file, and nothing is written', 0.2, function () {
   const o = W.o; if (!o) return false;
   const no = { status: 403, body: { code: 'forbidden' } };
@@ -176,14 +176,14 @@ test.run('a member is refused 403 forbidden a root file, a vendored file, a side
     && !fs.existsSync(path.join(W.root, 'zzMemberRoot.txt'))
     && !fs.existsSync(path.join(W.root, 'spirit', 'element', 'codeMirror', 'zzMember.txt'))
     && !fs.existsSync(path.join(W.root, 'media', 'zzNode', 'zzMember.txt.sidecar.json'))) || false;
-}, test.limit.quick);
+});
 test.run('a member is refused 403 forbidden a delete of a core file and a save into spirit/state/', 0.2, function () {
   const o = W.o; if (!o) return false;
   const no = { status: 403, body: { code: 'forbidden' } };
   return (same(o.mDelCore, no) && same(o.mSaveState, no)) || false;
-}, test.limit.quick);
+});
 test.run('a member is answered 404 not-found for a load, and the empty object for a stat, of a file under relay-state, and of spirit/state/', 0.2, function () {
   const o = W.o; if (!o) return false;
   return (same(o.mLoadUnserved, { status: 404, body: { code: 'not-found' } }) && same(o.mLoadState, { status: 404, body: { code: 'not-found' } })
     && !!o.mStatUnserved && o.mStatUnserved.status === 200 && same(o.mStatUnserved.body, {})) || false;
-}, test.limit.quick);
+});

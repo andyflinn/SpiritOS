@@ -67,7 +67,7 @@ function apiVerbs(f) {
 function appRules(all) {
   test.run('the app\'s manifest is there', 0.4, function () {
     return each(all, function (f) { return !f.m.missing ? true : false; });
-  }, test.limit.quick);
+  });
   const have = all.filter(function (f) { return !f.m.missing; });
   if (!have.length) return;
   test.run('the app\'s manifest is valid', 0.4, function () {
@@ -75,10 +75,10 @@ function appRules(all) {
       if (f.m.threw) return false;
       try { return SPIRIT.requireScript('spirit/type/object/manifest/script.js').isValid(f.j) === true; } catch (e) { return false; }
     });
-  }, test.limit.quick);
+  });
   test.run('the app\'s manifest says what it is: a face, a server living with the node, or a run', 0.4, function () {
     return each(have, function (f) { return (f.face || f.server || f.run) ? true : false; });
-  }, test.limit.quick);
+  });
   const faced = have.filter(function (f) { return f.face; });
   const faceless = have.filter(function (f) { return !f.face; });
   if (faced.length) {
@@ -86,12 +86,12 @@ function appRules(all) {
       return each(faced, function (f) {
         return (isFile(f.main) && isElement(f.main)) ? true : false;
       });
-    }, test.limit.quick);
+    });
   }
   if (faceless.length) {
     test.run('the app has no face and no element.js, nor element/script.js', 0.4, function () {
       return each(faceless, function (f) { return (!isFile(f.dir + '/element.js') && !isFile(f.dir + '/element/script.js')) ? true : false; });
-    }, test.limit.quick);
+    });
   }
   const faceOfAppWithin = function (x) { return /\/element\/script\.js$/.test(x) && isFile(x.replace(/element\/script\.js$/, 'manifest.json')); };
   const extra = function (f) { return f.files.filter(function (x) { return /\.js$/.test(x) && x !== f.main && !faceOfAppWithin(x) && isElement(x); }); };
@@ -100,7 +100,7 @@ function appRules(all) {
   if (intrinsic.length) {
     test.run('the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/', 0.4, function () {
       return each(intrinsic, function (f) { const e = extra(f); return !e.length ? true : false; });
-    }, test.limit.quick);
+    });
   }
   if (free.length) {
     test.run('the app that is not intrinsic keeps its other elements in its own element/ folder', 0.4, function () {
@@ -108,22 +108,22 @@ function appRules(all) {
         const astray = extra(f).filter(function (x) { return x.indexOf(f.dir + '/element/') !== 0; });
         return !astray.length ? true : false;
       });
-    }, test.limit.quick);
+    });
   }
   const noApi = have.filter(function (f) { return !isFile(f.api); });
   const withApi = have.filter(function (f) { return isFile(f.api); });
   if (noApi.length) {
     test.run('the app serves no verbs, with no api.js, no script.js and no server', 0.4, function () {
       return each(noApi, function (f) { return !f.server ? true : false; });
-    }, test.limit.quick);
+    });
   }
   if (withApi.length) {
     test.run('the app\'s api.js, or script.js in the new format, is valid', 0.4, function () {
       return each(withApi, function (f) { const v = apiVerbs(f); return (!!v && v.length > 0) ? true : false; });
-    }, test.limit.quick);
+    });
     test.run('the app\'s data.js, or client/script.js in the new format, is there', 0.4, function () {
       return each(withApi, function (f) { return isFile(f.data) ? true : false; });
-    }, test.limit.quick);
+    });
   }
   const served = have.filter(function (f) { return f.server; });
   if (served.length) {
@@ -131,7 +131,7 @@ function appRules(all) {
       return each(served, function (f) {
         return isFile(f.dir + '/server/script.js') && isFile(f.data) && isFile(f.api);
       });
-    }, test.limit.quick);
+    });
   }
   if (withApi.length) {
     test.run('the console offers at spirit.app.<name> its verbs, and remote and debug when it has a server', 0.4, async function () {
@@ -148,17 +148,17 @@ function appRules(all) {
         if (sorted(Object.keys(offered)) !== sorted(want)) return false;
       }
       return true;
-    }, test.limit.slow, { why: 'it asks the console for the verbs of each app' });
+    }, { why: 'it asks the console for the verbs of each app' });
   }
 }
 
 test.run('spirit/app/test/ is the app branch\'s own test folder, the one sub-folder with no manifest', 0.4, function () {
   return (isDir('spirit/app/' + BRANCH_TESTS) && !isFile('spirit/app/' + BRANCH_TESTS + '/manifest.json')) ? true : false;
-}, test.limit.quick);
+});
 if (askedApp && askedApp !== BRANCH_TESTS) {
   test.run('the file asked about is in a sub-folder of spirit/app/ the tree holds', 0.2, function () {
     return TARGETS.length ? true : false;
-  }, test.limit.quick);
+  });
 }
 if (!askedNothing) appRules(TARGETS.filter(function (n) { return n !== BRANCH_TESTS; }).map(factsOf));
 }

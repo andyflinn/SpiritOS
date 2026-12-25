@@ -16,12 +16,12 @@ test.run('spirit/type/string/wordSelect/script.js exists and loads', 0.2, functi
   if (!fs.existsSync(FILE)) return false;
   try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
   return (!!T && typeof T === 'object') || false;
-}, test.limit.quick);
+});
 test.run('isValid answers true, the boolean, for "", "get", "a".repeat(32)', 0.4, function () {
   if (!T) return false;
   try { return ["", "get", "a".repeat(32)].every(function (v) { return T.isValid(v) === true; }) || false; } catch (e) { return false; }
-}, test.limit.quick);
+});
 test.run('isValid throws an error for "a".repeat(33), "two words", "item.files.add", 5, null', 0.4, function () {
   if (!T) return false;
   return ["a".repeat(33), "two words", "item.files.add", 5, null].every(throws) || false;
-}, test.limit.quick);
+});

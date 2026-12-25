@@ -34,11 +34,9 @@ It runs today in the runner of the resource none, with every other module of tha
 
 - A suite is a `.js` file in a folder named `test`, not one of `spirit/test/`'s tools (`testReport.js`, `testModule.js`,
   `headLessChrome.js`) and not in a vendored folder.
-- A test is one call to the reporter, `test.run(title, severity, body, limit)` (goal/G47.2; Andy: *"Every test inside
+- A test is one call to the reporter, `test.run(title, severity, body, opts)` (goal/G47.2; Andy: *"Every test inside
   every suite has its unique (within the suite) title. Every test supplies its severity"*; the box: *"One call per test,
-  the reporter's"*). Its title is the first argument, its severity the second, a number literal from 0.0 to 1.0, its
-  time limit the fourth, one of the reporter's named limits, `test.limit.quick`, `.slow` or `.long`, never a number of
-  its own (Andy, 2026-11-11: *"i hope you have those as relatively central constants"*).
+  the reporter's"*). Its title is the first argument, its severity the second, a number literal from 0.0 to 1.0. It names no time limit: the reporter gives each check its own, from its best time (goal/G49.75, Andy's yes to Q119, 2026-12-25).
 - The old ways of saying a check are a helper `ok` of the suite's own, `test.check`, `test.fail` and
   `test.reportSuccessFailureCount` (the box: *"No suite keeps a helper of its own that hands the reporter a title on a
   pass and other words on a fail"*).
@@ -52,10 +50,9 @@ It runs today in the runner of the resource none, with every other module of tha
 
 - It reads planted suites correctly: it finds every test, and none in a comment; a quoted string and a plain template are
   plain; a joined string, a template with `${}` and a bare name are built; commas inside a body or a regular expression
-  do not split arguments; a title said twice is found; a severity that is no number from 0.0 to 1.0, a test with no time
-  limit, and every old way of saying a check are found.
+  do not split arguments; a title said twice is found; a severity that is no number from 0.0 to 1.0, and every old way of saying a check are found.
 - Every suite says its tests through `test.run`, and no suite keeps an old way of saying a check.
-- Every test gives its severity, a number from 0.0 to 1.0, and its time limit, a number of milliseconds.
+- Every test gives its severity, a number from 0.0 to 1.0.
 - The suites it is asked for are judged, and there are suites and checks to judge.
 - Every title is one plain string, nothing built into it.
 - No suite says one title twice.
@@ -70,6 +67,3 @@ It runs today in the runner of the resource none, with every other module of tha
 On today's tree it is red: 573 titles built from values in 101 suites, and 26 titles said twice in 8. It is green on
 itself.
 
-## A check loads a Chrome page (goal/G49.70)
-
-- A check loads a page when its body navigates or reloads, opens one through the one opener, `providedPage(`, builds one with `pageSpirit(` or `startPage(`, or waits on `readyPromise`; and drives it when it calls `.evaluate(` or `.send(`. Both make it a page load, which may not take `test.limit.quick`. An opener asked only to fail, as `providedPage` with no browser provided, drives nothing and is not one.

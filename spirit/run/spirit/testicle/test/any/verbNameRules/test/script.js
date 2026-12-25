@@ -43,7 +43,7 @@ const kept = function (scriptPath, run) {
   const RULE = module_();
   if (!RULE) return null;
   const list = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { list.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { list.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; for (const f of l || []) { if ((await judge(f)) !== true) return false; } return true; } }); } };
+  const T = { run: function (t, severity, body) { list.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { list.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; for (const f of l || []) { if ((await judge(f)) !== true) return false; } return true; } }); } };
   RULE.checks(scriptPath, { test: T, run: run || PLANT, spirit: SPIRIT, node: { node: null } });
   return list;
 };
@@ -57,33 +57,33 @@ async function verdict(scriptPath, title, run) {
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   const RULE = module_();
   return (!!RULE && typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
-}, test.limit.quick);
+});
 test.run('handed a verb file it says the names test, the folders test and the owner test, and no other', 0.4, function () {
   const list = kept(GOOD);
   return (!!list && list.length === 3 && list[0].title === NAMES && list[1].title === FOLDERS && list[2].title === OWNER) || false;
-}, test.limit.quick);
+});
 test.run('handed no file it says the holders test and the gone test too', 0.4, function () {
   const list = kept('');
   return (!!list && list.length === 7 && list[2].title === HOLDERS && list[4].title === BRANCHES && list[5].title === LISTED && list[6].title === GONE) || false;
-}, test.limit.quick);
+});
 test.run('a verb file named run.all or add is green for the names test', 0.4, async function () {
   return ((await verdict(GOOD, NAMES)) === true && (await verdict(GOOD_PLAIN, NAMES)) === true) || false;
-}, test.limit.quick);
-test.run('a verb file named runAll, with a capital, is red for the names test', 0.4, async function () { return (await verdict(CAPITAL, NAMES)) === false; }, test.limit.quick);
-test.run('a verb file named bring-back, with a dash, is red for the names test', 0.4, async function () { return (await verdict(DASH, NAMES)) === false; }, test.limit.quick);
-test.run('a verb file named DEBUG, in capitals, is red for the names test', 0.4, async function () { return (await verdict(SHOUT, NAMES)) === false; }, test.limit.quick);
-test.run('a verb file named runLimit.get, a capital in one step, is red for the names test', 0.4, async function () { return (await verdict(DOTTED_CAPITAL, NAMES)) === false; }, test.limit.quick);
-test.run('a verb file named lab1, with a digit, is red for the names test', 0.4, async function () { return (await verdict(DIGIT, NAMES)) === false; }, test.limit.quick);
+});
+test.run('a verb file named runAll, with a capital, is red for the names test', 0.4, async function () { return (await verdict(CAPITAL, NAMES)) === false; });
+test.run('a verb file named bring-back, with a dash, is red for the names test', 0.4, async function () { return (await verdict(DASH, NAMES)) === false; });
+test.run('a verb file named DEBUG, in capitals, is red for the names test', 0.4, async function () { return (await verdict(SHOUT, NAMES)) === false; });
+test.run('a verb file named runLimit.get, a capital in one step, is red for the names test', 0.4, async function () { return (await verdict(DOTTED_CAPITAL, NAMES)) === false; });
+test.run('a verb file named lab1, with a digit, is red for the names test', 0.4, async function () { return (await verdict(DIGIT, NAMES)) === false; });
 test.run('a json that is no verb file, and a file in a test folder, are not judged by the names test', 0.4, async function () {
   return ((await verdict(NOT_A_VERB, NAMES)) === true && (await verdict(IN_TEST, NAMES)) === true) || false;
-}, test.limit.quick);
-test.run('handed no file the names test judges every verb file of the tree: red while one holds a capital', 0.4, async function () { return (await verdict('', NAMES)) === false; }, test.limit.quick);
+});
+test.run('handed no file the names test judges every verb file of the tree: red while one holds a capital', 0.4, async function () { return (await verdict('', NAMES)) === false; });
 test.run('an owner argument that is a word, optional or not, is red for the owner test', 0.4, async function () {
   return ((await verdict(OWNER_WORD, OWNER)) === false && (await verdict(OWNER_OPTIONAL, OWNER)) === false) || false;
-}, test.limit.quick);
+});
 test.run('an owner argument that is a route is green for the owner test, and a word named name or type is not judged', 0.4, async function () {
   return ((await verdict(OWNER_ROUTE, OWNER)) === true && (await verdict(OTHER_WORD, OWNER)) === true) || false;
-}, test.limit.quick);
+});
 test.run('the verb name type test is red while the folder of the type stands, and green on a planted tree without it', 0.4, async function () {
   const withType = plant('spirit/type/string/' + ['verb', 'Name'].join('') + '/script.js', "'use strict';\n");
   const red = await verdict('', GONE);
@@ -91,18 +91,18 @@ test.run('the verb name type test is red while the folder of the type stands, an
   void withType;
   const green = await verdict('', GONE);
   return (red === false && green === true) || false;
-}, test.limit.quick);
+});
 test.run('a verb file under a folder with a capital, at any depth, is red for the folders test; a folder of words is green', 0.4, async function () {
   return ((await verdict(CAMEL_FOLDER, FOLDERS)) === false && (await verdict(DEEP_CAMEL, FOLDERS)) === false && (await verdict(GOOD, FOLDERS)) === true && (await verdict(GOOD_PLAIN, FOLDERS)) === true) || false;
-}, test.limit.quick);
-test.run('handed no file the folders test judges every verb file of the tree: red while one sits under a folder that is no word', 0.4, async function () { return (await verdict('', FOLDERS)) === false; }, test.limit.quick);
+});
+test.run('handed no file the folders test judges every verb file of the tree: red while one sits under a folder that is no word', 0.4, async function () { return (await verdict('', FOLDERS)) === false; });
 const APPS = path.join(ROOT, 'apps', 'spirit', 'run');
 function plantApp(root, rel) { const at = path.join(root, rel); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.writeFileSync(at, "'use strict';\n"); }
 const holdersVerdict = async function (root) {
   const RULE = module_();
   if (!RULE) return null;
   const list = [];
-  const T = { limit: test.limit, run: function (t, severity, body) { list.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { list.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; for (const f of l || []) { if ((await judge(f)) !== true) return false; } return true; } }); } };
+  const T = { run: function (t, severity, body) { list.push({ title: t, body: body }); }, over: function (t, severity, files, judge) { list.push({ title: t, body: async function () { const l = typeof files === 'function' ? await files() : files; for (const f of l || []) { if ((await judge(f)) !== true) return false; } return true; } }); } };
   RULE.checks('', { test: T, run: root, spirit: SPIRIT, node: { node: null } });
   const one = list.filter(function (t) { return t.title === HOLDERS; })[0];
   if (!one) return null;
@@ -116,10 +116,10 @@ plantApp(GOODAPPS, 'spirit/app/desk/script.js'); plantApp(GOODAPPS, 'spirit/app/
 plantApp(BADAPP, 'spirit/app/introSpector/script.js'); plantApp(BADAPP, 'spirit/app/desk/script.js');
 plantApp(BADJOB, 'spirit/app/testicle/job/joinStepsJob/script.js'); plantApp(BADJOB, 'spirit/app/desk/script.js');
 plantApp(TESTDIR, 'spirit/app/desk/script.js'); plantApp(TESTDIR, 'spirit/app/desk/test/scratchPad/script.js'); plantApp(TESTDIR, 'spirit/app/desk/state/oldJob/script.js');
-test.run('apps and jobs in words, with a folder below an app that is no word, are green for the holders test', 0.4, async function () { return (await holdersVerdict(GOODAPPS)) === true; }, test.limit.quick);
-test.run('an app folder with a capital is red for the holders test', 0.4, async function () { return (await holdersVerdict(BADAPP)) === false; }, test.limit.quick);
-test.run('a job folder with a capital, below any app, is red for the holders test', 0.4, async function () { return (await holdersVerdict(BADJOB)) === false; }, test.limit.quick);
-test.run('a test folder and a state folder are not judged by the holders test', 0.4, async function () { return (await holdersVerdict(TESTDIR)) === true; }, test.limit.quick);
+test.run('apps and jobs in words, with a folder below an app that is no word, are green for the holders test', 0.4, async function () { return (await holdersVerdict(GOODAPPS)) === true; });
+test.run('an app folder with a capital is red for the holders test', 0.4, async function () { return (await holdersVerdict(BADAPP)) === false; });
+test.run('a job folder with a capital, below any app, is red for the holders test', 0.4, async function () { return (await holdersVerdict(BADJOB)) === false; });
+test.run('a test folder and a state folder are not judged by the holders test', 0.4, async function () { return (await holdersVerdict(TESTDIR)) === true; });
 const listRoot = function (side) { return path.join(ROOT, side, 'spirit', 'run'); };
 const putList = function (side, names, files) {
   const dir = path.join(listRoot(side), 'spirit', 'zz', 'verbs');
@@ -132,11 +132,11 @@ putList('listCase', ['DEBUG', 'listener'], ['debug', 'listener']);
 putList('listMissing', ['debug', 'remote'], ['debug']);
 putList('listCaseFile', ['debug'], ['DEBUG']);
 const listVerdict = async function (side) { return verdict('', LISTED, listRoot(side)); };
-test.run('a verbs list whose every name is a verb file of that exact spelling is green for the spelling test', 0.4, async function () { return (await listVerdict('listGood')) === true; }, test.limit.quick);
-test.run('a verbs list naming DEBUG while the file is debug.json is red for the spelling test, a case slip', 0.4, async function () { return (await listVerdict('listCase')) === false; }, test.limit.quick);
-test.run('a verbs list naming a verb with no file is red for the spelling test', 0.4, async function () { return (await listVerdict('listMissing')) === false; }, test.limit.quick);
-test.run('a verbs list naming debug while the file is DEBUG.json is red for the spelling test', 0.4, async function () { return (await listVerdict('listCaseFile')) === false; }, test.limit.quick);
-test.run('on the real tree the spelling test is green: every verbs list names verb files of exactly that spelling', 0.4, async function () { return (await verdict('', LISTED, spirit.runRoot)) === true; }, test.limit.quick);
+test.run('a verbs list whose every name is a verb file of that exact spelling is green for the spelling test', 0.4, async function () { return (await listVerdict('listGood')) === true; });
+test.run('a verbs list naming DEBUG while the file is debug.json is red for the spelling test, a case slip', 0.4, async function () { return (await listVerdict('listCase')) === false; });
+test.run('a verbs list naming a verb with no file is red for the spelling test', 0.4, async function () { return (await listVerdict('listMissing')) === false; });
+test.run('a verbs list naming debug while the file is DEBUG.json is red for the spelling test', 0.4, async function () { return (await listVerdict('listCaseFile')) === false; });
+test.run('on the real tree the spelling test is green: every verbs list names verb files of exactly that spelling', 0.4, async function () { return (await verdict('', LISTED, spirit.runRoot)) === true; });
 const putBranch = function (side, rel, withClient) {
   const dir = path.join(ROOT, side, 'spirit', 'run', ...rel.split('/'));
   fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
@@ -150,11 +150,11 @@ putBranch('brMiddleCamel', 'spirit/zzMiddle/leaf'); putBranch('brMiddleCamel', '
 putBranch('brNoClient', 'spirit/app/camelCase', false); putBranch('brNoClient', 'spirit/fs');
 putBranch('brInside', 'spirit/app/desk'); fs.mkdirSync(path.join(branchRoot('brInside'), 'spirit', 'app', 'desk', 'clientSide'), { recursive: true }); fs.writeFileSync(path.join(branchRoot('brInside'), 'spirit', 'app', 'desk', 'clientSide', 'script.js'), "'use strict';\n");
 const branchVerdict = async function (side) { return verdict('', BRANCHES, branchRoot(side)); };
-test.run('branches reached by folders that are words, a folder below a branch with a capital left alone, are green for the branches test', 0.4, async function () { return (await branchVerdict('brGood')) === true && (await branchVerdict('brInside')) === true; }, test.limit.quick);
-test.run('a branch folder with a capital, reached through folders of words, is red for the branches test', 0.4, async function () { return (await branchVerdict('brBranchCamel')) === false; }, test.limit.quick);
-test.run('a folder with a capital on the way down to a branch is red for the branches test', 0.4, async function () { return (await branchVerdict('brMiddleCamel')) === false; }, test.limit.quick);
-test.run('a folder with a script.js and no client script is no branch and is not judged by the branches test', 0.4, async function () { return (await branchVerdict('brNoClient')) === true; }, test.limit.quick);
-test.run('on the real tree every branch is reached by folders that are words', 0.4, async function () { return (await verdict('', BRANCHES, spirit.runRoot)) === true; }, test.limit.quick);
+test.run('branches reached by folders that are words, a folder below a branch with a capital left alone, are green for the branches test', 0.4, async function () { return (await branchVerdict('brGood')) === true && (await branchVerdict('brInside')) === true; });
+test.run('a branch folder with a capital, reached through folders of words, is red for the branches test', 0.4, async function () { return (await branchVerdict('brBranchCamel')) === false; });
+test.run('a folder with a capital on the way down to a branch is red for the branches test', 0.4, async function () { return (await branchVerdict('brMiddleCamel')) === false; });
+test.run('a folder with a script.js and no client script is no branch and is not judged by the branches test', 0.4, async function () { return (await branchVerdict('brNoClient')) === true; });
+test.run('on the real tree every branch is reached by folders that are words', 0.4, async function () { return (await verdict('', BRANCHES, spirit.runRoot)) === true; });
 putBranch('brDeep', 'spirit/app/testicle/job/joinStepsJob'); putBranch('brDeep', 'spirit/fs');
 putBranch('brDeepGood', 'spirit/app/testicle/job/joinsteps'); putBranch('brDeepGood', 'spirit/fs');
-test.run('a branch folder with a capital deep down a job folder is red for the branches test, the same in lower case is green', 0.4, async function () { return (await branchVerdict('brDeep')) === false && (await branchVerdict('brDeepGood')) === true; }, test.limit.quick);
+test.run('a branch folder with a capital deep down a job folder is red for the branches test, the same in lower case is green', 0.4, async function () { return (await branchVerdict('brDeep')) === false && (await branchVerdict('brDeepGood')) === true; });

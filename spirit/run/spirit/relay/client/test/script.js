@@ -32,23 +32,23 @@ test.run('in node, requiring spirit/relay/script.js brings the relay branch\'s c
   try { await Promise.resolve(S.requireScript('spirit/relay/script.js')); } catch (e) { threw = e; }
   const X = S.relay && S.relay.client;
   return (!threw && !!X && typeof X === 'object' && typeof X.handle === 'function') || false;
-}, test.limit.quick);
+});
 test.run('run beside spirit.client, it puts out no reads of its own', 0.2, function () {
   try { w = world(); } catch (e) { w = null; return false; }
   return (!!w.X && typeof w.X === 'object' && same(Object.keys(w.X), [])) || false;
-}, test.limit.quick);
+});
 test.run('it keeps no rows: a job named spirit.relay writes nothing into its client\'s store', 0.2, function () {
   if (!w) return false;
   w.job({ id: BRANCH, data: { row: { id: 1, key: 'k' } } });
   w.job({ id: 'zzOther', module: BRANCH, data: { row: { id: 2 } } });
   return (same(w.mine(), []) && same(w.X.handle('rows').rows(), [])) || false;
-}, test.limit.quick);
+});
 test.run('handle(table) is that table of spirit.relay\'s own store, no node in its path, and seats and reads its rows there', 0.2, function () {
   if (!w) return false;
   const h = w.X.handle('zzSeen');
   h.seat([{ key: 'a', label: JSON.stringify({ n: 1 }) }]);
   return (h.path === BRANCH + '/zzSeen' && same(h.rows(), [{ key: 'a', n: 1 }]) && same(w.mine(), ['zzSeen'])) || false;
-}, test.limit.quick);
+});
 test.run('remote is the row a job of the module spirit.relay last published, and watchRemote hears each, and nothing once released', 0.2, function () {
   if (!w) return false;
   const heard = [];
@@ -58,4 +58,4 @@ test.run('remote is the row a job of the module spirit.relay last published, and
   off();
   w.job({ id: 'zzB', module: BRANCH, app: { remote: { at: 2 } } });
   return (typeof off === 'function' && same(first, { at: 1 }) && same(w.X.remote, { at: 2 }) && same(heard, [{ at: 1 }])) || false;
-}, test.limit.quick);
+});

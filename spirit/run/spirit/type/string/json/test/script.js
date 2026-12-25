@@ -16,12 +16,12 @@ test.run('spirit/type/string/json/script.js exists and loads', 0.2, function () 
   if (!fs.existsSync(FILE)) return false;
   try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
   return (!!T && typeof T === 'object') || false;
-}, test.limit.quick);
+});
 test.run('isValid answers true for an object, a list and a string as JSON, and for 22000 bytes of it', 0.4, function () {
   if (!T) return false;
   try { return [JSON.stringify({ a: 1 }), JSON.stringify([]), JSON.stringify('x'), JSON.stringify({ a: 'b'.repeat(22000) })].every(function (v) { return T.isValid(v) === true; }) || false; } catch (e) { return false; }
-}, test.limit.quick);
+});
 test.run('isValid throws an error for JSON that does not parse, an empty string, JSON past 22528 bytes, a number and an object', 0.4, function () {
   if (!T) return false;
   return ['{', 'nope', '', JSON.stringify({ a: 'b'.repeat(22600) }), 5, {}].every(throws) || false;
-}, test.limit.quick);
+});

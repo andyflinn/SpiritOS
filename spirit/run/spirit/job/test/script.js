@@ -73,7 +73,7 @@ test.run('api.js loads as spirit.js runs it on a page: its text run with module,
   } catch (e) { return false; }
   W.names = W.api && Array.isArray(W.api.verbs) ? W.api.verbs.slice() : [];
   return true;
-}, test.limit.quick);
+});
 test.run('it lists its verbs by name, and spirit.requireScript hands it with each one\'s request from its <verb>.json', 0.2, async function () {
   if (!W.names.length || !W.names.every(function (n) { return typeof n === 'string'; })) return false;
   let b = null; try { b = await LOADER.requireScript('spirit/job/script.js'); } catch (e) { return false; }
@@ -82,19 +82,19 @@ test.run('it lists its verbs by name, and spirit.requireScript hands it with eac
   Object.keys(b.verbs).forEach(function (v) { W.verbs[v] = VR.shapeOf(b.verbs[v]); });
   if (JSON.stringify(Object.keys(W.verbs).sort()) !== JSON.stringify(W.names.slice().sort())) return false;
   return W.names.every(function (v) { let j = null; try { j = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'job', v + '.json'), 'utf8')); } catch (e) { return false; } return !!j && JSON.stringify(VR.shapeOf(j.request)) === JSON.stringify(W.verbs[v]); }) || false;
-}, test.limit.quick);
+});
 test.run('it asks for its companion data.js, spirit/job/client/script.js, and for nothing else', 0.2, function () {
   if (!W.asked) return false;
   return W.asked.length === 1 && W.asked[0] === 'spirit/job/client/script.js' ? true : false;
-}, test.limit.quick);
+});
 test.run('the one server, spirit/server/script.js, mounts the job branch it finds in the fs cache as spirit.job', 0.2, function () {
   return mounted('spirit.job').then(function (m) { W.mounted = m; return !!W.mounted || false; }, function () { return false; });
-}, test.limit.slow, { why: 'it loads the one server to mount the branch, which takes past a second on Windows' });
+}, { why: 'it loads the one server to mount the branch, which takes past a second on Windows' });
 
 test.run('it exports its verbs and nothing else: it names no branch of its own', 0.2, function () {
   if (!W.api) return false;
   return Object.keys(W.api).join() === 'verbs' || false;
-}, test.limit.quick);
+});
 test.run('every verb\'s arguments are a plain object, each rule one of spirit.js\'s standard rules, \'?\' optional', 0.2, function () {
   if (!W.api) return false;
   if (!isPlain(W.verbs)) return false;
@@ -108,7 +108,7 @@ test.run('every verb\'s arguments are a plain object, each rule one of spirit.js
     });
   });
   return bad.length === 0 || false;
-}, test.limit.quick);
+});
 
 test.run('it declares every verb the node mounts for the branch, and no other', 0.2, function () {
   if (!W.api) return false;
@@ -117,24 +117,24 @@ test.run('it declares every verb the node mounts for the branch, and no other', 
   const here = W.names.slice().sort();
   if (!node.length) return false;
   return JSON.stringify(node) === JSON.stringify(here) || false;
-}, test.limit.quick);
+});
 test.run('each verb the node mounts takes its arguments from this script, and checks them', 0.2, function () {
   if (!W.api) return false;
   if (!W.mounted) return false;
   return takenFromScript('spirit.job');
-}, test.limit.quick);
+});
 
 test.run('search\'s q is optional', 0.2, function () {
   if (!W.api) return false;
   return (passes('search', {}) && passes('search', { q: 'spirit' })) || false;
-}, test.limit.quick);
+});
 test.run('get, cancel and delete name the job, never by an empty name', 0.2, function () {
   if (!W.api) return false;
   const ok = passes('get', { key: 'spirit.fs' }) && passes('cancel', { id: 'spirit.zzjob' }) && passes('delete', { id: 'spirit.zzjob' });
   const no = refusedAs('get', { key: '' }) === 'bad-request' && refusedAs('cancel', { id: '' }) === 'bad-request' && refusedAs('delete', {}) === 'bad-request';
   return (ok && no) || false;
-}, test.limit.quick);
+});
 test.run('create needs a command; its args are a JSON list in a string, its type a text, both optional', 0.2, function () {
   if (!W.api) return false;
   return (passes('create', { command: 'node' }) && passes('create', { command: 'node', args: JSON.stringify(['a.js']), type: 'server' }) && refusedAs('create', {}) === 'bad-request' && refusedAs('create', { command: 'node', args: 'a.js' }) === 'bad-request') || false;
-}, test.limit.quick);
+});

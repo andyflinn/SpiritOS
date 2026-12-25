@@ -26,19 +26,19 @@ test.run('a script row is made on the shared row, of kind script, keyed by the p
   const row = { name: 'spirit/a/script.js', nodeOnly: true };
   const el = w.R.create(row);
   return (el.el === true && w.made.length === 1 && w.made[0].kind === 'script' && w.made[0].key === 'spirit/a/script.js' && w.made[0].row === row) || false;
-}, test.limit.quick);
+});
 test.run('its fields are the path and the class: browser, node, or empty for a script that runs on both', 0.4, function () {
   const w = world();
   const paint = function (row, name) { w.made.length = 0; w.R.create(row); return w.made[0].fields.filter(function (f) { return f.name === name; })[0].paint(row); };
   return (w.R.create({ name: 'a' }) && paint({ name: 'a/b.js' }, 'name') === 'a/b.js'
     && paint({ name: 'a', browserOnly: true }, 'class').indexOf('browser') !== -1 && paint({ name: 'a', nodeOnly: true }, 'class').indexOf('node') !== -1 && paint({ name: 'a' }, 'class') === '') || false;
-}, test.limit.quick);
+});
 test.run('it draws a script by its name only: no content of the script and no hash is a field', 0.4, function () {
   const w = world();
   w.R.create({ name: 'a' });
   const names = w.made[0].fields.map(function (f) { return f.name; });
   return (names.join(',') === 'name,class') || false;
-}, test.limit.quick);
+});
 test.run('it hands out create and classOf and nothing else', 0.2, function () {
   return (Object.keys(world().R).sort().join(',') === 'classOf,create') || false;
-}, test.limit.quick);
+});

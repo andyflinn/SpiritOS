@@ -27,9 +27,9 @@ test.run('the file is read, and its code, comments left out, still holds a line 
   const c = code(F);
   if (c === null) return false;
   return /module\.exports/.test(c) || false;
-}, test.limit.quick);
+});
 test.run('arrivals.js\'s code names no admitted mark', 0.2, function () {
   const h = hits(F, /admit/i);
   if (h === null) return false;
   return !h.length || false;
-}, test.limit.quick);
+});

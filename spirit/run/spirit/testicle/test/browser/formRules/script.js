@@ -180,14 +180,14 @@ function checks(scriptPath, tools) {
   const test = tools.test;
   return session(tools, scriptPath).then(function (W) {
     const f = W.found;
-    if (!f) { test.run('the world: the app is mounted on the node the runner handed and walked', 0.4, function () { return false; }, test.limit.quick); return; }
+    if (!f) { test.run('the world: the app is mounted on the node the runner handed and walked', 0.4, function () { return false; }); return; }
     if (process.env.SPIRIT_SHOW_FORMS) console.log(JSON.stringify(f, null, 1));
     if (!f.fields) return;
-    test.run('every field typed into reaches the node, saved when it is left or sent by the button beside it', 0.4, function () { return f.lost.length === 0; }, test.limit.quick);
+    test.run('every field typed into reaches the node, saved when it is left or sent by the button beside it', 0.4, function () { return f.lost.length === 0; });
     if (!f.saved) return;
-    test.run('a save or a send replaces no field on screen', 0.4, function () { return f.replaced.length === 0; }, test.limit.quick);
-    test.run('while a field left is saved, the cursor and the typing stay in the next field', 0.4, function () { return f.cursor.length === 0; }, test.limit.quick);
-    test.run('a field left after typing shows its old value again at once, the new one only when the node\'s data brings it', 0.4, function () { return f.stuck.length === 0; }, test.limit.quick);
+    test.run('a save or a send replaces no field on screen', 0.4, function () { return f.replaced.length === 0; });
+    test.run('while a field left is saved, the cursor and the typing stay in the next field', 0.4, function () { return f.cursor.length === 0; });
+    test.run('a field left after typing shows its old value again at once, the new one only when the node\'s data brings it', 0.4, function () { return f.stuck.length === 0; });
   });
 }
 

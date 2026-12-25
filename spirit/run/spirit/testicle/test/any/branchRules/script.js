@@ -56,11 +56,11 @@ const apps = TARGETS.filter(function (b) { return b.kind === 'app'; });
 if (asked) {
   test.run('the folder handed is a branch folder', 0.2, function () {
     return TARGETS.length > 0;
-  }, test.limit.quick);
+  });
 } else {
   test.run('the branch folders are recognized, an app\'s (desk) and a system one (fs) among them', 0.2, function () {
     return (ALL.length >= 20 && ALL.some(function (b) { return b.dir === 'spirit/app/desk'; }) && ALL.some(function (b) { return b.dir === 'spirit/fs'; })) || false;
-  }, test.limit.quick);
+  });
 }
 TARGETS.forEach(function (b) {
 });
@@ -89,7 +89,7 @@ if (withScript.length) {
         return !!j && typeof j === 'object' && !Array.isArray(j);
       });
     });
-  }, test.limit.quick);
+  });
 }
 
 function described(d) {
@@ -109,13 +109,13 @@ if (withScript.length) {
           Object.prototype.hasOwnProperty.call(j, 'reply') && described(j.reply);
       });
     });
-  }, test.limit.quick);
+  });
   test.run('its script.js lists its verbs by name alone: a verb\'s request and reply are described in its <verb>.json', 0.6, function () {
     return overAll(withScript, function (b) {
       const v = b.snames;
       return Array.isArray(v) && v.length > 0 && v.every(function (n) { return typeof n === 'string' && /^[A-Za-z][A-Za-z0-9.-]*$/.test(n); });
     });
-  }, test.limit.quick);
+  });
 }
 
 const judged = handed ? SERVER_APPS.filter(function (d) { return d === handedApp; }) : SERVER_APPS;
@@ -130,13 +130,13 @@ if (judged.length) {
     return overAll(judged, function (d) {
       return has(d + '/script.js') && code(path.join(RUN, d, 'script.js')).indexOf("requireScript('" + SHARED_VERBS + "'") !== -1;
     });
-  }, test.limit.quick);
+  });
   test.run('it declares none of the five verbs spirit/server/app/verbs describes', 0.6, function () {
     return overAll(judged, function (d) {
       const text = code(path.join(RUN, d, 'script.js'));
       return FIVE.every(function (v) { return text.indexOf("'" + v + "'") === -1 && !has(d + '/' + v + '.json'); });
     });
-  }, test.limit.quick);
+  });
   test.run('it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own', 0.6, function () {
     return overAll(judged, function (d) {
       return nodeSide(d).every(function (f) {
@@ -144,14 +144,14 @@ if (judged.length) {
         return !PAST_THE_SERVER.some(function (way) { return way.test(text); });
       });
     });
-  }, test.limit.quick);
+  });
   test.run('its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server\'s', 0.6, function () {
     return overAll(judged, function (d) {
       if (!has(d + '/cgi/script.js')) return true;
       const calls = code(path.join(RUN, d, 'cgi', 'script.js')).match(/process\s*\.\s*exit\s*\([^)]*\)/g) || [];
       return calls.every(function (c) { return /\(\s*2\s*\)$/.test(c); });
     });
-  }, test.limit.quick);
+  });
 }
 
 const realBranches = TARGETS.filter(function (b) { return has(b.dir + '/script.js') && has(b.dir + '/client/script.js'); });
@@ -162,7 +162,7 @@ if (realBranches.length) {
       try { t = fs.readFileSync(path.join(RUN, b.dir, 'AGENTS.md'), 'utf8'); } catch (e) { return false; }
       return t.trim().length > 0;
     });
-  }, test.limit.quick);
+  });
 }
 
 function manifestOf(b) {
@@ -174,20 +174,20 @@ if (apps.length) {
       const j = manifestOf(b);
       return !!j && !j.threw && typeof j.icon === 'string' && !!j.icon && typeof j.label === 'string' && !!j.label;
     });
-  }, test.limit.quick);
+  });
   test.run('its manifest has no kind or operated: the node operates the server', 0.4, function () {
     return overAll(apps, function (b) {
       const j = manifestOf(b);
       return !!j && !j.threw && !('kind' in j) && !('operated' in j);
     });
-  }, test.limit.quick);
+  });
   test.run('its name is no verb of the app branch', 0.4, function () {
     let appVerbs = [];
     try { appVerbs = fs.readdirSync(path.join(RUN, 'spirit', 'app')).filter(function (f) { if (!/\.json$/.test(f) || f === 'app.json') return false; try { const j = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', f), 'utf8')); return !!j && typeof j.description === 'string'; } catch (e) { return false; } }).map(function (f) { return f.slice(0, -5); }); } catch (e) { appVerbs = []; }
     return overAll(apps, function (b) {
       return appVerbs.length > 0 && appVerbs.indexOf(b.name) === -1;
     });
-  }, test.limit.quick);
+  });
 }
 
 const TRIES = [true, 12345, 1.5, 'not a number', 'x', 'yes', 'http://192.0.2.1:9/', 'zz-no-such-file', 'a@b.example', {}, [], '', null];
@@ -302,7 +302,7 @@ if (onNode.length || relayHere.length) {
   test.run('the node its runner hands it is up', 0.2, function () {
     if (!N.node) N.node = (tools.node && tools.node.node) || null;
     return (!!N.node && N.node.up === true) || false;
-  }, test.limit.quick);
+  });
   const apisHere = onNode.filter(function (b) { return /^spirit\/api\//.test(b.dir); });
   if (apisHere.length) {
     test.run('an api is served once it has a default pairing: the scratch node holds a provider and one pairing for each', 0.2, async function () {
@@ -315,7 +315,7 @@ if (onNode.length || relayHere.length) {
         if (pair.status !== 200) ok = false;
       }
       return ok;
-    }, test.limit.slow, { why: 'it adds a provider and pairings to a scratch node' });
+    }, { why: 'it adds a provider and pairings to a scratch node' });
   }
   if (switchedNew.length) {
     test.run('its app is switched on', 0.2, async function () {
@@ -326,7 +326,7 @@ if (onNode.length || relayHere.length) {
         if (on.status !== 200) ok = false;
       }
       return ok;
-    }, test.limit.slow, { why: 'it switches every app on, one after the other, each starting its server' });
+    }, { why: 'it switches every app on, one after the other, each starting its server' });
   }
   if (servedNew.length) test.run('its script.js, required on the node, stands at its folder\'s path on the spirit object with its verbs bound', 0.4, async function () {
     if (!up()) return false;
@@ -339,18 +339,18 @@ if (onNode.length || relayHere.length) {
       const g = placed[b.dir] || { threw: true };
       return (!g.threw && g.placed && g.verbs === Object.keys(b.sverbs).length && !g.unbound.length) ? true : false;
     });
-  }, test.limit.long, { why: 'it spawns node to require each script.js' });
+  }, { why: 'it spawns node to require each script.js' });
   if (relayHere.length) test.run("on a node the api list names no spirit.relay: the relay branch is a relay's only", 0.4, async function () {
     if (!up()) return false;
     const r = await raw('spirit.branch', {});
     const names = r.body && Array.isArray(r.body.branches) ? r.body.branches : null;
     return (!!names && names.indexOf('spirit.relay') === -1 && names.length > 0) || false;
-  }, test.limit.quick);
+  });
   if (onNode.length) test.run('the node\'s api list names its branch, and the branch answers its verbs', 0.4, async function () {
     if (!up()) return false;
     await treeOf();
     return overAll(onNode, function (b) { return !!branchIn(b); });
-  }, test.limit.quick);
+  });
   const exactly = function (b) {
     const branch = branchIn(b);
     if (!branch) return false;
@@ -364,7 +364,7 @@ if (onNode.length || relayHere.length) {
   if (servedNew.length) test.run('it serves exactly the verbs of its script.js', 0.4, function () {
     if (!up()) return false;
     return overAll(servedNew, exactly);
-  }, test.limit.quick);
+  });
   if (onNode.length) test.run('its branch carries no FS set', 0.4, function () {
     if (!up()) return false;
     return overAll(onNode, function (b) {
@@ -373,7 +373,7 @@ if (onNode.length || relayHere.length) {
       const fs_ = branch.filter(function (v) { return /^FS\./.test(v); });
       return !fs_.length;
     });
-  }, test.limit.quick);
+  });
   const broken = function (b) { const asks = []; const vs = verbsOf(b); Object.keys(vs).forEach(function (v) { asksFor(b.branch, v, vs[v]).forEach(function (a) { asks.push(a); }); }); return asks; };
   const thrownAt = onNode.filter(function (b) { return broken(b).length > 0; });
   if (thrownAt.length) {
@@ -403,7 +403,7 @@ if (onNode.length || relayHere.length) {
         if (!(seen === asks.length && !wrong)) ok = false;
       }
       return ok;
-    }, test.limit.slow, { why: 'it sends every broken call to the node over http' });
+    }, { why: 'it sends every broken call to the node over http' });
   }
 
   const SENDER_SIDE = `
@@ -472,7 +472,7 @@ process.exit(0);
         if (got.indexOf(false) !== -1) ok = false;
       }
       return ok;
-    }, test.limit.slow, { why: 'it sends every garbage call to the node over http' });
+    }, { why: 'it sends every garbage call to the node over http' });
   }
 
   const clients = servedNew.filter(function (b) { return has(b.dir + '/client/script.js'); });
@@ -485,7 +485,7 @@ process.exit(0);
         if (!(got.status === 200 && got.text.indexOf('.makeStore(') !== -1)) ok = false;
       }
       return ok;
-    }, test.limit.quick);
+    });
   }
 }
 
