@@ -60,8 +60,8 @@ test.run('a pick is told to pick, with the provider\u2019s row and key', 0.2, as
 test.run('with ofApi, only the providers serving that api are offered', 0.2, async function () {
   await mount('b', { face: 'dropdown', ofApi: API });
   await open('b');
-  const there = await says('b', 'zalpha');
-  const leaked = await until(async function () { return (await text('b')).indexOf('zbeta') !== -1; }, 500);
+  const there = await soon(async function () { return (await text('b')).indexOf('zalpha') !== -1 && !!(await page("(function () { var l = T.mounts.b.box.querySelectorAll('[data-idle]'); return l.length > 0 && Array.prototype.every.call(l, function (x) { return x.getAttribute('data-idle') === 'yes'; }); })()")); });
+  const leaked = (await text('b')).indexOf('zbeta') !== -1;
   return (!!there && !leaked) || false;
 }, test.limit.slow, { why: 'it waits for the page to draw' });
 test.run('where no provider serves the api it says there are no providers', 0.2, async function () {
