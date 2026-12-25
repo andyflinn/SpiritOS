@@ -1,5 +1,5 @@
 {
   "description": "A time grant for one late check (goal/G49.75, the box section \"Signed time grants\"; Andy, 2026-12-24: \"shape agreed. build it\"; \"timelimit = masured x 1.5\"). It takes {suite, title} of a current row. On the repo owner's node it signs a grant with the node's key, the row's measured ms and code hash, grantMs its ms times 1.5, writes it into spirit/repo/testPermits.json, commits that file alone and pushes it; it answers {suite, title, ms, grantMs, at}. Off the owner's node it is refused owner-only; a row it can't find, no-such-test; a push that fails, push-failed.",
-  "request": "spirit/type/object/script.js",
+  "request": "spirit/type/object/testiclePermitAsk/script.js",
   "reply": "spirit/type/object/script.js"
 }
