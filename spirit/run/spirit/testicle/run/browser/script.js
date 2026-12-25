@@ -6,6 +6,7 @@ const NONE = SPIRIT.requireScript('spirit/testicle/run/none/script.js');
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPORTER = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const RUN = NONE.RUN;
+const BOOT_MS = 15000;
 
 function serversFor(given) {
   const mounted = function (dir) {
@@ -63,8 +64,8 @@ async function main(argv, opts) {
   const wantNode = NONE.needed('browser', list, given);
   if (NONE.needed('browser', list, given)) {
     const up = await Promise.all([
-      wantNode ? NONE.timed(function () { return bootNode(W, serversFor(given), o.scratch); }) : Promise.resolve(null),
-      NONE.timed(function () { return bootChrome(W, o.find, o.share); }),
+      wantNode ? NONE.timed(function () { return bootNode(W, serversFor(given), o.scratch); }, BOOT_MS) : Promise.resolve(null),
+      NONE.timed(function () { return bootChrome(W, o.find, o.share); }, BOOT_MS),
     ]);
     if (up[0]) { process.env.SPIRIT_MOUNT_BASE = W.node.base; process.env.SPIRIT_MOUNT_RUN = W.node.run; }
     if (up[1] && W.chrome) process.env.SPIRIT_CHROME_PORT = String(W.chrome.port);

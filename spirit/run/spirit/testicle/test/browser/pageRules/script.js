@@ -46,6 +46,7 @@ const MOST_BYTES = (function () {
 })();
 const { until, findChrome, providedPage, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const { quietOf, loadMount, staged } = SPIRIT.requireScript('spirit/testicle/pageMount/script.js');
+const MOUNT_ANSWER_MS = 1000;
 function placeKeys(rel) { const k = rel.replace(/\.js$/, '').split('/'); if (k.length > 1 && k[k.length - 1] === 'script') k.pop(); return k.slice(1); }
 function listed(bad) { return !bad.length; }
 
@@ -104,7 +105,7 @@ async function open(rel, tools) {
   OPENED.push(page);
   drawing = P;
   if (page.error) { P.fail = true; return P; }
-  await loadMount(P, page, node, rel);
+  await loadMount(P, page, node, rel, MOUNT_ANSWER_MS);
   if (P.hung) { try { page.kid.kill(); } catch (e) {  } P.fail = true; return P; }
   return staged(P);
 }

@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { runSync } = spirit.requireScript('spirit/job/run/script.js');
 const { Worker } = require('worker_threads');
+const HOLD_MS = 30000;
 const AS_COMMAND = spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/scriptClassify/script.js');
 let test = null;
 const { until, freePort, findChrome, providedPage, WAIT } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
@@ -268,7 +269,7 @@ if (toLoad.length) {
   test.hold();
   let held = true;
   const toolDown = function () { if (AS_COMMAND) process.on('exit', function () { process.exitCode = TOOL_DOWN; }); };
-  const late = setTimeout(function () { if (!held) return; held = false; toolDown(); test.release(); });
+  const late = setTimeout(function () { if (!held) return; held = false; toolDown(); test.release(); }, HOLD_MS);
   world().then(function (w) {
     if (!held) return;
     held = false; clearTimeout(late);
@@ -283,7 +284,7 @@ if (toLoad.length) {
       }
     }()).then(function () { test.release(); }, function () { test.release(); });
     test.release();
-  }, function () { if (!held) return; held = false; clearTimeout(late); toolDown(); test.release(); });
+  }, function () { if (!held) return; held = false; clearTimeout(late); toolDown(); test.release(); }, HOLD_MS);
 }
 
 test.after(function () {

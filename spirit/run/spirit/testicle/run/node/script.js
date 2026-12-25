@@ -3,6 +3,7 @@ const SPIRIT = spirit;
 const NONE = SPIRIT.requireScript('spirit/testicle/run/none/script.js');
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPORTER = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
+const BOOT_MS = 15000;
 
 async function bootNode(ONE, scratch) {
   ONE.node = await (scratch || H.scratchNode)({ shared: true });
@@ -24,7 +25,7 @@ async function main(argv, opts) {
   const tools = { test: test, run: NONE.RUN, spirit: SPIRIT, node: ONE, forbids: NONE.forbidsOf(list) };
   test.hold();
   if (NONE.needed('node', list, given, false)) {
-    const up = await NONE.timed(function () { return bootNode(ONE, o.scratch); });
+    const up = await NONE.timed(function () { return bootNode(ONE, o.scratch); }, BOOT_MS);
     test.run('the shared scratch node comes up', 0.2, function () { return up || false; });
   }
   await NONE.runModules('node', list, given, tools, 'script');
