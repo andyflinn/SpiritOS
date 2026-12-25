@@ -36,22 +36,13 @@ const ENDING = { script: { path: '.js' } };
 const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, OPTIONS, SHAPES, KEEP, FORCE, NAMED, ENDING) {
   var S = window.spirit;
   var R = { name: name };
-  function tick() { return new Promise(function (r) { setTimeout(r, 50); }); }
-  function settle(probe, cap, still) {
-    var quiet = still || 500;
-    return new Promise(function (res) {
-      var t0 = Date.now(), last = probe(), since = Date.now();
-      (function look() {
-        var v = probe();
-        if (v !== last) { last = v; since = Date.now(); }
-        if (Date.now() - since >= quiet || Date.now() - t0 >= cap) return res();
-        setTimeout(look, 50);
-      }());
-    });
-  }
+  function frame() { return new Promise(function (r) { requestAnimationFrame(function () { r(); }); }); }
+  function idle(L) { return !!L && L.getAttribute('data-idle') === 'yes'; }
+  function drawnOf(L) { return Number(L && L.getAttribute('data-drawn')) || 0; }
+  function outerLists(root) { return Array.prototype.filter.call(root.querySelectorAll('[id$="list"]'), function (x) { return !x.closest('[id$="-selectors"]'); }); }
   function until(probe, cap) {
     var t0 = Date.now();
-    return (function look() { var v = probe(); if (v || Date.now() - t0 >= cap) return Promise.resolve(v); return tick().then(look); }());
+    return (function look() { var v = probe(); if (v || Date.now() - t0 >= cap) return Promise.resolve(v); return frame().then(look); }());
   }
   function seen(el, stop) {
     var r = el.getBoundingClientRect(); var v = { top: r.top, left: r.left, bottom: r.bottom, right: r.right };
@@ -85,9 +76,11 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
     Object.keys(ENDING[name] || {}).forEach(function (k) { row[k] = String(row[k]) + ENDING[name][k]; });
     return row;
   }
-  function list() {
-    return Promise.resolve(S.readyPromise).then(function () {
-      return Promise.all([S.requireScript('spirit/element/search/script.js'), S.requireScript('spirit/element/panel/script.js')]);
+  var loaded = null;
+  function load() {
+    if (loaded) return loaded;
+    return loaded = Promise.resolve(S.readyPromise).then(function () {
+      return Promise.all([S.requireScript('spirit/element/search/script.js'), S.requireScript('spirit/element/panel/script.js'), S.requireScript('spirit/element/search/' + name + '/script.js'), VIA_LIST[name] ? S.requireScript('spirit/element/search/' + name + '/list/script.js') : null, name === 'grant' ? S.requireScript('spirit/element/search/grant/grantsPanel/script.js') : null]);
     }).then(function () {
       var made = R.made = [];
       var f = S.element.search; var real = f.create;
@@ -99,9 +92,11 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
         made.push(rec);
         return real.apply(this, arguments);
       };
-      return Promise.resolve(S.requireScript('spirit/element/search/' + name + '/script.js')).then(function () { return VIA_LIST[name] ? S.requireScript('spirit/element/search/' + name + '/list/script.js') : null; })
-        .then(function () { return name === 'grant' ? Promise.resolve(S.requireScript('spirit/element/search/grant/grantsPanel/script.js')).then(function () { OPTIONS.grant = { grants: S.element.search.grant.grantsPanel.nodeGrants }; }) : null; });
-    }).then(function () {
+      if (name === 'grant') OPTIONS.grant = { grants: S.element.search.grant.grantsPanel.nodeGrants };
+    });
+  }
+  function list() {
+    return load().then(function () {
       var box = document.createElement('div');
       box.id = 'zz-host';
       box.style.cssText = 'position:fixed;left:0;top:0;width:' + PANE_W + 'px;height:' + PANE_H + 'px;display:flex;flex-direction:column;overflow:hidden';
@@ -119,7 +114,7 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
       R.made.length = 0;
       if (name === 'api') OPTIONS.api = { party: 'zzparty', tree: function () { var t = []; for (var j = 0; j < ROWS; j++) t.push('zz-plant-' + j); return Promise.resolve(t); } };
       try { window.zzMade = maker.create(under, Object.assign({ face: 'pane', open: stack.open }, OPTIONS[name] || {})); } catch (e) { R.fail = true; return R; }
-      return settle(function () { return under.getElementsByTagName('*').length + '|' + R.made.length; }, 10000).then(function () {
+      return until(function () { var ls = outerLists(under); return ls.length > 0 && ls.every(idle); }, 10000).then(function () {
         var mine = R.made.filter(function (x) { return x.host && under.contains(x.host); });
         var outer = function (x) { return !(x.host && x.host.closest && x.host.closest('[id$="-selectors"]')); };
         var m = mine.filter(function (x) { return x.data && outer(x); })[0] || mine.filter(function (x) { return x.data; })[0] || null;
@@ -137,8 +132,9 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
           var template = heldRow() || SHAPES[name] || null;
           R.template = !!template;
           R.planted = [];
+          var d0 = drawnOf(L);
           for (var i = 0; i < ROWS; i++) { var k = 'zz-plant-' + i; R.planted.push(k); try { S.client.setPath(R.data + '/' + k, plant(template, i)); } catch (e) { R.plantError = true; } }
-          return settle(function () { return L.querySelectorAll('[data-key]').length + '|' + L.scrollHeight; }, 15000);
+          return until(function () { return drawnOf(L) > d0 && idle(L); }, 15000).then(frame);
         }).then(function () {
           var mineDrawn = function () { return L.querySelector('[data-key^="zz-plant-"]'); };
           if (mineDrawn()) return null;
@@ -147,7 +143,7 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
           R.typed = true;
           box.value = 'zzLongValue';
           box.dispatchEvent(new Event('input', { bubbles: true }));
-          return until(mineDrawn, 8000).then(function () { return settle(function () { return L.querySelectorAll('[data-key]').length + '|' + L.scrollHeight; }, 15000); });
+          return until(function () { return mineDrawn() && idle(L); }, 8000).then(frame);
         }).then(function () {
           var after = L.getBoundingClientRect();
           var p = pane.getBoundingClientRect();
@@ -161,7 +157,7 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
           var fixed = Array.prototype.filter.call(host.querySelectorAll('button, input'), function (el) { return !L.contains(el) && el.getClientRects().length; });
           var tops = fixed.map(function (el) { return el.getBoundingClientRect().top; });
           L.scrollTop = L.scrollHeight;
-          return tick().then(function () {
+          return frame().then(function () {
             R.fixedCount = fixed.length;
             R.moved = fixed.filter(function (el, i) { return Math.abs(el.getBoundingClientRect().top - tops[i]) > 1; }).length;
             L.scrollTop = 0;
@@ -183,7 +179,7 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
       var optsOf = function (row) { var o = Object.assign({}, OPTIONS[name] || {}, row); try { if (typeof row.label === 'string' && /^\s*\{/.test(row.label)) Object.assign(o, JSON.parse(row.label)); } catch (e) { o.label = row.label; } o.row = row; o.panel = true; return o; };
       var open = function (k) { return Promise.resolve(window.zzStack.open(k, { label: LONG, fill: function (p) { return D.create(p, optsOf(rowOf(k))); } })); };
       return open('zz-plant-1').then(function (a) {
-        return settle(function () { return a.box.getElementsByTagName('*').length; }, 10000).then(function () {
+        return until(function () { var p = a.box.querySelector('.app-container-pane') || a.box.lastElementChild; return !!p && p.childElementCount > 0; }, 10000).then(frame).then(function () {
           var pane = a.box.querySelector('.app-container-pane') || a.box.lastElementChild;
           R.detailDrew = !!pane && pane.childElementCount > 0;
           if (!R.detailDrew) return R;
@@ -200,14 +196,14 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
           var top = bar.getBoundingClientRect().top;
           if (scroller) scroller.scrollTop = scroller.scrollHeight;
           a.box.scrollTop = a.box.scrollHeight;
-          return tick().then(function () {
+          return frame().then(function () {
             R.barMoved = Math.abs(bar.getBoundingClientRect().top - top) > 1;
             if (scroller) scroller.scrollTop = 0;
             if (tallPart.parentNode) tallPart.parentNode.removeChild(tallPart);
             var aHtml = pane.innerHTML;
             a.hide();
             return open('zz-plant-2').then(function (b) {
-              return settle(function () { return b.box.getElementsByTagName('*').length; }, 10000).then(function () {
+              return until(function () { var p = b.box.querySelector('.app-container-pane') || b.box.lastElementChild; return !!p && p.childElementCount > 0; }, 10000).then(frame).then(function () {
                 var bp = b.box.querySelector('.app-container-pane') || b.box.lastElementChild;
                 R.secondDrew = !!bp && bp.childElementCount > 0 && Array.prototype.some.call(bp.querySelectorAll('*'), function (el) { return el.getClientRects().length > 0; });
                 R.firstTouched = pane.innerHTML !== aHtml;
@@ -242,7 +238,7 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
       var popOf = function () { var p = corner.querySelector('[id$="popup"]'); return p && !p.hidden && p.getClientRects().length ? p : null; };
       return until(popOf, 3000).then(function (pop) {
         if (!pop) { R.dropNotOpen = true; return R; }
-        return settle(function () { var r = pop.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].join('|'); }, 3000, 150).then(function () {
+        return frame().then(function () {
           var r = pop.getBoundingClientRect();
           R.drop = { left: r.left, top: r.top, right: r.right, bottom: r.bottom, w: innerWidth, h: innerHeight };
           return R;
@@ -251,6 +247,7 @@ const PAGE = String.raw`(function (name, ROWS, LONG, PANE_W, PANE_H, VIA_LIST, O
     });
   }
   function staged(fn) { return function () { return Promise.resolve().then(fn).then(function () { var c = Object.assign({}, R); delete c.made; return c; }, function () { R.fail = true; var c = Object.assign({}, R); delete c.made; return c; }); }; }
+  window.zzLoad = function () { return load().then(function () { return 'true'; }); };
   window.zzStages = { list: staged(list), detail: staged(detail), pane: staged(pane), drop: staged(drop) };
   return true;
 })`;
@@ -331,6 +328,7 @@ async function openPage(tools, name) {
     await H.until(function () { return page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, 20000);
     const put = await evaluated(page, 'JSON.stringify(' + PAGE + '(' + ARGS(name) + '))');
     if (put !== true) throw new Error('not put');
+    if (await evaluated(page, 'window.zzLoad()') !== true) throw new Error('not loaded');
   } catch (e) {
     try { page.sock.close(); } catch (e2) { }
     try { page.kid.kill(); } catch (e2) { }
