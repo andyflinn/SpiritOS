@@ -54,7 +54,12 @@ function createAppClient(opts) {
     return Object.keys(h).length ? h : undefined;
   }
   function knock(row, request_, caller) {
-    if (row.oneShot) return oneShot(row, request_, caller);
+    return Promise.resolve(refusedAhead(row, request_)).then(function (no) {
+      if (no) return no;
+      return row.oneShot ? queued(row, request_, caller) : served(row, request_, caller);
+    });
+  }
+  function served(row, request_, caller) {
     return Promise.resolve(request(row.pipe, 'POST', '/', JSON.stringify(request_), {
       type: 'application/json', timeoutMs: DOOR_WAIT_MS, answerMax: caller && caller.owner === true && caller.loopback === true ? Infinity : ANSWER_MAX,
       headers: callerHeaders(caller),
@@ -89,9 +94,6 @@ function createAppClient(opts) {
       const bad = spirit.checkArgs(row.app + '.' + verb, rule, request_[verb]);
       return bad ? spirit.checkRefusal(bad) : null;
     }, function () { return null; });
-  }
-  function oneShot(row, request_, caller) {
-    return Promise.resolve(refusedAhead(row, request_)).then(function (no) { return no || queued(row, request_, caller); });
   }
   function queued(row, request_, caller) {
     const detach = isRun(request_);
