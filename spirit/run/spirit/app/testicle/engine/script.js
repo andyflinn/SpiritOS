@@ -1779,7 +1779,7 @@ function setupStarts(a) {
   const suite = posix(String(a.suite || '')).replace(/^\.?\//, '');
   const name = String(a.test || '');
   if (!script || !suite || !name) throw refused('bad-request');
-  const ours = !!job && !job.classify && job.suite === suite && (job.batch ? job.scripts.indexOf(script) !== -1 : job.whole || job.script === script);
+  const ours = !!job && !job.classify && job.suite === suite && (!job.batch || job.scripts.indexOf(script) !== -1);
   const held = ours && !!job.timer && !job.killed && !job.stopped && job.timer.hold();
   return !!held;
 }
