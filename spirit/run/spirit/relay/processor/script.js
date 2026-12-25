@@ -1324,7 +1324,7 @@ function createRelay(rootDir, deps) {
       });
     }
 
-    if (who.stranger) {
+    if (who.stranger || who.self) {
       var heldReply = holdOnPost(hash, routes.ttlMs);
       var carriedTo = routes.open(hash, who.id, target.id, deliver, {
         answer: function (packet) { return settleOnPost(hash, packet); },
