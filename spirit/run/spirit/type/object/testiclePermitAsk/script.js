@@ -1,11 +1,11 @@
 'use strict';
 (function (root) {
-  var MEMBERS = {"suite":"spirit/type/string/fileSelect/script.js","title":"spirit/type/string/description/script.js"};
+  var MEMBERS = {"suite":"spirit/type/string/file/script.js","title":"spirit/type/string/description/script.js"};
   function no(why) { throw new Error(why); }
   function spiritOf() { return (root && root.spirit) || (typeof spirit !== 'undefined' ? spirit : null); }
   var T = {
     members: MEMBERS,
-    defaultValue: function () { return {"suite":"","title":"not described yet"}; },
+    defaultValue: function () { return {"suite":"untitled","title":"not described yet"}; },
     ruleDescription: function () { return "what spirit.app.testicle.permit asks for"; },
     isValid: function (v) {
       if (v === null || typeof v !== 'object' || Array.isArray(v)) no("a testiclePermitAsk is an object");
