@@ -686,13 +686,14 @@ test.run('the scratch relay is still running and answers', 0.2, async function (
 
 const BA = { R: null, got: {} };
 async function fresh() { await started; BA.R = BOTH.F; return !!BA.R && !!BA.R.up && running(BA.R.child); }
-async function answered(headers) {
+async function answered(headers, alone) {
   const R = BA.R;
   const m = R.members.harbour;
   const from = R.lines.length;
+  let asked = null;
   const viewer = new Promise(function (resolve) {
     const b = JSON.stringify({ call: 'spirit.relay.face.call', args: { request: JSON.stringify({ call: 'spirit.card', args: {} }) } });
-    const q = http.request({ host: '127.0.0.1', port: R.port, path: '/spirit', method: 'POST', headers: { Host: m.host, Origin: 'https://' + m.host, Cookie: 'spirit_face=' + m.sid, 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(b) } }, function (r) { r.resume(); resolve(r.statusCode); });
+    const q = asked = http.request({ host: '127.0.0.1', port: R.port, path: '/spirit', method: 'POST', headers: { Host: m.host, Origin: 'https://' + m.host, Cookie: 'spirit_face=' + m.sid, 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(b) } }, function (r) { r.resume(); resolve(r.statusCode); });
     q.setTimeout(3000, function () { resolve(0); q.destroy(); });
     q.on('error', function () { resolve(0); });
     q.end(b);
@@ -706,6 +707,7 @@ async function answered(headers) {
   Object.keys(headers).forEach(function (k) { head += k + ': ' + headers[k] + '\r\n'; });
   head += 'Content-Length: 1\r\n\r\n';
   await raw(R.base, head, 'x', { ms: 3000 });
+  if (alone) { try { asked.destroy(); } catch (e) {  } return { viewer: null }; }
   return { viewer: await viewer };
 }
 async function ready() { return !!BA.R && !!BA.R.up && running(BA.R.child); }
@@ -741,7 +743,7 @@ test.run('an answer with x-spirit-status 1.5 gets the viewer a 502', 0.2, functi
 test.run('an answer with a bad x-spirit-type leaves the relay still running', 0.2, async function () {
   if (!BA.R || !BA.R.up) return false;
   if (!(await ready())) return false;
-  await answered({ 'X-Spirit-Status': '200', 'X-Spirit-Type': 'text/\x7fbad' });
+  await answered({ 'X-Spirit-Status': '200', 'X-Spirit-Type': 'text/\x7fbad' }, true);
   return await survives();
 }, test.limit.slow, { why: 'it posts a face call and a signed answer to the relay' });
 test.run('a good status, 201, still reaches the viewer as it is', 0.2, async function () {
@@ -756,10 +758,9 @@ test.run('a stranger that posts too early a thousand and more times is told to w
   BAN.R = BOTH.P;
   if (!BAN.R.up) return false;
   HOST = new URL(BAN.R.base).host;
-  for (let i = 0; i < 1100; i += 1) {
-    const r = await post(BAN.R.base, 'card', cardAsk(BAN.R).body);
-    BAN.sent += 1;
-    if (r && r.status === 429) BAN.last = r;
+  for (let i = 0; i < 1100; i += 100) {
+    const rs = await Promise.all(Array.from({ length: 100 }, function () { return post(BAN.R.base, 'card', cardAsk(BAN.R).body); }));
+    rs.forEach(function (r) { BAN.sent += 1; if (r && r.status === 429) BAN.last = r; });
   }
   let wait = NaN;
   try { const o = JSON.parse(/\{[\s\S]*\}/.exec(BAN.last.text)[0]); wait = o.retryAfterMs === null ? Infinity : Number(o.retryAfterMs); } catch (e) { wait = NaN; }
