@@ -81,8 +81,10 @@ function createAppClient(opts) {
     let declared = null;
     const branchScript = spirit.appParts(spirit.slashedPath(row.app)).script;
     try { declared = spirit.requireScript(branchScript); } catch (e) { return null; }
-    return Promise.resolve(declared).then(function (b) {
-      const rule = b && isPlain(b.verbs) && Object.prototype.hasOwnProperty.call(b.verbs, verb) ? b.verbs[verb] : null;
+    return Promise.all([declared, spirit.requireScript('spirit/server/app/verbs/script.js')]).then(function (got) {
+      const b = got[0];
+      const builtIn = got[1] && isPlain(got[1].verbs) && Object.prototype.hasOwnProperty.call(got[1].verbs, verb) ? got[1].verbs[verb] : null;
+      const rule = b && isPlain(b.verbs) && Object.prototype.hasOwnProperty.call(b.verbs, verb) ? b.verbs[verb] : builtIn;
       if (!isPlain(rule) && typeof rule !== 'string') return null;
       const bad = spirit.checkArgs(row.app + '.' + verb, rule, request_[verb]);
       return bad ? spirit.checkRefusal(bad) : null;
