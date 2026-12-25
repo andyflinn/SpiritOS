@@ -107,7 +107,11 @@
       var startOff = function () { var o2 = {}; (Array.isArray(f.off) ? f.off : []).forEach(function (v) { o2[String(v)] = true; }); return o2; };
       values[f.name] = f.toggle ? false : f.multi ? startOff() : (Array.isArray(f.choices) && f.choices.length ? f.choices[0].value : '');
     });
-    var bucket = P().createProbabilityBucket(Infinity);
+    var bucket = null;
+    function seat(entry) {
+      if (!bucket) { var make = P().createProbabilityBucket; if (typeof make !== 'function') return; bucket = make(Infinity); }
+      bucket.seatFor(0, entry);
+    }
     var byKey = Object.create(null);
     var seated = 0;
     var sortBy = null;
@@ -228,7 +232,7 @@
         now[key] = true;
         if (byKey[key]) { byKey[key].row = r; byKey[key].gone = false; byKey[key].at = i; if (byKey[key].el) byKey[key].el.apply(r); return; }
         byKey[key] = { key: key, row: r, at: i };
-        bucket.seatFor(0, byKey[key]);
+        seat(byKey[key]);
       });
       Object.keys(pageKeys).forEach(function (k) { if (!now[k] && byKey[k]) byKey[k].gone = true; });
       pageKeys = now;
@@ -248,8 +252,17 @@
         return '<th' + trigger + (c.align ? ' align="' + esc(c.align) + '"' : '') + '>' + (c.icon ? iconHtml(c.icon) : esc(c.label != null ? c.label : c.field)) + arrow + '</th>';
       }).join('') + '</tr></thead>';
     }
+    var drawnCount = 0;
+    function markIdle() {
+      var l = el('list');
+      if (!l || typeof l.setAttribute !== 'function' || typeof l.getAttribute !== 'function') return;
+      var d = String(drawnCount), i = !busy && !again && !lent.length && !drawOwed ? 'yes' : 'no';
+      if (l.getAttribute('data-drawn') !== d) l.setAttribute('data-drawn', d);
+      if (l.getAttribute('data-idle') !== i) l.setAttribute('data-idle', i);
+    }
     function draw() {
-      if (!live || !open) return;
+      drawnCount += 1;
+      if (!live || !open) { markIdle(); return; }
       takePage();
       var fs0 = el('filters');
       if (filters.length && fs0) { var fh = filterHtml(); if (fh !== filtersDrawn) { fs0.innerHTML = fh; filtersDrawn = fh; } }
@@ -284,6 +297,7 @@
         searching: searching,
         bar: bar, tileBar: tileBar, tileTip: tileTip,
       });
+      markIdle();
     }
 
     var held = null;
@@ -442,7 +456,7 @@
         var key = String(it.key);
         if (byKey[key]) { byKey[key].row = row; if (byKey[key].el) byKey[key].el.apply(row); return; }
         byKey[key] = { key: key, row: row, at: seated++ };
-        bucket.seatFor(0, byKey[key]);
+        seat(byKey[key]);
       });
     }
 
@@ -458,10 +472,11 @@
     }
     function pump() {
       if (busy || !live || !asks) return;
-      var finish = function () { busy = false; pump(); };
+      var finish = function () { busy = false; pump(); markIdle(); };
       if (again) {
         again = false;
         busy = true;
+        markIdle();
         send(o.verb, typeof o.args === 'function' ? o.args(words(), Object.assign({}, values)) : { text: words() })
           .then(take, function () {  })
           .then(function () { draw(); finish(); });
@@ -470,6 +485,7 @@
       var job = lent.shift();
       if (!job) return;
       busy = true;
+      markIdle();
       send(job.verb, job.args).then(job.resolve, job.reject).then(finish);
     }
     var asked = false;
@@ -672,7 +688,7 @@
         here[key] = true;
         if (byKey[key]) { byKey[key].row = row; if (byKey[key].el) byKey[key].el.apply(row); return; }
         byKey[key] = { key: key, row: row, at: seated++ };
-        bucket.seatFor(0, byKey[key]);
+        seat(byKey[key]);
       });
       Object.keys(byKey).forEach(function (key) { if (!here[key]) delete byKey[key]; });
       draw();
@@ -685,7 +701,7 @@
     }
     var drawLater = null;
     var drawOwed = false;
-    var unwatch = viewOf(o.data) ? o.data.watch(function () { if (drawLater) { drawOwed = true; return; } draw(); drawLater = setTimeout(function again() { drawLater = null; if (!drawOwed || !live) return; drawOwed = false; draw(); drawLater = setTimeout(again, DRAW_GAP_MS); }, DRAW_GAP_MS); }) : null;
+    var unwatch = viewOf(o.data) ? o.data.watch(function () { if (drawLater) { drawOwed = true; markIdle(); return; } draw(); drawLater = setTimeout(function again() { drawLater = null; if (!drawOwed || !live) return; drawOwed = false; draw(); drawLater = setTimeout(again, DRAW_GAP_MS); }, 0); }) : null;
     var unreconnect = null;
     if (viewOf(o.data) && typeof o.data.whenReconnected === 'function') unreconnect = o.data.whenReconnected(function () { if (live) ask(); });
     else if (window.spirit && window.spirit.eventStream && typeof window.spirit.eventStream.subscribe === 'function') {

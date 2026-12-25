@@ -10,12 +10,16 @@ const WORLDS = [];
 async function freeWorlds() { for (const free of WORLDS.splice(0)) { try { await free(); } catch (e) {  } } }
 
 const RUN = spirit.runRoot;
+const vm = require('vm');
+const PAGE = vm.createContext({ console: console, setTimeout: setTimeout, clearTimeout: clearTimeout, setInterval: setInterval, clearInterval: clearInterval, queueMicrotask: queueMicrotask, performance: performance, TextEncoder: TextEncoder, TextDecoder: TextDecoder, URL: URL, JSON: JSON, Object: Object, Array: Array, String: String, Number: Number, Boolean: Boolean, Map: Map, Set: Set, WeakMap: WeakMap, Math: Math, Date: Date, Error: Error, TypeError: TypeError, RegExp: RegExp, Promise: Promise, Proxy: Proxy, Symbol: Symbol, encodeURIComponent: encodeURIComponent, decodeURIComponent: decodeURIComponent, unescape: unescape, escape: escape });
+PAGE.window = PAGE;
+const window = PAGE;
 const PAGE_LOAD = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
 const FILE = path.join(spirit.runRoot, 'spirit/element/search/script.js');
 const SHELL_CSS = fs.existsSync(path.join(RUN, 'spirit', 'shell', 'shell.css')) ? fs.readFileSync(path.join(RUN, 'spirit', 'shell', 'shell.css'), 'utf8') : '';
 const docHeard = [];
 let docRemoved = 0;
-global.document = {
+const document = PAGE.document = {
   addEventListener: function (type, fn) { docHeard.push(fn); },
   removeEventListener: function (type, fn) { const i = docHeard.indexOf(fn); if (i !== -1) { docHeard.splice(i, 1); docRemoved += 1; } },
   createElement: function (tag) { return elt(tag); },
@@ -74,7 +78,7 @@ function markup(k) {
   if (k.title) a += ' title="' + esc(k.title) + '"';
   return '<' + t + a + '>' + k.innerHTML + '</' + t + '>';
 }
-global.window = { spirit: {} };
+PAGE.spirit = {};
 LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(window.spirit, {
   'spirit/search/string/script.js': LOADER.requireScript('spirit/search/string/script.js'),
   'spirit/search/object/script.js': LOADER.requireScript('spirit/search/object/script.js'),
@@ -87,7 +91,7 @@ let PS = null;
 
 const STORE_NAME = 'spirit.zzsearch';
 function loadData() {
-  PAGE_LOAD.runAsPage('spirit/client/script.js');
+  PAGE_LOAD.runAsPage('spirit/client/script.js', PAGE);
   window.spirit.zzsearch = { client: {} };
   window.spirit.client.makeStore(window.spirit.zzsearch.client, STORE_NAME, function () { return {}; });
   return window.spirit.client;
@@ -174,7 +178,7 @@ function source(server) {
 let E, r, elRow, F, seenValue, W, C, S, cols, M;
 const keys = function (list) { return list.map(function (x) { return x.key; }).join(); };
 test.run('without words or sort the rows come in arrival order', 0.2, function () {
-  PAGE_LOAD.runAsPage(FILE);
+  PAGE_LOAD.runAsPage(FILE, PAGE);
   PS = window.spirit.element.search;
   E = [{ key: 'c', row: { name: 'cy' }, at: 2 }, { key: 'a', row: { name: 'Al' }, at: 0 }, { key: 'b', row: { name: 'bo' }, at: 1 }];
   r = PS.order(E, {});
@@ -934,12 +938,12 @@ test.run('destroy drops the watch', 0.2, function () {
 let c7b = null;
 test.run('over the real spirit.client, two rows filed apart in the branch but sharing a key field are drawn as two rows', 0.2, async function () {
   window.spirit.client = undefined;
-  try { PAGE_LOAD.runAsPage('spirit/client/script.js'); } catch (e) { return false; }
+  try { PAGE_LOAD.runAsPage('spirit/client/script.js', PAGE); } catch (e) { return false; }
   const hadRequire = Object.prototype.hasOwnProperty.call(window.spirit, 'requireScript') ? window.spirit.requireScript : undefined;
   window.spirit.requireScript = function (p) { return p === 'spirit/client/script.js' ? (window.spirit.client) : (new Error('no stand-in for ' + p)); };
   let ranGrant = true, X = null;
   const hadGrant = Object.prototype.hasOwnProperty.call(window.spirit, 'grant') ? window.spirit.grant : undefined;
-  try { X = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'grant', 'client', 'script.js')); } catch (e) { ranGrant = false; }
+  try { X = PAGE_LOAD.runAsPage(path.join(RUN, 'spirit', 'grant', 'client', 'script.js'), PAGE); } catch (e) { ranGrant = false; }
   window.spirit.grant = { client: X };
   await tick();
   if (hadRequire === undefined) delete window.spirit.requireScript; else window.spirit.requireScript = hadRequire;
@@ -1026,11 +1030,11 @@ test.run('without the all option the field shows the placeholder', 0.2, function
 }, test.limit.quick);
 test.run('it requires spirit/search/string/script.js, spirit/search/object/script.js and spirit/listLimiter/script.js', 0.2, async function () {
   asked10 = [];
-  global.window = { spirit: { element: {} } };
+  PAGE.spirit = { element: {} };
   LOADER.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(window.spirit);
   wait = 60;
   const standing = {};
-  global.window.spirit.requireScript = function (p) {
+  window.spirit.requireScript = function (p) {
     const rel = String(p).replace(/^\/+/, '');
     asked10.push(rel);
     if (Object.prototype.hasOwnProperty.call(standing, rel)) return standing[rel];
@@ -1038,7 +1042,7 @@ test.run('it requires spirit/search/string/script.js, spirit/search/object/scrip
     return new Promise(function (resolve) {
       setTimeout(function () {
         let got = {};
-        if (/^spirit\/(search\/(string|object)\/script\.js|listLimiter\/script\.js)$/.test(rel)) got = PAGE_LOAD.runAsPage(path.join(RUN, rel));
+        if (/^spirit\/(search\/(string|object)\/script\.js|listLimiter\/script\.js)$/.test(rel)) got = PAGE_LOAD.runAsPage(path.join(RUN, rel), PAGE);
         else if (rel === 'spirit/client/script.js') got = new Proxy({}, { get: function (t, k) { const D = window.spirit.client; return D ? D[k] : undefined; } });
         else if (rel === 'spirit/element/fieldInput/script.js') got = { attach: function () {} };
         standing[rel] = got;
@@ -1046,7 +1050,7 @@ test.run('it requires spirit/search/string/script.js, spirit/search/object/scrip
       }, delay);
     });
   };
-  PAGE_LOAD.runAsPage(FILE);
+  PAGE_LOAD.runAsPage(FILE, PAGE);
   NEED = ['spirit/search/string/script.js', 'spirit/search/object/script.js', 'spirit/listLimiter/script.js'];
   await PAGE_LOAD.until(function () { return NEED.every(function (n) { return asked10.indexOf(n) !== -1; }); }, 3000);
   return (NEED.every(function (n) { return asked10.indexOf(n) !== -1; })) ? true : false;
