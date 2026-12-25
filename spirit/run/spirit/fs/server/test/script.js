@@ -375,11 +375,10 @@ test.run('element/script.js: an app', 0.2, function () { const r = flagOf('zzFac
 test.run('a manifest of the old shape, shell mount true, beside element/script.js: no app', 0.2, function () { const r = flagOf('zzOldManifest'); return (!!r && r.app === false) || false; });
 test.run('a manifest.json that is no JSON: no app', 0.2, function () { const r = flagOf('zzBroken'); return (!!r && r.app === false) || false; });
 
-function treeAs(run, relay) {
+function treeOf(run) {
   const src = [
     "const dir = process.argv[1];",
     "require(" + JSON.stringify(path.join(run, 'spirit', 'script.js')) + ");",
-    relay ? "spirit.IS_RELAY = true;" : "",
     "const jobs = (require(" + JSON.stringify(path.join(run, 'spirit', 'script.js')) + "), spirit.requireScript('spirit/job/engine/script.js')).installJobs(1);",
     "const W = (require(" + JSON.stringify(path.join(run, 'spirit', 'script.js')) + "), spirit.requireScript('spirit/fs/server/script.js'));",
     "const job = W.start(dir, jobs);",
@@ -396,16 +395,12 @@ function treeAs(run, relay) {
   const line = String(r.stdout || '').split('\n').filter(function (l) { return l.indexOf('TREE ') === 0; })[0];
   try { return line ? JSON.parse(line.slice(5)) : null; } catch (e) { return null; }
 }
-const AS = { node: null, relay: null, homes: [], plain: '', servers: null };
-function outside(p) { return p !== 'spirit' && p.indexOf('spirit/') !== 0; }
-function underServer(p) { if (!AS.servers) AS.servers = appDirs().filter(appServer); return AS.servers.some(function (d) { return p === d || p.indexOf(d + '/') === 0; }); }
-function relayHolds(p) {
-  if (outside(p)) return true;
-  if (underServer(p)) return false;
-  if (p === 'spirit' || /^spirit\/[^/]+$/.test(p) && AS.node[p] && AS.node[p].kind === 'file') return true;
-  return AS.homes.some(function (h) { return p === h || p.indexOf(h + '/') === 0; });
-}
-test.run('the watcher on the provided node\'s run folder hands its tree as a node and as a relay', 0.2, async function () {
+const AS = { tree: null, plain: '' };
+test.run('the file server holds no case of its own for a relay: a node and a relay run the same code', 0.4, function () {
+  const c = code(fs.readFileSync(path.join(RUN, 'spirit', 'fs', 'server', 'script.js'), 'utf8'));
+  return (c.length > 0 && c.indexOf('IS_RELAY') === -1) || false;
+});
+test.run('the watcher on the provided node\'s run folder hands its tree', 0.2, async function () {
   const run = (await providedNode()).run;
   if (!run) return false;
   const p = PLANTER.planter(run, test);
@@ -415,82 +410,42 @@ test.run('the watcher on the provided node\'s run folder hands its tree as a nod
     ['zzold.js', 'api.js', 'data.js', 'element.js'].forEach(function (n) { p.plant('spirit/app/zzold/' + n, "'use strict';\n"); });
     ['api.js', 'data.js'].forEach(function (n) { p.plant('spirit/zzoldbranch/' + n, "'use strict';\nmodule.exports = { verbs: {} };\n"); });
     ['script.js', 'client/script.js'].forEach(function (n) { if (!fs.existsSync(path.join(run, 'spirit', 'relay', n))) p.plant('spirit/relay/' + n, "'use strict';\n"); });
-    AS.node = treeAs(run, false);
-    AS.relay = treeAs(run, true);
+    AS.tree = treeOf(run);
   } finally { p.restore(); }
-  if (!AS.node || !AS.relay) return false;
-  AS.homes = Object.keys(AS.node).filter(function (p) {
-    const h = AS.node[p];
-    return h.kind === 'folder' && ((/^spirit\/[^/]+$/.test(p) && (h.api || h.branch)) || h.app);
-  });
-  if (AS.homes.indexOf('spirit/relay') === -1) AS.homes.push('spirit/relay');
-  const plainDir = Object.keys(AS.node).filter(function (p) { const h = AS.node[p]; return /^spirit\/[^/]+$/.test(p) && h.kind === 'folder' && !h.api && !h.branch && !h.app && !relayHolds(p); })
-    .filter(function (d) { return Object.keys(AS.node).some(function (q) { return q.indexOf(d + '/') === 0 && AS.node[q].kind === 'file'; }); })[0] || '';
-  AS.plain = plainDir ? Object.keys(AS.node).filter(function (q) { return q.indexOf(plainDir + '/') === 0 && AS.node[q].kind === 'file'; })[0] : '';
-  return (AS.homes.length > 5 && !!AS.plain) || false;
-}, { why: 'it takes a lab tree and walks it as node and relay' });
-test.run('as a node, the tree holds a file of a trunk folder that is no branch and no app', 0.2, function () {
-  return (!!AS.node && !!AS.plain && !!AS.node[AS.plain]) || false;
+  if (!AS.tree) return false;
+  const plainDir = Object.keys(AS.tree).filter(function (q) { const h = AS.tree[q]; return /^spirit\/[^/]+$/.test(q) && h.kind === 'folder' && !h.api && !h.branch && !h.app; })
+    .filter(function (d) { return Object.keys(AS.tree).some(function (q) { return q.indexOf(d + '/') === 0 && AS.tree[q].kind === 'file'; }); })[0] || '';
+  AS.plain = plainDir ? Object.keys(AS.tree).filter(function (q) { return q.indexOf(plainDir + '/') === 0 && AS.tree[q].kind === 'file'; })[0] : '';
+  return (Object.keys(AS.tree).length > 100 && !!AS.plain) || false;
+}, { why: 'it takes a lab tree and walks it' });
+test.run('the tree holds a file of a trunk folder that is no branch and no app', 0.2, function () {
+  return (!!AS.tree && !!AS.plain && !!AS.tree[AS.plain]) || false;
 });
-test.run('as a relay, the tree holds spirit/script.js: spirit is always loaded', 0.2, function () {
-  return (!!AS.relay && !!AS.relay['spirit/script.js']) || false;
+test.run('the tree holds spirit/script.js: spirit is always loaded', 0.2, function () {
+  return (!!AS.tree && !!AS.tree['spirit/script.js']) || false;
 });
-test.run('as a relay, the tree holds every path outside spirit/', 0.2, function () {
-  if (!AS.node || !AS.relay) return false;
-  const out = Object.keys(AS.node).filter(outside);
-  return (out.length > 0 && out.every(function (p) { return !!AS.relay[p]; })) || false;
+test.run('the tree holds a path outside spirit/', 0.2, function () {
+  return (!!AS.tree && !!AS.tree['zzOutside/kept.txt']) || false;
 });
-test.run('as a relay, the tree holds every path at or under each trunk branch and each app folder, an app server\'s aside', 0.2, function () {
-  if (!AS.node || !AS.relay || !AS.homes.length) return false;
-  return Object.keys(AS.node).filter(function (p) { return relayHolds(p) && p !== 'spirit'; }).every(function (p) { return !!AS.relay[p]; }) || false;
-});
-test.run('as a relay, the tree holds nothing at or under an app server\'s folder', 0.2, function () {
-  if (!AS.node || !AS.relay) return false;
-  const servers = appDirs().filter(function (d) { return appServer(d); });
-  if (servers.length < 3) return false;
-  return Object.keys(AS.relay).every(function (p) { return !underServer(p); }) || false;
-});
-test.run('as a relay, the tree holds nothing else: not that file of a trunk folder that is no branch and no app', 0.2, function () {
-  if (!AS.node || !AS.relay || !AS.plain) return false;
-  return (!AS.relay[AS.plain] && Object.keys(AS.relay).every(relayHolds)) || false;
-});
-test.run('as a node, the tree never marks spirit/relay as a branch, though it has the branch mark', 0.2, function () {
-  const r = AS.node && AS.node['spirit/relay'];
-  return (!!r && r.kind === 'folder' && !r.branch && !r.api) || false;
-});
-test.run('as a relay, the tree marks spirit/relay as a branch', 0.2, function () {
-  const r = AS.relay && AS.relay['spirit/relay'];
+test.run('the tree marks spirit/relay as a branch', 0.2, function () {
+  const r = AS.tree && AS.tree['spirit/relay'];
   return (!!r && r.branch === true) || false;
 });
 function readOrNull(p) { try { return fs.readFileSync(path.join(RUN, p), 'utf8'); } catch (e) { return null; } }
-const SERVER_OF = {};
-function appServer(dir) {
-  if (!(dir in SERVER_OF)) SERVER_OF[dir] = readOrNull(dir + '/manifest.json') != null && readOrNull(dir + '/server/script.js') != null;
-  return SERVER_OF[dir];
-}
-function oneShot(dir) { return !appServer(dir) && !!AS.node[dir + '/cgi/script.js']; }
-function appDirs() { return Object.keys(AS.node || {}).filter(function (p) { return AS.node[p].kind === 'folder' && AS.node[p].app; }); }
-test.run('as a relay, an app server is marked neither an app nor a branch', 0.2, function () {
-  if (!AS.node || !AS.relay) return false;
-  const servers = appDirs().filter(function (p) { return appServer(p); });
-  if (servers.length < 3) return false;
-  return servers.every(function (p) { const r = AS.relay[p]; return !r || (!r.app && !r.branch); }) || false;
+function appServer(dir) { return readOrNull(dir + '/manifest.json') != null && readOrNull(dir + '/server/script.js') != null; }
+function appDirs() { return Object.keys(AS.tree || {}).filter(function (p) { return AS.tree[p].kind === 'folder' && AS.tree[p].app; }); }
+test.run('an app with a server of its own is marked an app, like any other', 0.2, function () {
+  return appDirs().filter(appServer).length >= 3 || false;
 });
 test.run('a folder of the old app format is marked no app', 0.2, function () {
-  const r = AS.node && AS.node['spirit/app/zzold'];
+  const r = AS.tree && AS.tree['spirit/app/zzold'];
   return (!!r && r.kind === 'folder' && r.app === false) || false;
 });
 test.run('a folder of the old branch shape, api.js and data.js and no script.js, is marked neither api nor branch', 0.2, function () {
-  const r = AS.node && AS.node['spirit/zzoldbranch'];
+  const r = AS.tree && AS.tree['spirit/zzoldbranch'];
   return (!!r && r.kind === 'folder' && r.api === false && r.branch === false) || false;
 });
 test.run('no folder of the tree is marked api', 0.2, function () {
-  if (!AS.node) return false;
-  return Object.keys(AS.node).every(function (p) { return AS.node[p].api !== true; }) || false;
-});
-test.run('as a relay, a cgi-style app outside an app server\'s folder keeps the marks the node gives it', 0.2, function () {
-  if (!AS.node || !AS.relay) return false;
-  const shots = appDirs().filter(oneShot).filter(function (p) { return !underServer(p); });
-  if (!shots.length) return false;
-  return shots.every(function (p) { const r = AS.relay[p], n = AS.node[p]; return !!r && r.app === n.app && r.api === n.api && r.branch === n.branch; }) || false;
+  if (!AS.tree) return false;
+  return Object.keys(AS.tree).every(function (p) { return AS.tree[p].api !== true; }) || false;
 });

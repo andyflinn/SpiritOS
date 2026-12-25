@@ -24,33 +24,11 @@ function fsWrite(command) {
 function readRun(rootDir) {
   return function (rel) { try { return fs.readFileSync(path.join(rootDir, rel), 'utf8'); } catch (e) { return null; } };
 }
-const RELAY_BRANCH = 'spirit/relay';
-function appServer(dir, read) {
-  return read(dir + '/manifest.json') != null && read(dir + '/server/script.js') != null;
-}
 function folderFlags(dir, has, read) {
-  const relayHidden = !spirit.IS_RELAY && dir === RELAY_BRANCH;
-  const app = FLAG_APP(dir, has, read);
-  const heavy = spirit.IS_RELAY && app && appServer(dir, read);
-  return { branch: !relayHidden && !heavy && FLAG_BRANCH(dir, has), app: app && !heavy, live: FLAG_LIVE(dir, read), debug: FLAG_DEBUG(dir, read), label: FLAG_LABEL(dir, read), icon: FLAG_ICON(dir, read) };
+  return { branch: FLAG_BRANCH(dir, has), app: FLAG_APP(dir, has, read), live: FLAG_LIVE(dir, read), debug: FLAG_DEBUG(dir, read), label: FLAG_LABEL(dir, read), icon: FLAG_ICON(dir, read) };
 }
 function sameFlags(a, row) {
   return a.branch === (row.branch === true) && a.app === (row.app === true) && a.live === (row.live === true) && a.debug === (row.debug === true) && a.label === String(row.label || '') && a.icon === String(row.icon || '');
-}
-function isHome(p, held) {
-  return !!held && held.kind === 'folder' && ((/^spirit\/[^/]+$/.test(p) && held.branch === true) || held.app === true);
-}
-function kept(p, held, homeAt, serverAt) {
-  if (!spirit.IS_RELAY) return true;
-  const q = String(p);
-  if (q === 'spirit' || q.indexOf('spirit/') !== 0) return true;
-  if (/^spirit\/[^/]+$/.test(q) && !!held && held.kind === 'file') return true;
-  const server = typeof serverAt === 'function' ? serverAt : function () { return false; };
-  const above = [];
-  for (let d = q, i = d.lastIndexOf('/'); i > 0; i = d.lastIndexOf('/')) { d = d.slice(0, i); above.push(d); }
-  if ((!!held && held.kind === 'folder' && server(q)) || above.some(server)) return false;
-  if (isHome(q, held)) return true;
-  return above.some(homeAt);
 }
 
 function statOf(full, kind) {
@@ -127,22 +105,16 @@ function start(rootDir, jobs) {
   };
   seedWalk('');
   const seedAt = Date.now();
-  const homes = new Set();
-  const servers = new Set();
   const seedHas = function (q) { return seed.has(q); };
   const seen = new Map();
   const seedRead = function (rel) { if (!seen.has(rel)) seen.set(rel, read(rel)); return seen.get(rel); };
   Array.from(seed.keys()).sort().forEach(function (p) {
     const held = seed.get(p);
     if (held.kind === 'folder') Object.assign(held, folderFlags(p, seedHas, seedRead));
-    if (isHome(p, held)) homes.add(p);
-    if (spirit.IS_RELAY && held.kind === 'folder' && FLAG_APP(p, seedHas, seedRead) && appServer(p, seedRead)) servers.add(p);
-    if (kept(p, held, function (d) { return homes.has(d); }, function (d) { return servers.has(d); })) fsWrite(commandOf(held.kind === 'folder' ? 'createDirectory' : 'createFile', p, seedAt, held));
+    fsWrite(commandOf(held.kind === 'folder' ? 'createDirectory' : 'createFile', p, seedAt, held));
   });
   store.takeJob({ id: 'spirit.fs', data: { treeComplete: true } });
-  const has = spirit.IS_RELAY ? function (q) { return fs.existsSync(path.join(rootDir, q)); } : function (q) { return !!tree.file(q); };
-  const homeAt = function (d) { return isHome(d, tree.file(d)); };
-  const serverAt = function (d) { return spirit.IS_RELAY && FLAG_APP(d, has, read) && appServer(d, read); };
+  const has = function (q) { return !!tree.file(q); };
   const under = function (dir) {
     const out = [];
     const walk = function (rel) {
@@ -164,30 +136,6 @@ function start(rootDir, jobs) {
   const send = function (command) { fsWrite(command); if (jobs) jobs.updateJob(job.id, { data: { command: command } }); };
   const reflag = function (dir) {
     const row = tree.file(dir);
-    if (spirit.IS_RELAY) {
-      const flags = folderFlags(dir, has, read);
-      const now = Object.assign(row ? Object.assign({}, row) : statOf(path.join(rootDir, dir), 'folder'), flags);
-      const wasHome = isHome(dir, row);
-      const keep = kept(dir, now, homeAt, serverAt);
-      const at = Date.now();
-      if (keep && (!row || !sameFlags(flags, row))) send(commandOf('createDirectory', dir, at, now));
-      if (!wasHome && isHome(dir, now)) {
-        under(dir).forEach(function (u) {
-          if (tree.file(u.p)) return;
-          const h = heldOf(u.p, path.join(rootDir, u.p), u.kind);
-          if (u.kind === 'folder') Object.assign(h, folderFlags(u.p, has, read));
-          if (!kept(u.p, h, homeAt, serverAt)) return;
-          send(commandOf(u.kind === 'folder' ? 'createDirectory' : 'createFile', u.p, at, h));
-        });
-      } else if (wasHome && !isHome(dir, now)) {
-        Object.keys(tree.files()).filter(function (p) { return p.indexOf(dir + '/') === 0; }).sort().reverse().forEach(function (p) {
-          if (kept(p, tree.file(p), function (d) { return d !== dir && homeAt(d); }, serverAt)) return;
-          send(commandOf(tree.file(p).kind === 'folder' ? 'deleteDirectory' : 'deleteFile', p, at, null));
-        });
-      }
-      if (!keep && row) send(commandOf('deleteDirectory', dir, at, null));
-      return;
-    }
     if (!row || row.kind !== 'folder') return;
     const flags = folderFlags(dir, has, read);
     if (!sameFlags(flags, row)) send(commandOf('createDirectory', dir, Date.now(), Object.assign({}, row, flags)));
@@ -208,9 +156,8 @@ function start(rootDir, jobs) {
     } else if (op === 'deleteFile' || op === 'deleteDirectory') {
       if (!tree.file(rel)) held = undefined;
     } else held = heldOf(rel, full, 'file');
-    const sendable = op === 'deleteFile' || op === 'deleteDirectory' ? held !== undefined : kept(rel, held, homeAt, serverAt);
-    if (!sendable && !spirit.IS_RELAY) return;
-    if (sendable) send(commandOf(op, rel, Date.now(), held));
+    if (held === undefined) return;
+    send(commandOf(op, rel, Date.now(), held));
     const cut = rel.lastIndexOf('/');
     const dir = cut > 0 ? rel.slice(0, cut) : '';
     if (dir && op !== 'changeFile') {

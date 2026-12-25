@@ -44,16 +44,9 @@ The tree is read as it is. The watcher runs in a child process on a scratch fold
 
 deskClient's use of the library was the chokidar part of its server's spec, deleted with deskClient on 2026-11-21 (`6867211cf`); fileSystem.js's one list of vendored folders is the vendoredFolders part of `./fileSystem.md`.
 
-## A relay's cache (goal/G49.25)
+## A relay's cache is a node's (goal/G49.75)
 
-The box: *"if spirit.IS_RELAY, the fs cache will cache branch and app folders only"*; Q6, *"does the cache hold only
-spirit/<branch>/ and spirit/app/<name>/ folders with what is under them"*, Andy: *"spirit is always loaded."* The watcher on a scratch copy of the
-run folder, as a node and as a relay (spirit.IS_RELAY true before it starts). Which folders are trunk branches and apps is
-the node tree's own flags. As a relay: spirit/script.js is held; every path at or under each trunk branch and app folder is
-held; every path outside spirit/ is held (box v12: *"it will still cache everything outside of run://spirit/"*); nothing else is, not a file of a trunk folder that is neither, which the node's tree holds.
+Andy, 2026-12-25, on Q122: *"now that the relay caches ALL files like any other node, the related assertions MUST ALSO BE A SINGLE SET"*, *"IT BETTER FUCKING WELL BE THE EXACT SAME FUCKING CODE IT CHECKS"*. This replaces the relay cache of goal/G49.25 (a relay holding only branch and app folders, app servers neither apps nor branches, Q12's app servers left out, spirit/relay no branch on a node).
 
-spirit/relay, planted with the branch mark: as a node never marked a branch (box v16), as a relay marked one.
-
-As a relay an app server is marked neither an app nor a branch (Andy: "a node, when spirit.IS_RELAY will not mark app servers as app or branch, too much weight."); a cgi-style app, the job engine's one-shot app, keeps the marks the node gives it ("cgi-style servers like spirit.app.icon will still be allowed"), unless it lies inside an app server's folder, which a relay holds nothing of (Q12 below).
-
-Q12, Andy: "As a relay the cache must carry all branches and apps, EXCEPT app servers.": as a relay nothing at or under an app server's folder is held; every other branch and app path is.
+- The file server holds no case of its own for a relay: a node and a relay run the same code and keep the same tree.
+- The watcher on a scratch copy of the run folder hands its tree once: spirit/script.js, a path outside spirit/, a file of a trunk folder that is neither branch nor app, spirit/relay marked a branch, and an app with a server of its own marked an app like any other.
