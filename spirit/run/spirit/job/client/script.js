@@ -31,6 +31,11 @@
       delete tickAt[id];
       if (timers[id] && typeof clearTimeout === 'function') { clearTimeout(timers[id]); delete timers[id]; }
     }
+    function treeLoading(id) {
+      if (id !== 'spirit.fs' || typeof D.viewAt !== 'function' || typeof D.readyBranch !== 'function') return false;
+      var F = D.viewAt('spirit.fs');
+      return !!F && !D.readyBranch(F.path('files'));
+    }
     function expired(id) { return !!held[id] && Date.now() - (lastAt[id] || 0) >= TICK_MS; }
     function watchHold(id) {
       if (typeof setTimeout !== 'function') return;
@@ -61,7 +66,7 @@
         var json = eventOf(job);
         var kept = V.get(EVENTS + '/' + id);
         var lines = kept && Array.isArray(kept.lines) ? kept.lines : [];
-        if (json && (!lines.length || lines[lines.length - 1].json !== json)) {
+        if (json && !treeLoading(id) && (!lines.length || lines[lines.length - 1].json !== json)) {
           lines = lines.concat([{ at: job.updatedAt || Date.now(), json: json }]);
           if (lines.length > EVENT_WINDOW) lines = lines.slice(lines.length - EVENT_WINDOW);
           var from = lines.length - 1;
