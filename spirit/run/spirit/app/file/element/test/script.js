@@ -137,7 +137,7 @@ test.run('the provided node is up for this suite, the files planted in its tree'
   const N = await providedNode({ before: plant });
   W.N = N;
   return N.up && !!W.planted ? true : false;
-}, test.limit.slow, { why: 'it plants files in the provided tree and restarts the provided node over them' });
+}, test.limit.slow, { setup: true, why: 'it plants files in the provided tree and waits until the node has taken them in' });
 test.run('a Chrome page opens for this suite', 0.2, async function () {
   if (!W.N || !W.N.up) return false;
   const where = findChrome();
@@ -163,7 +163,7 @@ test.run('create(container) draws into it and answers { destroy }, and destroy l
   if (!W.page) return false;
   const made = await W.c.evaluate('(function () { var b = document.createElement("div"); b.id = "zzOwn"; b.style.cssText = "position:absolute;left:0;top:0;width:50%;height:50%"; document.body.appendChild(b); return Promise.resolve(spirit.requireScript("spirit/app/file/element/script.js")).then(function (E) { if (!E || typeof E.create !== "function") return false; var m = E.create(b); if (!m || typeof m.destroy !== "function") return false; return new Promise(function (r) { setTimeout(r, 2500); }).then(function () { var full = b.innerHTML.length > 0; m.destroy(); var empty = b.innerHTML === ""; b.remove(); return full && empty ? "ok" : false; }); }, function () { return false; }); }())');
   return made === 'ok' || false;
-}, test.limit.slow, { why: 'it loads the element in Chrome and draws it' });
+}, test.limit.slow, { setup: true, why: 'it loads the element in Chrome and draws it' });
 
 test.run('the tiles show Files, with nothing pressed', 0.2, async function () {
   if (!W.page) return false;
@@ -268,7 +268,7 @@ test.run('in contents both files holding the word are found, ranked above the fi
   await T('search()');
   const hits = 'rows().indexOf("zzFiles/notes.txt") !== -1 && rows().indexOf("zzFiles/inner/deep.txt") !== -1 && rows().slice(0, 3).indexOf("zzFiles/notes.txt") !== -1 && rows().slice(0, 3).indexOf("zzFiles/inner/deep.txt") !== -1';
   return await waitFor(hits, 15000) ? true : false;
-}, test.limit.slow, { why: 'it searches the contents on the node and waits' });
+}, test.limit.slow, { setup: true, why: 'it searches the contents on the node and waits' });
 test.run('the file with two matches ranks above the one with one', 0.2, async function () {
   if (!W.page) return false;
   const ranked = await T('rows()');
@@ -279,7 +279,7 @@ test.run('the text opens with the words marked', 0.2, async function () {
   if (!W.page) return false;
   await T('press("zzFiles/notes.txt")');
   return await waitFor('marked().length > 0', 15000) ? true : false;
-}, test.limit.quick);
+}, test.limit.quick, { setup: true, why: "it opens what the next checks read" });
 test.run('what is marked is the word searched', 0.2, async function () {
   if (!W.page) return false;
   return (await T('marked()')).length > 0 && (await T('marked()')).every(function (m) { return /zzquokka/i.test(m); }) ? true : false;
@@ -331,11 +331,11 @@ async function mediaApart(name) {
   await waitFor('rows().length > 0');
   return apart ? true : false;
 }
-test.run('pic.png opens in the media viewer, as an img', 0.2, function () { return mediaOpens('zzFiles/pic.png', 'img'); }, test.limit.quick);
+test.run('pic.png opens in the media viewer, as an img', 0.2, function () { return mediaOpens('zzFiles/pic.png', 'img'); }, test.limit.quick, { setup: true, why: "it opens what the next checks read" });
 test.run('pic.png has one bar, 🌇 Media Viewer: pic.png, with the file\'s own icon', 0.2, function () { return mediaBar('pic.png', '🌇'); }, test.limit.quick);
 test.run('pic.png shows its whole self, the file picker too, and no text', 0.2, function () { return mediaWhole('pic.png'); }, test.limit.quick);
 test.run('pic.png is shown apart from fstat, its name only in the bar and no facts', 0.2, function () { return mediaApart('pic.png'); }, test.limit.quick);
-test.run('clip.mp4 opens in the media viewer, as a video', 0.2, function () { return mediaOpens('zzFiles/clip.mp4', 'video'); }, test.limit.quick);
+test.run('clip.mp4 opens in the media viewer, as a video', 0.2, function () { return mediaOpens('zzFiles/clip.mp4', 'video'); }, test.limit.quick, { setup: true, why: "it opens what the next checks read" });
 test.run('clip.mp4 has one bar, 📹 Media Viewer: clip.mp4, with the file\'s own icon', 0.2, function () { return mediaBar('clip.mp4', '📹'); }, test.limit.quick);
 test.run('clip.mp4 shows its whole self, the file picker too, and no text', 0.2, function () { return mediaWhole('clip.mp4'); }, test.limit.quick);
 test.run('clip.mp4 is shown apart from fstat, its name only in the bar and no facts', 0.2, function () { return mediaApart('clip.mp4'); }, test.limit.quick);
