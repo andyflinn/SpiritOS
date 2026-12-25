@@ -277,6 +277,7 @@ process.on('SIGTERM', stopAsked);
 process.on('message', function (m) { if (m && m.stop === true) stopAsked(); });
 if (process.channel) process.channel.unref();
 
+const cutHeld = [];
 const TIMED_FACTOR = 1.5;
 const LEAST_MS = 50;
 const GAP_MARGIN_MS = 100;
@@ -349,6 +350,7 @@ function one(t) {
     answered.then(function (v) {
       clearTimeout(timer);
       if (t.setup && (t.late || late())) { t.tookMs = Math.max(1, Date.now() - began); t.needed = 'needed ' + t.tookMs + ' ms, past its limit of ' + limit + ' ms'; settle(t, { pass: false, late: true }); return; }
+      if (t.done && t.verdict && t.verdict.hung) { t.realMs = Math.max(1, Date.now() - began); if (typeof t.realSend === 'function') t.realSend(t.realMs); return; }
       if (late()) { hung(); return; }
       t.tookMs = Math.max(1, Date.now() - began);
       if (v === true && t.tookMs > limit) t.needed = 'needed ' + t.tookMs + ' ms, past its fixed ' + limit + ' ms';
@@ -471,8 +473,15 @@ async function runAll() {
       const result = { script: rowScript, suite: rowSuite, test: title, verified: !!pass, severity: rowSeverity, testHash: testHash };
       if ((pass || v.late || v.hung) && t.tookMs > 0) result.ms = t.tookMs;
       if (!pass && (v.late || v.hung)) result.slow = true;
-      const sent = reportToTesticle(result, undefined, reportGate);
-      if (!firstSent) firstSent = sent;
+      if (!pass && v.hung && !(t.realMs > 0)) {
+        let gone = false;
+        t.realSend = function (ms) { if (gone) return; gone = true; if (ms > 0) result.ms = ms; const s = reportToTesticle(result, undefined, reportGate); if (!firstSent) firstSent = s; };
+        cutHeld.push(t);
+      } else {
+        if (!pass && v.hung) result.ms = t.realMs;
+        const sent = reportToTesticle(result, undefined, reportGate);
+        if (!firstSent) firstSent = sent;
+      }
     };
     const perFile = !!t.over && !v.pass && !v.crash && Array.isArray(t.failing) && t.failing.length > 0;
     const ownRows = perFile ? t.failing.filter(takesRow) : [];
@@ -493,6 +502,7 @@ async function runAll() {
   }
   if (crashedOutside && doing !== null) { held[doing] = false; reasonOf[doing] = 'crashed'; }
   if (doing !== null) { succeeded(doing); await reportChain; }
+  cutHeld.forEach(function (t) { t.realSend(0); });
   await runAfters();
   test.reportSuccessFailureCount();
   await Promise.all(reportsLanded);

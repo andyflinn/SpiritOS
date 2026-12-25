@@ -90,6 +90,7 @@ const SETUP = [
   "test.run('setup, what it made is there', 0.2, function () { return made.setup === true; }, test.limit.quick);",
   "test.run('no setup, past its limit', 0.2, " + CUT_LATE + ", test.limit.quick);",
   "test.run('no setup, what it was making is not there', 0.2, function () { return made.cut !== true; }, test.limit.quick);",
+  "test.run('no setup, its cut work ends', 0.2, function () { return new Promise(function (r) { (function look() { if (made.cut === true) r(true); else setImmediate(look); }()); }); }, test.limit.slow, { why: 'it waits for the cut check to end its work' });",
 ].join('\n');
 const bodyHash = function (body) { return require('crypto').createHash('sha256').update(body).digest('hex').slice(0, 32); };
 const waits = function (ms) { return 'function () { return wait(' + ms + '); }'; };
@@ -646,7 +647,7 @@ test.run('a checkout with no node runs the probe suite', 0.2, async function () 
   W.quietTree = probeTree(0);
   W.quiet = await runSuite(W.quietTree.run, 'spirit/zzprobe/test/probe.js', [], { SPIRIT_TEST_TIMES: path.join(W.quietTree.run, 'spirit', 'zzprobe', 'probeTimes.json') });
   return true;
-}, test.limit.slow, { why: 'it copies a second tree and runs a planted suite in it' });
+}, test.limit.slow, { setup: true, why: 'it copies a second tree and runs a planted suite in it' });
 test.run('with no node a suite still prints its lines, counts its reports lost and exits 1', 0.2, function () {
   return (markIn(W.quiet.out, 'it passes') === '✅' && /Test completed\./.test(W.quiet.out) && /are lost/.test(W.quiet.out) && W.quiet.code === 1) || false;
 }, test.limit.quick);
@@ -689,7 +690,7 @@ test.run('a planted suite of 100 quick tests runs against a node that takes 60 m
   F.ended = {};
   String(r.out).split('\n').forEach(function (l) { const m = /^ENDED (\d+) (\d+)$/.exec(l.trim()); if (m) F.ended['flood ' + m[1]] = Number(m[2]); });
   return Object.keys(F.ended).length === 100 || false;
-}, test.limit.slow, { why: 'it runs a planted suite of 100 tests against a slow node' });
+}, test.limit.slow, { setup: true, why: 'it runs a planted suite of 100 tests against a slow node' });
 test.run('every one of the 100 reports reaches the node within a second of its test ending', 0.4, function () {
   if (!F.ended || Object.keys(F.ended).length !== 100) return false;
   const late = Object.keys(F.ended).filter(function (t) { return !(F.node.landed[t] !== undefined && F.node.landed[t] - F.ended[t] < 1000); });
@@ -730,6 +731,10 @@ test.run('a check marked setup that runs past its limit is red, its line saying 
 test.run('a late setup check is reported red at 0.9, with the ms it needed', 0.6, function () {
   const r = setupSets('setup, past its limit');
   return (r.length === 1 && r[0].verified === false && r[0].severity === 0.9 && Number(r[0].ms) >= 100) || false;
+}, test.limit.quick);
+test.run('a check cut at its limit is reported once, when its work ends, red and slow, with the time it really took: 100 ms of work against its limit of 50', 0.6, function () {
+  const r = setupSets('no setup, past its limit');
+  return (r.length === 1 && r[0].verified === false && r[0].slow === true && Number(r[0].ms) >= 100) || false;
 }, test.limit.quick);
 test.run('the check after a late setup runs on what the setup made, and passes', 0.6, function () {
   return !!W.setup && markIn(W.setup.out, 'setup, what it made is there') === '✅';
@@ -866,7 +871,7 @@ test.run('a planted suite of five scripts, ten quick tests each, runs against a 
   M.ended = {};
   String(r.out).split('\n').forEach(function (l) { const m = /^ENDED (\d) (\d+)$/.exec(l.trim()); if (m) { const k = Number(m[1]); M.ended[k] = M.ended[k] || []; M.ended[k].push(Number(m[2])); } });
   return [0, 1, 2, 3, 4].every(function (k) { return (M.ended[k] || []).length === 10; }) || false;
-}, test.limit.long, { why: 'it copies the tree and runs a planted suite of five scripts against a node that answers each report after 30 ms' });
+}, test.limit.long, { setup: true, why: 'it copies the tree and runs a planted suite of five scripts against a node that answers each report after 30 ms' });
 test.run('the next script does not wait for the reports of the one before it: the 50 tests of five scripts end within 700 ms though each report takes 30 ms, which waited for would be 1.5 s', 0.6, function () {
   if (!M.ended || Object.keys(M.ended).length !== 5) return false;
   const at = [].concat.apply([], Object.keys(M.ended).map(function (k) { return M.ended[k]; }));
