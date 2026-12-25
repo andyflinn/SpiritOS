@@ -80,20 +80,21 @@ function createAppClient(opts) {
 
   const START_POLL_MS = 25;
   function isRun(request_) { return isPlain(request_) && Object.keys(request_).length === 1 && Object.keys(request_)[0] === 'run'; }
+  function noSuchVerb(row, verb) { return { status: 400, body: { ok: false, code: 'no-such-verb', error: 'no such verb: ' + row.app + '.' + verb } }; }
   function refusedAhead(row, request_) {
-    if (!isPlain(request_) || Object.keys(request_).length !== 1) return null;
+    if (!isPlain(request_) || Object.keys(request_).length !== 1) return error('bad-request', { why: 'one verb as {verb: {args}}' });
     const verb = Object.keys(request_)[0];
     let declared = null;
     const branchScript = spirit.appParts(spirit.slashedPath(row.app)).script;
-    try { declared = spirit.requireScript(branchScript); } catch (e) { return null; }
+    try { declared = spirit.requireScript(branchScript); } catch (e) { return noSuchVerb(row, verb); }
     return Promise.all([declared, spirit.requireScript('spirit/server/app/verbs/script.js')]).then(function (got) {
       const b = got[0];
       const builtIn = got[1] && isPlain(got[1].verbs) && Object.prototype.hasOwnProperty.call(got[1].verbs, verb) ? got[1].verbs[verb] : null;
       const rule = b && isPlain(b.verbs) && Object.prototype.hasOwnProperty.call(b.verbs, verb) ? b.verbs[verb] : builtIn;
-      if (!isPlain(rule) && typeof rule !== 'string') return null;
+      if (!isPlain(rule) && typeof rule !== 'string') return noSuchVerb(row, verb);
       const bad = spirit.checkArgs(row.app + '.' + verb, rule, request_[verb]);
       return bad ? spirit.checkRefusal(bad) : null;
-    }, function () { return null; });
+    }, function () { return noSuchVerb(row, verb); });
   }
   function queued(row, request_, caller) {
     const detach = isRun(request_);
