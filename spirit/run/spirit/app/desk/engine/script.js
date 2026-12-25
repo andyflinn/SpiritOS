@@ -56,6 +56,7 @@ function ownOpenQ(s, it, w) {
 }
 const SEARCH_ROOM = Math.floor(ANSWER_ROOM / 2);
 function isOpen(c) { return c && (c.state === 'open' || c.state === 'failed') ? 1 : 0; }
+const DONE_STATES = ['answered', 'cleared', 'voided'];
 function shownChecks(it) {
   return (it.checks || []).filter(function (c) { return c.state !== 'answered' && c.state !== 'cleared' && c.state !== 'voided'; });
 }
@@ -282,7 +283,7 @@ function loadState() {
   }
   for (const row of db.prepare('SELECT goal, item, data FROM checks ORDER BY goal, item, pos').iterate()) {
     const it = at(row.goal, row.item);
-    if (it) { try { it.checks.push(JSON.parse(row.data)); } catch (e) {  } }
+    if (it) { try { const c = JSON.parse(row.data); if (!(c.kind === 'Q' && DONE_STATES.indexOf(c.state) !== -1)) it.checks.push(c); } catch (e) {  } }
   }
   for (const row of db.prepare('SELECT b.goal, b.item, b.version, b.creator, b.created, b.text FROM box b WHERE b.version = (SELECT MAX(version) FROM box WHERE goal = b.goal AND item = b.item)').iterate()) {
     const it = at(row.goal, row.item);
@@ -408,6 +409,7 @@ function apply(s, r, b, item, goalOf) {
         ? it.checks.filter(function (x) { return x.kind === 'G' && x.state === 'open'; })
         : it.checks.filter(function (x) { return x.number === String(b.check); }).slice(0, 1);
       set.forEach(function (c) { c.state = String(b.state); c.by = r.by; c.created = r.created; });
+      it.checks = it.checks.filter(function (c) { return !(c.kind === 'Q' && DONE_STATES.indexOf(c.state) !== -1); });
       return;
     }
     case 'chat.add': {
