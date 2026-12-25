@@ -11,23 +11,24 @@ const test = S.requireScript('spirit/testicle/testReport/script.js');
 const FILE = path.join(spirit.runRoot, 'spirit/element/table/persona/row/script.js');
 const ROW = 'spirit/element/table/row/script.js';
 
-function load(file) { return PAGE_LOAD.runAsPage(file); }
+const PAGE = vm.createContext({ console: console, setTimeout: setTimeout, clearTimeout: clearTimeout, setInterval: setInterval, clearInterval: clearInterval, queueMicrotask: queueMicrotask, setImmediate: setImmediate, JSON: JSON, Object: Object, Array: Array, String: String, Number: Number, Boolean: Boolean, Map: Map, Set: Set, Math: Math, Date: Date, Error: Error, TypeError: TypeError, RegExp: RegExp, Promise: Promise, Symbol: Symbol });
+PAGE.window = PAGE;
+function load(file) { return PAGE_LOAD.runAsPage(file, PAGE); }
 const tick = function () { return new Promise(function (r) { setImmediate(r); }); };
 const settle = async function () { for (let i = 0; i < 10; i++) await tick(); };
-const at = function (place) { return String(place).split('.').slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, global.window.spirit); };
+const at = function (place) { return String(place).split('.').slice(1).reduce(function (o, k) { return o == null ? undefined : o[k]; }, PAGE.spirit); };
 
 const W = { required: [], made: [], held: null };
 function world() {
-  global.window = { spirit: { elements: {}, get element() { return this.elements; }, set element(v) { this.elements = v; }, isBrowser: function () { return false; } } };
-  global.spirit = global.window.spirit;
+  PAGE.spirit = { elements: {}, get element() { return this.elements; }, set element(v) { this.elements = v; }, isBrowser: function () { return false; } };
   W.row = { create: function (container, o) { const m = { container: container, o: o, destroyed: false, destroy: function () { m.destroyed = true; } }; W.made.push(m); return m; } };
   const STANDS = {}; STANDS[ROW] = W.row; STANDS['spirit/app/agent/script.js'] = {};
-  global.window.spirit.requireScript = function (p) {
+  PAGE.spirit.requireScript = function (p) {
     W.required.push(String(p));
     if (p === ROW && W.held) return W.held.promise;
     return Object.prototype.hasOwnProperty.call(STANDS, p) ? (STANDS[p]) : (new Error('no stand-in for ' + p));
   };
-  S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(global.window.spirit);
+  S.requireScript('spirit/testicle/headLessChrome/script.js').pageSpirit(PAGE.spirit);
 }
 const looks = [];
 const detail = { look: function (t) { looks.push(t); return { icon: '•', name: 'the ' + t + ' look' }; } };
@@ -159,8 +160,9 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
   }, test.limit.long, { why: 'a node, the agent server and a browser are started' });
   test.run('its model dropdown leaves out a model with a task named', 0.2, async function () {
     const t = function () { return page("(document.getElementById('row') || {}).innerText || ''"); };
-    const shown = await until(async function () { return String(await t()).indexOf('m-plain') !== -1; }, 8000);
-    const painted = await until(async function () { return String(await t()).indexOf('m-painter') !== -1; }, 500);
+    const idle = function () { return page("(function () { var l = document.querySelectorAll('#row [data-idle]'); return l.length > 0 && Array.prototype.every.call(l, function (x) { return x.getAttribute('data-idle') === 'yes'; }); })()"); };
+    const shown = await until(async function () { return String(await t()).indexOf('m-plain') !== -1 && !!(await idle()); }, 8000);
+    const painted = String(await t()).indexOf('m-painter') !== -1;
     return (!!shown && !painted) || false;
   }, test.limit.slow, { why: 'the page draws the dropdown' });
 
