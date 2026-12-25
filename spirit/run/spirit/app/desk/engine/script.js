@@ -55,6 +55,7 @@ function ownOpenQ(s, it, w) {
   })[0] || null;
 }
 const SEARCH_ROOM = Math.floor(ANSWER_ROOM / 2);
+function isOpen(c) { return c && (c.state === 'open' || c.state === 'failed') ? 1 : 0; }
 function shownChecks(it) {
   return (it.checks || []).filter(function (c) { return c.state !== 'answered' && c.state !== 'cleared' && c.state !== 'voided'; });
 }
@@ -834,8 +835,9 @@ appServer.serve(module.exports = {
       if (!it) throw refused('no-such-item');
       const shown = shownChecks(it);
       const room = ANSWER_ROOM - Buffer.byteLength(JSON.stringify({ checksMore: true }), 'utf8');
-      const found = walked(shown.map(function (c, i) { return i; }), function (i) { return { key: String(i), label: JSON.stringify(shown[i]) }; }, room);
-      const checks = found.items.map(function (p) { return JSON.parse(p.label); });
+      const order = shown.map(function (c, i) { return i; }).sort(function (x, y) { return (isOpen(shown[y]) - isOpen(shown[x])) || (y - x); });
+      const found = walked(order, function (i) { return { key: String(i), label: JSON.stringify(shown[i]) }; }, room);
+      const checks = found.items.map(function (p) { return Number(p.key); }).sort(function (x, y) { return x - y; }).map(function (i) { return shown[i]; });
       return { checks: checks, checksMore: checks.length < shown.length };
     },
   },
