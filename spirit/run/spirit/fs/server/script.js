@@ -5,7 +5,6 @@ const path = require('path');
 const fileSystem = spirit.requireScript('spirit/fs/fileSystem/script.js');
 const coreFiles = spirit.requireScript('spirit/fs/coreFiles/script.js');
 const store = spirit.requireScript('spirit/client/script.js');
-const chokidar = spirit.requireScript('spirit/fs/chokidar/index.js');
 const FLAG_BRANCH = spirit.isBranchPath;
 const FLAG_APP = spirit.isAppPath;
 const FLAG_LIVE = spirit.requireScript('spirit/fs/filter/live/script.js').live;
@@ -107,7 +106,7 @@ function start(rootDir, jobs) {
   };
   const job = jobs ? jobs.ownJob('spirit.fs') : { id: 'spirit.fs' };
   const relOf = function (full) { return path.relative(rootDir, full).split(path.sep).join('/'); };
-  const watcher = chokidar.watch(rootDir, { ignoreInitial: spirit.IS_RELAY, persistent: true });
+  const watcher = fs.watch(rootDir, { recursive: true, persistent: true });
   const send = function (command) { fsWrite(command); if (jobs) jobs.updateJob(job.id, { data: { command: command } }); };
   const reflag = function (dir) {
     const row = tree.file(dir);
@@ -139,7 +138,7 @@ function start(rootDir, jobs) {
     const flags = folderFlags(dir, has, read);
     if (!sameFlags(flags, row)) send(commandOf('createDirectory', dir, Date.now(), Object.assign({}, row, flags)));
   };
-  watcher.on('all', function (event, full) {
+  const heard = function (event, full) {
     const op = FS_OPS[event];
     const rel = full ? relOf(full) : '';
     if (!op || !rel || rel.indexOf('..') === 0 || fsWatching !== own) return;
@@ -183,6 +182,54 @@ function start(rootDir, jobs) {
         send(commandOf('changeFile', p, Date.now(), Object.assign({}, h, { core: core })));
       });
     }
+  };
+  const known = new Map();
+  seed.forEach(function (held, p) { known.set(p, { kind: held.kind, size: held.size, modified: held.modified }); });
+  const gone = function (rel, full) {
+    const was = known.get(rel);
+    if (!was) return;
+    if (was.kind === 'folder') {
+      Array.from(known.keys()).filter(function (p) { return p.indexOf(rel + '/') === 0; }).sort().reverse().forEach(function (p) {
+        const k = known.get(p).kind;
+        known.delete(p);
+        heard(k === 'folder' ? 'unlinkDir' : 'unlink', path.join(rootDir, p));
+      });
+    }
+    known.delete(rel);
+    heard(was.kind === 'folder' ? 'unlinkDir' : 'unlink', full);
+  };
+  const came = function (rel, full, st) {
+    const was = known.get(rel);
+    if (st.isDirectory()) {
+      if (was && was.kind !== 'folder') gone(rel, full);
+      if (!known.has(rel)) { known.set(rel, { kind: 'folder' }); heard('addDir', full); }
+      under(rel).forEach(function (u) {
+        if (known.has(u.p)) return;
+        const full2 = path.join(rootDir, u.p);
+        let s2 = null;
+        try { s2 = fs.statSync(full2); } catch (e) { return; }
+        known.set(u.p, { kind: u.kind, size: s2.size, modified: Math.floor(s2.mtimeMs) });
+        heard(u.kind === 'folder' ? 'addDir' : 'add', full2);
+      });
+      return;
+    }
+    if (was && was.kind === 'folder') gone(rel, full);
+    const now = known.get(rel);
+    const fresh = { kind: 'file', size: st.size, modified: Math.floor(st.mtimeMs) };
+    known.set(rel, fresh);
+    if (!now) { heard('add', full); return; }
+    if (now.size === fresh.size && now.modified === fresh.modified) return;
+    heard('change', full);
+  };
+  watcher.on('change', function (type, name) {
+    if (!name || fsWatching !== own) return;
+    const rel = String(name).split(path.sep).join('/');
+    if (rel.indexOf('..') === 0) return;
+    const full = path.join(rootDir, rel);
+    let st = null;
+    try { st = fs.statSync(full); } catch (e) { st = null; }
+    if (!st) gone(rel, full);
+    else came(rel, full, st);
   });
 
   const GONE_CODES = ['EPERM', 'ENOENT', 'EBUSY'];

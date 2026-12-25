@@ -29,7 +29,7 @@ The tree is read as it is. The watcher runs in a child process on a scratch fold
 
 - **Both folders move whole.** All 12 files of chokidar and readdirp are in git under spirit/fs/chokidar/ and spirit/fs/readdirp/. Each file is byte for byte as it was, except chokidar's index.js. Each folder keeps its package.json and licence. spirit/run/node_modules/ is gone from the disk and from git.
 - **chokidar finds readdirp by path.** index.js:6 imports from "../readdirp/index.js". No other line of index.js changes, and nothing in it names readdirp by name.
-- **the watcher, spirit/fs/server/script.js, requires it by path**, a path that resolves to spirit/fs/chokidar/index.js. No script does require("chokidar") by name.
+- **The watcher is one recursive watch on its folder** (goal/G49.75, Andy: *"WHAT IF ALL nodes AND relays watch ONE folder, the run:// folder"*), the platform's own fs.watch, no longer chokidar. No script does require("chokidar") by name. Its checks hook that watch and begin once start has returned (Andy's yes to Q114, 2026-12-25).
 - **The file watcher works as before:** the node's fs-watcher job hears a file made in its folder as a createFile.
 - **The core flag is kept on the file list** (goal/G47.1; Andy: *"stick that flag on the fucking file list, then you have to
   check each file once with isCore()"*): the fs-watcher job on the run folder, its tree asked twice, reads no app's

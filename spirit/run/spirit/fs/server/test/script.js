@@ -103,14 +103,6 @@ test.run('index.js names readdirp by name nowhere', 0.2, function () {
   return now.length && !now.some(function (l) { return !!/from\s+['"]readdirp['"]|require(?:Script)?\(\s*['"]readdirp['"]\s*\)/.test(l); }) ? true : false;
 }, test.limit.quick);
 
-test.run('spirit/run/spirit/fs/server/script.js, the watcher, requires chokidar by a path that is spirit/fs/chokidar/index.js', 0.2, function () {
-  const u = 'spirit/run/spirit/fs/server/script.js';
-  const c = code(fs.readFileSync(path.join(REPO, u), 'utf8'));
-  const specs = (c.match(/require(?:Script)?\(\s*['"][^'"]*chokidar[^'"]*['"]\s*\)/g) || []).map(function (r) { return r.replace(/^require(?:Script)?\(\s*['"]|['"]\s*\)$/g, ''); });
-  let to = '';
-  try { to = specs.length === 1 ? require.resolve(specs[0].charAt(0) === '.' ? path.resolve(path.dirname(path.join(REPO, u)), specs[0]) : path.join(RUN, specs[0])) : ''; } catch (e) { to = ''; }
-  return to === idxNew ? true : false;
-}, test.limit.quick);
 test.run('no file requires chokidar by its bare name', 0.2, function () {
   const byName = VL.tracked.filter(function (f) { return /\.(js|mjs|cjs|html)$/.test(f) && !SELF.test(f) && f.indexOf(NEW + 'chokidar/') !== 0; })
     .filter(function (f) { const t = fs.readFileSync(path.join(REPO, f), 'utf8'); return t.indexOf('chokidar') !== -1 && !!/require(?:Script)?\(\s*['"]chokidar['"]\s*\)|from\s+['"]chokidar['"]|import\(\s*['"]chokidar['"]\s*\)/.test(code(t)); });
@@ -124,7 +116,7 @@ async function child(src, dir) {
   fs.rmSync(dir, { recursive: true, force: true });
   return String(r.stdout || '').trim();
 }
-const ON_READY = "const C = spirit.requireScript('spirit/fs/chokidar/index.js'); let watcher = null; const on = C.FSWatcher.prototype.on; C.FSWatcher.prototype.on = function (ev) { if (ev === 'error') watcher = this; return on.apply(this, arguments); };";
+const ON_READY = "let watcher = null; const watchOf = require('fs').watch; require('fs').watch = function () { watcher = watchOf.apply(this, arguments); return watcher; };";
 test.run('the fs-watcher job hears a file made.txt created in its folder', 0.2, async function () {
   const jobsOut = await child([
     "const fs = require('fs'), path = require('path'), dir = process.argv[1];",
@@ -134,7 +126,7 @@ test.run('the fs-watcher job hears a file made.txt created in its folder', 0.2, 
     "let job = null; jobs.events.on('job-updated', function (u) {",
     "  if (job && u.id === job.id && u.data && u.data.command && u.data.command.op === 'createFile' && u.data.command.path === 'made.txt') { console.log('HEARD'); process.exit(0); } });",
     "job = W.start(dir, jobs);",
-    "watcher.on('ready', function () { fs.writeFileSync(path.join(dir, 'made.txt'), 'x'); });",
+    "setImmediate(function () { fs.writeFileSync(path.join(dir, 'made.txt'), 'x'); });",
     "setTimeout(function () { process.exit(0); }, 12000);",
   ].join('\n'), tempFolder('spirit/fs/server/test/vendoredFolders-jobs-test'));
   return /^HEARD/.test(jobsOut) ? true : false;
@@ -144,15 +136,13 @@ function statusAfter(code, gone) {
   return child([
     "const fs = require('fs'), path = require('path'), dir = process.argv[1];",
     "require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + ");",
-    "const C = spirit.requireScript('spirit/fs/chokidar/index.js');",
-    "let watcher = null; const on = C.FSWatcher.prototype.on;",
-    "C.FSWatcher.prototype.on = function (ev) { if (ev === 'error') watcher = this; return on.apply(this, arguments); };",
+    ON_READY,
     "const jobs = (require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + "), spirit.requireScript('spirit/job/engine/script.js')).installJobs(1);",
     "const W = (require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + "), spirit.requireScript('spirit/fs/server/script.js'));",
     "fs.writeFileSync(path.join(dir, 'there.db'), 'x');",
     "const job = W.start(dir, jobs);",
     "if (!watcher) { console.log('NO-WATCHER'); process.exit(0); }",
-    "watcher.on('ready', function () {",
+    "setImmediate(function () {",
     "  const at = path.join(dir, " + JSON.stringify(gone ? 'testicle.db-journal' : 'there.db') + ");",
     "  watcher.emit('error', Object.assign(new Error(" + JSON.stringify(code) + " + ': ' + at), { code: " + JSON.stringify(code) + ", path: at }));",
     "  const j = jobs.getJob(job.id); console.log('STATUS ' + (j ? j.status : 'none')); process.exit(0);",
@@ -293,7 +283,7 @@ test.run('the watcher runs on a scratch folder holding an old branch, a new bran
       "const W = (require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + "), spirit.requireScript('spirit/fs/server/script.js'));",
       ON_READY,
       "const job = W.start(dir, jobs);",
-      "let watchReady = false; if (watcher) watcher.on('ready', function () { watchReady = true; });",
+      "let watchReady = false; if (watcher) setImmediate(function () { watchReady = true; });",
       "const F = (require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + "), spirit.requireScript('spirit/fs/dataset/script.js'));",
       "const row = function (p) { const r = F.file(p); return r ? { api: r.api === true, branch: r.branch === true, app: r.app === true, live: r.live === true } : null; };",
       "const state = path.join(dir, 'spirit', 'state', 'app', 'zzApp', 'node.json');",
@@ -355,7 +345,7 @@ test.run('the watcher runs on a scratch folder holding new-style apps, each with
       "const W = (require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + "), spirit.requireScript('spirit/fs/server/script.js'));",
       ON_READY,
       "const job = W.start(dir, jobs);",
-      "let watchReady = false; if (watcher) watcher.on('ready', function () { watchReady = true; });",
+      "let watchReady = false; if (watcher) setImmediate(function () { watchReady = true; });",
       "const F = (require(" + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + "), spirit.requireScript('spirit/fs/dataset/script.js'));",
       "const names = " + JSON.stringify(Object.keys(NEW_APPS)) + ";",
       "const end = Date.now() + 40000;",
