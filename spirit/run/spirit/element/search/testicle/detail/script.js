@@ -37,19 +37,36 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
     titleLine.textContent = test;
     var body = container.querySelector('tbody');
 
-    var grantMade = false;
-    function grantForm() {
-      var RF = window.spirit.requireScript('spirit/element/rowForm/script.js');
+    var GRANT_FACTOR = 1.5;
+    var grantShown = '';
+    function grantForm(row) {
       var at = container.querySelector('[data-history="grantForm"]');
-      if (!RF || RF instanceof Error || typeof RF.create !== 'function' || !at) return;
-      grantMade = true;
-      var grant = RF.create(container.querySelector('[data-history="grantForm"]'), { icon: '⏱️', button: 'Grant time', press: function () {
+      if (!at) return;
+      var ms = row ? Math.round(Number(row.ms) || 0) : 0;
+      var cut = !!row && row.slow === true;
+      var shown = row ? [row.key, ms, cut].join('|') : '';
+      if (shown === grantShown) return;
+      grantShown = shown;
+      at.innerHTML = '';
+      if (!row) return;
+      if (cut || !(ms > 0)) {
+        var note = document.createElement('div');
+        note.setAttribute('data-history', 'grantNote');
+        note.textContent = cut ? '⏱️ cut for time at ' + ms + ' ms: its real time is not measured yet, so no grant' : '⏱️ no time measured yet, so no grant';
+        at.appendChild(note);
+        return;
+      }
+      var RF = window.spirit.requireScript('spirit/element/rowForm/script.js');
+      if (!RF || RF instanceof Error || typeof RF.create !== 'function') return;
+      var grantMs = Math.ceil(ms * GRANT_FACTOR);
+      var grant = RF.create(at, { icon: '⏱️', button: 'Grant ' + grantMs + ' ms', press: function () {
         said('');
         return Promise.resolve(window.spirit.requireScript('spirit/app/testicle/script.js').permit({ suite: suite, title: test })).then(function (r) {
           if (!gone) said('granted ' + ((r && r.grantMs) || '?') + ' ms, its ' + ((r && r.ms) || '?') + ' ms times 1.5, signed and pushed');
         }, function (e) { if (!gone) said((e && e.message) || String(e)); });
       } });
-      grant.button.title = 'grant this check its measured time times 1.5, signed with the repo owner\'s key';
+      grant.span.appendChild(document.createTextNode('measured ' + ms + ' ms, times 1.5 '));
+      grant.button.title = 'grant this check ' + grantMs + ' ms, its measured ' + ms + ' ms times 1.5, signed with the repo owner\'s key';
     }
     var drawn = [];
     function draw(rows) {
@@ -63,7 +80,7 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
         return '<tr data-key="' + esc(r.key) + '"' + (r.current ? ' data-current="true" style="font-weight:bold"' : '') + '><td data-field="tested">' + esc(ran) + '</td>' +
           el.cells().filter(function (c) { return c.name !== 'test' && c.name !== 'script' && c.name !== 'suite'; }).map(function (c) { return '<td data-field="' + esc(c.name) + '">' + c.html + '</td>'; }).join('') + '</tr>';
       }).join('') || '<tr><td colspan="3">' + esc('No row of this test.') + '</td></tr>';
-      if (!grantMade && rows.some(function (r) { return r.current && !r.verified && Number(r.severity) >= 0.7; })) grantForm();
+      grantForm(rows.filter(function (r) { return r.current && !r.verified && Number(r.severity) >= 0.7; })[0] || null);
     }
     var prefix = script + '|' + suite + '|' + test + '|';
     function fromBranch() {
