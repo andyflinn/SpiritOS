@@ -335,7 +335,7 @@ function restoreCache() {
   if (!isPlain(kept) || kept.key !== C.key || !Array.isArray(kept.rows)) return;
   C.run = typeof kept.run === 'string' ? kept.run : '';
   C.n = Number.isInteger(kept.n) && kept.n >= 0 ? kept.n : 0;
-  kept.rows.filter(isPlain).forEach(function (row) { C.rows.push({ row: row, paths: written(row) }); });
+  dataSet().holdSeats(function () { kept.rows.filter(isPlain).forEach(function (row) { C.rows.push({ row: row, paths: written(row) }); }); });
 }
 function lastHeard() {
   let best = null;

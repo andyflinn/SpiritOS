@@ -52,6 +52,7 @@
   function delIn(S, s) {
     var b = tableOf(S, s.table, false);
     recorded(s.type + '/' + s.key);
+    if (held) held.delete(s.type + '/' + s.key);
     if (!(s.key in b)) return;
     delete b[s.key];
     unseated(S, s.type + '/' + s.key);
@@ -65,14 +66,20 @@
   }
   var SEEN = '';
   var JOB = null;
+  var held = null;
   function seated(S, path, value) {
     var make = rowBucket();
     if (!make) return;
-    if (!S.bucket) { S.bucket = make(cacheMax()); }
     var p = 1;
     var weigh = S.reads && typeof S.reads.probability === 'function' ? S.reads.probability : null;
     if (weigh && JOB) { try { p = Number(weigh(JOB, path)); } catch (e) { p = 1; } if (!(p >= 0 && p <= 1)) p = 1; }
     var entry = { path: path, p: p, seen: SEEN, job: SEEN ? seenJobs.get(SEEN) : null, toJSON: function () { return [path, value]; } };
+    if (held) { held.delete(path); held.set(path, { S: S, entry: entry }); return; }
+    seatEntry(S, entry);
+  }
+  function seatEntry(S, entry) {
+    var path = entry.path;
+    if (!S.bucket) { S.bucket = rowBucket()(cacheMax()); }
     unseated(S, path);
     S.last.set(path, entry);
     var out = S.bucket.seatFor(entry.p, entry);
@@ -105,6 +112,15 @@
   var recorders = [];
   function recorded(path) {
     recorders.forEach(function (r) { if (!r.seen[path]) { r.seen[path] = true; r.paths.push(path); } });
+  }
+  function holding(fn) {
+    if (held) return fn();
+    held = new Map();
+    try { return fn(); } finally {
+      var h = held;
+      held = null;
+      h.forEach(function (x) { seatEntry(x.S, x.entry); });
+    }
   }
   function recording(fn) {
     var r = { seen: Object.create(null), paths: [] };
@@ -283,7 +299,7 @@
   }
 
   var api = { makeStore: makeStore, getPath: get, setPath: set, mergePath: merge, delPath: del, watchPath: watch, rowsOf: rows, seatRows: seat,
-    addTranslator: translate, setQuietly: quietly, readyBranch: ready, byteCap: cap, recordPaths: recording, nodeId: nodeId, viewAt: at, storeView: storeView, clearStore: clearStore,
+    addTranslator: translate, setQuietly: quietly, readyBranch: ready, byteCap: cap, recordPaths: recording, holdSeats: holding, nodeId: nodeId, viewAt: at, storeView: storeView, clearStore: clearStore,
     takeJob: onJob, takeRename: onRename };
   function makeStore(out, name, make) {
     var o = out && typeof out === 'object' ? out : {};
