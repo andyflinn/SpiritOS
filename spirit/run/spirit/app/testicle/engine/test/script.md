@@ -10,3 +10,8 @@ Its test, `./script.js`, asks only the testicle-provided node, never the node te
 ## Crashes go red (goal/G49.75, the box section "Crash files", green from Andy 2026-12-24)
 
 Every 5 s the engine reads its node's crash files (spirit/crashFile): spirit/state/crash.json for the node, spirit/state/app/<name>/crash.json for each app. Each becomes a red row 'it ran without a crash', severity 0.95, on the crashed script, spirit/server/script.js or the app's server (else cgi) script, under that script's own suite. When a run of that suite passes and the crash came before the run started, the crash file goes, and the row with the run's unreported titles; a crash file still there turns red again at the next read.
+
+## The sweep spares the world's node (goal/G49.75)
+
+- After a run and before the next, the sweep ends what lab pid files name and no living holder keeps. A lab node whose lock the world holds is the world's, with every process its pid file names, though a suite stopped it and started it again outside the world's process tree (the restart suite does): its node is not ended, so the next run is handed it.
+- The restart suite is judged on no survival row, as it stops and starts the provided node by design. After its run the world is still asked once, so it notes the node's new process and its app servers, and the next suite is not judged as having started the node again.

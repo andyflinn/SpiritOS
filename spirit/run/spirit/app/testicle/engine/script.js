@@ -334,7 +334,7 @@ function endLoiterers(when, records, profiles, rows) {
   above.push(process.ppid);
   const held = [];
   records.forEach(function (r) {
-    if (!r.pid || above.indexOf(r.pid) === -1) return;
+    if (!r.pid || (above.indexOf(r.pid) === -1 && !(/\.lock$/.test(r.f) && mine.indexOf(r.pid) !== -1))) return;
     const name = r.f.replace(/\.(lock|pid)$/, '');
     records.forEach(function (o) { if (o.pid && o.f.replace(/\.(lock|pid)$/, '') === name) held.push.apply(held, treeOf(o.pid, pairs)); });
   });
@@ -821,8 +821,12 @@ const FLIPS_KEPT = 10;
 let lastSurvival = Promise.resolve();
 const RESTART_SUITE = ownTestOf('spirit/testicle/restart/script.js');
 function judgeSurvival(j) {
-  if (!j || j.classify || j.stopped || j.wholeLab || !j.worldAsk || j.suite === RESTART_SUITE) return;
+  if (!j || j.classify || j.stopped || j.wholeLab || !j.worldAsk) return;
   const at = j.worldAsk;
+  if (j.suite === RESTART_SUITE) {
+    lastSurvival = lastSurvival.then(function () { return fetch(at).then(function (r) { return r.json(); }); }).then(null, function () {});
+    return;
+  }
   lastSurvival = lastSurvival.then(function () {
     return fetch(at).then(function (r) { return r.json(); }).then(null, function () { return { node: false, browser: false, apps: false, broke: ['the run world did not answer'] }; });
   }).then(function (a) {
