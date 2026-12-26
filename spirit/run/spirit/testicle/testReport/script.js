@@ -281,11 +281,9 @@ const TIMED_FACTOR = 1.5;
 const LEAST_MS = 50;
 const NO_BEST_MS = 1000;
 const GAP_MARGIN_MS = 100;
-let resultsGiven = 0;
 function engineLimits() { return SPIRIT.requireScript('spirit/app/testicle/engine/limits/script.js'); }
 function gapCut() {
-  const engine = engineLimits();
-  return Math.max(0, Number(resultsGiven ? engine.betweenResultsMs() : engine.firstResultMs()) - GAP_MARGIN_MS);
+  return Math.max(0, Number(engineLimits().firstResultMs()) - GAP_MARGIN_MS);
 }
 function holdSilence(title) {
   return Promise.all(reportsLanded.slice()).then(function () {
@@ -323,9 +321,9 @@ function one(t) {
     t.resolve = resolve;
     current = t;
     const cut = gapCut();
-    const limit = Math.min(limitOf(t), cut);
+    const limit = limitOf(t);
     const hung = function () { if (!t.done) t.tookMs = Math.max(1, Date.now() - began); settle(t, { pass: false, crash: true, hung: true }); };
-    const over = t.setup ? function () { t.late = true; } : hung;
+    const over = function () { t.late = true; };
     let timer = ownTimeout(over, limit);
     wall = t.setup ? null : ownTimeout(hung, cut);
     let began = Date.now();
@@ -348,14 +346,12 @@ function one(t) {
     try { answered = Promise.resolve(t.body()); } catch (e) { answered = Promise.reject(e); }
     answered.then(function (v) {
       clearTimeout(timer);
-      if (t.setup && (t.late || late())) { t.tookMs = Math.max(1, Date.now() - began); t.needed = 'needed ' + t.tookMs + ' ms, past its limit of ' + limit + ' ms'; settle(t, { pass: false, late: true }); return; }
       if (t.done && t.verdict && t.verdict.hung) { t.realMs = Math.max(1, Date.now() - began); if (typeof t.realSend === 'function') t.realSend(t.realMs); return; }
-      if (late()) { hung(); return; }
+      if (t.late || late()) { t.tookMs = Math.max(1, Date.now() - began); if (t.setup) t.needed = 'needed ' + t.tookMs + ' ms, past its limit of ' + limit + ' ms'; settle(t, { pass: false, late: true }); return; }
       t.tookMs = Math.max(1, Date.now() - began);
-      if (v === true && t.tookMs > limit) t.needed = 'needed ' + t.tookMs + ' ms, past its fixed ' + limit + ' ms';
       settle(t, { pass: v === true });
     }, function () { settle(t, { pass: false, crash: true }); });
-  }).then(function () { clearTimeout(wall); resultsGiven += 1; current = null; });
+  }).then(function () { clearTimeout(wall); current = null; });
 }
 
 const TITLE_MAX_BYTES = 128;

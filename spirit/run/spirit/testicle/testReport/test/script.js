@@ -16,7 +16,7 @@ const isVendored = SPIRIT.requireScript('spirit/path/script.js').isVendored;
 const REPORTER = "spirit.requireScript('spirit/testicle/testReport/script.js')";
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const NEVER = 'function () { return new Promise(function () {}); }';
-const PAST = 'async function () { await new Promise(function (r) { setTimeout(r, 100); }); return true; }';
+const PAST = 'async function () { await new Promise(function (r) { setTimeout(r, 90); }); return true; }';
 const BUSY = 'function () { const end = Date.now() + 100; while (Date.now() < end) {} return true; }';
 const PROBE = [
   "'use strict';",
@@ -87,8 +87,7 @@ const SETUP = [
   "test.run('setup, past its limit', 0.2, " + SETUP_LATE + ", { setup: true, why: 'it stands up what the next check needs' });",
   "test.run('setup, what it made is there', 0.2, function () { return made.setup === true; });",
   "test.run('no setup, past its limit', 0.2, " + CUT_LATE + ");",
-  "test.run('no setup, what it was making is not there', 0.2, function () { return made.cut !== true; });",
-  "test.run('no setup, its cut work ends', 0.2, function () { return new Promise(function (r) { (function look() { if (made.cut === true) r(true); else setImmediate(look); }()); }); }, { why: 'it waits for the cut check to end its work' });",
+  "test.run('no setup, what it made is there', 0.2, function () { return made.cut === true; });",
 ].join('\n');
 const bodyHash = function (body) { return require('crypto').createHash('sha256').update(body).digest('hex').slice(0, 32); };
 const waits = function (ms) { return 'function () { return wait(' + ms + '); }'; };
@@ -113,8 +112,12 @@ const GAP = [
   "const test = " + REPORTER + ";",
   "test.run('it runs first', 0.2, function () { return true; });",
   "test.run('its best time 5 s, it never answers', 0.2, " + GAP_SLOW + ");",
-  "test.run('it waits for a world that never comes', 0.2, " + GAP_WAITED + ");",
   "test.run('it runs after them', 0.2, function () { return true; });",
+].join('\n');
+const GAP_WAITED_SUITE = [
+  "'use strict';",
+  "const test = " + REPORTER + ";",
+  "test.run('it waits for a world that never comes', 0.2, " + GAP_WAITED + ");",
 ].join('\n');
 const WAITED = [
   "'use strict';",
@@ -273,6 +276,7 @@ function probeTree(port) {
   put('spirit/zzprobe/test/stepped.js', STEPPED);
   put('spirit/zzprobe/test/waited.js', WAITED);
   put('spirit/zzprobe/test/gap.js', GAP);
+  put('spirit/zzprobe/test/gapWaited.js', GAP_WAITED_SUITE);
   put('spirit/zzprobe/gapTimes.json', JSON.stringify({ [bodyHash(GAP_SLOW)]: 5000, [bodyHash(GAP_WAITED)]: 20 }));
   put('spirit/zzprobe/test/burst.js', BURST);
   put('spirit/zzprobe/test/standin.js', STANDIN);
@@ -295,7 +299,7 @@ function probeTree(port) {
 }
 
 const TESTICLE = 'spirit.app.testicle';
-const rowOf = function (a) { return { key: a.script + '|' + a.suite + '|' + a.test, id: 1, script: a.script, suite: a.suite, test: a.test, current: true, verified: a.verified === true, tested: 1, judged: 'zzhash', suiteHash: 'abc123', severity: a.severity, ms: Number.isInteger(a.ms) && a.verified === true ? a.ms : 0 }; };
+const rowOf = function (a) { return { key: a.script + '|' + a.suite + '|' + a.test, id: 1, script: a.script, suite: a.suite, test: a.test, current: true, verified: a.verified === true, tested: 1, judged: 'zzhash', suiteHash: 'abc123', severity: a.severity, ms: Number.isInteger(a.ms) && a.verified === true ? a.ms : 0, slow: a.verified !== true && a.slow === true }; };
 const successReply = function (a) { return { script: a.script, suite: a.suite, success: a.success === true }; };
 function fakeNode() {
   const sets = [];
@@ -354,69 +358,18 @@ const failed = function (title) { return !!W.probe && markIn(W.probe.out, title)
 test.run('a fake node and a scratch tree with planted suites stand up', 0.2, async function () {
   W.node = await fakeNode();
   W.tree = probeTree(W.node.port);
-  W.gapAt = Date.now();
-  W.gap = runSuite(W.tree.run, 'spirit/zzprobe/test/gap.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'gapTimes.json') }).then(function (r) { r.ms = Date.now() - W.gapAt; W.gapDone = r; return r; });
+  W.quietTree = probeTree(0);
+  const timed = function (suite, times) { const at = Date.now(); return runSuite(W.tree.run, suite, [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', times) }).then(function (r) { r.ms = Date.now() - at; return r; }); };
+  W.gap = timed('spirit/zzprobe/test/gap.js', 'gapTimes.json');
+  W.gapWaited = timed('spirit/zzprobe/test/gapWaited.js', 'gapTimes.json');
+  W.probeRun = timed('spirit/zzprobe/test/probe.js', 'probeTimes.json');
+  W.steppedRun = timed('spirit/zzprobe/test/stepped.js', 'steppedTimes.json');
+  W.quietRun = runSuite(W.quietTree.run, 'spirit/zzprobe/test/probe.js', [], { SPIRIT_TEST_TIMES: path.join(W.quietTree.run, 'spirit', 'zzprobe', 'probeTimes.json') });
   return fs.existsSync(path.join(W.tree.run, 'spirit', 'zzprobe', 'test', 'probe.js')) && W.node.port > 0 || false;
-}, { why: 'it copies the tree and starts a fake node' });
+}, { why: 'it copies two trees, starts a fake node and starts the planted suites with a check that never answers' });
 
-test.run('the probe suite runs to its end', 0.2, async function () {
-  W.probe = await runSuite(W.tree.run, 'spirit/zzprobe/test/probe.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'probeTimes.json') });
-  return /Test completed\./.test(W.probe.out) || false;
-}, { why: 'it runs a planted suite as a process' });
 
-test.run('a suite not started by testicle refuses to run: started with no testicle run mark it says so, runs no test, reports nothing and exits 1', 0.9, async function () {
-  if (!W.tree) return false;
-  const before = W.node.sets.length;
-  const r = await new Promise(function (resolve) {
-    const env = Object.assign({}, process.env);
-    Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
-    const kid = childNode.start({ args: spirit.requireScript('spirit/path/script.js').startArgs('spirit/zzprobe/test/probe.js', []), cwd: W.tree.run, env: env });
-    let out = '';
-    kid.onStdout(function (c) { out += c; });
-    kid.onStderr(function (c) { out += c; });
-    kid.done.then(function (d) { resolve({ code: d.exitCode, out: out }); });
-  });
-  return (r.code === 1 && /a suite runs only when testicle starts it/.test(r.out) && markIn(r.out, 'it passes') === '' && W.node.sets.length === before) || false;
-}, { why: 'it starts the planted suite as a process' });
-test.run('a suite handed a copied testicle run mark, but started by no run of testicle, refuses to run: its process noted in no pid folder of that run, it says so, runs no test, reports nothing and exits 1', 0.9, async function () {
-  if (!W.tree) return false;
-  const before = W.node.sets.length;
-  const r = await new Promise(function (resolve) {
-    const env = Object.assign({}, process.env);
-    Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && k !== test.runVariables[0]) delete env[k]; });
-    const kid = childNode.start({ args: spirit.requireScript('spirit/path/script.js').startArgs('spirit/zzprobe/test/probe.js', []), cwd: W.tree.run, env: env });
-    let out = '';
-    kid.onStdout(function (c) { out += c; });
-    kid.onStderr(function (c) { out += c; });
-    kid.done.then(function (d) { resolve({ code: d.exitCode, out: out, mark: env[test.runVariables[0]] }); });
-  });
-  return (!!r.mark && r.code === 1 && /a suite runs only when testicle starts it/.test(r.out) && markIn(r.out, 'it passes') === '' && W.node.sets.length === before) || false;
-}, { why: 'it starts the planted suite as a process' });
-test.run('a body returning true passes, its title printed with ✅', 0.2, function () {
-  return passed('it passes');
-});
-test.run('a body returning false fails, its title printed with ❌', 0.2, function () {
-  return failed('it fails with false');
-});
 
-test.run('a body that throws fails, its title printed with ❌', 0.2, function () {
-  return failed('it throws');
-});
-test.run('a body that rejects fails, its title printed with ❌', 0.2, function () {
-  return failed('it rejects');
-});
-test.run('a body past its time limit fails, its title printed with ❌', 0.2, function () {
-  return failed('it never answers');
-});
-test.run('a body that never yields and answers past its limit fails as a hang', 0.4, function () {
-  return failed('a body that never yields and runs past its limit');
-});
-test.run('a check with no measured time is held to one second', 0.6, function () {
-  return (test.limitFor('function () { return zzNeverTimed(); }') === 1000 && test.limitFor('async function () { return zzNeverTimedEither(); }') === 1000) || false;
-});
-test.run('a check past the limit handed to it as 1.5 times its best time fails as a hang: 100 ms against 60', 0.6, function () {
-  return failed('past its handed limit');
-});
 
 const NOTHING = ["'use strict';", "const test = " + REPORTER + ";", "// no test.run: it asks for nothing"];
 const LOST = ["'use strict';", "const test = " + REPORTER + ";", "try { throw new Error('lost at load'); test.run('never asked', 0.2, function () { return true; }); } catch (e) { /* swallowed */ }"];
@@ -436,15 +389,6 @@ test.run('a suite whose checks are lost to a throw it caught ends red, saying no
   const r = await runSuite(W.tree.run, 'spirit/zzlost/test/lost.js');
   return (r.code !== 0 && /nothing was judged/.test(r.out)) || false;
 }, { why: 'it runs a planted suite as a process' });
-test.run('a module loading the spirit object after a report finds it global', 0.2, function () {
-  return passed('the spirit object stays global after a report');
-});
-test.run('the tests after a crash and a hang still run', 0.2, function () {
-  return passed('it passes after a hang');
-});
-test.run('test.after runs once every test has run', 0.2, function () {
-  return fs.existsSync(path.join(W.tree.run, 'spirit', 'zzprobe', 'test', 'after.txt')) || false;
-});
 const stopProbe = async function (stop, file) {
   if (!W.tree) return false;
   const dir = path.join(W.tree.run, 'spirit', 'zzprobe', 'test');
@@ -469,42 +413,7 @@ if (process.platform !== 'win32') {
     return (await stopProbe(function (kid) { process.kill(kid.pid, 'SIGTERM'); }, 'stopped.js')) || false;
   }, { why: 'it waits up to 10 s for a stopped suite to end' });
 }
-test.run('the completion line counts every test, the reporter\'s own no-sleep and no-global-name rows too, and the exit code says a test failed', 0.2, function () {
-  return (/✅:5\s+❌:7/.test(W.probe.out) && W.probe.code === 1) || false;
-});
 
-test.run('each test is reported to spirit.app.testicle.testicle.result of the node of its checkout, once', 0.2, function () {
-  const titles = ['it passes', 'the spirit object stays global after a report', 'it fails with false', 'it throws', 'it rejects', 'it never answers', 'a security check', 'it passes after a hang'];
-  const counts = titles.map(function (t) { return setOf(t).length; });
-  return counts.every(function (n) { return n === 1; }) || false;
-});
-test.run('a report carries the tested script and the suite, scoped to run://', 0.2, function () {
-  const s = setOf('it passes')[0] || {};
-  return (s.script === 'spirit/zzprobe/probe.js' && s.suite === 'spirit/zzprobe/test/probe.js') || false;
-});
-test.run('a report carries the title as the test, and the result', 0.2, function () {
-  const p = setOf('it passes')[0] || {};
-  const f = setOf('it fails with false')[0] || {};
-  return (p.test === 'it passes' && p.verified === true && f.test === 'it fails with false' && f.verified === false) || false;
-});
-test.run('a report carries testHash, the hash of its own test\'s block, different for different tests', 0.4, function () {
-  const p = setOf('it passes')[0] || {};
-  const f = setOf('it fails with false')[0] || {};
-  return (typeof p.testHash === 'string' && p.testHash.length > 0 && typeof f.testHash === 'string' && f.testHash.length > 0 && p.testHash !== f.testHash) || false;
-});
-test.run('the report of a test that held carries ms, a whole number of milliseconds of 0 or more', 0.4, function () {
-  const p = setOf('it passes')[0] || {};
-  return (p.verified === true && Number.isInteger(p.ms) && p.ms >= 0) || false;
-});
-test.run('a report carries the severity the test gives', 0.2, function () {
-  const p = setOf('it passes')[0] || {};
-  const sec = setOf('a security check')[0] || {};
-  return (p.severity === 0.2 && sec.severity === 0.8) || false;
-});
-test.run('a crash and a hang are reported at 0.7', 0.2, function () {
-  const sev = ['it throws', 'it rejects', 'it never answers'].map(function (t) { return (setOf(t)[0] || {}).severity; });
-  return JSON.stringify(sev) === JSON.stringify([0.7, 0.7, 0.7]) || false;
-});
 
 test.run('a general test runs with the file it judges', 0.2, async function () {
   W.general = await runSuite(W.tree.run, 'spirit/testicle/run/none/script.js', ['spirit/zzprobe/probe.js']);
@@ -516,10 +425,6 @@ test.run('a general test reports the file it judges as its script', 0.4, functio
 });
 
 const successOf = function (suite) { return ((W.node && W.node.successes) || []).filter(function (x) { return x && x.suite === suite; }); };
-test.run('a suite reports its success or failure for its script once, through spirit.app.testicle.suite.set', 0.4, function () {
-  const got = successOf('spirit/zzprobe/test/probe.js');
-  return (got.length === 1 && got[0].script === 'spirit/zzprobe/probe.js' && got[0].success === false) || false;
-});
 test.run('a general test judging two scripts runs, handed both', 0.2, async function () {
   W.two = await runSuite(W.tree.run, 'spirit/testicle/run/node/script.js', ['spirit/zzprobe/probe.js', 'spirit/zzprobe/twice.js']);
   return /Test completed\./.test(W.two.out) || false;
@@ -590,16 +495,6 @@ test.run('test.over prints each failing file\'s row under that file, and counts 
   return (at !== -1 && out[at + 1] === 'over, two of three files fail ❌' && /✅:3\s+❌:7/.test(W.over.out)) || false;
 });
 
-test.run('the probe suite runs with one test named', 0.2, async function () {
-  const before = W.node.sets.length;
-  W.alone = await runSuite(W.tree.run, 'spirit/zzprobe/test/probe.js', ['--test', 'it fails with false'], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'probeTimes.json') });
-  W.alone.sets = W.node.sets.slice(before);
-  return /Test completed\./.test(W.alone.out) || false;
-}, { why: 'it runs a planted suite as a process' });
-test.run('one test named runs the sequence up to it, and no test after it', 0.2, function () {
-  const ran = W.alone.sets.map(function (s) { return s.test; });
-  return JSON.stringify(ran) === JSON.stringify(['it passes', 'the spirit object stays global after a report', 'it fails with false']) || false;
-});
 
 test.run('a suite that says a title twice runs', 0.2, async function () {
   W.twice = await runSuite(W.tree.run, 'spirit/zzprobe/test/twice.js');
@@ -627,14 +522,6 @@ test.run('an empty title fails its test', 0.2, function () {
   return (marks.indexOf('❌') !== -1 && marks.indexOf('✅') === -1) || false;
 });
 
-test.run('a checkout with no node runs the probe suite', 0.2, async function () {
-  W.quietTree = probeTree(0);
-  W.quiet = await runSuite(W.quietTree.run, 'spirit/zzprobe/test/probe.js', [], { SPIRIT_TEST_TIMES: path.join(W.quietTree.run, 'spirit', 'zzprobe', 'probeTimes.json') });
-  return true;
-}, { setup: true, why: 'it copies a second tree and runs a planted suite in it' });
-test.run('with no node a suite still prints its lines, counts its reports lost and exits 1', 0.2, function () {
-  return (markIn(W.quiet.out, 'it passes') === '✅' && /Test completed\./.test(W.quiet.out) && /are lost/.test(W.quiet.out) && W.quiet.code === 1) || false;
-});
 
 const FLOOD = [
   "'use strict';",
@@ -716,15 +603,15 @@ test.run('a late setup check is reported red at 0.9, with the ms it needed', 0.6
   const r = setupSets('setup, past its limit');
   return (r.length === 1 && r[0].verified === false && r[0].severity === 0.9 && Number(r[0].ms) >= 100) || false;
 });
-test.run('a check cut at its limit is reported once, when its work ends, red and slow, with the time it really took: 100 ms of work against its limit of 50', 0.6, function () {
+test.run('a check past its limit runs to its end and is reported once, red and slow, with the time it took: 100 ms of work against its limit of 50', 0.6, function () {
   const r = setupSets('no setup, past its limit');
   return (r.length === 1 && r[0].verified === false && r[0].slow === true && Number(r[0].ms) >= 100) || false;
 });
 test.run('the check after a late setup runs on what the setup made, and passes', 0.6, function () {
   return !!W.setup && markIn(W.setup.out, 'setup, what it made is there') === '✅';
 });
-test.run('a check not marked setup is still cut at its limit: red, and the check after it finds nothing it was making', 0.6, function () {
-  return !!W.setup && markIn(W.setup.out, 'no setup, past its limit') === '❌' && markIn(W.setup.out, 'no setup, what it was making is not there') === '✅';
+test.run('a check not marked setup runs on past its limit: red, and the check after it finds what it made', 0.6, function () {
+  return !!W.setup && markIn(W.setup.out, 'no setup, past its limit') === '❌' && markIn(W.setup.out, 'no setup, what it made is there') === '✅';
 });
 
 test.run('a suite given its tests best times runs to its end', 0.4, async function () {
@@ -734,7 +621,7 @@ test.run('a suite given its tests best times runs to its end', 0.4, async functi
 test.run('a test that takes as long as its best time passes', 0.4, function () {
   return !!W.timed && markIn(W.timed.out, 'timed, as long as its best time') === '✅';
 });
-test.run('a test that runs past 1.5 times its best time is red, as a hang: 70 ms against a best of 40 ms', 0.4, function () {
+test.run('a test that runs past 1.5 times its best time is red: 70 ms against a best of 40 ms', 0.4, function () {
   return !!W.timed && markIn(W.timed.out, 'timed, past 1.5 times its best time') === '❌';
 });
 test.run('a test inside 1.5 times its best time passes: 130 ms against a best of 100 ms', 0.4, function () {
@@ -756,27 +643,6 @@ test.run('a test with a reason gets no more than 1.5 times its best time: 60 ms 
   return !!W.timed && markIn(W.timed.out, 'timed, with a reason, past 1.5 times its best time') === '❌';
 });
 
-test.run('a suite whose tests have no time, or a long one, runs to its end', 0.4, async function () {
-  W.stepped = await runSuite(W.tree.run, 'spirit/zzprobe/test/stepped.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'steppedTimes.json') });
-  return /Test completed\./.test(W.stepped.out) || false;
-}, { why: 'it runs a planted suite as a process' });
-test.run('a test that takes three times its limit is red at once: one try, no doubled limit: 150 ms against the least limit of 50', 0.4, function () {
-  const l = lineOf(W.stepped && W.stepped.out, 'stepped, takes three times its limit');
-  return /❌/.test(l) || false;
-});
-test.run('a test that takes five times its limit is red, a hang: 250 ms against the least limit of 50', 0.4, function () {
-  return /❌/.test(lineOf(W.stepped && W.stepped.out, 'stepped, takes five times its limit'));
-});
-test.run('a test that takes ten times its limit is red, a hang, as at five times: 500 ms against the least limit of 50', 0.4, function () {
-  return /❌/.test(lineOf(W.stepped && W.stepped.out, 'stepped, takes ten times its limit'));
-});
-test.run('a test that never answers is red, a hang, at its least limit of 50 ms', 0.4, function () {
-  return /❌/.test(lineOf(W.stepped && W.stepped.out, 'stepped, never answers'));
-});
-test.run('a test inside its fixed limit passes and says nothing of needing more', 0.4, function () {
-  const l = lineOf(W.stepped && W.stepped.out, 'stepped, a fast one');
-  return (/✅/.test(l) && !/needed/.test(l)) || false;
-});
 test.run('a suite whose tests wait for the world runs to its end', 0.4, async function () {
   W.waited = await runSuite(W.tree.run, 'spirit/zzprobe/test/waited.js', [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'waitedTimes.json') });
   return /Test completed\./.test(W.waited.out) || false;
@@ -786,10 +652,6 @@ test.run('what a test waits for the world is not its own time: 100 ms of it agai
 });
 test.run('after the world came, the limit counts on: 100 ms of its own against the least limit of 50 is red', 0.6, function () {
   return /❌/.test(lineOf(W.waited && W.waited.out, 'waited, and then past its limit itself'));
-});
-test.run('a test with a best time gets no step: 250 ms against a best of 20 ms is red, and says nothing of needing more', 0.4, function () {
-  const l = lineOf(W.stepped && W.stepped.out, 'stepped, takes five times its limit');
-  return (/❌/.test(l) && !/needed/.test(l)) || false;
 });
 
 test.run('a test\'s result reaches the node before the next test, blocking the process for 300 ms, ends', 0.6, async function () {
@@ -912,19 +774,169 @@ test.run('a suite that puts no name on the global object gets that row green', 0
   const rows = globalsRowOf('spirit/zzprobe/test/bare.js');
   return (run.code === 0 && markIn(run.out, GLOBALS_ROW) === '✅' && rows.length === 1 && rows[0].verified === true) || false;
 }, { why: 'it runs a planted suite as a process' });
-const ENGINE_GAP_MS = spirit.requireScript('spirit/app/testicle/engine/limits/script.js').betweenResultsMs();
-test.run('a suite with checks past the engine gap of one second runs to its end, the suite never stopped', 0.7, function () {
-  return (!!W.gapDone && /Test completed\./.test(W.gapDone.out)) || false;
-});
-test.run('a check handed 1.5 times its best time of 5 s is red as a hang inside the engine gap, and so is one waiting for the world past it: the whole planted run takes less than three gaps', 0.7, function () {
-  const out = W.gapDone && W.gapDone.out;
-  return (/❌/.test(lineOf(out, 'its best time 5 s, it never answers')) && /❌/.test(lineOf(out, 'it waits for a world that never comes')) && W.gapDone.ms < 3 * ENGINE_GAP_MS) || false;
-});
-test.run('the check after the checks cut at the engine gap runs, and passes', 0.7, function () {
-  return /✅/.test(lineOf(W.gapDone && W.gapDone.out, 'it runs after them'));
-});
 test.run('a suite that waits only for conditions, an until among them, under limits it clears, and pauses under 100 ms, gets that row green', 0.6, async function () {
   const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/awake.js');
   const rows = sleepRowOf('spirit/zzprobe/test/awake.js');
   return (run.code === 0 && markIn(run.out, SLEEP_ROW) === '✅' && rows.length === 1 && rows[0].verified === true) || false;
 }, { why: 'it runs a planted suite as a process' });
+
+const CUT_MS = spirit.requireScript('spirit/app/testicle/engine/limits/script.js').firstResultMs();
+test.run('the probe suite runs to its end', 0.2, async function () {
+  W.probe = await W.probeRun;
+  return /Test completed\./.test(W.probe.out) || false;
+}, { why: 'it waits for the planted suite started at the start, whose check that never answers is cut at 5 s' });
+test.run('a body returning true passes, its title printed with ✅', 0.2, function () {
+  return passed('it passes');
+});
+test.run('a body returning false fails, its title printed with ❌', 0.2, function () {
+  return failed('it fails with false');
+});
+test.run('a body that throws fails, its title printed with ❌', 0.2, function () {
+  return failed('it throws');
+});
+test.run('a body that rejects fails, its title printed with ❌', 0.2, function () {
+  return failed('it rejects');
+});
+test.run('a body past its time limit fails, its title printed with ❌', 0.2, function () {
+  return failed('it never answers');
+});
+test.run('a body that never yields and answers past its limit fails, its title printed with ❌', 0.4, function () {
+  return failed('a body that never yields and runs past its limit');
+});
+test.run('a check with no measured time is held to one second', 0.6, function () {
+  return (test.limitFor('function () { return zzNeverTimed(); }') === 1000 && test.limitFor('async function () { return zzNeverTimedEither(); }') === 1000) || false;
+});
+test.run('a check past the limit handed to it as 1.5 times its best time runs on and fails: 90 ms against 60', 0.6, function () {
+  return failed('past its handed limit');
+});
+test.run('a module loading the spirit object after a report finds it global', 0.2, function () {
+  return passed('the spirit object stays global after a report');
+});
+test.run('the tests after a crash and a hang still run', 0.2, function () {
+  return passed('it passes after a hang');
+});
+test.run('test.after runs once every test has run', 0.2, function () {
+  return fs.existsSync(path.join(W.tree.run, 'spirit', 'zzprobe', 'test', 'after.txt')) || false;
+});
+test.run('the completion line counts every test, the reporter\'s own no-sleep and no-global-name rows too, and the exit code says a test failed', 0.2, function () {
+  return (/✅:5\s+❌:7/.test(W.probe.out) && W.probe.code === 1) || false;
+});
+test.run('each test is reported to spirit.app.testicle.testicle.result of the node of its checkout, once', 0.2, function () {
+  const titles = ['it passes', 'the spirit object stays global after a report', 'it fails with false', 'it throws', 'it rejects', 'it never answers', 'a security check', 'it passes after a hang'];
+  const counts = titles.map(function (t) { return setOf(t).length; });
+  return counts.every(function (n) { return n === 1; }) || false;
+});
+test.run('a report carries the tested script and the suite, scoped to run://', 0.2, function () {
+  const s = setOf('it passes')[0] || {};
+  return (s.script === 'spirit/zzprobe/probe.js' && s.suite === 'spirit/zzprobe/test/probe.js') || false;
+});
+test.run('a report carries the title as the test, and the result', 0.2, function () {
+  const p = setOf('it passes')[0] || {};
+  const f = setOf('it fails with false')[0] || {};
+  return (p.test === 'it passes' && p.verified === true && f.test === 'it fails with false' && f.verified === false) || false;
+});
+test.run('a report carries testHash, the hash of its own test\'s block, different for different tests', 0.4, function () {
+  const p = setOf('it passes')[0] || {};
+  const f = setOf('it fails with false')[0] || {};
+  return (typeof p.testHash === 'string' && p.testHash.length > 0 && typeof f.testHash === 'string' && f.testHash.length > 0 && p.testHash !== f.testHash) || false;
+});
+test.run('the report of a test that held carries ms, a whole number of milliseconds of 0 or more', 0.4, function () {
+  const p = setOf('it passes')[0] || {};
+  return (p.verified === true && Number.isInteger(p.ms) && p.ms >= 0) || false;
+});
+test.run('a report carries the severity the test gives', 0.2, function () {
+  const p = setOf('it passes')[0] || {};
+  const sec = setOf('a security check')[0] || {};
+  return (p.severity === 0.2 && sec.severity === 0.8) || false;
+});
+test.run('a crash and a hang are reported at 0.7', 0.2, function () {
+  const sev = ['it throws', 'it rejects', 'it never answers'].map(function (t) { return (setOf(t)[0] || {}).severity; });
+  return JSON.stringify(sev) === JSON.stringify([0.7, 0.7, 0.7]) || false;
+});
+test.run('a suite reports its success or failure for its script once, through spirit.app.testicle.suite.set', 0.4, function () {
+  const got = successOf('spirit/zzprobe/test/probe.js');
+  return (got.length === 1 && got[0].script === 'spirit/zzprobe/probe.js' && got[0].success === false) || false;
+});
+test.run('the probe suite runs with one test named', 0.2, async function () {
+  const before = W.node.sets.length;
+  W.alone = await runSuite(W.tree.run, 'spirit/zzprobe/test/probe.js', ['--test', 'it fails with false'], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'probeTimes.json') });
+  W.alone.sets = W.node.sets.slice(before);
+  return /Test completed\./.test(W.alone.out) || false;
+}, { why: 'it runs a planted suite as a process' });
+test.run('one test named runs the sequence up to it, and no test after it', 0.2, function () {
+  const ran = W.alone.sets.map(function (s) { return s.test; });
+  return JSON.stringify(ran) === JSON.stringify(['it passes', 'the spirit object stays global after a report', 'it fails with false']) || false;
+});
+test.run('a checkout with no node runs the probe suite', 0.2, async function () {
+  W.quiet = await W.quietRun;
+  return true;
+}, { setup: true, why: 'it waits for the planted suite started at the start in the second tree' });
+test.run('with no node a suite still prints its lines, counts its reports lost and exits 1', 0.2, function () {
+  return (markIn(W.quiet.out, 'it passes') === '✅' && /Test completed\./.test(W.quiet.out) && /are lost/.test(W.quiet.out) && W.quiet.code === 1) || false;
+});
+test.run('a suite whose tests have no time, or a long one, runs to its end', 0.4, async function () {
+  W.stepped = await W.steppedRun;
+  return /Test completed\./.test(W.stepped.out) || false;
+}, { why: 'it waits for the planted suite started at the start, whose check that never answers is cut at 5 s' });
+test.run('a test that takes three times its limit is red at once: one try, no doubled limit: 150 ms against the least limit of 50', 0.4, function () {
+  const l = lineOf(W.stepped && W.stepped.out, 'stepped, takes three times its limit');
+  return /❌/.test(l) || false;
+});
+test.run('a test that takes five times its limit is red: 250 ms against the least limit of 50', 0.4, function () {
+  return /❌/.test(lineOf(W.stepped && W.stepped.out, 'stepped, takes five times its limit'));
+});
+test.run('a test that takes ten times its limit is red, as at five times: 500 ms against the least limit of 50', 0.4, function () {
+  return /❌/.test(lineOf(W.stepped && W.stepped.out, 'stepped, takes ten times its limit'));
+});
+test.run('a test that never answers is red, cut at 5 s', 0.4, function () {
+  return /❌/.test(lineOf(W.stepped && W.stepped.out, 'stepped, never answers'));
+});
+test.run('a test inside its fixed limit passes and says nothing of needing more', 0.4, function () {
+  const l = lineOf(W.stepped && W.stepped.out, 'stepped, a fast one');
+  return (/✅/.test(l) && !/needed/.test(l)) || false;
+});
+test.run('a test with a best time gets no step: 250 ms against a best of 20 ms is red, and says nothing of needing more', 0.4, function () {
+  const l = lineOf(W.stepped && W.stepped.out, 'stepped, takes five times its limit');
+  return (/❌/.test(l) && !/needed/.test(l)) || false;
+});
+test.run('a suite with a check that never answers runs to its end, the suite never stopped', 0.7, async function () {
+  W.gapDone = await W.gap;
+  W.gapWaitedDone = await W.gapWaited;
+  return (/Test completed\./.test(W.gapDone.out) && /Test completed\./.test(W.gapWaitedDone.out)) || false;
+}, { why: 'it waits for the planted suites started at the start, each with a check cut at 5 s' });
+test.run('a check handed 1.5 times its best time of 5 s that never answers is cut at 5 s and red, and so is one waiting for a world that never comes: each planted run takes 5 s to 10 s', 0.7, function () {
+  if (!W.gapDone || !W.gapWaitedDone) return false;
+  const ran = [W.gapDone.ms, W.gapWaitedDone.ms].every(function (ms) { return ms >= CUT_MS - 200 && ms < 2 * CUT_MS; });
+  return (/❌/.test(lineOf(W.gapDone.out, 'its best time 5 s, it never answers')) && /❌/.test(lineOf(W.gapWaitedDone.out, 'it waits for a world that never comes')) && ran) || false;
+});
+test.run('the check after a check cut at 5 s runs, and passes', 0.7, function () {
+  return /✅/.test(lineOf(W.gapDone && W.gapDone.out, 'it runs after them'));
+});
+test.run('a suite not started by testicle refuses to run: started with no testicle run mark it says so, runs no test, reports nothing and exits 1', 0.9, async function () {
+  if (!W.tree) return false;
+  const before = W.node.sets.length;
+  const r = await new Promise(function (resolve) {
+    const env = Object.assign({}, process.env);
+    Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k)) delete env[k]; });
+    const kid = childNode.start({ args: spirit.requireScript('spirit/path/script.js').startArgs('spirit/zzprobe/test/probe.js', []), cwd: W.tree.run, env: env });
+    let out = '';
+    kid.onStdout(function (c) { out += c; });
+    kid.onStderr(function (c) { out += c; });
+    kid.done.then(function (d) { resolve({ code: d.exitCode, out: out }); });
+  });
+  return (r.code === 1 && /a suite runs only when testicle starts it/.test(r.out) && markIn(r.out, 'it passes') === '' && W.node.sets.length === before) || false;
+}, { why: 'it starts the planted suite as a process' });
+test.run('a suite handed a copied testicle run mark, but started by no run of testicle, refuses to run: its process noted in no pid folder of that run, it says so, runs no test, reports nothing and exits 1', 0.9, async function () {
+  if (!W.tree) return false;
+  const before = W.node.sets.length;
+  const r = await new Promise(function (resolve) {
+    const env = Object.assign({}, process.env);
+    Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && k !== test.runVariables[0]) delete env[k]; });
+    const kid = childNode.start({ args: spirit.requireScript('spirit/path/script.js').startArgs('spirit/zzprobe/test/probe.js', []), cwd: W.tree.run, env: env });
+    let out = '';
+    kid.onStdout(function (c) { out += c; });
+    kid.onStderr(function (c) { out += c; });
+    kid.done.then(function (d) { resolve({ code: d.exitCode, out: out, mark: env[test.runVariables[0]] }); });
+  });
+  return (!!r.mark && r.code === 1 && /a suite runs only when testicle starts it/.test(r.out) && markIn(r.out, 'it passes') === '' && W.node.sets.length === before) || false;
+}, { why: 'it starts the planted suite as a process' });
