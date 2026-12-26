@@ -21,8 +21,8 @@ const SHAPES = {
   'script.search': ['text?', 'items more'],
   'suite.search': ['script? text? result?', 'items more'],
   'suite.set': ['script suite success reason?', 'script success suite'],
-  'testicle.search': ['script? suite? test? result? text? due?', 'items more'],
-  'testicle.result': ['script suite test verified severity testHash? ms?', null],
+  'testicle.search': ['script? suite? test? result? text? due? slow?', 'items more'],
+  'testicle.result': ['script suite test verified severity testHash? ms? slow?', null],
   'testicle.rename': ['script suite oldTitle title', 'deleted'],
   'script.hold': ['script holder?', 'holder'],
 };
@@ -87,8 +87,8 @@ test.run('suite.whole.lab.json declares suite, answering started', 0.4, function
   const j = jsonOf('suite.whole.lab');
   return (!!j && typeof j.description === 'string' && said(j.request) === 'suite' && said(j.reply) === 'started') || false;
 });
-test.run('testicle.search.json declares script?, suite?, test?, result?, text? and due?, answering items and more', 0.4, function () { return declares('testicle.search'); });
-test.run('testicle.result.json declares script, suite, test, verified, severity, testHash? and ms?, and the test row it answers', 0.4, function () { return declares('testicle.result'); });
+test.run('testicle.search.json declares script?, suite?, test?, result?, text?, due? and slow?, answering items and more', 0.4, function () { return declares('testicle.search'); });
+test.run('testicle.result.json declares script, suite, test, verified, severity, testHash?, ms? and slow?, and the test row it answers', 0.4, function () { return declares('testicle.result'); });
 test.run('testicle.rename.json declares script, suite, oldTitle and title, answering deleted', 0.4, function () { return declares('testicle.rename'); });
 test.run('script.hold.json declares script and holder?, answering holder', 0.4, function () { return declares('script.hold'); });
 test.run('the script verbs take what classify, a reader and a holder hand them', 0.4, function () {
