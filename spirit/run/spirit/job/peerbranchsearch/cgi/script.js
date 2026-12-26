@@ -6,7 +6,7 @@ const appServer = spirit.requireScript('spirit/server/app/script.js');
 const contacts = spirit.requireScript('spirit/contact/script.js');
 const stateAt = process.argv.indexOf('--state');
 const STATE_HOME = stateAt === -1 ? '' : path.dirname(path.resolve(String(process.argv[stateAt + 1] || '')));
-const SEARCH_MS = 5000;
+const SEARCH_MS = 3000;
 
 function rowOf(person) {
   try { return typeof person.label === 'string' ? JSON.parse(person.label) : null; } catch (e) { return null; }
