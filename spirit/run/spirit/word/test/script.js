@@ -345,8 +345,8 @@ test.run('the planted spirit/app/word.json is read, and its word is found at spi
   fs.writeFileSync(path.join(W.node.root, 'spirit', 'run', 'spirit', 'app', 'word.json'), JSON.stringify({ zzword: true }));
   await page.send('Page.navigate', { url: W.node.base + '/' });
   await H.until(function () { return page.evaluate('!!(window.spirit && window.spirit.readyPromise)').then(Boolean); }, H.WAIT);
-  const asked = await page.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/fs/script.js"); }).then(function () {' +
-    ' return new Promise(function (r) { setTimeout(r, 3000); }); }).then(function () {' +
+  const asked = await page.evaluate('window.spirit.readyPromise.then(function () { return spirit.requireScript("spirit/fs/script.js"); }).then(function (b) {' +
+    ' var F = b && b.client; if (!F) return null; return new Promise(function (r) { var done = false; var off = null; var look = function () { if (done || !F.ready() || !F.file("spirit/app/word.json")) return; done = true; if (off) off(); r(); }; off = F.watch(look); look(); }); }).then(function () {' +
     ' window.sentWord = []; var keep = function (b) { try { var s = String(b || ""); if (/word\\.json/.test(s)) window.sentWord.push(s); } catch (e) {} };' +
     ' var f = window.fetch; window.fetch = function (u, o) { keep(String(u) + " " + (o && o.body || "")); return f.apply(this, arguments); };' +
     ' var x = XMLHttpRequest.prototype.send; XMLHttpRequest.prototype.send = function (b) { keep(b); return x.apply(this, arguments); };' +
