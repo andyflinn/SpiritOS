@@ -1677,6 +1677,16 @@ function suiteSearch(a) {
 }
 function scriptSearch(a) {
   const words = String((a && a.text) || '').trim();
+  const name = posix(words).replace(/^\.?\//, '');
+  const row = scripts.get(name);
+  const unlisted = /\.js$/.test(name) && !isSuite(name) && name.indexOf('..') === -1 && !ignored(path.join(RUN, name)) && there(name) && (!row || row.deleted);
+  if (!unlisted) return searchScripts(words);
+  getting += 1;
+  told();
+  return pairs().then(function (P) { apply([name], P); return searchScripts(words); })
+    .finally(function () { getting -= 1; told(); });
+}
+function searchScripts(words) {
   const bucket = createProbabilityBucket(Infinity);
   let n = 0;
   scripts.all().forEach(function (r) {
