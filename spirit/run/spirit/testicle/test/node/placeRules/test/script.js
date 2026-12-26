@@ -45,7 +45,7 @@ test.run('the module judges the planted scripts on the one node it is handed, as
   if (!N || !N.up) return false;
   const kept = [];
   const afters = [];
-  const T = { run: function (t, severity, body, limit, opts) { kept.push({ title: t, body: body, script: (opts && opts.script) || '' }); }, after: function (fn) { afters.push(fn); }, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
+  const T = { run: function (t, severity, body, opts) { kept.push({ title: t, body: body, script: (opts && opts.script) || '' }); }, after: function (fn) { afters.push(fn); }, forScript: function (s, fn) { fn(); }, hold: function () {}, release: function () {}, comment: function () {} };
   const tools = { test: T, run: PLANT, spirit: SPIRIT, node: { node: N }, before: function (run) { Object.keys(FILES).forEach(function (rel) { plantIn(run, rel, FILES[rel]); }); } };
   Object.keys(FILES).forEach(function (rel) { RULE.checks(rel, tools); });
   try {
