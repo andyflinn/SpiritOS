@@ -67,7 +67,13 @@ function watchRun(rootDir, folders) {
   const walkIn = function (rel) {
     let names = [];
     try { names = fs.readdirSync(rootDir + '/' + rel, { withFileTypes: true }); } catch (e) { return; }
-    names.forEach(function (e) { if (e.isDirectory() && e.name !== '.git') { watchOne(rel + '/' + e.name); walkIn(rel + '/' + e.name); } });
+    names.forEach(function (e) {
+      if (e.name === '.git') return;
+      const p = rel + '/' + e.name;
+      if (e.isDirectory()) watchOne(p);
+      events.emit('change', 'rename', p);
+      if (e.isDirectory()) walkIn(p);
+    });
   };
   const closeUnder = function (rel) {
     Array.from(open.keys()).forEach(function (k) {
