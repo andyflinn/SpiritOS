@@ -450,6 +450,13 @@ function facePost(relay, p, body) {
   });
 }
 async function faceOf(N, R) {
+  const seats = await home(N.base, 'spirit.contact.search', { q: '', relay: true, seated: true });
+  for (const it of (seats.body && seats.body.items) || []) {
+    let row = {};
+    try { row = JSON.parse(it.label); } catch (e) { row = {}; }
+    const url = String(row.url || '').replace(/\/+$/, '');
+    if (/^http:\/\/127\.0\.0\.1:\d+$/.test(url) && url !== String(R.base).replace(/\/+$/, '')) await home(N.base, 'spirit.contact.leave', { key: url });
+  }
   await home(N.base, 'spirit.contact.add', { url: R.base, label: 'scratch' });
   await home(N.base, 'spirit.contact.join', { key: R.relayKey, email: MAIL });
   await until(function () { return R.mailed.length > 0; }, 5000);
