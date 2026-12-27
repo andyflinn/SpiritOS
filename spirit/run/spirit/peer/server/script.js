@@ -1,4 +1,5 @@
 'use strict';
+(function () {
 
 function verbs(node) {
   return {
@@ -9,4 +10,5 @@ function verbs(node) {
   };
 }
 
-module.exports = { verbs: verbs };
+if (typeof module !== 'undefined' && module) module.exports = { verbs: verbs };
+}());
