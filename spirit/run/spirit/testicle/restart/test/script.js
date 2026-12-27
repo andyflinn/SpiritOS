@@ -260,6 +260,8 @@ test.run('handed a node and a Chrome, scratchNode and providedPage start neither
 });
 
 const RS = {};
+const HANDOFF = [];
+const keyIn = function (run) { try { return JSON.parse(require('fs').readFileSync(require('path').join(run, 'spirit', 'state', 'identity.json'), 'utf8')).publicKey || ''; } catch (e) { return ''; } };
 const pidOf = function (n) { const L = spirit.requireScript('spirit/testicle/labNodes/script.js'); try { return require('fs').readFileSync(require('path').join(L.NODES, require('path').basename(n.root) + '.pid'), 'utf8').trim(); } catch (e) { return ''; } };
 const answersAt = function (base) { return H.labCall(new URL(base).port, 'spirit.branch').then(function (r) { return r.status === 200; }); };
 test.after(async function () {
@@ -455,7 +457,7 @@ async function faceOf(N, R) {
     let row = {};
     try { row = JSON.parse(it.label); } catch (e) { row = {}; }
     const url = String(row.url || '').replace(/\/+$/, '');
-    if (/^http:\/\/127\.0\.0\.1:\d+$/.test(url) && url !== String(R.base).replace(/\/+$/, '')) await home(N.base, 'spirit.contact.leave', { key: url });
+    if (/^http:\/\/127\.0\.0\.1:\d+$/.test(url) && url !== String(R.base).replace(/\/+$/, '')) await home(N.base, 'spirit.contact.leave', { key: it.key });
   }
   await home(N.base, 'spirit.contact.add', { url: R.base, label: 'scratch' });
   await home(N.base, 'spirit.contact.join', { key: R.relayKey, email: MAIL });
@@ -766,20 +768,23 @@ function listenNA(n) {
 }
 test.run('a scratch node seated as the owner of a scratch relay comes up', 0.2, async function () {
   for (const k of ['R', 'R2']) { const r = HN[k]; HN[k] = null; try { if (r && r.release) await r.release(); else if (r && r.stop) await r.stop(); } catch (e) {  } }
-  NA.a = await scratchNode();
-  if (!NA.a || !NA.a.up) return false;
-  NA.ka = relayAuth.loadIdentity(NA.a.run).publicKey;
-  NA.relay = await scratchRelay({ owner: relayAuth.loadIdentity(NA.a.run) });
-  if (!NA.relay || !NA.relay.up) return false;
-  NA.rk = relayAuth.loadIdentity(NA.relay.run).publicKey;
+  NA.a = await scratchNode({ start: false });
+  if (!NA.a) return false;
+  if (!relayAuth.loadIdentity(NA.a.run)) relayAuth.saveIdentity(NA.a.run, relayAuth.generateIdentity(''));
+  const owner = relayAuth.loadIdentity(NA.a.run);
+  if (!owner) return false;
+  NA.ka = owner.publicKey;
+  const both = await Promise.all([NA.a.start(), scratchRelay({ owner: owner })]);
+  NA.relay = both[1];
+  if (!both[0] || !NA.relay || !NA.relay.up) return false;
+  NA.rk = keyIn(NA.relay.run);
   if ((await askNA(NA.a, 'spirit.contact.add', { url: NA.relay.base, label: 'Zz Relay' })).status !== 200) return false;
-  await NA.a.restart();
   NA.stream = listenNA(NA.a);
   if (!(await claimed(NA.a, { key: NA.rk, name: 'zzown' }))) return false;
   const ownB = (await askNA(NA.a, 'spirit.branch', {})).body;
   NA.own = ownB && Array.isArray(ownB.branches) ? ownB.branches : null;
   return Array.isArray(NA.own) || false;
-}, { setup: true, why: 'it starts a scratch relay and a scratch node, restarts the node and seats it; every relay check after it runs on them' });
+}, { setup: true, why: 'it starts a scratch relay and a scratch node and seats it; every relay check after it runs on them' });
 test.run('the relay answers the plain card ask as a node does: its receipt carries its node card, signed by the relay', 0.4, async function () {
   if (!NA.rk || !NA.stream) return false;
   const r = await askNA(NA.a, 'spirit.peer.post', { to: NA.rk, text: JSON.stringify({ v: 1, body: { card: true } }) });
@@ -863,10 +868,9 @@ test.run('a second scratch node, zzbee, comes up with the relay on its list and 
   if (!ONE.b || !ONE.b.up) return false;
   ONE.kb = relayAuth.loadIdentity(ONE.b.run).publicKey;
   if ((await askNA(ONE.b, 'spirit.contact.add', { url: NA.relay.base, label: 'Zz Relay' })).status !== 200) return false;
-  await ONE.b.restart();
   ONE.streamB = listenNA(ONE.b);
   return true;
-}, { setup: true, why: 'it starts a scratch node and restarts it' });
+}, { setup: true, why: 'it starts a scratch node and adds the relay to its list' });
 test.run('a claim on the relay writes the member\'s row in the relay\'s contact table, flagged member', 0.6, async function () {
   return !!(await rowUntil(NA.ka, function (x) { return x.member === true; }, 5000)) || false;
 }, { why: 'it reads the relay\'s node.db for up to 5 s' });
@@ -948,18 +952,21 @@ test.run('on a relay an application for a face name is refused as a relay, where
     there.argument !== 'key' && there.error === 'a relay applies for no face name' && (there.status === undefined || there.status === 403)) || false;
 }, { why: 'it asks the relay through the spirit object, waiting up to 25 s for its answer' });
 const P11 = { relay: null, rk: '', seated: false };
+HANDOFF.push(async function () { const r = P11.relay; P11.relay = null; if (r) await r.release(); });
 test.after(async function () { try { if (P11.relay) await P11.relay.release(); } catch (e) {  } });
 test.run('a relay of one seat, owned by the same node, takes its owner\'s claim into that seat', 0.2, async function () {
   if (!NA.a || !NA.stream) return false;
+  const first = NA.relay;
+  NA.relay = null;
+  if (first) { await first.release(); relayAuth.saveIdentity(first.run, relayAuth.generateIdentity('relay')); }
   P11.relay = await scratchRelay({ owner: relayAuth.loadIdentity(NA.a.run), ramLimitMB: 1 });
   if (!P11.relay || !P11.relay.up) return false;
-  P11.rk = relayAuth.loadIdentity(P11.relay.run).publicKey;
+  P11.rk = keyIn(P11.relay.run);
   if ((await askNA(NA.a, 'spirit.contact.add', { url: P11.relay.base, label: 'Zz One Seat' })).status !== 200) return false;
-  await NA.a.restart();
   NA.stream = listenNA(NA.a);
   P11.seated = await claimed(NA.a, { key: P11.rk, name: 'zzone' });
   return P11.seated || false;
-}, { setup: true, why: 'it starts a scratch relay, restarts the owner\'s node and seats it' });
+}, { setup: true, why: 'it stops the first scratch relay, gives its tree a new key, starts one of one seat and seats its owner\'s node in it' });
 test.run('past its one seat, the relay refuses the owner\'s invite as full', 0.6, async function () {
   if (!P11.seated) return false;
   const r = await askNA(NA.a, 'spirit.peer.post', { to: P11.rk, text: JSON.stringify({ app: 'relay', body: { invite: { label: 'zztwo', days: 1 } } }) });
@@ -1069,17 +1076,20 @@ async function postFromA(args, ms) {
   return { r: r, at: at, answeredAt: answeredAt, hash: hash, life: hash ? lifeOf(hash) : [] };
 }
 test.run('two scratch nodes come up seated on one scratch relay, A its owner and B a member by A\'s invite', 0.2, async function () {
-  T.a = await scratchNode();
-  T.b = await scratchNode();
-  if (!T.a || !T.a.up || !T.b || !T.b.up) return false;
-  T.ka = auth.loadIdentity(T.a.run).publicKey;
+  for (const free of HANDOFF.splice(0)) { try { await free(); } catch (e) {  } }
+  T.a = await scratchNode({ start: false });
+  T.b = await scratchNode({ start: false });
+  if (!T.a || !T.b) return false;
+  for (const n of [T.a, T.b]) { if (!auth.loadIdentity(n.run)) auth.saveIdentity(n.run, auth.generateIdentity('')); }
+  const owner = auth.loadIdentity(T.a.run);
+  const up = await Promise.all([T.a.start(), T.b.start(), scratchRelay({ owner: owner })]);
+  T.relay = up[2];
+  if (!up[0] || !up[1] || !T.relay || !T.relay.up) return false;
+  T.ka = owner.publicKey;
   T.kb = auth.loadIdentity(T.b.run).publicKey;
-  T.relay = await scratchRelay({ owner: auth.loadIdentity(T.a.run) });
-  if (!T.relay || !T.relay.up) return false;
-  T.rk = auth.loadIdentity(T.relay.run).publicKey;
+  T.rk = keyIn(T.relay.run);
   const adds = async function (n) { return (await askAt(n, 'spirit.contact.add', { url: T.relay.base, label: 'Zz Relay' })).status === 200; };
   if (!(await adds(T.a))) return false;
-  await T.a.restart();
   T.streamA = listen(T.a);
   T.streamB = listen(T.b);
   const made = function (n, call, args) { return until(async function () { return (await askAt(n, call, args)).status === 201; }, 10000); };
@@ -1359,6 +1369,7 @@ test.run('the node, restarted for the verbs that act, comes up, with every app s
   return !B.missing.length || false;
 }, { why: 'it restarts the node and turns its app servers on' });
 });
+
 test.forScript('spirit/app/testicle/pages/script.js', function () {
 const http = require('http');
 const PAGE = 'spirit/app/testicle/pages/mount.html';
