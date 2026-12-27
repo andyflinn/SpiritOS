@@ -10,7 +10,7 @@ const LABTYPE = 'spirit/type/object/lab/script.js';
 
 let M = null;
 const until = LOADER.requireScript('spirit/testicle/headLessChrome/script.js').until;
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const code = async function (f) { try { await f(); return ''; } catch (e) { return String((e && (e.refusal || e.code)) || ''); } };
 const listening = function (port) {
   return new Promise(function (resolve) {
@@ -34,7 +34,7 @@ test.run('spirit/app/testicle/lab/script.js exists and loads, handing out hand, 
   try { M = LOADER.requireScript(SUBJECT); } catch (e) { M = null; }
   if (!M || !['hand', 'give', 'reap', 'slots'].every(function (k) { return typeof M[k] === 'function'; })) return false;
   H.free = M.slots();
-  H.holder = jobRun.run({ command: process.execPath, args: ['-e', 'setInterval(function () {}, 1000000)'] });
+  H.holder = childNode.start({ code: 'setInterval(function () {}, 1000000)' });
   const files = [{ 'a/b.txt': 'one', 'c.txt': 'two' }, { 'x.txt': 'b' }, {}, { 'g.txt': 'g' }, { 'm.txt': 'm' }, {}, { [MARKER]: MARKED }, {}];
   const asked = files.map(function (f, i) { return M.hand({ files: f }, { pid: i === 3 ? H.holder.pid : process.pid }); });
   try { H.all = await Promise.all(asked); } catch (e) { H.all = []; return false; }
