@@ -209,6 +209,19 @@ function standIn(q, s) {
 
 const letGo = function () { STAND.held.splice(0).forEach(function (s) { try { s.writeHead(200, { 'content-type': 'application/json' }); s.end(JSON.stringify({ object: 'list', data: [{ id: 'm-late' }] })); } catch (e) {  } }); };
 const AGENT_DB = ['spirit/state/app/agent/data/agent.db', 'spirit/state/app/agent/data/agent.db-wal', 'spirit/state/app/agent/data/agent.db-shm'];
+async function cleared() {
+  for (let i = 0; i < 50; i++) {
+    const o = await call('spirit.provider.offer.search', { text: '' });
+    const p = await call('spirit.provider.search', { text: '' });
+    if (!ok(o) || !ok(p)) return false;
+    const offers = Array.isArray(o.body.items) ? o.body.items : [];
+    const providers = Array.isArray(p.body.items) ? p.body.items : [];
+    if (!offers.length && !providers.length) return true;
+    for (const x of offers) await call('spirit.provider.offer.delete', { id: x.key });
+    for (const x of providers) await call('spirit.provider.delete', { id: x.key });
+  }
+  return false;
+}
 const offerDefault = async function () {
   const r = await call('spirit.provider.offer.search', { text: '', api: 'spirit/api/openaichat' });
   const d = ((ok(r) && r.body.items) || []).map(shownRow).filter(function (x) { return x && x.default; })[0];
@@ -271,6 +284,7 @@ test.run('the provided node is up with the agent on, its agent table new, and tw
   N.planted = planter(N.node.run, test);
   AGENT_DB.forEach(function (rel) { N.planted.remove(rel); });
   if (!(await agentOn())) return false;
+  if (!(await cleared())) return false;
   N.oldDefault = await offerDefault();
   const up = await until(async function () { return ok(await agent('debug', {})); }, 30000);
   const p = idOf(await call('spirit.provider.add', { icon: '🦙', label: 'zalpha', url: at + '/v1' }));
