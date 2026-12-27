@@ -146,13 +146,16 @@ const identityKept = new Map();
 function identityFile(rootDir) { return path.join(rootDir, 'spirit', 'state', 'identity.json'); }
 function loadIdentity(rootDir) {
   const file = identityFile(rootDir);
-  if (identityKept.has(file)) return Object.assign({}, identityKept.get(file));
+  let stamp = '';
+  try { const st = fs.statSync(file); stamp = st.ino + ':' + st.size + ':' + st.mtimeMs; } catch (e) { identityKept.delete(file); return null; }
+  const kept = identityKept.get(file);
+  if (kept && kept.stamp === stamp) return Object.assign({}, kept.id);
   try {
     const raw = fs.readFileSync(file, 'utf8');
     const parsed = JSON.parse(raw);
     if (!parsed || !parsed.privateKey) return null;
     privateKeyFromB64(parsed.privateKey);
-    identityKept.set(file, parsed);
+    identityKept.set(file, { stamp: stamp, id: parsed });
     return Object.assign({}, parsed);
   } catch (e) {  }
   return null;
