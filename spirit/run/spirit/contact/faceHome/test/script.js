@@ -453,9 +453,9 @@ async function logIn(R, name) {
 const starRefused = function (a) { return a.status >= 400 && a.status < 500; };
 
 const S = { relays: [] };
-function letGo(r) {
+async function letGo(r) {
   if (!r) return;
-  try { r.stop(); } catch (e) {  }
+  try { await r.stop(); } catch (e) {  }
   S.relays = S.relays.filter(function (x) { return x !== r; });
 }
 const NOBODY = 'MCowBQYDK2VwAyEA' + 'zzStarNobodyzzStarNobodyzzStarNobodyzzStarNob'.slice(0, 43) + '=';
@@ -712,7 +712,7 @@ test.run('on the real stream, the node holds no face on that relay any more', 0.
 
 test.run('a relay whose owner mark is this node\'s key is joined and a face is set on it', 0.2, async function () {
   if (!S.me) return false;
-  letGo(S.R); letGo(S.S);
+  await Promise.all([letGo(S.R), letGo(S.S)]);
   const both = await Promise.all([scratchFaceRelay({ members: [] }), scratchFaceRelay({ members: [] })]);
   const O = S.O = both[0];
   const D = S.D = both[1];
@@ -743,7 +743,7 @@ test.run('owner.command from that face is refused, because the relay\'s word ope
 
 test.run('a third relay is joined and no face is asked for', 0.2, async function () {
   if (!S.me || !S.joinD) return false;
-  letGo(S.O);
+  await letGo(S.O);
   S.ok3 = (await S.joinD) === true;
   return S.ok3 || false;
 }, { why: 'it waits for the third relay started and joined beside the owner one' });
@@ -834,7 +834,7 @@ test.after(function () {
 });
 
 test.run('a real node has a real face, logged in', 0.2, async function () {
-  letGo(S.D);
+  await letGo(S.D);
   A.N = S.N;
   A.R = await scratchFaceRelay({ members: [], faceDomain: DOMAIN });
   if (!A.N || !A.N.up || !A.R.up) return false;
