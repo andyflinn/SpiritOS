@@ -100,5 +100,5 @@ if (!String(ARGS[0] || '')) {
 }
 }
 
-const FORBIDS_NAMES = ['spirit/client/packet.js'];
+const FORBIDS_NAMES = ['spirit/client/packet.js', 'spirit/app/testicle/cognitive'];
 module.exports = { appliesTo: appliesTo, resource: 'none', own: false, forbids: FORBIDS_NAMES, checks: checks };

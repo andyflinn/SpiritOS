@@ -1,6 +1,6 @@
 # spirit/app/testicle/gaps — the gaps run, inside testicle
 
-goal/G49.75; Andy, 2026-12-26: *"GAPS will be run by testicle itself AND NOT BE A MOTHERFUCKING JOB"*. Its test is `./script.js`. Before, it was the cgi app spirit/app/testicle/cognitive/job/gaps; its checks moved here with it.
+goal/G49.75; Andy, 2026-12-26: *"GAPS will be run by testicle itself AND NOT BE A MOTHERFUCKING JOB"*. Its test is `./script.js`.
 
 It runs on the node its runner provides, never stopping or restarting it: it switches testicle off, plants its scripts, the verb file it narrows and a testicle state of its own through spirit/testicle/planter, removes every test/script.md the same way, switches testicle on again, and at its end deletes the provider, offer and model it added, makes the old default offer the default again, and puts every planted file back. The stand-in model holds a slow answer only while the test that watches the file before the answer asks it to.
 
