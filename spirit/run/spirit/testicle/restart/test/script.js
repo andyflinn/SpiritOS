@@ -132,9 +132,18 @@ test.run('the world, told reset, starts its node again on the same address with 
   const path = require('path');
   const w = childNode.start({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), cwd: RUN });
   let buf = '';
-  w.onLine(function (l) { buf += l + '\n'; });
-  const H = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
-  const line = async function (re) { let m = null; await H.until(function () { m = re.exec(buf); return !!m; }, 60000); if (m) buf = buf.slice(m.index + m[0].length); return m ? m[1] : null; };
+  let heard = [];
+  let over = false;
+  w.done.then(function () { over = true; heard.splice(0).forEach(function (f) { f(); }); });
+  w.onLine(function (l) { buf += l + '\n'; heard.splice(0).forEach(function (f) { f(); }); });
+  const line = async function (re) {
+    for (;;) {
+      const m = re.exec(buf);
+      if (m) { buf = buf.slice(m.index + m[0].length); return m[1]; }
+      if (over) return null;
+      await new Promise(function (r) { heard.push(r); });
+    }
+  };
   try {
     const world = JSON.parse((await line(/@@WORLD (.*)\n/)) || 'null');
     if (!world || !world.base) return false;
