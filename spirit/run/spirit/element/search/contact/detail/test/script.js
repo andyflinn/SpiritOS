@@ -1169,10 +1169,10 @@ test.run('With 😏 taken off one, that relay is gone from the dropdown and the 
   return (left.indexOf(S.Other.base) === -1 && left.indexOf(S.R.base) !== -1) || false;
 });
 
-const freeRelay = function (r) { if (!r) return; try { r.stop(); } catch (e) {  } S.others = S.others.filter(function (o) { return o !== r; }); };
+const freeRelay = async function (r) { if (!r) return; try { await r.stop(); } catch (e) {  } S.others = S.others.filter(function (o) { return o !== r; }); };
 test.run('a third relay comes up', 0.2, async function () {
   if (!S.up) return false;
-  freeRelay(S.Other);
+  await freeRelay(S.Other);
   S.Far = await scratchFaceRelay({ members: [] });
   S.others.push(S.Far);
   return !!S.Far.up || false;
@@ -1239,7 +1239,7 @@ test.run('😏 cannot be put back on a relay this node has left', 0.2, async fun
 
 test.run('a relay naming this node its owner comes up', 0.2, async function () {
   if (!S.up) return false;
-  freeRelay(S.Far);
+  await freeRelay(S.Far);
   S.Own = await scratchFaceRelay({ members: [], ownerKey: S.me });
   S.others.push(S.Own);
   return !!S.Own.up || false;
