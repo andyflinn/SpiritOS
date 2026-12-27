@@ -186,6 +186,7 @@ test.run('a page\'s connect to the node\'s event stream reaches each app server 
   N.base = node.base;
   N.seen = path.join(node.run, ...LOADER.statePath('spirit/app/' + SELFSUB).split('/'), 'seen.json');
   const port = node.port;
+  if (!(await answered(function () { return nodePost('spirit.app.active', { key: LOADER.dottedPath('spirit/app/' + SELFSUB), active: true }).then(function (s) { return s === 200; }); }, 10000))) return false;
   const up = await answered(function () { return nodePost(LOADER.dottedPath('spirit/app/' + SELFSUB) + '.ping', {}).then(function (s) { return s === 200; }); }, 60000);
   if (!up) return false;
   const before = selfSubs();
