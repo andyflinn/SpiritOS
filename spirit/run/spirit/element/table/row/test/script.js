@@ -471,6 +471,7 @@ test.run('a scratch node comes up with a persona, and Chrome on its page', 0.2, 
   B.persona = (p && p.id) || '';
   B.chrome = await PAGE_LOAD.providedPage(PAGE_LOAD.findChrome());
   if (!B.chrome || B.chrome.error) return false;
+  await B.chrome.send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await B.chrome.send('Page.navigate', { url: B.node.base + '/' });
   const page = await PAGE_LOAD.until(function () { return inPage('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
   return (!!up && B.persona !== '' && !!page) || false;
