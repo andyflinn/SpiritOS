@@ -16,8 +16,8 @@ function guard(parent, child, remove) {
     'const alive = function (p) { try { process.kill(p, 0); return true; } catch (e) { return e.code === "EPERM"; } };' +
     'const endTree = ' + endTree.toString() + ';' +
     'const clean = function (n) { remove.forEach(function (d) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) {} }); if (n < 20 && remove.some(function (d) { return fs.existsSync(d); })) setTimeout(function () { clean(n + 1); }, 500); };' +
-    'const t = setInterval(function () { if (!alive(child)) { clearInterval(t); clean(0); return; } if (alive(parent)) return; clearInterval(t); endTree(child); setTimeout(function () { clean(0); }, 500); }, 500);';
-  try { cp.spawn(process.execPath, ['-e', code, String(parent), String(child), JSON.stringify(remove || [])], { stdio: 'ignore', detached: true, windowsHide: true }).unref(); } catch (e) { }
+    'const t = setInterval(function () { if (!alive(child)) { clearInterval(t); clean(0); return; } if (alive(parent)) return; clearInterval(t); endTree(child); if (remove.length) setTimeout(function () { clean(0); }, 500); }, 500);';
+  try { const g = cp.spawn(process.execPath, ['-e', code, String(parent), String(child), JSON.stringify(remove || [])], { stdio: 'ignore', detached: true, windowsHide: true }); g.unref(); return g.pid || 0; } catch (e) { return 0; }
 }
 
 const EXIT_FLUSH_MS = 300;
@@ -41,7 +41,8 @@ function run(options) {
   const child = cp.spawn(o.command, o.args || [], { cwd: o.cwd, env: o.env || process.env, windowsHide: true, detached: !!o.detached, stdio: o.detached ? 'ignore' : ['pipe', 'pipe', 'pipe', 'ipc'] });
   if (o.detached) child.unref();
   note(o.env || process.env, child.pid, o);
-  if (o.watch && child.pid) guard(process.pid, child.pid, o.watch.remove);
+  const guardPid = o.watch && child.pid ? guard(process.pid, child.pid, o.watch.remove) : 0;
+  const guardDone = guardPid && !(o.watch.remove && o.watch.remove.length) ? function () { try { process.kill(guardPid); } catch (e) { } } : function () {};
   const finish = function (code) {
     if (finished) return;
     finished = true;
@@ -72,6 +73,7 @@ function run(options) {
     finish(code);
   });
   child.on('exit', function (code) {
+    guardDone();
     setTimeout(function () { rest(); finish(code); }, EXIT_FLUSH_MS);
   });
   if (o.limitMs > 0) timer = setTimeout(function () { stop('limit'); }, o.limitMs);
