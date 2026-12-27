@@ -186,6 +186,7 @@ test.run('destroy empties its box', 0.2, function () {
 test.run('destroy lets its watch on the bundle branch\'s client go', 0.2, function () {
   return (watches.released === w0 + 1) ? true : false;
 });
-test.run('destroy lets its bundle pane go', 0.2, function () {
+test.run('destroy lets its bundle pane go', 0.2, function () { try {
   return (sel.destroyed === 1) ? true : false;
+} finally { delete global.document; delete global.window; }
 });

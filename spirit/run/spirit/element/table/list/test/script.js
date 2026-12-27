@@ -302,8 +302,9 @@ test.run('given add false, no Add is drawn, but its buttons and title row are', 
   return !the(left4, 'add') && !/Add a model/.test(left4.innerHTML) && !!the(left4, 'button0') && /class="agent-title"/.test(left4.innerHTML) ? true : false;
 });
 
-test.run('destroy destroys the list and empties the box', 0.2, function () {
+test.run('destroy destroys the list and empties the box', 0.2, function () { try {
   if (!T.list) return false;
   T.t.destroy();
   return T.list.destroyed && T.left.innerHTML === '' ? true : false;
+} finally { delete global.window; }
 });

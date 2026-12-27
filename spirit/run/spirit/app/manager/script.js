@@ -10,19 +10,7 @@ const createProbabilityBucket = spirit.requireScript('spirit/listLimiter/script.
 const ROOM = limits.PLAINTEXT_MAX - Buffer.byteLength(JSON.stringify({ items: [], more: false }), 'utf8');
 function isManifest(p) { const parts = String(p).split('/'); return parts.length > 1 && parts[parts.length - 1] === 'manifest.json'; }
 
-let VERBS = {};
-function bindVerbs(tries) {
-  Promise.resolve(spirit.requireScript('spirit/app/script.js')).then(function (b) {
-    if (b instanceof Error) {
-      if (tries < 60) { const t = setTimeout(function () { bindVerbs(tries + 1); }, 1000); if (t && typeof t.unref === 'function') t.unref(); }
-      return;
-    }
-    const held = (b && b.verbs) || {};
-    VERBS = {};
-    (Array.isArray(held) ? held : Object.keys(held)).forEach(function (n) { VERBS[String(n)] = true; });
-  });
-}
-bindVerbs(0);
+function isVerb(name) { return spirit.verbNamesOf('spirit/app/script.js').indexOf(String(name)) !== -1; }
 
 function tree() { return spirit.requireScript('spirit/fs/dataset/script.js'); }
 function isAppPart(p) { return /(^|\/)((element|server|cgi|client)(\/script\.js)?|script\.js)$/.test(String(p)); }
@@ -65,7 +53,7 @@ function createApp(opts) {
     const files = tree().files();
     return Object.keys(files).filter(function (p) {
       if (files[p].kind !== 'folder' || files[p].app !== true) return false;
-      return !(p.indexOf('spirit/app/') === 0 && p.split('/').length === 3 && VERBS[baseOf(p)]);
+      return !(p.indexOf('spirit/app/') === 0 && p.split('/').length === 3 && isVerb(baseOf(p)));
     }).sort();
   }
   function partOfApp(p) {

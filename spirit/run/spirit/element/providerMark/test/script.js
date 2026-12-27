@@ -43,7 +43,8 @@ test.run('an offer whose models could not be read marks nothing and the others s
   return r.mark({ id: 'pA' }) === '' && r.mark({ id: 'pB' }) === '🟢' ? true : false;
 });
 
-test.run('the mark reads a row by id or key and gives none for no row', 0.2, async function () {
+test.run('the mark reads a row by id or key and gives none for no row', 0.2, async function () { try {
   const r = await loaded([{ id: 'o1', provider: 'pA' }], { o1: [0.5] });
   return r.mark({ key: 'pA' }) === '🟢' && r.mark(null) === '' && r.mark({}) === '' ? true : false;
+} finally { delete global.window; }
 });

@@ -130,9 +130,10 @@ test.run('a pane with tabs loads its detail when it is made, and a row pressed t
   lists[lists.length - 1].o.pick({ owner: 'node', label: 'Reader' }, 'node\nReader');
   return (loaded && added.length === 1 && added[0] === 'bundle-node-Reader') || false;
 });
-test.run('refresh asks its list again', 0.2, function () {
+test.run('refresh asks its list again', 0.2, function () { try {
   if (!list) return false;
   const before = list.refreshed;
   root.refresh();
   return list.refreshed === before + 1 ? true : false;
+} finally { delete global.document; delete global.window; }
 });

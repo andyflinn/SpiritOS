@@ -494,7 +494,7 @@ const SAID = { why: 'it waits for the page to say it' };
 test.run('a persona\'s text typed and left is saved', 0.2, function () { return saved('persona'); }, HELD);
 test.run('a persona\'s text typed and left says Saved.', 0.2, function () { return said('persona'); }, SAID);
 test.run('a persona\'s text typed and left a second time is saved too', 0.2, function () { return savedAgain('persona'); }, HELD);
-test.run('a persona\'s text typed and not yet left is saved when its editor is closed', 0.2, async function () {
+test.run('a persona\'s text typed and not yet left is saved when its editor is closed', 0.2, async function () { try {
   if (!B.persona || !(await editorOf('persona', B.persona))) return false;
   const heldRow = await nodeAsk('persona.get', { id: B.persona });
   await cmHas(String((heldRow && heldRow.persona) || ''));
@@ -504,4 +504,5 @@ test.run('a persona\'s text typed and not yet left is saved when its editor is c
   if (!(await cmHas(' zzclosed'))) return false;
   await inPage('window.zzrow.destroy(); window.zzrow = null; true');
   return !!(await holds('persona', 'persona', B.persona, 'zzclosed')) || false;
+} finally { delete global.window; }
 }, HELD);

@@ -198,12 +198,13 @@ test.run('destroyed before the row element has loaded, it makes none', 0.2, asyn
     if (!B.model || !(await rated(1))) return false;
     return ((await moved(0)) === true && !!(await rated(0)) && /never/.test(String(await text()))) || false;
   }, { why: 'the page saves the row' });
-  test.run('after a reload the slider shows the number the row saved', 0.2, async function () {
+  test.run('after a reload the slider shows the number the row saved', 0.2, async function () { try {
     if (!B.model || !(await rated(0))) return false;
     await moved(0.5);
     if (!(await rated(0.5))) return false;
     if ((await draw()) !== true) return false;
     const same = await until(function () { return page('(function () { var i = ' + SLIDER + '; return !!i && Number(i.value) === 0.5; })()'); }, 8000);
     return !!same || false;
+  } finally { delete global.window; }
   }, { why: 'the page is reloaded' });
 }());

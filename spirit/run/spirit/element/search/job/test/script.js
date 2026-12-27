@@ -84,10 +84,11 @@ test.run('destroy lets its list go and takes itself out of its container', 0.2, 
   root.destroy();
   return list.destroyed === 1 && box.children.length === 0 ? true : false;
 });
-test.run('a selector destroyed before its list is here draws no list', 0.2, async function () {
+test.run('a selector destroyed before its list is here draws no list', 0.2, async function () { try {
   if (!list) return false;
   const late = made.create(element('div'), {});
   late.destroy();
   await settle();
   return lists.length === 1 ? true : false;
+} finally { delete global.document; delete global.window; }
 });

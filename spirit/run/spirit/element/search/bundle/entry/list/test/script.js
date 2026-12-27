@@ -178,7 +178,8 @@ test.run("refresh and destroy reach the search element and the picker, and the h
   made.refresh(); made.destroy();
   return l.refreshes === r2 + 1 && l.destroyed === true && picker.destroyed === true && made.list === l ? true : false;
 });
-test.run('destroy leaves its host empty', 0.2, function () {
+test.run('destroy leaves its host empty', 0.2, function () { try {
   if (!l) return false;
   return host.kids.length === 0 ? true : false;
+} finally { delete global.document; delete global.window; }
 });

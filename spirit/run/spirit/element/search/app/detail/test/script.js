@@ -119,9 +119,9 @@ test.run('in the panel, an app that is no cgi app shows no Run button', 0.2, asy
   if (!runMade) return false;
   await chrome.evaluate('(function () { var c = document.createElement("div"); c.id = "under-norun"; document.body.appendChild(c); window.noRunDetail = spirit.element.search.app.detail.create(c, { row: ' + R + ', panel: true }); return true; }())');
   const drawn = await chrome.evaluate('document.getElementById("under-norun").children.length > 0');
-  const any = await until(function () { return chrome.evaluate('[].some.call(document.querySelectorAll("#under-norun button"), function (b) { return b.textContent.trim() === "Run"; })'); }, 1500);
-  return drawn === true && !any ? true : false;
-}, { why: 'it looks for 1.5 s for a Run button that must not come' });
+  const any = await chrome.evaluate('(function () { var S = spirit; var m = S.appParts(S.slashedPath(' + JSON.stringify(ROW.key) + ')).manifest; var load = function () { return Promise.resolve(S.requireScript("spirit/fs/script.js")).then(function (f) { return f.loadFile(m); }).then(null, function () { return null; }); }; return load().then(load).then(function () { return new Promise(function (r) { setTimeout(r, 0); }); }).then(function () { return [].some.call(document.querySelectorAll("#under-norun button"), function (b) { return b.textContent.trim() === "Run"; }); }); }())');
+  return drawn === true && any === false ? true : false;
+});
 test.run('pressed, the Run button stays busy while the node is asked: disabled, with its turning mark', 0.2, async function () {
   if (!runMade) return false;
   pressed = JSON.parse(await chrome.evaluate('(function () { var b = [].filter.call(document.querySelectorAll("#under-run button"), function (x) { return x.textContent.trim() === "Run"; })[0]; b.click(); return new Promise(function (r) { setTimeout(r, 0); }).then(function () { return JSON.stringify({ disabled: b.disabled, mark: !!b.querySelector(".shell-busy") }); }); }())'));

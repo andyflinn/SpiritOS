@@ -208,8 +208,9 @@ test.run('removing an element never registered changes nothing', 0.2, function (
   idx.remove('nobody', h1);
   return (idx.forKey('h').length === 1 && idx.forKey('h')[0] === h1) ? true : false;
 });
-test.run('an index without subscribe still adds', 0.2, function () {
+test.run('an index without subscribe still adds', 0.2, function () { try {
   threw = null;
   try { const plain = R.index(); plain.add('k', {}); } catch (err) { threw = err; }
   return (!threw) ? true : false;
+} finally { delete global.window; }
 });

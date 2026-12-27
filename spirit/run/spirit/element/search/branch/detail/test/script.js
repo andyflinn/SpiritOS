@@ -92,11 +92,12 @@ test.run('destroy takes it out of its host', 0.2, function () {
   made.destroy();
   return host.children.length === 0 ? true : false;
 });
-test.run('a detail destroyed before it drew draws nothing', 0.2, async function () {
+test.run('a detail destroyed before it drew draws nothing', 0.2, async function () { try {
   if (!D || typeof D.create !== 'function') return false;
   const late = node('div');
   const gone = D.create(late, { branch: 'spirit.fs' });
   gone.destroy();
   await settle();
   return late.children.length === 0 ? true : false;
+} finally { delete global.document; delete global.window; }
 });

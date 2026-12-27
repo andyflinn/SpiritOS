@@ -265,6 +265,7 @@ const rMarked = async function (name) { return rPage("(function () { var e = Arr
 test.run('a model with a rating shows 🟢 in its row', 0.2, async function () {
   return (await rMarked('gemma-b') === true && await rMarked('other-a') === true) || false;
 }, { why: 'a page is read' });
-test.run('a model with no rating shows no 🟢 in its row', 0.2, async function () {
+test.run('a model with no rating shows no 🟢 in its row', 0.2, async function () { try {
   return (await rMarked('gemma-a') === false) || false;
+} finally { delete global.document; delete global.window; }
 }, { why: 'a page is read' });

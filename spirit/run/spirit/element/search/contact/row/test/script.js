@@ -426,7 +426,8 @@ test.run('the relay\'s panel opens with its folds', 0.2, async function () {
   RF.relayOpened = await RF.chrome.evaluate('JSON.stringify({ folds: document.querySelectorAll(".nd-fold").length, person: /Storage/.test(document.body.innerText) })').then(JSON.parse);
   return RF.relayOpened.folds > 0 ? true : false;
 }, { why: 'it waits for the relay panel to draw its folds' });
-test.run('the relay\'s panel is not the person\'s page', 0.2, function () {
+test.run('the relay\'s panel is not the person\'s page', 0.2, function () { try {
   if (!RF.relayOpened) return false;
   return RF.relayOpened.person === false ? true : false;
+} finally { delete global.window; }
 });

@@ -316,11 +316,12 @@ test.run('a row the node\'s shadow job hands is in the branch the list handed it
   return kept && kept.blocked === true && !!o.data && typeof o.data.whole === 'function' && o.data.path === CD.branch && !!o.data.whole().K1 ? true : false;
 });
 
-test.run('refresh and destroy reach the search element', 0.2, function () {
+test.run('refresh and destroy reach the search element', 0.2, function () { try {
   if (!pane) return false;
   const r2 = made.refreshes;
   pane.refresh(); pane.destroy();
   return made.refreshes === r2 + 1 && made.destroyed === true && pane.list ? true : false;
+} finally { delete global.window; }
 });
 
 function nestSearch(m) { Object.keys(m).forEach(function (k) { if (k !== 'search' && k.indexOf('search.') !== 0) return; var v = m[k]; delete m[k]; var ks = k.split('.'); var at = m; ks.slice(0, -1).forEach(function (p) { at = at[p] = at[p] || {}; }); var last = ks[ks.length - 1]; at[last] = Object.assign(at[last] || {}, v); }); return m; }

@@ -239,7 +239,7 @@ test.run('a row removed, by its id, is gone', 0.2, function () {
   DATA.takeJob(job({ table: 'persona', id: 'KT', removed: true }));
   return !AD.row('persona', 'KT') && !('KT' in tableAt(DATA, X.BRANCH)) ? true : false;
 });
-test.run('another table\'s rows, another module\'s rows and a row with no id write nothing here', 0.2, function () {
+test.run('another table\'s rows, another module\'s rows and a row with no id write nothing here', 0.2, function () { try {
   if (!X.AD) return false;
   const DATA = STORE;
   const before = JSON.stringify(tableAt(DATA, X.BRANCH));
@@ -247,6 +247,7 @@ test.run('another table\'s rows, another module\'s rows and a row with no id wri
   DATA.takeJob(job({ table: 'persona', row: { id: 'KX', label: 'from the desk' } }, 'spirit.app.desk'));
   DATA.takeJob(job({ table: 'persona', row: { label: 'no id' } }));
   return JSON.stringify(tableAt(DATA, X.BRANCH)) === before ? true : false;
+} finally { delete global.window; }
 });
 test.after(function () {
   try { if (X.db) X.db.close(); } catch (e) {  }

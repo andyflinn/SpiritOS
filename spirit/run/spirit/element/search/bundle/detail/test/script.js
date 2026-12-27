@@ -202,10 +202,11 @@ test.run('create, given a container and a bundle, draws the detail into that con
   made.host = host;
   return (!!last && last.o.bundle.label === 'Third' && all(host).indexOf(last) !== -1 && all(host).indexOf(pickers[pickers.length - 1]) !== -1 && typeof made.destroy === 'function') || false;
 });
-test.run('destroy lets the picker and the list go and leaves its container empty', 0.2, function () {
+test.run('destroy lets the picker and the list go and leaves its container empty', 0.2, function () { try {
   if (!made) return false;
   const last = entryLists[entryLists.length - 1];
   const p = pickers[pickers.length - 1];
   made.destroy();
   return last.destroyed === true && p.destroyed === true && made.host.kids.length === 0 ? true : false;
+} finally { delete global.document; delete global.window; }
 });

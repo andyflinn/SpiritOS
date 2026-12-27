@@ -144,7 +144,8 @@ test.run('Enter in one of its fields is the button', 0.2, async function () {
   await tick(); await tick();
   return (claims.length === n + 1) || false;
 });
-test.run('destroy leaves the container empty', 0.2, function () {
+test.run('destroy leaves the container empty', 0.2, function () { try {
   made.destroy();
   return (b.html === '') || false;
+} finally { delete global.window; }
 });

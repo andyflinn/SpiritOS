@@ -297,7 +297,8 @@ test.run('a closed tab\'s box leaves the page', 0.2, function () {
   content = c6.part('content');
   return (content && !content.children.some(function (b) { return b.tag === 'two' && !b.parent; }) && content.children.filter(function (b) { return !b.removed && b.parent === content && (b.tag === 'two' || b.tag === 'one'); }).length === 0) ? true : false;
 });
-test.run('closing a tab that is not there does nothing', 0.2, function () {
+test.run('closing a tab that is not there does nothing', 0.2, function () { try {
   tc6.close('nosuch');
   return (tc6.selected() === 'fixed') ? true : false;
+} finally { delete global.document; delete global.window; }
 });

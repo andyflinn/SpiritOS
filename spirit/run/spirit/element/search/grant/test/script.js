@@ -62,8 +62,9 @@ test.run('create answers what its list answers', 0.2, function () {
   return W.got === W.ANSWER ? true : false;
 });
 
-test.run('grant.js names no deprecated and takes no serves, its comments left out', 0.2, function () {
+test.run('grant.js names no deprecated and takes no serves, its comments left out', 0.2, function () { try {
   let src = '';
   try { src = fs.readFileSync(path.join(RUN, 'spirit/element/search/grant/script.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1'); } catch (e) { return false; }
   return (src.length > 0 && !/deprecated/i.test(src) && !/\bserves\b/.test(src)) ? true : false;
+} finally { delete global.window; }
 });

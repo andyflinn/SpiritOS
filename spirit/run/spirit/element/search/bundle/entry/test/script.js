@@ -101,10 +101,11 @@ test.run('a refresh asks the list again', 0.2, function () {
   root.refresh();
   return list.refreshed === before + 1 ? true : false;
 });
-test.run('destroy lets its list go and leaves its container empty', 0.2, function () {
+test.run('destroy lets its list go and leaves its container empty', 0.2, function () { try {
   if (!list) return false;
   box.removeChild = function (c) { box.children = box.children.filter(function (k) { return k !== c; }); };
   root.parentNode = box;
   root.destroy();
   return list.destroyed === true && box.children.length === 0 ? true : false;
+} finally { delete global.document; delete global.window; }
 });

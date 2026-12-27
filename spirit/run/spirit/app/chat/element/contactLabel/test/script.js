@@ -197,7 +197,7 @@ test.run('a name the rule refuses is refused even while the label type is still 
   STANDS['spirit/type/string/label/script.js'] = labelType;
   return (nothingYet && asked.length === before && whyOf(late) === 'too long' && inputOf(late)) ? true : false;
 });
-test.run('when the label type cannot be loaded, the label says so, its path and the reason, and asks nothing', 0.4, async function () {
+test.run('when the label type cannot be loaded, the label says so, its path and the reason, and asks nothing', 0.4, async function () { try {
   delete STANDS['spirit/type/string/label/script.js'];
   const lost = make({ key: 'KM', caption: 'Mo', editable: true });
   lost.fire('click');
@@ -207,4 +207,5 @@ test.run('when the label type cannot be loaded, the label says so, its path and 
   await tick(); await tick();
   STANDS['spirit/type/string/label/script.js'] = labelType;
   return (asked.length === before && whyOf(lost) === 'spirit/type/string/label/script.js could not be loaded: no stand-in for spirit/type/string/label/script.js') ? true : false;
+} finally { delete global.document; delete global.window; }
 });

@@ -67,9 +67,10 @@ test.run('create answers what the Desk page answers, its destroy with it', 0.2, 
   W.answer.destroy();
   return (W.answer === m && m.destroyed === true) || false;
 });
-test.run('when create is handed no options, the Desk page is handed an empty object', 0.2, function () {
+test.run('when create is handed no options, the Desk page is handed an empty object', 0.2, function () { try {
   if (!W.E) return false;
   W.E.create({ id: 'bare' });
   const m = W.made[W.made.length - 1];
   return (!!m && m.opts && typeof m.opts === 'object' && Object.keys(m.opts).length === 0) || false;
+} finally { delete global.window; }
 });

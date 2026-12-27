@@ -96,7 +96,7 @@ test.run('its destroy destroys the shared table', 0.2, function () {
   E.made.destroy();
   return E.t.destroyed === true || false;
 });
-test.run('before its parts have loaded, refresh throws nothing, and destroyed then it makes no table', 0.2, async function () {
+test.run('before its parts have loaded, refresh throws nothing, and destroyed then it makes no table', 0.2, async function () { try {
   if (!E.table) return false;
   let open = null;
   W.held = { promise: new Promise(function (r) { open = r; }) };
@@ -107,4 +107,5 @@ test.run('before its parts have loaded, refresh throws nothing, and destroyed th
   open(true); W.held = null;
   await settle();
   return W.tables.length === n || false;
+} finally { delete global.window; }
 });

@@ -54,7 +54,8 @@ test.run('its one field is the branch\'s name', 0.2, function () {
 test.run('a row handed only a key is named by it, and what it paints is escaped', 0.2, function () {
   return b && b.key === '<x>' && b.fields[0].paint(b.row) === '&lt;x>' ? true : false;
 });
-test.run('its rows share one index', 0.2, function () {
+test.run('its rows share one index', 0.2, function () { try {
   if (!a || !b) return false;
   return indexes === 1 && a.index === b.index ? true : false;
+} finally { delete global.window; }
 });

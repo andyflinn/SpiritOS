@@ -141,9 +141,10 @@ test.run('a cleared pick leaves nothing chosen', 0.2, function () {
   files.o.pick(null);
   return root.branch === '' && root.verb === '' && root.value === '' ? true : false;
 });
-test.run('destroy takes its root out of its container and lets both halves go', 0.2, async function () {
+test.run('destroy takes its root out of its container and lets both halves go', 0.2, async function () { try {
   if (!files || !verbs) return false;
   root.destroy();
   await settle();
   return box.children.length === 0 && files.destroyed === true && verbs.destroyed === true ? true : false;
+} finally { delete global.document; delete global.window; }
 });

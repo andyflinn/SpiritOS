@@ -186,9 +186,10 @@ test.run('made for no app server, it offers every bundle, whoever owns it', 0.2,
   return JSON.stringify(offered(o)) === '["Agent tools","Desk hand","Node files"]' ? true : false;
 });
 
-test.run('refresh and destroy reach the search element, and its list property is that element', 0.2, function () {
+test.run('refresh and destroy reach the search element, and its list property is that element', 0.2, function () { try {
   if (!l) return false;
   const r0 = l.refreshes;
   made.refresh(); made.destroy();
   return l.refreshes === r0 + 1 && l.destroyed === true && made.list === l ? true : false;
+} finally { delete global.document; delete global.window; }
 });

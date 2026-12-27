@@ -172,7 +172,7 @@ test.run('a row published as gone is taken out', 0.2, function () {
   DATA.takeJob({ id: 'spirit.bundle', data: { row: { owner: 'node', label: 'Reader' }, gone: true } });
   return A.row('node\nReader') === null ? true : false;
 });
-test.run('rows of the entry job, rows of another job and a row with no owner or label write nothing in the bundles', 0.2, function () {
+test.run('rows of the entry job, rows of another job and a row with no owner or label write nothing in the bundles', 0.2, function () { try {
   if (!hasA()) return false;
   const before = JSON.stringify(A.rows());
   DATA.takeJob({ id: 'spirit.bundle.entry', data: { row: { owner: 'node', label: 'x', path: 'spirit.fs' } } });
@@ -180,4 +180,5 @@ test.run('rows of the entry job, rows of another job and a row with no owner or 
   DATA.takeJob({ id: 'spirit.bundle', data: { row: { label: 'no owner' } } });
   DATA.takeJob({ id: 'spirit.bundle', data: { row: { owner: 'node' } } });
   return JSON.stringify(A.rows()) === before ? true : false;
+} finally { delete global.document; delete global.window; }
 });

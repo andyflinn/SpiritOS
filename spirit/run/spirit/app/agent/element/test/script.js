@@ -880,12 +880,13 @@ async function paneFills(t) {
     bad = all.filter(function (p) { return gaps(p.host, app).length; });
     return (all.length >= 2 && !bad.length) ? true : false;
   });
-  test.run('every list pane is handed a handle on its table\'s branch of the agent branch\'s cache', 0.2, async function () {
+  test.run('every list pane is handed a handle on its table\'s branch of the agent branch\'s cache', 0.2, async function () { try {
     if (STOP) return false;
 
     AD = (((w.win.spirit || {}).app || {}).agent || {}).client;
     off = all.filter(function (p) { return !AD || !p.o.data || typeof p.o.data.watch !== 'function' || p.o.data.path !== AD.branch(String(p.o.verb).split('.')[0]); });
     return (!!AD && all.length >= 2 && !off.length) ? true : false;
+  } finally { delete global.document; delete global.window; }
   });
 }
 }

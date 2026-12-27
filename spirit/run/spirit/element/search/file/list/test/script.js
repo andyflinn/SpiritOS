@@ -208,7 +208,8 @@ test.run('with flat on a file\'s press is no fold', 0.2, function () {
   return r ? true : false;
 });
 
-test.run('without flat the list starts as the tree, its folders shown', 0.2, function () {
+test.run('without flat the list starts as the tree, its folders shown', 0.2, function () { try {
   if (!l) return false;
   return /files-tree/.test(host.innerHTML) && shows(o, { path: 'docs', kind: 'folder' }) ? true : false;
+} finally { delete global.window; }
 });

@@ -158,8 +158,9 @@ test.run('list.js names no deprecated and takes no serves, its comments left out
   return (src.length > 0 && !/deprecated/i.test(src) && !/\bserves\b/.test(src)) ? true : false;
 });
 
-test.run('the revoke column has a fixed width and aligns its button to the right edge', 0.2, function () {
+test.run('the revoke column has a fixed width and aligns its button to the right edge', 0.2, function () { try {
   if (!l) return false;
   const rv = (o.columns || [])[(o.columns || []).length - 1] || {};
   return rv.field === 'revoke' && /^\d+(\.\d+)?(px|em|rem|ch)$/.test(String(rv.width || '')) && rv.align === 'right' ? true : false;
+} finally { delete global.document; delete global.window; }
 });

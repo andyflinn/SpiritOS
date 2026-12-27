@@ -321,9 +321,10 @@ test.run('with its scrollbar showing, no icon is pushed sideways: nothing scroll
   if (!CH.one || !CH.many) return false;
   return (!CH.many.sideways && CH.many.outside === 0) ? true : false;
 });
-test.run('with no scrollbar the room is kept too: the strip is as wide, and its buttons are where they were and as wide', 0.2, function () {
+test.run('with no scrollbar the room is kept too: the strip is as wide, and its buttons are where they were and as wide', 0.2, function () { try {
   if (!CH.one || !CH.many) return false;
   return (CH.one.width === CH.many.width && CH.one.firstLeft === CH.many.firstLeft && CH.one.firstWidth === CH.many.firstWidth) ? true : false;
+} finally { delete global.document; delete global.window; }
 });
 test.after(function () {
   if (CH.page && CH.page.kid) CH.page.kid.kill();

@@ -77,11 +77,12 @@ test.run('while the icon element answers an Error, the glyph is drawn as plain t
   const h = paint('glyph', { glyph: '<b>' });
   return (h.indexOf('&lt;b&gt;') !== -1 && h.indexOf('<b>') === -1) || false;
 });
-test.run('once the icon element is in, the glyph is the icon element\'s markup', 0.2, async function () {
+test.run('once the icon element is in, the glyph is the icon element\'s markup', 0.2, async function () { try {
   if (!s || !iconIn) return false;
   const asked = [];
   iconIn({ create: function (hold, o) { asked.push(o); hold.innerHTML = '<span class="the-icon">' + o.glyph + '</span>'; return hold; } });
   await settle();
   const h = paint('glyph', s.row);
   return (h.indexOf('<span class="the-icon">🙂</span>') !== -1 && asked.length === 1 && asked[0].glyph === '🙂') || false;
+} finally { delete global.document; delete global.window; }
 });

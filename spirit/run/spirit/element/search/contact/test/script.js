@@ -154,7 +154,7 @@ test.run('destroy lets its list go and takes itself out of its container', 0.2, 
   drop.destroy();
   return d.destroyed === 1 && box.children.length === 0 ? true : false;
 });
-test.run('a picker destroyed before its list is here draws none', 0.2, async function () {
+test.run('a picker destroyed before its list is here draws none', 0.2, async function () { try {
   if (!made || typeof made.create !== 'function') return false;
   let arrive = null;
   hold = new Promise(function (r) { arrive = r; });
@@ -164,4 +164,5 @@ test.run('a picker destroyed before its list is here draws none', 0.2, async fun
   hold = null;
   await settle();
   return lists.length === 4 ? true : false;
+} finally { delete global.document; delete global.window; }
 });
