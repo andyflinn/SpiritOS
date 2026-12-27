@@ -7,7 +7,10 @@ const { providedNode, labCall } = LOADER.requireScript('spirit/testicle/headLess
 
 const API = 'spirit/api/openaichat';
 const W = { node: null, one: '', two: '', first: '', second: '' };
-test.after(async function () { try { if (W.node) await W.node.release(); } catch (e) {  } });
+test.after(async function () {
+  try { if (W.two) await call('spirit.provider.delete', { id: W.two }); } catch (e) {  }
+  try { if (W.node) await W.node.release(); } catch (e) {  }
+});
 
 async function call(name, args) {
   if (!W.node || !W.node.up) return { status: 0, body: null, text: '' };
@@ -18,11 +21,25 @@ const ok = function (r) { return r.status === 200 && !!r.body && r.body.ok !== f
 const refused = function (r) { return !!r.body && r.status >= 400 && r.status < 500 && !/^no-such-(verb|branch)$/.test(String(r.body.code || '')); };
 const idOf = function (r) { return ok(r) && typeof r.body.id === 'string' ? r.body.id : ''; };
 const row = async function (id) { const r = await ask('get', { id: id }); return ok(r) ? r.body : null; };
+async function cleared() {
+  for (let i = 0; i < 50; i++) {
+    const o = await ask('search', { text: '' });
+    const p = await call('spirit.provider.search', { text: '' });
+    const offers = (ok(o) && Array.isArray(o.body.items) && o.body.items) || [];
+    const providers = (ok(p) && Array.isArray(p.body.items) && p.body.items) || [];
+    if (!ok(o) || !ok(p)) return false;
+    if (!offers.length && !providers.length) return true;
+    for (const x of offers) await ask('delete', { id: x.key });
+    for (const x of providers) await call('spirit.provider.delete', { id: x.key });
+  }
+  return false;
+}
 const full = function (provider, more) { return Object.assign({ api: API, provider: provider, icon: '💬', label: 'chat' }, more || {}); };
 
 test.run('a scratch node comes up, with two provider rows', 0.2, async function () {
   W.node = await providedNode();
   if (!W.node || !W.node.up) return false;
+  if (!(await cleared())) return false;
   W.one = idOf(await call('spirit.provider.add', { icon: '🦙', label: 'one', url: 'http://127.0.0.1:8888/v1' }));
   W.two = idOf(await call('spirit.provider.add', { icon: '☁', label: 'two', url: 'http://127.0.0.1:9999/v1' }));
   return (W.one !== '' && W.two !== '') || false;
