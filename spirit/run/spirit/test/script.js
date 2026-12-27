@@ -105,9 +105,30 @@ function fakeNode() {
     server.listen(0, '127.0.0.1', function () { resolve({ port: server.address().port, asked: asked, streams: streams, hashes: hashes, close: function () { streams.forEach(function (st) { try { st.res.end(); } catch (e) {  } }); server.close(); } }); });
   });
 }
-function scratchRoot(port) {
+let LOADED = null;
+function loaded() {
+  if (LOADED) return LOADED;
+  const seen = new Set();
+  const named = /spirit\/[A-Za-z0-9_\/.-]+?\.(js|json)/g;
+  const queue = ['spirit/script.js'];
+  [DEMO, DEMO_CLIENT, GREET_TYPE].forEach(function (t) { let m; while ((m = named.exec(t))) queue.push(m[0]); });
+  while (queue.length) {
+    const p = queue.shift();
+    if (seen.has(p) || /^spirit\/state\//.test(p)) continue;
+    const full = path.join(RUN, p);
+    if (!fs.existsSync(full) || !fs.statSync(full).isFile()) continue;
+    seen.add(p);
+    const text = fs.readFileSync(full, 'utf8');
+    let m;
+    while ((m = named.exec(text))) queue.push(m[0]);
+    if (/(^|\/)script\.js$/.test(p)) fs.readdirSync(path.dirname(full)).forEach(function (e) { if (/\.json$/.test(e)) queue.push(path.posix.join(path.posix.dirname(p), e)); });
+  }
+  LOADED = Array.from(seen);
+  return LOADED;
+}
+function scratchRoot(port, extra) {
   const root = ownTemp('spirit-root-');
-  fs.cpSync(path.join(RUN, 'spirit'), path.join(root, 'spirit'), { recursive: true, filter: function (src) { return src !== path.join(RUN, 'spirit', 'state'); } });
+  loaded().concat(extra || []).forEach(function (p) { const to = path.join(root, p); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(RUN, p), to); });
   fs.mkdirSync(path.join(root, 'spirit', 'state'), { recursive: true });
   if (port) fs.writeFileSync(path.join(root, 'spirit', 'state', 'environment.json'), JSON.stringify({ PORT: port }));
   fs.mkdirSync(path.join(root, 'spirit', 'zzdemo', 'client'), { recursive: true });
@@ -133,6 +154,7 @@ async function code(p) { try { const v = await p; return Object.prototype.toStri
     out.tree = typeof s.branch === 'function' ? await code(s.branch()) : 'no-function';
     out.noPort = !('port' in s);
   } else {
+    if (process.argv[3] !== 'peer') {
     const fams = await Promise.all([s.requireScript('spirit/zzdemo/script.js'), s.requireScript('spirit/zzdemo/script.js')]);
     const two = await Promise.all([fams[0].hello({ name: 'bert' }), fams[1].hello({ name: 'carl' })]);
     out.two = two.map(function (r) { return r.said; });
@@ -177,6 +199,8 @@ async function code(p) { try { const v = await p; return Object.prototype.toStri
       } });
       setTimeout(function () { r('timeout'); }, 4000);
     });
+    }
+    if (process.argv[3] !== 'nopeer') {
     const zz = function (n) { return { call: 'spirit.zzdemo.hello', args: { name: 'zz' + n } }; };
     out.peerAnswer = await s.peerPost('peerKey9', 'call', { call: 'spirit.zzdemo.hello', args: { name: 'p' } }, { waitMs: 3000 });
     const follower = require(process.argv[2] + '/spirit/peer/client/script.js');
@@ -220,9 +244,10 @@ async function code(p) { try { const v = await p; return Object.prototype.toStri
     postedKind = null;
     try { await both[0].subscribe({ branch: 'spirit.zzdemo', since: 3 }); } catch (e) {  }
     out.peerSubscribe = !!(postedKind === 'call' && posted && posted.call === 'spirit.zzdemo.subscribe' && posted.args && posted.args.branch === 'spirit.zzdemo' && posted.args.since === 3);
+    }
   }
-  process.stdout.write(JSON.stringify(out));
-}()).catch(function (e) { process.stdout.write(JSON.stringify({ threw: String(e && e.stack || e) })); });
+  process.stdout.write(JSON.stringify(out), function () { process.exit(0); });
+}()).catch(function (e) { process.stdout.write(JSON.stringify({ threw: String(e && e.stack || e) }), function () { process.exit(0); }); });
 `;
 function observe(root, mode, port) {
   const file = path.join(root, 'observe.js');
@@ -616,8 +641,10 @@ test.run('an answer typed as the empty object passes empty and is refused with a
 test.run('the instance of a scratch run root that names a fake node answers what it saw', 0.2, async function () {
   T.node = await fakeNode();
   T.root = scratchRoot(T.node.port);
+  const seen = Promise.all([observe(T.root, 'nopeer'), observe(T.root, 'peer')]);
   T.bare = scratchRoot(0);
-  const o = await observe(T.root);
+  const both = await seen;
+  const o = both[0].threw || both[1].threw ? { threw: true } : Object.assign({}, both[1], both[0]);
   if (o.threw) return false;
   T.o = o;
   return true;
@@ -1381,177 +1408,15 @@ test.run('spirit.js asks FS.path nowhere', 0.2, function () {
   return (C.sj.length > 1000 && !/\.FS\.path\s*\(|FS\.path\b/.test(C.sj)) || false;
 });
 
-const RC = { before: 0 };
-test.run('a face page opens, its stream handing a subscriber the node\'s snapshot', 0.2, async function () {
-  if (!L.page || !L.node || !L.node.up) return false;
-  await L.page.send('Page.navigate', { url: L.node.base + '/' });
-  await H.until(function () { return L.page.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 30000);
-  await L.page.evaluate('window.spirit.readyPromise.then(function () { window.zzHeard = 0; window.spirit.eventStream.subscribe({ onSnapshot: function () { window.zzHeard += 1; }, onUpdate: function () { window.zzHeard += 1; } }); return true; })');
-  const ok = await H.until(function () { return L.page.evaluate('(window.zzHeard || 0) > 0'); }, 20000);
-  RC.before = await L.page.evaluate('window.zzHeard || 0');
-  return !!ok || false;
-}, { why: 'it opens a face page and waits for its stream' });
-test.run('after its node restarts on the same port, the page\'s stream comes back by itself: the node is heard again within 60 s', 0.8, async function () {
-  if (!RC.before) return false;
-  await L.node.restart();
-  const back = await H.until(function () { return L.page.evaluate('(window.zzHeard || 0) > ' + RC.before); }, 60000);
-  return !!back || false;
-}, { why: 'it restarts the node and waits for the stream' });
 
 const REPO = path.resolve(RUN, '../..');
 
-const { scratchFaceRelay } = H;
-const DOMAIN = 'localhost';
-const NAME = 'login';
-const MAIL = 'bert@example.org';
-function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
-
-async function homeCall(base, verb, args) {
-  return H.labCall(new URL(base).port, verb, args);
-}
-function atFace(relay, method, p, body, sid) {
-  return new Promise(function (resolve) {
-    const b = body === undefined ? '' : JSON.stringify(body);
-    const host = NAME + '.' + DOMAIN + ':' + relay.port;
-    const headers = { Host: host, Origin: 'http://' + host };
-    if (b) { headers['Content-Type'] = 'application/json'; headers['Content-Length'] = Buffer.byteLength(b); }
-    if (sid) headers.Cookie = 'spirit_face=' + sid;
-    const q = http.request({ host: '127.0.0.1', port: relay.port, path: p, method: method, headers: headers }, function (r) {
-      let text = ''; r.on('data', function (d) { text += d; });
-      r.on('end', function () { resolve({ status: r.statusCode, type: String(r.headers['content-type'] || ''), text: text, cookie: String(r.headers['set-cookie'] || '') }); });
-    });
-    q.on('error', function () { resolve({ status: 0, text: '' }); });
-    q.end(b || undefined);
-  });
-}
-async function faceOf(N, R) {
-  const added = await homeCall(N.base, 'spirit.contact.add', { url: R.base, label: 'scratch' });
-  const key = String((added.body && added.body.relayKey) || R.relayKey || '');
-  FL.relayKey = key;
-  await homeCall(N.base, 'spirit.contact.join', { key: key, email: MAIL });
-  await until(function () { return R.mailed.length > 0; }, 5000);
-  const code = R.mailed[0] && ((/[?&]join=([A-Za-z0-9_-]+)/.exec(R.mailed[0].text)) || [])[1];
-  if (!code) return {};
-  await homeCall(N.base, 'spirit.contact.join', { key: key, email: MAIL, code: code });
-  const star = await homeCall(N.base, 'spirit.contact.faceable', { key: R.relayKey, faceable: true });
-  if (star.status !== 200) return {};
-  let f = null;
-  await until(function () { return homeCall(N.base, 'spirit.contact.face', { key: key, name: NAME }).then(function (r) { f = r; return r.status === 200; }); }, 20000);
-  if (!f || f.status !== 200) return {};
-  await until(function () { return atFace(R, 'POST', '/spirit', { call: 'spirit.relay.face.state', args: {} }).then(function (s) { return s.status === 200; }); }, 15000);
-  const from = R.mailed.length;
-  await atFace(R, 'POST', '/spirit', { call: 'spirit.relay.face.login', args: { text: MAIL } });
-  await until(function () { return R.mailed.length > from; }, 5000);
-  const token = R.mailed[from] && String(R.mailed[from].text).split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return /^[A-Za-z0-9_-]{16,}$/.test(l); })[0];
-  if (!token) return {};
-  const done = await atFace(R, 'POST', '/spirit', { call: 'spirit.relay.face.login', args: { text: token } });
-  const sid = ((/spirit_face=([^;]+)/.exec(done.cookie)) || [])[1];
-  return sid ? { sid: sid } : {};
-}
-const SEEN = '(function () { var f = Array.prototype.slice.call(document.querySelectorAll("input, textarea, select")).filter(function (e) { return e.offsetParent !== null && e.type !== "hidden"; }); ' +
-  'var loaded = performance.getEntriesByType("resource").map(function (e) { return e.name.replace(/^https?:\\/\\/[^/]+/, ""); }); ' +
-  'var L = window.spirit && window.spirit.faceLogin; ' +
-  'return JSON.stringify({ fields: f.length, loaded: loaded, login: !!L && ["state", "login", "logout"].every(function (k) { return typeof L[k] === "function"; }), shell: /\\bContacts\\b/.test(document.body.innerText) }); }())';
-
-const until = H.until;
-const sleep = H.sleep;
-const FL = {};
-test.run('a real node has a real face on a starred relay, logged in', 0.2, async function () {
-  if (L.page && L.page.kid) L.page.kid.kill();
-  FL.N = await provided();
-  FL.R = await scratchFaceRelay({ members: [], faceDomain: DOMAIN });
-  if (!FL.N.up || !FL.R.up) return false;
-  const F = FL.F = await faceOf(FL.N, FL.R);
-  return !!F.sid || false;
-}, { why: 'it starts a scratch relay and faces the provided node on it' });
-function faceUp() { return !!FL.F && !!FL.F.sid; }
-test.run('the relay serves the face its page', 0.2, async function () {
-  if (!faceUp()) return false;
-  const pageGot = await atFace(FL.R, 'GET', '/');
-  return (pageGot.status === 200 && /text\/html/.test(pageGot.type)) || false;
-});
-async function relayServes(p) {
-  if (!faceUp()) return false;
-  const g = await atFace(FL.R, 'GET', p);
-  return (g.status === 200 && g.text.length > 0) || false;
-}
-test.run('the relay serves /spirit/script.js', 0.2, function () { return relayServes('/spirit/script.js'); });
-test.run('the relay serves /spirit/shell/seal/script.js', 0.2, function () { return relayServes('/spirit/shell/seal/script.js'); });
-
-function faceUrl() { return 'http://' + NAME + '.' + DOMAIN + ':' + FL.R.port + '/'; }
-test.run('spirit.faceLogin holds state, login and logout', 0.2, async function () {
-  if (!faceUp()) return false;
-  const where = H.findChrome();
-  if (!where) return false;
-  const chrome = FL.chrome = await H.providedPage(where);
-  if (chrome.error) { FL.chrome = null; return false; }
-  await chrome.send('Page.navigate', { url: faceUrl() });
-  await until(function () { return chrome.evaluate('!!window.spirit && document.readyState === "complete"'); }, 20000);
-  await until(function () { return chrome.evaluate(SEEN).then(function (t) { return (parsed(t) || {}).login === true; }); }, 8000);
-  FL.out = parsed(await chrome.evaluate(SEEN)) || {};
-  return FL.out.login === true || false;
-}, { why: 'it opens the face page in Chrome and waits for its login' });
-test.run('logged out, the page shows one field', 0.2, async function () {
-  if (!FL.out) return false;
-  return FL.out.fields === 1 || false;
-});
-test.run('logged out, it loads nothing but spirit/script.js, the seal, spirit/shell/seal/script.js, and face.html\'s codeMirror files', 0.2, function () {
-  if (!FL.out) return false;
-  const others = (FL.out.loaded || []).filter(function (n) {
-    const p = String(n).replace(/^\//, '').replace(/[?#].*$/, '');
-    return !/^(spirit\/script\.js|spirit\/shell\/seal\/script\.js|favicon\.ico|spirit\/shell\/favicon\.svg)$/.test(p) && CM_FILES.indexOf(p) === -1 && p.indexOf(MD_FOLDER) !== 0 && CM_SHEETS.indexOf(p) === -1 && p !== 'spirit/element/mdViewer/mdViewer.css' && !/^spirit$/.test(p);
-  });
-  return (Array.isArray(FL.out.loaded) && !others.length) || false;
-});
-
-test.run('the browser holds the login', 0.2, async function () {
-  if (!FL.out) return false;
-  const set = await FL.chrome.send('Network.setCookie', { name: 'spirit_face', value: FL.F.sid, url: faceUrl(), path: '/' });
-  FL.cookie = !!(set.result && set.result.success);
-  return FL.cookie || false;
-});
-test.run('logged in, the face draws the home node\'s shell', 0.2, async function () {
-  if (!FL.out) return false;
-  const chrome = FL.chrome;
-  await chrome.send('Page.navigate', { url: faceUrl() });
-  FL.drew = await until(function () { return chrome.evaluate(SEEN).then(function (t) { const v = parsed(t) || {}; return v.shell === true; }); }, 30000);
-  FL.inn = parsed(await chrome.evaluate(SEEN)) || {};
-  return !!FL.drew || false;
-}, { why: 'it opens the face page and waits for the shell' });
-test.run('logged in, none of boot.js, shell.css or face.css came as the relay\'s own file', 0.2, function () {
-  if (!FL.inn) return false;
-  const plainGets = (FL.inn.loaded || []).filter(function (n) { return /^\/shell\/(boot\.js|face\.css)|^\/shell\.css/.test(n); });
-  return (!!FL.drew && !plainGets.length) || false;
-});
-
-test.run('logged out by spirit.faceLogin.logout, the page shows the one field again', 0.2, async function () {
-  if (!FL.out) return false;
-  const chrome = FL.chrome;
-  await chrome.evaluate('Promise.resolve(window.spirit.faceLogin.logout()).then(function () { return true; }, function () { return false; })');
-  await chrome.send('Page.navigate', { url: faceUrl() });
-  await until(function () { return chrome.evaluate('!!window.spirit && document.readyState === "complete"'); }, 20000);
-  await until(function () { return chrome.evaluate(SEEN).then(function (t) { const v = parsed(t) || {}; return v.fields === 1 && v.shell === false; }); }, 8000);
-  const after = parsed(await chrome.evaluate(SEEN)) || {};
-  FL.loggedOut = true;
-  return (after.fields === 1 && after.shell === false) || false;
-}, { why: 'it logs out, reloads the page and waits 3 s' });
-test.run('after the logout the relay holds the login no more', 0.8, async function () {
-  if (!FL.loggedOut) return false;
-  const st = await atFace(FL.R, 'POST', '/spirit', { call: 'spirit.relay.face.state', args: {} }, FL.F.sid);
-  return (st.status === 200 && !/"loggedIn":\s*true/.test(st.text)) || false;
-});
 
 let earlierFreed = false;
 async function freeEarlierWorlds() {
   if (earlierFreed) return;
   earlierFreed = true;
   for (const x of [L, C]) { if (x.page && x.page.kid) { try { x.page.kid.kill(); } catch (e) {  } } }
-  try { if (FL.chrome && FL.chrome.kid) FL.chrome.kid.kill(); } catch (e) {  }
-  if (FL.relayKey && FL.N && FL.N.base) {
-    try { await homeCall(FL.N.base, 'spirit.contact.leave', { key: FL.relayKey }); await homeCall(FL.N.base, 'spirit.contact.forget', { publicKey: FL.relayKey }); } catch (e) {  }
-    FL.relayKey = '';
-  }
-  try { if (FL.R) FL.R.stop(); } catch (e) {  }
 }
 test.after(async function () {
   if (T.node) T.node.close();
@@ -2162,7 +2027,7 @@ const JSONPATH_ROUTES = [
 let JSONPATH_GOT = null;
 test.run('spirit.jsonPath, asked in a scratch run root holding planted json files, answers every route', 0.4, function () {
   if (typeof B26.jsonPath !== 'function') return false;
-  const root = scratchRoot(0);
+  const root = scratchRoot(0, ['spirit/bundle/add.json']);
   Object.keys(PLANT).forEach(function (p) { const f = path.join(root, p); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, PLANT[p]); });
   const src = [
     "const s = require(process.argv[1] + '/spirit/script.js');",

@@ -31,6 +31,24 @@ test.run('the node started again is noted as the lab node\'s, so the world\'s re
   const now = pidOf(RS.n);
   return (!!now && now !== RS.pid) || false;
 });
+const RC = { before: 0 };
+test.run('a face page opens, its stream handing a subscriber the node\'s snapshot', 0.2, async function () {
+  RC.node = await H.providedNode({});
+  RC.page = await H.providedPage(H.findChrome());
+  if (!RC.node.up || !RC.page || RC.page.error) return false;
+  await RC.page.send('Page.navigate', { url: RC.node.base + '/' });
+  await H.until(function () { return RC.page.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 30000);
+  await RC.page.evaluate('window.spirit.readyPromise.then(function () { window.zzHeard = 0; window.spirit.eventStream.subscribe({ onSnapshot: function () { window.zzHeard += 1; }, onUpdate: function () { window.zzHeard += 1; } }); return true; })');
+  const ok = await H.until(function () { return RC.page.evaluate('(window.zzHeard || 0) > 0'); }, 20000);
+  RC.before = await RC.page.evaluate('window.zzHeard || 0');
+  return !!ok || false;
+}, { why: 'it opens a face page and waits for its stream' });
+test.run('after its node restarts on the same port, the page\'s stream comes back by itself: the node is heard again within 60 s', 0.8, async function () {
+  if (!RC.before) return false;
+  await RC.node.restart();
+  const back = await H.until(function () { return RC.page.evaluate('(window.zzHeard || 0) > ' + RC.before); }, 60000);
+  return !!back || false;
+}, { why: 'it restarts the node and waits for the stream' });
 const parentOf = function (pid) {
   try {
     if (process.platform === 'win32') return Number(jobRun.runSync({ command: 'powershell', args: ['-NoProfile', '-Command', '(Get-CimInstance Win32_Process -Filter "ProcessId=' + pid + '").ParentProcessId'] }).stdout.trim());
@@ -587,7 +605,7 @@ test.run('a second scratch node, zzbee, comes up with the relay on its list and 
   await ONE.b.restart();
   ONE.streamB = listenNA(ONE.b);
   return true;
-}, { why: 'it starts a scratch node and restarts it' });
+}, { setup: true, why: 'it starts a scratch node and restarts it' });
 test.run('a claim on the relay writes the member\'s row in the relay\'s contact table, flagged member', 0.6, async function () {
   return !!(await rowUntil(NA.ka, function (x) { return x.member === true; }, 5000)) || false;
 }, { why: 'it reads the relay\'s node.db for up to 5 s' });
@@ -680,7 +698,7 @@ test.run('a relay of one seat, owned by the same node, takes its owner\'s claim 
   NA.stream = listenNA(NA.a);
   P11.seated = await claimed(NA.a, { key: P11.rk, name: 'zzone' });
   return P11.seated || false;
-}, { why: 'it starts a scratch relay, restarts the owner\'s node and seats it' });
+}, { setup: true, why: 'it starts a scratch relay, restarts the owner\'s node and seats it' });
 test.run('past its one seat, the relay refuses the owner\'s invite as full', 0.6, async function () {
   if (!P11.seated) return false;
   const r = await askNA(NA.a, 'spirit.peer.post', { to: P11.rk, text: JSON.stringify({ app: 'relay', body: { invite: { label: 'zztwo', days: 1 } } }) });
@@ -1162,3 +1180,5 @@ test.run('the report of a script that throws while it loads holds that error amo
   return (!!r && Array.isArray(r.loadErrors) && r.loadErrors.some(function (m) { return /zz load fails/.test(m); }) && JSON.stringify(r.exposed) === '[]') || false;
 }, { why: 'it starts a real node and a Chrome page' });
 });
+
+test.after(function () { try { if (RC.page && RC.page.sock) RC.page.sock.close(); } catch (e) {  } });
