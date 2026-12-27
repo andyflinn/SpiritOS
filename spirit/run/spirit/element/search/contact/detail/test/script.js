@@ -868,6 +868,7 @@ const starred = async function (k) { const a = await home(S.N.base, 'spirit.cont
 
 test.after(async function () {
   try { if (S.stream) S.stream.stop(); } catch (e) {  }
+  try { if (S.N && S.N.up) await noScratchRelays(S.N.base); } catch (e) {  }
   const chrome = S.chrome || S.chromeTried;
   try { if (chrome && chrome.sock) chrome.sock.close(); if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) {  }
   try { if (chrome && chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) {  }
@@ -875,10 +876,20 @@ test.after(async function () {
   S.others.forEach(function (o) { try { o.stop(); } catch (e) {  } });
 });
 
+async function noScratchRelays(base) {
+  const r = await home(base, 'spirit.contact.search', { q: '*', relay: true });
+  if (r.status !== 200 || !r.body || !Array.isArray(r.body.items)) return false;
+  for (const i of r.body.items) {
+    let row = {}; try { row = JSON.parse(i.label); } catch (e) { row = {}; }
+    if (row.relay === true && /^http:\/\/127\.0\.0\.1:/.test(String(row.url || ''))) await home(base, 'spirit.contact.forget', { publicKey: i.key });
+  }
+  return true;
+}
 test.run('the relay mails a join code', 0.2, async function () {
   S.N = await providedNode({});
   S.R = await scratchFaceRelay({ members: [] });
   if (!S.N.up || !S.R.up) return false;
+  if (!(await noScratchRelays(S.N.base))) return false;
   S.me = (await home(S.N.base, 'spirit.card')).body.publicKey;
   S.stream = stream(S.N.base);
   S.key = S.R.relayKey;
