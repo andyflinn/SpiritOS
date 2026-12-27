@@ -20,7 +20,6 @@ function guard(parent, child, remove) {
   try { const g = cp.spawn(process.execPath, ['-e', code, String(parent), String(child), JSON.stringify(remove || [])], { stdio: 'ignore', detached: true, windowsHide: true }); g.unref(); return g.pid || 0; } catch (e) { return 0; }
 }
 
-const EXIT_FLUSH_MS = 300;
 
 function note(env, pid, o) {
   const dir = env && env.SPIRIT_RUN_PIDS;
@@ -74,7 +73,7 @@ function run(options) {
   });
   child.on('exit', function (code) {
     guardDone();
-    setTimeout(function () { rest(); finish(code); }, EXIT_FLUSH_MS);
+    setImmediate(function () { setImmediate(function () { rest(); finish(code); }); });
   });
   if (o.limitMs > 0) timer = setTimeout(function () { stop('limit'); }, o.limitMs);
   return {
