@@ -111,9 +111,10 @@ function replyTypeOf(at) {
 }
 function callbackFault(type, value) {
   try {
-    spirit.requireScript(CALLBACK).isValid(value);
+    const base = spirit.requireScript(CALLBACK);
+    base.isValid(value);
     spirit.requireScript(type).isValid(value);
-    spirit.requireScript(spirit.requireScript(CALLBACK).members.head).isValid(value.head);
+    spirit.requireScript(base.members.head).isValid(value.head);
     return null;
   } catch (e) { return e; }
 }
