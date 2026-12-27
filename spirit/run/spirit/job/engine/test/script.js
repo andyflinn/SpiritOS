@@ -806,7 +806,10 @@ function bootPart() {
     return i !== -1 && path.resolve(String(a[i + 1])) === path.resolve(B.run, ...SPIRIT.statePath('spirit/app/chat').split('/'), 'data');
   });
   test.run('at boot, the job engine does not start an app server switched off: chat, off in its node.json', 0.2, async function () {
-    const off = await booted(bootTree(false, false));
+    const port = new URL(process.env.SPIRIT_MOUNT_BASE).port;
+    if ((await H.labCall(port, 'spirit.app.active', { key: 'spirit.app.chat', active: false })).status !== 200) return false;
+    let off = null;
+    try { off = await booted(bootTree(false, false)); } finally { await H.labCall(port, 'spirit.app.active', { key: 'spirit.app.chat', active: true }); }
     return !off.failed && !off.chat && off.jobs.indexOf('spirit.app.chat') === -1;
   }, { why: 'it boots a job engine in a process of its own, its process start stood in' });
   if (process.platform !== 'win32') {
