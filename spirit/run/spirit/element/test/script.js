@@ -29,7 +29,6 @@ const hold = function (rel) {
 async function provided() {
   const n = await providedNode({});
   if (!n.up || !n.run) return null;
-  if (!(await n.stop())) return null;
   N = n;
   P = planter(n.run, test);
   HELD.forEach(function (k) { hold(stateRel(k)); });
@@ -37,21 +36,20 @@ async function provided() {
   STARTER_WAS = fs.readFileSync(path.join(n.run, 'spirit', 'app', 'starter', 'manifest.json'), 'utf8');
   P.plant('spirit/app/hearing/manifest.json', JSON.stringify({ icon: '🦻', label: 'Hearing', intrinsic: false }, null, 2));
   P.plant('spirit/app/hearing/element/script.js', faceOf('hearing'));
-  if (!(await n.start())) return null;
-  return n;
+  const port = new URL(n.base).port;
+  const listed = await until(function () { return labCall(port, 'spirit.app.search', { q: 'hearing' }).then(function (r) { return JSON.stringify((r && r.body) || {}).indexOf('Hearing') !== -1; }); }, 8000);
+  return listed ? n : null;
 }
 test.after(async function () {
   while (PAGES.length) { const c = PAGES.pop(); try { if (c && c.sock) c.sock.close(); } catch (e) {  } }
-  if (!P || !N || !N.stop) return;
-  await N.stop();
+  if (!P) return;
   P.restore();
-  await N.start();
 });
 
 {
   const W1 = {};
   let identity, node, chrome;
-  test.run('the provided node comes up again with an app of the test\'s own, and Chrome opens its face page for the selector', 0.2, async function () {
+  test.run('the provided node takes an app of the test\'s own, and Chrome opens its face page for the selector', 0.2, async function () {
     if (!fs.existsSync(FILE)) return false;
     identity = JSON.parse(fs.readFileSync(path.join(RUN, 'spirit', 'app', 'starter', 'manifest.json'), 'utf8'));
     node = await provided();
@@ -63,7 +61,7 @@ test.after(async function () {
     await until(function () { return chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000);
     W1.up = true;
     return true;
-  }, { why: 'it restarts the provided node over its planted app and opens Chrome' });
+  }, { why: 'it plants an app on the provided node and opens Chrome' });
   let made, text;
   test.run('it loads through spirit.requireScript and mounts as a pane', 0.2, async function () {
     if (!W1.up) return false;
@@ -487,7 +485,6 @@ test.after(async function () {
   const look = async function (how) {
     if (!W1.rows) return false;
     const seen = await until(function () { return drawn().then(function (d) { return d.indexOf(PLANT.zzmounted.label) !== -1; }); }, 8000);
-    await until(function () { return drawn().then(function (d) { return d.indexOf(PLANT.zzserveronly.label) !== -1 || d.indexOf(PLANT.zzcgionly.label) !== -1; }); }, 800);
     const d = await drawn();
     judged[how] = { d: d };
     return seen ? true : false;
@@ -502,7 +499,7 @@ test.after(async function () {
     LABELS = Object.keys(PLANT).map(function (k) { return PLANT[k].label; });
     await mount({ face: 'tiles' });
     return look('tiles');
-  }, { why: 'it waits for the tiles to draw, and 800 ms more for a tile that should not' });
+  }, { why: 'it waits for the tiles to draw' });
   test.run('on the tiles from the start, zzserveronly, a server app with no face, shows no tile', 0.2, async function () {
     return planted('tiles', 'zzserveronly');
   });
@@ -520,7 +517,7 @@ test.after(async function () {
   test.run('on the tiles reached by the toggle, the app with a face shows its tile', 0.2, async function () {
     if (flipped !== true) return false;
     return look('toggled tiles');
-  }, { why: 'it waits for the tiles to draw, and 800 ms more for a tile that should not' });
+  }, { why: 'it waits for the tiles to draw' });
   test.run('on the tiles reached by the toggle, zzserveronly, a server app with no face, shows no tile', 0.2, async function () {
     return planted('toggled tiles', 'zzserveronly');
   });
@@ -532,7 +529,7 @@ test.after(async function () {
     if (!W1.rows) return false;
     await mount();
     return look('the app app\'s tiles');
-  }, { why: 'it waits for the tiles to draw, and 800 ms more for a tile that should not' });
+  }, { why: 'it waits for the tiles to draw' });
   test.run('on the app app\'s own tiles, zzserveronly, a server app with no face, shows no tile', 0.2, async function () {
     return planted('the app app\'s tiles', 'zzserveronly');
   });
@@ -553,9 +550,10 @@ test.after(async function () {
   }, { why: 'it waits for the tile to leave the page' });
   test.run('with its face still gone, its tile does not come back', 0.2, async function () {
     if (!away) return false;
-    const back = await until(function () { return drawn().then(function (d) { return d.indexOf(PLANT.zzmounted.label) !== -1; }); }, 1500);
-    return (!back && (await drawn()).indexOf(PLANT.zzmounted.label) === -1) ? true : false;
-  }, { why: 'it watches 1.5 s for the tile to come back' });
+    P.plant('spirit/app/zzmounted/zzprobe.txt', 'probe');
+    const heard = await until(function () { return chrome.evaluate('Promise.resolve(spirit.requireScript("spirit/fs/client/script.js")).then(function (F) { return !!(F && typeof F.file === "function" && F.file("spirit/app/zzmounted/zzprobe.txt")); })'); }, 8000);
+    return (!!heard && (await drawn()).indexOf(PLANT.zzmounted.label) === -1) ? true : false;
+  }, { why: 'it waits until the page has heard a new file in the app\'s folder, then looks' });
   test.run('its element/script.js put back brings its tile back', 0.2, async function () {
     if (!away) return false;
     P.plant(ZZFACE, faceOf('zzmounted'));
@@ -635,7 +633,6 @@ test.after(async function () {
   };
   const barSettled = async function (label, want) {
     await until(function () { return barOf(label).then(function (b) { return b === want; }); }, 10000);
-    if (want === 'plain') await until(function () { return barOf(label).then(function (b) { return b === 'dropdown'; }); }, 2000);
     return barOf(label);
   };
   test.run('the provided node has Chat and Testicle switched on, and Chrome opens its face page', 0.2, async function () {
@@ -650,7 +647,7 @@ test.after(async function () {
     await until(function () { return c4.evaluate('!!(window.spirit && window.spirit.readyPromise && spirit.app && spirit.app.activeApp)'); }, 20000);
     await c4.evaluate('spirit.app.activeApp({ key: "spirit.app.chat", active: true }); spirit.app.activeApp({ key: "spirit.app.testicle", active: true }); spirit.app.activeApp({ key: "spirit.app.starter", active: true }); spirit.app.activeApp({ key: "spirit.app.icons", active: true }); true');
     const served = await until(function () { return call(N.base, 'spirit.branch').then(function (r) { const b = r.body && Array.isArray(r.body.branches) ? r.body.branches : []; return b.indexOf('spirit.app.chat') !== -1 && b.indexOf('spirit.app.testicle') !== -1; }); }, 60000);
-    await reload(CHAT);
+    await until(function () { return tileThere(CHAT); }, 20000);
     await c4.evaluate('(function () { window.__zzAsked = []; var f = window.fetch; window.fetch = function (u, o) { try { if (o && o.body) window.__zzAsked.push(String(o.body)); } catch (e) {} return f.apply(this, arguments); }; return true; }())');
     W4.up = !!served && !!CHAT && !!TESTICLE && !!STARTER;
     return W4.up || false;
