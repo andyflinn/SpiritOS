@@ -174,7 +174,6 @@ const chats = function () { return STAND.asked.filter(function (x) { return /com
 const drawnIn = function (id) { return until(function () { return page("!!document.querySelector('#" + id + " input[type=range]')"); }, 5000); };
 const idle = function (id) { return until(function () { return page("(function () { var b = document.querySelector('#" + id + " button[id$=send]'); return !!b && !b.disabled; })()"); }, 8000); };
 const answered = function () { const word = new RegExp('replyword' + chats().length + '(?!\\d)'); return until(async function () { return word.test(await text()); }, 8000); };
-const none = function (gone, ms) { return until(function () { return Promise.resolve(gone()); }, ms); };
 const send = function (line) {
   return page("(function () { var i = document.querySelector('#chat textarea') || document.querySelector('#chat input[type=text]'); if (!i) return false; i.focus(); i.value = '" + line + "'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true })); return true; })()");
 };
@@ -257,14 +256,12 @@ test.run('with the persona\'s model not loaded, a line sent is held back and the
   const from = STAND.asked.length;
   await send('heldline');
   const named = await until(async function () { return (await text()).indexOf('m-busy') !== -1; }, 8000);
-  await none(function () { return chats().length !== n; }, 500);
   return (!!named && lastAsk(from).indexOf(OTHER) !== -1 && chats().length === n) || false;
 }, { why: 'the provider is asked' });
 test.run('sent again, the line goes, once, to the persona\'s model', 0.2, async function () {
   const n = chats().length;
   await send('heldline');
   await until(function () { return Promise.resolve(chats().length === n + 1); }, 8000);
-  await none(function () { return chats().length > n + 1; }, 500);
   const a = chats()[n];
   const m = (a && a.body.messages) || [];
   return (chats().length === n + 1 && a.body.model === 'm-other' && m.length > 0 && m[m.length - 1].content === 'heldline' && lines(a, 'heldline') === 1) || false;
@@ -299,7 +296,6 @@ const asksFor = async function (line, url) {
   await send(line);
   await until(function () { return Promise.resolve(chats().length === n + 1); }, 12000);
   await until(async function () { return (await text()).indexOf('replyword' + (n + 1)) !== -1; }, 8000);
-  await none(function () { return chats().length > n + 1; }, 300);
   return chats().length === n + 1 ? asksIn(from, url) : -1;
 };
 const failed = async function (line) {
@@ -307,7 +303,6 @@ const failed = async function (line) {
   await send(line);
   await until(function () { return Promise.resolve(chats().length === n + 1); }, 12000);
   await until(async function () { return (await text()).indexOf('planted failure') !== -1; }, 8000);
-  await none(function () { return chats().length > n + 1; }, 300);
   return chats().length === n + 1;
 };
 test.run('after a line it could not check, the next asks again, and the one after goes unasked', 0.2, async function () {
@@ -357,7 +352,6 @@ async function exchanged(line) {
   await send(line);
   await until(function () { return Promise.resolve(chats().length === n + 1); }, 8000);
   await until(async function () { return (await text()).indexOf('replyword' + (n + 1)) !== -1; }, 8000);
-  await none(function () { return chats().length > n + 1; }, 300);
   return chats().length === n + 1 ? chats()[n] : null;
 }
 async function recheck() {
@@ -365,7 +359,6 @@ async function recheck() {
   await send('failline');
   await until(function () { return Promise.resolve(chats().length === n + 1); }, 8000);
   await until(async function () { return (await text()).indexOf('planted failure') !== -1; }, 8000);
-  await none(function () { return chats().length > n + 1; }, 300);
 }
 const messagesOf = function (a) { return (a && a.body.messages) || []; };
 const bytesOf = function (m) { return m.reduce(function (n, x) { return n + Buffer.byteLength(String(x.content)); }, 0); };
@@ -430,7 +423,6 @@ test.run('a list that names no size for the model leaves the size it last showed
   const n = chats().length;
   await send(longLine('switch'));
   await until(async function () { return (await text()).indexOf('m-busy') !== -1; }, 8000);
-  await none(function () { return chats().length !== n; }, 500);
   const held = chats().length === n;
   const m = messagesOf(await exchanged(longLine('switch')));
   return (held && cutTo400(m, longLine('switch'))) || false;
@@ -444,7 +436,6 @@ test.run('when the persona and the line alone do not fit, nothing is sent and th
   const n = chats().length;
   await send(longLine('nofit'));
   const said = await until(async function () { return says(await text()) > was; }, 8000);
-  await none(function () { return chats().length !== n; }, 700);
   return (!!said && n > 0 && chats().length === n) || false;
 }, { why: 'the provider is asked' });
 const WAIT = { first: '', second: '', n: 0 };

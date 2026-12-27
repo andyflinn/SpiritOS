@@ -39,7 +39,7 @@
     if (code === 'no-such-offer' || code === 'api-inactive') return 'the pairing ' + model + ' came from is gone from Providers';
     return whyOf(e);
   }
-  var CHECK_MS = 5000;
+  var CHECK_MS = 3000;
   function loadedFor(chat, answers, offer, name) {
     var timer = null;
     var late = new Promise(function (done) { timer = setTimeout(function () { done(null); }, CHECK_MS); });
