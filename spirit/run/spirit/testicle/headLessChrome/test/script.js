@@ -195,52 +195,7 @@ test.run('a git lock left in every free personal node\'s repo: lab still hands o
   unplant();
   return (gone && r !== 'waiting' && !r.error) || false;
 }, { why: 'a child process asks lab for a tree' });
-const HANDED = {};
-test.run('a node and a Chrome are ready to hand on', 0.2, async function () {
-  const H = require(HELPER);
-  HANDED.node = await H.scratchNode();
-  if (!HANDED.node.up) return false;
-  const port = Number(process.env.SPIRIT_CHROME_PORT) || 0;
-  if (!port) return false;
-  HANDED.chrome = { port: port, close: function () {} };
-  return true;
-}, { why: 'it starts a scratch node and takes the one Chrome testicle provides' });
-test.after(async function () { try { if (HANDED.chrome && HANDED.chrome.close) HANDED.chrome.close(); } catch (e) {  } try { if (HANDED.node && HANDED.node.release) await HANDED.node.release(); } catch (e) {  } });
-test.run('handed a node and a Chrome, scratchNode and providedPage start neither, and answer the handed ones with the tree and servers', 0.4, async function () {
-  if (!HANDED.node || !HANDED.node.up || !HANDED.chrome || HANDED.chrome.error) return false;
-  const code = LOAD_H + '(async function () { const n = await H.scratchNode({ shared: true, servers: ["spirit.app.testicle"] });' +
-    ' const p = await H.providedPage(H.findChrome());' +
-    ' let served = false; for (let i = 0; i < 120 && !served; i++) { served = await fetch(n.base + "/spirit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ call: "spirit.verb", args: { branch: "spirit.app.testicle", which: "" } }) }).then(function (r) { return r.json(); }).then(function (b) { return !!b && Array.isArray(b.verbs) && b.verbs.length > 0; }, function () { return false; }); if (!served) await H.sleep(250); }' +
-    ' const title = p && p.evaluate ? await p.evaluate("1 + 1") : null;' +
-    ' console.log("@@" + JSON.stringify({ base: n.base, run: n.run || "", root: n.root || "", served: served, page: title === 2, port: p && p.port })); try { p.kid.kill(); } catch (e) {} process.exit(0); }());';
-  const kid = nodeChild(['-e', code], { cwd: RUN, env: Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: HANDED.node.base, SPIRIT_MOUNT_RUN: HANDED.node.run, SPIRIT_CHROME_PORT: String(HANDED.chrome.port) }) });
-  kid.closeInput();
-  const own = { nodes: new Set(), chromes: new Set() };
-  let ended = false;
-  const done = kid.done.then(function () { ended = true; });
-  const t0 = Date.now();
-  while (!ended && Date.now() - t0 < 60000) {
-    try {
-      const rows = jobRun.runSync({ command: 'ps', args: ['-eo', 'pid=,ppid=,args='] }).stdout.split('\n');
-      const kids = {}, args = {};
-      rows.forEach(function (l) { const m = /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(l); if (m) { (kids[m[2]] = kids[m[2]] || []).push(m[1]); args[m[1]] = m[3]; } });
-      const walk = function (p) { (kids[p] || []).forEach(function (k) { if (/spirit\/server\/script\.js --port/.test(args[k])) own.nodes.add(k); else if (/chrome/.test(args[k]) && /--headless/.test(args[k]) && !/--type=/.test(args[k])) own.chromes.add(k); walk(k); }); };
-      walk(String(kid.pid));
-    } catch (e) {  }
-    await sleep(50);
-  }
-  if (!ended) { kid.kill(); await done; }
-  const m = /@@(.*)/.exec(kid.out);
-  let r = null; try { r = m ? JSON.parse(m[1]) : null; } catch (e) { r = null; }
-  if (!r) return false;
-  if (own.nodes.size) return false;
-  if (own.chromes.size) return false;
-  if (r.base !== HANDED.node.base) return false;
-  if (path.resolve(String(r.run || '.')) !== path.resolve(HANDED.node.run)) return false;
-  if (!r.served) return false;
-  if (!r.page || String(r.port) !== String(HANDED.chrome.port)) return false;
-  return true;
-}, { why: 'a child process asks a node and a page, watched' });
+const HANDED = { chrome: Number(process.env.SPIRIT_CHROME_PORT) ? { port: Number(process.env.SPIRIT_CHROME_PORT), close: function () {} } : null };
 const pageLeft = async function (end) {
   if (!HANDED.chrome || HANDED.chrome.error) return true;
   const mark = 'zzPage' + end + Date.now();

@@ -32,5 +32,6 @@ The node server's garbage restart check moved here too (Andy, 2026-12-25, Q124: 
 
 ## The test helpers' node checks (moved from spirit/testicle/headLessChrome/test, goal/G49.75, Andy 2026-12-27: "no motherfucking start/stop nodes outslide of the start/stop siote")
 
-- `startNodeOn` on a lab tree, a node asked from inside a lab node's tree, two relays asked at once, `standIn` on a scratch node with the publisher and the node reader on it, the world's reset, the world's hand-outs on asking and its line for a node that does not answer, and `standInOn` switching desk off and on. Titles and asserts as they were.
+- `startNodeOn` on a lab tree, a node asked from inside a lab node's tree, two relays asked at once, `standIn` on a scratch node with the publisher and the node reader on it, the world's reset, the world's hand-outs on asking and its line for a node that does not answer, `standInOn` switching desk off and on, and the node and Chrome handed on to a child, which starts neither. Titles and asserts as they were.
 - This block comes first in the suite. Every block's body runs in one run, and the blocks after it hold four personal nodes until the suite ends, so the check that asks for a node from inside a lab node's tree found none free and was cut. It asks for its host as a lab tree, not a started node, and ends the children that asked as soon as their answers are in.
+- `standInOn` stands alone in a last block at the end of the file: a check cut as hung ends the suite's run, so a cut there stops nothing after it.

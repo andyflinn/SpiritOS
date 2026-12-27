@@ -25,7 +25,7 @@ const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const under = function (p, dir) { const rel = path.relative(dir, String(p || '')); return !!p && !!rel && rel.indexOf('..') !== 0 && !path.isAbsolute(rel); };
 function ask(what, holdMs, plant, from) {
   const fromRun = from || RUN;
-  const code = 'require(' + JSON.stringify(path.join(fromRun, 'spirit', 'script.js')) + '); const H = spirit.requireScript("spirit/testicle/headLessChrome/script.js");' +
+  const code = 'process.on("SIGTERM", function () { process.exit(0); }); require(' + JSON.stringify(path.join(fromRun, 'spirit', 'script.js')) + '); const H = spirit.requireScript("spirit/testicle/headLessChrome/script.js");' +
     '(async function () { const n = await H.' + (what === 'relay' ? 'scratchRelay({ debug: true })' : what === 'tree' ? 'scratchTree()' : 'scratchNode()') + ';' +
     ' const run = n.run || (n.root ? require("path").join(n.root, "spirit", "run") : "");' +
     (plant ? ' try { require("fs").mkdirSync(require("path").join(run, "spirit", "state"), { recursive: true }); require("fs").writeFileSync(require("path").join(run, "spirit", "state", ' + JSON.stringify(plant) + '), "left by a test"); } catch (e) {}' : '') +
@@ -61,7 +61,7 @@ test.run('asked from inside a lab node\'s tree, scratchNode hands out another no
   try { fs.writeFileSync(planted, "'use strict';\n// planted in a lab node's tree\n"); fs.rmSync(gone, { force: true }); } catch (e) { host.kid.kill(); return false; }
   const inner = ask('node', 500, '', h.run);
   const n = await within(inner.got, 120000);
-  inner.kid.kill();
+  try { process.kill(inner.kid.pid, 'SIGTERM'); } catch (e) {  }
   await inner.ended;
   host.kid.kill();
   await host.ended;
@@ -74,7 +74,7 @@ test.run('asked from inside a lab node\'s tree, scratchNode hands out another no
 test.run('two relays asked for at the same moment are two different relays, both from the lab\'s own folder', 0.4, async function () {
   const a = ask('relay', 3000), b = ask('relay', 3000);
   const ra = await within(a.got, 120000), rb = await within(b.got, 120000);
-  a.kid.kill(); b.kid.kill();
+  [a, b].forEach(function (x) { try { process.kill(x.kid.pid, 'SIGTERM'); } catch (e) {  } });
   await Promise.all([a.ended, b.ended]);
   if ([ra, rb].some(function (r) { return !r || r === 'waiting' || r.error; })) return false;
   return (under(ra.root, LAB_NODES) && under(rb.root, LAB_NODES) && ra.root !== rb.root) || false;
@@ -122,8 +122,11 @@ test.run('a node reader on spirit.subscribe hears what publisher sends, on the a
     await PUB.H.publisher(PUB.node, 'spirit.app.testicle').send({ zz: { zzNode: 3 } });
     await Promise.race([reading, PUB.H.sleep(10000)]);
   } catch (e) {  } finally { ctrl.abort(); }
+  const was = PUB.node;
+  PUB.node = null;
+  await was.release();
   return heard || false;
-}, { why: 'it reads the node\'s stream while it publishes' });
+}, { why: 'it reads the node\'s stream while it publishes, then releases the node' });
 test.run('the world, told reset, starts its node again on the same address with spirit/state cleared but its key pair and its port', 0.6, async function () {
   const fs = require('fs');
   const path = require('path');
@@ -189,23 +192,62 @@ test.run('a node that does not answer when a run asks for it is said on the worl
   try { process.kill(pid, 'SIGKILL'); } catch (e) { return false; }
   const got = await w.by('run three');
   const said = JSON.parse((/@@BROKEN (.*)\n/.exec(w.buf) || [])[1] || '{}');
-  return (got.up === false && said.run === 'run three' && said.after === 'run two') || false;
-});
-test.run('standInOn stands an app\'s server in on the provided node and puts the real one back after: its verb answers the fixed answer, then the file is as before and the verb gone', 0.6, async function () {
-  const H = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
-  const node = await H.providedNode({});
-  if (!node.up) return false;
-  const fs = require('fs');
-  const path = require('path');
-  const file = path.join(node.run, 'spirit', 'app', 'desk', 'server', 'script.js');
-  const was = fs.readFileSync(file, 'utf8');
-  const ask = function (call) { return H.labCall(node.port, call).then(function (r) { return r.text; }); };
-  const s = await H.standInOn(node, 'spirit.app.desk', { zzping: { ok: 'zzstood' } });
-  const said = await ask('spirit.app.desk.zzping');
-  await s.undo();
-  const after = await ask('spirit.app.desk.zzping');
-  return (s.up && /zzstood/.test(said) && fs.readFileSync(file, 'utf8') === was && !/zzstood/.test(after)) || false;
-}, { why: 'it stands a server in on the provided node, asks it, and puts the real one back' });
+  const ok = (got.up === false && said.run === 'run three' && said.after === 'run two') || false;
+  const kid = ASKED.kid;
+  ASKED.kid = null;
+  kid.closeInput();
+  await kid.done;
+  return ok;
+}, { why: 'it kills the world\'s node, asks it, then closes the world' });
+const HANDED = {};
+test.run('a node and a Chrome are ready to hand on', 0.2, async function () {
+  const H = require(HELPER);
+  HANDED.node = await H.scratchNode();
+  if (!HANDED.node.up) return false;
+  const port = Number(process.env.SPIRIT_CHROME_PORT) || 0;
+  if (!port) return false;
+  HANDED.chrome = { port: port, close: function () {} };
+  return true;
+}, { why: 'it starts a scratch node and takes the one Chrome testicle provides' });
+test.after(async function () { try { if (HANDED.chrome && HANDED.chrome.close) HANDED.chrome.close(); } catch (e) {  } try { if (HANDED.node && HANDED.node.release) await HANDED.node.release(); } catch (e) {  } });
+test.run('handed a node and a Chrome, scratchNode and providedPage start neither, and answer the handed ones with the tree and servers', 0.4, async function () {
+  if (!HANDED.node || !HANDED.node.up || !HANDED.chrome || HANDED.chrome.error) return false;
+  const code = LOAD_H + '(async function () { const n = await H.scratchNode({ shared: true, servers: ["spirit.app.testicle"] });' +
+    ' const p = await H.providedPage(H.findChrome());' +
+    ' let served = false; for (let i = 0; i < 120 && !served; i++) { served = await fetch(n.base + "/spirit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ call: "spirit.verb", args: { branch: "spirit.app.testicle", which: "" } }) }).then(function (r) { return r.json(); }).then(function (b) { return !!b && Array.isArray(b.verbs) && b.verbs.length > 0; }, function () { return false; }); if (!served) await H.sleep(250); }' +
+    ' const title = p && p.evaluate ? await p.evaluate("1 + 1") : null;' +
+    ' console.log("@@" + JSON.stringify({ base: n.base, run: n.run || "", root: n.root || "", served: served, page: title === 2, port: p && p.port })); try { p.kid.kill(); } catch (e) {} process.exit(0); }());';
+  const kid = nodeChild(['-e', code], { cwd: RUN, env: Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: HANDED.node.base, SPIRIT_MOUNT_RUN: HANDED.node.run, SPIRIT_CHROME_PORT: String(HANDED.chrome.port) }) });
+  kid.closeInput();
+  const own = { nodes: new Set(), chromes: new Set() };
+  let ended = false;
+  const done = kid.done.then(function () { ended = true; });
+  const t0 = Date.now();
+  while (!ended && Date.now() - t0 < 60000) {
+    try {
+      const rows = jobRun.runSync({ command: 'ps', args: ['-eo', 'pid=,ppid=,args='] }).stdout.split('\n');
+      const kids = {}, args = {};
+      rows.forEach(function (l) { const m = /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(l); if (m) { (kids[m[2]] = kids[m[2]] || []).push(m[1]); args[m[1]] = m[3]; } });
+      const walk = function (p) { (kids[p] || []).forEach(function (k) { if (/spirit\/server\/script\.js --port/.test(args[k])) own.nodes.add(k); else if (/chrome/.test(args[k]) && /--headless/.test(args[k]) && !/--type=/.test(args[k])) own.chromes.add(k); walk(k); }); };
+      walk(String(kid.pid));
+    } catch (e) {  }
+    await sleep(50);
+  }
+  if (!ended) { kid.kill(); await done; }
+  const was = HANDED.node;
+  HANDED.node = null;
+  await was.release();
+  const m = /@@(.*)/.exec(kid.out);
+  let r = null; try { r = m ? JSON.parse(m[1]) : null; } catch (e) { r = null; }
+  if (!r) return false;
+  if (own.nodes.size) return false;
+  if (own.chromes.size) return false;
+  if (r.base !== was.base) return false;
+  if (path.resolve(String(r.run || '.')) !== path.resolve(was.run)) return false;
+  if (!r.served) return false;
+  if (!r.page || String(r.port) !== String(HANDED.chrome.port)) return false;
+  return true;
+}, { why: 'a child process asks a node and a page, watched, then the node is released' });
 });
 
 const RS = {};
@@ -1385,3 +1427,21 @@ test.run('the report of a script that throws while it loads holds that error amo
 });
 
 test.after(function () { try { if (RC.page && RC.page.sock) RC.page.sock.close(); } catch (e) {  } });
+
+test.forScript('spirit/testicle/headLessChrome/script.js', function () {
+test.run('standInOn stands an app\'s server in on the provided node and puts the real one back after: its verb answers the fixed answer, then the file is as before and the verb gone', 0.6, async function () {
+  const H = spirit.requireScript('spirit/testicle/headLessChrome/script.js');
+  const node = await H.providedNode({});
+  if (!node.up) return false;
+  const fs = require('fs');
+  const path = require('path');
+  const file = path.join(node.run, 'spirit', 'app', 'desk', 'server', 'script.js');
+  const was = fs.readFileSync(file, 'utf8');
+  const ask = function (call) { return H.labCall(node.port, call).then(function (r) { return r.text; }); };
+  const s = await H.standInOn(node, 'spirit.app.desk', { zzping: { ok: 'zzstood' } });
+  const said = await ask('spirit.app.desk.zzping');
+  await s.undo();
+  const after = await ask('spirit.app.desk.zzping');
+  return (s.up && /zzstood/.test(said) && fs.readFileSync(file, 'utf8') === was && !/zzstood/.test(after)) || false;
+}, { why: 'it stands a server in on the provided node, asks it, and puts the real one back' });
+});
