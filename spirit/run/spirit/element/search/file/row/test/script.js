@@ -211,6 +211,8 @@ test.after(function () {
   try { if (node && node.root) LOADER.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 test.run('a scratch node comes up with its DEBUG on, and Chrome opens the words page', 0.2, async function () {
+  delete global.window;
+  global.spirit = LOADER;
   const chrome = H.findChrome();
   if (!chrome) return false;
   node = await H.providedNode();
