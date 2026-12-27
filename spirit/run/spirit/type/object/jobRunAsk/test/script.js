@@ -8,8 +8,8 @@ const RUN = spirit.runRoot;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/type/object/jobRunAsk/script.js';
 const FILE = path.join(RUN, SUBJECT);
-const MEMBERS = {"job":"spirit/type/string/file/script.js","values":"spirit/type/object/textMap/script.js","files":["spirit/type/object/agentJobFile/script.js?"],"timeBudget":"spirit/type/number/count/script.js?","json":"spirit/type/boolean/script.js?","callback":{"call":"spirit/type/string/route/script.js","args":"spirit/type/object/textMap/script.js","into":"spirit/type/string/word/script.js"}};
-const FULL = {"job":"untitled","values":{},"files":[],"timeBudget":0,"json":false,"callback":{"call":"spirit","args":{},"into":"word"}};
+const MEMBERS = {"job":"spirit/type/string/file/script.js","values":"spirit/type/object/textMap/script.js","files":["spirit/type/object/agentJobFile/script.js?"],"timeBudget":"spirit/type/number/count/script.js?","replyType":"spirit/type/string/file/script.js","callback":{"call":"spirit/type/string/route/script.js","args":"spirit/type/object/textMap/script.js","into":"spirit/type/string/word/script.js"}};
+const FULL = {"job":"untitled","values":{},"files":[],"timeBudget":0,"replyType":"spirit/app/desk/type/object/plainTextCallback/script.js","callback":{"call":"spirit","args":{},"into":"word"}};
 
 let T = null;
 const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };
@@ -38,12 +38,12 @@ test.run('a member it does not name is refused', 0.2, function () {
 test.run('what is no object is refused: null, a list, a string, a number', 0.2, function () {
   return (!!T && throws(null) && throws([]) && throws('x') && throws(7)) || false;
 });
-test.run('a value missing any of job, values, callback is refused', 0.2, function () {
-  return (!!T && ["job","values","callback"].every(function (k) { return throws(without(k)); })) || false;
+test.run('a value missing any of job, values, replyType, callback is refused', 0.2, function () {
+  return (!!T && ["job","values","replyType","callback"].every(function (k) { return throws(without(k)); })) || false;
 });
-test.run('a value without files, timeBudget, json passes, those members being optional', 0.2, function () {
+test.run('a value without files, timeBudget passes, those members being optional', 0.2, function () {
   if (!T) return false;
-  const r = full(); ["files","timeBudget","json"].forEach(function (k) { delete r[k]; });
+  const r = full(); ["files","timeBudget"].forEach(function (k) { delete r[k]; });
   return valid(r) || false;
 });
 test.run('a job its type refuses is refused', 0.2, function () {
@@ -58,8 +58,8 @@ test.run('a files its type refuses is refused', 0.2, function () {
 test.run('a timeBudget its type refuses is refused', 0.2, function () {
   return (!!T && throws(with_("timeBudget", {"x":1}))) || false;
 });
-test.run('a json its type refuses is refused', 0.2, function () {
-  return (!!T && throws(with_("json", {"x":1}))) || false;
+test.run('a replyType its type refuses is refused', 0.2, function () {
+  return (!!T && throws(with_("replyType", {"x":1}))) || false;
 });
 test.run('a callback its type refuses is refused', 0.2, function () {
   return (!!T && throws(with_("callback", {"x":1}))) || false;

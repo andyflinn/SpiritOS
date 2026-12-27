@@ -1,0 +1,5 @@
+{
+  "description": "Judges the documentation of the one script it is given against its test and its code, or with none every due script as gaps.due does: one agent run, the script, its test and its spec handed to the model with the prompt spirit/app/testicle/gaps/cognitive/job/gaps.json. What the model answers comes back to gaps.reply; the progress goes out on testicle's stream as gaps. Answers {} at once; refused as already-running while a gaps run is going.",
+  "request": "spirit/type/object/gapsRunAsk/script.js",
+  "reply": "spirit/type/object/script.js"
+}

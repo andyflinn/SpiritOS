@@ -92,7 +92,30 @@ function jobFile(name) {
   try { value = JSON.parse(FS.readFileSync(PATH.join(RUN_ROOT, rel), 'utf8')); } catch (e) { throw refuse('bad-request', 'job: run: the job file ' + rel + ' cannot be read as JSON'); }
   const fault = spirit.checkArgs('job', { job: 'spirit/type/object/cognitiveJob/script.js' }, { job: value });
   if (fault) throw refuse('bad-request', 'job: run: ' + rel + ' is no job: ' + (fault.message || 'refused'));
-  return { label: m[1], job: value.prompt, temperature: value.temperature === undefined ? -1 : value.temperature, maxTokens: value.maxTokens || 0, replyType: value.replyType || '' };
+  return { label: m[1], job: value.prompt, temperature: value.temperature === undefined ? -1 : value.temperature, maxTokens: value.maxTokens || 0 };
+}
+
+const PLAIN = 'spirit/type/object/plainText/script.js';
+const CALLBACK = 'spirit/type/object/callback/script.js';
+const TYPE_PATH = /^spirit\/(?:[A-Za-z0-9]+\/)*type\/(?:[A-Za-z0-9]+\/)*script\.js$/;
+function replyTypeOf(at) {
+  const rel = String(at === undefined ? '' : at);
+  const base = spirit.requireScript(CALLBACK).members;
+  let T = null;
+  if (TYPE_PATH.test(rel)) { try { T = spirit.requireScript(rel); } catch (e) { T = null; } }
+  const m = T && T.members && typeof T.members === 'object' ? T.members : null;
+  const answer = m && typeof m.answer === 'string' ? m.answer.replace(/\?$/, '') : '';
+  const derived = !!m && JSON.stringify(Object.keys(m).sort()) === JSON.stringify(Object.keys(base).sort()) && m.head === base.head && TYPE_PATH.test(answer);
+  if (!derived) throw refuse('bad-request', 'job: run: replyType ' + rel + ' is no callback type: the agent\'s callback with its answer named');
+  return { callback: rel, answer: answer };
+}
+function callbackFault(type, value) {
+  try {
+    spirit.requireScript(CALLBACK).isValid(value);
+    spirit.requireScript(type).isValid(value);
+    spirit.requireScript(spirit.requireScript(CALLBACK).members.head).isValid(value.head);
+    return null;
+  } catch (e) { return e; }
 }
 
 function readsAsJson(text) {
@@ -104,7 +127,7 @@ function answerOf(text, replyType) {
   const body = String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
   try {
     const v = JSON.parse(body);
-    spirit.requireScript(replyType).isValid(v);
+    if (replyType) spirit.requireScript(replyType).isValid(v);
     return { answer: v };
   } catch (e) { return { why: String((e && e.message) || e) }; }
 }
@@ -176,13 +199,29 @@ function surelyNotArrived(e) {
   return !!(e.body && (e.body.code === 'app-not-running' || e.body.code === 'app-not-served'));
 }
 
+const backWaiters = [];
+let hearingApps = false;
+function hearApps() {
+  if (hearingApps) return;
+  hearingApps = true;
+  try { spirit.eventStream.subscribe({ onUpdate: function (job) { if (job && job.kind === 'server' && job.status === 'running') backWaiters.splice(0).forEach(function (w) { w(); }); } }); } catch (e) {  }
+}
+function appBack(ms) {
+  hearApps();
+  return new Promise(function (resolve) {
+    const done = function () { clearTimeout(timer); const at = backWaiters.indexOf(done); if (at !== -1) backWaiters.splice(at, 1); resolve(); };
+    const timer = setTimeout(done, ms);
+    backWaiters.push(done);
+  });
+}
+
 function runs(ctx) {
   let made = 0;
   function gaveUp(callback, why) { ctx.publish({ agentGaveUp: { call: callback.call, why: why } }); }
   function callBack(callback, head, text, answer) {
     function made(sent) {
       const args = Object.assign({}, callback.args);
-      args[callback.into] = sent.answer ? { head: sent.head, answer: sent.answer } : { head: sent.head, reply: visible(sent.reply) };
+      args[callback.into] = sent.answer && sent.head.mode !== 'not answered' ? { head: sent.head, answer: sent.answer } : { head: sent.head };
       return verbNamed(callback.call).then(function (found) {
         if (!found) throw new Error('there is no verb ' + callback.call);
         return found.branch[found.verb](args);
@@ -192,7 +231,7 @@ function runs(ctx) {
     const until = Date.now() + RETRY_FOR_MS;
     function once() {
       return made({ head: head, reply: text, answer: answer }).then(function () {}, function (e) {
-        if (surelyNotArrived(e) && Date.now() < until) return new Promise(function (r) { setTimeout(r, RETRY_MS); }).then(once);
+        if (surelyNotArrived(e) && Date.now() < until) return appBack(RETRY_MS).then(once);
         gaveUp(callback, whyOf(e));
         if (refused(e) && !surelyNotArrived(e)) return made({ head: Object.assign({}, head, { mode: 'not answered', why: 'Not delivered: ' + whyOf(e) }), reply: '' }).then(function () {}, function (again) { gaveUp(callback, whyOf(again)); });
       });
@@ -226,16 +265,20 @@ function runs(ctx) {
   }
 
   async function asked(job, prompt, spare, json) {
-    const got = await askedOnce(job, prompt, json);
+    const got = plainOf(await askedOnce(job, prompt, json));
     const room = LIMITS.PAYLOAD_MAX - Buffer.byteLength(JSON.stringify(got.head)) - spare;
-    if (got.answer || got.head.mode === 'not answered' || Buffer.byteLength(got.reply) <= room) return got;
+    if (got.typed || got.head.mode === 'not answered' || Buffer.byteLength(got.reply) <= room) return got;
     const trimmed = trimmedJson(got.reply, room);
-    if (trimmed !== null) return { head: got.head, reply: trimmed };
+    if (trimmed !== null) return plainOf({ head: got.head, reply: trimmed });
     if (got.first) {
       const capped = await askedOf(got.first, {}, 'Shorten the text below to under ' + Math.floor(room / 2) + ' characters, keeping what matters most. Answer with the shortened text alone.' + NEWLINE + NEWLINE + got.reply);
-      if (capped.answered && capped.answered.text && Buffer.byteLength(capped.answered.text) <= room) return { head: got.head, reply: capped.answered.text };
+      if (capped.answered && capped.answered.text && Buffer.byteLength(capped.answered.text) <= room) return plainOf({ head: got.head, reply: capped.answered.text });
     }
-    return { head: got.head, reply: cutToFit(got.reply, room) };
+    return plainOf({ head: got.head, reply: cutToFit(got.reply, room) });
+  }
+  function plainOf(got) {
+    if (got.answer || got.head.mode === 'not answered') return got;
+    return Object.assign({}, got, { answer: { text: visible(got.reply) } });
   }
 
   async function askedOnce(job, prompt, json) {
@@ -254,7 +297,7 @@ function runs(ctx) {
         continue;
       }
       let typed = null;
-      if (got.answered && json === true && job.replyType) {
+      if (got.answered && json === true) {
         typed = answerOf(got.answered.text, job.replyType);
         if (typed.why !== undefined) {
           tried.push(got.answered.model + ': its answer is not a ' + job.replyType + ': ' + typed.why);
@@ -262,12 +305,20 @@ function runs(ctx) {
         }
       }
       if (got.answered) {
+        const value = typed ? typed.answer : { text: visible(got.answered.text) };
+        const sent = Object.assign({}, head, { model: got.answered.model, provider: got.answered.provider, mode: got.answered.mode, executionTime: Date.now() - start });
+        if (got.answered.tokensIn !== undefined) { sent.tokensIn = got.answered.tokensIn; sent.tokensOut = got.answered.tokensOut; }
+        const fault = callbackFault(job.callbackType, { head: sent, answer: value });
+        if (fault) {
+          tried.push(got.answered.model + ': its callback is not a ' + job.callbackType + ': ' + String(fault.message || fault));
+          continue;
+        }
         head.model = got.answered.model;
         head.provider = got.answered.provider;
         head.mode = got.answered.mode;
         if (got.answered.tokensIn !== undefined) { head.tokensIn = got.answered.tokensIn; head.tokensOut = got.answered.tokensOut; }
         reply = got.answered.text;
-        answer = typed ? typed.answer : undefined;
+        answer = typed ? value : undefined;
         break;
       }
       if (got.busy) { head.model = got.busy.model; head.provider = got.busy.provider; head.why = 'busy'; break; }
@@ -275,12 +326,14 @@ function runs(ctx) {
     }
     if (head.mode === 'not answered' && head.why === undefined) head.why = 'no rated model answered; ' + tried.join('; ');
     head.executionTime = Date.now() - start;
-    return { head: head, reply: reply, answer: answer, first: rated[0] || null };
+    return { head: head, reply: reply, answer: answer, typed: answer !== undefined, first: rated[0] || null };
   }
 
   const active = {};
   const BUDGET_SECONDS = 600;
-  function run(a, job) {
+  function run(a, file) {
+    const types = replyTypeOf(a.replyType);
+    const job = Object.assign({}, file, { replyType: types.answer, callbackType: types.callback });
     const prompt = filled(job.job, a.values || {}, a.files);
     if (!prompt.trim()) throw refuse('bad-request', 'job: run: this job has no text');
     const verb = String(a.callback.call);
@@ -298,7 +351,7 @@ function runs(ctx) {
       callBack(a.callback, head, '').then(free, free);
     }, budget);
     let pending = null;
-    try { pending = asked(job, prompt, Buffer.byteLength(JSON.stringify(a.callback.args || {})) + 64, a.json === true); } catch (e) { clearTimeout(timer); free(); throw e; }
+    try { pending = asked(job, prompt, Buffer.byteLength(JSON.stringify(a.callback.args || {})) + 64, job.replyType !== PLAIN); } catch (e) { clearTimeout(timer); free(); throw e; }
     pending.then(function (got) {
       if (over) return null;
       clearTimeout(timer);

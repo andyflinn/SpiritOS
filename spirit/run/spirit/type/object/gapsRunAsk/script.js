@@ -6,7 +6,7 @@
   var T = {
     members: MEMBERS,
     defaultValue: function () { return {}; },
-    ruleDescription: function () { return "what spirit.app.testicle.cognitive.job.gaps.run asks for"; },
+    ruleDescription: function () { return "what spirit.app.testicle.gaps.run asks for"; },
     isValid: function (v) {
       if (v === null || typeof v !== 'object' || Array.isArray(v)) no("a gapsRunAsk is an object");
       var sp = spiritOf();

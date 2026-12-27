@@ -5,7 +5,7 @@ The request type of spirit.app.desk.chat.reply (goal/G49.70, Andy: *"EVERY REQUE
 ## Requirements
 
 - It is a type script.js: `defaultValue()`, `ruleDescription()` and `isValid(v)`, which answers true or throws; its members are judged by the one argument check, spirit.checkArgs.
-- Its members: `id` "spirit/app/desk/type/string/deskId/script.js"; `answer` {"head":{"job":"spirit/type/string/fileContent/script.js","model":"spirit/type/string/fileContent/script.js","provider":"spirit/type/string/fileContent/script.js","mode":"spirit/app/desk/type/string/replyMode/script.js","why":"spirit/type/string/fileContent/script.js?","startTime":"spirit/type/number/UTC/script.js","executionTime":"spirit/type/number/count/script.js","tokensIn":"spirit/type/number/count/script.js?","tokensOut":"spirit/type/number/count/script.js?"},"reply":"spirit/type/string/fileContent/script.js"}.
+- Its members: `id` "spirit/app/desk/type/string/deskId/script.js"; `answer` "spirit/app/desk/type/object/plainTextCallback/script.js", the agent's plain-text callback (Andy, goal/G49.75, 2026-12-25: *"the box review in test also MUST be motherfucking compatible with the callback shape"*).
 - A value missing any of id, answer is refused.
 - A member it does not name is refused, and so is what is no object.
 - Its defaultValue passes its own check.

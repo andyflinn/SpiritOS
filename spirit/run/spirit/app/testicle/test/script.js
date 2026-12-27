@@ -30,7 +30,7 @@ const TABLE_VERBS = Object.keys(SHAPES);
 const LAB_SLOT = 'id state holder port folder since';
 const LAB = { 'lab.hand': ['files', LAB_SLOT], 'lab.give': ['id', LAB_SLOT] };
 const LAB_VERBS = Object.keys(LAB);
-const VERBS = TABLE_VERBS.concat(LAB_VERBS, ['suite.whole.lab', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.all', 'run.red', 'script.json.clear', 'exposed.set', 'exposed.get', 'busy', 'preferences', 'run.all.cancel', 'permit', 'setup']);
+const VERBS = TABLE_VERBS.concat(LAB_VERBS, ['suite.whole.lab', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.all', 'run.red', 'script.json.clear', 'exposed.set', 'exposed.get', 'busy', 'preferences', 'run.all.cancel', 'permit', 'setup', 'gaps.run', 'gaps.due', 'gaps.reply', 'gaps.cancel']);
 const OLD = ['script', 'suite', 'testicle', 'hold', 'script.classify', 'suite.success', 'testicle.set', 'testicle.title'];
 const KEY = { script: 'spirit/seal/script.js', suite: 'spirit/seal/test/script.js', test: 'a title' };
 
@@ -61,7 +61,7 @@ test.run("every rule is one of spirit.js's standard rules or a type's path, a tr
   });
   return bad === 0 || false;
 });
-test.run('script.js names exactly the nine table verbs, lab.hand and lab.give, suite.whole.lab, the run limits, red, run, runAll, run.red, scriptJson.clear, exposed.set, exposed.get, busy, preferences, run.all.cancel, permit and setup', 0.2, function () {
+test.run('script.js names exactly the nine table verbs, lab.hand and lab.give, suite.whole.lab, the run limits, red, run, runAll, run.red, scriptJson.clear, exposed.set, exposed.get, busy, preferences, run.all.cancel, permit, setup, gaps.run, gaps.due, gaps.reply and gaps.cancel', 0.2, function () {
   if (!W.api) return false;
   return W.names.slice().sort().join() === VERBS.slice().sort().join() || false;
 });
@@ -246,5 +246,5 @@ test.run('every app testicle owns, its jobs among them, is intrinsic: every mani
   const all = manifestsUnder(path.join(RUN, 'spirit', 'app', 'testicle'));
   const mine = all.map(function (f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } });
   const names = all.map(function (f) { return path.basename(path.dirname(f)); });
-  return (['testicle', 'publishdata', 'gaps'].every(function (n) { return names.indexOf(n) !== -1; }) && mine.every(function (m) { return !!m && m.intrinsic === true; })) || false;
+  return (['testicle', 'publishdata'].every(function (n) { return names.indexOf(n) !== -1; }) && mine.every(function (m) { return !!m && m.intrinsic === true; })) || false;
 });

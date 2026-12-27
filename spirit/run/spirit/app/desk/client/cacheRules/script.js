@@ -72,7 +72,18 @@
       if (verb === 'item.get' && row && typeof row.version === 'number') return { item: JSON.stringify(row), version: row.version, change: Number(D.get(STATE + '/change')) || 0 };
       if (!row || !whole) return null;
       if (verb === 'item.box' && typeof whole.box === 'string') return { box: whole.box, version: Number(whole.version) || 0 };
-      if (verb === 'item.checks' && Array.isArray(whole.checks)) return { checks: whole.checks };
+      if (verb === 'item.checks' && Array.isArray(whole.checks)) {
+        var open = function (k) { return k && (k.state === 'open' || k.state === 'failed') ? 1 : 0; };
+        var order = whole.checks.map(function (k, n) { return n; }).sort(function (x, y) { return (open(whole.checks[y]) - open(whole.checks[x])) || (y - x); });
+        var taken = [];
+        for (var c = 0; c < order.length; c++) {
+          var tried = taken.concat([order[c]]).sort(function (x, y) { return x - y; });
+          if (bytes({ checks: tried.map(function (n) { return whole.checks[n]; }), checksMore: true }) > room) break;
+          taken = tried;
+        }
+        var checks = taken.map(function (n) { return whole.checks[n]; });
+        return { checks: checks, checksMore: checks.length < whole.checks.length || whole.checksMore === true };
+      }
       if (verb === 'item.chat' && Array.isArray(whole.chat)) {
         var lines = [];
         for (var i = whole.chat.length - 1; i >= 0; i--) {

@@ -513,18 +513,6 @@ function subscribe(key, branch, run, since) {
   sendTo(k, { run: RUN_ID, n: at, full: true, end: true });
   return true;
 }
-function isLoopbackSubscribe(caller, a) {
-  return !!caller && caller.owner !== true && String(caller.key || '') === selfKey() && !!selfKey() && String(a.branch) === listenersName;
-}
-function pushToPages() {
-  let rows = [];
-  if (clientMode()) {
-    rows = C.key === remote.current ? C.rows.map(function (r) { return r.row; }) : [];
-  } else {
-    try { rows = (publisher && publisher.bootstrap && publisher.bootstrap(selfKey())) || []; } catch (e) { rows = []; }
-  }
-  rows.forEach(function (row) { if (isPlain(row)) { try { spirit.eventStream.publish(row); } catch (e) {  } } });
-}
 function withPublisher(verbs, opts) {
   if (!opts || typeof opts !== 'object') return verbs;
   publisher = {
@@ -537,7 +525,7 @@ function withPublisher(verbs, opts) {
     handler: function (a, caller) {
       if (!caller || !caller.key) throw refusedNoKey();
       if (!/^[A-Za-z]\w*(\.[A-Za-z]\w*)*$/.test(String(a.branch || ''))) throw Object.assign(new Error('bad-request'), { refusal: 'bad-request', extra: { why: 'branch names the subscriber\'s branch, its listener\'s' } });
-      if (isLoopbackSubscribe(caller, a)) { pushToPages(); return { subscribed: true }; }
+      if (caller.owner !== true && !!selfKey() && String(caller.key) === selfKey()) return { subscribed: true };
       subscribe(caller.key, String(a.branch), a.run, a.since);
       if (listeners[String(caller.key)] !== String(a.branch)) { listeners[String(caller.key)] = String(a.branch); saveListeners(); }
       return { subscribed: true };
@@ -788,12 +776,17 @@ function gateRemote(verb, args, caller) {
   if (!clientMode() || verb === 'remote' || verb === 'debug') return null;
   const key = String((caller && caller.key) || '');
   if (caller && caller.owner === true) {
-    return onePerPeer(remote.current, function () {
-      return spirit.callOutcome(Promise.resolve(peerFace(remote.name, remote.current)).then(function (p) {
+    const at = remote.current;
+    const kept = remote.server ? remote.server.cached(at, verb, args) : null;
+    const asked = onePerPeer(at, function () {
+      return spirit.callOutcome(Promise.resolve(peerFace(remote.name, at)).then(function (p) {
         if (!p || typeof p[verb] !== 'function') throw Object.assign(new Error('the sibling serves no verb ' + verb), { code: 'no-such-verb' });
         return p[verb](args);
       }));
     }).then(function (r) { return { status: r.status, body: r.body }; });
+    if (!kept) return asked;
+    asked.catch(function () {  });
+    return Promise.resolve({ status: 200, body: kept });
   }
   if (verb === 'listener' && key === remote.current) return null;
   if (key && key === selfKey()) return null;

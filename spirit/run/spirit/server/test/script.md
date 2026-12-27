@@ -7,9 +7,6 @@ the old serveCommon and node server scripts folded in here when their code did).
 
 ## What its test judges
 
-- With no mode and with --node, and --port, it starts a node on that port.
-- A mode it does not know is refused: it exits with a code that is not 0 and serves nothing.
-- A relay it starts with --relay, whose store cannot open, exits 78, for systemd (bash/systemd/spirit-relay.service).
 - No tracked file names an old path: none of the three moved core files, none of the four node<Name>.js.
 - No file stands at an old path.
 - It hands --app to spirit/server/app/script.js, and requires neither the old node server folder nor the old relay server folder.
@@ -21,8 +18,7 @@ Each start runs in the provided node's tree, on its port: the suite stops that n
 
 spirit/server/script.js is the node and the relay; --app still goes to spirit/server/app/script.js. The old node, relay and serveCommon
 folders under spirit/server/ hold no script.js. Launched with --relay it sets spirit.IS_RELAY true in the statement right after its
-require of spirit/script.js, and no other product script sets it true. Required by another script it starts nothing (the
-process ends by itself) and hands out every helper serveCommon handed out at f3e398ecb (that list and relaySelf's files at 69e84b672 are written in the test: a suite runs in a lab tree, whose repo holds no history). It requires spirit/fs/script.js and
+require of spirit/script.js, and no other product script sets it true. Required by another script it hands out every helper serveCommon handed out at f3e398ecb (checked in the restart suite, spirit/testicle/restart/test, as that check spawns the server script). It requires spirit/fs/script.js and
 mounts, by a written name, only spirit and spirit.fs. The provided node, restarted with trunk branches planted through the planter, serves spirit.zzLoaded (new
 shape) and spirit.zzOld (old shape) unnamed, no spirit.relay although spirit/relay carries the mark, and never a branch's
 server/ folder.
@@ -235,6 +231,6 @@ Through `checkedHandler`, on a verb `say` taking `{ text }` and a verb `link` wh
 
 ## --no-debug (Andy, goal/G49.60: "the node may take a start argument", named by the agents)
 
-- A node started with `--no-debug` refuses `spirit.debug` turning debug on (the verb's request and reply as they are: a read still answers `debug: false`), so a lab node stays closed to the old DEBUG door; started without it, debug still turns on when asked. `--help` names the option.
+- Started without `--no-debug`, a node still turns debug on when asked. A node started with `--no-debug` refusing it is checked in the restart suite (spirit/testicle/restart/test), as that check stops the provided node.
 
 An auth verb whose handler throws (goal/G49.70, Andy's provider add that answered *"the grants cannot be read"* for a column the table refused) says what was thrown: the answer keeps the code `store-unavailable` and carries the thrown message in `extra.why`. The test starts a node, makes its provider table refuse an insert with a trigger that raises `zzboom`, adds a provider and finds `zzboom` in the answer's `extra.why`.

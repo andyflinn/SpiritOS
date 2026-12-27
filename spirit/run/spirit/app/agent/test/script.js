@@ -94,7 +94,7 @@ test.run('the verb model.fill declares in its own file its request, field by fie
   return declares('model.fill', { provider: MAY }, ['added', 'removed', 'failed'], true);
 });
 test.run('the verb job.run declares in its own file its request, field by field, and its reply', 0.2, function () {
-  return declares('job.run', { job: NEED, values: NEED, files: NEED, timeBudget: MAY, json: MAY, callback: { call: NEED, args: NEED, into: NEED } }, ['run'], true);
+  return declares('job.run', { job: NEED, values: NEED, files: NEED, timeBudget: MAY, replyType: NEED, callback: { call: NEED, args: NEED, into: NEED } }, ['run'], true);
 });
 const PROB = 'spirit/type/number/probability/script.js';
 test.run('model.add, model.set and model.search declare useProbability as the type spirit.type.number.probability, a key the call may leave out', 0.2, function () {

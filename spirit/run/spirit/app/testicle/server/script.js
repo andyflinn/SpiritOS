@@ -4,6 +4,12 @@
 const appServer = spirit.requireScript('spirit/server/app/script.js');
 const engine = spirit.requireScript('spirit/app/testicle/engine/script.js');
 const lab = spirit.requireScript('spirit/app/testicle/lab/script.js');
+const gaps = spirit.requireScript('spirit/app/testicle/gaps/script.js').open({
+  run: spirit.runRoot,
+  publish: function (said) { appServer.publish({ testicle: said }); },
+  testicle: { 'testicle.result': function (a) { return engine.testSet(a); }, 'testicle.search': function (a) { return engine.testSearch(Object.assign({ text: '' }, a)); }, preferences: function (a) { return engine.setPreferences(a); } },
+  agent: function () { return spirit.requireScript('spirit/app/agent/script.js'); },
+});
 
 const isPlain = function (v) { return v !== null && typeof v === 'object' && !Array.isArray(v); };
 const anObject = function (a) { return isPlain(a); };
@@ -54,6 +60,10 @@ appServer.serve(module.exports = {
     accepts: anObject,
     handler: function () { return engine.runAllCancel(); },
   },
+  'gaps.run': verb(function (a) { return gaps.run(a); }),
+  'gaps.due': verb(function () { return gaps.due(); }),
+  'gaps.reply': verb(function (a) { return gaps.reply(a); }),
+  'gaps.cancel': verb(function () { return gaps.cancel(); }),
   preferences: {
     accepts: anObject,
     handler: function (a) { return engine.setPreferences(a); },

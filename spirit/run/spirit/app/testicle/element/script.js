@@ -2,7 +2,7 @@
 (function () {
   var ENDS = {};
   if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/workBench/script.js');
-  ['spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeEditor/script.js', 'spirit/fs/script.js', 'spirit/app/testicle/cognitive/job/gaps/element/script.js', 'spirit/app/testicle/job/publishdata/script.js', 'spirit/job/script.js'].forEach(function (p) { if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript(p); });
+  ['spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeEditor/script.js', 'spirit/fs/script.js', 'spirit/app/testicle/job/publishdata/script.js', 'spirit/job/script.js'].forEach(function (p) { if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript(p); });
   if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/script/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/tabContainer/script.js');
   if (window.spirit && typeof window.spirit.requireScript === 'function') window.spirit.requireScript('spirit/element/search/script/detail/script.js');
@@ -12,7 +12,7 @@
   var parts = Promise.all(['spirit/element/workBench/script.js', 'spirit/element/search/app/rowFormToggle/script.js', 'spirit/element/search/script/script.js', 'spirit/element/tabContainer/script.js',
     'spirit/element/search/suite/script.js', 'spirit/element/search/testicle/script.js', 'spirit/element/search/testicle/detail/script.js',
     'spirit/app/testicle/script.js',
-    'spirit/element/search/script/detail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/testicleSetting/script.js', 'spirit/element/testicleWords/script.js', 'spirit/element/cognitiveTab/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeEditor/script.js', 'spirit/fs/script.js', 'spirit/app/testicle/cognitive/job/gaps/element/script.js', 'spirit/element/monitor/value/script.js', 'spirit/path/script.js'].map(function (p) { return window.spirit.requireScript(p); })).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); return got; });
+    'spirit/element/search/script/detail/script.js', 'spirit/element/statusBox/script.js', 'spirit/element/testicleSetting/script.js', 'spirit/element/testicleWords/script.js', 'spirit/element/cognitiveTab/script.js', 'spirit/element/rowForm/script.js', 'spirit/element/armingButton/script.js', 'spirit/element/search/file/script.js', 'spirit/element/codeEditor/script.js', 'spirit/fs/script.js', 'spirit/element/monitor/value/script.js', 'spirit/path/script.js'].map(function (p) { return window.spirit.requireScript(p); })).then(function (got) { got.forEach(function (m) { if (m instanceof Error) throw m; }); return got; });
   parts.catch(function () {});
 
 
@@ -67,9 +67,8 @@
       ].map(function (d) { return { of: d.of, tile: V.create(grid, { icon: d.icon, label: d.label }) }; });
       var jobsShown = [
         { id: 'spirit.app.testicle.job.publishdata', label: 'Publish data', words: function (c) { return c && c.state === 'progress' ? 'step ' + (Number(c.done) || 0) + ' of ' + (Number(c.total) || 0) + ': ' + String(c.text || '') : 'started'; } },
-        { id: 'spirit.app.testicle.cognitive.job.gaps', label: 'Gaps', words: function (c) { return String((c && c.text) || 'started'); } },
       ];
-      var etaJobs = [['ETA gaps', 'spirit.app.testicle.cognitive.job.gaps'], ['ETA publish', 'spirit.app.testicle.job.publishdata']].map(function (d) { return { label: d[0], id: d[1], tile: null }; });
+      var etaJobs = [['ETA publish', 'spirit.app.testicle.job.publishdata']].map(function (d) { return { label: d[0], id: d[1], tile: null }; });
       var eta = { tile: null, last: undefined };
       var jobGrace = null;
       function heard(id) {
@@ -127,6 +126,22 @@
         var s2 = newest.length ? window.spirit.formatTime(total / newest.length) : '–';
         if (avg.last !== s2) { avg.last = s2; avg.tile.set(s2); }
       }
+      var gapsShown = { row: null, tile: null, last: undefined };
+      function gapsOn(g) { return !!g && (g.state === 'running' || g.state === 'progress'); }
+      function paintGaps() {
+        var g = D.gaps ? D.gaps.get() : {};
+        if (!gapsOn(g)) {
+          if (gapsShown.row) { if (gapsShown.row.parentNode) gapsShown.row.parentNode.removeChild(gapsShown.row); gapsShown.row = null; }
+          if (gapsShown.tile) { gapsShown.tile.destroy(); gapsShown.tile = null; gapsShown.last = undefined; }
+          return;
+        }
+        var text = 'Gaps: ' + String(g.text || 'started');
+        if (!gapsShown.row) { gapsShown.row = document.createElement('div'); gapsShown.row.className = 'shell-bubble'; rows.appendChild(gapsShown.row); }
+        if (gapsShown.row.textContent !== text) gapsShown.row.textContent = text;
+        if (!gapsShown.tile) gapsShown.tile = V.create(grid, { icon: '⏳', label: 'ETA gaps' });
+        var s = typeof g.eta === 'number' && isFinite(g.eta) && g.eta >= 0 ? window.spirit.formatTime(g.eta) : gapsShown.last || '–';
+        if (gapsShown.last !== s) { gapsShown.last = s; gapsShown.tile.set(s); }
+      }
       function paintTiles() { var m = D.monitor.get(); tiles.forEach(function (x) { var s = count(x.of(m)); if (x.last !== s) { x.last = s; x.tile.set(s); } }); }
       var shown = Object.create(null);
       function paintRows() {
@@ -182,12 +197,14 @@
       paintRows();
       paintEta();
       paintRuns();
+      paintGaps();
+      var offGaps = D.gaps && typeof D.gaps.watch === 'function' ? D.gaps.watch(paintGaps) : null;
       try { (window.spirit.client.rowsOf('spirit.app.testicle/testicle') || []).forEach(function (r) { noteTest(String(r.key), r); }); } catch (e) {  }
       var offTests = D.testicle && typeof D.testicle.watch === 'function' ? D.testicle.watch(function (key, row) { noteTest(String(key), row); paintRuns(); }) : null;
       var offTiles = D.monitor.watch(function () { paintTiles(); paintBroken(); paintRuns(); paintNow(); });
       var offRows = jobsNow && typeof jobsNow.watch === 'function' ? jobsNow.watch(function () { paintRows(); paintEta(); }) : null;
       var offHear = jobsNow && typeof jobsNow.hear === 'function' ? jobsNow.hear(function () { paintRows(); paintEta(); }) : null;
-      return { destroy: function () { busyAgain('runs'); busyAgain('now'); if (jobGrace) clearTimeout(jobGrace); if (now.tick) clearInterval(now.tick); if (now.row && now.row.parentNode) now.row.parentNode.removeChild(now.row); if (typeof offTiles === 'function') offTiles(); if (typeof offTests === 'function') offTests(); if (avg.tile) avg.tile.destroy(); if (typeof offRows === 'function') offRows(); if (typeof offHear === 'function') offHear(); tiles.forEach(function (x) { x.tile.destroy(); }); etaJobs.forEach(function (x) { if (x.tile) x.tile.destroy(); }); if (eta.tile) eta.tile.destroy(); if (grid.parentNode) grid.parentNode.removeChild(grid); if (rows.parentNode) rows.parentNode.removeChild(rows); } };
+      return { destroy: function () { if (typeof offGaps === 'function') offGaps(); if (gapsShown.tile) gapsShown.tile.destroy(); if (gapsShown.row && gapsShown.row.parentNode) gapsShown.row.parentNode.removeChild(gapsShown.row); busyAgain('runs'); busyAgain('now'); if (jobGrace) clearTimeout(jobGrace); if (now.tick) clearInterval(now.tick); if (now.row && now.row.parentNode) now.row.parentNode.removeChild(now.row); if (typeof offTiles === 'function') offTiles(); if (typeof offTests === 'function') offTests(); if (avg.tile) avg.tile.destroy(); if (typeof offRows === 'function') offRows(); if (typeof offHear === 'function') offHear(); tiles.forEach(function (x) { x.tile.destroy(); }); etaJobs.forEach(function (x) { if (x.tile) x.tile.destroy(); }); if (eta.tile) eta.tile.destroy(); if (grid.parentNode) grid.parentNode.removeChild(grid); if (rows.parentNode) rows.parentNode.removeChild(rows); } };
     }
     function open(file) {
       if (gone || !tabs) return;
@@ -221,9 +238,9 @@
         function paint() {
           var j = jobsNow && typeof jobsNow.job === 'function' ? jobsNow.job(id) : null;
           var left = jobsNow && typeof jobsNow.aliveFor === 'function' ? jobsNow.aliveFor(id) : 0;
-          active = left > 0 && !(j && ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) !== -1);
-          if (active) { if (aliveTimer) clearTimeout(aliveTimer); aliveTimer = setTimeout(function () { aliveTimer = null; paint(); }, left + 50); }
           var works = !!jobsNow && typeof jobsNow.running === 'function' && jobsNow.running(id);
+          active = left > 0 && works;
+          if (active) { if (aliveTimer) clearTimeout(aliveTimer); aliveTimer = setTimeout(function () { aliveTimer = null; paint(); }, left + 50); }
           if (works) {
             st.seen = true;
             st.text = '';
@@ -259,7 +276,17 @@
       bindJobRow(box.querySelector('[data-run="publish"]'), '📝', 'Publish Data', 'spirit.app.testicle.job.publishdata',
         function () { return window.spirit.requireScript('spirit/app/testicle/job/publishdata/script.js').run({}); },
         function () { return window.spirit.requireScript('spirit/job/script.js').cancel({ id: 'spirit.app.testicle.job.publishdata' }); });
-      var gaps = window.spirit.requireScript('spirit/app/testicle/cognitive/job/gaps/element/script.js').create(box.querySelector('[data-run="gaps"]'), { id: 'spirit.app.testicle.cognitive.job.gaps', app: 'spirit/app/testicle/cognitive/job/gaps/script.js', button: 'Identify Gaps', quiet: true });
+      var gapsReads = T.client.gaps;
+      var gapsActive = function () { var g = gapsReads.get(); return g.state === 'running' || g.state === 'progress'; };
+      var gapsRow = window.spirit.requireScript('spirit/element/rowForm/script.js').create(box.querySelector('[data-run="gaps"]'), { icon: '🔎', button: 'Identify Gaps', press: function () {
+        return Promise.resolve(gapsActive() ? T['gaps.cancel']({}) : T['gaps.due']({})).then(null, function () { gapsRow.span.textContent = 'failed'; });
+      } });
+      var paintGapsRow = function (g) {
+        gapsRow.button.textContent = gapsActive() ? 'Cancel' : 'Identify Gaps';
+        gapsRow.span.textContent = g && (g.state === 'done' || g.state === 'failed') ? String(g.text || g.state) : '';
+      };
+      paintGapsRow(gapsReads.get());
+      bound.push(gapsReads.watch(paintGapsRow));
       var clearBox = box.querySelector('[data-run="clear"]');
       var clearBtn = null;
       var prefs = T.client.preferences;
@@ -274,7 +301,7 @@
       Promise.resolve(T.preferences({})).then(function (p) { prefs.keep(p && p.preferences); }, function () {});
       drawClear(prefs.get());
       var stopWatching = prefs.watch(drawClear);
-      return { destroy: function () { bound.forEach(function (f) { f(); }); if (typeof stopWatching === 'function') stopWatching(); if (gaps && typeof gaps.destroy === 'function') gaps.destroy(); gaps = null; box.innerHTML = ''; } };
+      return { destroy: function () { bound.forEach(function (f) { f(); }); if (typeof stopWatching === 'function') stopWatching(); box.innerHTML = ''; } };
     }
     function openDoc(record) {
       if (gone || !tabs || !record) return;

@@ -8,8 +8,8 @@ const RUN = spirit.runRoot;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/type/object/complainAsk/script.js';
 const FILE = path.join(RUN, SUBJECT);
-const MEMBERS = {"script":"spirit/type/string/file/script/script.js","answer":"spirit/type/object/agentReply/script.js"};
-const FULL = {"script":"spirit/script.js","answer":{"head":{"job":"","model":"","provider":"","mode":"not answered","startTime":0,"executionTime":0},"reply":""}};
+const MEMBERS = {"script":"spirit/type/string/file/script/script.js","answer":"spirit/type/object/gapsCallback/script.js"};
+const FULL = {"script":"spirit/script.js","answer":{"head":{"job":"","model":"","provider":"","mode":"not answered","startTime":0,"executionTime":0},"answer":{"gaps":[]}}};
 
 let T = null;
 const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };

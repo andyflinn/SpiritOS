@@ -183,15 +183,6 @@ const kept = function () { const K = fake.requireScript(TRANSLATOR); return (K &
 const itemOf = function (id) { const K = kept(); return K ? K.item(id) : null; };
 const hasIn = function (D, n, group) { return !!itemOf((group || 'a') + n); };
 
-async function selfSubscribe() {
-  const publishedAt = fake.eventStream.published.length;
-  const postsAt = posts.length;
-  const status = (await post('subscribe', { branch: idOf(NAME) }, SELF)).status;
-  const ids = function (list) { const out = []; list.forEach(function (e) { (Array.isArray(e) ? e : [e]).forEach(function (x) { const r = x && (x.row || x); if (r && r.item && r.item.id) out.push(r.item.id); }); }); return out; };
-  await pollUntil(function () { return allOf(ids(fake.eventStream.published.slice(publishedAt))); }, 1500);
-  return { selfStatus: status, toPages: ids(fake.eventStream.published.slice(publishedAt)), byPost: ids(posts.slice(postsAt)) };
-}
-const allOf = function (list) { return Array.isArray(list) && ['head', 'a1', 'a2'].every(function (id) { return list.indexOf(id) !== -1; }); };
 
 async function scenario(mode, FAM, opened) {
   const out = {};
@@ -283,7 +274,6 @@ async function scenario(mode, FAM, opened) {
     await pollUntil(function () { const f = readCache(); return !!f && f.n === 3 && cacheHolds(['head', 'a1', 'a2'])(); }, 1500);
     const file = readCache();
     out.file = file ? { key: file.key, run: file.run, n: file.n, ids: fileIds(file) } : null;
-    Object.assign(out, await selfSubscribe());
   } else if (mode === 'remoteSwitch') {
     fake.nodeFacts = Object.assign({}, fake.nodeFacts || {}, { key: SELF, label: 'this node' });
     const { s } = start({ cache: true });
@@ -320,12 +310,6 @@ async function scenario(mode, FAM, opened) {
     const peer = byKey[PEER] ? byKey[PEER].file : null;
     if (byKey[PUBLISHER]) out.publisherFile = byKey[PUBLISHER].name;
     out.files = { publisher: pub ? fileIds(pub) : null, peer: peer ? fileIds(peer) : null, fields: pub ? Object.keys(pub).sort() : null };
-  } else if (mode === 'selfServer') {
-    fake.nodeFacts = Object.assign({}, fake.nodeFacts || {}, { key: SELF, label: 'this node' });
-    const A = subject();
-    served(A.serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } }, { publisher: { bootstrap: function () { return [row(GOAL), row(item(1)), row(item(2))]; }, waitMs: 5000 } }));
-    await ready();
-    Object.assign(out, await selfSubscribe());
   } else if (mode === 'follower') {
     const A = subject();
     served(A.serve({}, { stream: { translator: 'spirit/app/' + NAME + '/rows.js', cache: true, module: FAM } }));
@@ -992,10 +976,9 @@ function ownPart() {
     clearCache('zzstreamonly');
     return sided(r) || false;
   }, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
-  const SELFSUB = {};
   test.run('a desk-shaped server in client mode keeps the sibling\'s rows as spirit/state/<server>/cache/<sibling>.json', 0.2, async function () {
     clearCache(BRANCH);
-    const r = SELFSUB.client = await runScenario('clientCache', BRANCH);
+    const r = await runScenario('clientCache', BRANCH);
     clearCache(BRANCH);
     const f = r.file || {};
     return (r.switched === 200 && r.pushed === 200 && r.streamed === 200 && f.key === PUBLISHER && f.run === 'r1' && f.n === 3
@@ -1027,16 +1010,6 @@ function ownPart() {
     const f = (SW.r || {}).files || {};
     return (Array.isArray(f.fields) && f.fields.length > 0 && f.fields.indexOf('branch') === -1) || false;
   });
-  test.run('in client mode a subscribe under this node\'s own key publishes the cache to its pages, none by peerPost', 0.2, function () {
-    const r = SELFSUB.client || {};
-    return (r.selfStatus === 200 && allOf(r.toPages) && Array.isArray(r.byPost) && r.byPost.length === 0) || false;
-  });
-  test.run('in server mode a subscribe under this node\'s own key publishes its bootstrap to its pages, none by peerPost', 0.2, async function () {
-    clearCache('zzselfserver');
-    const r = await runScenario('selfServer', 'zzselfserver');
-    clearCache('zzselfserver');
-    return (r.selfStatus === 200 && allOf(r.toPages) && Array.isArray(r.byPost) && r.byPost.length === 0) || false;
-  }, { why: 'it runs the server in the suite\'s own process and waits for its rows' });
 
   const C = {};
   test.run('a client with the cache switch on takes the push', 0.2, async function () {

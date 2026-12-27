@@ -12,7 +12,8 @@
 // lists"): the details panel in the home page's app area, opened on an item with 200 chat lines, a long box and long
 // lists, and what the browser makes of it, measured. Opened by ./deskDetails.js at
 // /spirit/app/desk/element/deskDetails/test/deskDetails-opened.html. The desk is a stand-in that answers the reads.
-function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function until(cond) { return new Promise(function (r) { var t0 = Date.now(); (function look() { var v = false; try { v = !!cond(); } catch (e) { v = false; } if (v || Date.now() - t0 > 5000) return requestAnimationFrame(function () { r(v); }); setTimeout(look, 20); }()); }); }
+function askedFor(name) { return function () { return window.asked.some(function (a) { return a.name === name; }); }; }
 function rect(el) { if (!el) return null; var b = el.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom) }; }
 var lines = [];
 for (var i = 0; i < 200; i++) lines.push({ by: 'andy', created: Date.UTC(2026, 9, 30, 10, 0, i), text: 'line ' + i });
@@ -66,7 +67,7 @@ window.opened = function () {
   return faceCodeMirror().then(function () { return spirit.requireScript('spirit/app/desk/element/deskDetails/script.js'); }).then(function (E) {
     // The element as spirit.requireScript handed it back (goal/G49.23: no spirit.required).
     E.create(document.getElementById('app-content'), { id: facts.id, via: api });
-  }).then(function () { return wait(1500); }).then(function () {
+  }).then(function () { return until(function () { var l = document.getElementById('dd-chat'); var add = document.getElementById('dd-add-row'); return !!document.querySelector('[data-side="left"][data-current]') && !!add && !!add.firstChild && !!document.getElementById('dd-panel') && !!l && !!l.lastElementChild && /line 199/.test(l.lastElementChild.textContent) && l.scrollTop >= l.scrollHeight - l.clientHeight - 1; }); }).then(function () {
     var log = document.getElementById('dd-chat');
     var last = log && log.lastElementChild;
     var page = document.scrollingElement;
@@ -93,7 +94,7 @@ window.boxView = function () {
   var icon = document.querySelector('[data-tool="box"]');
   if (!icon) return Promise.resolve(JSON.stringify({ error: 'no icon for box' }));
   if (!icon.hasAttribute('data-current')) icon.click();
-  return wait(1200).then(function () {
+  return until(function () { var p = document.getElementById('dd-panel'); var c = p && p.querySelector('.CodeMirror'); return !!c && !!c.CodeMirror && c.CodeMirror.getValue() !== '' && p.querySelectorAll('.CodeMirror-linenumber').length > 0; }).then(function () {
     var panel = document.getElementById('dd-panel');
     var cm = panel.querySelector('.CodeMirror');
     var box = cm || panel.querySelector('textarea');
@@ -116,12 +117,12 @@ window.boxTake = function () {
   // This page is not the browser's focused tab, so the focus and blur a real press brings are sent to the same input.
   cm.focus();
   cm.getInputField().dispatchEvent(new Event('focus'));
-  return wait(300).then(function () {
+  return until(askedFor('item.box')).then(function () {
     var took = window.asked.filter(function (a) { return a.name === 'box.take'; }).length;
     cm.setValue('his new text');
     cm.getInputField().blur();
     cm.getInputField().dispatchEvent(new Event('blur'));
-    return wait(300).then(function () {
+    return until(askedFor('box.write')).then(function () {
       var wrote = window.asked.filter(function (a) { return a.name === 'box.write'; })[0];
       return JSON.stringify({ took: took, wrote: wrote ? wrote.args : null });
     });
@@ -146,7 +147,7 @@ window.plunger = function () {
   input.value = 'zz the plunger\'s item';
   input.dispatchEvent(new Event('input', { bubbles: true }));
   button.click();
-  return wait(500).then(function () {
+  return until(askedFor('item.add')).then(function () {
     var add = window.asked.filter(function (a) { return a.name === 'item.add'; })[0];
     out.add = add ? add.args : null;
     return JSON.stringify(out);
@@ -159,7 +160,7 @@ window.panel = function (key) {
   var icon = document.querySelector('[data-tool="' + key + '"]');
   if (!icon) return Promise.resolve(JSON.stringify({ error: 'no icon for ' + key }));
   if (!icon.hasAttribute('data-current')) icon.click();
-  return wait(800).then(function () {
+  return until(function () { var p = document.getElementById('dd-panel'); return icon.hasAttribute('data-current') && !!p && p.children.length > 0; }).then(function () {
     var panel = document.getElementById('dd-panel');
     var pane = panel;
     while (pane && !/pane-left$/.test(pane.id || '')) pane = pane.parentElement;
@@ -175,7 +176,7 @@ window.panel = function (key) {
     out.grantInList = best.el.contains(grant);
     out.grantBefore = Math.round(grant.getBoundingClientRect().top);
     best.el.scrollTop = best.el.scrollHeight;
-    return wait(200).then(function () { out.grantAfter = Math.round(grant.getBoundingClientRect().top); return JSON.stringify(out); });
+    return until(function () { return true; }).then(function () { out.grantAfter = Math.round(grant.getBoundingClientRect().top); return JSON.stringify(out); });
   });
 };
 </script>

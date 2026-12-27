@@ -1,4 +1,4 @@
-# spirit/app/desk/type/string/replyMode/script.js
+# spirit/type/string/replyMode/script.js
 
 The type spirit.app.desk.type.string.replyMode: the mode of a job reply: answered, cut short or not answered. (goal/G49.51). Its test: `./script.js`.
 

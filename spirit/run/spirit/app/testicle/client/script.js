@@ -5,6 +5,7 @@
   var TABLES = ['script', 'suite', 'testicle'];
   var MONITOR = 'monitor/now';
   var PREFERENCES = 'preferences/now';
+  var GAPS = 'gaps/now';
   var D = typeof require === 'function' ? spirit.requireScript('spirit/client/script.js') : given;
   if (!D) { var got = window.spirit.requireScript('spirit/client/script.js'); if (got && typeof got.then === 'function') got.then(function (g) { if (g && typeof g.getPath === 'function') client(g, OUT); }); else if (got && typeof got.getPath === 'function') client(got, OUT); return; }
   var WORDS = null;
@@ -57,6 +58,7 @@
         if (k) mon.last = { table: a.table, key: k, change: String(a.change || 'updated'), at: Date.now() };
         if (Object.keys(mon).length) V.merge(MONITOR, mon);
         if (a.preferences && typeof a.preferences === 'object' && !Array.isArray(a.preferences)) V.merge(PREFERENCES, a.preferences);
+        if (a.gaps && typeof a.gaps === 'object' && !Array.isArray(a.gaps) && typeof a.gaps.state === 'string') V.set(GAPS, { state: a.gaps.state, text: String(a.gaps.text || ''), eta: typeof a.gaps.eta === 'number' && a.gaps.eta >= 0 ? a.gaps.eta : undefined, at: Date.now() });
       },
     });
     function weight(path) {
@@ -88,6 +90,10 @@
       get: function () { return HOME.get(PREFERENCES) || {}; },
       keep: function (p) { if (p && typeof p === 'object' && !Array.isArray(p)) HOME.merge(PREFERENCES, p); },
       watch: function (fn) { return HOME.watch(PREFERENCES, function () { if (typeof fn === 'function') fn(HOME.get(PREFERENCES) || {}); }); },
+    };
+    testicleReads.gaps = {
+      get: function () { return HOME.get(GAPS) || {}; },
+      watch: function (fn) { return HOME.watch(GAPS, function () { if (typeof fn === 'function') fn(HOME.get(GAPS) || {}); }); },
     };
     return testicleReads;
   });

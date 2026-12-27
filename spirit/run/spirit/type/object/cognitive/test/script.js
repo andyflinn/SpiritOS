@@ -10,7 +10,7 @@ const FILE = path.join(RUN, SUBJECT);
 let T = null;
 const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };
 const valid = function (v) { try { return T.isValid(v) === true; } catch (e) { return false; } };
-const head = function () { return Object.assign(LOADER.requireScript('spirit/type/object/agentReply/script.js').defaultValue().head, { job: 'spirit/app/testicle/cognitive/job/gaps/cognitive/job/gaps.json', model: 'm', provider: 'p', mode: 'answered', startTime: 5, executionTime: 7 }); };
+const head = function () { return Object.assign(LOADER.requireScript('spirit/type/object/runHead/script.js').defaultValue(), { job: 'spirit/app/testicle/cognitive/job/gaps/cognitive/job/gaps.json', model: 'm', provider: 'p', mode: 'answered', startTime: 5, executionTime: 7 }); };
 const said = function () {
   return {
     job: 'spirit.app.testicle.cognitive.job.gaps',

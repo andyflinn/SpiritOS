@@ -88,7 +88,7 @@
       if (g !== current) return;
       if (verb === 'item.box' && typeof answer.box === 'string') keep(id, { box: answer.box, version: Number(answer.version) || 0 });
       else if (verb === 'item.chat' && Array.isArray(answer.chat)) keep(id, { chat: answer.chat, chatMore: answer.chatMore === true });
-      else if (verb === 'item.checks' && Array.isArray(answer.checks)) keep(id, { checks: answer.checks });
+      else if (verb === 'item.checks' && Array.isArray(answer.checks)) keep(id, { checks: answer.checks, checksMore: answer.checksMore === true });
     }
 
     var hearers = [];

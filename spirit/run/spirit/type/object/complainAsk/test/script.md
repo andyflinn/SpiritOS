@@ -1,11 +1,11 @@
 # spirit/type/object/complainAsk/script.js
 
-The request type of spirit.app.testicle.cognitive.job.gaps.complain (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what that verb asks for, as one type.
+The request type of spirit.app.testicle.gaps.reply (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what that verb asks for, as one type.
 
 ## Requirements
 
 - It is a type script.js: `defaultValue()`, `ruleDescription()` and `isValid(v)`, which answers true or throws; its members are judged by the one argument check, spirit.checkArgs.
-- Its members: `script` "spirit/type/string/file/script/script.js"; `answer` "spirit/type/object/agentReply/script.js".
+- Its members: `script` "spirit/type/string/file/script/script.js"; `answer` "spirit/type/object/gapsCallback/script.js", the agent's callback with the answer typed as the gaps list (Andy, goal/G49.75, 2026-12-25).
 - A value missing any of script, answer is refused.
 - A member it does not name is refused, and so is what is no object.
 - Its defaultValue passes its own check.

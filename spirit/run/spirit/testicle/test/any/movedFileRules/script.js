@@ -93,11 +93,9 @@ if (!String(ARGS[0] || '')) {
   test.run('spirit/app/testicle/job/publishdata/cgi/script.js is there', 0.2, function () { return inTree('spirit/app/testicle/job/publishdata/cgi/script.js') || false; });
   test.run('spirit/app/testicle/job/publishdata/client/script.js is there', 0.2, function () { return inTree('spirit/app/testicle/job/publishdata/client/script.js') || false; });
   test.run('spirit/app/publishdata is gone', 0.2, function () { return !inTree('spirit/app/publishdata') || false; });
-  test.run('spirit/app/testicle/cognitive/job/gaps/script.js is there', 0.2, function () { return inTree('spirit/app/testicle/cognitive/job/gaps/script.js') || false; });
-  test.run('spirit/app/testicle/cognitive/job/gaps/manifest.json is there', 0.2, function () { return inTree('spirit/app/testicle/cognitive/job/gaps/manifest.json') || false; });
-  test.run('spirit/app/testicle/cognitive/job/gaps/cgi/script.js is there', 0.2, function () { return inTree('spirit/app/testicle/cognitive/job/gaps/cgi/script.js') || false; });
-  test.run('spirit/app/testicle/cognitive/job/gaps/client/script.js is there', 0.2, function () { return inTree('spirit/app/testicle/cognitive/job/gaps/client/script.js') || false; });
-  test.run('spirit/app/testicle/cognitive/job/gaps/element/script.js is there', 0.2, function () { return inTree('spirit/app/testicle/cognitive/job/gaps/element/script.js') || false; });
+  test.run('spirit/app/testicle/gaps/script.js is there', 0.2, function () { return inTree('spirit/app/testicle/gaps/script.js') || false; });
+  test.run('spirit/app/testicle/gaps/cognitive/job/gaps.json is there', 0.2, function () { return inTree('spirit/app/testicle/gaps/cognitive/job/gaps.json') || false; });
+  test.run('spirit/app/testicle/cognitive is gone', 0.2, function () { return !inTree('spirit/app/testicle/cognitive') || false; });
   test.run('spirit/app/cognitive is gone', 0.2, function () { return !inTree('spirit/app/cognitive') || false; });
 }
 }

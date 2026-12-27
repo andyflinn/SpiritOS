@@ -12,6 +12,7 @@ const { createEvents } = LOADER.requireScript('spirit/eventEngine/script.js');
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 async function until(fn, ms) { for (let i = 0; i < ms / 20; i++) { if (fn()) return true; await sleep(20); } return !!fn(); }
 
+const BEAT_MS = 100;
 const timers = new Set();
 const realSet = global.setInterval;
 const realClear = global.clearInterval;
@@ -27,7 +28,7 @@ function world() {
   const relayEvents = source(); const renames = source(); const taken = source(); const witnessed = source();
   const arrivals = { subscribe: taken.subscribe, witness: witnessed.subscribe };
   const pageStreams = new Set();
-  const events = createEvents({ jobs: jobs, relayEvents: relayEvents, arrivals: arrivals, renames: renames, pageStreams: pageStreams,
+  const events = createEvents({ beatMs: BEAT_MS, jobs: jobs, relayEvents: relayEvents, arrivals: arrivals, renames: renames, pageStreams: pageStreams,
     readJsonBody: function () { return Promise.resolve({}); }, bodyRefused: function () {} });
   const server = http.createServer(function (req, res) {
     req.resume();
@@ -69,13 +70,12 @@ test.run('a server with spirit.subscribe on it listens', 0.2, async function () 
   return !!W.port || false;
 });
 
-test.run('a quiet stream hears a beat each second, with no gap of more than 1.5 s in 4 s', 0.8, async function () {
+test.run('a quiet stream hears a beat each beat interval, the engine set to 100 ms: each of four beats comes 0.9 to 1.1 intervals after the write before it', 0.8, async function () {
   if (!W.port) return false;
   const times = [];
-  const t0 = Date.now();
   const s = await new Promise(function (resolve, reject) {
     const req = http.request({ port: W.port, host: '127.0.0.1', method: 'POST', path: '/' }, function (res) {
-      res.on('data', function () { times.push(Date.now()); });
+      res.on('data', function (c) { times.push({ at: Date.now(), beat: String(c) === ':\n\n' }); });
       res.on('error', function () {  });
       resolve({ req: req, res: res });
     });
@@ -83,12 +83,11 @@ test.run('a quiet stream hears a beat each second, with no gap of more than 1.5 
     req.end(JSON.stringify({ call: 'spirit.subscribe', args: {} }));
   });
   s.req.on('error', function () {});
-  await until(function () { return times.length >= 4; }, 6000);
+  await until(function () { return times.filter(function (x) { return x.beat; }).length >= 5; }, BEAT_MS * 8);
   s.req.destroy();
-  const marks = [t0].concat(times);
-  let worst = 0;
-  for (let i = 1; i < marks.length; i++) worst = Math.max(worst, marks[i] - marks[i - 1]);
-  return worst <= 1500 || false;
+  const gaps = [];
+  for (let i = 1; i < times.length; i++) if (times[i].beat) gaps.push(times[i].at - times[i - 1].at);
+  return (gaps.length >= 4 && gaps.every(function (g) { return g >= BEAT_MS * 0.9 && g <= BEAT_MS * 1.1; })) || false;
 }, { why: 'it listens to the stream for four beats' });
 test.run('with one stream open, there is one heartbeat and one listener on the jobs', 0.2, async function () {
   if (!W.port) return false;
@@ -147,59 +146,3 @@ test.run('when one of two streams closes, the other keeps its heartbeat and goes
   return held.timers === 1 && bHeard ? true : false;
 });
 
-const { providedNode, until: answered, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
-const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
-const fs = require('fs');
-const SELFSUB = 'zzselfsub';
-const N = {};
-function selfSubTree(run) {
-  const dir = path.join(run, 'spirit', 'app', SELFSUB);
-  fs.mkdirSync(path.join(dir, 'server'), { recursive: true });
-  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🧪', label: SELFSUB, intrinsic: false }));
-  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
-  fs.writeFileSync(path.join(dir, 'server', 'script.js'), [
-    "'use strict';",
-    "require('../../../script.js');",
-    "const fs = require('fs');",
-    "const path = require('path');",
-    "const SEEN = path.join(__dirname, '..', '..', '..', 'state', 'app', '" + SELFSUB + "', 'seen.json');",
-    "spirit.requireScript('spirit/server/app/script.js').serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } }, {",
-    "  publisher: { branch: '" + SELFSUB + "', waitMs: 5000, bootstrap: function (key) {",
-    "    if (spirit.nodeFacts && key && key === spirit.nodeFacts.key) { try { fs.appendFileSync(SEEN, 'self\\n'); } catch (e) { /* judged by its absence */ } }",
-    "    return [];",
-    "  } },",
-    "});",
-  ].join('\n') + '\n');
-  fs.writeFileSync(path.join(dir, 'script.js'), 'module.exports = { verbs: { ping: {} } };\n');
-  const state = path.join(run, ...LOADER.statePath('spirit/app/' + SELFSUB).split('/'));
-  fs.mkdirSync(state, { recursive: true });
-  fs.writeFileSync(path.join(state, 'node.json'), JSON.stringify({ active: true }));
-}
-const nodePost = function (call, args) {
-  return labCall(new URL(N.base).port, call, args).then(function (r) { return r.status; });
-};
-const selfSubs = function () { try { return fs.readFileSync(N.seen, 'utf8').split('\n').filter(Boolean).length; } catch (e) { return 0; } };
-test.run('a page\'s connect to the node\'s event stream reaches each app server as a subscribe under the node\'s own key', 0.2, async function () {
-  const node = await providedNode({ before: PLANTER.planted(selfSubTree, test) });
-  if (!node.up) return false;
-  N.base = node.base;
-  N.seen = path.join(node.run, ...LOADER.statePath('spirit/app/' + SELFSUB).split('/'), 'seen.json');
-  const port = node.port;
-  if (!(await answered(function () { return nodePost('spirit.app.active', { key: LOADER.dottedPath('spirit/app/' + SELFSUB), active: true }).then(function (s) { return s === 200; }); }, 10000))) return false;
-  const up = await answered(function () { return nodePost(LOADER.dottedPath('spirit/app/' + SELFSUB) + '.ping', {}).then(function (s) { return s === 200; }); }, 60000);
-  if (!up) return false;
-  const before = selfSubs();
-  const page = await new Promise(function (resolve) {
-    const req = http.request({ port: port, host: '127.0.0.1', method: 'POST', path: '/spirit', headers: { 'content-type': 'application/json' } }, function (res) {
-      res.on('data', function () {}); res.on('error', function () {}); resolve(req);
-    });
-    req.on('error', function () { resolve(null); });
-    req.end(JSON.stringify({ call: 'spirit.subscribe', args: {} }));
-  });
-  if (!page) return false;
-  page.on('error', function () {});
-  const reached = await until(function () { return selfSubs() > before; }, 8000);
-  page.destroy();
-  return reached || false;
-}, { why: 'it starts a node and waits for its subscribe' });

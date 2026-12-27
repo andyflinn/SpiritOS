@@ -1,0 +1,5 @@
+{
+  "description": "Ends a gaps run after the script in flight: no further script is asked. Answers {cancelled: true} when a gaps run was going, {cancelled: false} when none was. It takes nothing.",
+  "request": "spirit/type/object/script.js",
+  "reply": "spirit/type/object/runAllCancelled/script.js"
+}

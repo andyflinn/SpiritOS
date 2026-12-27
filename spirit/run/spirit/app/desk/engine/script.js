@@ -976,7 +976,7 @@ appServer.serve(module.exports = {
     handler: function (a, caller) {
       const h = a.answer.head;
       if ((h.tokensIn === undefined) !== (h.tokensOut === undefined)) throw refusedWhy('bad-request', 'chat.reply: tokensIn and tokensOut are both given or both left out');
-      const words = h.mode === 'not answered' ? 'Not answered: ' + String(h.why || '') : String(a.answer.reply);
+      const words = h.mode === 'not answered' || !a.answer.answer ? 'Not answered: ' + String(h.why || '') : String(a.answer.answer.text);
       const from = 'from: ' + [h.job, h.model || '?', h.provider || '?'].join('/').replace(/\s+/g, ' ');
       const text = from + '\n\n' + words;
       const bad = spirit.checkArgs('chat.reply', { text: 'spirit/type/string/paragraph/script.js' }, { text: text });

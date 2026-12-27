@@ -168,7 +168,7 @@ function ddReview() {
   var id = ddId;
   if (!ddBoxLoaded) { ddReviewSay('The box has not been read yet.'); return Promise.resolve(false); }
   ddReviewSay('');
-  return Promise.resolve(ddApi.verb('spirit/app/agent/script.js', 'job.run', { job: 'spirit/app/desk/cognitive/job/review.json',
+  return Promise.resolve(ddApi.verb('spirit/app/agent/script.js', 'job.run', { job: 'spirit/app/desk/cognitive/job/review.json', replyType: 'spirit/app/desk/type/object/plainTextCallback/script.js',
     values: { title: String((ddFacts && ddFacts.title) || ''), box: ddBoxText() },
     callback: { call: 'spirit.app.desk.chat.reply', args: { id: id }, into: 'answer' } })).then(function (r) {
     var body = (r && r.body) || {};

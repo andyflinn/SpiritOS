@@ -7,7 +7,7 @@
   function headOk(h) {
     if (!plain(h)) no('head is an object');
     var sp = lib();
-    var fault = sp.checkArgs('head', sp.requireScript('spirit/type/object/agentReply/script.js').members.head, h);
+    var fault = sp.checkArgs('head', sp.requireScript('spirit/type/object/runHead/script.js').members, h);
     if (fault) no(fault.message);
   }
   function attemptOk(a) {
@@ -21,8 +21,8 @@
   }
   var JUDGED = ['job', 'head', 'gaps'];
   var T = {
-    members: { job: 'spirit/type/string/ID/script.js', head: 'the head of an agentReply', gaps: 'a list of gaps', attempt: 'the note of a failed try, optional' },
-    defaultValue: function () { return { job: 'spirit.app.testicle.cognitive.job.gaps', head: { job: '', model: '', provider: '', mode: 'not answered', startTime: 0, executionTime: 0 }, gaps: [] }; },
+    members: { job: 'spirit/type/string/ID/script.js', head: 'the head of the agent run, a runHead', gaps: 'a list of gaps', attempt: 'the note of a failed try, optional' },
+    defaultValue: function () { return { job: 'spirit.app.testicle.gaps', head: { job: '', model: '', provider: '', mode: 'not answered', startTime: 0, executionTime: 0 }, gaps: [] }; },
     ruleDescription: function () { return 'a cognitive judgement: job, head and gaps (sentence, severity, confidence, quote); attempt notes a failed try'; },
     isValid: function (v) {
       if (!plain(v)) no('a judgement is an object');

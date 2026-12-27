@@ -5,7 +5,7 @@
   var parts = Promise.all([window.spirit.requireScript('spirit/element/icon/script.js'), window.spirit.requireScript('spirit/app/testicle/script.js'), window.spirit.requireScript('spirit/job/script.js'), window.spirit.requireScript('spirit/fs/script.js')]);
   parts.catch(function () {});
 
-  var JOBS = ['spirit.app.testicle.job.run', 'spirit.app.testicle.job.classify', 'spirit.app.testicle.cognitive.job.gaps', 'spirit.app.testicle.job.publishdata'];
+  var JOBS = ['spirit.app.testicle.job.run', 'spirit.app.testicle.job.classify', 'spirit.app.testicle.job.publishdata'];
   var ICON = 'display:inline-flex;align-items:center;height:100%';
   var BOX = 'flex:none;align-self:stretch;display:inline-flex;align-items:center;justify-content:center;width:3em;overflow:hidden;font-size:2em;font-weight:bold;line-height:1;color:#fff;border-radius:0.2em;visibility:hidden;background:';
 
@@ -93,6 +93,20 @@
         jobsBox.appendChild(span);
       });
     }
+    var releaseGaps = null;
+    function drawGaps(g) {
+      if (gone) return;
+      var on = !!g && (g.state === 'running' || g.state === 'progress');
+      var span = jobsBox.querySelector('[data-job="gaps"]');
+      if (!on) { if (span) span.remove(); return; }
+      if (span) return;
+      span = document.createElement('span');
+      span.setAttribute('data-job', 'gaps');
+      span.style.cssText = ICON + ';font-size:1em';
+      span.textContent = '🔎';
+      span.title = 'Gaps';
+      jobsBox.appendChild(span);
+    }
     function readFaces() {
       var F = window.spirit.requireScript('spirit/fs/script.js');
       if (F instanceof Error || typeof (F && F.then) === 'function') F = null;
@@ -124,12 +138,13 @@
       if (J && typeof J.watch === 'function') releaseJobs = J.watch(function () { drawJobs(); });
       if (J && typeof J.hear === 'function') releaseHear = J.hear(function () { drawJobs(); });
       readFaces();
+      if (D.gaps) { drawGaps(D.gaps.get()); releaseGaps = D.gaps.watch(drawGaps); }
     }, function () {});
     return {
       destroy: function () {
         gone = true;
-        [release, releaseMode, releaseJobs, releaseHear].forEach(function (r) { if (typeof r === 'function') r(); });
-        release = releaseMode = releaseJobs = releaseHear = null;
+        [release, releaseMode, releaseJobs, releaseHear, releaseGaps].forEach(function (r) { if (typeof r === 'function') r(); });
+        release = releaseMode = releaseJobs = releaseHear = releaseGaps = null;
         container.innerHTML = '';
       },
     };

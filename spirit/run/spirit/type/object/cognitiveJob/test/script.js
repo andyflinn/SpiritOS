@@ -17,9 +17,9 @@ test.run('spirit/type/object/cognitiveJob/script.js exists and loads, with membe
   try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
   return (!!T && !!T.members && typeof T.members === 'object' && !Array.isArray(T.members) && typeof T.defaultValue === 'function' && typeof T.ruleDescription === 'function') || false;
 });
-test.run('its members are prompt, temperature, maxTokens and replyType, and no other', 0.5, function () {
+test.run('its members are prompt, temperature and maxTokens, and no other: the run names the reply type, not the job file', 0.5, function () {
   if (!T) return false;
-  return (Object.keys(T.members).sort().join(',') === 'maxTokens,prompt,replyType,temperature') || false;
+  return (Object.keys(T.members).sort().join(',') === 'maxTokens,prompt,temperature') || false;
 });
 test.run('a prompt alone passes the argument check, and so do a prompt with a temperature and a token limit, and its defaultValue', 0.4, function () {
   if (!T) return false;
@@ -41,10 +41,8 @@ test.run('a member the type does not name is refused, and so is what is no objec
   const extra = fault({ prompt: 'x', zzExtra: 1 });
   return (!!extra && extra.code === 'no-such-argument' && [null, ['a'], 'a', 5].every(function (v) { const r = fault(v); return !!r && r.code === 'bad-request'; })) || false;
 });
-test.run('a replyType naming a type passes beside the prompt, is optional, and a replyType that is no text is refused', 0.5, function () {
+test.run('a job file naming a replyType is refused: that member is the run\'s now', 0.5, function () {
   if (!T) return false;
-  const ok = fault({ prompt: 'p', replyType: 'spirit/type/object/textMap/script.js' });
-  const alone = fault({ prompt: 'p' });
-  const bad = fault({ prompt: 'p', replyType: 5 });
-  return (ok === null && alone === null && !!bad && bad.code === 'bad-request') || false;
+  const r = fault({ prompt: 'p', replyType: 'spirit/type/object/textMap/script.js' });
+  return (!!r && r.code === 'no-such-argument') || false;
 });

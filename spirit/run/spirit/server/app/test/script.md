@@ -191,13 +191,7 @@ the desk is, named for a branch with a folder on this node, switched by its owne
 a row. It keeps them as `spirit/state/<server>/cache/<sibling>.json`, the file a following server keeps, with the sibling's
 key, its run, its place and every row it sent.
 
-A subscribe under this node's own key is its pages' (part 2; Andy: *"the node forwards a loopback connect to the as
-server as a normal request ... and then, if in client mode stream the cache as normal events to loopback"*, *"it will reach
-the app server with the local node's ID"*). The rows of the push it is answered with are published to this node's own pages
-(the stand-in's event.publish), and none goes out by peerPost:
-
-- in client mode, after the above, the push is the cache;
-- in server mode, a server with a publisher only whose bootstrap holds three rows: the push is its bootstrap.
+Nothing is pushed to the pages (elements) of this node when one opens (Andy, goal/G49.75, 2026-12-25: *"why would 9MB desk shit be streamed to EVERY FUCKING PAGE?????"*): the element asks for what it shows, and a client-mode server answers an owner read from its cache first, then still sends it over peer post (*"ANY EXPLICIT REQUEST MUST GO OVER THE PEERPOST, THE CACHED DATA MUST BE ACCESSED BEFORE THAT"*). The two checks of a subscribe under this node's own key publishing its push to the pages are gone.
 
 ## Loopback beside owner (goal/G47.5)
 

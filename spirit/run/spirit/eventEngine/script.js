@@ -72,11 +72,10 @@ function createEvents(o) {
     }
 
     const off = subscribe(write, { packets: asServer ? 'witness' : 'take' });
-    if (!asServer && typeof o.pageConnected === 'function') { try { o.pageConnected(); } catch (e) {  } }
 
     o.pageStreams.add(res);
-    const BEAT_MS = 1000;
-    const heartbeat = setInterval(function () { if (Date.now() - wroteAt >= BEAT_MS) { wroteAt = Date.now(); res.write(':\n\n'); } }, BEAT_MS / 4);
+    const BEAT_MS = Number(o.beatMs) > 0 ? Number(o.beatMs) : 1000;
+    const heartbeat = setInterval(function () { if (Date.now() - wroteAt >= BEAT_MS) { wroteAt = Date.now(); res.write(':\n\n'); } }, BEAT_MS / 10);
 
     let torndown = false;
     function teardown() {

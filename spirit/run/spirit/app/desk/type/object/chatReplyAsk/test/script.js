@@ -8,8 +8,8 @@ const RUN = spirit.runRoot;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const SUBJECT = 'spirit/app/desk/type/object/chatReplyAsk/script.js';
 const FILE = path.join(RUN, SUBJECT);
-const MEMBERS = {"id":"spirit/app/desk/type/string/deskId/script.js","answer":{"head":{"job":"spirit/type/string/fileContent/script.js","model":"spirit/type/string/fileContent/script.js","provider":"spirit/type/string/fileContent/script.js","mode":"spirit/app/desk/type/string/replyMode/script.js","why":"spirit/type/string/fileContent/script.js?","startTime":"spirit/type/number/UTC/script.js","executionTime":"spirit/type/number/count/script.js","tokensIn":"spirit/type/number/count/script.js?","tokensOut":"spirit/type/number/count/script.js?"},"reply":"spirit/type/string/fileContent/script.js"}};
-const FULL = {"id":"goal/G1","answer":{"head":{"job":"","model":"","provider":"","mode":"answered","startTime":1797492815282,"executionTime":0},"reply":""}};
+const MEMBERS = {"id":"spirit/app/desk/type/string/deskId/script.js","answer":"spirit/app/desk/type/object/plainTextCallback/script.js"};
+const FULL = {"id":"goal/G1","answer":{"head":{"job":"","model":"","provider":"","mode":"answered","startTime":1797492815282,"executionTime":0},"answer":{"text":""}}};
 
 let T = null;
 const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };

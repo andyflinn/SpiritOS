@@ -1,5 +1,5 @@
 {
-  "description": "Post a job's reply under an item by id, as yourself: the \"from:\" line written out of the head, a blank line, then the answer, or \"Not answered: \" and why. answer is the reply as agent's job.run hands it to its callback: head {job, model, provider (texts); mode, one of \"answered\", \"cut short\" and \"not answered\"; why, the text saying why it was not answered; startTime, a UTC time, milliseconds since 1970; executionTime, whole milliseconds; tokensIn and tokensOut, whole numbers of at least 0, both given or both left out} and reply, the answer text. Posted as chat.add posts a line, so the same limits and the same \"from:\" rules apply. Answers {change}.",
+  "description": "Post a job's reply under an item by id, as yourself: the \"from:\" line written out of the head, a blank line, then the answer, or \"Not answered: \" and why. answer is what agent's job.run hands its callback for a run with the agent's plainText reply type, a plainTextCallback: head, a runHead, and, when answered, answer {text}, the answer text. Posted as chat.add posts a line, so the same limits and the same \"from:\" rules apply. Answers {change}.",
   "request": "spirit/app/desk/type/object/chatReplyAsk/script.js",
   "reply": "spirit/app/desk/type/object/change/script.js"
 }

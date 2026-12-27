@@ -10,7 +10,7 @@
   if (askedPATH && typeof askedPATH.then === 'function') askedPATH.then(function (m) { PATH = m; }, function () {  }); else PATH = askedPATH;
   function paths() { if (!PATH || typeof PATH.isUnderTest !== 'function') no('a testicle script needs spirit/path, not loaded yet'); return PATH; }
   function no(why) { throw new Error(why); }
-  var NAMED_FOLDERS = ['spirit/app/testicle/cognitive/job/gaps/'];
+  var NAMED_FOLDERS = ['spirit/app/testicle/gaps/'];
   function underTest(path) { return paths().isUnderTest(path); }
   function ownTest(path) { return paths().isSuite(path); }
   function named(path) { return paths().isRunner(path) || NAMED_FOLDERS.some(function (f) { return String(path).indexOf(f) === 0; }); }

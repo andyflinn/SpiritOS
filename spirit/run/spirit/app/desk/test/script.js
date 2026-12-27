@@ -168,17 +168,18 @@ const HEAD = { job: 'Box review', model: 'm-rev', provider: 'local-rev', mode: '
 const replyWith = function (over, drop) {
   const head = Object.assign({}, HEAD, over || {});
   (drop || []).forEach(function (k) { delete head[k]; });
-  return { id: 'goal/G1.1', answer: { head: head, reply: 'the finding' } };
+  return { id: 'goal/G1.1', answer: head.mode === 'not answered' ? { head: head } : { head: head, answer: { text: 'the finding' } } };
 };
 test.run('chat.reply is a verb of the desk, with its own verb file', 0.4, function () {
   if (!W.api) return false;
   return (W.names.indexOf('chat.reply') !== -1 && 'chat.reply' in W.verbs && !!jsonOf('chat.reply.json')) || false;
 });
-test.run('chat.reply declares id, and answer holding a head of job, model, provider, mode, why, startTime, executionTime, tokensIn and tokensOut and a reply', 0.4, function () {
+test.run('chat.reply declares id, and answer the agent\'s plainTextCallback: a head of job, model, provider, mode, why, startTime, executionTime, tokensIn and tokensOut, and the answer text', 0.4, function () {
   const f = jsonOf('chat.reply.json');
   const a = f && f.request && f.request.answer;
-  const h = a && a.head;
-  return (!!f && !!f.request.id && !!a && !!h && typeof a.reply === 'string' &&
+  const cb = a === 'spirit/app/desk/type/object/plainTextCallback/script.js' ? spirit.requireScript(a).members : null;
+  const h = cb && cb.head === 'spirit/type/object/runHead/script.js' ? spirit.requireScript(cb.head).members : null;
+  return (!!f && !!f.request.id && !!h && cb.answer === 'spirit/type/object/plainText/script.js?' &&
     ['job', 'model', 'provider', 'mode', 'why', 'startTime', 'executionTime', 'tokensIn', 'tokensOut'].every(function (k) { return typeof h[k] === 'string'; })) || false;
 });
 test.run('chat.reply answers {change}', 0.4, function () {
@@ -186,7 +187,7 @@ test.run('chat.reply answers {change}', 0.4, function () {
   return (!!f && !!f.reply && JSON.stringify(Object.keys(f.reply)) === '["change"]') || false;
 });
 test.run('chat.reply leaves out why, tokensIn and tokensOut when there are none: each is optional, the rest are not', 0.4, function () {
-  const h = (jsonOf('chat.reply.json') || { request: { answer: {} } }).request.answer.head || {};
+  const h = spirit.requireScript('spirit/type/object/runHead/script.js').members;
   const opt = function (k) { return typeof h[k] === 'string' && h[k].charAt(h[k].length - 1) === '?'; };
   return (opt('why') && opt('tokensIn') && opt('tokensOut') && ['job', 'model', 'provider', 'mode', 'startTime', 'executionTime'].every(function (k) { return typeof h[k] === 'string' && !opt(k); })) || false;
 });
@@ -211,10 +212,10 @@ test.run('chat.reply refuses tokens that are no whole number of at least 0', 0.4
   if (!W.api || !('chat.reply' in W.verbs)) return false;
   return (!passes('chat.reply', replyWith({ tokensIn: -1 })) && !passes('chat.reply', replyWith({ tokensOut: 2.5 })) && !passes('chat.reply', replyWith({ tokensIn: '40' }))) || false;
 });
-test.run('chat.reply refuses a call with no answer, one with no head, and one with no reply', 0.4, function () {
+test.run('chat.reply refuses a call with no answer, one with no head, and one whose answer holds no text', 0.4, function () {
   if (!W.api || !('chat.reply' in W.verbs)) return false;
-  return (!passes('chat.reply', { id: 'goal/G1.1' }) && !passes('chat.reply', { id: 'goal/G1.1', answer: { reply: 'x' } }) &&
-    !passes('chat.reply', { id: 'goal/G1.1', answer: { head: HEAD } })) || false;
+  return (!passes('chat.reply', { id: 'goal/G1.1' }) && !passes('chat.reply', { id: 'goal/G1.1', answer: { answer: { text: 'x' } } }) &&
+    !passes('chat.reply', { id: 'goal/G1.1', answer: { head: HEAD, answer: {} } })) || false;
 });
 test.run('chat.add is unchanged: its request is id and text, its reply change', 0.4, function () {
   const f = jsonOf('chat.add.json');

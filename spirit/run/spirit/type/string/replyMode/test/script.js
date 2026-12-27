@@ -6,13 +6,13 @@ const path = require('path');
 const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const SUBJECT = 'spirit/app/desk/type/string/replyMode/script.js';
+const SUBJECT = 'spirit/type/string/replyMode/script.js';
 const FILE = path.join(RUN, SUBJECT);
 
 let T = null;
 const throws = function (v) { try { T.isValid(v); return false; } catch (e) { return e instanceof Error; } };
 
-test.run('spirit/app/desk/type/string/replyMode/script.js exists and loads', 0.2, function () {
+test.run('spirit/type/string/replyMode/script.js exists and loads', 0.2, function () {
   if (!fs.existsSync(FILE)) return false;
   try { T = LOADER.requireScript(SUBJECT); } catch (e) { T = null; }
   return (!!T && typeof T === 'object') || false;

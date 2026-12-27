@@ -1,0 +1,5 @@
+{
+  "description": "Judges, one after the other, every script testicle answers as due for the gaps prompt (testicle.search with due, the prompt file as the suite), as gaps.run does for one. Never started by itself: its model costs money. Answers {} at once; refused as already-running while a gaps run is going. It takes nothing.",
+  "request": "spirit/type/object/script.js",
+  "reply": "spirit/type/object/script.js"
+}

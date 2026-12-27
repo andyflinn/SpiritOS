@@ -790,11 +790,9 @@ function peekCall(req) {
 
 const pageStreams = new Set();
 
-let pageConnectedTo = null;
 const events = eventEngine.createEvents({
   jobs: jobs, relayEvents: relayEvents, peerStatus: peerStatus, arrivals: arrivals, renames: hub.contactRenames, pageStreams: pageStreams,
   readJsonBody: function (req) { return readJsonBody(req); }, bodyRefused: bodyRefused,
-  pageConnected: function () { if (pageConnectedTo) pageConnectedTo(); },
 });
 
 function serveGet(pathname, res, opts) {
@@ -1059,14 +1057,6 @@ catch (e) {
     reserved: function () { return loopbackVerbs.namespaces().map(function (n) { return n.namespace; }); },
   });
   servedApps = function () { return appClient.apps(); };
-  pageConnectedTo = function () {
-    let key = '';
-    try { key = String(relayAuth.loadIdentity(ROOT_DIR).publicKey || ''); } catch (e) { key = ''; }
-    if (!key) return;
-    appClient.servers().forEach(function (name) {
-      Promise.resolve(appClient.ask({ [name]: { subscribe: { branch: name } } }, { key: key })).catch(function () {  });
-    });
-  };
   nodeDoor = loopbackVerbs.door(appClient, {
     owner: function () {
       const me = relayAuth.loadIdentity(ROOT_DIR);

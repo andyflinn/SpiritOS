@@ -18,7 +18,7 @@ const fact = function () {
   };
 };
 const cognitive = function () {
-  const head = Object.assign(LOADER.requireScript('spirit/type/object/agentReply/script.js').defaultValue().head, { model: 'm', provider: 'p', mode: 'answered', startTime: 5, executionTime: 7 });
+  const head = Object.assign(LOADER.requireScript('spirit/type/object/runHead/script.js').defaultValue(), { model: 'm', provider: 'p', mode: 'answered', startTime: 5, executionTime: 7 });
   return { job: 'spirit.app.testicle.cognitive.job.gaps', head: head, gaps: [{ sentence: 's', severity: 0.5, confidence: 0.5, quote: 'q' }] };
 };
 

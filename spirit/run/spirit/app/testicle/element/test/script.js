@@ -146,10 +146,10 @@ test.after(async function () {
 });
 
 let handedOut = null;
-function handOut() { if (!handedOut) handedOut = provided().then(function (n) { N = n; s = { run: n.run }; return n; }, function () { N = { up: false }; return N; }); return handedOut; }
+function providedOnce() { if (!handedOut) handedOut = provided().then(function (n) { N = n; s = { run: n.run }; return n; }, function () { N = { up: false }; return N; }); return handedOut; }
 let pageOpened = null;
 function openFace() {
-  if (!pageOpened) pageOpened = handOut().then(async function () {
+  if (!pageOpened) pageOpened = providedOnce().then(async function () {
     if (!N || !N.up) return false;
     const where = findChrome();
     if (!where) return false;
@@ -176,7 +176,7 @@ function mountFace() {
 }
 test.run('the provided node is handed to this suite as it stands, its plants written into its tree', 0.2, async function () {
   mountFace();
-  await handOut();
+  await providedOnce();
   return N.up || false;
 }, { setup: true, why: 'it is handed the testicle-provided node with its plants, which every check after it uses' });
 test.run('spirit/app/testicle/manifest.json is there and is JSON', 0.2, function () {
@@ -1495,10 +1495,14 @@ test.run('while the publishdata job runs the status tab holds a row with its lab
   if (!(await feedNode({ id: 'spirit.app.testicle.job.publishdata', status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', done: 2, total: 4, text: 'zzstatusrow' } } }))) return false;
   return !!(await until(function () { return c.evaluate(TILES).then(function (r) { return !!r && /publish data/i.test(r.text) && r.text.indexOf('step 2 of 4: zzstatusrow') !== -1; }); }, 10000)) || false;
 }, { why: 'it feeds a running job and reads the tab' });
-test.run('while the gaps job runs the status tab holds a row with its label and its text as the job gives it, the position and the time left inside the words', 0.8, async function () {
+let gapsAt = Date.now();
+const gapsRow = function (state, text, eta) { gapsAt = Math.max(gapsAt + 1, Date.now()); const g = { state: state, text: text }; if (eta !== undefined) g.eta = eta; return { id: 'spirit.app.testicle', module: 'spirit.app.testicle', kind: 'server', status: 'running', updatedAt: gapsAt, app: { testicle: { gaps: g } } }; };
+test.run('while a gaps run goes the status tab holds a row with its label and its text as testicle\'s stream gives it, the position and the time left inside the words', 0.8, async function () {
   if (!(await openStatusTab())) return false;
-  if (!(await feedNode({ id: 'spirit.app.testicle.cognitive.job.gaps', status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', text: 'spirit/zz/script.js (3 of 40), about 12 min left' } } }))) return false;
-  return !!(await until(function () { return c.evaluate(TILES).then(function (r) { return !!r && /\bgaps\b/i.test(r.text) && r.text.indexOf('spirit/zz/script.js (3 of 40), about 12 min left') !== -1; }); }, 10000)) || false;
+  if (!(await feedNode(gapsRow('progress', 'spirit/zz/script.js (3 of 40), about 12 min left')))) return false;
+  const shown = await until(function () { return c.evaluate(TILES).then(function (r) { return !!r && /\bgaps\b/i.test(r.text) && r.text.indexOf('spirit/zz/script.js (3 of 40), about 12 min left') !== -1; }); }, 10000);
+  await feedNode(gapsRow('done', 'asked 1 of 1'));
+  return !!shown || false;
 }, { why: 'it feeds a running job and reads the tab' });
 const BUBBLE = 'Array.prototype.slice.call(window.__t.center().querySelectorAll(".tab-content")).filter(function (e) { return e.getClientRects().length > 0; }).reduce(function (found, tab) { return found || Array.prototype.slice.call(tab.querySelectorAll(".shell-bubble")).filter(function (b) { return /publish data/i.test(b.textContent); })[0] || null; }, null)';
 test.run('a row of the status tab is drawn once and kept: an update of another job and a tick of this one redraw nothing, the very same element stays in the tab', 0.9, async function () {
@@ -1516,8 +1520,8 @@ test.run('a change of the words of the job writes into the same element: the row
   await feedNode({ id: 'spirit.app.testicle.job.publishdata', status: 'running', updatedAt: Date.now(), app: { job: { state: 'progress', done: 3, total: 4, text: 'zzchangedwords' } } });
   return !!(await until(function () { return c.evaluate('(function () { var b = window.__keptBubble; var now = ' + BUBBLE + '; return !!b && b.isConnected && b === now && /zzchangedwords/.test(now.textContent); }())'); }, 10000)) || false;
 }, { why: 'it feeds new words and looks at the same element' });
-const ETAJOBS = [['ETA gaps', 'spirit.app.testicle.cognitive.job.gaps'], ['ETA publish', 'spirit.app.testicle.job.publishdata']];
-const etaJob = function (id, eta, status, at) { const job = { state: 'progress', done: 1, total: 4, text: 'zzeta' }; if (eta !== undefined) job.eta = eta; return { id: id, status: status || 'running', updatedAt: at || Date.now(), app: { job: job } }; };
+const ETAJOBS = [['ETA gaps', 'gaps'], ['ETA publish', 'spirit.app.testicle.job.publishdata']];
+const etaJob = function (id, eta, status, at) { if (id === 'gaps') return gapsRow(status === 'completed' ? 'done' : 'progress', 'zzeta', eta); const job = { state: 'progress', done: 1, total: 4, text: 'zzeta' }; if (eta !== undefined) job.eta = eta; return { id: id, status: status || 'running', updatedAt: at || Date.now(), app: { job: job } }; };
 const aliveLeft = function (id) { return c.evaluate('window.spirit.requireScript("spirit/job/script.js").client.aliveFor(' + JSON.stringify(id) + ')'); };
 const etaTile = function (label) { return c.evaluate(TILES).then(function (r) { return (r && r.tiles.filter(function (x) { return x.label === label; })[0]) || null; }); };
 const formatted = function (ms) { return c.evaluate('window.spirit.formatTime(' + ms + ')'); };
@@ -1530,7 +1534,9 @@ const etaShown = function (j, i) { return async function () {
     const want = await formatted(eta);
     if (!want) return false;
     if (!(await feedNode(etaJob(j[1], eta)))) return false;
-    return !!(await until(function () { return etaTile(j[0]).then(function (t) { return !!t && t.value === want && t.text.indexOf('\u23f3') !== -1; }); }, 10000)) || false;
+    const shown = await until(function () { return etaTile(j[0]).then(function (t) { return !!t && t.value === want && t.text.indexOf('\u23f3') !== -1; }); }, 10000);
+    if (j[1] === 'gaps') await feedNode(etaJob('gaps', eta, 'completed'));
+    return !!shown || false;
   }; };
 const etaHeld = function (j, i) { return async function () {
     if (!(await openStatusTab())) return false;
@@ -1538,7 +1544,7 @@ const etaHeld = function (j, i) { return async function () {
     if (!first) return false;
     if (!(await feedNode(etaJob(j[1], 120000, 'running', Date.now() + 60)))) return false;
     if (!(await until(function () { return etaTile(j[0]).then(function (t) { return !!t && t.value === first; }); }, 10000))) return false;
-    if (!(await feedNode({ id: j[1], alive: true }, false))) return false;
+    if (!(await feedNode(j[1] === 'gaps' ? etaJob('gaps', undefined) : { id: j[1], alive: true }, false))) return false;
     await pageTurns();
     const t = await etaTile(j[0]);
     const ok = !!t && t.value === first;
@@ -1577,7 +1583,7 @@ const etaGoesQuiet = function (j, i) { return async function () {
     const gone = await until(function () { return etaTile(j[0]).then(function (t) { return !t; }); }, 8000);
     return (!!was && !!gone) || false;
   }; };
-const ROWJOBS = [['Publish data', /publish data/i, 'spirit.app.testicle.job.publishdata'], ['Gaps', /\bgaps\b/i, 'spirit.app.testicle.cognitive.job.gaps']];
+const ROWJOBS = [['Publish data', /publish data/i, 'spirit.app.testicle.job.publishdata']];
 const rowShown = function (j) { return c.evaluate(TILES).then(function (r) { return !!r && j[1].test(r.text); }); };
 const rowByTicks = function (j) { return async function () {
     if (!(await openStatusTab())) return false;
@@ -1597,18 +1603,15 @@ const ttlShown = function (k, i) { return async function () {
     if (!(await until(function () { return etaTile(k[0]).then(function (t) { return !!t && t.value === want && t.text.indexOf('\u23f3') !== -1; }); }, 10000))) return false;
     return true;
   }; };
-test.run('while the job spirit.app.testicle.cognitive.job.gaps runs with app.job.eta in its row, the status tab shows a tile ETA gaps with ⏳ and the eta as spirit.formatTime writes it', 0.8, etaShown(ETAJOBS[0], 0), { why: 'it feeds a running job with an eta and reads the tile' });
+test.run('while a gaps run goes with an eta in its gaps message on testicle\'s stream, the status tab shows a tile ETA gaps with ⏳ and the eta as spirit.formatTime writes it', 0.8, etaShown(ETAJOBS[0], 0), { why: 'it feeds a running job with an eta and reads the tile' });
 test.run('while the job spirit.app.testicle.job.publishdata runs with app.job.eta in its row, the status tab shows a tile ETA publish with ⏳ and the eta as spirit.formatTime writes it', 0.8, etaShown(ETAJOBS[1], 1), { why: 'it feeds a running job with an eta and reads the tile' });
-test.run('while the job spirit.app.testicle.cognitive.job.gaps runs and reports no new row, its tile ETA gaps holds the job\'s own figure: after the eta 120 s was fed and a tick with no new row, it still reads 2m', 0.9, etaHeld(ETAJOBS[0], 0), { why: 'it feeds a running job with an eta, then a tick with no new row, and reads the tile' });
+test.run('while a gaps run goes and its newest gaps message carries no eta, its tile ETA gaps holds the run\'s own figure: after the eta 120 s was fed and a message with none, it still reads 2m', 0.9, etaHeld(ETAJOBS[0], 0), { why: 'it feeds a running job with an eta, then a tick with no new row, and reads the tile' });
 test.run('while the job spirit.app.testicle.job.publishdata runs and reports no new row, its tile ETA publish holds the job\'s own figure: after the eta 120 s was fed and a tick with no new row, it still reads 2m', 0.9, etaHeld(ETAJOBS[1], 1), { why: 'it feeds a running job with an eta, then a tick with no new row, and reads the tile' });
-test.run('the tile ETA gaps stays for the whole run of spirit.app.testicle.cognitive.job.gaps: a dash while the running job has no figure yet, the figure once it has one, and none once the job is over', 0.9, etaWholeRun(ETAJOBS[0], 0), { why: 'it feeds a running job without and with a figure, then a completed one, and reads the tile each time' });
+test.run('the tile ETA gaps stays for the whole gaps run: a dash while the run has no figure yet, the figure once it has one, and none once the run says done', 0.9, etaWholeRun(ETAJOBS[0], 0), { why: 'it feeds a running job without and with a figure, then a completed one, and reads the tile each time' });
 test.run('the tile ETA publish stays for the whole run of spirit.app.testicle.job.publishdata: a dash while the running job has no figure yet, the figure once it has one, and none once the job is over', 0.9, etaWholeRun(ETAJOBS[1], 1), { why: 'it feeds a running job without and with a figure, then a completed one, and reads the tile each time' });
-test.run('the tile ETA gaps of spirit.app.testicle.cognitive.job.gaps lives by the node\'s ticks of the job and by nothing else: each update of the job, even one saying completed, keeps it and renews its five seconds, and it is gone within eight seconds after the last one', 0.9, etaByTicks(ETAJOBS[0], 0), { why: 'it feeds four updates of a job saying completed, reads the tile after each, then stops and waits up to eight seconds for the tile to go' });
 test.run('the tile ETA publish of spirit.app.testicle.job.publishdata lives by the node\'s ticks of the job and by nothing else: each update of the job, even one saying completed, keeps it and renews its five seconds, and it is gone within eight seconds after the last one', 0.9, etaByTicks(ETAJOBS[1], 1), { why: 'it feeds four updates of a job saying completed, reads the tile after each, then stops and waits up to eight seconds for the tile to go' });
-test.run('the tile ETA gaps of spirit.app.testicle.cognitive.job.gaps goes within eight seconds when its job reports nothing more, with no end signal ever sent', 0.9, etaGoesQuiet(ETAJOBS[0], 0), { why: 'it feeds one running update and waits for the tile to go' });
 test.run('the tile ETA publish of spirit.app.testicle.job.publishdata goes within eight seconds when its job reports nothing more, with no end signal ever sent', 0.9, etaGoesQuiet(ETAJOBS[1], 1), { why: 'it feeds one running update and waits for the tile to go' });
 test.run('the Publish data row of the status tab lives by the node\'s ticks of its job: with no new row each tick keeps it and renews its five seconds, and it goes within eight seconds once they stop, with no end signal ever sent', 0.9, rowByTicks(ROWJOBS[0]), { why: 'it feeds a running job, then four ticks alone, reading the tab after each, then nothing' });
-test.run('the Gaps row of the status tab lives by the node\'s ticks of its job: with no new row each tick keeps it and renews its five seconds, and it goes within eight seconds once they stop, with no end signal ever sent', 0.9, rowByTicks(ROWJOBS[1]), { why: 'it feeds a running job, then four ticks alone, reading the tab after each, then nothing' });
 test.run('while the monitor row says a suite run runs and carries ttl, the status tab shows the one tile ETA with \u23f3 and the ttl as spirit.formatTime writes it', 0.8, ttlShown(['ETA', RUNNING_SUITE, 'a suite run'], 0), { why: 'it feeds the monitor row with a run and a ttl and reads the tile' });
 test.run('while the monitor row says a classify run runs and carries ttl, the status tab shows the one tile ETA with \u23f3 and the ttl as spirit.formatTime writes it', 0.8, ttlShown(['ETA', RUNNING_CLASSIFY, 'a classify run'], 1), { why: 'it feeds the monitor row with a run and a ttl and reads the tile' });
 test.run('a new ttl in the monitor row writes the ETA tile again at once', 0.8, async function () {

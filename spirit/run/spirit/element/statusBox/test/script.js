@@ -191,8 +191,9 @@ test.run('big counts never widen the bar: in a 520 px space it stays 520 px wide
   return (!!w && w.bar.w <= 521 && w.red.right <= 521 && w.blue.right <= 521) || false;
 }, { why: 'it mounts a second box and publishes a long path' });
 
-const JOBS = { run: ['spirit.app.testicle.job.run', '▶️', /run/i], classify: ['spirit.app.testicle.job.classify', '🧮', /classify/i], gaps: ['spirit.app.testicle.cognitive.job.gaps', '🔎', /gaps/i], publishdata: ['spirit.app.testicle.job.publishdata', '📝', /publish/i] };
+const JOBS = { run: ['spirit.app.testicle.job.run', '▶️', /run/i], classify: ['spirit.app.testicle.job.classify', '🧮', /classify/i], gaps: ['gaps', '🔎', /gaps/i], publishdata: ['spirit.app.testicle.job.publishdata', '📝', /publish/i] };
 const feedJob = function (name, status) {
+  if (name === 'gaps') return say({ gaps: { state: status === 'completed' ? 'done' : 'progress', text: '' } }).then(function () { return true; }, function () { return false; });
   const row = { id: JOBS[name][0], status: status || 'running', updatedAt: Date.now(), app: { job: { state: status === 'completed' ? 'done' : 'progress' } } };
   return ev('Promise.resolve(window.spirit.requireScript("spirit/client/script.js")).then(function (m) { m.takeJob(' + JSON.stringify(row) + '); ' + (status === 'completed' ? '' : 'm.takeJob(' + JSON.stringify({ id: row.id, alive: true }) + '); ') + 'return true; })').then(function (v) { return v === true; });
 };
