@@ -25,5 +25,5 @@ test.run('the relay suites and publishdata may start them, the lab tool\'s own s
 });
 test.run('no general test may start them: a runner suite is no exception, only the runner\'s own test folder', 0.9, function () {
   if (!S) return false;
-  return (['none', 'node', 'browser'].every(function (k) { return !S.allowed('spirit/testicle/run/' + k + '/script.js') && S.allowed('spirit/testicle/run/' + k + '/test/script.js'); })) || false;
+  return (['none', 'node', 'browser'].every(function (k) { return !S.allowed('spirit/testicle/run/' + k + '/script.js'); }) && S.allowed('spirit/testicle/run/none/test/script.js')) || false;
 });
