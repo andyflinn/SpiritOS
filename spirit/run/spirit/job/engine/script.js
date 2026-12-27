@@ -124,12 +124,19 @@ function installJobs(port, given) {
     return Array.from(jobsMap.values());
   }
 
+  const runEnds = new Map();
+  function runEnded(id) {
+    const ended = runEnds.get(id);
+    runEnds.delete(id);
+    return ended || Promise.resolve();
+  }
+
   function cancelJob(id) {
     const job = jobsMap.get(id);
     if (!job) return null;
     if (TERMINAL_STATUSES.has(job.status)) return job;
     if (typeof job._stopRun === 'function') {
-      job._stopRun();
+      runEnds.set(id, job._stopRun());
       job._stopRun = null;
       return updateJob(id, { logMessage: 'cancelled', app: { job: { state: 'cancelled', text: 'cancelled' } } });
     }
@@ -346,7 +353,11 @@ function installJobs(port, given) {
       if (process.platform !== 'win32') { try { fs.rmSync(pipe, { force: true }); } catch (e) {  } }
       const args = appServerArgs(rootDir, script).concat(['{}', '--pipe', pipe, '--state', state], nodeArgOf(rootDir), ['--debug', String(appDebug(rootDir, dir))]);
       const child = launch(job, process.execPath, args, rootDir);
-      job._stopRun = function () { try { child.kill(); } catch (e) {  } };
+      job._stopRun = function () {
+        const ended = child.exitCode !== null || child.signalCode !== null ? Promise.resolve() : new Promise(function (r) { child.once('exit', function () { r(); }); });
+        try { child.kill(); } catch (e) {  }
+        return ended;
+      };
       job._runAlive = true;
       if (endTimers.has(job.id)) { clearTimeout(endTimers.get(job.id)); endTimers.delete(job.id); }
       child.on('exit', function (code) {
@@ -512,6 +523,7 @@ function installJobs(port, given) {
     getJob: getJob,
     listJobs: listJobs,
     cancelJob: cancelJob,
+    runEnded: runEnded,
     deleteJob: deleteJob,
     startServerJob: startServerJob,
     followApp: followApp,

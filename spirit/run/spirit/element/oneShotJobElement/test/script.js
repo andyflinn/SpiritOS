@@ -7,7 +7,7 @@ const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
-const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const FILE = path.join(RUN, 'spirit', 'element', 'oneShotJobElement', 'script.js');
 function plant(run) {
@@ -21,7 +21,7 @@ function plant(run) {
   fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
   fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');",
     "spirit.requireScript('spirit/server/app/script.js').serve({",
-    "  run: { request: { word: 'spirit/type/string/word/script.js', pick: 'spirit/type/string/zzFaced/script.js' }, reply: { started: true }, handler: function (args) { spirit.eventStream.publish({ job: { state: 'progress', name: 'zz', done: 1, total: 2, text: 'got ' + String((args || {}).word) + ' pick=' + String((args || {}).pick) } }); setTimeout(function () { process.exit(0); }, 3000); return { started: true }; } },",
+    "  run: { request: { word: 'spirit/type/string/word/script.js', pick: 'spirit/type/string/zzFaced/script.js' }, reply: { started: true }, handler: function (args) { spirit.eventStream.publish({ job: { state: 'progress', name: 'zz', done: 1, total: 2, text: 'got ' + String((args || {}).word) + ' pick=' + String((args || {}).pick) } }); setInterval(function () {}, 1 << 30); return { started: true }; } },",
     '}, {});', ''].join('\n'));
   const state = path.join(run, 'spirit', 'state', 'app', 'zzone');
   fs.mkdirSync(state, { recursive: true });
@@ -53,7 +53,8 @@ function plantTwo(run) {
   fs.writeFileSync(path.join(state, 'node.json'), JSON.stringify({ active: true }));
 }
 let node, chrome, loaded;
-test.after(function () {
+test.after(async function () {
+  try { if (node && node.port) await labCall(node.port, 'spirit.job.cancel', { id: 'spirit.app.zzone' }); } catch (e) {  }
   try { if (chrome && chrome.sock) chrome.sock.close(); } catch (e) {  }
   try { if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) {  }
   try { if (node && node.child) node.child.kill(); } catch (e) {  }
@@ -72,7 +73,7 @@ const where = function (name) {
 const typeInto = function (name, key, value) {
   return chrome.evaluate('(function () { var b = document.querySelector("#one-' + name + ' [data-part=\\"field:' + key + '\\"]"); var i = b.tagName === "INPUT" || b.tagName === "TEXTAREA" ? b : b.querySelector("input,textarea"); i.value = ' + JSON.stringify(value) + '; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); return true; }())');
 };
-const ranOut = function () { return until(function () { return chrome.evaluate('Promise.resolve(spirit.requireScript("spirit/job/script.js")).then(function (J) { return !J.client.running("spirit.app.zzone"); })'); }, 8000); };
+const ranOut = async function () { await labCall(node.port, 'spirit.job.cancel', { id: 'spirit.app.zzone' }); return until(function () { return chrome.evaluate('Promise.resolve(spirit.requireScript("spirit/job/script.js")).then(function (J) { return !J.client.running("spirit.app.zzone"); })'); }, 8000); };
 const pressRun = function (name) {
   return chrome.evaluate('(function () { var r = document.querySelector("#one-' + name + ' [data-part=run]"); var b = r.tagName === "BUTTON" ? r : r.querySelector("button"); b.click(); return true; }())');
 };
@@ -82,6 +83,8 @@ test.run('a scratch node comes up with a one-shot job app and a type with a face
   node = await providedNode({ before: PLANTER.planted(function (run) { plant(run); plantTwo(run); }, test) });
   chrome = await providedPage(findChrome());
   if (!node.up || chrome.error) return false;
+  const on = function (key) { return labCall(node.port, 'spirit.app.active', { key: key, active: true }).then(function (r) { return r.status === 200; }); };
+  if (!(await until(function () { return Promise.all([on('spirit.app.zzone'), on('spirit.app.zztwo')]).then(function (all) { return all.every(Boolean); }); }, 10000))) return false;
   await chrome.send('Page.navigate', { url: node.base + '/' });
   if (!(await until(function () { return chrome.evaluate('!!(document.body && window.spirit && window.spirit.readyPromise)'); }, 20000))) return false;
   return (await chrome.evaluate('Promise.resolve(window.spirit.readyPromise).then(function () { return true; }, function () { return false; })')) === true || false;

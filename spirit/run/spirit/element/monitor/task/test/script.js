@@ -7,7 +7,7 @@ const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
-const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const FILE = path.join(RUN, 'spirit', 'element', 'monitor', 'task', 'script.js');
 const NEW_TASK = { label: 'Zz New Task', icon: '🛰️' };
@@ -67,6 +67,8 @@ test.run('a scratch node comes up with three apps planted, and Chrome opens its 
   node = await providedNode({ before: PLANTER.planted(plant, test) });
   chrome = await providedPage(findChrome());
   if (!node.up || chrome.error) return false;
+  const on = function (key) { return labCall(node.port, 'spirit.app.active', { key: key, active: true }).then(function (r) { return r.status === 200; }); };
+  if (!(await until(function () { return Promise.all([on('spirit.app.zznewtask'), on('spirit.app.zzargtask')]).then(function (all) { return all.every(Boolean); }); }, 10000))) return false;
   await chrome.send('Page.navigate', { url: node.base + '/' });
   return (await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.readyPromise && document.body)'); }, 20000)) ? true : false;
 }, { why: 'it starts a scratch node with apps and opens Chrome' });

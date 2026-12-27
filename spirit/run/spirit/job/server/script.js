@@ -47,9 +47,10 @@ function verbs(node) {
     } },
     'cancel': { handler: function (req, res) {
       return readJsonBody(req).then(function (body) {
-        const job = jobs.cancelJob(String((body && body.id) || ''));
+        const id = String((body && body.id) || '');
+        const job = jobs.cancelJob(id);
         if (!job) { notFound(res, 'Not found'); return; }
-        json(res, 200, jobPlain(job));
+        return jobs.runEnded(id).then(function () { json(res, 200, jobPlain(job)); });
       }).catch(function (e) { bodyRefused(req, res, e); });
     } },
     'delete': { handler: function (req, res) {
