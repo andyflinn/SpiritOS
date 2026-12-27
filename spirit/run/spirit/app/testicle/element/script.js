@@ -221,7 +221,7 @@
         function paint() {
           var j = jobsNow && typeof jobsNow.job === 'function' ? jobsNow.job(id) : null;
           var left = jobsNow && typeof jobsNow.aliveFor === 'function' ? jobsNow.aliveFor(id) : 0;
-          active = left > 0;
+          active = left > 0 && !(j && ['completed', 'failed', 'cancelled', 'stopped'].indexOf(String(j.status)) !== -1);
           if (active) { if (aliveTimer) clearTimeout(aliveTimer); aliveTimer = setTimeout(function () { aliveTimer = null; paint(); }, left + 50); }
           var works = !!jobsNow && typeof jobsNow.running === 'function' && jobsNow.running(id);
           if (works) {
