@@ -899,8 +899,10 @@ test.run('the star is taken off at home', 0.2, async function () {
 });
 test.run('with the star off again, the face draws none of the apps of the home desktop', 0.8, async function () {
   if (!browsing()) return false;
-  return noApp(await desktop(A.chrome, A.FACE)) || false;
-}, { why: 'it opens the face desktop in Chrome, waits 6 s' });
+  await A.chrome.send('Page.navigate', { url: A.FACE });
+  const heard = await until(function () { return A.chrome.evaluate('!!window.spirit && performance.getEntriesByType("resource").some(function (e) { return /\\/spirit$/.test(e.name) && e.initiatorType === "fetch" && e.responseEnd > 0; })'); }, 8000);
+  return (!!heard && noApp(linesOf(await A.chrome.evaluate('document.body.innerText')))) || false;
+}, { why: 'it opens the face desktop in Chrome and waits until the face has had an answer through the relay' });
 
 test.run('the face refuses spirit.contact.faceable', 0.2, function () {
   const { faceRefuses } = SPIRIT.requireScript('spirit/contact/faceHome/script.js');
