@@ -77,7 +77,7 @@ TREE_PLANT[VENDORED] = '\'use strict\';\n// a vendored script, no test of its ow
 let root = null, run = null;
 async function lineOf(arg, check, env) {
   let out = '';
-  out = String((await childNode.runAsync({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/none/script.js', arg ? [arg] : []), cwd: run, env: Object.assign({}, process.env, env || {}) })).stdout || '');
+  out = String((await childNode.runAsync({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/run/none/script.js', arg ? [arg] : []), cwd: run, env: Object.assign({}, process.env, { SPIRIT_RULE_MODULES: 'spirit/testicle/test/any/noFuckingGarbage' }, env || {}) })).stdout || '');
   let script = '';
   let found = null;
   out.split('\n').forEach(function (l) {
@@ -89,14 +89,19 @@ async function lineOf(arg, check, env) {
   return found;
 }
 
-test.run('a scratch tree is made of the tracked files and the planted scripts, in a git index of its own', 0.2, function () {
+test.run('a scratch tree is made of the tracked files and the planted scripts, in a git index of its own', 0.2, async function () {
   root = tempFolder(TREE_ROUTE);
-  jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run'], cwd: REPO }).split('\n').filter(Boolean)
-    .filter(function (f) { return fs.existsSync(path.join(REPO, f)); })
-    .forEach(function (f) { const d = path.join(root, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(REPO, f), d); });
+  const staged = jobRun.output({ command: 'git', args: ['ls-files', '-s', '--', 'spirit/run'], cwd: REPO }).split('\n').filter(Boolean)
+    .filter(function (l) { return fs.existsSync(path.join(REPO, l.split('\t')[1])); });
+  const files = staged.map(function (l) { return l.split('\t')[1]; });
+  new Set(files.map(function (f) { return path.dirname(path.join(root, f)); })).forEach(function (d) { fs.mkdirSync(d, { recursive: true }); });
+  await Promise.all(files.map(function (f) { return fs.promises.copyFile(path.join(REPO, f), path.join(root, f)); }));
   run = path.join(root, 'spirit', 'run');
   Object.keys(TREE_PLANT).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(run, f)), { recursive: true }); fs.writeFileSync(path.join(run, f), TREE_PLANT[f]); });
-  jobRun.output({ command: 'git', args: ['init', '-q'], cwd: root }); jobRun.output({ command: 'git', args: ['add', '-A'], cwd: root });
+  jobRun.output({ command: 'git', args: ['init', '-q'], cwd: root });
+  fs.writeFileSync(path.join(root, '.git', 'objects', 'info', 'alternates'), path.resolve(REPO, jobRun.output({ command: 'git', args: ['rev-parse', '--git-common-dir'], cwd: REPO }).trim(), 'objects') + '\n');
+  jobRun.output({ command: 'git', args: ['update-index', '--index-info'], cwd: root, input: staged.join('\n') + '\n' });
+  jobRun.output({ command: 'git', args: ['add', '--'].concat(Object.keys(TREE_PLANT).map(function (p) { return 'spirit/run/' + p; })), cwd: root });
   const listed = jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run/spirit/zzGarbage'], cwd: root }).split('\n').filter(Boolean);
   const planted = Object.keys(TREE_PLANT).filter(function (f) { return f.indexOf('spirit/zzGarbage/') === 0; });
   return (planted.length === 4 && listed.length === planted.length) || false;
