@@ -611,7 +611,7 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
     let heard = '';
     let resetting = Promise.resolve();
     const PROC = SPIRIT.requireScript('spirit/app/testicle/engine/processes/script.js');
-    const APP_LINE = /--app (\S+)/;
+    const APP_LINE = /--app (\S+\/server\/script\.js)/;
     const LIFE_ASK_MS = 3000;
     const living = function (pid) { if (!pid) return false; try { process.kill(Number(pid), 0); return true; } catch (e) { return e.code === 'EPERM'; } };
     const within = function (p) { return Promise.race([p, new Promise(function (r) { const t = setTimeout(function () { r(false); }, LIFE_ASK_MS); if (t.unref) t.unref(); })]); };
