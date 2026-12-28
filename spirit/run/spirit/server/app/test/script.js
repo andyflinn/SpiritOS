@@ -1334,7 +1334,7 @@ function killedNodePart() {
     if (process.platform !== 'win32') fs.mkdirSync(path.dirname(pipe), { recursive: true });
     const state = path.join(home, 'data');
     fs.mkdirSync(state, { recursive: true });
-    const args = [path.join('spirit', 'server', 'script.js'), '--app', path.join('spirit', 'app', 'chat', 'server', 'script.js'), '{}', '--pipe', pipe, '--state', state];
+    const args = ['spirit/server/script.js', '--app', 'spirit/app/chat/server/script.js', '{}', '--pipe', pipe, '--state', state];
     const code = 'const k = require(' + JSON.stringify(path.join(TREE, 'spirit', 'job', 'run', 'script.js')) + ').run({ command: process.execPath, args: ' + JSON.stringify(args) + ', cwd: ' + JSON.stringify(TREE) + ' }); console.log(k.pid); setInterval(function () {}, 1000);';
     const s = K.standIn = childNode.start({ code: code, cwd: TREE });
     s.onLine(function (l) { K.app = K.app || Number(l) || 0; });
