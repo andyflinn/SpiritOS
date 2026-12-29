@@ -1,0 +1,131 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/test/any/repoOwnerRules/script.js",
+      "size": 1069
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.testicle.test.any.repoOwnerRules.appliesTo",
+      "spirit.testicle.test.any.repoOwnerRules.checks",
+      "spirit.testicle.test.any.repoOwnerRules.forbids",
+      "spirit.testicle.test.any.repoOwnerRules.own",
+      "spirit.testicle.test.any.repoOwnerRules.owned",
+      "spirit.testicle.test.any.repoOwnerRules.resource"
+    ],
+    "requires": [
+      "spirit/job/run/script.js"
+    ],
+    "requiredBy": [],
+    "testFile": {
+      "size": 3647
+    },
+    "tests": [
+      {
+        "title": "it hands out appliesTo, its resource none, own false, its forbids and checks",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the planted repositories are git trees",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a repository with a committed test/script.json and spirit/repo/owner.json keeps the rule",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a repository with a committed test/script.json and no spirit/repo/owner.json is red",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a repository with no committed test/script.json needs no owner.json and keeps the rule",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": true,
+        "severity": 0.8
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "size": 11730,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "size": 16406,
+        "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
+      }
+    ]
+  }
+}

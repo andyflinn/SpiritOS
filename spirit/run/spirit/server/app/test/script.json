@@ -197,7 +197,7 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/server/app/script.js",
-      "size": 44936
+      "size": 45227
     },
     "reds": 0,
     "browser": false,
@@ -239,7 +239,6 @@
       "spirit/app/icons/engine/script.js",
       "spirit/app/pullorigin/cgi/script.js",
       "spirit/app/pushorigin/cgi/script.js",
-      "spirit/app/testicle/cognitive/job/gaps/cgi/script.js",
       "spirit/app/testicle/engine/script.js",
       "spirit/app/testicle/job/publishdata/cgi/script.js",
       "spirit/app/testicle/server/script.js",
@@ -251,7 +250,7 @@
       "spirit/testicle/test/any/movedFileRules/script.js"
     ],
     "testFile": {
-      "size": 87296
+      "size": 84336
     },
     "tests": [
       {
@@ -291,11 +290,6 @@
       },
       {
         "title": "no app folder of spirit/app/ holds a branch/ folder",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "no file names the deskAgent server",
         "green": true,
         "severity": 0.2
       },
@@ -370,11 +364,6 @@
         "severity": 0.2
       },
       {
-        "title": "with nine rows missed past a log of five, the sender pushes in full",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the push takes precedence, so a row it carries replaces the one kept",
         "green": true,
         "severity": 0.2
@@ -420,11 +409,6 @@
         "severity": 0.2
       },
       {
-        "title": "the owner's call through the loopback door reaches the server as owner and loopback",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the owner's call without the loopback mark reaches the server as owner, not loopback",
         "green": true,
         "severity": 0.2
@@ -465,11 +449,6 @@
         "severity": 0.2
       },
       {
-        "title": "remote called empty by the owner answers { current, items, more }, current this node in server mode",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the choice is kept in spirit/state/<appServerName>/remote.json",
         "green": true,
         "severity": 0.2
@@ -495,106 +474,6 @@
         "severity": 0.2
       },
       {
-        "title": "in client mode, a subscribe the sibling did not take is asked again by itself until one is taken",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a server with a publisher only, as the desk is, names listener, subscribe, unsubscribe and remote, and no streamListener",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a server with a stream only, as deskClient is, names listener, subscribe, unsubscribe and remote, and no streamListener",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a desk-shaped server in client mode keeps the sibling's rows as spirit/state/<server>/cache/<sibling>.json",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "switched to a remote and sent a row, the server holds that row in its branch's client",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "switched back, the first remote's rows come back from its cache file and the second remote's leave memory",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "each remote's rows are saved in the cache file named by its id: cache/<remote id>.json",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "switched to a second remote, the server holds only that remote's rows: the first remote's row is gone from memory",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in client mode a subscribe under this node's own key publishes the cache to its pages, none by peerPost",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "without the switch no cache file is kept",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a sender whose branch has no folder on this node is not cached",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a cache file holds no branch field: its folder already names the branch",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "what it kept in spirit/state/follower/cache/ comes back at its start",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "its cache.dump writes the cache there again, as spirit/state/follower/cache/<id>.json",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "no cache file is written in spirit/state/follower/ itself",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a cache file named for one sender but holding another's key is not read, because a file is read only under its own sender's name",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a .tmp is never read back",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with a broken cache file the server still starts, reads nothing back, and saves",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "after all of it spirit/state/follower/ holds nothing beside cache/ and its socket",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with cached rows that are no list, nothing is read back and the server saves on",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "it leaves nothing new in the run folder",
         "green": true,
         "severity": 0.7
@@ -610,22 +489,7 @@
         "severity": 0.2
       },
       {
-        "title": "the sender's file name is its node id",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "leave ends the process only once what was published has reached the subscribers",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "remote {} answers the list remote.json holds now, as the search job left it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "remote {} asks no contact itself, the search job does",
         "green": true,
         "severity": 0.2
       },
@@ -645,9 +509,84 @@
         "severity": 0.2
       },
       {
-        "title": "an app that declares one of the five built-in verbs does not start, and its error names the verb",
+        "title": "remote {} starts spirit.job.peerbranchsearch.run with its own branch as targetBranch",
         "green": true,
-        "severity": 0.6
+        "severity": 0.2
+      },
+      {
+        "title": "rows held at the subscriber until it lets them go still land and none is dropped",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with nine rows missed past a log of five, the sender pushes in full",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the owner's call through the loopback door reaches the server as owner and loopback",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "remote called empty by the owner answers { current, items, more }, current this node in server mode",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "remote {} asks no contact itself, the search job does",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a server with a publisher only, as the desk is, names listener, subscribe, unsubscribe and remote, and no streamListener",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "each remote's rows are saved in the cache file named by its id: cache/<remote id>.json",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "switched back, the first remote's rows come back from its cache file and the second remote's leave memory",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a cache file holds no branch field: its folder already names the branch",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a client with the cache switch on takes the push",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it saves the cache as spirit/state/<client>/<sender key>.json",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a sender of a new run pushes in full, its rows take precedence, and a kept row it does not carry stays",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "without the switch no cache file is kept",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no cache file is written in spirit/state/follower/ itself",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "after all of it spirit/state/follower/ holds nothing beside cache/ and its socket",
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "a verb whose typed reply has a field named ok is not served",
@@ -670,6 +609,91 @@
         "severity": 0.6
       },
       {
+        "title": "the tree holds scripts that call appServer.serve, and a check that finds none is not a check",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every app's server/script.js, the file the node starts, exports its interface: agent, chat, desk and testicle each assign module",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "a server with a stream only, as deskClient is, names listener, subscribe, unsubscribe and remote, and no streamListener",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a desk-shaped server in client mode keeps the sibling's rows as spirit/state/<server>/cache/<sibling>.json",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "started again, it reads its cache back before it subscribes",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a sender whose branch has no folder on this node is not cached",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "within the limit the cache keeps every row the sender sends, no filtering on the client side",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the sender's file name is its node id",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "what it kept in spirit/state/follower/cache/ comes back at its start",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its cache.dump writes the cache there again, as spirit/state/follower/cache/<id>.json",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a cache file named for one sender but holding another's key is not read, because a file is read only under its own sender's name",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a .tmp is never read back",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with a broken cache file the server still starts, reads nothing back, and saves",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with cached rows that are no list, nothing is read back and the server saves on",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "in client mode, a subscribe the sibling did not take is asked again by itself until one is taken",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "a cgi leaves by itself, and only once what it published has reached its node",
         "green": true,
         "severity": 0.6
@@ -685,57 +709,12 @@
         "severity": 0.8
       },
       {
-        "title": "remote {} starts spirit.job.peerbranchsearch.run with its own branch as targetBranch",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the tree holds scripts that call appServer.serve, and a check that finds none is not a check",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "every app's server/script.js, the file the node starts, exports its interface: agent, chat, desk and testicle each assign module",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "every script that calls appServer.serve exports what it serves: serve is handed module.exports = the verbs, or the very object t",
         "green": true,
         "severity": 0.8
       },
       {
-        "title": "rows held at the subscriber until it lets them go still land and none is dropped",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in server mode a subscribe under this node's own key publishes its bootstrap to its pages, none by peerPost",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a client with the cache switch on takes the push",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "it saves the cache as spirit/state/<client>/<sender key>.json",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "started again, it reads its cache back before it subscribes",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a sender of a new run pushes in full, its rows take precedence, and a kept row it does not carry stays",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the cache keeps to the node cap, 16 MB and never below 4 MB, past it rows go",
+        "title": "the cache limit is observed",
         "green": true,
         "severity": 0.2
       },
@@ -750,9 +729,34 @@
         "severity": 0.2
       },
       {
-        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "title": "switched to a remote and sent a row, the server holds that row in its branch's client",
         "green": true,
-        "severity": 0.5
+        "severity": 0.2
+      },
+      {
+        "title": "switched to a second remote, the server holds only that remote's rows: the first remote's row is gone from memory",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an app that declares one of the five built-in verbs does not start, and its error names the verb",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "no file names the deskAgent server",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a node killed outright leaves nothing of its app servers behind: each one ends, and no socket file of its door is left",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "leave ends the process only once what was published has reached the subscribers",
+        "green": true,
+        "severity": 0.4
       },
       {
         "title": "it leaves no temp folder behind",
@@ -760,20 +764,111 @@
         "severity": 0.7
       },
       {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": true,
+        "severity": 0.8
       }
     ],
     "generalTests": [
       {
         "name": "spirit/testicle/run/node/script.js",
-        "size": 1538,
-        "tests": []
+        "size": 1536,
+        "tests": [
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it starts no node, browser or relay",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run node survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run browser survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the app servers of the run node survive it: each the same process from before",
+            "green": true,
+            "severity": 0.8
+          }
+        ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 10384,
+        "size": 11730,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -791,9 +886,29 @@
             "severity": 0.4
           },
           {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "it seats every row a search offers its bucket, the words only ranking",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "a suite starts a child node only through spirit/testicle/child, never writing command: process.execPath itself, the job system's",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
+            "green": true,
+            "severity": 0.8
           },
           {
             "title": "no production code reads production code",
@@ -801,14 +916,9 @@
             "severity": 0.5
           },
           {
-            "title": "no comment in the script",
+            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
             "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "no comment in its test/script.js",
-            "green": true,
-            "severity": 0.5
+            "severity": 0.8
           },
           {
             "title": "every table column that holds a time is INTEGER",
@@ -821,9 +931,29 @@
             "severity": 0.4
           },
           {
+            "title": "no comment in the script",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no comment in its test/script.js",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "there are scripts to judge",
             "green": true,
             "severity": 0.2
+          },
+          {
+            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
+            "green": true,
+            "severity": 0.4
           },
           {
             "title": "no script names the migration of times, its helper of old texts, or its copy",
@@ -831,12 +961,12 @@
             "severity": 0.4
           },
           {
-            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
+            "title": "there are production scripts to judge for the dates they paint",
             "green": true,
-            "severity": 0.4
+            "severity": 0.2
           },
           {
-            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
+            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
             "green": true,
             "severity": 0.4
           },
@@ -846,14 +976,24 @@
             "severity": 0.4
           },
           {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it reaches through spirit.element only for elements the tree holds",
+            "green": true,
+            "severity": 0.4
+          },
+          {
             "title": "no script makes a time text with iso(ms)",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
+            "title": "a database file is named and opened by its owner script alone: every other script reaches its rows through the owner",
             "green": true,
-            "severity": 0.4
+            "severity": 0.8
           },
           {
             "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
@@ -866,17 +1006,42 @@
             "severity": 0.4
           },
           {
+            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
+            "green": true,
+            "severity": 0.4
+          },
+          {
             "title": "its code reaches no element through spirit.elements",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "it reaches through spirit.element only for elements the tree holds",
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "every spirit.requireScript of a written path in it names a file that exists",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "every spirit.requireScript of a written path in it names a file that exists",
+            "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it loads only node's own modules by a plain require",
             "green": true,
             "severity": 0.4
           },
@@ -911,6 +1076,16 @@
             "severity": 0.4
           },
           {
+            "title": "it hands out every function under the name it is declared with",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "only the job system spins processes: no script outside spirit/job requires child_process, test files included, with no list and ",
+            "green": true,
+            "severity": 0.9
+          },
+          {
             "title": "its manifest says runArguments exactly when its run.json asks for arguments",
             "green": true,
             "severity": 0.4
@@ -931,14 +1106,14 @@
             "severity": 0.4
           },
           {
-            "title": "no folder on its path is named by an old part name",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "its code names no old search part name",
+            "title": "no production module names or loads a test file or a suite: its requires list holds none",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
           },
           {
             "title": "its file is not one of the three old probability files",
@@ -951,17 +1126,27 @@
             "severity": 0.4
           },
           {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "it hands every search the row whole",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "it finds every test of a planted suite, and none in a comment",
+            "title": "every folder on the way down to a verb file is a word, a to z",
             "green": true,
-            "severity": 0.2
+            "severity": 0.5
           },
           {
-            "title": "a test.over is read as a test, its time limit the one after its judge",
+            "title": "no folder on its path is named by an old part name",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "every title is one plain string, nothing built into it",
             "green": true,
             "severity": 0.2
           },
@@ -971,17 +1156,7 @@
             "severity": 0.2
           },
           {
-            "title": "a joined string, a template with ${} and a bare name are built titles",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "commas inside a body or a regular expression do not split its arguments",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a title said twice in one suite is found",
+            "title": "every test gives its severity, a number from 0.0 to 1.0",
             "green": true,
             "severity": 0.2
           },
@@ -991,12 +1166,12 @@
             "severity": 0.2
           },
           {
-            "title": "a test with no time limit, or a number of its own, is found",
+            "title": "no suite keeps an old way of saying a check",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "title": "a title said twice in one suite is found",
             "green": true,
             "severity": 0.2
           },
@@ -1006,112 +1181,7 @@
             "severity": 0.4
           },
           {
-            "title": "there are suites to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no suite keeps an old way of saying a check",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "it names no spirit/run/node_modules",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every test gives its time limit, one of the reporter's named limits",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every test gives its severity, a number from 0.0 to 1.0",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no suite says one title twice",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every suite says its tests through test.run",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every title is one plain string, nothing built into it",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no check that loads a Chrome page has the quick limit",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "there is a module to judge for its buckets",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "there are production scripts to judge for their date columns",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "there are production scripts to judge for the dates they paint",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "there are production scripts to judge for the dates they write",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "no verb file types its owner argument as a word: an owner is a route",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "every folder on the way down to a verb file is a word, a to z",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "every hash member of a type is typed spirit.type.string.hex",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "there is a module to judge for its searches",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
             "green": true,
             "severity": 0.5
           },
@@ -1121,55 +1191,100 @@
             "severity": 0.5
           },
           {
-            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
+            "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
-            "severity": 0.8
+            "severity": 0.7
           },
           {
-            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
-            "green": true,
-            "severity": 0.8
-          },
-          {
-            "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
-            "green": true,
-            "severity": 0.8
-          },
-          {
-            "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
+            "title": "its code names no old search part name",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "it loads only node's own modules by a plain require",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it hands out every function under the name it is declared with",
+            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
             "green": true,
             "severity": 0.5
           },
           {
-            "title": "no production module names or loads a test file or a suite: its requires list holds none",
+            "title": "every suite says its tests through test.run",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it finds every test of a planted suite, and none in a comment",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it names no spirit/run/node_modules",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
+            "title": "there are suites to judge",
             "green": true,
-            "severity": 0.6
+            "severity": 0.2
+          },
+          {
+            "title": "commas inside a body or a regular expression do not split its arguments",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a joined string, a template with ${} and a bare name are built titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite says one title twice",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
           },
           {
             "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
             "green": true,
             "severity": 0.6
+          },
+          {
+            "title": "a test.over is read as a test, with its severity",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it starts no node, browser or relay",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run node survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run browser survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the app servers of the run node survive it: each the same process from before",
+            "green": true,
+            "severity": 0.8
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "size": 16479,
+        "size": 16406,
         "tests": [
           {
             "title": "no folder of its path is named with a digit",
@@ -1185,6 +1300,11 @@
             "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
           }
         ]
       }

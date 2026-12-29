@@ -2,9 +2,9 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/job/engine/script.js",
-      "size": 20297
+      "size": 22113
     },
-    "reds": 0,
+    "reds": 14,
     "browser": false,
     "node": true,
     "exposed": [
@@ -12,6 +12,8 @@
     ],
     "requires": [
       "spirit/app/adapter/script.js",
+      "spirit/app/manager/script.js",
+      "spirit/crashFile/script.js",
       "spirit/fs/coreFiles/script.js",
       "spirit/fs/dataset/script.js",
       "spirit/limits/script.js",
@@ -24,196 +26,11 @@
       "spirit/testicle/test/any/movedFileRules/script.js"
     ],
     "testFile": {
-      "size": 97125
+      "size": 59001
     },
     "tests": [
       {
-        "title": "/bin/sh with a command line never ran",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "/bin/sh with a command line is refused with a code",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "sh, found on the path, is refused with a code",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "sh, found on the path, never ran",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "this node's own executable given code to run with -e is refused with a code",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "this node's own executable given code to run with -e never ran",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a script outside spirit/app is refused with a code",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a script outside spirit/app never ran",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a path climbing out of spirit/app never ran",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "no job id is a minted number such as job_<n>",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "each app switched on has its folder in spirit/state/app/",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "it leaves nothing new in the run folder",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "a new app's element/script.js never ran",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a new app server switched on at boot answers its call from its server/script.js",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a new app server whose manifest says remote false refuses remote, no-remote-support",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a folder with run/script.js, script.js and client/script.js, and no cgi, server or element, is no app any more",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a new run/script.js never ran",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a new run/script.js is refused as a start with a code",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "no spirit/run/relay-state/ is made",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the node comes back after a kill",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the script of an app that is not active did not run",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the verb of an app that is not active is not answered",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "no active flag was written to the intrinsic server's node.json",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a helper of an app is refused, and does not run",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the scripts outside the two places are planted",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a file at the top of spirit/app is refused, and does not run",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the same path in another tree is refused, and does not run",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a way out of an app's folder is refused, and does not run",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the quiet app's verb is not answered",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a script outside spirit/app is refused by name",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the node operates the probe server",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "node.json says active true, and holds no running",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "active stays true in node.json through the kill and restart",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a helper of an active app is refused, and does not run",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "its row stays in the list, active false",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "node.json says active false",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "after the node restarts, active stays true",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "deactivated, a restarted node does not start it",
         "green": true,
         "severity": 0.2
       },
@@ -248,7 +65,77 @@
         "severity": 0.2
       },
       {
-        "title": "a cgi app's run that writes to its console starts, its run answering started",
+        "title": "the engine writes the length of an ended job with spirit.formatTime and keeps no formatter of its own",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every program the job engine starts is hidden: a server job is spawned with windowsHide true",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a one-shot app that is running ticks while its process lives, and the node stops its ticks within three seconds of its process e",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "a one-shot app that runs again within two seconds of its process ending never has its row say end between the two runs",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the crashed run's job says its non-zero exit code",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with DEBUG on, zzOutLine is in the job's log",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with DEBUG on, zzErrLine is in the job's log",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the cgi app's script.js names its verbs",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the cgi app's own script under another command (/bin/sh) is refused",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the node still answers after all the crooked starts and ids",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "each app switched on has its folder in spirit/state/app/",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no spirit/run/relay-state/ is made",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "a process that writes to its console runs under the job engine with DEBUG off and ends",
         "green": true,
         "severity": 0.2
       },
@@ -283,42 +170,112 @@
         "severity": 0.2
       },
       {
-        "title": "a cgi app's run that crashes as it starts is called",
+        "title": "a process that floods its console with 3 MB under the job engine, DEBUG on, ends with its log held to its cap: it does not hang",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "a crashed process is no exception: its console is not in the log either",
+        "title": "a process that writes to its console runs under the job engine with DEBUG on and ends",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "the call of a run that crashed before it answered is refused, never answered started",
+        "title": "for a job it holds running the node sends a tick, {id, alive: true}, about once a second: three or more in four and a half secon",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "the testicle-provided node comes up for the job routes",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "a cgi app's run that floods its console with 3 MB as it starts still answers started: it does not hang",
+        "title": "the testicle-provided node is handed with no relay-state folder in its tree",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "a console-writing cgi app's run starts with DEBUG on",
+        "title": "through the kill, its node.json says active true",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "with DEBUG on, zzOutLine is in the job's log",
+        "title": "no folder appeared at the run root after the bad names",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "with DEBUG on, zzErrLine is in the job's log",
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "a crashed process's last error output is in its log, and nothing else it wrote to its console",
         "green": true,
         "severity": 0.2
+      },
+      {
+        "title": "at boot, the job engine starts an app server switched on: chat, on in its node.json",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "started at boot, its job has the module id spirit.app.chat",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "started at boot, it runs on the node's own node binary, never on whichever node comes first on the PATH",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "started at boot, it is handed spirit/state/app/chat/data of its tree as --state",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "/bin/sh with a command line is refused with a code",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "sh, found on the path, is refused with a code",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "this node's own executable given code to run with -e is refused with a code",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a script outside spirit/app is refused with a code",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a path climbing out of spirit/app is refused with a code",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a second script in a cgi app's folder is refused with a code",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a spirit/server/script.js outside this node's tree, then --app, then the own script of a cgi app, is refused with a code",
+        "green": true,
+        "severity": 0.8
       },
       {
         "title": "a cgi app's own cgi/script.js never ran",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a path climbing out of spirit/app never ran",
         "green": true,
         "severity": 0.8
       },
@@ -328,7 +285,7 @@
         "severity": 0.8
       },
       {
-        "title": "a second script in a cgi app's folder is refused with a code",
+        "title": "a new app's element/script.js never ran",
         "green": true,
         "severity": 0.8
       },
@@ -343,89 +300,9 @@
         "severity": 0.8
       },
       {
-        "title": "a spirit/server/app/script.js planted inside an app folder of this node, given before the own script of a cgi app, is refused wi",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "a spirit/server/app/script.js planted inside an app folder of this node, given before the own script of a cgi app, never ran",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "this node's own spirit/server/script.js, then --app, then the own script of a cgi app, is refused, process-not-included",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a spirit/server/script.js outside this node's tree, then --app, then the own script of a cgi app, never ran",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a spirit/server/script.js planted inside an app folder of this node, then --app, then the own script of a cgi app, is refused wi",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a spirit/server/script.js planted inside an app folder of this node, then --app, then the own script of a cgi app, never ran",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the cgi app's script.js names its verbs",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the cgi app is switched off",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "switched off, a call to the cgi app answers app-not-served",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the cgi app is switched on again",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a cgi/script.js with script.js and no client/script.js is not served",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the cgi/script.js beside script.js and no client/script.js never ran",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "app.active true starts the intrinsic server",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "its server script, server/script.js, is refused too, and does not run",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "an app with no server/script.js is activated",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "an active app with no server/script.js and no cgi/script.js has no server job",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in a process, requiring the new branch's script.js loads and runs its client",
-        "green": true,
-        "severity": 0.2
       },
       {
         "title": "the cgi app, on in its node.json at boot, is named in the node's api list with no app.active asked",
@@ -438,7 +315,17 @@
         "severity": 0.2
       },
       {
+        "title": "switched off, a call to the cgi app answers app-not-served",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "switched off, the cgi app is not named in the node's api list",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the cgi app is switched on again",
         "green": true,
         "severity": 0.2
       },
@@ -448,132 +335,32 @@
         "severity": 0.2
       },
       {
-        "title": "the node's api list names probe, and its branch the verb ping",
+        "title": "another script, in no app folder, is refused",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a face app's element/script.js is refused",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "another command is refused",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "ten starts of a cgi app's own script at the same moment: none gets in",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "its verbs are the script.js's at the top of the app folder, never the decoy's in branch/",
+        "title": "an app server's process killed, the node starts it again as a new process, no restart of the node",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "its branch carries no FS set",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "activated, the server starts and answers its verb, with no restart of the node",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the pid the server gave is a live process",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the node hands it spirit/state/app/probe/data as --state",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "what it writes there is on disc",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "killed, the node starts it again",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "activated again, it starts again",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the engine writes the length of an ended job with spirit.formatTime and keeps no formatter of its own",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "its switch is kept at spirit/state/zzelsewhere/zzfake/node.json",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the node's DEBUG is switched off",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the node's DEBUG is switched on",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the provided node, restarted, comes up for the job routes",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the provided node starts again with no relay-state folder in its tree",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "after an app server is switched off and on, the state layout holds with nothing out of place",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "after a kill and a restart, the state layout holds with nothing out of place",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "after the bad names, the state layout holds with nothing out of place",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the provided node comes up with the throwaway app planted",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-        "green": true,
-        "severity": 0.5
-      },
-      {
-        "title": "a new cgi app switched on at boot answers its call from its cgi/script.js",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "an app that is not active has no server job",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "an intrinsic server does not run from the boot: with nothing pressed it answers nothing",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a client gets back nothing of a branch with no client here",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a restarted node starts it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "after a power cut, its door left behind, the node starts it",
+        "title": "spirit/job/engine/script.js exposes an object holding installJobs, never a bare function",
         "green": true,
         "severity": 0.2
       },
@@ -583,12 +370,97 @@
         "severity": 0.8
       },
       {
-        "title": "the planted app server's job id is its route, spirit.app.zzserve",
+        "title": "/bin/sh with a command line never ran",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "sh, found on the path, never ran",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "this node's own executable given code to run with -e never ran",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a script outside spirit/app never ran",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the cgi/script.js beside script.js and no client/script.js never ran",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a new run/script.js is refused as a start with a code",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a new run/script.js never ran",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a spirit/server/script.js outside this node's tree, then --app, then the own script of a cgi app, never ran",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a spirit/server/script.js planted inside an app folder of this node, then --app, then the own script of a cgi app, never ran",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "every id that is no route is answered as no job, with nothing found and nothing crashed",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "the node's own jobs are exactly spirit, spirit.app, spirit.bundle, spirit.bundle.entry, spirit.contact, spirit.fs, spirit.grant,",
+        "title": "every server is handed spirit/state/app/<name>/data as its --state",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a cgi app never switched on is not served",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the cgi/script.js of a cgi app never switched on never ran",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "every crooked way to a cgi app's route is refused",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a process that crashes as it starts runs under the job engine",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the chat app server is switched on",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the node lists five or more jobs",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every job id is a route, spirit followed by names joined by dots",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the chat app server's job id is its route, spirit.app.chat",
         "green": true,
         "severity": 0.2
       },
@@ -603,14 +475,19 @@
         "severity": 0.2
       },
       {
-        "title": "a face app's element/script.js is refused",
+        "title": "the cgi/script.js beside client/script.js and no script.js never ran",
         "green": true,
         "severity": 0.8
       },
       {
-        "title": "another command is refused",
+        "title": "plain node with a cgi app's own cgi/script.js is refused, process-not-included",
         "green": true,
-        "severity": 0.8
+        "severity": 0.2
+      },
+      {
+        "title": "the cgi app is switched off",
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "a cgi app's own script is refused, process-not-included, and makes no job of its route",
@@ -618,137 +495,12 @@
         "severity": 0.2
       },
       {
-        "title": "ten starts of a cgi app's own script at the same moment: none gets in",
+        "title": "at boot, the job engine does not start an app server switched off: chat, off in its node.json",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "every crooked way to a cgi app's route is refused",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "every id that is no route is answered as no job, with nothing found and nothing crashed",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the node still answers after all the crooked starts and ids",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the cgi app's own script under another command (/bin/sh) is refused",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "in a process, requiring a tree app's script.js loads its client",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "deactivated, the app's verb is not answered",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a new app with a face and no run/script.js has nothing to start: its element/script.js is refused with a code",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a spirit/server/app/script.js outside this node's tree, given before the own script of a cgi app, is refused with a code",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the app is activated by the verb its element presses",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "its server job has the module id spirit.app.probe",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the probe app's manifest.json has neither kind nor operated, and its server/script.js runs",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "deactivated, the server does not come back by itself",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "spirit/job/engine/script.js exposes an object holding installJobs, never a bare function",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the planted app server is switched on",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "another script, in no app folder, is refused",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a script of the shell is refused, and does not run",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the app is deactivated",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "deactivated, the server process stops",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "deactivated, no server job of the app stays live",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a spirit/server/script.js outside this node's tree, then --app, then the own script of a cgi app, is refused with a code",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a cgi/script.js with client/script.js and no script.js is not served",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the cgi/script.js beside client/script.js and no script.js never ran",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a cgi app never switched on is not served",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the cgi/script.js of a cgi app never switched on never ran",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the node lists five or more jobs",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "every job id is a route, spirit followed by names joined by dots",
+        "title": "a cgi app's own cgi/script.js is refused, process-not-included",
         "green": true,
         "severity": 0.2
       },
@@ -758,8 +510,63 @@
         "severity": 0.2
       },
       {
-        "title": "every server is handed spirit/state/app/<name>/data as its --state",
+        "title": "the node's own jobs are exactly spirit, spirit.app, spirit.bundle, spirit.bundle.entry, spirit.contact, spirit.fs, spirit.grant,",
         "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the testicle-provided node is handed to this suite as it stands, the chat app server and the icons app switched on",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a cgi/script.js with client/script.js and no script.js is not served",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a folder with run/script.js, script.js and client/script.js, and no cgi, server or element, is no app any more",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "a new app with a face and no run/script.js has nothing to start: its element/script.js is refused with a code",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "a spirit/server/app/script.js outside this node's tree, given before the own script of a cgi app, is refused with a code",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a spirit/server/app/script.js planted inside an app folder of this node, given before the own script of a cgi app, is refused wi",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "this node's own spirit/server/script.js, then --app, then the own script of a cgi app, is refused, process-not-included",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "a spirit/server/script.js planted inside an app folder of this node, then --app, then the own script of a cgi app, is refused wi",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "a cgi/script.js with script.js and no client/script.js is not served",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "after an app server is switched off and on, the state layout holds with nothing out of place",
+        "green": false,
+        "severity": 0.2
+      },
+      {
+        "title": "after the kill, the state layout holds with nothing out of place",
+        "green": false,
         "severity": 0.2
       },
       {
@@ -768,138 +575,18 @@
         "severity": 0.2
       },
       {
+        "title": "after the bad names, the state layout holds with nothing out of place",
+        "green": false,
+        "severity": 0.2
+      },
+      {
         "title": "the node still answers with an app server's folder gone under it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the throwaway app is a row of the app branch",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "app.active false stops the intrinsic server",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Chrome is here and opens the node's page",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the page has its spirit object",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a page binds the new branch by its name, and its verb answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "on a page, binding the branch by its script.js loads and runs its client/script.js",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "after the node restarts, its job is there under its module id",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the app planted at spirit/zzelsewhere/zzfake/ is a row of the app branch under spirit.zzelsewhere.zzfake",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "app.active with the key spirit.zzelsewhere.zzfake starts its server under the job id spirit.zzelsewhere.zzfake",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "its verb is answered as spirit.zzelsewhere.zzfake.ping",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "what it publishes streams under the job id spirit.zzelsewhere.zzfake",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "nothing of it goes by a name: no job spirit.app.zzfake, and spirit.job.get of zzfake finds none",
-        "green": true,
-        "severity": 0.2
+        "green": false,
+        "severity": 0.9
       },
       {
         "title": "with an app server's folder gone, the state layout holds with nothing out of place",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the provided node comes up with its planted server and cgi apps switched on",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "for a job it holds running the node sends a tick, {id, alive: true}, about once a second: three or more in four and a half secon",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a one-shot app that is running ticks while its process lives, and the node stops its ticks within three seconds of its process e",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "a one-shot app that runs again within two seconds of its process ending never has its row say end between the two runs",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "a path climbing out of spirit/app is refused with a code",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a cgi app's own cgi/script.js is refused, process-not-included",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "plain node with a cgi app's own cgi/script.js is refused, process-not-included",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "no folder appeared at the run root after the bad names",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "its folder is spirit/app/probe/, read through spirit.fs by that path",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "every switched-on app server starts again after the kill",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the crashed run's job says its non-zero exit code",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a client gets back what it kept of a node branch",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a client gets back what it kept of the new branch",
-        "green": true,
+        "green": false,
         "severity": 0.2
       },
       {
@@ -908,20 +595,111 @@
         "severity": 0.7
       },
       {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": false,
+        "severity": 0.8
       }
     ],
     "generalTests": [
       {
         "name": "spirit/testicle/run/node/script.js",
-        "size": 1538,
-        "tests": []
+        "size": 1536,
+        "tests": [
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it starts no node, browser or relay",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run node survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run browser survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the app servers of the run node survive it: each the same process from before",
+            "green": true,
+            "severity": 0.8
+          }
+        ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 10384,
+        "size": 11730,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -939,9 +717,29 @@
             "severity": 0.4
           },
           {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "it seats every row a search offers its bucket, the words only ranking",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
+            "green": true,
+            "severity": 0.8
           },
           {
             "title": "no production code reads production code",
@@ -957,6 +755,11 @@
             "title": "no comment in its test/script.js",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
           },
           {
             "title": "every table column that holds a time is INTEGER",
@@ -979,6 +782,11 @@
             "severity": 0.4
           },
           {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
             "green": true,
             "severity": 0.4
@@ -987,6 +795,11 @@
             "title": "every verb field that holds a time has the type spirit.type.number.UTC",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
           },
           {
             "title": "toISOString and toUTCString stand only in the doc writers",
@@ -1002,6 +815,11 @@
             "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "a database file is named and opened by its owner script alone: every other script reaches its rows through the owner",
+            "green": true,
+            "severity": 0.8
           },
           {
             "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
@@ -1024,7 +842,32 @@
             "severity": 0.4
           },
           {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
+            "green": true,
+            "severity": 0.8
+          },
+          {
             "title": "every spirit.requireScript of a written path in it names a file that exists",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it loads only node's own modules by a plain require",
             "green": true,
             "severity": 0.4
           },
@@ -1057,6 +900,16 @@
             "title": "every file in a test folder matches a production file: none is garbage",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "it hands out every function under the name it is declared with",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "only the job system spins processes: no script outside spirit/job requires child_process, test files included, with no list and ",
+            "green": true,
+            "severity": 0.9
           },
           {
             "title": "its manifest says runArguments exactly when its run.json asks for arguments",
@@ -1099,17 +952,22 @@
             "severity": 0.4
           },
           {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "it hands every search the row whole",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "it finds every test of a planted suite, and none in a comment",
+            "title": "no production module names or loads a test file or a suite: its requires list holds none",
             "green": true,
-            "severity": 0.2
+            "severity": 0.4
           },
           {
-            "title": "a test.over is read as a test, its time limit the one after its judge",
+            "title": "it finds every test of a planted suite, and none in a comment",
             "green": true,
             "severity": 0.2
           },
@@ -1137,16 +995,6 @@
             "title": "a severity that is no number from 0.0 to 1.0 is found",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "a test with no time limit, or a number of its own, is found",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
@@ -1184,12 +1032,12 @@
             "severity": 0.2
           },
           {
-            "title": "every test gives its time limit, one of the reporter's named limits",
+            "title": "it names no spirit/run/node_modules",
             "green": true,
-            "severity": 0.2
+            "severity": 0.4
           },
           {
-            "title": "no check that loads a Chrome page has the quick limit",
+            "title": "its code skips no node_modules by its own name",
             "green": true,
             "severity": 0.4
           },
@@ -1199,54 +1047,9 @@
             "severity": 0.5
           },
           {
-            "title": "its code skips no node_modules by its own name",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it names no spirit/run/node_modules",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "there are production scripts to judge for their date columns",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "there is a module to judge for its buckets",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "there are production scripts to judge for the dates they paint",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "there are production scripts to judge for the dates they write",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
             "green": true,
             "severity": 0.5
-          },
-          {
-            "title": "every hash member of a type is typed spirit.type.string.hex",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "there is a module to judge for its searches",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "every folder on the way down to a verb file is a word, a to z",
@@ -1259,65 +1062,55 @@
             "severity": 0.5
           },
           {
-            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
-            "green": true,
-            "severity": 0.5
-          },
-          {
             "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
           },
           {
-            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
+            "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
-            "severity": 0.8
+            "severity": 0.7
           },
           {
-            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
+            "title": "it leaves nothing new in the run folder",
             "green": true,
-            "severity": 0.8
-          },
-          {
-            "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
-            "green": true,
-            "severity": 0.8
-          },
-          {
-            "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it loads only node's own modules by a plain require",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it hands out every function under the name it is declared with",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "no production module names or loads a test file or a suite: its requires list holds none",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
-            "green": true,
-            "severity": 0.6
+            "severity": 0.7
           },
           {
             "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
             "green": true,
             "severity": 0.6
+          },
+          {
+            "title": "a test.over is read as a test, with its severity",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it starts no node, browser or relay",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run node survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run browser survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the app servers of the run node survive it: each the same process from before",
+            "green": true,
+            "severity": 0.8
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "size": 16479,
+        "size": 16406,
         "tests": [
           {
             "title": "no folder of its path is named with a digit",
@@ -1333,6 +1126,11 @@
             "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
           }
         ]
       }

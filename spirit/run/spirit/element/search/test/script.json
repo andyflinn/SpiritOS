@@ -2,7 +2,7 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/element/search/script.js",
-      "size": 38723
+      "size": 39408
     },
     "reds": 0,
     "browser": true,
@@ -51,7 +51,7 @@
       "spirit/testicle/test/browser/searchPageRules/script.js"
     ],
     "testFile": {
-      "size": 142173
+      "size": 134825
     },
     "tests": [
       {
@@ -785,71 +785,6 @@
         "severity": 0.2
       },
       {
-        "title": "the page lays out a pane and a dropdown",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in a pane the 🗜 and the 🔎 are the icon element of spirit/element/icon/script.js",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in a pane the 🪣 is the icon element too, a square of its font size, over the 🗜",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in a pane the first selector starts where the search input does",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in a dropdown each icon is a square of its font size, whatever its glyph",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in a pane each icon is a square of its font size, whatever its glyph",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in a pane the two icons are as wide and stand one under the other",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in a pane each row's first control starts at the same place, the first filter over the search input",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in a dropdown the 🗜 and the 🔎 are the icon element of spirit/element/icon/script.js",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in a dropdown the two icons are as wide and stand one under the other",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in a dropdown the 🪣 is the icon element too, a square of its font size, over the 🗜",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in a dropdown the first selector starts where the search input does",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in a dropdown each row's first control starts at the same place, the first filter over the search input",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "probabilityStringObjectMatch hands out its scan, measureObject",
         "green": true,
         "severity": 0.2
@@ -935,16 +870,6 @@
         "severity": 0.4
       },
       {
-        "title": "when the node restarts under the search and the stream is back, the search asks once more by itself, nothing typed",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the new answer is merged, so the row the search held and the row it brought are both drawn",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "it leaves nothing new in the run folder",
         "green": true,
         "severity": 0.7
@@ -990,16 +915,6 @@
         "severity": 0.2
       },
       {
-        "title": "the tiles stand side by side in a grid, not one per line",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the tiles still stand side by side once words were typed and cleared",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the tiles face has one search field",
         "green": true,
         "severity": 0.2
@@ -1011,41 +926,6 @@
       },
       {
         "title": "with no words no bar shows",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with words the label stands where it stood",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the row that fits comes first",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "its bar stands between image and label",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the bar is horizontal",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the bar is centered in the tile",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the bar shows the same number as a list's, its rank against the best row's",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the bar has the same colour as a list's bar",
         "green": true,
         "severity": 0.2
       },
@@ -1290,32 +1170,7 @@
         "severity": 0.2
       },
       {
-        "title": "typing \"eve\" moves eve's row first, the same element",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "with words typed, every row element kept is the same",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with the words cleared, the same row elements move back to their order",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in all of this the list never redrew, its table being the one first drawn",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in all of this no row element, no table was taken out of the page",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a Chrome page opens on the provided node",
         "green": true,
         "severity": 0.2
       },
@@ -1340,11 +1195,6 @@
         "severity": 0.2
       },
       {
-        "title": "a search on the provided node's face page, asking through its own search and refreshed as its mounter does, draws its first answ",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
         "green": true,
         "severity": 0.5
@@ -1355,29 +1205,9 @@
         "severity": 0.2
       },
       {
-        "title": "a row past the 128, changed while it has no element in the page, shows its new values once the words bring it to the top, and th",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "with the words cleared the first 128 show again, each with its own text, and the row that went back past them has no element in ",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "the server is asked its verb with the arguments made from the words and the filter values",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "a record that leaves the list takes its row element out of the page with it",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a list of three hundred rows holds 128 row elements in the page, its first 128 in order, all of them shown",
-        "green": true,
-        "severity": 0.8
       },
       {
         "title": "the toggle stays, to go back",
@@ -1425,20 +1255,200 @@
         "severity": 0.2
       },
       {
+        "title": "a Chrome page opens on the provided node",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the page lays out a pane and a dropdown",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a pane the 🗜 and the 🔎 are the icon element of spirit/element/icon/script.js",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a pane each icon is a square of its font size, whatever its glyph",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a pane the two icons are as wide and stand one under the other",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a pane the 🪣 is the icon element too, a square of its font size, over the 🗜",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a pane the first selector starts where the search input does",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a pane each row's first control starts at the same place, the first filter over the search input",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a dropdown the 🗜 and the 🔎 are the icon element of spirit/element/icon/script.js",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a dropdown each icon is a square of its font size, whatever its glyph",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a dropdown the two icons are as wide and stand one under the other",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a dropdown the 🪣 is the icon element too, a square of its font size, over the 🗜",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a dropdown the first selector starts where the search input does",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a dropdown each row's first control starts at the same place, the first filter over the search input",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with words the label stands where it stood",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the row that fits comes first",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its bar stands between image and label",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the bar is horizontal",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the bar is centered in the tile",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the bar shows the same number as a list's, its rank against the best row's",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the bar has the same colour as a list's bar",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in all of this no row element, no table was taken out of the page",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a row past the 128, changed while it has no element in the page, shows its new values once the words bring it to the top, and th",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "with the words cleared the first 128 show again, each with its own text, and the row that went back past them has no element in ",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a record that leaves the list takes its row element out of the page with it",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the tiles still stand side by side once words were typed and cleared",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with the words cleared, the same row elements move back to their order",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "typing \"eve\" moves eve's row first, the same element",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in all of this the list never redrew, its table being the one first drawn",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the tiles stand side by side in a grid, not one per line",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a list of three hundred rows holds 128 row elements in the page, its first 128 in order, all of them shown",
+        "green": true,
+        "severity": 0.8
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
       },
       {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": true,
+        "severity": 0.8
       }
     ],
     "generalTests": [
       {
         "name": "spirit/testicle/run/browser/script.js",
-        "size": 4244,
+        "size": 4225,
         "tests": [
           {
             "title": "it leaves nothing new in the run folder",
@@ -1599,12 +1609,47 @@
             "title": "a planted long value in a row wraps or clips, and nothing shows past the row's edge",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "the shared scratch node comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the shared Chrome comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it starts no node, browser or relay",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run node survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run browser survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the app servers of the run node survive it: each the same process from before",
+            "green": true,
+            "severity": 0.8
           }
         ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 10384,
+        "size": 11730,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -1622,9 +1667,34 @@
             "severity": 0.4
           },
           {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "it seats every row a search offers its bucket, the words only ranking",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "a suite starts a child node only through spirit/testicle/child, never writing command: process.execPath itself, the job system's",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
+            "green": true,
+            "severity": 0.8
           },
           {
             "title": "no production code reads production code",
@@ -1640,6 +1710,11 @@
             "title": "no comment in its test/script.js",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
           },
           {
             "title": "every table column that holds a time is INTEGER",
@@ -1662,6 +1737,11 @@
             "severity": 0.4
           },
           {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
             "green": true,
             "severity": 0.4
@@ -1672,27 +1752,17 @@
             "severity": 0.4
           },
           {
-            "title": "there is no second contact detail: the relay panel is gone into the contact detail",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it names no shell/js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "each search's row is placed by its path",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no suite says one title twice",
+            "title": "there are production scripts to judge for the dates they write",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "every spirit.requireScript of a written path in it names a file that exists",
+            "title": "toISOString and toUTCString stand only in the doc writers",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script makes a time text with iso(ms)",
             "green": true,
             "severity": 0.4
           },
@@ -1702,87 +1772,87 @@
             "severity": 0.4
           },
           {
+            "title": "a database file is named and opened by its owner script alone: every other script reaches its rows through the owner",
+            "green": true,
+            "severity": 0.8
+          },
+          {
             "title": "it reads no spirit.dataStore and asks for no client script: its rows come from the branch it requires",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "it finds every test of a planted suite, and none in a comment",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a test with no time limit, or a number of its own, is found",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no check that loads a Chrome page has the quick limit",
+            "title": "it draws no CodeMirror itself: the CodeMirror element, spirit/element/codeEditor/script.js, is the only one that makes one",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "there are suites to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a contact row opens the contact detail alone, whatever the contact is",
+            "title": "it takes no api from what it is handed",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "its code skips no node_modules by its own name",
+            "title": "it names no shell/js",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "its file is named by its word, never by an old search part name",
+            "title": "its code reaches no element through spirit.elements",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "there are eight or more searches, the values search not counted",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "each search's selector is an element placed by its path",
+            "title": "it reaches through spirit.element only for elements the tree holds",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "an element finds its parts inside its own container, never by id across the page: no module looks across the page",
+            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
             "green": true,
-            "severity": 0.4
+            "severity": 0.6
           },
           {
-            "title": "an element of spirit/element/ named by one non-intrinsic app alone stands in that app's element folder",
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
             "green": true,
-            "severity": 0.4
+            "severity": 0.5
           },
           {
-            "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
+            "title": "every hash member of a type is typed spirit.type.string.hex",
             "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every test gives its severity, a number from 0.0 to 1.0",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every test gives its time limit, one of the reporter's named limits",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "it names neither spirit/run/process nor run://process, in code or comment",
-            "green": true,
-            "severity": 0.4
+            "severity": 0.5
           },
           {
             "title": "each input field it makes is handed to fieldInput.attach with the full path of its field's type file",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its requires list names, by its full path, the type file of every field it hands to fieldInput.attach",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a face keeps no list of a job's ending words to tell whether the job is alive: the job client's running and aliveFor say it",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "every spirit.requireScript of a written path in it names a file that exists",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it loads only node's own modules by a plain require",
             "green": true,
             "severity": 0.4
           },
@@ -1792,47 +1862,57 @@
             "severity": 0.4
           },
           {
-            "title": "a script reaches another only through what spirit.requireScript hands back",
-            "green": true,
-            "severity": 0.81
-          },
-          {
-            "title": "no list's panel or detail stands beside the searches in spirit/element/",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "commas inside a body or a regular expression do not split its arguments",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no script makes a time text with iso(ms)",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a severity that is no number from 0.0 to 1.0 is found",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "the module handed has test files of its own, and they are read",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
+            "title": "every production script has its own test",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a product script is called <name>/script.js",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "a script reaches another only through what spirit.requireScript hands back",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands out every function under the name it is declared with",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "only the job system spins processes: no script outside spirit/job requires child_process, test files included, with no list and ",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names neither spirit/run/process nor run://process, in code or comment",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is named by its word, never by an old search part name",
             "green": true,
             "severity": 0.4
           },
@@ -1842,47 +1922,7 @@
             "severity": 0.6
           },
           {
-            "title": "toISOString and toUTCString stand only in the doc writers",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a quoted string and a plain template are plain titles",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every suite says its tests through test.run",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the module asked is search.js or a module below it",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "each search that opens a detail has its detail placed by its path",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the grants panel stands in the grant search, placed by its path",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "its code names no old search part name",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "each search's list is placed by its path",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
             "green": true,
             "severity": 0.4
           },
@@ -1897,49 +1937,9 @@
             "severity": 0.4
           },
           {
-            "title": "it reaches through spirit.element only for elements the tree holds",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it names no spirit/run/node_modules",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a joined string, a template with ${} and a bare name are built titles",
+            "title": "there is a module to judge for its searches",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "an app that is no branch holds no AGENTS.md and no <verb>.json",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the job list and its detail no longer stand in spirit/element/",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "each search's selector makes no list of its own",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every production script has its own test",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "its code reaches no element through spirit.elements",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a product script is called <name>/script.js",
-            "green": true,
-            "severity": 0.81
           },
           {
             "title": "it hands every search the row whole",
@@ -1947,7 +1947,7 @@
             "severity": 0.4
           },
           {
-            "title": "a title said twice in one suite is found",
+            "title": "there are eight or more searches, the values search not counted",
             "green": true,
             "severity": 0.2
           },
@@ -1957,32 +1957,27 @@
             "severity": 0.4
           },
           {
-            "title": "it takes no api from what it is handed",
+            "title": "the job list and its detail no longer stand in spirit/element/",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "no suite keeps an old way of saying a check",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a test.over is read as a test, its time limit the one after its judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
+            "title": "each search's selector is an element placed by its path",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "each search's selector draws its own list.js",
+            "title": "each search's list is placed by its path",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "every file in a test folder matches a production file: none is garbage",
+            "title": "each search's row is placed by its path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "each search that opens a detail has its detail placed by its path",
             "green": true,
             "severity": 0.4
           },
@@ -1992,39 +1987,154 @@
             "severity": 0.4
           },
           {
+            "title": "each search's selector draws its own list.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "each search's selector makes no list of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no list's panel or detail stands beside the searches in spirit/element/",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the grants panel stands in the grant search, placed by its path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there is no second contact detail: the relay panel is gone into the contact detail",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a contact row opens the contact detail alone, whatever the contact is",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the module asked is search.js or a module below it",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "an element finds its parts inside its own container, never by id across the page: no module looks across the page",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no production module names or loads a test file or a suite: its requires list holds none",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it finds every test of a planted suite, and none in a comment",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a test.over is read as a test, its time limit the one after its judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a quoted string and a plain template are plain titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a joined string, a template with ${} and a bare name are built titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "commas inside a body or a regular expression do not split its arguments",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a title said twice in one suite is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a severity that is no number from 0.0 to 1.0 is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a test with no time limit, or a number of its own, is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are suites to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every suite says its tests through test.run",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every title is one plain string, nothing built into it",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite says one title twice",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite keeps an old way of saying a check",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every test gives its time limit, one of the reporter's named limits",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no check that loads a Chrome page has the quick limit",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every test gives its severity, a number from 0.0 to 1.0",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it names no spirit/run/node_modules",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code skips no node_modules by its own name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
             "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
             "green": true,
             "severity": 0.5
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "there is a module to judge for its buckets",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no verb file types its owner argument as a word: an owner is a route",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "there are production scripts to judge for their date columns",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "there are production scripts to judge for the dates they paint",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
@@ -2037,29 +2147,29 @@
             "severity": 0.5
           },
           {
-            "title": "a face keeps no list of a job's ending words to tell whether the job is alive: the job client's running and aliveFor say it",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "there is a module to judge for its searches",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "title": "no verb file types its owner argument as a word: an owner is a route",
             "green": true,
             "severity": 0.5
           },
           {
-            "title": "there are production scripts to judge for the dates they write",
+            "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
             "green": true,
-            "severity": 0.2
+            "severity": 0.4
           },
           {
-            "title": "every title is one plain string, nothing built into it",
+            "title": "a type of spirit/type/ is named by the trunk or an intrinsic app, not by non-intrinsic apps alone",
             "green": true,
-            "severity": 0.2
+            "severity": 0.4
+          },
+          {
+            "title": "an element of spirit/element/ named by one non-intrinsic app alone stands in that app's element folder",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that is no branch holds no AGENTS.md and no <verb>.json",
+            "green": true,
+            "severity": 0.4
           },
           {
             "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
@@ -2067,65 +2177,40 @@
             "severity": 0.5
           },
           {
-            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it starts no node, browser or relay",
             "green": true,
             "severity": 0.8
           },
           {
-            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
+            "title": "the run node survives it: the same process from before, still answering",
             "green": true,
             "severity": 0.8
           },
           {
-            "title": "it draws no CodeMirror itself: the CodeMirror element, spirit/element/codeEditor/script.js, is the only one that makes one",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its requires list names, by its full path, the type file of every field it hands to fieldInput.attach",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
+            "title": "the run browser survives it: the same process from before, still answering",
             "green": true,
             "severity": 0.8
           },
           {
-            "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
+            "title": "the app servers of the run node survive it: each the same process from before",
             "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it loads only node's own modules by a plain require",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it hands out every function under the name it is declared with",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "no production module names or loads a test file or a suite: its requires list holds none",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
-            "green": true,
-            "severity": 0.6
+            "severity": 0.8
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "size": 16479,
+        "size": 16406,
         "tests": [
           {
             "title": "no folder of its path is named with a digit",
@@ -2141,6 +2226,11 @@
             "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
           }
         ]
       }

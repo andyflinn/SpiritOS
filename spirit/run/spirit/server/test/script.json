@@ -2,9 +2,9 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/server/script.js",
-      "size": 68786
+      "size": 72079
     },
-    "reds": 0,
+    "reds": 9,
     "browser": false,
     "node": true,
     "exposed": [
@@ -37,15 +37,18 @@
       "spirit/contact/faceHome/script.js",
       "spirit/contact/hub/script.js",
       "spirit/contact/ownerBadge/script.js",
+      "spirit/crashFile/script.js",
       "spirit/error/script.js",
       "spirit/eventEngine/script.js",
       "spirit/fs/dataset/script.js",
       "spirit/fs/fileSystem/script.js",
       "spirit/fs/script.js",
       "spirit/fs/server/script.js",
+      "spirit/git/hook/script.js",
       "spirit/grant/auth/script.js",
       "spirit/job/engine/script.js",
       "spirit/job/joinstepsjob/script.js",
+      "spirit/job/run/script.js",
       "spirit/limits/script.js",
       "spirit/nodeCard/script.js",
       "spirit/nodeSearches/script.js",
@@ -72,6 +75,7 @@
       "spirit/type/string/fileContent/script.js"
     ],
     "requiredBy": [
+      "spirit/app/testicle/engine/script.js",
       "spirit/app/testicle/job/publishdata/measure/script.js",
       "spirit/app/testicle/lab/script.js",
       "spirit/job/engine/script.js",
@@ -79,132 +83,28 @@
       "spirit/peer/post/script.js",
       "spirit/relayRequest/script.js",
       "spirit/testicle/headLessChrome/script.js",
+      "spirit/testicle/restart/script.js",
       "spirit/testicle/scriptClassify/script.js",
       "spirit/testicle/test/any/pollutionRules/script.js"
     ],
     "testFile": {
-      "size": 107668
+      "size": 97011
     },
     "tests": [
-      {
-        "title": "the launcher, spirit/server/script.js, with --node and --port, starts a node on that port",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the launcher refuses a mode it does not know: it exits, with a code that is not 0, and serves nothing",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "sendFile answers 200, the file, and its type by extension",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "sendFile answers 404 for a file that is not there and for a path with a NUL in it, and never crashes",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "readBody delivers a character split across two chunks whole, never as U+FFFD",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body that is not JSON is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body of JSON null is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body one byte past BODY_MAX is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a Content-Length far past what is sent is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body nested 5000 levels deep is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a call named __proto__ is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a call named constructor.prototype is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "arguments with a __proto__ key are answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "arguments with a constructor key are answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of /api/%2e%2e/spirit is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a reply its <verb>.json refuses is not sent by the node: it answers a refusal with a code",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "asked spirit.branch, the node answers a sorted list of the dotted names of its branches with a permitted verb, nothing else",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a caller of its own, its node a stand-in answering as the handler does, has its answers to a good and a bad reply",
-        "green": true,
-        "severity": 0.2
-      },
       {
         "title": "it leaves nothing new in the run folder",
         "green": true,
         "severity": 0.7
       },
       {
-        "title": "a node started with --no-debug refuses spirit.debug turning debug on, and a read still answers debug false",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "a node started without --no-debug still turns debug on when asked",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "--no-debug is a known option: the launcher accepts it, and --help names it",
+        "title": "--run starts the script after it with the spirit object loaded, as the script --run started, its arguments after it",
         "green": true,
         "severity": 0.6
       },
       {
-        "title": "the launcher, spirit/server/script.js, with no mode and --port, starts a node on that port",
+        "title": "--run with no script after it stops with the reason and a code that is not 0",
         "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "no file stands at an old path: neither the three core files nor the four node<Name>.js",
-        "green": true,
-        "severity": 0.4
+        "severity": 0.6
       },
       {
         "title": "spirit/server/script.js hands --app to spirit/server/app/script.js, and requires neither spirit/server/node/ nor spirit/server/r",
@@ -222,12 +122,7 @@
         "severity": 0.4
       },
       {
-        "title": "the server requires the spirit.fs branch by its path, spirit/fs/script.js",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "required, it hands out every helper serveCommon handed out",
+        "title": "no product script but spirit/server/script.js sets spirit.IS_RELAY true",
         "green": true,
         "severity": 0.4
       },
@@ -237,17 +132,27 @@
         "severity": 0.4
       },
       {
+        "title": "the server requires the spirit.fs branch by its path, spirit/fs/script.js",
+        "green": true,
+        "severity": 0.4
+      },
+      {
         "title": "the server mounts no branch by a name written in it but spirit and spirit.fs",
         "green": true,
         "severity": 0.4
       },
       {
-        "title": "the caller refuses a reply its <verb>.json refuses, as it arrives",
+        "title": "required, it hands out every helper serveCommon handed out",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the caller takes a reply its <verb>.json describes, as it arrives",
         "green": true,
         "severity": 0.6
       },
       {
-        "title": "the node and the caller refuse that reply with the same code and the same words",
+        "title": "the caller refuses a reply its <verb>.json refuses, as it arrives",
         "green": true,
         "severity": 0.6
       },
@@ -262,17 +167,12 @@
         "severity": 0.4
       },
       {
-        "title": "no owner-verb list: no product script names OWNER_VERBS; the signature says who the owner is, the grants what each may call",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "one door for the faces too: no product script serves or calls /face/call, /face/file, /face/stream or /face/api",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "the server still answers Caddy at GET /face/allowed",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a document stands for each GET that is no file: at least one .md under spirit/ whose first line starts GET /",
         "green": true,
         "severity": 0.4
       },
@@ -297,27 +197,12 @@
         "severity": 0.4
       },
       {
-        "title": "refuseListenError stops the process on a port in use with exit 1, naming the port and the next one to try",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "spirit/presenceNode/script.js moved to spirit/contact/nodePresence/script.js, and nothing requires the old path",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "emailFromArgs gives the address of --email <a> and of --email=<a> trimmed, and an empty string when no address is given",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "portFromArgs gives the number of --port <n> and of --port=<n>, and null when no port is given",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "verifyStartupCwd lets a start from spirit/run go on with the folders it names, and a relay needs only spirit/",
+        "title": "emailFromArgs gives the address of --email <a> and of --email=<a> trimmed, and an empty string when no address is given",
         "green": true,
         "severity": 0.2
       },
@@ -327,7 +212,37 @@
         "severity": 0.2
       },
       {
+        "title": "verifyStartupCwd lets a start from spirit/run go on with the folders it names, and a relay needs only spirit/",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "verifyStartupCwd refuses a folder the entry point names that is not there",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "refuseListenError stops the process on a port in use with exit 1, naming the port and the next one to try",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "sendFile answers 200, the file, and its type by extension",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "readJsonBody answers the body parsed, answers an empty object for an empty body, and rejects bad JSON",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "sendFile answers 404 for a file that is not there and for a path with a NUL in it, and never crashes",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "readBody delivers a character split across two chunks whole, never as U+FFFD",
         "green": true,
         "severity": 0.2
       },
@@ -342,17 +257,32 @@
         "severity": 0.2
       },
       {
-        "title": "readJsonBody answers the body parsed, answers an empty object for an empty body, and rejects bad JSON",
+        "title": "on the node, a verb whose request is one spirit type: a call that fits its members reaches the handler, one with a member it lac",
         "green": true,
-        "severity": 0.2
+        "severity": 0.6
+      },
+      {
+        "title": "on the node, a call whose verb does not take one of its arguments never reaches the handler: refused 400 no-such-argument",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "on the node, a call with an argument of the wrong type never reaches the handler: refused 400 bad-request",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "on the node, a call whose body is no JSON never reaches the handler: refused 400",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "on the node, a call that fits its verb reaches the handler",
+        "green": true,
+        "severity": 0.4
       },
       {
         "title": "readJsonBody reads a body once, and a second caller gets the same promise",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "readJsonBody refuses a declared Content-Length past BODY_MAX with 413 before a byte is read, and destroys the socket",
         "green": true,
         "severity": 0.2
       },
@@ -363,6 +293,11 @@
       },
       {
         "title": "bodyBytes is 0 before any byte is read",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "readJsonBody refuses a declared Content-Length past BODY_MAX with 413 before a byte is read, and destroys the socket",
         "green": true,
         "severity": 0.2
       },
@@ -437,222 +372,7 @@
         "severity": 0.2
       },
       {
-        "title": "JSON that is not an object is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a bare JSON string is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body cut off half-way is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a post with Content-Type text/plain is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a request line that is not HTTP is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of /.. is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to /../../../../etc/passwd is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of /shell/%2f%2f..%2f..%2fetc is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a post with no Content-Type is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to /api/%2e%2e/spirit is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to /spirit/element/../../../spirit/state/identity.json is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a post with Content-Type multipart and no boundary is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a body of invalid UTF-8 bytes is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of /?% is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of * is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a header line with no colon is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of /%zz is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of /%E0%A4%A is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of /%2e%2e/%2e%2e/etc/passwd is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to /index.html%00.js is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of //api//spirit is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of /spirit/element/../../../spirit/state/identity.json is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to /%00 is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of /index.html%00.js is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to /%E0%A4%A is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to /% is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to /.. is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to /%zz is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to * is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to a path of 9001 letters is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to //api//spirit is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of /../../../../etc/passwd is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to /#x is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of a path of 9001 letters is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of a path climbing by backslashes to relay-state is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of /spirit/../../spirit/state/node.json is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to /spirit/../../spirit/state/node.json is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of /%00 is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to /shell/%2f%2f..%2f..%2fetc is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of /#x is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to a path climbing by backslashes to relay-state is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to /%2e%2e/%2e%2e/etc/passwd is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of /% is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a POST to /?% is answered, and the node still answers",
+        "title": "the node in spirit/server/script.js, startNode(), asks the disc for no file and lists no folder: no existsSync, no readdirSync",
         "green": true,
         "severity": 0.2
       },
@@ -667,92 +387,7 @@
         "severity": 0.4
       },
       {
-        "title": "spirit/puppetStream/ is gone, and no product script requires a file of it",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "no product script names ownerCommandIn",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "spirit/relayConfig/script.js moved to spirit/relay/configHelper/script.js, and no product script requires the old path",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "spirit/peerFile/script.js moved to spirit/peer/file/script.js, and no product script requires the old path",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "spirit/relayLimits/script.js moved to spirit/relay/limits/script.js, and no product script requires the old path",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "relayAuth, relayRequest and relayUrl stay in the trunk",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "spirit/peerRank/script.js moved to spirit/relay/peerRank/script.js, and no product script requires the old path",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "spirit/search/string.js moved to spirit/search/string/script.js, and no product script requires the old path",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "spirit/relayDump/script.js moved to spirit/relay/dump/script.js, and no product script requires the old path",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "spirit/puppetMode/ is gone, and no product script requires a file of it",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "spirit/fuckingGarbage/boxes.js is gone, and no product script names it",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "no product script calls a peer verb by its old name, peer.post or peer.acquire",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "spirit/relayStatus/script.js moved to spirit/relay/status/script.js, and no product script requires the old path",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "no product script names commandMessage",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "no product script names peerOwnerPost",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "spirit/relaySelf/ is gone, and each file it held stands in spirit/relay/",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "spirit/peer/api.js moved to spirit/peer/script.js, and no product script requires the old path",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the peer branch hands out its verbs from spirit/peer/script.js: post and acquire",
         "green": true,
         "severity": 0.4
       },
@@ -762,7 +397,397 @@
         "severity": 0.4
       },
       {
-        "title": "no product script names puppetDoor",
+        "title": "spirit/peerFile/script.js moved to spirit/peer/file/script.js, and no product script requires the old path",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit/peer/api.js moved to spirit/peer/script.js, and no product script requires the old path",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit/peer/data.js moved to spirit/peer/client/script.js, and no product script requires the old path",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit/relayLimits/script.js moved to spirit/relay/limits/script.js, and no product script requires the old path",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit/relay/store/script.js is gone, as spirit/relayStore/script.js before it, and no product script requires either",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit/relaySelf/ is gone, and each file it held stands in spirit/relay/",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "relayAuth, relayRequest and relayUrl stay in the trunk",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit/search/string.js moved to spirit/search/string/script.js, and no product script requires the old path",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit/search/object.js moved to spirit/search/object/script.js, and no product script requires the old path",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "--run with a script spirit.requireScript refuses stops with its reason and a code that is not 0",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the provided node for the garbage comes up, with every app server it turned on named in its api",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no climbing address, plain or encoded, brings back the node's identity, its node.json or the machine's passwd",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a body that is not JSON is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "JSON that is not an object is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a bare JSON string is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body of JSON null is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body cut off half-way is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body one byte past BODY_MAX is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a Content-Length far past what is sent is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body nested 5000 levels deep is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "arguments with a __proto__ key are answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "arguments with a constructor key are answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a call named __proto__ is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a call named constructor.prototype is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a post with no Content-Type is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a post with Content-Type text/plain is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a post with Content-Type multipart and no boundary is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a body of invalid UTF-8 bytes is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a request line that is not HTTP is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a header line with no colon is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of /.. is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to /.. is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of /../../../../etc/passwd is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to /../../../../etc/passwd is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of /%2e%2e/%2e%2e/etc/passwd is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to /%2e%2e/%2e%2e/etc/passwd is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of /shell/%2f%2f..%2f..%2fetc is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to /shell/%2f%2f..%2f..%2fetc is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of a path of 9001 letters is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to a path of 9001 letters is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of /% is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to /% is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of /%zz is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to /%zz is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of /%E0%A4%A is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to /%E0%A4%A is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of /api/%2e%2e/spirit is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to /api/%2e%2e/spirit is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of //api//spirit is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to //api//spirit is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of /zz/../../spirit/state/node.json is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to /zz/../../spirit/state/node.json is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of /spirit/element/../../../spirit/state/identity.json is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to /spirit/element/../../../spirit/state/identity.json is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of /spirit/../../spirit/state/node.json is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to /spirit/../../spirit/state/node.json is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of a path climbing by backslashes to relay-state is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to a path climbing by backslashes to relay-state is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of /?% is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to /?% is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of /#x is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to /#x is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of * is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to * is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of /%00 is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to /%00 is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a GET of /index.html%00.js is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a POST to /index.html%00.js is answered, and the node still answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the node is still running and answers",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the peer branch hands out its verbs from spirit/peer/script.js: post and acquire",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a caller of its own, its node a stand-in answering as the handler does, has its answers to a good and a bad reply",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "after every batch thrown at /spirit, the node answered a plain call in time",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/puppetStream/ is gone, and no product script requires a file of it",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a reply its <verb>.json refuses is not sent by the node: it answers a refusal with a code",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "asked spirit.branch, the node answers a sorted list of the dotted names of its branches with a permitted verb, nothing else",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "asked spirit.verb with a branch, the node answers that branch's permitted verb names, sorted, as its own script.js hands them ou",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "with an app switched off, asked spirit.verb with that branch, the node names none of its verbs",
         "green": true,
         "severity": 0.4
       },
@@ -777,152 +802,12 @@
         "severity": 0.4
       },
       {
-        "title": "a POST to /zz/../../spirit/state/node.json is answered, and the node still answers",
+        "title": "its spirit.branch answer names no spirit.relay: a node does not serve the relay branch",
         "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a GET of /zz/../../spirit/state/node.json is answered, and the node still answers",
-        "green": true,
-        "severity": 0.2
+        "severity": 0.4
       },
       {
         "title": "it serves spirit/zzloaded/script.js and its spirit/zzloaded/server/script.js alike, a file of the tree as on github, and refuses",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the node in spirit/server/script.js, startNode(), asks the disc for no file and lists no folder: no existsSync, no readdirSync",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the provided node comes up with planted trunk branches: spirit/zzloaded, a folder of the old shape spirit/zzold, and a marked sp",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the provided node for the garbage comes up, with every app server it turned on named in its api",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "no climbing address, plain or encoded, brings back the node's identity, its node.json or the machine's passwd",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the node is still running and answers",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the node, restarted for the verbs that act, comes up, with every app server it turned on named in its api",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the verbs that act took the whole garbage, bad strings, missing, extraneous and pairs, without crashing or hanging; the built-in",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-        "green": true,
-        "severity": 0.5
-      },
-      {
-        "title": "no tracked file names an old path: none of the three moved core files, none of the four node<Name>.js",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "no product script but spirit/server/script.js sets spirit.IS_RELAY true",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a document stands for each GET that is no file: at least one .md under spirit/ whose first line starts GET /",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "spirit/presence/script.js moved to spirit/relay/presence/script.js, and nothing requires the old path",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the verbs that do not act took all their garbage, pairs included, without crashing or hanging",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "after every batch thrown at /spirit, the node answered a plain call in time",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "spirit/postQueue/script.js moved to spirit/peer/post/queue/script.js, and no product script requires the old path",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "spirit/peer/data.js moved to spirit/peer/client/script.js, and no product script requires the old path",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "spirit/relay/store/script.js is gone, as spirit/relayStore/script.js before it, and no product script requires either",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "spirit/search/object.js moved to spirit/search/object/script.js, and no product script requires the old path",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "on the node, a call with an argument of the wrong type never reaches the handler: refused 400 bad-request",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "on the node, a call that fits its verb reaches the handler",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "on the node, a call whose verb does not take one of its arguments never reaches the handler: refused 400 no-such-argument",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "on the node, a call whose body is no JSON never reaches the handler: refused 400",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "on the node, a verb whose request is one spirit type: a call that fits its members reaches the handler, one with a member it lac",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a relay the launcher starts with --relay, whose store cannot open, exits 78 for systemd",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a reply its <verb>.json describes goes out from the node as the handler made it",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "the caller takes a reply its <verb>.json describes, as it arrives",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "its spirit.branch answer names no spirit.relay: a node does not serve the relay branch",
         "green": true,
         "severity": 0.4
       },
@@ -962,6 +847,16 @@
         "severity": 0.4
       },
       {
+        "title": "a page outside spirit/ naming ../../spirit/state/identity.json makes its browser ask an address the node refuses",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a raw GET of /media/zz/../../spirit/state/identity.json, its dots kept, is refused",
+        "green": true,
+        "severity": 0.8
+      },
+      {
         "title": "a raw GET of /media/%2e%2e/spirit/state/identity.json, its dots encoded, is refused",
         "green": true,
         "severity": 0.8
@@ -982,24 +877,29 @@
         "severity": 0.2
       },
       {
-        "title": "a Chrome page opens at \"/\"",
+        "title": "a node started without --no-debug still turns debug on when asked",
         "green": true,
-        "severity": 0.2
+        "severity": 0.9
+      },
+      {
+        "title": "no file stands at an old path: neither the three core files nor the four node<Name>.js",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a reply its <verb>.json describes goes out from the node as the handler made it",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the node and the caller refuse that reply with the same code and the same words",
+        "green": true,
+        "severity": 0.6
       },
       {
         "title": "the page at \"/\" has the spirit object",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "a page outside spirit/ naming ../../spirit/state/identity.json makes its browser ask an address the node refuses",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a raw GET of /media/zz/../../spirit/state/identity.json, its dots kept, is refused",
-        "green": true,
-        "severity": 0.8
       },
       {
         "title": "on the page at \"/\", spirit.readyPromise settles, as on face.html",
@@ -1012,44 +912,9 @@
         "severity": 0.2
       },
       {
-        "title": "a verb behind authVerb whose store throws is answered with the thrown message in extra.why, the code store-unavailable kept: the",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "with an app switched off, asked spirit.branch, the node leaves that app out",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "with an app switched off, asked spirit.verb with that branch, the node names none of its verbs",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "asked spirit.verb with a branch, the node answers that branch's permitted verb names, sorted, as its own script.js hands them ou",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "--run starts the script after it with the spirit object loaded, as the script --run started, its arguments after it",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "--run with no script after it stops with the reason and a code that is not 0",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "--run with a script spirit.requireScript refuses stops with its reason and a code that is not 0",
-        "green": true,
-        "severity": 0.6
-      },
-      {
         "title": "--run writes nothing of a node into the run folder: no spirit/state, no identity, and the script still runs",
-        "green": true,
-        "severity": 0.6
+        "green": false,
+        "severity": 0.9
       },
       {
         "title": "a script --run starts that asks for spirit/server/script.js gets its whole interface, readBody among it",
@@ -1057,9 +922,114 @@
         "severity": 0.6
       },
       {
-        "title": "--run stands first: after another word it is refused",
+        "title": "no tracked file names an old path: none of the three moved core files, none of the four node<Name>.js",
         "green": true,
-        "severity": 0.6
+        "severity": 0.4
+      },
+      {
+        "title": "the provided node comes up with planted trunk branches: spirit/zzloaded, a folder of the old shape spirit/zzold, and a marked sp",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "one door for the faces too: no product script serves or calls /face/call, /face/file, /face/stream or /face/api",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the verbs that act took the whole garbage, bad strings, missing, extraneous and pairs, without crashing or hanging; the built-in",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/relayConfig/script.js moved to spirit/relay/configHelper/script.js, and no product script requires the old path",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit/relayDump/script.js moved to spirit/relay/dump/script.js, and no product script requires the old path",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the verbs that do not act took all their garbage, pairs included, without crashing or hanging",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with an app switched off, asked spirit.branch, the node leaves that app out",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit/presence/script.js moved to spirit/relay/presence/script.js, and nothing requires the old path",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no product script names ownerCommandIn",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit/peerRank/script.js moved to spirit/relay/peerRank/script.js, and no product script requires the old path",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit/fuckingGarbage/boxes.js is gone, and no product script names it",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no product script names puppetDoor",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no product script names commandMessage",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit/puppetMode/ is gone, and no product script requires a file of it",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit/presenceNode/script.js moved to spirit/contact/nodePresence/script.js, and nothing requires the old path",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a Chrome page opens at \"/\"",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/postQueue/script.js moved to spirit/peer/post/queue/script.js, and no product script requires the old path",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no product script calls a peer verb by its old name, peer.post or peer.acquire",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no owner-verb list: no product script names OWNER_VERBS; the signature says who the owner is, the grants what each may call",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "spirit/relayStatus/script.js moved to spirit/relay/status/script.js, and no product script requires the old path",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "a verb behind authVerb whose store throws is answered with the thrown message in extra.why, the code store-unavailable kept: the",
+        "green": true,
+        "severity": 0.9
       },
       {
         "title": "it leaves no temp folder behind",
@@ -1067,20 +1037,187 @@
         "severity": 0.7
       },
       {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": true,
+        "severity": 0.8
+      },
+      {
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "it ran without a crash",
+        "green": false,
+        "severity": 0.95
       }
     ],
     "generalTests": [
       {
+        "name": "spirit/testicle/restart/test/script.js",
+        "size": 98851,
+        "tests": [
+          {
+            "title": "the launcher, spirit/server/script.js, with no mode and --port, starts a node on that port",
+            "green": false,
+            "severity": 0.9
+          },
+          {
+            "title": "the launcher, spirit/server/script.js, with --node and --port, starts a node on that port",
+            "green": false,
+            "severity": 0.9
+          },
+          {
+            "title": "a node started with --no-debug refuses spirit.debug turning debug on, and a read still answers debug false",
+            "green": false,
+            "severity": 0.9
+          },
+          {
+            "title": "a relay the launcher starts with --relay, whose store cannot open, exits 78 for systemd",
+            "green": false,
+            "severity": 0.9
+          },
+          {
+            "title": "the node, restarted for the verbs that act, comes up, with every app server it turned on named in its api",
+            "green": false,
+            "severity": 0.9
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "--no-debug is a known option: the launcher accepts it, and --help names it",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "--run stands first: after another word it is refused",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "the launcher refuses a mode it does not know: it exits, with a code that is not 0, and serves nothing",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it leaves no temp folder behind",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it ends on its own, neither hung nor crashed",
+            "green": false,
+            "severity": 0.8
+          },
+          {
+            "title": "it leaves no process behind",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
+      },
+      {
         "name": "spirit/testicle/run/node/script.js",
-        "size": 1538,
-        "tests": []
+        "size": 1536,
+        "tests": [
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it starts no node, browser or relay",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run node survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run browser survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the app servers of the run node survive it: each the same process from before",
+            "green": true,
+            "severity": 0.8
+          }
+        ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 10384,
+        "size": 11730,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -1098,9 +1235,34 @@
             "severity": 0.4
           },
           {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "it seats every row a search offers its bucket, the words only ranking",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "a suite starts a child node only through spirit/testicle/child, never writing command: process.execPath itself, the job system's",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
+            "green": true,
+            "severity": 0.8
           },
           {
             "title": "no production code reads production code",
@@ -1116,6 +1278,11 @@
             "title": "no comment in its test/script.js",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
           },
           {
             "title": "every table column that holds a time is INTEGER",
@@ -1138,6 +1305,11 @@
             "severity": 0.4
           },
           {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
             "green": true,
             "severity": 0.4
@@ -1146,6 +1318,11 @@
             "title": "every verb field that holds a time has the type spirit.type.number.UTC",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
           },
           {
             "title": "toISOString and toUTCString stand only in the doc writers",
@@ -1161,6 +1338,11 @@
             "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "a database file is named and opened by its owner script alone: every other script reaches its rows through the owner",
+            "green": true,
+            "severity": 0.8
           },
           {
             "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
@@ -1183,199 +1365,9 @@
             "severity": 0.4
           },
           {
-            "title": "every spirit.requireScript of a written path in it names a file that exists",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "none of its require paths breaks the rule",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a product script is called <name>/script.js",
-            "green": true,
-            "severity": 0.81
-          },
-          {
-            "title": "its file is named by its word, never by an old search part name",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no folder on its path is named by an old part name",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "a test.over is read as a test, its time limit the one after its judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the module handed has test files of its own, and they are read",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every title is one plain string, nothing built into it",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no suite keeps an old way of saying a check",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a test with no time limit, or a number of its own, is found",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every production script has its own test",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a script reaches another only through what spirit.requireScript hands back",
-            "green": true,
-            "severity": 0.81
-          },
-          {
-            "title": "a joined string, a template with ${} and a bare name are built titles",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "commas inside a body or a regular expression do not split its arguments",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "it names no spirit/run/node_modules",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its file is not one of the three old probability files",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every test gives its severity, a number from 0.0 to 1.0",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "it finds every test of a planted suite, and none in a comment",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every test gives its time limit, one of the reporter's named limits",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "its code skips no node_modules by its own name",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a quoted string and a plain template are plain titles",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a severity that is no number from 0.0 to 1.0 is found",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "its code names no old search part name",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no check that loads a Chrome page has the quick limit",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "there are suites to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
             "green": true,
             "severity": 0.5
-          },
-          {
-            "title": "it names neither spirit/run/process nor run://process, in code or comment",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every file in a test folder matches a production file: none is garbage",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a title said twice in one suite is found",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "it hands every search the row whole",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its code names none of the three old probability files",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no suite says one title twice",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every suite says its tests through test.run",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "there is a module to judge for its buckets",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "every hash member of a type is typed spirit.type.string.hex",
@@ -1383,59 +1375,14 @@
             "severity": 0.5
           },
           {
-            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "there are production scripts to judge for their date columns",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "every folder on the way down to a verb file is a word, a to z",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "there are production scripts to judge for the dates they paint",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "there are production scripts to judge for the dates they write",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no verb file types its owner argument as a word: an owner is a route",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "there is a module to judge for its searches",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
-            "green": true,
-            "severity": 0.8
-          },
-          {
             "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
             "green": true,
             "severity": 0.8
+          },
+          {
+            "title": "every spirit.requireScript of a written path in it names a file that exists",
+            "green": true,
+            "severity": 0.4
           },
           {
             "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
@@ -1448,9 +1395,94 @@
             "severity": 0.4
           },
           {
+            "title": "none of its require paths breaks the rule",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the module handed has test files of its own, and they are read",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every production script has its own test",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": true,
+            "severity": 0.4
+          },
+          {
             "title": "it hands out every function under the name it is declared with",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "a script reaches another only through what spirit.requireScript hands back",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "only the job system spins processes: no script outside spirit/job requires child_process, test files included, with no list and ",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "a product script is called <name>/script.js",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names neither spirit/run/process nor run://process, in code or comment",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is named by its word, never by an old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no folder on its path is named by an old part name",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "its code names no old search part name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is not one of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code names none of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it hands every search the row whole",
+            "green": true,
+            "severity": 0.4
           },
           {
             "title": "no production module names or loads a test file or a suite: its requires list holds none",
@@ -1458,31 +1490,151 @@
             "severity": 0.4
           },
           {
-            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
+            "title": "it finds every test of a planted suite, and none in a comment",
             "green": true,
-            "severity": 0.8
+            "severity": 0.2
           },
           {
-            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
+            "title": "a quoted string and a plain template are plain titles",
             "green": true,
-            "severity": 0.6
+            "severity": 0.2
+          },
+          {
+            "title": "a joined string, a template with ${} and a bare name are built titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "commas inside a body or a regular expression do not split its arguments",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a title said twice in one suite is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a severity that is no number from 0.0 to 1.0 is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are suites to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every suite says its tests through test.run",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite keeps an old way of saying a check",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every title is one plain string, nothing built into it",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite says one title twice",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every test gives its severity, a number from 0.0 to 1.0",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it names no spirit/run/node_modules",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code skips no node_modules by its own name",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every folder on the way down to a verb file is a word, a to z",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no verb file types its owner argument as a word: an owner is a route",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
           },
           {
             "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
             "green": true,
             "severity": 0.6
+          },
+          {
+            "title": "a test.over is read as a test, with its severity",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it starts no node, browser or relay",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run node survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run browser survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the app servers of the run node survive it: each the same process from before",
+            "green": true,
+            "severity": 0.8
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "size": 16479,
+        "size": 16406,
         "tests": [
-          {
-            "title": "it loads, so it can be classified",
-            "green": true,
-            "severity": 0.8
-          },
           {
             "title": "no folder of its path is named with a digit",
             "green": true,
@@ -1492,6 +1644,16 @@
             "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
           }
         ]
       }

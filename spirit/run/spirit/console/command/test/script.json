@@ -127,7 +127,7 @@
       "name": "spirit/console/command/script.js",
       "size": 17583
     },
-    "reds": 0,
+    "reds": 13,
     "browser": false,
     "node": true,
     "exposed": [
@@ -153,7 +153,7 @@
       "spirit/testicle/test/app/any/folderRules/script.js"
     ],
     "testFile": {
-      "size": 27442
+      "size": 26135
     },
     "tests": [
       {
@@ -162,17 +162,107 @@
         "severity": 0.2
       },
       {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the console offers remote and DEBUG at spirit.app.agent, a new-format app with a server, beside its verbs",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the console offers no remote and no DEBUG at spirit.app.pullorigin, a cgi app with no server",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the first wait starts at the newest row: a match that came before it does not wake it, and it times out",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "the row one wait read does not wake the next",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "a delivered call of zzwait.ping with x=2 does not wake it",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "an outgoing call of zzwait.ping with x=1 does not wake it",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "a bundle whose entries are all by bob does not wake call=zzwait.listener by=andy",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "one wait at a time: a second wait while one runs is refused and ends 1",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "a wait-row added while a wait runs is still in wait list once that wait has ended",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "a wait-row call=zzseq.ping is added, and a wait that reads what came before it times out, so the next starts clean",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "a second arming after that waits for a new line: the two handed over are not handed over again",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "the next arming does not repeat the line that came while the wait was armed",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "a line that came, with the console run again in between, is still handed over by the next arming, once",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "with the console's state file unwritable while the wait prints, the line is handed over and the next wait does not hand it over ",
+        "green": false,
+        "severity": 0.9
+      },
+      {
         "title": "a scratch node comes up",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "and the command log stores \"path app\"",
+        "title": "\"path app\" at the root stores app as the path in spirit/state/console/node.json",
         "green": true,
         "severity": 0.4
       },
       {
-        "title": "\"path app\" at the root stores app as the path in spirit/state/console/node.json",
+        "title": "the stored path is a whole name: spirit.app after \"path app\"",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "and the command log stores \"path app\"",
         "green": true,
         "severity": 0.4
       },
@@ -197,11 +287,6 @@
         "severity": 0.4
       },
       {
-        "title": "\"path <\" at app.agent goes to the parent, app",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "a dot sequence counts from the path in state: \"path app.agent\" at app (app.app.agent) is refused, the path stays",
         "green": true,
         "severity": 0.4
@@ -222,112 +307,7 @@
         "severity": 0.4
       },
       {
-        "title": "\"path <\" at the root is refused with an error, and the path stays the root",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "\"path <<\" at the root is refused with an error, and the path stays the root",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a verb's answer is printed as JSON.stringify(it, null, 2)",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a value with a space, put in double quotes, arrives whole: setDescription description=\"said in four words\"",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a double quote typed \\\" inside a quoted value arrives as one: setDescription description=\"a \\\"quoted\\\" word\"",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "an object argument is read as JSON: debug debug={\"on\":...} sets the node's debug flag",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a yes/no argument is read as true or false: at spirit.contact, search keep=true answers",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the command history rolls at 256: after 300 more lines it holds 256, the newest last",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "wait with no wait-row configured is refused and ends 1",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the first wait starts at the newest row: a match that came before it does not wake it, and it times out",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "wait timeout 3 ends a wait with nothing coming after about 3 s, with a code of its own",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the row one wait read does not wake the next",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a delivered call of zzwait.ping with x=2 does not wake it",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "an outgoing call of zzwait.ping with x=1 does not wake it",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a match that came while no wait ran wakes the next wait",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "one wait at a time: a second wait while one runs is refused and ends 1",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a wait-row added while a wait runs is still in wait list once that wait has ended",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "wait remove takes the stored string out of wait list",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "it leaves nothing new in the run folder",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "at the root, \"card\" executes spirit.card and shows its answer as JSON.stringify(answer, null, 2)",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a number argument is read as a number: at spirit.net, fetch timeoutMs=5 of this machine is refused this-machine, never bad-reque",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a verb the node refuses shows the refusal as a JSON error, and the path stays: fetch timeoutMs=five at spirit.net",
         "green": true,
         "severity": 0.4
       },
@@ -338,6 +318,11 @@
       },
       {
         "title": "\"verb card\" at the root, the spirit branch, answers spirit/card.json's description and request in JSON, with \"usage\" at the very",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a verb's answer is printed as JSON.stringify(it, null, 2)",
         "green": true,
         "severity": 0.4
       },
@@ -362,6 +347,96 @@
         "severity": 0.4
       },
       {
+        "title": "at the root, \"card\" executes spirit.card and shows its answer as JSON.stringify(answer, null, 2)",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a value with a space, put in double quotes, arrives whole: setDescription description=\"said in four words\"",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a double quote typed \\\" inside a quoted value arrives as one: setDescription description=\"a \\\"quoted\\\" word\"",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "an object argument is read as JSON: debug debug={\"on\":...} sets the node's debug flag",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a number argument is read as a number: at spirit.net, fetch timeoutMs=5 of this machine is refused this-machine, never bad-reque",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a verb the node refuses shows the refusal as a JSON error, and the path stays: fetch timeoutMs=five at spirit.net",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a yes/no argument is read as true or false: at spirit.contact, search keep=true answers",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "wait with no wait-row configured is refused and ends 1",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "wait add call=zzwait.ping x=1 is then shown by wait list",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "wait timeout 3 ends a wait with nothing coming after about 3 s, with a code of its own",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a match that came while no wait ran wakes the next wait",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "wait remove takes the stored string out of wait list",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "two lines that came while no wait ran are both handed over at once on arming, oldest first",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "wait remove takes call=zzseq.ping out again",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "at spirit.app, \"active key=spirit.app.icons active=true\" answers the empty object, through the function its api.js names",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "\"path <\" at app.agent goes to the parent, app",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "\"path <\" at the root is refused with an error, and the path stays the root",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the command history rolls at 256: after 300 more lines it holds 256, the newest last",
+        "green": true,
+        "severity": 0.4
+      },
+      {
         "title": "wait add api=zzwait.ping x=1, the old word, is refused, and wait list does not show it",
         "green": true,
         "severity": 0.4
@@ -373,33 +448,8 @@
       },
       {
         "title": "a listener's bundle is matched on each entry's row: call=zzwait.listener by=andy wakes on a bundle holding one",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a bundle whose entries are all by bob does not wake call=zzwait.listener by=andy",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the console offers remote and DEBUG at spirit.app.agent, a new-format app with a server, beside its verbs",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a wait-row call=zzseq.ping is added, and a wait that reads what came before it times out, so the next starts clean",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "two lines that came while no wait ran are both handed over at once on arming, oldest first",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a second arming after that waits for a new line: the two handed over are not handed over again",
-        "green": true,
-        "severity": 0.4
+        "green": false,
+        "severity": 0.9
       },
       {
         "title": "a line that comes while the wait is armed is handed over at once, and only that line",
@@ -407,54 +457,29 @@
         "severity": 0.4
       },
       {
-        "title": "the next arming does not repeat the line that came while the wait was armed",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a line that came, with the console run again in between, is still handed over by the next arming, once",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "with the console's state file unwritable while the wait prints, the line is handed over and the next wait does not hand it over ",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the stored path is a whole name: spirit.app after \"path app\"",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the console offers no remote and no DEBUG at spirit.app.pullorigin, a cgi app with no server",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "at spirit.app, \"active key=spirit.app.icons active=true\" answers the empty object, through the function its api.js names",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "wait add call=zzwait.ping x=1 is then shown by wait list",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "wait remove takes call=zzseq.ping out again",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-        "green": true,
-        "severity": 0.5
-      },
-      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": true,
+        "severity": 0.8
       },
       {
         "title": "it leaves no process behind",
@@ -465,408 +490,17 @@
     "generalTests": [
       {
         "name": "spirit/testicle/run/node/script.js",
-        "size": 1538,
+        "size": 1536,
         "tests": []
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 10384,
-        "tests": [
-          {
-            "title": "it loads no branch file by the branch name, only by its full path",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its file is no api.js and no data.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the file asked holds the old word for a branch nowhere, in any case",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it seats every row a search offers its bucket, the words only ranking",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no production code reads production code",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "no comment in the script",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "no comment in its test/script.js",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "every table column that holds a time is INTEGER",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no column list types a time as text",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "there are scripts to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no script names the migration of times, its helper of old texts, or its copy",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "toISOString and toUTCString stand only in the doc writers",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no script makes a time text with iso(ms)",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it names no shell/js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its code reaches no element through spirit.elements",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it reaches through spirit.element only for elements the tree holds",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every spirit.requireScript of a written path in it names a file that exists",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "none of its require paths breaks the rule",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the module handed has test files of its own, and they are read",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a product script is called <name>/script.js",
-            "green": true,
-            "severity": 0.81
-          },
-          {
-            "title": "a severity that is no number from 0.0 to 1.0 is found",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it hands every search the row whole",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a test.over is read as a test, its time limit the one after its judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every test gives its time limit, one of the reporter's named limits",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every suite says its tests through test.run",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every file in a test folder matches a production file: none is garbage",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it finds every test of a planted suite, and none in a comment",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every test gives its severity, a number from 0.0 to 1.0",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "its code skips no node_modules by its own name",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its file is not one of the three old probability files",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a script reaches another only through what spirit.requireScript hands back",
-            "green": true,
-            "severity": 0.81
-          },
-          {
-            "title": "its code names none of the three old probability files",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "there are suites to judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "commas inside a body or a regular expression do not split its arguments",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "it names no spirit/run/node_modules",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a joined string, a template with ${} and a bare name are built titles",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every title is one plain string, nothing built into it",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "its code names no old search part name",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a title said twice in one suite is found",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a test with no time limit, or a number of its own, is found",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no check that loads a Chrome page has the quick limit",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no suite keeps an old way of saying a check",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a quoted string and a plain template are plain titles",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "it names neither spirit/run/process nor run://process, in code or comment",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every production script has its own test",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no folder on its path is named by an old part name",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its file is named by its word, never by an old search part name",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no suite says one title twice",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "there is a module to judge for its buckets",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "there are production scripts to judge for their date columns",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "there are production scripts to judge for the dates they paint",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "there are production scripts to judge for the dates they write",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "every hash member of a type is typed spirit.type.string.hex",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "there is a module to judge for its searches",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "every folder on the way down to a verb file is a word, a to z",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "no verb file types its owner argument as a word: an owner is a route",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
-            "green": true,
-            "severity": 0.8
-          },
-          {
-            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
-            "green": true,
-            "severity": 0.8
-          },
-          {
-            "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
-            "green": true,
-            "severity": 0.8
-          },
-          {
-            "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it loads only node's own modules by a plain require",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it hands out every function under the name it is declared with",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "no production module names or loads a test file or a suite: its requires list holds none",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
-            "green": true,
-            "severity": 0.6
-          },
-          {
-            "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
-            "green": true,
-            "severity": 0.6
-          }
-        ]
+        "size": 11730,
+        "tests": []
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "size": 16479,
+        "size": 16406,
         "tests": [
           {
             "title": "no folder of its path is named with a digit",
@@ -882,6 +516,11 @@
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
           }
         ]
       }

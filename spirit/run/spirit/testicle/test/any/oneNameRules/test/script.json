@@ -89,7 +89,7 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/test/any/oneNameRules/script.js",
-      "size": 2013
+      "size": 1995
     },
     "reds": 0,
     "browser": false,
@@ -108,7 +108,7 @@
     ],
     "requiredBy": [],
     "testFile": {
-      "size": 4143
+      "size": 4016
     },
     "tests": [
       {
@@ -152,9 +152,34 @@
         "severity": 0.7
       },
       {
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": true,
+        "severity": 0.8
       },
       {
         "title": "it leaves no process behind",
@@ -165,7 +190,7 @@
     "generalTests": [
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "size": 16479,
+        "size": 16406,
         "tests": [
           {
             "title": "no folder of its path is named with a digit",
@@ -181,6 +206,11 @@
             "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
           }
         ]
       }

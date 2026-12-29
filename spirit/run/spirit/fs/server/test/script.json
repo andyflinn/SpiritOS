@@ -2,28 +2,32 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/fs/server/script.js",
-      "size": 13268
+      "size": 14606
     },
     "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [
       "spirit.fs.server.start",
+      "spirit.fs.server.stateChanged",
       "spirit.fs.server.verbs"
     ],
     "requires": [
       "spirit/client/script.js",
-      "spirit/fs/chokidar/index.js",
       "spirit/fs/coreFiles/script.js",
       "spirit/fs/dataset/script.js",
       "spirit/fs/fileSystem/script.js",
+      "spirit/fs/filter/debug/script.js",
+      "spirit/fs/filter/icon/script.js",
+      "spirit/fs/filter/label/script.js",
       "spirit/fs/filter/live/script.js"
     ],
     "requiredBy": [
+      "spirit/app/manager/script.js",
       "spirit/server/script.js"
     ],
     "testFile": {
-      "size": 38403
+      "size": 34637
     },
     "tests": [
       {
@@ -77,22 +81,12 @@
         "severity": 0.2
       },
       {
-        "title": "no file requires chokidar by its bare name",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "spirit/fs/chokidar/ keeps its package.json and licence",
         "green": true,
         "severity": 0.2
       },
       {
         "title": "a folder holding script.js alone carries neither api nor branch",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "spirit/run/spirit/fs/server/script.js, the watcher, requires chokidar by a path that is spirit/fs/chokidar/index.js",
         "green": true,
         "severity": 0.2
       },
@@ -187,11 +181,6 @@
         "severity": 0.2
       },
       {
-        "title": "line 6 of chokidar's index.js at the base commit imports readdirp by name",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "an ENOENT on a file already gone leaves spirit.fs running",
         "green": true,
         "severity": 0.2
@@ -223,31 +212,6 @@
       },
       {
         "title": "the server requires the watcher by its path, spirit/fs/server/script.js",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "as a relay, the tree holds every path outside spirit/",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "as a node, the tree never marks spirit/relay as a branch, though it has the branch mark",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "as a relay, the tree holds spirit/script.js: spirit is always loaded",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "as a node, the tree holds a file of a trunk folder that is no branch and no app",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "as a relay, the tree marks spirit/relay as a branch",
         "green": true,
         "severity": 0.2
       },
@@ -287,21 +251,6 @@
         "severity": 0.2
       },
       {
-        "title": "as a relay, the tree holds nothing at or under an app server's folder",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "as a relay, the tree holds nothing else: not that file of a trunk folder that is no branch and no app",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "as a relay, an app server is marked neither an app nor a branch",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the watcher requires the live flag condition by its path, spirit/fs/filter/live/script.js, and no api condition, and takes the b",
         "green": true,
         "severity": 0.2
@@ -332,11 +281,6 @@
         "severity": 0.2
       },
       {
-        "title": "the base commit holds the 12 files of spirit/run/node_modules/, chokidar and readdirp",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "more than a hundred tracked files on disk are read",
         "green": true,
         "severity": 0.2
@@ -352,17 +296,32 @@
         "severity": 0.5
       },
       {
-        "title": "the watcher on the provided node's run folder hands its tree as a node and as a relay",
+        "title": "with its manifest changed back to intrinsic false, zzKept's face comes without the core flag again",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "as a relay, the tree holds every path at or under each trunk branch and each app folder, an app server's aside",
+        "title": "line 6 of chokidar's index.js at the base commit imports readdirp by name: put back in place of today's line 6, the file hashes ",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "as a relay, a cgi-style app outside an app server's folder keeps the marks the node gives it",
+        "title": "no file requires chokidar by its bare name",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an EPERM on a file already gone leaves spirit.fs running",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "with its manifest changed to intrinsic true, zzKept's face comes with the core flag",
         "green": true,
         "severity": 0.2
       },
@@ -377,12 +336,37 @@
         "severity": 0.2
       },
       {
-        "title": "with its manifest changed to intrinsic true, zzKept's face comes with the core flag",
+        "title": "the file server holds no case of its own for a relay: a node and a relay run the same code",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the watcher on the provided node's run folder hands its tree",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "with its manifest changed back to intrinsic false, zzKept's face comes without the core flag again",
+        "title": "the tree holds a file of a trunk folder that is no branch and no app",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the tree holds spirit/script.js: spirit is always loaded",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the tree holds a path outside spirit/",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the tree marks spirit/relay as a branch",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an app with a server of its own is marked an app, like any other",
         "green": true,
         "severity": 0.2
       },
@@ -392,20 +376,111 @@
         "severity": 0.7
       },
       {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": true,
+        "severity": 0.8
       }
     ],
     "generalTests": [
       {
         "name": "spirit/testicle/run/node/script.js",
-        "size": 1538,
-        "tests": []
+        "size": 1536,
+        "tests": [
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it starts no node, browser or relay",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run node survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run browser survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the app servers of the run node survive it: each the same process from before",
+            "green": true,
+            "severity": 0.8
+          }
+        ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 10384,
+        "size": 11730,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -423,9 +498,34 @@
             "severity": 0.4
           },
           {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "it seats every row a search offers its bucket, the words only ranking",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "a suite starts a child node only through spirit/testicle/child, never writing command: process.execPath itself, the job system's",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
+            "green": true,
+            "severity": 0.8
           },
           {
             "title": "no production code reads production code",
@@ -441,6 +541,11 @@
             "title": "no comment in its test/script.js",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "there are production scripts to judge for their date columns",
+            "green": true,
+            "severity": 0.2
           },
           {
             "title": "every table column that holds a time is INTEGER",
@@ -463,6 +568,11 @@
             "severity": 0.4
           },
           {
+            "title": "there are production scripts to judge for the dates they paint",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "a script paints a time only through the one shared painter, spirit/time/script.js local(ms)",
             "green": true,
             "severity": 0.4
@@ -471,6 +581,11 @@
             "title": "every verb field that holds a time has the type spirit.type.number.UTC",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "there are production scripts to judge for the dates they write",
+            "green": true,
+            "severity": 0.2
           },
           {
             "title": "toISOString and toUTCString stand only in the doc writers",
@@ -486,6 +601,11 @@
             "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "a database file is named and opened by its owner script alone: every other script reaches its rows through the owner",
+            "green": true,
+            "severity": 0.8
           },
           {
             "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
@@ -508,7 +628,32 @@
             "severity": 0.4
           },
           {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
+            "green": true,
+            "severity": 0.8
+          },
+          {
             "title": "every spirit.requireScript of a written path in it names a file that exists",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it loads only node's own modules by a plain require",
             "green": true,
             "severity": 0.4
           },
@@ -541,6 +686,16 @@
             "title": "every file in a test folder matches a production file: none is garbage",
             "green": true,
             "severity": 0.4
+          },
+          {
+            "title": "it hands out every function under the name it is declared with",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "only the job system spins processes: no script outside spirit/job requires child_process, test files included, with no list and ",
+            "green": true,
+            "severity": 0.9
           },
           {
             "title": "its manifest says runArguments exactly when its run.json asks for arguments",
@@ -583,17 +738,22 @@
             "severity": 0.4
           },
           {
+            "title": "there is a module to judge for its searches",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "it hands every search the row whole",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "it finds every test of a planted suite, and none in a comment",
+            "title": "no production module names or loads a test file or a suite: its requires list holds none",
             "green": true,
-            "severity": 0.2
+            "severity": 0.4
           },
           {
-            "title": "a test.over is read as a test, its time limit the one after its judge",
+            "title": "it finds every test of a planted suite, and none in a comment",
             "green": true,
             "severity": 0.2
           },
@@ -623,27 +783,7 @@
             "severity": 0.2
           },
           {
-            "title": "a test with no time limit, or a number of its own, is found",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "it names no spirit/run/node_modules",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every suite says its tests through test.run",
             "green": true,
             "severity": 0.2
           },
@@ -653,14 +793,9 @@
             "severity": 0.2
           },
           {
-            "title": "no suite says one title twice",
+            "title": "every suite says its tests through test.run",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
-            "green": true,
-            "severity": 0.5
           },
           {
             "title": "no suite keeps an old way of saying a check",
@@ -668,24 +803,14 @@
             "severity": 0.2
           },
           {
-            "title": "no check that loads a Chrome page has the quick limit",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "every title is one plain string, nothing built into it",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "every test gives its time limit, one of the reporter's named limits",
+            "title": "no suite says one title twice",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "its code skips no node_modules by its own name",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "every test gives its severity, a number from 0.0 to 1.0",
@@ -693,47 +818,22 @@
             "severity": 0.2
           },
           {
-            "title": "it leaves nothing new in the run folder",
+            "title": "it names no spirit/run/node_modules",
             "green": true,
-            "severity": 0.7
+            "severity": 0.4
           },
           {
-            "title": "there is a module to judge for its buckets",
+            "title": "its code skips no node_modules by its own name",
             "green": true,
-            "severity": 0.2
+            "severity": 0.4
           },
           {
-            "title": "there are production scripts to judge for their date columns",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "there are production scripts to judge for the dates they paint",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "there are production scripts to judge for the dates they write",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "there is a module to judge for its searches",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
             "green": true,
             "severity": 0.5
           },
           {
             "title": "every verb file is named by a route: each step of its name, split at the dots, is a word, a to z",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
             "green": true,
             "severity": 0.5
           },
@@ -753,55 +853,50 @@
             "severity": 0.5
           },
           {
-            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
+            "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
-            "severity": 0.8
+            "severity": 0.7
           },
           {
-            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
+            "title": "it leaves nothing new in the run folder",
             "green": true,
-            "severity": 0.8
+            "severity": 0.7
           },
           {
-            "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
+            "title": "a test.over is read as a test, with its severity",
             "green": true,
-            "severity": 0.8
-          },
-          {
-            "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it loads only node's own modules by a plain require",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it hands out every function under the name it is declared with",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "no production module names or loads a test file or a suite: its requires list holds none",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
-            "green": true,
-            "severity": 0.6
+            "severity": 0.2
           },
           {
             "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
             "green": true,
             "severity": 0.6
+          },
+          {
+            "title": "it starts no node, browser or relay",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run node survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run browser survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the app servers of the run node survive it: each the same process from before",
+            "green": true,
+            "severity": 0.8
           }
         ]
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "size": 16479,
+        "size": 16406,
         "tests": [
           {
             "title": "no folder of its path is named with a digit",
@@ -817,6 +912,11 @@
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
           }
         ]
       }

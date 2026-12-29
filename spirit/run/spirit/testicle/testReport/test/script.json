@@ -2,9 +2,9 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/testReport/script.js",
-      "size": 19300
+      "size": 24122
     },
-    "reds": 0,
+    "reds": 3,
     "browser": false,
     "node": true,
     "exposed": [
@@ -15,19 +15,23 @@
       "spirit.testicle.testReport.feed",
       "spirit.testicle.testReport.forScript",
       "spirit.testicle.testReport.hold",
-      "spirit.testicle.testReport.limit",
+      "spirit.testicle.testReport.limitFor",
       "spirit.testicle.testReport.over",
+      "spirit.testicle.testReport.ranOut",
       "spirit.testicle.testReport.release",
       "spirit.testicle.testReport.reportSuccessFailureCount",
       "spirit.testicle.testReport.run",
+      "spirit.testicle.testReport.runVariables",
       "spirit.testicle.testReport.startTest",
       "spirit.testicle.testReport.successCount",
       "spirit.testicle.testReport.waits",
       "spirit.testicle.testReport.wholeLab"
     ],
     "requires": [
+      "spirit/app/testicle/engine/limits/script.js",
       "spirit/app/testicle/script.js",
       "spirit/path/script.js",
+      "spirit/testPermit/script.js",
       "spirit/type/string/description/script.js"
     ],
     "requiredBy": [
@@ -40,13 +44,18 @@
       "spirit/testicle/test/any/titleRules/script.js"
     ],
     "testFile": {
-      "size": 54949
+      "size": 65946
     },
     "tests": [
       {
-        "title": "a fake node and a scratch tree with planted suites stand up",
+        "title": "it leaves nothing new in the run folder",
         "green": true,
-        "severity": 0.2
+        "severity": 0.7
+      },
+      {
+        "title": "a planted suite of 100 quick tests runs against a node that takes 60 ms to answer each report",
+        "green": false,
+        "severity": 0.9
       },
       {
         "title": "the probe suite runs to its end",
@@ -54,17 +63,27 @@
         "severity": 0.2
       },
       {
+        "title": "a suite not started by testicle refuses to run: started with no testicle run mark it says so, runs no test, reports nothing and ",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a suite handed a copied testicle run mark, but started by no run of testicle, refuses to run: its process noted in no pid folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
         "title": "a body returning true passes, its title printed with ✅",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "a body returning false fails, its title printed with ❌",
+        "title": "a body that throws fails, its title printed with ❌",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "a body that throws fails, its title printed with ❌",
+        "title": "a body returning false fails, its title printed with ❌",
         "green": true,
         "severity": 0.2
       },
@@ -77,6 +96,16 @@
         "title": "a body past its time limit fails, its title printed with ❌",
         "green": true,
         "severity": 0.2
+      },
+      {
+        "title": "a suite that asks for no test ends red, saying nothing was judged, its exit not 0",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a suite whose checks are lost to a throw it caught ends red, saying nothing was judged",
+        "green": true,
+        "severity": 0.4
       },
       {
         "title": "a module loading the spirit object after a report finds it global",
@@ -99,6 +128,16 @@
         "severity": 0.4
       },
       {
+        "title": "the completion line counts every test, the reporter's own no-sleep and no-global-name rows too, and the exit code says a test fa",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "each test is reported to spirit.app.testicle.testicle.result of the node of its checkout, once",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "a report carries the tested script and the suite, scoped to run://",
         "green": true,
         "severity": 0.2
@@ -110,6 +149,11 @@
       },
       {
         "title": "a report carries testHash, the hash of its own test's block, different for different tests",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the report of a test that held carries ms, a whole number of milliseconds of 0 or more",
         "green": true,
         "severity": 0.4
       },
@@ -129,102 +173,7 @@
         "severity": 0.2
       },
       {
-        "title": "a general test judging two scripts runs, handed both",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a general test reports the first script's success at the time it knows, before any result of the second script",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the probe suite runs with one test named",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a suite that says a title twice runs",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a severity outside 0.0 to 1.0 fails its test",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a title of 128 bytes passes, and one of 129 bytes is cut to its first 128 and run",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "an empty title fails its test",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a checkout with no node runs the probe suite",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a planted suite of 100 quick tests runs against a node that takes 60 ms to answer each report",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a test does not wait for the report of the one before it: 100 quick tests end within 3 s though each report takes 60 ms",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "it leaves nothing new in the run folder",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "test.limit.quick is one second",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a check given a longer limit and its why passes by its body",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a check given a longer limit and no why fails, its title printed with ❌",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a body that never yields and answers past its limit fails as a hang",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a check given no limit is held to one second",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a suite of whole-tree checks over lists of files runs",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "test.over prints each failing file's row under that file, and counts each red row",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a suite that asks for no test ends red, saying nothing was judged, its exit not 0",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a suite whose checks are lost to a throw it caught ends red, saying nothing was judged",
+        "title": "a general test reports the file it judges as its script",
         "green": true,
         "severity": 0.4
       },
@@ -234,67 +183,17 @@
         "severity": 0.4
       },
       {
+        "title": "a general test judging two scripts runs, handed both",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "a general test reports success once per script: the one that held true, the one that failed false",
         "green": true,
         "severity": 0.4
       },
       {
-        "title": "every one of the 100 reports reaches the node within a second of its test ending",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the suite's success reaches the node only after every report of its tests",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the report of a test that held carries ms, a whole number of milliseconds of 0 or more",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a suite given its tests best times runs to its end",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a test that takes as long as its best time passes",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a test with no best time keeps its fixed number and passes",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a best time above the fixed number never loosens it: 1500 ms past a 1000 ms fixed limit is red",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a suite whose tests have no time, or a long one, runs to its end",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a test with no time that takes 3600 ms is red, a hang, as at 2500 ms",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a test with no time that never answers is red, a hang",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a test with a best time gets no step: 1500 ms against a best of 100 ms is red",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a test inside its fixed limit passes and says nothing of needing more",
+        "title": "a general test reports the first script's success at the time it knows, before any result of the second script",
         "green": true,
         "severity": 0.4
       },
@@ -302,26 +201,6 @@
         "title": "a general test with a row that has a suite of its own runs",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "the next script does not wait for the reports of the one before it: the 50 tests of five scripts end within 2 s though each repo",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "each script's suite.set reaches the node after every result of that script, and once",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "each test is reported to spirit.app.testicle.testicle.result of the node of its checkout, once",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a general test reports the file it judges as its script",
-        "green": true,
-        "severity": 0.4
       },
       {
         "title": "a row run with opts.suite is reported under that suite",
@@ -339,6 +218,11 @@
         "severity": 0.4
       },
       {
+        "title": "a suite of whole-tree checks over lists of files runs",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "test.over reports one red row under each file its judge answers false for, and none for a file it holds",
         "green": true,
         "severity": 0.4
@@ -350,11 +234,6 @@
       },
       {
         "title": "test.over counts a judge that throws as false for that file",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "test.over given a longer limit and no why is red, and with its why is green",
         "green": true,
         "severity": 0.4
       },
@@ -374,7 +253,17 @@
         "severity": 0.4
       },
       {
-        "title": "one test named runs the sequence up to it, and no test after it",
+        "title": "test.over prints each failing file's row under that file, and counts each red row",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the probe suite runs with one test named",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a suite that says a title twice runs",
         "green": true,
         "severity": 0.2
       },
@@ -384,67 +273,67 @@
         "severity": 0.2
       },
       {
-        "title": "a test with no time that takes 1500 ms against its fixed 1000 is red at once: one try, no doubled limit",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a test with no time that takes 2500 ms is red, a hang",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the completion line counts every test, the reporter's own no-sleep row too, and the exit code says a test failed",
+        "title": "a title of 128 bytes passes, and one of 129 bytes is cut to its first 128 and run",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "a test's result reaches the node before the next test, blocking the process for three seconds, ends",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a planted suite of five scripts, ten quick tests each, runs against a node that takes 90 ms to answer each report, under the bar",
+        "title": "an empty title fails its test",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "a suite whose test waits out a timer of 150 ms, whatever its callback, gets the reporter's own test row, no test sleeps on a fix",
+        "title": "a severity outside 0.0 to 1.0 fails its test",
         "green": true,
-        "severity": 0.6
+        "severity": 0.2
       },
       {
-        "title": "a suite that waits only for conditions under limits it clears, and pauses under 100 ms, gets that row green",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-        "green": true,
-        "severity": 0.5
-      },
-      {
-        "title": "a test that runs past five times its best time, and past 2 s, is red, as a hang",
+        "title": "an over failing on the suite's own script is red once: the suite reports success false, and not the reason duplicate",
         "green": true,
         "severity": 0.4
       },
       {
-        "title": "a test that takes four times its best time passes, as on a busy machine, its limit being five times the best",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a tiny best time gives a limit of 2 s: 2400 ms is red",
+        "title": "a suite given its tests best times runs to its end",
         "green": true,
         "severity": 0.4
       },
       {
-        "title": "a test written with a long limit keeps half of it, however small its best time: 2700 ms against 6000 passes",
+        "title": "a test that takes as long as its best time passes",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test inside 1.5 times its best time passes: 130 ms against a best of 100 ms",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test with no best time gets 1 s and passes inside it",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test whose body changed since its time was measured gets no time but 1 s: 80 ms passes, though its title had a time of 40 ms",
         "green": true,
         "severity": 0.6
       },
       {
-        "title": "a tiny best time never gives a limit below 2 s: 1500 ms passes",
+        "title": "a test past the least limit is red: 90 ms against a best of 5 ms",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a suite whose tests have no time, or a long one, runs to its end",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test that takes three times its limit is red at once: one try, no doubled limit: 150 ms against the least limit of 50",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test inside its fixed limit passes and says nothing of needing more",
         "green": true,
         "severity": 0.4
       },
@@ -454,22 +343,157 @@
         "severity": 0.4
       },
       {
-        "title": "what a test waits for the world is not its own time: 1500 ms of it against a limit of 1000 is green",
+        "title": "what a test waits for the world is not its own time: 100 ms of it against the least limit of 50 is green",
         "green": true,
         "severity": 0.6
       },
       {
-        "title": "after the world came, the limit counts on: 1400 ms of its own against 1000 is red",
+        "title": "after the world came, the limit counts on: 100 ms of its own against the least limit of 50 is red",
         "green": true,
         "severity": 0.6
       },
       {
-        "title": "a suite that sets a stand-in global spirit object still gets its results recorded on the node",
+        "title": "a test with a best time gets no step: 250 ms against a best of 20 ms is red, and says nothing of needing more",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test's result reaches the node before the next test, blocking the process for 300 ms, ends",
         "green": true,
         "severity": 0.6
+      },
+      {
+        "title": "a planted suite of five scripts, ten quick tests each, runs against a node that takes 30 ms to answer each report, under the bar",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "a suite whose test waits out a timer of 150 ms, whatever its callback, gets the reporter's own test row, no test sleeps on a fix",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "one test named runs the sequence up to it, and no test after it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a suite whose test waits out an until of 150 ms for what never comes gets the no-sleep row red, and fails",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a suite whose test puts a name on the global object gets the reporter's own test row, the suite adds no name to the global objec",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a suite that puts a name on the global object before it loads the reporter gets that row red too, and fails",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
       },
       {
         "title": "a report the node refuses is sent once, never again, counted lost, and the suite ends red",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a suite with a setup check past its limit runs to its end",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a check marked setup that runs past its limit is red, its line saying the ms it needed: 100 ms against the least limit of 50",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a late setup check is reported red at 0.9, with the ms it needed",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the check after a late setup runs on what the setup made, and passes",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "with no node a suite still prints its lines, counts its reports lost and exits 1",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every one of the 100 reports reaches the node within a second of its test ending",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test does not wait for the report of the one before it: 100 quick tests end within 3 s though each report takes 60 ms",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the suite's success reaches the node only after every report of its tests",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the next script does not wait for the reports of the one before it: the 50 tests of five scripts end within 700 ms though each r",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "each script's suite.set reaches the node after every result of that script, and once",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a check with no measured time is held to one second",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a test with a reason gets no more than 1.5 times its best time: 60 ms against a best of 20 ms is red",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a suite runs one test at a time: handed three tests that each take 200 ms, each starts only after the one before has ended",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a fake node and a scratch tree with planted suites stand up",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "a check past its limit runs to its end and is reported once, red and slow, with the time it took: 100 ms of work against its lim",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a check not marked setup runs on past its limit: red, and the check after it finds what it made",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a test that runs past 1.5 times its best time is red: 70 ms against a best of 40 ms",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a suite that sets a stand-in global spirit object still gets its results recorded on the node",
         "green": true,
         "severity": 0.6
       },
@@ -479,14 +503,64 @@
         "severity": 0.6
       },
       {
-        "title": "a suite not started by testicle refuses to run: started with no testicle run mark it says so, runs no test, reports nothing and ",
+        "title": "a suite that puts no name on the global object gets that row green",
         "green": true,
-        "severity": 0.9
+        "severity": 0.6
       },
       {
-        "title": "with no node a suite still prints its lines, counts its reports lost and exits 1",
+        "title": "a suite that waits only for conditions, an until among them, under limits it clears, and pauses under 100 ms, gets that row gree",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a body that never yields and answers past its limit fails, its title printed with ❌",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a check past the limit handed to it as 1.5 times its best time runs on and fails: 90 ms against 60",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a checkout with no node runs the probe suite",
         "green": true,
         "severity": 0.2
+      },
+      {
+        "title": "a test that takes five times its limit is red: 250 ms against the least limit of 50",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test that takes ten times its limit is red, as at five times: 500 ms against the least limit of 50",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test that never answers is red, cut at 5 s",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a suite with a check that never answers runs to its end, the suite never stopped",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "a check handed 1.5 times its best time of 5 s that never answers is cut at 5 s and red, and so is one waiting for a world that n",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the check after a check cut at 5 s runs, and passes",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "a tiny best time is held to the least limit of 50 ms, not to 1.5 times it: 30 ms against a best of 5 ms passes",
+        "green": true,
+        "severity": 0.4
       },
       {
         "title": "it leaves no temp folder behind",
@@ -494,15 +568,35 @@
         "severity": 0.7
       },
       {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": true,
+        "severity": 0.8
       }
     ],
     "generalTests": [
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "size": 16479,
+        "size": 16406,
         "tests": [
           {
             "title": "no folder of its path is named with a digit",
@@ -518,6 +612,11 @@
             "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
             "green": true,
             "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
           }
         ]
       }

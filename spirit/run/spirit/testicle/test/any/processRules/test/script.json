@@ -1,0 +1,142 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/test/any/processRules/script.js",
+      "size": 1558
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.testicle.test.any.processRules.appliesTo",
+      "spirit.testicle.test.any.processRules.checks",
+      "spirit.testicle.test.any.processRules.forbids",
+      "spirit.testicle.test.any.processRules.own",
+      "spirit.testicle.test.any.processRules.resource"
+    ],
+    "requires": [
+      "spirit/path/script.js",
+      "spirit/script.js",
+      "spirit/testicle/run/none/script.js"
+    ],
+    "requiredBy": [],
+    "testFile": {
+      "size": 4250
+    },
+    "tests": [
+      {
+        "title": "it hands out appliesTo, its resource none, own false, its forbids and checks",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the planted repositories are git trees",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the same file under spirit/job keeps the rule",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a test file that requires child_process is red too: testicle is the one that runs tests, a test that spawns is the loophole",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a production file outside spirit/job that requires child_process and is red, whatever else it is",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a production file requiring node:child_process outside spirit/job is red too",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a repository with no child_process anywhere keeps the rule",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": true,
+        "severity": 0.8
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "size": 11730,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "size": 16406,
+        "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
+      }
+    ]
+  }
+}

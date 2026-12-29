@@ -1,0 +1,161 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/child/script.js",
+      "size": 1361
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.testicle.child.MARK",
+      "spirit.testicle.child.answerOf",
+      "spirit.testicle.child.output",
+      "spirit.testicle.child.run",
+      "spirit.testicle.child.runAsync",
+      "spirit.testicle.child.start"
+    ],
+    "requires": [
+      "spirit/job/run/script.js"
+    ],
+    "requiredBy": [],
+    "testFile": {
+      "size": 4480
+    },
+    "tests": [
+      {
+        "title": "spirit/testicle/child/script.js loads and holds run, runAsync, output, start, answerOf and MARK @@",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with neither code nor file, args are node's own arguments",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "output answers the output of a child that ended well and throws, with its exit code, for one that did not",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "run with code runs it in node, its args after it, and answers its output read as JSON",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "run with file runs that file in node, in cwd, with env and input reaching it",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the answer is the text after the last @@ when the child prints more",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "with no @@, the answer is the last line when the whole output is not JSON, and null when nothing is",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "run ends a child past its limit, the limit named in spec, and answers ended limit",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "runAsync answers a promise of the same, the event loop going on while the child runs",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "start starts a node that lives on and answers the job handle; killing it ends it as cancelled",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": true,
+        "severity": 0.8
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "size": 1536,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "size": 11730,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "size": 16406,
+        "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
+      }
+    ]
+  }
+}

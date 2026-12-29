@@ -1,0 +1,179 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/git/judged/script.js",
+      "size": 4203
+    },
+    "reds": 1,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.git.judged.refusals",
+      "spirit.git.judged.staged",
+      "spirit.git.judged.suiteVerdict",
+      "spirit.git.judged.verdict"
+    ],
+    "requires": [
+      "spirit/app/testicle/database/script.js",
+      "spirit/app/testicle/suite/script.js",
+      "spirit/app/testicle/testicle/script.js",
+      "spirit/git/hook/script.js",
+      "spirit/job/run/script.js",
+      "spirit/path/script.js"
+    ],
+    "requiredBy": [],
+    "testFile": {
+      "size": 10716
+    },
+    "tests": [
+      {
+        "title": "the repository's hook folder holds pre-commit, which git can run and which starts this script through the server script: every c",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "verdict passes a script whose every current row is green and judged on its hash, and refuses one no test has judged",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "verdict refuses a script with one row judged on other code, though every row is green",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "verdict refuses a script with one red row on its hash, and is not moved by a red cognitive row",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it hands out refusals, verdict, suiteVerdict and staged, functions",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "verdict refuses a script that still owes a suite, though its rows are green on its hash",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "suiteVerdict refuses a suite with one row judged as other code, one with a red row, and one still owed a run",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "refusals, in a clone of SpiritOS, refuses a staged suite its node never ran, and passes it once its run judged all green as that",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "refusals in a clone whose origin is not SpiritOS refuses nothing: labs are free",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "started as pre-commit, a commit of a script its node never judged is refused, ending 1 and naming it; once judged green on that ",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "staged lists every .js under spirit/run that is staged, a production script, a suite and a rule alike, and no json, nothing vend",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "refusals, in a clone of SpiritOS, refuses a staged script its node never judged, passes it once judged all green on that content",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "suiteVerdict passes a suite whose every current row, on every script it judges, is green and judged as its own bytes, and refuse",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "size": 1536,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "size": 11730,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "size": 16406,
+        "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
+      }
+    ]
+  }
+}

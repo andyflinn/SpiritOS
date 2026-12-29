@@ -1,0 +1,149 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/git/owner/script.js",
+      "size": 1228
+    },
+    "reds": 4,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.git.owner.OWNER_AT",
+      "spirit.git.owner.isRecord",
+      "spirit.git.owner.nodeKey",
+      "spirit.git.owner.nodeOwnsSpiritRepo"
+    ],
+    "requires": [
+      "spirit/job/run/script.js"
+    ],
+    "requiredBy": [
+      "spirit/app/pullorigin/engine/script.js",
+      "spirit/app/pushorigin/engine/script.js",
+      "spirit/app/testicle/job/publishdata/cgi/script.js",
+      "spirit/git/hook/script.js"
+    ],
+    "testFile": {
+      "size": 4432
+    },
+    "tests": [
+      {
+        "title": "it hands out nodeOwnsSpiritRepo, nodeKey and isRecord, functions, and OWNER_AT, the owner file in the repository",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "isRecord knows a test/script.json, at any depth, and nothing else",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "nodeKey reads the public key of the identity in a run folder's state, and answers nothing for a run folder with none",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a clone whose origin master names this node's key answers true",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "a clone whose origin master names another key answers false",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "a clone whose origin master has no owner file answers false",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "the owner is read from origin master, not the clone: an owner file with this node's key committed only in the clone answers fals",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "size": 1536,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "size": 11730,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "size": 16406,
+        "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
+      }
+    ]
+  }
+}

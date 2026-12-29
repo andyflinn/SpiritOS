@@ -1,0 +1,139 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/test/any/childRules/script.js",
+      "size": 2201
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.testicle.test.any.childRules.appliesTo",
+      "spirit.testicle.test.any.childRules.checks",
+      "spirit.testicle.test.any.childRules.forbids",
+      "spirit.testicle.test.any.childRules.launches",
+      "spirit.testicle.test.any.childRules.own",
+      "spirit.testicle.test.any.childRules.resource"
+    ],
+    "requires": [
+      "spirit/path/script.js",
+      "spirit/script.js",
+      "spirit/testicle/run/none/script.js",
+      "spirit/testicle/test/any/moduleRules/script.js"
+    ],
+    "requiredBy": [],
+    "testFile": {
+      "size": 4213
+    },
+    "tests": [
+      {
+        "title": "it hands out appliesTo, resource none, own false, its forbids, checks and launches",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it applies to the whole tree, spirit/script.js standing for it, and to suites and product scripts outside spirit/job",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "handed a product script, it judges that script's suite: red when the suite launches by itself",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a suite writing command: process.execPath is red, spaced any way",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a suite asking spirit/testicle/child, naming process.execPath in a string or comparing it is green",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "handed one suite that launches by itself, the check is red; handed one that asks the tool, green",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "on the whole tree, a launching suite is red, while a product script and a job suite launching the same way are not",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": true,
+        "severity": 0.8
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "size": 16406,
+        "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
+      }
+    ]
+  }
+}

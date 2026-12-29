@@ -1,0 +1,165 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/git/hook/script.js",
+      "size": 2628
+    },
+    "reds": 5,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.git.hook.HOOKS_AT",
+      "spirit.git.hook.aimsAtSpiritRepo",
+      "spirit.git.hook.install",
+      "spirit.git.hook.pushedFiles",
+      "spirit.git.hook.refused"
+    ],
+    "requires": [
+      "spirit/git/owner/script.js",
+      "spirit/job/run/script.js",
+      "spirit/path/script.js"
+    ],
+    "requiredBy": [
+      "spirit/git/judged/script.js",
+      "spirit/server/script.js"
+    ],
+    "testFile": {
+      "size": 6884
+    },
+    "tests": [
+      {
+        "title": "it hands out aimsAtSpiritRepo, pushedFiles, refused and install, functions, and HOOKS_AT, its own folder in the repository",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "its folder holds pre-push, which starts it through the server script",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "aimsAtSpiritRepo knows github.com/andyflinn/SpiritOS over https and ssh, and nothing else",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "refused names the test/script.json files when the node is not the owner, and none when it is",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "pushedFiles lists the files of the commits origin does not hold",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "started as pre-push on a node that is not the owner, a push to SpiritOS carrying a test/script.json is refused, naming it",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "started as pre-push, a push to SpiritOS with no test/script.json passes",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "install points the clone's core.hooksPath at its folder, handed the clone's spirit/run",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "started as pre-push, a push to another remote carrying a test/script.json passes: labs are free",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "install handed a folder that is not its clone's spirit/run changes nothing: a scratch node inside a checkout leaves that checkou",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": true,
+        "severity": 0.8
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "size": 1536,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/run/none/script.js",
+        "size": 11730,
+        "tests": []
+      },
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "size": 16406,
+        "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
+      }
+    ]
+  }
+}
