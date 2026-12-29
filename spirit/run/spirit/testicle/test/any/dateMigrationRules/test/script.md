@@ -1,6 +1,6 @@
 # The date migration rules module
 
-goal/G49.59, Andy 2026-12-09 13:08: *"lets take out the migration and data-rescue. go!"*. Its test is `./script.js`; the module is `../script.js`.
+The migration of times and its data rescue are taken out. Its test is `./script.js`; the module is `../script.js`.
 
 ## Requirements
 

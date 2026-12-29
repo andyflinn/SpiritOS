@@ -1,6 +1,6 @@
 # spirit/testicle/child/test/script.js
 
-The test of `spirit/testicle/child/script.js`, the one way a suite starts a child node (cw, goal/G49.75). Andy: *"hand-rolling SHIT in 100 copies"*; 136 launches in 61 suites each wrote `command: process.execPath` and read the answer themselves. A suite now names what to run and gets the answer; `childRules` holds every suite outside `spirit/job` to it.
+The test of `spirit/testicle/child/script.js`, the one way a suite starts a child node. A suite names what to run and gets the answer; `childRules` holds every suite outside `spirit/job` to it.
 
 - It starts node through `spirit/job/run`, so every child is hidden, noted in the run's pid folder and ended with its tree at its limit, as every process is.
 - A `spec` names `code`, run as `node -e code`, or `file`, run as `node file`, or neither, `args` then being node's own arguments; `args` follow the code or file. Every other field (`cwd`, `env`, `input`, `encoding`, `limitMs`, `watch`, `detached`, `job`) reaches `spirit/job/run` as it is; a child has no limit unless `spec` names one.

@@ -1,6 +1,6 @@
 # spirit/testicle/test/any/repoOwnerRules — the repo's owner key
 
-goal/G49.60, box v46, *who publishes*. Andy: *"git holds the public SpiritOS key of the repo owner (in spirit/repo/owner.json)"*, and only the owner's node writes and commits a `test/script.json`. Its test is `./script.js`.
+Git holds the public SpiritOS key of the repo owner, in spirit/repo/owner.json, and only the owner's node writes and commits a `test/script.json`. Its test is `./script.js`.
 
 ## Requirements
 

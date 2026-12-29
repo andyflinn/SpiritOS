@@ -1,6 +1,6 @@
 # The date verb rules module
 
-goal/G49.59, box v21, *"(1) every verb field that holds a time has the type spirit.type.number.UTC"*. Its test is `./script.js`; the module is `../script.js`.
+Its test is `./script.js`; the module is `../script.js`. Every verb field that holds a time has the type spirit.type.number.UTC.
 
 ## Requirements
 

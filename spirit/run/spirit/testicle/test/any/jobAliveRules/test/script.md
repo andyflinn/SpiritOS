@@ -1,6 +1,6 @@
 # jobAliveRules
 
-goal/G49.70, Andy 2026-12-15: the node knows a job is alive and sends ticks; a face knows a cgi job is over when the ticks stop, and by nothing else.
+The node knows a job is alive and sends ticks; a face knows a cgi job is over when the ticks stop, and by nothing else.
 
 ## Requirements
 

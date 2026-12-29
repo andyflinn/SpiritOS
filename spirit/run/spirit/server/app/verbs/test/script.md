@@ -1,8 +1,8 @@
 # The five verbs every app server has, described once
 
-goal/G49.68. Its test is `./script.js`; the module is `../script.js`.
+Its test is `./script.js`; the module is `../script.js`.
 
-Andy: *"there can only be one canonical data set for that."*, *"spirit.server.app only gets a branch DESCRIPTION module for the build in 5 verbs. it will NOT be a branch or detected as such"*
+It is the one canonical description of the five built-in verbs: spirit.server.app gets this branch description module for them, and it is not a branch, nor detected as one.
 
 ## Requirements
 

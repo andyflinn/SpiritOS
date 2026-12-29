@@ -1,6 +1,6 @@
 # cacheRules
 
-goal/G49.75, the box: "The spirit object is the one place a loaded script is kept, each at its own path; no script keeps loaded scripts itself, an element holds nothing." Its check: "cacheRules: no script keeps loaded scripts by path in an object of its own, under any name; red on planted ones."
+The spirit object is the one place a loaded script is kept, each at its own path; no script keeps loaded scripts itself, an element holds nothing. Its check: no script keeps loaded scripts by path in an object of its own, under any name; red on planted ones.
 
 ## Requirements
 

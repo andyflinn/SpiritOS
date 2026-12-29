@@ -1,8 +1,8 @@
 # The title rules module
 
-goal/G49.27, step 2a. Its test is `./script.js`; the module is `../script.js`, the part `titleRules` of the old -general runner of spirit/test/ moved into a rule module.
+Its test is `./script.js`; the module is `../script.js`.
 
-The box: *"Each module has its own test ... planting a tiny script breaking a rule and one keeping it, so a module that passes everything is red."*
+Its test plants a tiny script that breaks a rule and one that keeps it, so a module that passes everything is red.
 
 ## Requirements
 
@@ -10,20 +10,16 @@ The box: *"Each module has its own test ... planting a tiny script breaking a ru
 - The planted run is a git tree, since the module reads its suites from git.
 - On it, a suite whose titles are plain strings keeps *"every title is one plain string, nothing built into it"*; a suite with a title built at run time is red on it.
 
-## Its contract, as the old runner's spec said it (moved here, goal/G49.27, step 3: the runners of spirit/testicle/run/ have no part of their own)
+## Its contract
 
-### titleRules (was script-sibling-titleRules.js)
+### titleRules
 
-A general test beside `spirit/script.js` (`./TEST_SYSTEM.md`): it judges the suites under spirit/ and below. It is the red
-every test-title item of goal/G45 shares (goal/G45.3): each title item's red is this test run on its own folder. Its test
+A general test beside `spirit/script.js` (`./TEST_SYSTEM.md`): it judges the suites under spirit/ and below. Its test
 is itself: it reads suites planted in memory before it judges any real one.
 
-The box: *"every test's title is a plain string; it is steady, with no count, value, path or number built into it; and it
-is unique within its suite."*, *"Run on a folder, it judges that folder's suites alone"*, *"It writes no title itself and
-changes no other suite."* A title is what failed when a test is red, and the key a test is kept by (goal/G45.1: *"A test's
-key is its description, nothing else"*): a title that changes from run to run is a new test each run.
+Every test's title is a plain string; it is steady, with no count, value, path or number built into it; and it is unique within its suite. Run on a folder, it judges that folder's suites alone. It writes no title itself and changes no other suite. A title is what failed when a test is red, and the key a test is kept by: a test's key is its title, nothing else, so a title that changes from run to run is a new test each run.
 
-It runs today in the runner of the resource none, with every other module of that resource:
+It runs in the runner of the resource none, with every other module of that resource:
 
     node spirit/testicle/run/none/script.js spirit/app/desk          every suite under that folder
     node spirit/testicle/run/none/script.js spirit/app/desk/server/script.js  that production file's own suite
@@ -34,12 +30,9 @@ It runs today in the runner of the resource none, with every other module of tha
 
 - A suite is a `.js` file in a folder named `test`, not one of `spirit/test/`'s tools (`testReport.js`, `testModule.js`,
   `headLessChrome.js`) and not in a vendored folder.
-- A test is one call to the reporter, `test.run(title, severity, body, opts)` (goal/G47.2; Andy: *"Every test inside
-  every suite has its unique (within the suite) title. Every test supplies its severity"*; the box: *"One call per test,
-  the reporter's"*). Its title is the first argument, its severity the second, a number literal from 0.0 to 1.0. It names no time limit: the reporter gives each check its own, from its best time (goal/G49.75, Andy's yes to Q119, 2026-12-25).
+- A test is one call to the reporter, `test.run(title, severity, body, opts)`: one call per test, every test with a title unique within its suite and its severity. Its title is the first argument, its severity the second, a number literal from 0.0 to 1.0. It names no time limit: the reporter gives each check its own, from its best time.
 - The old ways of saying a check are a helper `ok` of the suite's own, `test.check`, `test.fail` and
-  `test.reportSuccessFailureCount` (the box: *"No suite keeps a helper of its own that hands the reporter a title on a
-  pass and other words on a fail"*).
+  `test.reportSuccessFailureCount`: no suite keeps a helper of its own that hands the reporter a title on a pass and other words on a fail.
 - It is read from the code, comments left out, and the suite is never run. Words inside a string (a planted suite, a page
   script sent to Chrome) are never taken for checks; a comma inside a condition, a call or a regular expression never
   splits a call's arguments.
@@ -64,6 +57,4 @@ It runs today in the runner of the resource none, with every other module of tha
 - Two checks of one suite under the same words.
 - A reading that takes a comment, a string or a helper's definition for a check, or splits a condition at a comma.
 
-On today's tree it is red: 573 titles built from values in 101 suites, and 26 titles said twice in 8. It is green on
-itself.
-
+It is green on itself.

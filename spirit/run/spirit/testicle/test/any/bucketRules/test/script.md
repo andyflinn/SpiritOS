@@ -1,6 +1,6 @@
 # The bucket rules module
 
-goal/G49.61, box v10 (Andy, 2026-12-09: *"every fucking search must return the fullest bucket possible, VERY SIMPLE"*). Its test is `./script.js`; the module is `../script.js`.
+Every search returns the fullest bucket possible. Its test is `./script.js`; the module is `../script.js`.
 
 ## Requirements
 

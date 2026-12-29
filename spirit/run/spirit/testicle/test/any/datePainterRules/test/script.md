@@ -1,6 +1,6 @@
 # The date painter rules module
 
-goal/G49.59, box v21, *"(3) an element paints a time only through the one shared painter, a new helper spirit/time/script.js: local(ms) for a person (no toLocale elsewhere, no own time text)"*. Its test is `./script.js`; the module is `../script.js`.
+Its test is `./script.js`; the module is `../script.js`. An element paints a time only through the one shared painter, the helper spirit/time/script.js: local(ms) for a person, no toLocale elsewhere, no time text of its own.
 
 ## Requirements
 

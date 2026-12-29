@@ -1,6 +1,6 @@
 # The exposed-names rules module
 
-Andy: *"can it not be asserted that no module may reach past 'exposed' functions in other modules?"*; *"it is obvious the exposed function may reach into their own non-exposed functions. cw box it. wsl assert it."* (goal/G49.75)
+No module reaches past the exposed functions of another module; an exposed function may reach its own module's functions that are not exposed.
 
 - It hands out `{ appliesTo, resource, own, forbids, checks }`, resource `none`, own `false`, and the three parts it judges with, `usesOf`, `namesIn` and `judgeFile`. It applies to every `.js` file.
 - *"no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it"*: a script is red when it uses, on a script it loads, a name that script does not expose.

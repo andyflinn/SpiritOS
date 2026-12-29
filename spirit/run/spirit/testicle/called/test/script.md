@@ -1,6 +1,6 @@
 # A runner called inside a test
 
-goal/G49.75. Andy, 2026-12-22: *"WHY THE FUCK WOULD A FUCKING ELEMENT TEST NEED TO START ANY MOTHERFUCKING PROCESS??????"*; *"EVERY TEST USES THE FUCKING PROVIDED NODE AND BROWSER???"*.
+An element test starts no process: every test uses the provided node and browser.
 
 `../script.js` lets a suite call a runner's `main(argv, options)` inside itself, on the provided node and browser, and read its verdicts as they come. The suites of the page rules and the mount rules call the browser runner with it; the classifier's suite calls the classifier.
 

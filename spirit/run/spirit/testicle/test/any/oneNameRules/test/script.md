@@ -1,6 +1,6 @@
 # The one-name rule module
 
-goal/G49.75. Its test is `./script.js`; the module is `../script.js`. Andy, 2026-12-19: *"no two names for one function so you can disregard rules for one name when it suits you."* A rule written for a function's name must see every use of it, so a function is handed out under the name it is declared with.
+Its test is `./script.js`; the module is `../script.js`. No function has two names, so no rule written for a function's name can be dodged by another name: a rule written for a function's name must see every use of it, so a function is handed out under the name it is declared with.
 
 ## Requirements
 

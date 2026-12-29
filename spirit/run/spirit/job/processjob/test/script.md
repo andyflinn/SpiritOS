@@ -1,9 +1,8 @@
 # spirit/job/processjob/script.js — its own test
 
-THE TESTS OF spirit/job/processjob/script.js, and of no other script (goal/G49.19, box v13: "spirit.processJob() leaves
-spirit/script.js and becomes spirit/job/processjob/script.js"; "processJob is required by its path ... by every caller ...
-The spirit object keeps no copy and no member of it"). What it did as spirit.processJob it does by its path: a process the
-node started as a job reports on that job by spirit.publish (event.publish before goal/G49.23, box v22 Part 2) with its own
+THE TESTS OF spirit/job/processjob/script.js, and of no other script. processJob is required by its path by every caller;
+the spirit object keeps no copy and no member of it. A process the
+node started as a job reports on that job by spirit.publish with its own
 id (SPIRIT_JOB_ID), one post.
 A fake node on a free port takes the posts; a scratch run root names it in its environment.json, so no real node is asked.
 
@@ -19,6 +18,6 @@ A fake node on a free port takes the posts; a scratch run root names it in its e
 - it posts nothing but spirit.publish: no job.update
 - in a process the node did not start as a job, report is refused no-job
 
-## The eta of a progress (goal/G49.70)
+## The eta of a progress
 
-Box v48 (the shape is Andy's word): `progress(done, total, text)` takes an optional fourth argument, the eta in ms; given, it is published as `app.job.eta` of that progress; left out, the progress has no eta. The test child calls progress once without it and once with it, so two progresses are published.
+`progress(done, total, text)` takes an optional fourth argument, the eta in ms; given, it is published as `app.job.eta` of that progress; left out, the progress has no eta. The test child calls progress once without it and once with it, so two progresses are published.

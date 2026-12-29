@@ -1,8 +1,8 @@
 # The verb-id rules module
 
-goal/G49.58. Its test is `./script.js`; the module is `../script.js`, run by `spirit/testicle/run/none/script.js`.
+Its test is `./script.js`; the module is `../script.js`, run by `spirit/testicle/run/none/script.js`.
 
-Andy, 2026-12-08 21:13: *"WHAT THE FUCK, AN APP ID IS A MOTHERFUCKING SPIRIT-PATH YOU FUCKING MORONS!"* The box (v44, 5c): an app id, a branch id and a type are spirit paths; a verb file never declares one as a 32-byte word; a general test asserts it; the grant and bundle-entry verbs and anything the test finds are fixed.
+An app id, a branch id and a type are spirit paths; a verb file never declares one as a 32-byte word. The grant and bundle-entry verbs, and anything the test finds, are to be fixed.
 
 ## Requirements
 

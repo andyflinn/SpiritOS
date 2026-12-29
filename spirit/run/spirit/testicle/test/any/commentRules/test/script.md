@@ -1,6 +1,6 @@
 # commentRules
 
-goal/G49.65, box v21: "A general test asserts no comment in any .js, production and test scripts alike, vendored files apart"; Andy 2026-12-09: no comment at all, the path line too; a comment in a test/script.js is red on the production script it tests.
+A general test asserts no comment in any .js, production and test scripts alike, vendored files apart: no comment at all, the path line too. A comment in a test/script.js is red on the production script it tests.
 
 ## Requirements
 

@@ -1,6 +1,6 @@
 # spirit/testicle/test/any/dbOwnerRules/script.js
 
-The general rule that a database file is named and opened by one script, its owner (goal/G49.75; Andy: *"ANY KIND OF determination for files or whatever should only live in ONE MOTHERFUCKING PLACE"*, and on three counts of owed classifications: *"how often are fuck-ups traces to hand-rolled/same-shit occurrences of code!"*). A second script that opens the file writes its own queries beside the owner's, and the two drift.
+The general rule that a database file is named and opened by one script, its owner: any determination for a file lives in one place. A second script that opens the file writes its own queries beside the owner's, and the two drift.
 
 ## Requirements
 

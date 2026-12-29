@@ -1,8 +1,8 @@
 # spirit/testicle/garbageArguments/script.js — its own test
 
-The worst arguments a server's verbs could be sent (goal/G41.19, `./script.md`; Andy: *"from the introspections, it
-will generate the most garbage arguments, that could be thrown at the api, and check the responses."*). Made from the
-verbs the server serves, each with its verb file's request and reply (`server.verbs()`, goal/G49.45). Owed since the rule *"every production script has its own test"* (goal/G47.1, box v72). In
+The worst arguments a server's verbs could be sent (`./script.md`): from the introspection of the verbs it generates the worst
+arguments that could be thrown at the api, and the responses are checked. Made from the
+verbs the server serves, each with its verb file's request and reply (`server.verbs()`). In
 process: `make` is handed a planted server whose `verbs()` answers a planted tree.
 
 - `make`: JSON typed `application/json; charset=utf-8`; null for an address that is not `.json`, for a server with no
@@ -10,12 +10,12 @@ process: `make` is handed a planted server whose `verbs()` answers a planted tre
 - The door as it is: on a node `{ call: '<branch>.<verb>', args }`, plus one call naming two verbs per verb; on a relay
   its ask, `{ body: { <verb>: args } }`, and no two-verb call.
 - A verb that takes nothing: a string, a number, an array, an argument it does not declare.
-- The scheme of goal/G41.30: every argument given every type JSON.parse makes and `missing`, alone; *"Pairs, not every
-  combination"*: any two arguments meet in every pairing of their kinds but both-as-declared, in fewer entries than every
+- The scheme: every argument given every type JSON.parse makes and `missing`, alone; pairs, not every
+  combination: any two arguments meet in every pairing of their kinds but both-as-declared, in fewer entries than every
   combination; the extraneous entry; nesting 64 deep; every string argument in the sizes 0, 1, 100 and 3/4 of the
   payload, and with each bad character (NUL, lone surrogate, control characters, quote and backslash, a path piece).
 - The bad strings and the long one go alone, every other argument as declared and nothing added, so they reach the
-  handler (Andy: *"fill this gap, in this item"*); every other entry breaks the shape; the declared call itself is never
+  handler; every other entry breaks the shape; the declared call itself is never
   sent; a short plain string carries an undeclared argument.
 
 ## What its test must try to break

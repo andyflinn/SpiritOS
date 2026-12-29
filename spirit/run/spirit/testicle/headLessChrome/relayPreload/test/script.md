@@ -1,9 +1,8 @@
 # spirit/testicle/headLessChrome/relayPreload/script.js
 
-What a scratch relay's own process does before the one server starts (goal/G49.27): headLessChrome starts
+What a scratch relay's own process does before the one server starts: headLessChrome starts
 `node -r <the lab tree's copy of this file> spirit/server/script.js --relay`, so all it loads is that tree's, through that tree's
-spirit object, and headLessChrome loads no module of another tree (Andy: *"SPECIFY PRECISELY WHY spirit/testicle/<tools>
-cannot follow product rules"*). What is asked comes in `SPIRIT_SCRATCH_RELAY`. Its test is `./script.js`.
+spirit object, and headLessChrome loads no module of another tree. What is asked comes in `SPIRIT_SCRATCH_RELAY`. Its test is `./script.js`.
 
 - **`asked()`** answers what `SPIRIT_SCRATCH_RELAY` asks, and takes it out of the environment.
 - **Nothing asked:** `preload()` does nothing and answers false (the classifier loads every script).

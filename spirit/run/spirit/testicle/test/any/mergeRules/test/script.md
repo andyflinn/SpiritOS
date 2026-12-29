@@ -1,6 +1,6 @@
 # spirit/testicle/test/any/mergeRules/test/script.js
 
-The test of `spirit/testicle/test/any/mergeRules/script.js`, the rule that a committed `test/script.json` is merged by the `theirs` driver (goal/G49.60, issue 14, Andy: *"merge=theirs for test/script.json"*).
+The test of `spirit/testicle/test/any/mergeRules/script.js`, the rule that a committed `test/script.json` is merged by the `theirs` driver (`merge=theirs`).
 
 - The rule is a module: `appliesTo`, resource none, own false, `forbids`, `checks`.
 - Planted git trees: with a committed `test/script.json` and the line `**/test/script.json merge=theirs` in `.gitattributes` the rule holds; a line naming another merge, or no `.gitattributes`, is red; with no committed `test/script.json` there is nothing to merge and the rule holds.

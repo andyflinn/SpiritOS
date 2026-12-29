@@ -1,8 +1,8 @@
 # The climb rules module
 
-goal/G49.75. Its test is `./script.js`; the module is `../script.js`.
+Its test is `./script.js`; the module is `../script.js`.
 
-Andy: *"all node scripts EXCEPT the server script (initial loaders of spirit/script.js) MUST FUCKING USE spirit.requireScript()"*; *"cgi and app servers ALL need spirit/server/app so they themselves have no fucking business 'climbing'"*; *"if it's part of the product, it better act like part of the product"*.
+Every node script but the server script (the initial loaders of spirit/script.js) uses spirit.requireScript(). CGI and app servers all go through spirit/server/app, so they never climb themselves. A part of the product acts as a part of the product.
 
 ## Requirements
 

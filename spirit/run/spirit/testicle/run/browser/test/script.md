@@ -1,6 +1,6 @@
 # spirit/testicle/run/browser/script.js
 
-goal/G49.27, step 3. The box (Andy's Go): *"all browser modules run in one runner: one Chrome, one scratch node, a fresh page and a fresh spirit object per module, never a Chrome per file"*, *"setup is its own timed step with its own limit: a node or Chrome that does not come up is red as that, by name"*. Its test is `./script.js`.
+All browser modules run in one runner: one Chrome, one scratch node, a fresh page and a fresh spirit object per module, never a Chrome per file. Setup is its own timed step with its own limit: a node or Chrome that does not come up is red as that, by name. Its test is `./script.js`.
 
 `node spirit/testicle/run/browser/script.js [<script> ...]` runs every rule module whose resource is `browser`, found as `../none/script.js` finds them: the tree's page rules (placeRules), the page rules of a script (pageRules) and the app mount rules (mountRules).
 
@@ -17,8 +17,8 @@ The test plants two browser modules, each drawing a page for 50 ms, and one of n
 - handed several scripts, it goes script first: every module on one script, one after the other, before the next script, in a batch (so the page rules share one page per script);
 - the servers of a script of an app whose manifest mounts one are turned on with the agent's.
 
-## One node and one Chrome, handed (goal/G49.70)
+## One node and one Chrome, handed
 
-Andy, 2026-12-16: *"all general tests broswer or node or none, MUST rely only on the browser and the node provided."*; *"the app mount rules etc. can rely on the one provided node. you just reset it"*.
+Every general test, browser, node or none, relies only on the browser and the node provided. The app mount rules rely on the one provided node and reset it.
 
-- Testicle judges this on every real run of the runner, for every script: *"it starts no node, browser or relay"* (spirit/app/testicle/engine/starts). The suite runs no whole runner of its own to see it again: Andy, 2026-12-24, *"all, and why the fuck would a check run a whole fucking suite????"*, then *"WSL, WHAT THGE FUCK!!!! MOVE!!!!!"*. The suite is off labNodes' list of suites allowed to start nodes.
+- Testicle judges this on every real run of the runner, for every script: *"it starts no node, browser or relay"* (spirit/app/testicle/engine/starts). The suite runs no whole runner of its own to see it again. The suite is off labNodes' list of suites allowed to start nodes.
