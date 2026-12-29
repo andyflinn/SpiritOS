@@ -232,6 +232,14 @@ async function dropRecasedFolders(dir, sha, from) {
     });
   });
 }
+const BROKEN_INDEX = /index file smaller than expected|index file corrupt|bad index file/;
+async function dropIndex(dir) {
+  try {
+    const at = path.resolve(dir, await git(['-C', dir, 'rev-parse', '--git-path', 'index']));
+    fs.rmSync(at, { force: true });
+    return true;
+  } catch (e) { return false; }
+}
 async function resetTree(name, dir, sha) {
   let last = null;
   for (let i = 0; i < 20; i++) {
@@ -240,7 +248,11 @@ async function resetTree(name, dir, sha) {
       await git(['-C', dir, '-c', 'core.longpaths=true', 'checkout', '-q', '-f', '--detach', sha]);
       await cleanTree(dir);
       return dir;
-    } catch (e) { last = e; await sleep(250); }
+    } catch (e) {
+      last = e;
+      if (BROKEN_INDEX.test(String(e && e.message)) && await dropIndex(dir)) continue;
+      await sleep(250);
+    }
   }
   throw new Error('lab node ' + name + ' could not be reset: ' + String(last && (last.stderr || last.message)).slice(0, 300));
 }
