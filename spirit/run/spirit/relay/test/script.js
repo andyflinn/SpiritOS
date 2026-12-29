@@ -6,7 +6,7 @@ const path = require('path');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const VR = LOADER.requireScript('spirit/testicle/verbRequest/script.js');
 const RUN = spirit.runRoot;
-const { scratchRelay, scratchNode, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { scratchNode, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = 'spirit/relay/script.js';
 const WORK = 'spirit/relay/server/script.js';
 
@@ -28,7 +28,7 @@ const noVerb = function (r) { return !!r && !!r.body && r.body.code === 'no-such
 
 const W = { branch: null, relay: null, node: null, at: {} };
 test.after(async function () {
-  try { if (W.relay) await W.relay.release(); } catch (e) {  }
+  try { if (W.relay) await W.relay.stop(); } catch (e) {  }
   try { if (W.node) await W.node.release(); } catch (e) {  }
 });
 
@@ -67,9 +67,9 @@ test.run('it declares exactly the verbs the relay\'s node work answers on a rela
 });
 
 test.run('a scratch relay comes up', 0.2, async function () {
-  W.relay = await scratchRelay();
+  W.relay = await LOADER.requireScript('spirit/testicle/headLessChrome/script.js').scratchFaceRelay({ members: [], faceDomain: 'localhost' });
   return (!!W.relay && W.relay.up) || false;
-}, { why: 'it starts a scratch relay' });
+}, { why: 'it starts the one scratch relay every check of the suite uses' });
 test.run('every verb it declares is a verb at the relay\'s one door, as a call or as an upload', 0.2, async function () {
   if (!W.relay || !W.relay.up || !W.branch) return false;
   const verbs = Object.keys(W.branch.verbs);
@@ -101,11 +101,6 @@ test.run('a verb that requires no argument is never refused for one', 0.2, funct
   if (!judged.length) return false;
   return judged.every(function (v) { const r = W.at[v]; return !!r && !!r.status && !(r.body && r.body.argument); }) || false;
 });
-test.run('the scratch relay is let go', 0.2, async function () {
-  try { if (W.relay) await W.relay.release(); } catch (e) { return false; }
-  W.relay = null;
-  return true;
-}, { why: 'it stops the scratch relay' });
 
 test.run('a scratch node comes up', 0.2, async function () {
   W.node = await scratchNode();
@@ -189,8 +184,8 @@ const sleep = H.sleep;
 const FL = {};
 test.run('a real node has a real face on a starred relay, logged in', 0.2, async function () {
   FL.N = await H.providedNode();
-  FL.R = await scratchFaceRelay({ members: [], faceDomain: DOMAIN });
-  if (!FL.N.up || !FL.R.up) return false;
+  FL.R = W.relay;
+  if (!FL.N.up || !FL.R || !FL.R.up) return false;
   const F = FL.F = await faceOf(FL.N, FL.R);
   return !!F.sid || false;
 }, { why: 'it starts a scratch relay and faces the provided node on it' });
@@ -276,6 +271,10 @@ test.after(async function () {
     try { await homeCall(FL.N.base, 'spirit.contact.leave', { key: FL.relayKey }); await homeCall(FL.N.base, 'spirit.contact.forget', { publicKey: FL.relayKey }); } catch (e) {  }
     FL.relayKey = '';
   }
-  try { if (FL.R) FL.R.stop(); } catch (e) {  }
 });
 }
+test.run('the scratch relay is let go', 0.2, async function () {
+  try { if (W.relay) await W.relay.stop(); } catch (e) { return false; }
+  W.relay = null;
+  return true;
+}, { why: 'it stops the one scratch relay, after every check that uses it' });
