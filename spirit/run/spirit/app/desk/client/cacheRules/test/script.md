@@ -2,17 +2,15 @@
 
 The desk branch's cache rules, for node alone (goal/G41.28, goal/G41.12): what a subscribing appServer keeps of the
 desk's rows, what it sheds past its limit, and the reads deskClient answers from them. data.js requires it in node and
-hands it its branch names (`rules({ items, parts, state })`). Owed since the rule *"every production script has its own
-test"* (goal/G47.1, box v72). Pure, so each test hands it rows of its own, under names of its own, and a data set that
+hands it its branch names (`rules({ items, parts, state })`). Owed since the rule that every production script has its own
+test (goal/G47.1). Pure, so each test hands it rows of its own, under names of its own, and a data set that
 is a plain map.
 
 - `rules(N)` answers `{ keep, shed, answer }`.
 - `keep(rows, row)` places the row last and takes out the row of the same thing it makes old: an item's facts, one side
   row (a chat line by its time and author, the box by its item, a check by its number). Files and their rows went (goal/G48.8).
-  A part it does not know takes nothing out. No rule rows come any more (goal/G47.4, box v36).
-- `shed(rows, limit, bytes)`, Andy's order (Q2: *"FIRST YOU shed the longest untouched goal, lock, stock and barrel /
-  when there is only one goal, then you shed the longest untouched item, LOCK, stock and barrel, / when there is only
-  one goal with one item you shed the oldest chat line."*): nothing within the limit; past it the goal touched longest
+  A part it does not know takes nothing out. No rule rows come any more (goal/G47.4).
+- `shed(rows, limit, bytes)`: nothing within the limit; past it the goal touched longest
   ago, whole; with one goal the item touched longest ago, whole, the goal's own row staying; with one item the oldest
   chat line. It measures by the `bytes` it is handed.
 - `answer(verb, args, D, room)` answers as the desk would: `item.get` from the facts with their version and the desk's change; `item.box`;

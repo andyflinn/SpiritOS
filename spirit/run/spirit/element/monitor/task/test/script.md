@@ -1,6 +1,6 @@
 # spirit/element/monitor/task/script.js
 
-goal/G47.1. Andy: *"new element spirit/element/monitor/task/script.js (to replace the run-job rowForm in app:detail) rowForm: <app-icon> "<app-name> + <status-message-while-running>" [run|cancel|delete]"*; *"yes make it an improvement on the current run-rowForm in app and isolate it as spirit/element/monitor/task/script.js"*. Since goal/G49.31 and goal/G49.32 its button is Run alone, for a cgi app with a verb run; Cancel and Delete were the old run kind's.
+goal/G47.1: an element of its own, spirit/element/monitor/task/script.js, replaces the run-job rowForm in app:detail and improves on it, a rowForm: `<app-icon> "<app-name> + <status-message-while-running>" [run|cancel|delete]`. Since goal/G49.31 and goal/G49.32 its button is Run alone, for a cgi app with a verb run; Cancel and Delete were the old run kind's.
 
 `spirit.element.monitor.task.create(container, { id })`, `id` the app's job id, `spirit.app.<name>`; answers `{ destroy() }`.
 

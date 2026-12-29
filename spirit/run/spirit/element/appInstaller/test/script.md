@@ -1,6 +1,6 @@
 # spirit/element/appInstaller/script.js
 
-The app installer (goal/G41.1, box v14): a standard shell element, one activate/deactivate button for one app, drawn
+The app installer (goal/G41.1): a standard shell element, one activate/deactivate button for one app, drawn
 the same wherever it is used (the app's details panel, `spirit/element/search/app/detail/script.js`). Install and uninstall
 come later.
 

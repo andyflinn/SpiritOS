@@ -4,8 +4,8 @@
 The Grants app draws it for contacts and the node's grants (`grantsPanel.nodeGrants`, below); the agent app for its jobs
 and its grants by job. Its test is `./script.js`.
 
-Andy, goal/G41.16: *"the shell app shell/grans/grants/ must be a wrapper for a new shell element: shell/js/grantsPanel.js, and shell/js/grantsPanel.js is configurable with an ID table"*, and *"the callers (Grants and agent shell apps should
-boody well know how to configure the damn grantsPanel element"*.
+The Grants app is a wrapper for this shell element, which is configurable with an ID table; its callers, the Grants and agent
+apps, configure it.
 
 ## Its configuration
 
@@ -51,7 +51,7 @@ nothing else drawn; its `destroy()` empties the host. It never falls back to one
 - **No deprecated**: no deprecated filter is handed to the list, nothing that judges whether a
   server serves a path, no api tree is read, a server job changing reads nothing, and grantsPanel.js names no deprecated.
 - **Grant**: with no bundle or no ID chosen, nothing is asked. Otherwise it reads the chosen bundle's entries by its owner and label,
-  no number (`spirit.bundle.entry.search { text, owner, label }`; goal/G49.39, box v12), and grants each through the grants table it
+  no number (`spirit.bundle.entry.search { text, owner, label }`; goal/G49.39), and grants each through the grants table it
   was handed, `grant(id, path)`, the entry's path as it is. Nothing is granted or read past that table. A path the ID holds already
   is counted done, never said as a refusal; any other refusal is said. No grant is read again: each new one arrives through
   the grants table's watch, and the panel says it arrived (rule/19).
@@ -66,7 +66,7 @@ caller picks this one by name, `grants: grantsPanel.nodeGrants`, and the panel t
 - `branch` a handle on the grant client's rows (`spirit/grant/client/script.js`); keyed `key`, labelled `label`; no `stream` of its
   own.
 - `search(text)` asks `spirit.grant.search { text }` and answers `{ items, more }`, each found grant carrying whose it is in the
-  label field, `label` (the node says it as `name`; found live by cw, goal/G41.16); a row it cannot read is handed on as it came.
+  label field, `label` (the node says it as `name`, goal/G41.16); a row it cannot read is handed on as it came.
 - `grant(id, path)` asks `spirit.grant.add { key, path }`, answering `{ ok: true }`, or a refusal as `{ ok: false, code, error }` in the
   node's words (`already-granted` among them).
 - `revoke(id, path)` asks `spirit.grant.delete { key, path }`, answering as grant does.
@@ -75,7 +75,7 @@ caller picks this one by name, `grants: grantsPanel.nodeGrants`, and the panel t
 
 ### Grant waits, busy (goal/G41.23, goal/G47.1)
 
-Box: *"first users: Ask in the agent's Update model list, and Grant in the grants panel"* (the Update model list is now
+Its first users are Ask in the agent's Update model list and Grant in the grants panel (the Update model list is now
 the agent's model table, `spirit/element/table/model/list/script.js`). Since goal/G47.1 the grant is handed to the rowForm as `press`, and the rowForm's
 own busyButton waits on it; the rowForm is tested in its own folder, and here a stand-in calls `press` on a press and keeps
 what it answers.
@@ -87,14 +87,14 @@ what it answers.
 
 ### The grants app's filters and Delete all (goal/G47.4)
 
-Box: *"the dropdown filters are include ID (contact), branch and verb (if a branch is selected)"*,
-*"for any dropdown the default is (unselected==ALL)"*, *"the search therefore must find any user that has grants for any
-branch/verb combination"*, *"every row still has a revoke button."*, and *"sticky, at the bottom, a rowForm for delete: ❌
-[ID-dropdown] [branch-dropdown] [verb-dropdown] [Delete-armingButton]. It acts on what is chosen in it, not on what the
-list shows"*: a contact alone revokes every grant of that contact, a contact and a branch every grant of that branch for
-that contact, all three only that one grant; *"No new verb: the node revokes one exact grant, so the panel searches the
-chosen contact, branch and verb, revokes each match, and asks again until none is left."* Andy, on its chat: *"the more i
-modify the search, the more records will be cached"*. So the answer stays one packet, and each filter asks the node again.
+The dropdown filters are ID (contact), branch, and verb (once a branch is selected); every dropdown defaults to
+unselected, meaning all; the search finds any user that has grants for any branch and verb combination; every row still
+has a revoke button; and sticky at the bottom is a rowForm for delete: ❌ [ID dropdown] [branch dropdown] [verb dropdown]
+[Delete arming button]. It acts on what is chosen in it, not on what the list shows: a contact alone revokes every grant
+of that contact, a contact and a branch every grant of that branch for that contact, all three only that one grant. No
+new verb: the node revokes one exact grant, so the panel searches the chosen contact, branch and verb, revokes each match,
+and asks again until none is left. The more the search is modified, the more records would be cached, so the answer
+stays one packet, and each filter asks the node again.
 The verb half showing only once a branch is chosen is the branch picker's, tested in its own folder.
 
 - Its branch filter says *every branch* when none is chosen, in its placeholder and its first row.
@@ -123,7 +123,7 @@ node ranks them (a revoked grant gone from it): a contact
 
 goal/G43.24, requirement 6. Its test is the authSource part of `./script.js`: grantsPanel.js read as it is, comments stripped.
 
-Andy: *"i just moved them, didn't fix the manifest."*, *"no i want those apps to basically be wrappers for spirit/element/ things...."*, and *"box that these apps must mount in the new format of the new shell."*
+The apps are wrappers for spirit/element things, and they mount in the new shell's format.
 
 ### Requirements
 
@@ -134,7 +134,7 @@ Andy: *"i just moved them, didn't fix the manifest."*, *"no i want those apps to
 
 goal/G43.27, requirement 7. Its test is `./script.js`, "Grant reads no <verb>.warning.txt" and "grantsPanel.js holds no warning reading and no confirm"; that none is left in the tree is `spirit/testicle/test/any/oldNameRules/script.js`'s (goal/G47.1).
 
-Andy: "compare that to giving a linux user root authority, he then can fuck up the whole system, not our problem."
+A grant is like giving a Linux user root authority: what the grantee then does with it is the owner's choice, not the panel's concern.
 
 ### Requirements
 
@@ -144,7 +144,6 @@ Andy: "compare that to giving a linux user root authority, he then can fuck up t
 
 ## One failed path stops no other (goal/G47.5)
 
-Andy: *"when i tried to grant the faulty bundle, the grant-loop seemed to have exited the loop when it encountered a
-non-existing verb.... it should have registered the rest...."* The bundle's first path (jobs.list) fails outright, its
+A grant loop that meets a path it cannot grant, such as a verb that does not exist, goes on and grants the rest. The bundle's first path (jobs.list) fails outright, its
 grant throwing: the paths after it (fs.search, desk) are granted all the same, and the message names jobs.list as not
 granted, and not the paths that were.

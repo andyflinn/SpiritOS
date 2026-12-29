@@ -56,14 +56,14 @@ parts read so far, `current()` the goal last pushed whole, `change()` the newest
 
 goal/G43.22. Its test is the noTeamChat part of `./data.js`: the tree read as it is, comments left out.
 
-Andy, the box: *"the apps and plugin system goes."*, *"there will only be goals, items and rules left, plus the verifier stuff can stay for now."*
+The apps and plugin system is gone: only goals, items and rules are left, and the verifier parts stay for now.
 
 ### Requirements
 
-- Andy (Q5): *"G0 goes, from ui and server, kept in database."*: the desk page cache (`spirit/app/desk/client/script.js`) names no `goal/G0`.
+- G0 is gone from the UI and the server, and kept in the database: the desk page cache (`spirit/app/desk/client/script.js`) names no `goal/G0`.
 
 ### Found while reading, not asserted
 
-- DISCREPANCY WITH ANDY's RULES ("removal of plugin support."): `spirit/app/desk/client/script.js` still handles a publish
+- DISCREPANCY WITH THE REMOVAL OF PLUGIN SUPPORT: `spirit/app/desk/client/script.js` still handles a publish
   naming `plugin: 'stackFrameChecks'` and keeps the `deskDoors` / `deskDoorRuns` branches and their reads for it,
   though nothing publishes it any more. This test reads data.js only for `goal/G0`.

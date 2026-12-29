@@ -25,7 +25,7 @@ Its test is `./join.js`, on a bare window: joinList is a stand-in put on the pag
 
 ## Join in the new format (goal/G49.37)
 
-The box: *"join is intrinsic, as join.json says, and an intrinsic app holds nothing but its face (G49.30's rule)"*. Judged from
+Join is intrinsic, as its manifest says, and an intrinsic app holds nothing but its face (G49.30's rule). Judged from
 the run folder, so this suite says the same wherever it stands:
 
 - `join.json` moved to `manifest.json`, icon ✉️, label Join, intrinsic true, and nothing else; no `join.json` left;

@@ -1,11 +1,11 @@
 # spirit/element/joinForm/script.js, its form
 
 The join form, a rowForm, in its modes (goal/G41.27). Its test is `./script.js`. Join, Info and the relay details
-draw it by mount (goal/G40.10: *"the SAME FUCKING FORM EVERYWHERE"*).
+draw it by mount (the same form everywhere, goal/G40.10).
 
 It escapes what it draws with `spirit.escapeHtml` itself: no escape is handed to it, and a mounter hands only its relays and its own options.
 
-Andy, on G41.27: *"joinForm? it has several modes:\n\nsuggestions?"*, then *"wsl, agreed."* to these:
+Its modes:
 
 - Join (no seat): `[➕] [relay ▾] [email] [Join]`
 - Change (seated): `[✏️] [relay ▾] [email] [Change]`
@@ -38,9 +38,9 @@ Asked of a real browser, the real rowForm composed: `./joinForm-laid.html`, open
 
 ## What Join offers, per relay (goal/G49.37)
 
-The box: *"a relay whose card says services.sendMail: the email form, as today (contact.join)"*; *"any relay: an invite field, the
-invite and its label, taking the seat through contact.claim"*; *"with no known relay that sends mail, the email form is not shown,
-and the invite field is"*. The page (`./joinForm-laid.html`, `offers`) mounts the form on a relay that sends mail and one that does
+A relay whose card says services.sendMail offers the email form (contact.join); any relay offers an invite field, the
+invite and its label, taking the seat through contact.claim; with no known relay that sends mail, the email form is not shown,
+and the invite field is. The page (`./joinForm-laid.html`, `offers`) mounts the form on a relay that sends mail and one that does
 not, with `contact.claim` kept as it is called:
 
 - on the mail relay, the email form; on the other, none;
@@ -55,4 +55,4 @@ The invite's fields are judged by what they do, not by their names: the form dra
 relay, and, each filled with a value of its own and sent, `contact.claim` is handed the relay's key and two of those values, one
 as `invite` and the other as `inviteLabel`.
 - On a relay this node owns (its row says owned) whose card says no mail yet, the email form is still drawn, so the owner can
-  confirm his email, after which the relay says sendMail (goal/G49.37, box v6).
+  confirm his email, after which the relay says sendMail (goal/G49.37).

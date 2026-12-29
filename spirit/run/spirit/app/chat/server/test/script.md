@@ -1,6 +1,6 @@
 # spirit/app/chat/server/script.js
 
-The chat app, laid out as Desk is. goal/G43.31, the box: *"chat.json: identity icon 💬, label "Chat", not intrinsic; shell.mount true, with a tile; node.mount true, because the server runs on the node"*, and *"chat.js is the one file the node and the page load"*: *"In node it requires chat/server/server.js. On a page it brings element.js and draws it."*
+The chat app, laid out as Desk is. goal/G43.31: its manifest names the icon 💬 and the label `Chat`, not intrinsic; `shell.mount` true, with a tile; `node.mount` true, because the server runs on the node. This script is the one file the node and the page load: in node it requires the server, on a page it brings the element and draws it.
 
 ## How it is tested
 

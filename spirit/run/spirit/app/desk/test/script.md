@@ -22,10 +22,10 @@ the handlers.
     blocks, left out or given (goal/G49, the plunger).
 - An argument a verb does not take is refused (no-such-argument).
 
-## One verb per press (goal/G49.50, box v2)
+## One verb per press (goal/G49.50)
 
-*"No verb switches on an argument. Each action is its own verb, its request and reply declared field by field in its own
-verb file"*; *"The old verbs go, with no alias"*.
+No verb switches on an argument. Each action is its own verb, its request and reply declared field by field in its own
+verb file. The old verbs are gone, with no alias.
 
 - `press.go`, `press.go.all`, `press.done`, `press.reopen`, `press.close`, `press.bring.back`, `press.abandon`,
   `press.start.design`, `press.end.design`, `press.design.complete` and `press.make.current` are each listed, each with
@@ -45,19 +45,18 @@ The other direction of "a verb added to the server is added here": desk.js serve
 `item.rules.remove`, which this file does not list, and its `rule.add` and `rule.version` take an optional
 `autoAttach` this file does not list. The test does not assert it, since the current code would go red.
 
-## Rules go out of Desk (goal/G47.4, box v36)
+## Rules go out of Desk (goal/G47.4)
 
-Andy: *"Next we kill rules from desk. nobody observes them"*, *"are we ready to strip rules out of desk now?"*, *"go!"*.
+Rules are gone from Desk.
 
 - None of the seven rule verbs is declared (rule.add, rule.draft, rule.get, rule.version, rules.search, item.rules.add,
   item.rules.remove); the rules.search and rule.add checks go.
 
 ## The desk cut (goal/G48.8)
 
-Andy: *"get rid of the fucking bubbles"*; all signoff logic goes; the profiles: *"no, they go"*; *"get rid of all item.files
-logic"*; *"get rid of all item.checks verbs and their logic"*; *"get rid of \"seen\" verbs"*; *"get rid of all phase logic"*;
-*"get rid of block unblock"*; *"get rid of claim"*; and of the gates, *"get rid of all the fake regulation in desk"*. Q7:
-check.add and check.set *"fine, keep those"*.
+Gone from the desk: the bubbles, all signoff logic, the profiles, all item.files logic, all item.checks verbs and their
+logic, the seen verbs, all phase logic, block and unblock, claim, and the gates that regulated agents. check.add and
+check.set stay.
 
 - None of the 26 cut verbs is declared: agent.state, agents.search, signoff, profile.get, profile.set, box.take,
   box.release, item.take, item.release, line.take, item.files, item.files.add, item.files.remove, item.files.search,
@@ -67,10 +66,10 @@ check.add and check.set *"fine, keep those"*.
 
 ## Desk in the new format (goal/G49.34)
 
-The box: *"desk is an app server with a face, as the agent (G49.30) and chat (G49.33) were: it moves the same way."* Judged from
+Desk is an app server with a face, as the agent (G49.30) and chat (G49.33) were, and moves the same way. Judged from
 the run folder, so this suite says the same wherever it stands:
 
-- each of the box's moves done, nothing left at its old place: `desk.json` to `manifest.json`, `server/server.js` to
+- each of these moves done, nothing left at its old place: `desk.json` to `manifest.json`, `server/server.js` to
   `engine/script.js`, `desk.js` to `server/script.js`, `data.js` to `client/script.js`, `cacheRules.js` to
   `client/cacheRules/script.js`, `api.js` to `script.js`, `element.js` to `element/script.js`, its two elements' scripts to their
   `script.js`, and each test with its script;
@@ -89,8 +88,8 @@ once it is there, `server/server.js` before.
 
 ## A job's reply is wrapped, and Desk writes it (goal/G49.51)
 
-The box, point 10 and the verbs: *"spirit.app.desk: a new verb chat.reply {id, answer: {head, reply}} -> {change}, its fields
-declared in its verb file"*, *"chat.add itself is unchanged"*. The interface lists `chat.reply` with its own `chat.reply.json`
+`spirit.app.desk` has the verb `chat.reply {id, answer: {head, reply}} -> {change}`, its fields declared in its verb
+file; `chat.add` itself is unchanged. The interface lists `chat.reply` with its own `chat.reply.json`
 declaring `id` and `answer` holding a `head` (`job`, `model`, `provider`, `mode`, `why`, `startTime`, `executionTime`,
 `tokensIn`, `tokensOut`) and a `reply`, and answering `{change}`; `why` and the two token counts are optional, for they are
 left out when there is none. An answered, a not answered and a cut short reply pass; a mode of any other word, a `startTime`

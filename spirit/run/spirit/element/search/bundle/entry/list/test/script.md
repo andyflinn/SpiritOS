@@ -1,11 +1,10 @@
 # spirit/element/search/bundle/entry/list/script.js
 
-`spirit/run/spirit/element/search/bundle/entry/list/script.js` is the entry list (goal/G41.14, the branch list; goal/G49.39, box
-v12): a bundle's entries, each a bundle and one path, a pane in the bundle's detail, a dropdown where one is picked. Its test is
+`spirit/run/spirit/element/search/bundle/entry/list/script.js` is the entry list (goal/G41.14, the branch list; goal/G49.39):
+a bundle's entries, each a bundle and one path, a pane in the bundle's detail, a dropdown where one is picked. Its test is
 `./script.js`.
 
-Andy: *"ANY REFERENCE TO A BRANCH OTHER THAN BY spirit-path is absolutely and profoundly IDIOTIC"*, *"wsl wins, and it is
-equivalent to what exists without the fucking numbers"*.
+A branch is named only by its spirit path, and an entry carries no number.
 
 ## Requirements
 

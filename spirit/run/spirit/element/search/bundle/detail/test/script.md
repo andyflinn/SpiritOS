@@ -10,13 +10,13 @@ number names a bundle or an entry. Its test is `./script.js`.
   (`spirit/element/search/bundle/entry/script.js`), `spirit/element/rowForm/script.js` and `spirit/element/armingButton/script.js`.
 - It registers `spirit.element.search.bundle.detail.create(container, { owner, label, gone })` and no page of its own.
 - Its list is the entry search, a pane on that bundle (`{ owner, label }`), columns `path` and `delete`.
-- **The add form** is one rowForm (goal/G41.27), ➕ and Add, its span holding the one branch picker (*"choose a branch…"*); its Add
+- **The add form** is one rowForm (goal/G41.27), ➕ and Add, its span holding the one branch picker (`choose a branch…`); its Add
   is the rowForm's press (goal/G47.1, Q20), so the press settles only once the node has answered.
   - Add with no branch chosen asks nothing and says to choose a branch first.
   - Add asks `spirit.bundle.entry.add({ owner, label, path })` and nothing else; a branch and a verb are one path, the branch, a
     dot and the verb. An answered add searches the list again; the entry heard on the stream is said added; a refusal is said in
     the node's words.
-- **Its Delete row** at the bottom (goal/G41.32): a rowForm, ❌, *"Delete <label> bundle and entries"*, an armingButton whose second
+- **Its Delete row** at the bottom (goal/G41.32): a rowForm, ❌, `Delete <label> bundle and entries`, an armingButton whose second
   press asks `spirit.bundle.delete({ owner, label })` and nothing else. It closes nothing on the answer; it says `gone` once it
   hears its own bundle (owner and label) deleted, never for another bundle, the same label under another owner, or its own row
   heard again.

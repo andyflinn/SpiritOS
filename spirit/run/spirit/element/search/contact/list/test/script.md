@@ -48,14 +48,14 @@ card from the wrong key; stray clicks; a subscription of its own to the stream.
 
 ## The kind filters and Search Network (goal/G47.4)
 
-Box: *"these search filters. - 👨‍👩‍👧‍👦 People - ⭐ Puppets - 📡 Relays - ❌ Blocked are mutualy exclusive, only one active at
-the time. the all button must go."*, *"🔍 Search Network is a separate toggle, independent of the other filters"*.
+The kind filters 👨‍👩‍👧‍👦 People, ⭐ Puppets, 📡 Relays and ❌ Blocked are mutually exclusive, only one active at a time, and
+there is no all button. 🔍 Search Network is a separate toggle, independent of the other filters.
 
 - One filter of choices holds the kinds, so one is active at a time; its choices are 👨‍👩‍👧‍👦 People, ⭐ Puppets, 📡 Relays
-  and ❌ Blocked, in that order, and no all. Box v28: People lets through a node and a node puppet, no relay and no
-  blocked row ("nodes only, includes node-puppets, excludes relays and blocked"); Puppets a starred node and a starred
-  relay, no plain node or relay ("starred/owned nodes or relays"); Relays a relay, no node; Blocked a blocked row, no node
+  and ❌ Blocked, in that order, and no all. People lets through a node and a node puppet, no relay and no
+  blocked row; Puppets a starred node and a starred
+  relay, no plain node or relay; Relays a relay, no node; Blocked a blocked row, no node
   or relay.
-- Box v29, *"The default is \"People\", when the app first opens."*: where the shared search starts the kind filter (its first
+- The default is People when the app first opens: where the shared search starts the kind filter (its first
   choice for a list of choices, nothing for a function), it lets through what People does.
 - The network toggle says 🔍 Search Network.

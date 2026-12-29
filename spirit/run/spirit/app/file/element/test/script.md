@@ -2,7 +2,7 @@
 
 Files in `spirit/app/file/`, as Andy sees it (goal/G43.17). Its test is `./file.js`: the tree read as it is, then the node its runner provides (goal/G49.70), a folder `zzFiles/` planted in its tree and taken away after, and real clicks in a real Chrome on the appSelector, on the face shell Andy uses, `/face.html`.
 
-Andy: *"file should be the same as files is. i don't want to loose all the nice stuff files has..."*
+File is the same as Files was, keeping everything Files had.
 
 ## Requirements
 
@@ -17,7 +17,7 @@ Andy: *"file should be the same as files is. i don't want to loose all the nice 
 ### What Files has today
 
 - Intrinsic: its tile is there with nothing pressed, and it opens the list.
-- Opened from its tile it covers all of the tiles: one bar in view, `📁 Files`, and Files named nowhere else (*"No title line in file"*).
+- Opened from its tile it covers all of the tiles: one bar in view, `📁 Files`, and Files named nowhere else: no title line in the app.
 - Name, Size and Changed headers, each a sort; pressing Name again turns the order round.
 - The tree while the search is empty: a folder starts shut, 📁; a press opens it, 📂, and opens nothing over the list.
 - Search in names finds a file in a shut folder; in contents it finds the files holding the word, the one with more matches first.

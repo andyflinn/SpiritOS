@@ -1,7 +1,7 @@
 # spirit/element/search/grant/script.js, the grant selector
 
-goal/G43.32, the box: *"every branch's search is search/<branch>.js, the selector, and its folder holds list.js,
-row.js and detail.js"*. The selector is a thin element over its own list, `./grant/list.js`, as
+goal/G43.32: every branch's search is search/<branch>.js, the selector, and its folder holds list.js,
+row.js and detail.js. The selector is a thin element over its own list, `./grant/list.js`, as
 `../../bundle/test/script.js` is over `./bundle/list.js`. Its test is `./script.js`: the browser file in node on a window of its own,
 its list a recorder in its place. What the list does is judged by `../list/test/script.js`.
 
@@ -20,5 +20,4 @@ its list a recorder in its place. What the list does is judged by `../list/test/
 
 ## No deprecated (goal/G47.4)
 
-Andy: *"get rid of that deprecated filter and the field in the database if it's there as well, what the hell is it
-even for?"* grant.js, its comments left out, names no deprecated and takes no `serves`.
+The deprecated filter goes, and its field in the database with it. grant.js, its comments left out, names no deprecated and takes no `serves`.

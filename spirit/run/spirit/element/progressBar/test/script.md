@@ -1,8 +1,8 @@
 # spirit/element/progressBar/script.js — its own test
 
-The progress bar (goal/G29.14): the box, *"progressBar: one shared shell element drawn from (done, total, text); total 0
-shows indeterminate. It knows nothing of processes."* Owed since the rule *"every production script has its own test"*
-(goal/G47.1, box v72). The browser file runs in node on a window of its own and is placed at its path by its
+The progress bar (goal/G29.14): one shared shell element drawn from (done, total, text); total 0
+shows indeterminate. It knows nothing of processes. Owed since the rule that every production script has its own test
+(goal/G47.1). The browser file runs in node on a window of its own and is placed at its path by its
 `module.exports`; its markup is read as text.
 
 - It stands at `spirit.required.spirit.element.progressBar`, a function answering markup (still no create and no container:

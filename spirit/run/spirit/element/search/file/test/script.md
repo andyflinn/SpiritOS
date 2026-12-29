@@ -1,7 +1,7 @@
 # spirit/element/search/file/script.js, the file selector
 
-goal/G43.32, the box: *"every branch's search is search/<branch>.js, the selector, and its folder holds list.js,
-row.js and detail.js"*. The selector is a thin element over its own list, `./file/list.js`, as
+goal/G43.32: every branch's search is search/<branch>.js, the selector, and its folder holds list.js,
+row.js and detail.js. The selector is a thin element over its own list, `./file/list.js`, as
 `../../bundle/test/script.js` is over `./bundle/list.js`. Its test is `./script.js`: the browser file in node on a window of its own,
 its list a recorder in its place. What the list does is judged by `../list/test/script.js`.
 

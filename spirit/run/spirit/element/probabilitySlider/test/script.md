@@ -1,10 +1,10 @@
 # spirit/element/probabilitySlider/script.js — its own test
 
-The probability slider (goal/G49.51, box v15, point 9): *"useProbability is edited in the model row's editor with a new element,
+The probability slider (goal/G49.51): useProbability is edited in the model row's editor with an element of its own,
 spirit/element/probability/slider: a horizontal slider that reaches exactly 0 and 1 and shows its number beside it. It can be
-configured with an optional string for 0 and one for 1, shown in place of the number at that end; the model row gives \"never\"
-and \"always\"."* Test 8: *"The slider on its own: with no strings given, the ends show 0 and 1; with strings given, the ends
-show them; between, the number; the left end is exactly 0."* Asked of a real browser, on a scratch node's page.
+configured with an optional string for 0 and one for 1, shown in place of the number at that end; the model row gives `never`
+and `always`. The slider on its own: with no strings given, the ends show 0 and 1; with strings given, the ends
+show them; between, the number; the left end is exactly 0. Asked of a real browser, on a scratch node's page.
 
 - It is one range input from 0 to 1, wider than it is tall, its steps letting it stand exactly on 0 and on 1.
 - Its number stands beside it, on the same line.
@@ -17,7 +17,7 @@ show them; between, the number; the left end is exactly 0."* Asked of a real bro
 ## What the box does not name, assumed in the test's one `ASSUMED` block
 
 The call and its options: `create(container, { value, never, always })` on `spirit.element.probability.slider`, after the
-shell's element shape (goal/G41.19, box v26). To be settled with the build.
+shell's element shape (goal/G41.19). To be settled with the build.
 
 ## What its test must try to break
 

@@ -1,7 +1,7 @@
 # spirit/element/table/persona/list/script.js — its own test
 
 The persona table in the page (goal/G41.4): its rows in the tables' shared element (`../list/script.js`, tested in its
-own folder), a row picked opening in its editor (`../row/script.js`) in the page's detail pane. Owed since the rule *"every production script has its own test"* (goal/G47.1, box v72). It runs in node
+own folder), a row picked opening in its editor (`../row/script.js`) in the page's detail pane. Owed since the rule that every production script has its own test (goal/G47.1). It runs in node
 on a window of its own; the shared element and the row editor are stand-ins handed as `spirit.requireScript`'s
 answers, keeping what they were handed. The same world as the other tables' `list` tests.
 

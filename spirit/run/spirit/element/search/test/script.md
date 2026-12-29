@@ -65,8 +65,8 @@ draws and ranks.
 
 - **Drawing**:
   - It draws its search field, its list and its filters into the container.
-  - With `data`, a branch of spirit.required.spirit.data, it draws at once (goal/G48.4; the browser rule: *"its searches are each made
-    with a spirit.required.spirit.data branch, no rows of their own"*). Every list in this test is made with a branch of the real
+  - With `data`, a branch of spirit.required.spirit.data, it draws at once (goal/G48.4; the browser rule: its searches are each made
+    with a spirit.required.spirit.data branch, no rows of their own). Every list in this test is made with a branch of the real
     spirit.required.spirit.data (`spirit/client/script.js`), the rows it shows written into that branch; it takes no rows of its own.
   - Each row is a `tr` with `data-key`, its cells marked by `matchRanges`.
   - With no row to show, it shows `empty`, or "Nothing matches.".
@@ -100,25 +100,24 @@ draws and ranks.
     last choice still on, pressed, stays on.
   - A plain choice takes its value.
   - Each press re-ranks and asks.
-- **Its rows' icons** (goal/G41.26). Andy: *"in probablitySearch, if there is a filter row, it must start wit a '🗜'
-  icon, and the search input row must start with a '🔎' icon"*.
+- **Its rows' icons** (goal/G41.26). A filter row starts with a 🗜 icon, and the search input row starts
+  with a 🔎 icon.
   - With filters, the filter row starts with 🗜, its filters after it, and keeps it when a press redraws them.
   - The search row starts with 🔎, right before its input, with filters or without.
   - With no filters there is no 🗜.
   - A dropdown's pane alike.
-- **The 🪣 row of selectors** (goal/G41.26). Andy: *"so the client probabilitySearch needs to provide a selectorRow, on
-  top of the filter row. the selectorRow must start with a\n🪣icon, and be hidden, if no selectors are present."*,
-  *"any searchSelector in our system must go into the probabilitySearch's selectorRow, so that the user-can see, which elements belong to the search."*, and *"do it for all probabilitySearch object in the new face-shell. go."*
-  `selectors: [{ name, element, test(row) }]`, each element a selector its mounter made (cw's shape, under that go).
+- **The 🪣 row of selectors** (goal/G41.26). The search provides a selector row on top of the filter row; it starts
+  with a 🪣 icon and is hidden when no selectors are present. Every search selector in the system goes into its search's
+  selector row, so the user sees which elements belong to the search, in every search of the face shell.
+  `selectors: [{ name, element, test(row) }]`, each element a selector its mounter made.
   - Each element is mounted in one row of the bubble, in the order handed, on top: 🪣 row, then 🗜, then 🔎.
   - The row starts with 🪣. With no selectors there is no 🪣 row.
   - A selector's `change` redraws the list, its test narrowing the rows already fetched, asking nothing; every
     selector's test counts, and one cleared lets its rows back.
   - A dropdown's pane alike.
-- **One bubble** (goal/G41.26). Andy: *"the filer row and search-input row must be set in a transparent bubble, with a
-  border that has the same color as the type-face"*, *"NO! the filtel row and the search-input row int eh SAME
-  bubble"*, drawn as `| 🗜 [filter1] [filter2] ...` over `| 🔎[search-input][search-button]`, and *"if there's no
-  filters, there's no filer row."*
+- **One bubble** (goal/G41.26). The filter row and the search input row are set in the same transparent bubble,
+  with a border the colour of the type face, drawn as `| 🗜 [filter1] [filter2] ...` over
+  `| 🔎[search-input][search-button]`; with no filters there is no filter row.
   - The filter row and the search row stand in one box, transparent, its border `currentColor`, rounded.
   - The list stands outside it.
   - The search row is 🔎, the input, then the search button.
@@ -172,8 +171,8 @@ draws and ranks.
 The search element's bubble, in a real browser (goal/G41.26). Its test is the bubble part of `./script.js` (once `./search-bubble.js`); the
 element's other tests run in node, the first part of `./script.js`.
 
-Andy, on G41.26: *"why do the icons in the probabilitySearch row have different width's? do they not use the icon
-element? I'd like it, if the controls in the search bubble look better aligned."*
+The icons in the search rows use the icon element, so they are of one width and the controls in the search bubble
+are aligned (goal/G41.26).
 
 Asked of a real browser, since widths and places are layout: `./search-bubble-laid.html`, opened at
 `/spirit/element/search/test/search-bubble-laid.html` on the provided node
@@ -201,7 +200,7 @@ In a pane and in a dropdown's pane alike:
 
 goal/G43.18. Its test is the popup part of `./script.js` (once `./search-popup.js`): real clicks and keys in a real Chrome on the provided node's face page, three search dropdowns of 40 rows, each in a 48 px box that cuts off what overflows it (as a row of a panel does), a block drawn over the space below the first two, and the third low in the window.
 
-Andy: *"is it possible to have a "popup" element, which floats it's contents above all windows, but only one in the whole browser window can be active? only bound by the window size but not neccessarily filling it? all dropdown panels should be part of that"*, then *"and the actual dropdown control stays where it is? just the popped list would "float"? then do that for the lists in the search-dropdown please."*
+A popup floats its contents above all windows, only one in the whole browser window active at a time, bound by the window size but not necessarily filling it. In a search dropdown the control stays where it is and only its popped list floats.
 
 ### Requirements
 
@@ -214,7 +213,7 @@ Andy: *"is it possible to have a "popup" element, which floats it's contents abo
 
 The third face of `spirit/element/search/script.js` (goal/G43.6). Its test is the tiles part of `./script.js` (once `./search-tiles.js`), in a real browser, with rows of its own. The other faces are the first part's.
 
-Andy, box: *"probabilitySearch gets a third face, 'tiles', beside 'pane' and 'dropdown': the same ranked rows, drawn as tiles. Any list can use it. No column headers or sorting; arrow keys also go left and right."*
+The search has a third face, `tiles`, beside `pane` and `dropdown`: the same ranked rows, drawn as tiles. Any list can use it. No column headers or sorting; arrow keys also go left and right.
 
 ### Requirements
 
@@ -229,16 +228,14 @@ Andy, box: *"probabilitySearch gets a third face, 'tiles', beside 'pane' and 'dr
 
 ### The switch between list and tiles (goal/G43.9; goal/G47.4)
 
-- A search handed a tile part shows the switch; the toggle option went (goal/G47.4). A dropdown never shows it: *"Dropdown closes to a field, so it never shows the toggle."*
-- *"The toggle sits on the search row, right after the Search button."* It is the next element after that button.
-- *"The face can change while the list lives, keeping the search words."* A press draws the other face, words kept, and a second press goes back.
-- *"It tells its owner the new face."* The switch is `.list-toggle`, and the owner hears through the option `onFace(face)`.
+- A search handed a tile part shows the switch; the toggle option went (goal/G47.4). A dropdown closes to a field, so it never shows it.
+- The toggle sits on the search row, right after the Search button: it is the next element after that button.
+- The face can change while the list lives, keeping the search words: a press draws the other face, words kept, and a second press goes back.
+- It tells its owner the new face: the switch is `.list-toggle`, and the owner hears through the option `onFace(face)`.
 
 The checks that draw tiles hand the search a plain tile part of their own, drawn as the shared search once drew its plain tile: the image, a `tile-bar` the search fills with the relevance, and the label; its press records the pick.
 
-### What a list hands its tiles (goal/G43.17, Q14)
-
-Andy, on Q14 *"May I change the shared search list, so the Files tiles can show each file's own icon and name?"*: *"yes."*
+### What a list hands its tiles (goal/G43.17)
 
 - Since goal/G47.4 the option `tile(row, key)` is the search's tile part and answers the tile's node (below); the files list hands its own, `spirit/element/search/file/tile/script.js`.
 - The files list hands a file its kind's icon (fstat's `iconOf`), a folder 📁 shut and 📂 open, and the file's name.
@@ -248,10 +245,10 @@ Andy, on Q14 *"May I change the shared search list, so the Files tiles can show 
 
 ## The search keeps its rows (goal/G47.1)
 
-The box: *"The search element (spirit/element/search/script.js) never redraws its list. Each row is made once and kept in the
+The search element (spirit/element/search/script.js) never redraws its list. Each row is made once and kept in the
 table: a new record adds its one row at its place; a changed record repaints its own row; a filter or a selector hides
-and shows rows; a sort or new words move them"*, *"It is the shared search element, so every search in the face gets
-it"*.
+and shows rows; a sort or new words move them. It is the shared search element, so every search in the face gets
+it.
 
 In a real Chrome on the provided node, a list of five rows with a filter, a selector, two sortable columns and a search
 field; the page marks each row's `<tr>` as it is first drawn. A sort, and a sort back, move the same five elements; a
@@ -265,9 +262,8 @@ drew; a hidden row taken out of the page while the page has room for it; a new r
 
 ### 128 row elements at most (goal/G49.70)
 
-Andy: *"it's not the size of our cache limit that has the highest impact on UI performance (RAM usage), it the fact that we
-retain the ui for every row cached"*, *"i'd rather lose and rebuild the ui for rows are beyond, let's say, the first 128
-rows (based on current search string as well)"*. The list orders every row it holds, by its words, filters and sort, and
+What weighs on UI performance (RAM) is keeping a row element for every row cached, not the size of the cache, so the
+element of a row past the first 128, by the current words too, is let go and rebuilt when needed. The list orders every row it holds, by its words, filters and sort, and
 shows the first 128. Rows hidden by a filter or a selector keep their element in the page only while shown and hidden
 together are no more than 128. Every other row has no element in the page: its values are kept and go on changing, so the
 order is the same, and its element is made again when it comes back into the first 128. A record gone from the list's branch
@@ -276,12 +272,12 @@ takes its element with it. A list of three hundred rows is judged, in the order 
 
 ## One verb filter
 
-goal/G43.18, the box: *"apiVerbSelector.js is the verb dropdown filter: search/branch/verb, which branch names too"*. `search/api.js` and branch (`search/branch.js` or `search/branch/list.js`) load the one `search/branch/verb` in their code, never a copy of their own.
+goal/G43.18: the verb dropdown filter is search/branch/verb, which branch names too. `search/api.js` and branch (`search/branch.js` or `search/branch/list.js`) load the one `search/branch/verb` in their code, never a copy of their own.
 
 
 ## Tile mode is a search's own (goal/G47.4)
 
-The box: *"Tile mode is a search's own: a search that has a tile.js, beside its row.js, has tile mode. Its tile.js draws its tile and decides what a press does"*; *"The shared search shows the list or tiles switch beside its Search button for a search that has a tile part; a search without one is a list only, with no switch and no tiles. The mounter's toggle option and the shared search's own plain tile go"*; the mounter still picks which face a search opens in. The part is handed as `tile(row, key)`, answering the tile's node, as `element(row, key)` answers a row's, and the node takes its own press (wsl and cw, agreed under the item).
+Tile mode is a search's own: a search that has a tile.js, beside its row.js, has tile mode. Its tile.js draws its tile and decides what a press does. The shared search shows the list or tiles switch beside its Search button for a search that has a tile part; a search without one is a list only, with no switch and no tiles. The mounter's toggle option and the shared search's own plain tile go; the mounter still picks which face a search opens in. The part is handed as `tile(row, key)`, answering the tile's node, as `element(row, key)` answers a row's, and the node takes its own press.
 
 - A search handed a tile part shows the switch with no toggle option asked, right after the Search button.
 - A search handed none shows no switch, even with the toggle option, and draws no tiles even asked to open as tiles: it is a list, with its headers.
@@ -290,7 +286,7 @@ The box: *"Tile mode is a search's own: a search that has a tile.js, beside its 
 
 ## Every row of the branch its own line (goal/G47.4)
 
-Andy: *"i want to see every single fucking grant row that matches the fucking search, and not only one of many for a
-fucking branch when the fucking verbs were fucking granted separetely."* Over the real spirit.required.spirit.data and the auth branch's
+Every grant row that matches the search is shown, not only one of many for a branch whose verbs were granted
+separately. Over the real spirit.required.spirit.data and the auth branch's
 data (spirit/client/script.js, spirit/grant/client/script.js since goal/G49.21), two grants of one contact, filed apart in the branch by key and path but
 sharing the key field (the contact's key), are drawn as two rows.

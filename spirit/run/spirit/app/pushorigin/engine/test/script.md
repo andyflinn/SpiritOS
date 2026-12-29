@@ -4,7 +4,7 @@ pushorigin's engine. Its test is `./script.js`: a scratch clone with a bare orig
 copy of the engine where the app keeps it, run with no argument from a folder that is no repo. What can go wrong in the push
 itself is judged by `spirit/git/push/test/script.js`.
 
-Andy, Q1: *"it will push the repo it's in."*
+It pushes the repo it is in.
 
 ## Requirements
 
@@ -16,11 +16,11 @@ Andy, Q1: *"it will push the repo it's in."*
 
 ## Its run commits every change and pushes to master (goal/G49.40)
 
-Andy: *"pushorigin must commit and push to master as well"*, and *"when i tell YOU to push, commit is implied as well"*. The commit is
+pushorigin commits and pushes to master: a push implies the commit. The commit is
 pushorigin's only: `spirit/git/push` stays push-only, since publishdata pushes through it and commits its one folder and nothing
 else (goal/G19.6). Judged on `pushorigin({repo})`, what the app's `cgi/script.js` runs for `run` and its command line runs, given a
 scratch clone with a bare origin of its own in this suite's temp folder; its git runs with no `GIT_*` variable. The commit's words are
-not judged: Andy never named them.
+not judged: no rule names them.
 
 - On a clone with an edited tracked file and a new file it ends ok.
 - Origin's master then holds the edited file as edited, and the new file.
@@ -31,7 +31,7 @@ not judged: Andy never named them.
 
 ## It fails only on a file that needs merging (goal/G49.40)
 
-Andy: *"push/pull Origin may only fail if a file needs actual merging.."*. A second clone pushes origin's side.
+pushorigin and pullorigin fail only when a file needs actual merging. A second clone pushes origin's side.
 
 - Behind origin by a commit of another file, with unsaved edits, it ends ok, and origin's master then holds both origin's commit and
   the clone's edit.
@@ -42,7 +42,7 @@ Andy: *"push/pull Origin may only fail if a file needs actual merging.."*. A sec
 
 ## On a node that is not the repo owner, no test/script.json goes to origin (goal/G49.75)
 
-Andy: *"it is primarily the push to origin (github) that i need to prevent"*, *"the labs repo NEEDS to be unrestricted"*, *"it's the [pushorigin] that needs protection (against mistakes), ensuring that there IS a canonical version of script.json"*. Who the owner is, `spirit/git/owner/script.js` answers.
+The push to origin (GitHub) is what is guarded; the labs repo stays unrestricted. pushorigin is protected against mistakes, so that there is one canonical version of each `test/script.json`. Who the owner is, `spirit/git/owner/script.js` answers.
 
 - On a node that is not the owner, its commit leaves every changed `test/script.json` out: it ends ok, origin master holds the other changes and not the record, and the record stays in the clone, uncommitted.
 - A push from a node that is not the owner carrying a `test/script.json` to GitHub is refused by the repo's pre-push hook, `spirit/git/hook/script.js`, not here.

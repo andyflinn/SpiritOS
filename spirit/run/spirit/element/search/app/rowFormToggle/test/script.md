@@ -2,7 +2,7 @@
 
 A rowForm that toggles (goal/G43.15). Its test is `./script.js`, in a real Chrome on a scratch node's face page.
 
-Andy: *"it acts exactly like the two toggle switches in appSelector:detail."*, *"it is configurable with a description of what is being toggled."*
+It acts exactly like the two toggle switches in appSelector:detail, and is configured with a description of what is being toggled.
 
 ## Requirements
 

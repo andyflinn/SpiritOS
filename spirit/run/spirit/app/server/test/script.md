@@ -1,8 +1,8 @@
 # spirit/app/server/script.js — its own test
 
 The spirit.app branch's node work: `verbs(node)`, an answer `{ handler }`
-for each verb of `spirit/app/script.js`, over the node's app table; the same on a relay, which is a node (goal/G49.37). Owed since the rule *"every production
-script has its own test"* (goal/G47.1, box v72). The verbs are read from the branch's script; what each answer does is judged
+for each verb of `spirit/app/script.js`, over the node's app table; the same on a relay, which is a node (goal/G49.37). Owed since the rule that every production
+script has its own test (goal/G47.1). The verbs are read from the branch's script; what each answer does is judged
 on the node its runner provides (goal/G49.70), at its one door, against the verb's own description, `spirit/app/<verb>.json`. The apps asked of are the
 node's own, read from its search.
 

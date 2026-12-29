@@ -27,8 +27,8 @@ it: a marked row in the jobs or the contacts cannot change the steps it draws.
 
 ## Its own steps (goal/G49.37)
 
-The box: the steps *"leave the manifest"* and *"go into spirit/element/joinList/script.js, the one file that reads them, as its own
-list: Join, then Find someone, each with its name, icon, text and the fact that ends it, as join.json holds them today"*. So:
+The steps are not in the manifest: they are in spirit/element/joinList/script.js, the one file that reads them, as its own
+list: Join, then Find someone, each with its name, icon, text and the fact that ends it, as join.json held them. So:
 
 - the list names no join.json, the Join app's old manifest (gone in goal/G49.37), and its world hands it no file: what it draws is its own list;
 - it draws Join ✉️ then Find someone 🔍, the open step Join with its text, Find someone marked optional;

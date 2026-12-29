@@ -1,14 +1,14 @@
 # spirit/element/icon/script.js
 
-The icon element (goal/G41.23, carried from goal/G41.21, box v9). Andy: *"we will create a new shell element "icon", it
-centers the glyph, in a square box, the size of which follows font-size, it's size option should vary from that
-base-line, be a multiplier of it."*, *"no other option than size, like like text characters, it follows, its container
-in most attributes."*, and *"the glyph IS the glyph, no key-abstraction."* Its test is `./script.js`.
+The icon element (goal/G41.23, carried from goal/G41.21): a shell element that
+centers the glyph in a square box whose size follows the font size; its size option is a multiplier of that
+base. It has no option but size; like a text character, it follows its container
+in most attributes. The glyph is the glyph, with no key abstraction. Its test is `./script.js`.
 
 ## API
 
 `window.spirit.required.icon.create(container, { glyph, size })` makes the icon, appends it to the container and answers
-it (goal/G41.19: *"every element gets a container and appends itself"*).
+it (goal/G41.19).
 
 - `glyph` the glyph itself, shown as it is given.
 - `size` the multiplier of the font size it inherits; 1 when not given. No other option.
@@ -33,7 +33,7 @@ Asked of a real browser, since a square that follows the font size is layout: `.
 
 ## Its users
 
-*"this element will replace icons painting all shell elements and apps."* The first is the workBench's strip
+This element replaces the icon painting of all shell elements and apps. The first is the workBench's strip
 (`../../workBench/test/script.md`, goal/G41.23). The other shell elements and apps that paint an icon are not on this item's file list;
 each moves onto it under the item that lists its files.
 

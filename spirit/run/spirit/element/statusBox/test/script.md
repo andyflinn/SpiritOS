@@ -34,7 +34,7 @@ the mode interactive and does nothing else), and every event of testicle's strea
 (`app.testicle`: busy, running, preferences, a table row; the job's `data`: owed, reds, blues, leaders), through `spirit.publish` (`publisher`, `play`:
 each step waited for until the box shows it). What testicle streams and when is judged in testicle's own tests.
 
-It judges: the box mounted alone on a page that loaded it by itself; one box with the mode and the busy icon; the icons in a block on the left, the whole block one shared bubble, the icons vertically centred in it, at twice the container's font size; the mode testicle answers (🖖); 🛌 when the stream says idle; 🚶‍➡️ while the stream says the classifier runs; the mode streamed to auto and back, 🤖 then 🖖 by itself (box v143); the number of reds in a red box at the bar's right edge, its number 2em, the box 3em wide, raised and lowered as the stream's count moves, unseen at zero; destroyed, an empty container.
+It judges: the box mounted alone on a page that loaded it by itself; one box with the mode and the busy icon; the icons in a block on the left, the whole block one shared bubble, the icons vertically centred in it, at twice the container's font size; the mode testicle answers (🖖); 🛌 when the stream says idle; 🚶‍➡️ while the stream says the classifier runs; the mode streamed to auto and back, 🤖 then 🖖 by itself; the number of reds in a red box at the bar's right edge, its number 2em, the box 3em wide, raised and lowered as the stream's count moves, unseen at zero; destroyed, an empty container.
 
 The job icons (goal/G49.70): one large icon, 2em, centred, right of the mode and busy icons, for each job that runs, each once, taken from the job rows the page holds (the test feeds them with `takeJob`): Run ▶️, classify 🧮, gaps 🔎, publishdata 📝, each with a title naming the job (`data-job` holds the job's path); none with no job running; the icon of a job that ends goes and the others stay. The checks feed only states that occur: testicle runs one job at a time, a suite run or the classifier, with gaps beside it, and publishdata runs alone.
 
@@ -54,5 +54,5 @@ anew is handed owed from the job's data (testicle's client).
 
 ## The classify count (goal/G49.60, then goal/G49.70)
 
-Andy: *"without knowing the classification status, i'll never know if it makes sense to run publishdata"*, *"it's like being blind"*. The monitor row carries `owed.classifications`; under goal/G49.70 the bar shows it as the unclassified count on its right, no longer as words in a second row.
+The classification status is shown, so the owner knows whether running publishdata makes sense. The monitor row carries `owed.classifications`; under goal/G49.70 the bar shows it as the unclassified count on its right, no longer as words in a second row.
 

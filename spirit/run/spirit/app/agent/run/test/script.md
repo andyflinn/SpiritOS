@@ -1,7 +1,7 @@
 # spirit/app/agent/run/script.js — its own test
 
-One run of a job (goal/G49.49, box v7). Its test: `./script.js`, asked on its own with no node. A run that picks a model by its use probability, and the reply it wraps for its callback (goal/G49.51), are asked of a
-scratch node, in `../../job/test/`. The jobs here hold no model (box v15, point 2).
+One run of a job (goal/G49.49). Its test: `./script.js`, asked on its own with no node. A run that picks a model by its use probability, and the reply it wraps for its callback (goal/G49.51), are asked of a
+scratch node, in `../../job/test/`. The jobs here hold no model.
 
 ## What its test judges
 
@@ -25,6 +25,6 @@ Every run names a `replyType`, in place of the old json switch. It names a callb
 
 The agent knows only text or JSON, never a shape of its own. What a text job's callback is handed passes `spirit/app/desk/type/object/plainTextCallback/script.js`; a JSON job's head passes `spirit/type/object/runHead/script.js`.
 
-## The slow stand-in (goal/G49.75, Q128)
+## The slow stand-in (goal/G49.75)
 
-The stand-in model holds back its answer to a `slowjob` prompt half a second, so a run is still at work while the checks around it look; a run answers `{run}` within that half second. Andy, 2026-12-25, Q128 *"may the agent run slow stand-in answer in 0.5 s, not 14 s, and the check that a run outlives the node 12 s app wait go, since job.run answers at once anyway?"*: *"yes."* The run is no call the node times: `job.run` answers at once, and that is checked.
+The stand-in model holds back its answer to a `slowjob` prompt half a second, so a run is still at work while the checks around it look; a run answers `{run}` within that half second. There is no check that a run outlives the node's 12 s app wait: the run is no call the node times, `job.run` answers at once, and that is checked.

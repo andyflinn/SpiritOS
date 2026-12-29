@@ -11,7 +11,7 @@ hands it (goal/G41.16). The grants panel draws it. Its test is `./grant.js`.
   caller's grants table, as the row element takes it, with `search(text)` beside it, answering `{ items, more }`. Made
   with no grants table, it throws nothing and draws only a note that it is not configured.
 - It draws one probabilitySearch pane into `host`, and fills it as soon as it is drawn; given `face: 'dropdown'`, a closed
-  field opening to the same list instead, `placeholder` and `pick` its own (box v123: every search has both).
+  field opening to the same list instead, `placeholder` and `pick` its own (every search has both).
 - It is a view of the table its grants table names (`grants.branch`, the branch's path then its table, `spirit.app.agent/grant`; no
   node level, goal/G49.39), which that branch's client keeps: a grant landing there before any row is drawn is in the list.
 - Its search is the table's `search(text)`, the text trimmed, answered as a reply, handed to the probabilitySearch as
@@ -33,10 +33,8 @@ hands it (goal/G41.16). The grants panel draws it. Its test is `./grant.js`.
 
 ## No deprecated (goal/G47.4)
 
-Andy: *"get rid of that deprecated filter and the field in the database if it's there as well, what the hell is it
-even for?"* list.js, its comments left out, names no deprecated and takes no `serves`. A row is handed nothing that judges whether a server serves its path.
+The deprecated filter goes, and its field in the database with it. list.js, its comments left out, names no deprecated and takes no `serves`. A row is handed nothing that judges whether a server serves its path.
 
 ## The revoke column stays at the right edge (goal/G47.4)
 
-Andy: *"can you make the revoke-button column stick to the right edge so the button doesn't jump out my way when i try
-to revoke haiku's grants?"* The revoke column is the rightmost, of a fixed width (px, em, rem or ch), aligned right.
+The revoke column sticks to the right edge, so its button does not move while grants are revoked. The revoke column is the rightmost, of a fixed width (px, em, rem or ch), aligned right.

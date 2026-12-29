@@ -2,13 +2,13 @@
 
 The one-row form, a shell element (goal/G41.27). Its test is `./script.js`.
 
-Andy, box: *"new shell element: rowForm"*, *"one row forms show as blocks taking up the full width of their container,
-and wrap, if it's form elements don't have enough space."*, *"they form a bubble with transparent background, and a
-border with the color of the type-face. The bubble is one shared style, the same probabilitySearch's search bubble
-uses."*, *"the first element is always an icon shell-element, and takes the (top-) left position in the one-row
-form"*, *"the last element is always a button that is positioned at the (bottom-) right for the form."*, *"between the
-icon and the button is a span, into which the form elements can be dropped."*, and *"a line saying what a press did (a
-refusal, a result) is the mounter's, below the bubble, not in it."*
+One-row forms show as blocks taking up the full width of their container,
+and wrap if their form elements lack the space. They form a bubble with a transparent background and a
+border in the color of the type face. The bubble is one shared style, the same probabilitySearch's search bubble
+uses. The first element is always an icon shell element, at the (top-) left of the one-row
+form; the last element is always a button, at the (bottom-) right of the form. Between the
+icon and the button is a span, into which the form elements are dropped. A line saying what a press did (a
+refusal, a result) is the mounter's, below the bubble, not in it.
 
 ## API
 
@@ -45,7 +45,7 @@ containers of 600px and 260px, and a probabilitySearch beside them.
 
 ## Its own spacing (goal/G43.15)
 
-Andy: *"rowForms should carry their own upper 1em spacing, so when they're invisible, they space disappears with them"*.
+A rowForm carries its own upper 1em spacing, so when it is invisible, the space disappears with it.
 
 - Its root carries 1em above it, its own margin, so two forms one under the other stand 1em apart.
 - Hidden, a form takes that 1em with it: the next one stands 1em below what is above.

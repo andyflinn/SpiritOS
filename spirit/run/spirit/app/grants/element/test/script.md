@@ -5,8 +5,8 @@ which api. Intrinsic by its own `manifest.json`, so it shows on every face, the 
 manifest, its tile and its opening in a real Chrome are judged in its wrapper part (below).
 
 It is a wrapper: its Grants tab is
-the grants panel, which knows no table of its own; this app configures it (*"the callers (Grants and agent shell apps
-should boody well know how to configure the damn grantsPanel element"*). The node's grants table, once this app's, is the
+the grants panel, which knows no table of its own; this app configures it, as each caller of the grantsPanel element (Grants and the agent
+app) does. The node's grants table, once this app's, is the
 panel's `grantsPanel.nodeGrants` since goal/G43.24, and what the panel draws and does is the panel's
 (`spirit/element/search/grant/grantsPanel/test/script.md`).
 
@@ -57,7 +57,7 @@ with no reload. Red on the grant auth before bd01744e0. The grant and the contac
 
 goal/G43.24, requirements 1 to 7, for Grants. Its test is the wrapper part of `./element.js`: the tree read as it is, `./element.js` run (its own checks, not this part again), then a real node on a lab node reset to the files under test (goal/G47.3) (tracked and new, not ignored) and real clicks in a real Chrome on `/face.html`, on the shell app (`spirit/element/script.js`) as boot.js draws it.
 
-Andy: *"i just moved them, didn't fix the manifest."* (4f01465b: shell/info is spirit/app/info/, shell/grants is spirit/app/grants/), *"no i want those apps to basically be wrappers for spirit/element/ things...."*, and *"box that these apps must mount in the new format of the new shell."*
+Moved in 4f01465b (shell/info is spirit/app/info/, shell/grants is spirit/app/grants/), its manifest not yet fixed. The app is a wrapper for `spirit/element/` parts, and mounts in the new format of the new shell.
 
 ### Requirements
 
@@ -65,7 +65,7 @@ Andy: *"i just moved them, didn't fix the manifest."* (4f01465b: shell/info is s
 
 - its `manifest.json` holds what file's holds, the new form (goal/G49.32: flat, as spirit/type/object/manifest/script.js has it; what kind of app it is, its folders say): `{icon, label, intrinsic: true}` and nothing else, no description; its face `element/script.js`; no `server/script.js` and no `cgi/script.js`, so the node starts nothing for it; `spirit.isAppPath` takes it, and no `grants.json` is left. Its face, `element/script.js`, is what the page loads.
 - Icon and label as they were: Grants 🔒.
-- Q1, the old description sentence: *"it goes."*
+- The old description sentence is gone.
 
 #### 2. Intrinsic by its own `manifest.json`
 

@@ -3,7 +3,7 @@
 What a client knows of pullorigin: nothing of its own. It runs in a window of its own beside the real `spirit/client/script.js`;
 in node it comes with its branch's interface, `spirit/app/pullorigin/script.js`, the one script that requires it.
 
-- It stands at `spirit.app.pullorigin.client`, where the loader puts a new app's `client/script.js` (goal/G49.23, box v22 Part 1).
+- It stands at `spirit.app.pullorigin.client`, where the loader puts a new app's `client/script.js` (goal/G49.23).
 - It keeps nothing: no `keep`, `status`, `watch` or `branch`.
 - Its branch hands out an empty object: no read, kept or watched, in its code.
 - It writes nothing: once it has loaded and a job of the app has come on the stream, `<node>/spirit.app.pullorigin` holds nothing.

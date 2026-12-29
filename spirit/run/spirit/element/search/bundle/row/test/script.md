@@ -4,8 +4,8 @@
 `spirit/element/search/contact/row/script.js` is one contact. The bundle list draws its rows with it. Its test is
 `./script.js`.
 
-Andy, box: *"these shell elements must follow the design pattern of the contactSelector, with a sibling folder for a
-list.js and a row.js script to fit within the probabilitySearch framework."*
+It follows the design pattern of the contact selector: a sibling folder for a list script and a row script, within the
+probabilitySearch framework.
 
 ## Requirements
 
@@ -14,9 +14,8 @@ list.js and a row.js script to fit within the probabilitySearch framework."*
   no client script of its own.
 - It registers `spirit.element.search.bundle.row.create(row)`: a row element (`spirit/element/row/script.js`) of kind `bundle`,
   keyed by the bundle's owner and label, a newline between; its row is `{ owner, label }`, no number.
-- Its fields are `label` and `owner`, in that order (goal/G41.25: the owner *"displayed right after the bundles label"*). The
-  owner is drawn escaped, as the bundle names it, and never as an input: *"the owner field can never be changed after a bundle
-  is added"*. The label is drawn escaped.
+- Its fields are `label` and `owner`, in that order (goal/G41.25). The
+  owner is drawn escaped, as the bundle names it, and never as an input: it never changes after a bundle is added. The label is drawn escaped.
 - **The label is shown only**: mounted, with the old `editable` option or without
   it, the label cell shows the label, escaped, and holds no input; the row asks the node no set, ever.
 - Owner and label are its key and never change, so another bundle's row reaching the page changes nothing here.

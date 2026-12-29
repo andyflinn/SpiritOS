@@ -2,7 +2,7 @@
 
 One app's icon, as a rowForm (goal/G43.15). Its test is `./script.js`, in a real Chrome on a scratch node's face page.
 
-Andy: *"i thought you'd make the changeAppLabel and changeAppIcon form elements as well, in spirit/app/ then i can re-use them as is in the config right side panel of agent, both above the debug thinggie..."*
+changeAppLabel and changeAppIcon are form elements of their own, so the Agent app's config panel on the right reuses them as they are, both above its debug part.
 
 ## Requirements
 

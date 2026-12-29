@@ -4,8 +4,8 @@
 `spirit/element/search/contact/list/script.js` is the contacts list: the probabilitySearch the bundle selector draws, pane or
 dropdown. Its test is `./script.js`.
 
-Andy, box: *"bundleSelector.js and bundleSelector/ folder, featuring a pane mode and a dropdown mode for displaying and
-selecting bundle rows."* It is a view of the node's bundles as the bundle branch's client keeps them (`spirit/bundle/client/script.js`),
+It has a pane mode and a dropdown mode for displaying and
+selecting bundle rows. It is a view of the node's bundles as the bundle branch's client keeps them (`spirit/bundle/client/script.js`),
 kept current by the node's stream, so every list of bundles on a page shows the same rows. A bundle is known by its owner and its label, a newline between; no
 number names one.
 
@@ -21,7 +21,7 @@ number names one.
 - It hands its search no `matched()`: the whole row is matched (goal/G41.28).
 - Each row is a bundle row element of that bundle, `{ owner, label }`.
 - By default its columns are the label, then the owner (goal/G41.25). `opts.columns` names the row's fields it shows, in order.
-  No row edits its label (goal/G41.26: *"the Label should now just be an output"*), so a list asked for `editable` hands its rows
+  No row edits its label (goal/G41.26), so a list asked for `editable` hands its rows
   none.
 - `refresh()` and `destroy()` reach the search element; `.list` is it.
 - Its probabilitySearch's `data` is a handle on the bundle branch's rows as its client keeps them.

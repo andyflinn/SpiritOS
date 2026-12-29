@@ -1622,6 +1622,7 @@ function heardPublish(row) {
   if (now === publishing) return;
   publishing = now;
   if (publishing && job && !job.classify) stopJob(job, 'publishdata runs', true);
+  if (publishing) dropWorld();
   tellHeld();
   if (!publishing) soon();
 }

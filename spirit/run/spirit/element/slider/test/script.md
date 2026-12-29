@@ -1,11 +1,11 @@
 # spirit/element/slider/script.js — its own test
 
-The generic slider (goal/G49.51, box v18, point 12): *"a new generic element, spirit/element/slider: a horizontal slider taking a
+The generic slider (goal/G49.51): a generic element, spirit/element/slider, a horizontal slider taking a
 lowest and a highest value, a step, a default, and an optional gradient of two colours along its range, the number shown beside it,
-and a reset to the default. The default is a number or none; none shows a text given with it in place of the number."* Test 13:
-*"The generic slider on its own: its ends are exactly the lowest and the highest given; it opens on its default, a number or none
+and a reset to the default. The default is a number or none; none shows a text given with it in place of the number. On its
+own, its ends are exactly the lowest and the highest given; it opens on its default, a number or none
 showing its text; reset returns it to the default; with a gradient the track runs from the first colour to the second, with none it
-has no gradient."* Asked of a real browser, on a scratch node's page.
+has no gradient. Asked of a real browser, on a scratch node's page.
 
 - It is one range input from the lowest to the highest given, with the step given, wider than it is tall; its ends are exactly the
   two given, whatever they are (0 to 2, 10 to 50).

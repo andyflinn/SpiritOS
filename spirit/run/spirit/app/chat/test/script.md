@@ -1,6 +1,6 @@
 # spirit/app/chat/script.js
 
-The interface of the branch chat: every verb its server serves, each argument with its rule. goal/G43.31, the box: *"chat/server/server.js ... its verbs as api.js lists them"*, and *"The branch name is the folder's: chat ... the verbs are chat.<verb>"*.
+The interface of the branch chat: every verb its server serves, each argument with its rule. goal/G43.31: the server's verbs are the ones this script lists; the branch name is the folder's, chat, and the verbs are `chat.<verb>`.
 
 ## How it is tested
 
@@ -19,10 +19,10 @@ Read from the disc; then on a scratch node of its own with the app switched on, 
 
 ## Chat in the new format (goal/G49.33)
 
-The box: *"chat is an app server with a face, as the agent was (G49.30): it moves the same way."* Judged from the run folder, so
+Chat is an app server with a face, as the agent was (G49.30), and moves the same way. Judged from the run folder, so
 this suite says the same wherever it stands:
 
-- each of the box's moves done, nothing left at its old place: `chat.json` to `manifest.json`, `server/server.js` to
+- each of these moves done, nothing left at its old place: `chat.json` to `manifest.json`, `server/server.js` to
   `engine/script.js`, `chat.js` to `server/script.js`, `data.js` to `client/script.js`, `api.js` to `script.js`, `element.js` to
   `element/script.js`, and each test with its script;
 - its verb files and `AGENTS.md` stay;

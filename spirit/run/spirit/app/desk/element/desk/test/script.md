@@ -1,7 +1,7 @@
 # spirit/app/desk/element/desk/script.js
 
 The Desk app's page: the List of goals and items, and the Rules. This test covers what
-goal/G41.1 (box v19-v20), goal/G41.9, goal/G41.11, goal/G43.22, goal/G43.3 and the verifier's removal require of it.
+goal/G41.1, goal/G41.9, goal/G41.11, goal/G43.22, goal/G43.3 and the verifier's removal require of it.
 
 ## Requirements (goal/G41.1)
 
@@ -35,9 +35,8 @@ the arming desk.js hand-rolled.
 
 ## Requirements (no verifier in desk)
 
-The box: *"Delete ..., and get rid of ... junk in desk"*, *"desk's face loses the Verifier tab, the run status (the
-... element and the List column it fills), and the verifier parts of deskDetails"*, *"agents still claim done, only the
-user gets to actually press done. No verifier involvement with desk anywhere."*
+Desk's face has no Verifier tab, no run status (neither its element nor the List column it filled), and deskDetails no
+verifier parts. Agents still claim done; only the user presses done. No verifier is involved with desk anywhere.
 
 - **Done in a row is a plain press**: no warning mark, no arming; one press sends `press.done` on that row.
 - **No Verifier tab**: the page draws no Verifier tab or pane, and loads nothing of a verifier (no data.js of
@@ -65,14 +64,13 @@ user gets to actually press done. No verifier involvement with desk anywhere."*
 
 ## goal/G41.11: every list in a box of a stated size (rule/16)
 
-Andy: "the rules list is NOT placed properly in a size-limited container.... is this the same everywhere in desk?"
 Every probabilitySearch list of the Desk page, the List (items.search) and the Rules list (rules.search), is mounted in a
 box of class fill, and every box between it and the app's own box is fill too: no stat-tile, no box only as tall as its
 content. A dropdown stands inline, as every dropdown in the tree does, and is not asked.
 
 ## Requirements (goal/G43.3)
 
-Andy: *"on the list search item.search, these two filters: [Current Goal Only] and [Goals only] MUST be mutually exclusive, both can be off, but only one of them can be active at once. so [Current Goal only] is the only filter On by default, and it MUST show the current goal when the page opens."*
+On the List's search, item.search, the filters [Current Goal Only] and [Goals Only] are mutually exclusive: both may be off, but only one is on at a time. [Current Goal Only] is the only filter on by default, and it shows the current goal when the page opens.
 
 `./desk-opened.html` opens the real page in a real browser, on a stand-in desk, with nothing on the stream:
 
@@ -82,7 +80,7 @@ Andy: *"on the list search item.search, these two filters: [Current Goal Only] a
 
 ## Requirements (goal/G43.30)
 
-Andy: *"while your mucking with desk, can you make sure that all delete and close buttons are armingButton's? box."* The box: every Delete and every Close press in Desk (its rows, the item detail, the rule dialog) is an armingButton, and *"A test presses each one once on the real page and finds that nothing happened."*
+Every Delete and every Close press in Desk (its rows, the item detail, the rule dialog) is an armingButton, and a test presses each one once on the real page and finds that nothing happened.
 
 - **Every Close in the List is an armingButton**: a goal's with nothing under it open, and a done item's in its row. The first press arms it and presses nothing, the second presses `close`.
 - **On the real page**: a scratch node with desk on, a goal and its item pressed done; the Desk element on the face page; each Close the List draws pressed once leaves the item done, and each stands armed.
@@ -93,8 +91,7 @@ Andy: *"while your mucking with desk, can you make sure that all delete and clos
 
 ## Requirements: an item's details open every time
 
-Andy: "after i closed "Fix api branches" the other items won't open for me", "all i see, when opening another item is the
-titlebar of that item".
+After one item's details are closed, every other item still opens with its whole details, not its title bar alone.
 
 1. Every item opens in the one details layer, every rule in the one rule layer. A closed layer is hidden, not destroyed
    (spirit/element/panel/script.js), and the details find their parts by id. So a second layer of the same kind drew into the
@@ -110,15 +107,15 @@ titlebar of that item".
 
 goal/G43.22. Its test is the noPlugins part of `./desk.js`: the tree read as it is, comments left out.
 
-Andy, the box: *"the apps and plugin system goes."*, *"there will only be goals, items and rules left, plus the verifier stuff can stay for now."*
+The apps and plugin system is gone: only goals, items and rules are left, and the verifier parts stay for now.
 
 ### Requirements
 
-- Andy (Q5): *"G0 goes, from ui and server, kept in database."*: the desk page names no `goal/G0` and no plugin, and draws no Apps tab and no plugin tab.
+- G0 is gone from the UI and the server, and kept in the database: the desk page names no `goal/G0` and no plugin, and draws no Apps tab and no plugin tab.
 
-## Rules go out of Desk (goal/G47.4, box v36)
+## Rules go out of Desk (goal/G47.4)
 
-Andy: *"Next we kill rules from desk. nobody observes them"*, *"are we ready to strip rules out of desk now?"*, *"go!"*.
+Rules are gone from Desk.
 
 - The rule panel element (ruleDetails) is gone.
 - Desk draws no Rules tab and mounts no rules list (the Rules fill-box check goes).

@@ -1,10 +1,10 @@
-# spirit/element/cognitiveJobEditor/script.js, its test (goal/G49.59, box v21)
+# spirit/element/cognitiveJobEditor/script.js, its test (goal/G49.59)
 
-*"names: the app is 'cognitiveJob', its element is 'cognitiveJobEditor'"*; *"the cognitiveJobEditor follows the same model as our codeMirror based
-"text" app: a file picker at the top, its files filtered to those jobs, and below it the editor"*; *"rowForms edit the variable parts of the job
+The app is `cognitiveJob`, its element `cognitiveJobEditor`. The cognitiveJobEditor follows the same model as the codeMirror based
+text app: a file picker at the top, its files filtered to the jobs, and below it the editor. RowForms edit the variable parts of the job
 json, the members of spirit.type.object.cognitiveJob besides the prompt: temperature and maxTokens; a save is checked as that type first, else
-refused and nothing is written"*; *"a codeMirror element edit the prompt itself"*; *"the file search gains nothing: the job editor hands the file list its
-existing option accept a function that says yes to any app's cognitive/job/<name>.json, with flat on"*.
+refused and nothing is written. A codeMirror element edits the prompt itself. The file search gains nothing: the job editor hands the file list, in its
+existing option `accept`, a function that says yes to any app's cognitive/job/<name>.json, with flat on.
 
 - `spirit.element.cognitiveJobEditor.create(container, { path })` answers `{ destroy }`; with no path it shows the picker.
 - The picker lists the jobs by their paths, flat, no folder; no notes.json, no .md, no json outside a cognitive/job/ folder.

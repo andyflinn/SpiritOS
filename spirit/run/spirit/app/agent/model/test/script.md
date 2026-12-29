@@ -7,7 +7,7 @@
 
 - `script.js` makes the `model` table on `ctx.db` with the shared rowTable. Its columns are the key set, the icon and
   label, then `offer`, `capabilities`, `task` and `useProbability`, and nothing else.
-- **`useProbability`** (goal/G49.51, box v15, points 1, 4 and 6): a number from 0 to 1, the type `spirit.type.number.probability`, 0 when none is given, kept by `add` and `set`, 0 and 1 included; a number below 0, above 1 or none is refused, the row keeping its own; `get` and a search answer it, and a search narrows to the rows holding the one it names.
+- **`useProbability`** (goal/G49.51): a number from 0 to 1, the type `spirit.type.number.probability`, 0 when none is given, kept by `add` and `set`, 0 and 1 included; a number below 0, above 1 or none is refused, the row keeping its own; `get` and a search answer it, and a search narrows to the rows holding the one it names.
 - **Rated first**: a search, with words or none, ranks the models rated above 0 first, the better rated first, so over more models than one answer holds the rated ones are never cut off.
 - The label is the model name as the provider lists it. No description.
 - `capabilities` is a list of words; anything else is refused.

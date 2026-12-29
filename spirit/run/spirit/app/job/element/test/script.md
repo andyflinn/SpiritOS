@@ -1,6 +1,6 @@
 # spirit/app/job/element/script.js, the app
 
-Its test is `./job.js`. The box (goal/G43.29, v3): *"spirit/app/jobs/ holds the Job Monitor, now in shell/jobs/"*. Andy: *"fill in the box, same icons, shell:mount only."*, *"a wrapper for separate spirit/element/ files"*, *"both apps will be intrinsic"*.
+Its test is `./job.js`. `spirit/app/jobs/` holds the Job Monitor, once in `shell/jobs/` (goal/G43.29): the same icon, `shell.mount` only, a wrapper for separate `spirit/element/` files, and intrinsic.
 
 ## Requirements
 

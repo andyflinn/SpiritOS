@@ -6,23 +6,23 @@ folder `spirit/element/search/testicle/` holds its `row/` and its `detail/`. tes
 the first, non-closable tab of its centre pane (`spirit/app/testicle/element/test/script.js` judges that, and the detail a test row
 opens).
 
-## Its requirements (the box)
+## Its requirements
 
-- *"The search has a script selector, unselected (all) the default."* The script selector is the file search
+- The search has a script selector, unselected (all) the default. The script selector is the file search
   (`spirit/element/search/file/script.js`) as a dropdown, production scripts only.
-- *"The search has a suite selector, unselected (all) the default."* *"With the script selector blank (all scripts),
-  the suite selector lists every suite, each once ... a suite chosen with the script blank shows every test of that suite,
-  whichever script it ran for."* The suites of every script are listed; a suite of two scripts is listed once; chosen, its
+- The search has a suite selector, unselected (all) the default. With the script selector blank (all scripts),
+  the suite selector lists every suite, each once; a suite chosen with the script blank shows every test of that suite,
+  whichever script it ran for. The suites of every script are listed; a suite of two scripts is listed once; chosen, its
   tests of both scripts show; unselected, every suite shows again.
-- *"The search has two filters, red and green; at least one of the two is selected at all times: the only combination
-  forbidden is both off."*
-- *"The columns, in this order: the result first, as an icon, ❌ for a failure, ✅ for a success; severity second; the title
-  third; then the script name (no path), then the suite name (no path)."*
-- *"The test row also shows its severity, two decimal places, even for 0 and 1 (0.00, 1.00)."*
-- *"The script column and the suite column show the file name only, no path; hovering over a script or a suite shows its
-  full name as a tooltip."* *"The test title is shown in full."*
-- *"The list is sortable by all its columns."*
-- *"The testicle search's default equals testicle.red: all scripts, all suites, reds only, most severe first"*. The red and green choice, the script and the suite go
+- The search has two filters, red and green; at least one of the two is selected at all times: the only combination
+  forbidden is both off.
+- The columns, in this order: the result first, as an icon, ❌ for a failure, ✅ for a success; severity second; the title
+  third; then the script name (no path), then the suite name (no path).
+- The test row also shows its severity, two decimal places, even for 0 and 1 (0.00, 1.00).
+- The script column and the suite column show the file name only, no path; hovering over a script or a suite shows its
+  full name as a tooltip. The test title is shown in full.
+- The list is sortable by all its columns.
+- The testicle search's default equals testicle.red: all scripts, all suites, reds only, most severe first. The red and green choice, the script and the suite go
   to the server with the words, so it narrows before it cuts. One answer, no paging: it holds about 13 tests; more is found by saying more (words, a script, a suite, one filter).
 
 ## What its test does

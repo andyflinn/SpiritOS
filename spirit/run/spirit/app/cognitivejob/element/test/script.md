@@ -1,7 +1,7 @@
-# spirit/app/cognitivejob/element/script.js, its test (goal/G49.59, box v21)
+# spirit/app/cognitivejob/element/script.js, its test (goal/G49.59)
 
-*"names: the app is 'cognitiveJob', its element is 'cognitiveJobEditor'"*; *"this app will be a shell only and be a simple wrapper for the new element
-spirit.element.cognitiveJobEditor"*.
+The app is named `cognitiveJob` and its element `cognitiveJobEditor`; the app is a shell only, a simple wrapper for the
+element `spirit.element.cognitiveJobEditor`.
 
 - manifest.json names an icon and a label (the icon and the label are cw's to choose).
 - element/script.js hands out `create(container, opts)` answering `{ destroy }`; it loads spirit/element/cognitiveJobEditor/script.js and holds no

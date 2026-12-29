@@ -4,8 +4,8 @@
 table's `list.js` and the row editor (`../row.js`) build on it. Its test is
 `./script.js`.
 
-Andy, box v22: *"list.js (an face-shell compatible interface to the table for browsers, with search-list using the probablility-group of elements in shell/js/)"* and *"row.js (a panel element, to maintain and edit one row of
-the table)"*.
+list.js is a face-shell compatible interface to the table for browsers, its search list made with the probability group
+of elements; row.js is a panel element to maintain and edit one row of the table.
 
 ## Requirements
 
@@ -14,9 +14,9 @@ the table)"*.
   is tested in its own suite (`./row.md`).
 - **Every pane's look is in one place**. `agentDetail` holds:
   - `titleRow(look, words)`: the `agent-title` row, the icon, then the words, each in a part of its own. It is set as a
-    title, bigger and semibold (*"a bit more title-like a bit bigger"*), and escapes what it shows.
-  - `fieldLine(label, input)`: the label at its own width, 1em, then the input to the pane's right edge (*"with only the
-    1em between the inputs label and the input itself"*).
+    title, bigger and semibold, and escapes what it shows.
+  - `fieldLine(label, input)`: the label at its own width, 1em, then the input to the pane's right edge, only the
+    1em between the label and the input.
   - `search(host, o, more)`: the one table search, for lists and pickers alike.
   - `branchOf(table)` is the home node's `<node>/agent/<table>`, as the agent branch's data.js names it
     (`spirit.required.spirit.data.agent.data.branch`, goal/G41.28). With no agent branch's cache on the page (its server not running on the
@@ -27,9 +27,9 @@ the table)"*.
   - Its title row is the table's icon and title, from `detail.look(table)`.
   - It has an Add button.
   - Its list is a `probabilitySearch` over the agent server's `<table>.search` verb (goal/G49.50), seated in the branch
-    `<node>/agent/<table>` of spirit.required.spirit.data. It is searched as it is made (*"must be immediately shown"*), asking
+    `<node>/agent/<table>` of spirit.required.spirit.data. It is searched as it is made, shown at once, asking
     `{ text }`: no verb takes an op.
-  - Every row is shown by its icon and its label alone (*"will only show: icon and label"*). A picker names a row the
+  - Every row is shown by its icon and its label alone. A picker names a row the
     same way.
   - Given `columns`, the list shows those in place of icon and label (goal/G41.18: the model table shows its provider's
     icon and its model name). A table that hands none keeps icon and label.
@@ -39,7 +39,7 @@ the table)"*.
   - Given `add: false`, no Add is drawn; its buttons and title row are (goal/G41.18: the model table's, whose rows come
     from the providers).
   - Given `buttons`, `[{ label, press }]`, each is drawn on the Add line by its label, Add kept, its id
-    `<prefix>button<i>`; pressed, it calls its `press()` (goal/G41.18: the model table's *"provider models"*).
+    `<prefix>button<i>`; pressed, it calls its `press()` (goal/G41.18: the model table's `provider models`).
   - `destroy` destroys the list and empties the box.
   - Unconfigured (no `table`), it says it is not configured and throws nothing; its `destroy` empties the box
     (goal/G41.19).
@@ -48,11 +48,11 @@ the table)"*.
   only an api.js requires its companion data.js): that api.js brings `spirit/app/agent/client/script.js` (goal/G41.28), which
   takes the tables' rows from the stream into `<node>/agent/<table>`.
 
-### Add (goal/G41.21, box v23)
+### Add (goal/G41.21)
 
-Andy: *"NO ROW WILL BE CREATED WITH AN "Add" BUTTON for provider, persona, OR JOB!!!!!!!!!!!!"*, *"the proper way to do
-such a thing is, the detail panel has and "Add" mode, with an "Add new <provider|persona|job>" button at the bottom.
-Only when all fields, including icon, are filled, will the "Add" button not respopnd with an error."*
+No row is created by an Add button for a provider, a persona or a job. The detail panel has an Add mode, with an
+"Add new <provider|persona|job>" button at the bottom; only when all fields, including the icon, are filled does that
+button not answer with an error.
 
 - Pressing a table's Add asks the server nothing; it opens an editor with no row of its own, in Add mode
   (`row(box, '', true)`).

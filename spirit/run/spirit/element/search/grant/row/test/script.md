@@ -4,14 +4,13 @@
 its caller hands it (goal/G41.16): the node's grants of contacts, or the agent's grants by job. The grant list draws its
 rows with it. Its test is `./script.js`.
 
-Andy, goal/G41.16: *"the callers (Grants and agent shell apps should boody well know how to configure the damn
-grantsPanel element"*: the row knows no table.
+goal/G41.16: its callers, the Grants and agent apps, configure the grants panel, so the row knows no table.
 
 ## The grants table it is handed
 
 `spirit.required.search.grant.row.create(row, { grants, serves })`, `grants` the caller's configuration of one grants table:
 
-- `branch`: the table its grants are kept in, the branch's path then its table (goal/G49.39, box v12: each branch's rows at its own
+- `branch`: the table its grants are kept in, the branch's path then its table (goal/G49.39: each branch's rows at its own
   client, no node level): the node's grants are the grant client's (`spirit.grant.client.branch`, as
   `spirit/element/search/grant/grantsPanel/script.js`, in the Grants app, configures them), another table names one of its own;
 - `key`, `label`: the fields of a grant row holding its ID and whose grant it is (`key`/`label`, `job_id`/`job`);
@@ -42,5 +41,4 @@ grantsPanel element"*: the row knows no table.
 
 ## No deprecated (goal/G47.4)
 
-Andy: *"get rid of that deprecated filter and the field in the database if it's there as well, what the hell is it
-even for?"* row.js, its comments left out, names no deprecated and takes no `serves`.
+The deprecated filter goes, and its field in the database with it. row.js, its comments left out, names no deprecated and takes no `serves`.

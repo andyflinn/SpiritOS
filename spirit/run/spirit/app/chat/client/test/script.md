@@ -1,6 +1,6 @@
 # spirit/app/chat/client/script.js
 
-What a page knows of its chats (goal/G4.9 on). goal/G43.31, the box: *"The branch name is the folder's: chat"*, *"chatClerver goes everywhere: the cache is spirit.required.spirit.data.chat"*.
+What a page knows of its chats (goal/G4.9 on). goal/G43.31: the branch name is the folder's, chat, and the name chatClerver is gone everywhere; the cache is `spirit.required.spirit.data.chat`.
 
 ## How it is tested
 

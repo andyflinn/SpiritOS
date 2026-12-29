@@ -19,7 +19,7 @@ Its test is `./rowTable.js`.
 - The secrets never leave the table:
   - No answer and no published row carries `privateKey`, `sealPrivateKey` or a field `def.secret` names.
   - In place of each secret, a row says `<field>Set`, true or false.
-- One verb for each action, and none switches on an argument (goal/G49.50, box v2, point 1):
+- One verb for each action, and none switches on an argument (goal/G49.50):
   - `add {fields}` answers `{ id }` alone.
   - `set {id, fields}` changes what it names and keeps the rest; it answers `{ id }`.
   - `delete {id}` removes the row, tells `def.deleted(id)`, and answers `{ id }`.
@@ -41,26 +41,26 @@ Its test is `./rowTable.js`.
   not there.
 - The rows persist in `agent.db`.
 
-## Requirements (goal/G41.21, box v17)
+## Requirements (goal/G41.21)
 
 - **A search narrowed by a field**: a search naming one of the table's own fields (`search { text, parentId }`)
   answers only the rows whose field holds that value, ranked by the words as before; a value no row holds answers no
   rows; a search naming no field answers every row.
 
-### Mandatory fields (goal/G41.21, box v23)
+### Mandatory fields (goal/G41.21)
 
-Andy: *"NO FUKCING INVALID ROWS GET ONTO A TABLE!!!!!!!!!!!!!"*, *"for a new row, a valid label (NOT empty) IS THE MINIMUM required"*, *"# mandatory fields (server AND ui)"*. A table names its mandatory fields (`def.required`): an add missing one, or holding one of blanks, is refused
+No invalid row gets onto a table, and mandatory fields are checked by the server and the UI alike. A table names its mandatory fields (`def.required`): an add missing one, or holding one of blanks, is refused
 and makes no row, the refusal naming every one missing; a change that would empty one is refused, the row kept; a
 change keeping them all is taken. A table naming none takes a bare row, as before.
 
 ### No description (goal/G41.21)
 
-Andy: *"ALL, drop the description for ALL tables. it does NOTHING AND IS USELESS."*, *"ALL, from all agent-tables I mean..."*. The common fields are the key set, the icon and the label; a table with a description column from before loses it at start, its rows kept.
+No table has a description. The common fields are the key set, the icon and the label; a table with a description column from before loses it at start, its rows kept.
 
 ## Requirements (goal/G41.28)
 
-Andy, box v15: *"a probability search of a dataBase table must ALWAYS search the whole bloody ROW, as it is served
-through a single-row "get", using a probabilityStringObjectMatch."*
+A probability search of a database table always searches the whole row, as a single-row `get` serves it, with
+`probabilityStringObjectMatch`.
 
 - A search matches the row as its get serves it: a word in a list field (`tags: ["zebra"]`) finds the row.
 - A secret, which no get serves, is never searched: the words of a secret field find nothing.
@@ -70,8 +70,7 @@ through a single-row "get", using a probabilityStringObjectMatch."*
 - A private half, a seal private key or a secret in a get, a search or a published row.
 - A set that empties the fields it did not name.
 - An add refused, by the table's check or a stray argument, that writes a row anyway.
-- An argument it does not declare, an `op` among them, taken in silence. The face's calls once carried `verb` ("Not added: job takes no
-  argument verb").
+- An argument it does not declare, an `op` among them, taken in silence.
 - A narrowed search answering another row's rows, or refusing the field.
 - A row made, or emptied, without a mandatory field; a refusal that does not name it.
 - A description column made.

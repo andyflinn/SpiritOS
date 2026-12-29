@@ -43,8 +43,8 @@ icon of the pane shown collapses it, another icon shows that tool's content. It 
 
 ### Kept to its container (goal/G41.22)
 
-Andy: *"workBench if, contained, needs to be restreicted by its container, be that the shell app itself or another
-container."* Asked of a real browser, since the stubs have no layout: `./workBench-contained.html`, opened at
+A contained workBench is restricted by its container, be that the shell app itself or another
+container. Asked of a real browser, since the stubs have no layout: `./workBench-contained.html`, opened at
 `/spirit/element/workBench/test/workBench-contained.html` on a scratch node (`spirit/testicle/headLessChrome/script.js`), puts
 one workBench in each container below, a tool on each side and every pane given 5000 pixels of content.
 
@@ -59,8 +59,8 @@ one workBench in each container below, a tool on each side and every pane given 
 
 ### The icon strip (goal/G41.23)
 
-Andy, goal/G41.21: *"this element will replace icons painting all shell elements and apps."*, and *"the workBench will
-provide space for a possible vertical scrollbar, in the icons, strip."* Asked of the same page, `window.strip(n)`: a
+goal/G41.21: the icon element replaces icon painting in all shell elements and apps, and the workBench
+provides space for a possible vertical scrollbar in its icon strip. Asked of the same page, `window.strip(n)`: a
 workBench of n left tools, each glyph an emoji as the apps' tools have, in a box of 300 pixels, measured with one tool
 and with forty.
 

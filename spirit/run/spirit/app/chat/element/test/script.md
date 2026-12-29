@@ -1,6 +1,6 @@
 # spirit/app/chat/element/script.js
 
-The chat app's element. goal/G43.31, the box: *"The app's element is spirit/app/chat/element/script.js"*: `spirit.required.spirit.app.chat.element.create(container, { open })`. *"It is today's chatter.js, working as it does, made an element: no activateApp and no handed api, the server through spirit itself, node.card through spirit.readyPromise."*
+The chat app's element. goal/G43.31: the app's element is `spirit/app/chat/element/script.js`, `spirit.required.spirit.app.chat.element.create(container, { open })`. It is the former chatter.js, working as it did, made an element: no activateApp and no handed api, the server reached through spirit itself, `node.card` through `spirit.readyPromise`.
 
 ## How it is tested
 

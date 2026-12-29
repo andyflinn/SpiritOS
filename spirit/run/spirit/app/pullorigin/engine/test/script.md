@@ -2,7 +2,7 @@
 
 goal/G47.1. Its test is `./pullorigin.js`: each case its own clone with a bare origin and a second clone that pushes to it, in the temp folder; the clones keep line endings as written (`core.autocrlf` false, set at each `git clone`).
 
-Andy: *"we also need pullorigin, the counterPart of pushorigin, both for dumb Users like me."*; *"pullorigin needs to pull to the front of master, past any mess that sometimes blocks it..."*; Q27, whether it restarts the node: *"no sophisticated thing, just pull, past anyhing that blocks it, push any changes i made"*.
+pullorigin is the counterpart of pushorigin, for plain use. It pulls to the front of master, past anything that blocks it, and pushes its owner's changes; it does nothing more, and does not restart the node.
 
 ## Requirements
 
@@ -25,7 +25,7 @@ Andy: *"we also need pullorigin, the counterPart of pushorigin, both for dumb Us
 
 ## On a node that is not the repo owner, origin's test/script.json wins (goal/G49.75)
 
-Andy: *"on non-repo-owning nodes, a pull ALWAYS wipes out the local copy of a script.json"*. Who the owner is, `spirit/git/owner/script.js` answers.
+On a node that does not own the repo, a pull always wipes out the local copy of a `test/script.json`. Who the owner is, `spirit/git/owner/script.js` answers.
 
 - On a node that is not the owner, before it commits the clone's changes, it throws away every local `test/script.json` change: an edited one goes back to the clone's HEAD, a staged or untracked new one is removed. It ends well, the record as origin has it, origin's master holding neither new record and the clone's other changes, and its words say how many it threw away.
 - On the owner's node a local `test/script.json` change is committed and pushed like any other file.

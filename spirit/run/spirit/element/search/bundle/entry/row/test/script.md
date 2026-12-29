@@ -1,11 +1,10 @@
 # spirit/element/search/bundle/entry/row/script.js
 
 `spirit/run/spirit/element/search/bundle/entry/row/script.js` is one bundle entry as a row element: a bundle and one path, a
-branch's (`spirit.fs`) or a branch's and one verb (`spirit.fs.read`) (goal/G41.14, the branch row; goal/G49.39, box v12). The entry
+branch's (`spirit.fs`) or a branch's and one verb (`spirit.fs.read`) (goal/G41.14, the branch row; goal/G49.39). The entry
 list draws its rows with it. Its test is `./script.js`.
 
-Andy: *"ANY REFERENCE TO A BRANCH OTHER THAN BY spirit-path is absolutely and profoundly IDIOTIC"*, *"wsl wins, and it is
-equivalent to what exists without the fucking numbers"*.
+A branch is named only by its spirit path, and an entry carries no number.
 
 ## Requirements
 

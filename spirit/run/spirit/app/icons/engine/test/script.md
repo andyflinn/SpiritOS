@@ -1,6 +1,6 @@
 # spirit/app/icons/engine/script.js, the icon set's node half
 
-Its test is `./server/server.js`. The box (goal/G43.19, v16): *"./node<Name>.js will maintain the table (run://spirit/state/app/icons/data/iconSet.json)"*, *"it is initialized from run://spirit/iconSet.json when it does not exist yet"*, *"only ./server/server.js writes the table"*; 9: *"two saves never write iconSet.json at once"*; 10: it publishes on the job `spirit.app.icons`. Andy, of a duplicate: *"the icon app allowed me to add a duplicate icon.... that shouldn't work"*.
+Its test is `./server/server.js`. The server maintains the table, `run://spirit/state/app/icons/data/iconSet.json`, initialised from `run://spirit/iconSet.json` when it does not exist yet; only the server writes the table; two saves never write `iconSet.json` at once; it publishes on the job `spirit.app.icons` (goal/G43.19). A duplicate icon cannot be added.
 
 Raw calls to a scratch node with Icons switched on, the verbs `icon.search`, `icon.get`, `icon.add`, `icon.set` and `icon.delete` (goal/G49.50); what was written is read from the disc. Glyphs the system set does not hold are taken from the pictograph blocks by code point.
 

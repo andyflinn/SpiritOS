@@ -1,9 +1,8 @@
 # spirit/element/busyButton/script.js
 
-The button that waits for its request (goal/G41.23). Andy, goal/G41.18, 2026-10-29: *"i need a new shell element:
-busySpinnerButton or someting. it has an animated icon showing to the left of the buttons label, when the button is
-waiting for somekind of completion...."*, and *"this is for all buttons that wait for potentially long requests, that
-have no progress bar ability..."*. Its test is `./script.js`.
+The button that waits for its request (goal/G41.23): a shell element for every button that waits for a
+potentially long request with no progress bar. While the button waits for completion, an animated icon shows to the
+left of its label. Its test is `./script.js`.
 
 ## API
 
@@ -13,8 +12,7 @@ Made the way armingButton is (`spirit/element/armingButton/script.js`):
 it. Its label is its own text.
 
 `window.spirit.required.busyButton.create(container, { label, run, title, className })` is `attach` on a new
-`<button type="button">`, its label, title and class put on it, appended to the container (goal/G41.19: *"every element
-gets a container and appends itself"*).
+`<button type="button">`, its label, title and class put on it, appended to the container (goal/G41.19).
 
 - `run()` the request a press makes. It answers a promise, or a value, or throws.
 

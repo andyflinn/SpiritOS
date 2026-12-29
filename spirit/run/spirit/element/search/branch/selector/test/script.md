@@ -24,7 +24,7 @@ verb half kept. Since goal/G43.18 it is in `spirit/element/search/branch/selecto
   - All Verbs: `verb` `''`, `value` the branch again;
   - another branch clears the verb and lists its own verbs.
 - Every change fires one `change`.
-- Given `face: 'pane'` (box v123: every search has both faces), it is the branch list alone as a pane, filling the box it is
+- Given `face: 'pane'` (every search has both faces), it is the branch list alone as a pane, filling the box it is
   given, a row pressed opening its branch's verbs; no verb half. `branch` and `value` are the branch pressed, with one
   `change`; destroyed, it leaves its box.
 - `root.load(fn)` lists another party's tree, clears the choice and hides the verb half. Deferred with introSpector and

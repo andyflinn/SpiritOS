@@ -36,8 +36,8 @@ An element with one row of tabs at the top, showing the selected tab's content i
 
 ## Closable tabs (goal/G41.32)
 
-The box: *"the tabContainer will allow to add "closable" tabs, which have a little close button on the right side of the tab,
-like browser tabs."* The contract: `add({ name, label, mount, closable })`, `close(name)`, and a closable tab's close button
+The tab container can add closable tabs, which have a little close button on the right side of the tab,
+like browser tabs. The contract: `add({ name, label, mount, closable })`, `close(name)`, and a closable tab's close button
 carries `data-tab-close="<name>"`.
 
 - An added tab is selected and mounted. A closable one has its close button, right of its label; a fixed tab has none.

@@ -1,7 +1,7 @@
 # bundleEditor.js
 
-`spirit/run/spirit/element/bundleEditor/script.js` is the panel that makes and keeps bundles (goal/G41.14): *"the \"bundleEditor\", a
-simple panel-type shell element"*. The grants app draws it in its Bundles tab. Its test is `./script.js`.
+`spirit/run/spirit/element/bundleEditor/script.js` is the panel that makes and keeps bundles (goal/G41.14), a
+simple panel-type shell element. The grants app draws it in its Bundles tab. Its test is `./script.js`.
 
 A bundle is an owner and a label (`spirit.bundle`, no number, goal/G49.39); what it reaches are its entries, each one path, edited
 in the bundle detail a row pressed opens. So the editor names no description and no branch picker.
@@ -30,7 +30,7 @@ in the bundle detail a row pressed opens. So the editor names no description and
   - refused, the node's words are said in the panel and the label stays in the input.
   - it is handed to the rowForm as `press`: the press settles only once the node has answered, so Add is busy until then.
 - Below it, filling the space left (a `fill` box, shell.css): the bundleSelector, `spirit.required.search.bundle.create(its own box, …)` (the shell's element
-  shape, goal/G41.19), a pane, columns `label` and `owner` (goal/G41.25: the owner *"right after the bundles label"*), its labels shown only (goal/G41.26: *"the Label should now just be an output"*; no `editable`). What a row does is the row element's
+  shape, goal/G41.19), a pane, columns `label` and `owner` (goal/G41.25), its labels shown only (goal/G41.26; no `editable`). What a row does is the row element's
   (`spirit/element/search/bundle/row/script.js`).
 - `destroy()` empties its box, lets its watch on `spirit.required.spirit.data.auth.data.bundles` go and lets its bundle pane go.
 

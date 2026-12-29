@@ -1,6 +1,6 @@
 # spirit/element/mdViewer/script.js — its own test
 
-The element of goal/G49.62 (box v5, step 4 and 5): Andy, *"a standard element spirit.element.mdViewer to wrap it"* (markdown-it), made so md
+The element of goal/G49.62: a standard element, spirit.element.mdViewer, wrapping markdown-it, made so md
 files look as pretty as VS Code's preview (goal/G49.59). It is asked of a real browser: a scratch node and a Chrome page on its face, which loads
 markdown-it by its own script tag.
 

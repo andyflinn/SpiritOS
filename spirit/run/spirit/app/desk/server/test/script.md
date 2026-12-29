@@ -6,11 +6,9 @@ is added here as its test folder grows.
 
 ## The desk cut (goal/G48.8)
 
-Andy: *"get rid of the fucking bubbles"*, all signoff logic, the profiles (*"no, they go. you know what i call each of
-you."*), *"get rid of all the fake regulation in desk"*, *"get rid of all item.files logic"*, *"get rid of the idea that i
-need files before i can end design"*, *"get rid of all item.checks verbs and their logic"*, *"get rid of \"seen\" verbs"*,
-*"get rid of all phase logic"*, *"get rid of block unblock"*, *"get rid of claim"*, *"\"code\" and all its logic goes"*,
-and *"kill ALL tests related to killed verbs and features, NO GARBAGE!"*. So the checks of file lists, seen, addressing by
+Gone from the desk: the bubbles, all signoff logic, the profiles, the gates that regulated agents, all item.files logic
+and the need for files before design can end, all item.checks verbs and their logic, the seen verbs, all phase logic,
+block and unblock, claim, and the code press with all its logic; and every test of a verb or feature that went. So the checks of file lists, seen, addressing by
 nick and ALL, the auto-cap and the box hold, the phase wake, the agent bubbles and their grants, the auto pull on a claim
 and the desk-owner mark went with them, and the seeded items carry no blocks.
 
@@ -30,8 +28,7 @@ and the desk-owner mark went with them, and the seeded items carry no blocks.
 
 ## Requirements (goal/G47.1, Q16): no old versions are kept
 
-Andy, of old box versions among the unread logs: *"ALL OF THEM. KILL THEM. NOBODY READ THAT SHIT, THEY SHOULD NOT
-EXIST."*
+No old version of a box is kept.
 
 - After two writes of an item's box, desk.db's `box` table holds one row of that item, the newest, carrying the version
   `item.box` answers (the number keeps counting).
@@ -63,20 +60,20 @@ It reads the door's `{ call, args }` (goal/G41.15) and each delivery as a bundle
 
 ## goal/G43.3: the List's search
 
-From the item's box, in Andy's words. Each of these runs on a desk of its own.
+Each of these runs on a desk of its own.
 
-- *"the search needs only those fields of a row that it actually displays."* An `items.search` row holds only what the
+- The search needs only the fields of a row that it displays. An `items.search` row holds only what the
   List's cells, presses and filters read. The goal's row also holds what the page draws from it, the waiting count and
   the design state, because at open that answer is all the page has (found at the verify of f181acfb); the design state
   is as item.get says it. On a goal of 25 open items, the first answer holds the goal and all 25. The server still
   searches what the row no longer carries (goal/G41.28): a chat word finds its item first.
-- *"the search filter [include closed] doesn't mean "exclude open ones"!!!!"* With 40 closed items older than 5 open
+- The search filter [include closed] does not exclude open items. With 40 closed items older than 5 open
   ones, the filter off shows the open only. On, every open item is in the answer, ahead of the closed ones, and closed
   ones show.
 
-## Rules go out of Desk (goal/G47.4, box v36)
+## Rules go out of Desk (goal/G47.4)
 
-Andy: *"Next we kill rules from desk. nobody observes them"*, *"are we ready to strip rules out of desk now?"*, *"go!"*.
+Rules are gone from Desk.
 
 - The three old rule tables (rules, rule_drafts, rule_chat), planted with a row each in the desk.db before the desk
   starts, are gone once it runs, and none is made.

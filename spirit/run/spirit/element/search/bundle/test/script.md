@@ -3,8 +3,7 @@
 `spirit/run/spirit/element/search/bundle/script.js` is the bundle selector (goal/G41.14): a thin selector over its own list,
 `spirit/element/search/bundle/list/script.js`, as `spirit/element/search/contact/script.js` is over the contacts. Its test is `./script.js`.
 
-Andy, box: *"bundleSelector.js and bundleSelector/ folder, featuring a pane mode and a dropdown mode for displaying and
-selecting bundle rows."*
+It has a pane mode and a dropdown mode for displaying and selecting bundle rows.
 
 ## Requirements
 
@@ -18,8 +17,8 @@ selecting bundle rows."*
 - A pick sets `.value` to the bundle's owner and label, a newline between, and `.row` to the bundle `{ owner, label }`, no
   number (goal/G49.39), and says so with one bubbling `change`. A clear picks nothing.
 - `refresh()` asks again.
-- **Mounted for an app server** (goal/G41.25). Andy, box: *"the bundleSelector can be optionally configured with an
-  <AppServerName> at mount-time"*. `options.owner`, the app server's dotted path, is handed to its list, which lists that
+- **Mounted for an app server** (goal/G41.25). The selector can be configured with an app server's name
+  at mount time. `options.owner`, the app server's dotted path, is handed to its list, which lists that
   server's bundles alone; without it, no owner, and every bundle.
 
 ## What its test must try to break

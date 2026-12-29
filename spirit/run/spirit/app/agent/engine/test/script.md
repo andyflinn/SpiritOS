@@ -3,8 +3,8 @@
 The agent server (goal/G41.1): the server process behind the agent face app. It keeps all of the app's state, in
 `agent.db`, an SQLite database, and streams that state to its clients: the rows of its three tables.
 
-No agents talk to each other through it: each agent sees itself as the only agent and user of the node (goal/G3.1,
-2026-10-02, and G41.1's Q1).
+No agents talk to each other through it: each agent sees itself as the only agent and user of the node (goal/G3.1
+and G41.1's Q1).
 
 ## Its files
 
@@ -30,19 +30,19 @@ No agents talk to each other through it: each agent sees itself as the only agen
 ## Requirements (goal/G41.21, goal/G49.48)
 
 - **agent.db holds three tables, model, persona and job**: agent.grant is gone (goal/G41.21), and so is the agent's own
-  provider table (goal/G49.48, box v7). The interface declares a verb for each action of each (goal/G49.50), and no old table folder is left.
-- A model keeps `offer`, `capabilities` and `useProbability` (a number from 0 to 1, 0 when none is given; goal/G49.51, box v15); a persona `persona`, `model` and `temperature`; a job `job`, `maxTokens` and `temperature` (a number from 0 to 2, or -1 for none, which a new row holds; goal/G49.51, box v18), and no model.
+  provider table (goal/G49.48). The interface declares a verb for each action of each (goal/G49.50), and no old table folder is left.
+- A model keeps `offer`, `capabilities` and `useProbability` (a number from 0 to 1, 0 when none is given; goal/G49.51); a persona `persona`, `model` and `temperature`; a job `job`, `maxTokens` and `temperature` (a number from 0 to 2, or -1 for none, which a new row holds; goal/G49.51), and no model.
   `persona.add` takes a model, `job.add` none; setting a model on a job is refused.
 
 ### No description, no model name (goal/G41.21)
 
-Andy: *"ALL, drop the description for ALL tables. it does NOTHING AND IS USELESS."*, *"ALL, from all agent-tables I mean..."*. No agent table has a description column. Andy: *"i decided that model, does NOT need a name field, which i also NEVER FUCKING ASKED FOR, and the label hold the model name as provided by the provider, and is output only in the models UI."*: the model table has no model name column, its label holds it.
+No agent table has a description column. The model table has no model name column: its label holds the model name as the provider gives it, and is output only in the models UI.
 
 ## What its test must try to break
 
 - A `debug` verb or a `config.json` of its own (goal/G43.15).
 
-## goal/G41.4 (box v22): the data set of agent.db
+## goal/G41.4: the data set of agent.db
 
 - Every table has `id` (an ed25519 public key, as the shadow-roll keys a row), `privateKey`, `sealPublicKey`,
   `sealPrivateKey`, `icon`, `label`, keyed by `id` alone, camelCase as the shadow-roll is (cw).

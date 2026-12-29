@@ -3,8 +3,8 @@
 The agent face app (goal/G41.1): the face of the agent server, built on the `workBench` element. It runs on the face
 on loopback and through a relay alike.
 
-No agents talk to each other through it: each agent sees itself as the only agent and user of the node (goal/G3.1,
-2026-10-02, and G41.1's Q1).
+No agents talk to each other through it: each agent sees itself as the only agent and user of the node (goal/G3.1
+and G41.1's Q1).
 
 ## Its files
 
@@ -26,7 +26,7 @@ No agents talk to each other through it: each agent sees itself as the only agen
   `spirit/element/search/app/serverDEBUG/script.js` and makes it in its box. It draws no checkbox and calls no debug verb of the agent's.
   Above serverDEBUG it shows the agent's icon and label, through changeAppIcon and changeAppLabel (goal/G43.15).
 
-## Requirements (goal/G41.21, box v17)
+## Requirements (goal/G41.21)
 
 - **The right strip gets its first real tool: the bundle editor.** Two right tools: the agent server's DEBUG box
   (`server`) and the bundle editor, whose mount requires `spirit/element/bundleEditor/script.js` and makes it in the box it is
@@ -35,10 +35,6 @@ No agents talk to each other through it: each agent sees itself as the only agen
   app names no grants panel and no grant table.
 
 ### 💬 Select Persona, and the chat it opens (goal/G41.26)
-
-Andy, box: *"the left site icon strip gains a [chat] icon, that opens the following, NEW panel, titled: \"💬 Select
-Persona\""*, *"this new panel, below the title contains, for now, only a personaSelector:pane."*, *"When the user clicks
-on a persona in the left hand \"💬 Select Persona\" pane, the chat pane shows up in the center pane of workBench"*.
 
 - The left strip holds one more tool beside the tables': icon 💬, title `Select Persona`.
 - Mounted, it loads the agent tables' element itself and draws its title row, 💬 Select Persona, then, in a box of its
@@ -66,7 +62,7 @@ goal/G41.31. The agent app's centre is a tabContainer, judged by real clicks in 
 - **Each panel is a closable tab, activated if it exists, created if not.** Headers: model, persona and job `<icon> <label>`; chat `<chat-icon> <persona-label>`, a tab of its own beside its persona's; a node's bundle `<bundle-name>`; a bundle not node-owned `(<bundle-name>)` in italic print.
 - **The tabs stay when the left tool changes** (Q1).
 - **A label changed anywhere: its header follows.** A tab closes when it hears its row deleted. Its close button takes it away, and the row stays.
-- **A tab has one listener on its row**: a press on a row that has its tab adds none, and closing the tab lets go of it. Not in Andy's words: found at verify, a listener stacked per press; a fault of the build, not a new requirement.
+- **A tab has one listener on its row**: a press on a row that has its tab adds none, and closing the tab lets go of it.
 - **An unsaved add-tab says `new <row-type>*`.** Saved, it reads as its row, and pressing that row in the list activates it: no second tab.
 - Grants keeps `<owner>-<bundle>`: `spirit/app/grants/element/test/script.js`.
 
@@ -81,14 +77,9 @@ runs on a small page (the one Desk's suite drives, copied) with the real workBen
 search element is a recorder that keeps the box each list was made in. The selectors and the agent server are
 stand-ins, the selectors in the shell's element shape, `<name>.create(container, options)` (goal/G41.19), the server tool's app icon, label and DEBUG switch among them.
 
-Andy, on G41.18:
-
-- *"the lists violate: rule/16 — A list gets a box of a stated size. Files and contacts do it right, agents must as
-  well."*
-- *"ALL lists, otherwise my took bars at the top of a container keep scrolling away...."*
-- *"when a probabilitySearch is in pane-mode it must display 1) filters 2) search input row 3) a pane that uses the rest
-  of the vertical space, all box elements really have to follow to follow that rule"*
-- *"the agent app must also constrain all it's probability-panes"*
+Every list of the agent app, as in files and contacts, gets a box of a stated size, so the tool bars at the top of a
+container do not scroll away. A probabilitySearch in pane mode shows its filters, then its search row, then a pane that
+uses the rest of the height, and every box above it follows that rule.
 
 rule/16: every probabilitySearch is mounted in a box of class `fill`, inside a pane that fills its app. The search
 element's own pane already holds the filters and the search row at their height and gives the list the rest
@@ -104,22 +95,18 @@ asks that of the app as a whole, the way Desk's does (`spirit/app/desk/element/d
 - Every list pane the app drew, three at least, meets the same rule. A list drawn as a dropdown stands inline, as every
   picker in the tree does, and is not asked.
 
-### Requirements (goal/G41.21, box v17)
+### Requirements (goal/G41.21)
 
 - The grant tool went with agent.grant: the list panes judged are the tables', now model, persona and job (goal/G49.48).
 
 ### Requirements (goal/G41.26)
 
-Andy: *"i the left side models panel: the title row \"🧠Models\" must come before the \"from [🛖 Unsloth Studio ▾]
-[Ask] row."*
-
-- The 🧠 Models pane draws one title row saying Models, then the row `? [provider dropdown] [Ask]` (goal/G49.48, box
-  point 11), then the model list.
+- The 🧠 Models pane draws one title row saying Models, then the row `? [provider dropdown] [Ask]` (goal/G49.48), then
+  the model list.
 
 ### Requirements (goal/G41.28)
 
-Andy, the box: *"anything not using the new spiritData.js and it's buddies clientCacheManager.js must do so in this
-item. no exceptions."*
+Everything uses `spiritData.js` and its companions such as `clientCacheManager.js`, without exception.
 
 - Every list pane the app drew is a view of its table in the agent branch's cache: it is handed that table's branch,
   `spirit.required.spirit.data.agent.data.branch(table)`. The page runs the real data set, its node known, and each branch's data.js,

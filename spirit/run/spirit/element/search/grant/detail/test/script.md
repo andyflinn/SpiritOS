@@ -1,7 +1,7 @@
 # spirit/element/search/grant/detail/script.js, one grant, its detail
 
-goal/G43.32, the box: *"every branch's search is search/<branch>.js, the selector, and its folder holds list.js,
-row.js and detail.js"*. Of whichever grants table its caller hands it, as the grant list and row take it
+goal/G43.32: every branch's search is search/<branch>.js, the selector, and its folder holds list.js,
+row.js and detail.js. Of whichever grants table its caller hands it, as the grant list and row take it
 (goal/G41.16): it names no table. One rowForm: whose grant it is, its path (marked deprecated when no server serves it
 today), and its Revoke, an armingButton.
 

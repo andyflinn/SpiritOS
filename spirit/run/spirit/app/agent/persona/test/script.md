@@ -3,8 +3,8 @@
 `spirit/run/spirit/app/agent/persona/` is the persona table (goal/G41.4). Its test is `./script.js`. What every
 table shares is specified in `../../test/`.
 
-Andy, box v22: *"a persona table. keyed by ID same as the shadow-roll (with Label and Description, and a
-codeMirror-field for the persona-description i give it with every prompt)"*.
+A persona table, keyed by id as the shadow roll is, with a CodeMirror field for the persona text given with every
+prompt.
 
 ## Requirements
 
@@ -31,21 +31,21 @@ codeMirror-field for the persona-description i give it with every prompt)"*.
 
 ## Requirements (goal/G41.21)
 
-- No bundle (goal/G49.39, box v12): no column, and a set naming one leaves none on the persona.
+- No bundle (goal/G49.39): no column, and a set naming one leaves none on the persona.
 
-### No invalid persona row (goal/G41.21, box v23)
+### No invalid persona row (goal/G41.21)
 
-Andy: *"NO FUKCING INVALID ROWS GET ONTO A TABLE!!!!!!!!!!!!!"*, *"for a new row, a valid label (NOT empty) IS THE MINIMUM required"*, *"# mandatory fields (server AND ui)"*. The persona table's mandatory fields are its icon and label: an add without one, or with a label of blanks, is refused and makes
+No invalid row gets onto a table, and mandatory fields are checked by the server and the UI alike. The persona table's mandatory fields are its icon and label: an add without one, or with a label of blanks, is refused and makes
 no row, naming the field; a change that would empty one is refused, the row kept. The row element hands the shared
 editor the same fields (`required`), so the UI checks them too.
 
 ### No description (goal/G41.21)
 
-Andy: *"ALL, drop the description for ALL tables. it does NOTHING AND IS USELESS."*, *"ALL, from all agent-tables I mean..."*. The persona table has no description column, and its detail no Description field.
+The persona table has no description column, and its detail no Description field.
 
-### Its model (goal/G49.48, box v7)
+### Its model (goal/G49.48)
 
-- *"A persona is configured with a model where it had a provider."* The table has a column `model`, the key of a model
+- A persona is configured with a model where it had a provider. The table has a column `model`, the key of a model
   row, and no `provider`; a persona keeps it, its text as it was.
 - Its detail sets it with a dropdown search of the model table (`{ field: 'model', kind: 'pick', pick: 'model' }`), the
   job's own field. It is not mandatory, as the job's is not.
@@ -59,6 +59,6 @@ Andy: *"ALL, drop the description for ALL tables. it does NOTHING AND IS USELESS
 - A description column or field on the persona.
 - A provider column back, or a persona without its model.
 
-## Its temperature (goal/G49.51, box v18, point 11)
+## Its temperature (goal/G49.51)
 
 The persona table has a `temperature` column, and the columns are nine: the key set, icon, label, `persona`, `model` and `temperature`.

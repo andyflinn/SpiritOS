@@ -1,7 +1,7 @@
 # spirit/element/table/model/row/script.js — its own test
 
 One model row in the page (goal/G41.4): its fields, handed to the tables' row element (`../row.js`, tested in its
-own folder), which edits them, saves each as it changes and deletes the row. Owed since the rule *"every production script has its own test"* (goal/G47.1, box v72). It runs in node on a window of its
+own folder), which edits them, saves each as it changes and deletes the row. Owed since the rule that every production script has its own test (goal/G47.1). It runs in node on a window of its
 own; the row element is a stand-in handed as `spirit.requireScript`'s answer, keeping what it
 was handed. The same world as the other tables' `row` tests.
 
@@ -13,8 +13,8 @@ was handed. The same world as the other tables' `row` tests.
 - `create(container, id, added, detail)` loads `../row.js` itself (rule/26) and makes the row element in that
   container, told its table, `model`, the id, `added` true only when it is `true`, and the title row's look,
   `detail.look('model')` (null with no detail pane).
-- Its fields are `label`, `offer`, `capabilities` (goal/G49.48, box v7) and `useProbability` (goal/G49.51, box v15, points 1 and 9).
-- Every field but `useProbability` is output only (goal/G41.21: *"model details, capabilites, is output only"*); `useProbability` is the one to edit, and it gives the slider "never" for 0 and "always" for 1.
+- Its fields are `label`, `offer`, `capabilities` (goal/G49.48) and `useProbability` (goal/G49.51).
+- Every field but `useProbability` is output only (goal/G41.21: model details and capabilities are output only); `useProbability` is the one to edit, and it gives the slider "never" for 0 and "always" for 1.
 - Its label is the model's name as the provider gives it, shown as Model.
 - Its `offer`, the pairing it came from, is shown as that pairing's icon and label, asked of `spirit/provider/offer`; a
   pairing no longer there is said to be gone.

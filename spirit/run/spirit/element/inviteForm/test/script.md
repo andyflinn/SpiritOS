@@ -11,8 +11,8 @@ branch is a recorder handed as requireScript's answer; the label type is the rea
 
 ## Requirements
 
-- `create(container, opts)` draws the fields in Andy's order of the phone call (*"invite name and invite token and the last
-  (optional) my public label"*), then its Claim button; `destroy()` leaves the container empty.
+- `create(container, opts)` draws the fields in this order: invite name, invite token and last
+  the optional public label, then its Claim button; `destroy()` leaves the container empty.
 - A claim goes through `contact.claim` with the relay's key (`opts.key()`, or the relay picked from `opts.relays`), the token as
   `invite`, the name on it as `inviteLabel` and the public label as `name`; left empty, the public label is the invite name.
 - A token without the name on it, nothing typed at all, or a public label the label type refuses is said and never sent.

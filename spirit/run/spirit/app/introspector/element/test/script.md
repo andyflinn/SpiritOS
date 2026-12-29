@@ -1,6 +1,6 @@
 # spirit/app/introspector/element/script.js, the app
 
-Its test is `./introSpector.js`. The box (goal/G43.29, v3): *"spirit/app/introspector/ holds introSpector, now in shell/introSpector/"*. Andy: *"fill in the box, same icons, shell:mount only."*, *"a wrapper for separate spirit/element/ files"*, *"both apps will be intrinsic"*.
+Its test is `./introSpector.js`. `spirit/app/introspector/` holds introSpector, once in `shell/introSpector/` (goal/G43.29): the same icon, `shell.mount` only, a wrapper for separate `spirit/element/` files, and intrinsic.
 
 ## Requirements
 

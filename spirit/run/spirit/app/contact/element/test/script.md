@@ -2,7 +2,7 @@
 
 Contacts in `spirit/app/contact/`, as Andy sees it (goal/G43.14). Its test is `./contact.js`: the tree read as it is, then a real node on a lab node reset to the files under test (goal/G47.3), and real clicks in a real Chrome on the appSelector, made as the shell app (`spirit/element/script.js`) makes it, on the face shell Andy uses, `/face.html`.
 
-Andy: *"the new contact app will be exactly the same as the old, merely placed where it now belongs."*
+The contact app is exactly the old one, placed where it now belongs.
 
 ## Requirements
 
@@ -21,7 +21,7 @@ Andy: *"the new contact app will be exactly the same as the old, merely placed w
 ### The same app
 
 - Its tile opens the app, and under 📡 Relays the contact a fresh node knows, its relay, is listed (the app opens on People,
-  which shows no relay: goal/G47.4, box v29).
+  which shows no relay: goal/G47.4).
 
 ### The peer counters are gone
 

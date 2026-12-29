@@ -1,7 +1,7 @@
 # spirit/element/search/icon/row/script.js — its own test
 
 One icon as a row element: its fields the glyph and the keywords it
-is found by. Owed since the rule *"every production script has its own test"* (goal/G47.1, box v72). The browser file runs
+is found by. Owed since the rule that every production script has its own test (goal/G47.1). The browser file runs
 in node on a bare window; the shared row element and the icon element are stand-ins.
 
 - It stands at `spirit.required.spirit.element.search.icon.row` with a `create`, and loads the shared row element

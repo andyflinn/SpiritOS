@@ -12,7 +12,7 @@
 
 ## Requirements
 
-- Andy, box: *"the appSelector will only show icon and label in the list."*
+- The app selector shows only icon and label in the list.
 - It finds `server`. Typed words that fit nothing rank it at nothing and it stands, last, as in every list of the shared search: "a row the words miss scores 0 and still stands, last".
 - A row pressed sets `value` and `row` and says `change`, and shows that app's detail.
 - **Who paints, listens**: `server.json` changed on the disk changes the row on the page, with no reload and no second search asked by hand.
@@ -20,26 +20,26 @@
 
 ## One appSelector, three faces (goal/G43.9)
 
-- *"spirit/app/appTiles.js will be removed."* *"spirit.app.appTiles() will be removed."*
-- *"in :pane mode (list) i want to see a list of all rows, activated AND deactivated, with the (de)activate buttons at the end of each row."* Both apps are listed, and each row ends in its one button, which says Activate or Deactivate. The row still shows nothing else but icon and label.
+- `spirit/app/appTiles.js` and `spirit.app.appTiles()` are removed.
+- In pane mode (the list) every row shows, active and inactive, with the activate or deactivate button at the end of each row. Both apps are listed, and each row ends in its one button, which says Activate or Deactivate. The row still shows nothing else but icon and label.
 - A press writes `spirit/state/<key>/node.json`; the stream brings `active` to the row and the button follows, no search asked. A search seated over the row does not lose `active`.
-- The panel, Andy: *"the detail panel needs to open on top of the whole container"*. A pick in the pane opens it over the whole container, with the list out of sight, and its close icon brings the list back. It launches nothing.
-- The title bar of all panels, a launched app's too, is one rowForm: *"[app-icon] "<app-label> [x]"*. Its close button keeps the class `.app-container-close`.
-- *"row 0: rowForm: [✏️] "Icon" [iconSelector:dropdown] [Change]"*. It shows the app's icon; a changed icon writes `icon` to `node.json`, not to `<name>.json`, and the bar follows. The test sets it through `spirit.required.spirit.app.api.iconApp`; pressing the dropdown itself is not driven.
-- *"row 1: rowForm: [✏️] "Label" [label input box] [Change]"*. Change writes `label` to `spirit/state/<name>/node.json`, not to `<name>.json` (Q4), and the row and the panel follow.
-- Row 2: *"if inactive: [🔴] "Activate <app-label> "face" "and" "server" [🟢]"*, *"if active: [🟢] "Deactivate <app-label> "face" "and" "server" [🔴]"*. *"face"* only if `shell.mount`, *"server"* only if `node.mount`, *"and"* only if both.
+- The detail panel opens on top of the whole container. A pick in the pane opens it over the whole container, with the list out of sight, and its close icon brings the list back. It launches nothing.
+- The title bar of all panels, a launched app's too, is one rowForm: `[app-icon] <app-label> [x]`. Its close button keeps the class `.app-container-close`.
+- Row 0 is a rowForm: `[✏️] "Icon" [iconSelector:dropdown] [Change]`. It shows the app's icon; a changed icon writes `icon` to `node.json`, not to `<name>.json`, and the bar follows. The test sets it through `spirit.required.spirit.app.api.iconApp`; pressing the dropdown itself is not driven.
+- Row 1 is a rowForm: `[✏️] "Label" [label input box] [Change]`. Change writes `label` to `spirit/state/<name>/node.json`, not to `<name>.json` (Q4), and the row and the panel follow.
+- Row 2: inactive, `[🔴] Activate <app-label> face and server [🟢]`; active, `[🟢] Deactivate <app-label> face and server [🔴]`. `face` only if `shell.mount`, `server` only if `node.mount`, `and` only if both.
 - Row 3, the Allow row, is gone: no row says Allow or Don't allow as shell, and <name>.json alone says whether an app may be a shell.
-- *"in :tiles mode, only activated apps will appear."* Reached by the switch or from the start; an app made active appears and one made inactive leaves, no search asked.
-- *"in :tiles mode, appSelector icons will 'launch'"*: Andy left "(or mount?)" open and raised no objection to today's behaviour, so a tile opens its app inside through `spirit.app.<name>.createApp` where the app has one (monitor), else
+- In tiles mode only active apps appear. Reached by the switch or from the start; an app made active appears and one made inactive leaves, no search asked.
+- In tiles mode a tile launches its app: it opens its app inside through `spirit.app.<name>.createApp` where the app has one (monitor), else
   `spirit.elements.<name>.create`, and the close icon brings the tiles back.
 
 ## The app it switches (goal/G43.15)
 
-Monitor is intrinsic since Andy's 7f6ebbbe, so always on. The suite plants an app of its own on the provided node before it starts, Hearing, a copy of Monitor as it was before, and switches that. It counts only the forms that show, since a self-hiding row is drawn hidden.
+Monitor is intrinsic since 7f6ebbbe, so always on. The suite plants an app of its own on the provided node before it starts, Hearing, a copy of Monitor as it was before, and switches that. It counts only the forms that show, since a self-hiding row is drawn hidden.
 
 ## No tile without shell.mount, and a face for every app that says it (goal/G43.20)
 
-Andy: *"all, MAKE SURE aN APP WITHOUT shell:mount NEVER SHOWS A FUCKING TILE!"*, *"where is your test that scans the app folders ... and doesn't show tiles for ANY app with shell:mound:false?"*, and *"where is the test that verifies that an app who claims to have a face, also actually supplies a fucking face?"*
+An app without `shell.mount` never shows a tile, whatever its app folder says otherwise, and an app that claims a face supplies one.
 
 - Planted apps, each made active first: one saying `shell.mount: true` (its tile must show, or nothing is judged), and every way of not saying it: `false`, absent, `"true"`, `1`, a `null` shell, no shell part, and a `node.run` app. None shows a tile.
 - Judged on the tiles from the start, the tiles reached by the switch, and the shell's own tiles (`hide: ['shell']`).
@@ -48,23 +48,23 @@ Andy: *"all, MAKE SURE aN APP WITHOUT shell:mount NEVER SHOWS A FUCKING TILE!"*,
 
 ## The shell part: The shell app, and a shell that replaces itself
 
-goal/G43.18, box v29, *The shell* and *Join*. Its test is `./shell.js`: a real node on a lab node reset to the files under test (goal/G47.3), with a shell-worthy app of the test's own (`zzshell`, which draws one line and knows nothing of Join), and real clicks in a real Chrome on `/face.html` at home. The verb itself was judged by the nodeShell test of spirit/test, deleted with the shell choice in goal/G49.4.
+goal/G43.18. Its test is `./shell.js`: a real node on a lab node reset to the files under test (goal/G47.3), with a shell-worthy app of the test's own (`zzshell`, which draws one line and knows nothing of Join), and real clicks in a real Chrome on `/face.html` at home. The verb itself was judged by the nodeShell test of spirit/test, deleted with the shell choice in goal/G49.4.
 
 ### Requirements
 
 - Q12, with no shell chosen: the page loads `spirit/element/script.js`, and the app search is on it, Contacts listed.
-- Andy: *"the shell should exclude itself completely from the app-list, haha..."*: the shell app's list shows Contacts, and no `shell` row or tile.
-- *"RULE: a shell must be able to replace itself"*, *"boot.js does the link home and the face stream only, then loads the shell the node names"*: with `zzshell` named at home, the page loads and draws it, and shows nothing of the other shell nor a desktop of boot.js's own.
-- Q19 (goal/G47.1), *"On a fake shell, which is possible, join (apps) don't need to be visible, that's the job of the shell, not the app."*: nothing is asserted of Join under `zzshell`.
-- The app detail's two rows, *"shown only for an app whose <name>.json says shell:true:true"*: none in Contacts' detail; a Home shell and a Face shell row in zzshell's. The Home shell dropdown first shows the configured home shell, the shell app's label.
-- *"Both dropdowns list only the apps whose <name>.json says shell:true:true"*: opened, each lists Zz Shell, and no other app; not the shell app either"*).
-- *"[armingButton-'Set']"*: Zz Shell chosen in Home shell, Set armed by its first press and pressed again, the node names `zzshell` at home, and face stays `shell`.
+- The shell excludes itself completely from the app list: the shell app's list shows Contacts, and no `shell` row or tile.
+- A shell can replace itself; boot.js does the link home and the face stream only, then loads the shell the node names: with `zzshell` named at home, the page loads and draws it, and shows nothing of the other shell nor a desktop of boot.js's own.
+- On another shell, Join's apps need not be visible: that is the shell's job, not the app's (goal/G47.1). Nothing is asserted of Join under `zzshell`.
+- The app detail's two rows, shown only for an app whose <name>.json says `shell:true:true`: none in Contacts' detail; a Home shell and a Face shell row in zzshell's. The Home shell dropdown first shows the configured home shell, the shell app's label.
+- Both dropdowns list only the apps whose <name>.json says `shell:true:true`: opened, each lists Zz Shell, and no other app; not the shell app either.
+- Set is an arming button: Zz Shell chosen in Home shell, Set armed by its first press and pressed again, the node names `zzshell` at home, and face stays `shell`.
 
 ## The Remote dropdown in the title bar (goal/G47.5)
 
-Box v12: *"all appServer faces now carry a Remote element in the center of their titlebar"*, *"that title bar is a simple
-dropdown, that is filled by a \"remote\" request without argument to its appServer"*, *"the Remote element shows only on
-apps that have a server"*; Andy: *"i understand that it touches the shared titlebar."* On the provided node, with
+Every app server's face carries a Remote element in the centre of its title bar, the shared title bar: a simple
+dropdown, filled by a `remote` request without argument to its app server. The Remote element shows only on
+apps that have a server. On the provided node, with
 Chat and Testicle (servers), Icons (cgi) and Starter (none) switched on, each opened from its tile on the face:
 
 - Testicle's title bar, the row form naming it, holds the shared search dropdown (a button whose id ends in field).
@@ -78,6 +78,6 @@ Chat and Testicle (servers), Icons (cgi) and Starter (none) switched on, each op
 
 ## A cgi app offers the node picker too (goal/G49.68)
 
-Andy: *"i want remote capability for cgi branches."*
+cgi branches have the remote capability too.
 
 Icons, a cgi app, opens with the same dropdown in its title bar as Chat, an app with a resident server. An app whose manifest refuses client mode, as testicle's, still has none.

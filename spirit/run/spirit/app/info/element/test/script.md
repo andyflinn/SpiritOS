@@ -31,7 +31,7 @@ its wrapper part (below).
 
 goal/G43.24, requirements 1 to 7, for Info. Its test is the wrapper part of `./element.js`: the tree read as it is, `./element.js` run (its own checks, not this part again), then a real node on a lab node reset to the files under test (goal/G47.3) (tracked and new, not ignored) and real clicks in a real Chrome on `/face.html`, on the shell app (`spirit/element/script.js`) as boot.js draws it.
 
-Andy: *"i just moved them, didn't fix the manifest."* (4f01465b: shell/info is spirit/app/info/, shell/grants is spirit/app/grants/), *"no i want those apps to basically be wrappers for spirit/element/ things...."*, and *"box that these apps must mount in the new format of the new shell."*
+Moved in 4f01465b (shell/info is spirit/app/info/, shell/grants is spirit/app/grants/), its manifest not yet fixed. The app is a wrapper for `spirit/element/` parts, and mounts in the new format of the new shell.
 
 ### Requirements
 
@@ -39,7 +39,7 @@ Andy: *"i just moved them, didn't fix the manifest."* (4f01465b: shell/info is s
 
 - its `manifest.json` holds what file's holds, the new form (goal/G49.32: flat, as spirit/type/object/manifest/script.js has it; what kind of app it is, its folders say): `{icon, label, intrinsic: true}` and nothing else, no description; its face `element/script.js`; no `server/script.js` and no `cgi/script.js`, so the node starts nothing for it; `spirit.isAppPath` takes it, and no `info.json` is left. Its face, `element/script.js`, is what the page loads.
 - Icon and label as they were: Info ℹ️.
-- Q1, the old description sentence: *"it goes."*
+- The old description sentence is gone.
 
 #### 2. Intrinsic by its own `manifest.json`
 
@@ -57,7 +57,7 @@ Done: its test runs from its new place, and `shell/` is gone. Their checks are d
 #### 6. A wrapper of spirit/element/
 
 - `info.js` loads only `spirit/element/` scripts, through `spirit.requireScript`; requires no data.js; calls no verb (`.verb(`, `spirit.callOutcome`, `callDialog`, `fetch`, relay.status, node.card, auth.search/grant/revoke); draws no markup of its own.
-- Info's own parts move into `spirit/element/nodeInfo/script.js` (Q2: *"nodeInfo is fine."*): info.js loads it. (What nodeInfo asks and draws is `spirit/element/nodeInfo/test/script.js`, its parts section.)
+- Info's own parts move into `spirit/element/nodeInfo/script.js`: info.js loads it. (What nodeInfo asks and draws is `spirit/element/nodeInfo/test/script.js`, its parts section.)
 
 #### 7. The new shell's way
 

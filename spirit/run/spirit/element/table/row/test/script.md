@@ -4,7 +4,7 @@
 element of its own (goal/G41.28). Each table's `row.js` names its fields and builds on it. Its test is
 `./row.js`.
 
-Andy, box v22: *"row.js (a panel element, to maintain and edit one row of the table)"*.
+row.js is a panel element to maintain and edit one row of the table.
 
 ## Requirements
 
@@ -12,14 +12,14 @@ Andy, box v22: *"row.js (a panel element, to maintain and edit one row of the ta
   the field line, the table's searches and the one way to its server are the tables' shared element's
   (`./script.js`, `spirit.required.spirit.element.table.list`), which it loads itself as part of its tree (rule/26).
 - **Unconfigured** (`agentRow.create(box, {})`, as the general test mounts every element by itself), it says it is not
-  configured and throws nothing; its `destroy` empties the box (goal/G41.19, box v23), as the table does.
+  configured and throws nothing; its `destroy` empties the box (goal/G41.19), as the table does.
 - **A row's editor**, `agentRow.create(container, { table, id, added, look, fields, required })`, handed no api
   (goal/G43.24): its pick lists and its Delete each reach what they need themselves:
   - Its row is the one at `<node>/agent/<table>/<id>` in spirit.required.spirit.data. It asks `<table>.get {id}` as it opens, whatever the
     branch holds, and puts the answer there: a search answers only what a list shows, so a row in the branch may be
     slim.
   - Its title row says Add while the row is new, and Change once saved or when opened from the list.
-  - The icon is its first field (*"the detail panel's first input will be the icon i choose for that row"*). It is
+  - The icon is its first field, the detail panel's first input. It is
     chosen with the shell's icon selector, `spirit.required.spirit.element.search.icon.create(the icon field, …)`
     (`spirit/element/search/icon/script.js`, the shell's element shape, goal/G41.19), on the table's icon while the row has none.
   - Each field shows the row: a line its value, a bool its tick, a list its words split by commas.
@@ -31,7 +31,7 @@ Andy, box v22: *"row.js (a panel element, to maintain and edit one row of the ta
     - Delete calls `<table>.delete {id}`.
   - `destroy` empties its box, and it hears its row no more.
 
-## Requirements (goal/G41.21, box v17)
+## Requirements (goal/G41.21)
 
 - **A field changed saves the whole row at once; there is no Save**: the editor draws no Save button; an edit of a field
   (its change event), a tick, or a pick sends `<table>.set {id, ...every field it shows}` by
@@ -42,19 +42,18 @@ Andy, box v22: *"row.js (a panel element, to maintain and edit one row of the ta
 
 ### A pick saves, whatever else is unpicked (goal/G41.21)
 
-Andy: *"when i pick a persona, provider, or a bundle, the UI responds to ALL three of those picker changes with exactly
-these words: "Not saved: agent.job: provider must be a peer's public key".... WTF!"*, *"that message could not be more
-stupid, when the user just selected a key by label for the respective table!!!!!"*. Against the real job, persona and
+A pick of a persona, a provider or a bundle saves, and is never refused for another field the user did not pick, such as
+"Not saved: agent.job: provider must be a peer's public key". Against the real job, persona and
 model tables on a scratch agent.db, a job with no persona yet: picking its persona saves it, taken by the job table, and
 the editor never says Not saved; and (goal/G49.51: a job has no model) picking a model in a persona's row saves the persona
 the same way. A field not picked and empty is no value to
 send.
 
-### Add mode (goal/G41.21, box v23)
+### Add mode (goal/G41.21)
 
-Andy: *"NO ROW WILL BE CREATED WITH AN "Add" BUTTON for provider, persona, OR JOB!!!!!!!!!!!!"*, *"the proper way to do
-such a thing is, the detail panel has and "Add" mode, with an "Add new <provider|persona|job>" button at the bottom.
-Only when all fields, including icon, are filled, will the "Add" button not respopnd with an error."*
+No row is created by an Add button for a provider, a persona or a job. The detail panel has an Add mode, with an
+"Add new <provider|persona|job>" button at the bottom; only when all fields, including the icon, are filled does that
+button not answer with an error.
 
 - In Add mode the editor asks no get, saves nothing when a field changes, has no Delete, and its bottom button says
   `Add new <name>`.
@@ -64,7 +63,7 @@ Only when all fields, including icon, are filled, will the "Add" button not resp
 
 ### An output field (goal/G41.21)
 
-Andy: *"In model, the fucking <provider> field is OUTPUT ONLY. I NEVER ordered a fucking picker for that............."*.
+In the model table the provider field is output only, with no picker.
 A field of kind `output` has no picker and no input, and a save of the row never sends it. With `shown(value)` it shows
 the words that resolves to (goal/G49.48: the model's pairing).
 

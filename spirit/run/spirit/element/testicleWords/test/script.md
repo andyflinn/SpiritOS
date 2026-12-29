@@ -1,6 +1,6 @@
 # words.js, testicle's words in one place
 
-goal/G47.1. Andy: *"why is the formatting of the status messages etc not shared code?????"*, *"can you make sure this is shared code and not diverging separate shit before you bring it to me?"* Its test is `./script.js`: every other script of testicle, outside its test folders, read as text, comments left out.
+goal/G47.1. The formatting of testicle's status messages is shared code, never diverging separate copies. Its test is `./script.js`: every other script of testicle, outside its test folders, read as text, comments left out.
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 The testicle list (goal/G47.1, the search cycle): every current test row of testicle's test table, the probability search
 over the testicle branch testicle's cache manager keeps, with a script selector (the file search as a dropdown) and a
-suite selector (`../suite.js`). Owed since the rule *"every production script has its own test"* (goal/G47.1, box v72).
+suite selector (`../suite.js`). Owed since the rule that every production script has its own test (goal/G47.1).
 Its world: the provided node, the planted scripts in its tree for the script selector (the file search) and put back at the end, and testicle on it stood in by headLessChrome's `standInOn`, answering at once: `testicle.search` with the current rows of alpha's pass, beta's failure and alpha's flip in the general suite, and the row that flip replaced; `suite.search` with each script's own test and general suite, and the same suites with no script. The list filters current rows, results, script and suite itself. Rows that come later go out on testicle's stream through `publisher`: a general-suite row of beta, beta answering later, the flip of alpha's pass with the row it replaces, and 150 passes of beta. No real testicle scans or classifies anything, and the node is not restarted. The list is mounted alone on the face page in a real Chrome.
 
 - `create(container, { pick })` loads alone through `spirit.requireScript` and answers `{ destroy }`.

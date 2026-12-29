@@ -5,7 +5,7 @@ app's pane, above its content. `create(container)` appends it and answers it. It
 
 ## Requirements (goal/G41.22)
 
-Andy: *"The desk main page now has a giant gap between the shells title bar and it's first row of buttons."* Since
+The desk main page has no gap between the shell's title bar and its first row of buttons. Since
 goal/G41.22 the app's own pane scrolls, and it starts under the shell's title bar, so a header that kept the title
 bar's height as its sticking offset sat one title bar too low.
 

@@ -2,45 +2,45 @@
 
 `spirit/run/spirit/app/manager/script.js` and its folder are the `app` branch (goal/G43.2). Its test is `./app.js`.
 
-Andy, box: *"we build a skeleton core-api-branch, not a separate server, precisely the OLD way, the new branch is called "app""*.
+The branch is a skeleton core api branch, not a separate server, built the old way; it is called `app`.
 
 It runs on the node its runner provides (goal/G49.70), which other suites share: it sets every app's `node.json` aside at its start, so the apps stand as before any press, and at its end it removes the apps it planted and writes the `node.json` files back.
 
 ## Requirements
 
 - `spirit/app/manager/script.js` beside `spirit/app/`, which holds what every core branch holds: `api.js`, `AGENTS.md`, `data.js`, `search.json`.
-- One verb, `app.search`, one optional search string, no filters: *"it's minimum, no filters, just a search string."* A filter is refused at the door.
+- One verb, `app.search`, one optional search string, no filters. A filter is refused at the door.
 - The node's branch list (`spirit.branch`, goal/G49.45) names the branch beside the others.
 - `spirit/app/text/manifest.json` has `identity.icon` and `identity.label`: the text editor stands for the dummy server app
   these were written on, gone since 25a95142, as it is not intrinsic and mounts no server. The plugins are exactly the folders of `spirit/app/` the app rule takes (`spirit.isAppPath`). No app may take the name of a verb of the branch: a folder named `search` is no app (goal/G43.6).
 - It answers as other searches do, key and label rows. It finds the text editor on an empty search and on its label, and not on words that fit nothing. The row carries the icon.
 - A folder counts only with its `manifest.json` and its folders, read from the disk: a second one is found, and one without a manifest, `appSelector/` and `test/` are not. A folder of the old format, its own `<name>.json` beside `<name>.js`, is no app, and the list leaves it out (goal/G49.38).
-- A face may call it: *"and yes, a face with no star can call appSearch"*; since goal/G43.18 (box v29) a face is whole or there is none, so the face rule refuses only contact.faceable. The hidden filter that comes with that is out of scope.
+- A face may call it; since goal/G43.18 a face is whole or there is none, so the face rule refuses only contact.faceable. The hidden filter that comes with that is out of scope.
 
 ## app.active (goal/G43.9)
 
-Andy, box: *"spirit.app gains a verb: "active"."* Peer review: wsl, yes.
+The branch has a verb `active`.
 
-- *"app.active { key, active } sets it; only the owner may."* `api.js` names it with both arguments, and it has `active.json`. Who may call it is the gate's (all APIs are the owner's until granted); this test calls as the owner and does not assert it.
-- *"The user sets active, so Monitor and server start off."* Monitor is intrinsic since then (below), so always on: the test judges the Agent and the text editor, neither active before a press, in the file, and no row active before a press but an intrinsic app's.
-- *"The node writes spirit/state/<key>/node.json."* True and false both land there.
+- `app.active { key, active }` sets it; only the owner may. `api.js` names it with both arguments, and it has `active.json`. Who may call it is the gate's (all APIs are the owner's until granted); this test calls as the owner and does not assert it.
+- The user sets active, so an app and its server start off. Monitor is intrinsic since then (below), so always on: the test judges the Agent and the text editor, neither active before a press, in the file, and no row active before a press but an intrinsic app's.
+- The node writes `spirit/state/<key>/node.json`. True and false both land there.
 - Writing it also starts or stops the app's server, if it has one (goal/G43.12). Only this verb does that: a hand edit of the file counts at the next boot. Specified in `./appServerMount.md`.
-- *"A key not in spirit/app is refused, so no path can be written through it."* Unknown keys, `..`, a path, `appSelector`, `test` and empty are refused, and write nothing.
-- *"spirit/state/ is not servable."* A plain GET does not hand the file over.
-- *"app.search stays "just a search string"."* Its only argument is `q`.
+- A key not in `spirit/app` is refused, so no path can be written through it. Unknown keys, `..`, a path, `appSelector`, `test` and empty are refused, and write nothing.
+- `spirit/state/` is not servable. A plain GET does not hand the file over.
+- `app.search` stays a plain search string. Its only argument is `q`.
 
 ## app.label (goal/G43.9)
 
-Q4, *"Do a label change and allow-as-shell go in spirit/state/<name>/node.json, through two new verbs app.label and app.shell?"*, Andy: *"yes."*
+A label change goes in `spirit/state/<name>/node.json`, through the verb `app.label`.
 
 - Each names its arguments, has its file, writes `node.json` keeping what else it holds, and never writes `<name>.json`.
 - `node.json` overrides `<name>.json`: a search answers the new label.
 - Both refuse a key that is no app.
 - app.shell went with the Allow row (goal/G43.18, Q10): whether an app may be a shell is its `<name>.json`'s alone, and node.json holds no shell.
 
-Q6, *"Does a changed icon go in spirit/state/<name>/node.json through a third new verb, app.icon?"*, Andy: *"yes."* `app.icon` is held the same way.
+A changed icon goes in `spirit/state/<name>/node.json` through the verb `app.icon`, held the same way.
 
-The first activate, Andy: *"on first activate, spirit/state/<name>/node.json should be initialized with the values from spirit/app/<name>/<name>.json"*, and on Q7: *"it just holds active (boolean), icon (glyph), label(string) and shell (boolean),"*. It copies label and icon (shell no more since goal/G43.18), holds nothing else, and keeps what the node already chose.
+On the first activate, `spirit/state/<name>/node.json` is initialised with the values from the app's own manifest; it holds only `active` (boolean), `icon` (glyph) and `label` (string). It copies label and icon (shell no more since goal/G43.18), holds nothing else, and keeps what the node already chose.
 
 ## Intrinsic (goal/G43.14)
 
@@ -52,8 +52,8 @@ The first activate, Andy: *"on first activate, spirit/state/<name>/node.json sho
 
 ## The shell-only apps in the new format (goal/G49.32)
 
-The box: *"this item is only for SHELL-ONLY, NO-BRANCH apps"*, *"<app>/<app>.json --> compliant <app>/manifest.json"*,
-*"<app>/element.js --> <app>/element/script.js"*, *"starter will lose it's description"*, *"the join app is left out"*. For
+For shell-only apps with no branch: `<app>/<app>.json` becomes a compliant `<app>/manifest.json`, `<app>/element.js`
+becomes `<app>/element/script.js`, starter loses its description, and join is left out. For
 contact, file, grants, info, introSpector, job, media, monitor, starter and text:
 
 - its `manifest.json` is its identity of before, `icon`, `label` and `intrinsic`, and nothing else; valid by
@@ -65,8 +65,8 @@ contact, file, grants, info, introSpector, job, media, monitor, starter and text
 
 ## The one-shots as cgi apps with a verb run (goal/G49.32)
 
-The box: the remaining one-shot jobs, publishdata, pullorigin and pushorigin, *"become cgi apps with a verb run"*; *"the old run kind
-goes"*. For each:
+The remaining one-shot jobs, publishdata, pullorigin and pushorigin, are cgi apps with a verb `run`; the old run kind is
+gone. For each:
 
 - its `manifest.json` is its identity of before alone; no `<app>.json` or `<app>.js` is left;
 - it is a cgi app and a branch: `cgi/script.js`, `script.js` and `client/script.js`, no server and no face;
