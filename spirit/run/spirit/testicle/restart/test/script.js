@@ -623,7 +623,7 @@ test.run('a real node has a real face, logged in', 0.2, async function () {
   F = await faceOf(N, R);
   return !!F.sid ? true : false;
 }, { why: 'it logs a face in through the scratch relay' });
-test.run('a face with no star reads no set file', 0.8, async function () {
+test.run('a relay not faceable gives no face that reads the set file', 0.8, async function () {
   if (!F || !F.sid) return false;
   FACE = 'http://' + NAME + '.' + DOMAIN + ':' + R.port + '/';
   await chrome.send('Network.setCookie', { name: 'spirit_face', value: F.sid, url: FACE, path: '/' });
@@ -632,17 +632,17 @@ test.run('a face with no star reads no set file', 0.8, async function () {
   return got === 'none' ? true : false;
 }, { why: 'it opens the face and waits up to 10 s' });
 
-test.run('the star is put on at home', 0.2, async function () {
+test.run('the relay is made faceable at home', 0.2, async function () {
   if (!FACE) return false;
-  const star = await home(N.base, 'spirit.contact.faceable', { key: R.relayKey, faceable: true });
-  return star.status === 200 ? true : false;
-}, { why: 'it asks the node to put the star on' });
-test.run('a fresh starred face has the set too', 0.2, async function () {
+  const faceable = await home(N.base, 'spirit.contact.faceable', { key: R.relayKey, faceable: true });
+  return faceable.status === 200 ? true : false;
+}, { why: 'it asks the node to make the relay faceable' });
+test.run('a fresh face, once faceable, has the set too', 0.2, async function () {
   if (!FACE) return false;
   await open(FACE);
   return (await made()) === 'made' && await shows(lastWord, lastOnly) ? true : false;
 }, { why: 'it opens the face and waits for the rows' });
-test.run('the starred faces get the set through one read of the file', 0.2, async function () {
+test.run('the faces get the set through one read of the file', 0.2, async function () {
   if (!FACE) return false;
   const asks = (await seen()).asks;
   return JSON.stringify(asks) === JSON.stringify([SET]) ? true : false;

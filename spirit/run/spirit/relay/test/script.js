@@ -159,8 +159,8 @@ async function faceOf(N, R) {
   const code = R.mailed[0] && ((/[?&]join=([A-Za-z0-9_-]+)/.exec(R.mailed[0].text)) || [])[1];
   if (!code) return {};
   await homeCall(N.base, 'spirit.contact.join', { key: key, email: MAIL, code: code });
-  const star = await homeCall(N.base, 'spirit.contact.faceable', { key: R.relayKey, faceable: true });
-  if (star.status !== 200) return {};
+  const faceable = await homeCall(N.base, 'spirit.contact.faceable', { key: R.relayKey, faceable: true });
+  if (faceable.status !== 200) return {};
   let f = null;
   await until(function () { return homeCall(N.base, 'spirit.contact.face', { key: key, name: NAME }).then(function (r) { f = r; return r.status === 200; }); }, 20000);
   if (!f || f.status !== 200) return {};
@@ -182,7 +182,7 @@ const SEEN = '(function () { var f = Array.prototype.slice.call(document.querySe
 const until = H.until;
 const sleep = H.sleep;
 const FL = {};
-test.run('a real node has a real face on a starred relay, logged in', 0.2, async function () {
+test.run('a real node has a real face on a faceable relay, logged in', 0.2, async function () {
   FL.N = await H.providedNode();
   FL.R = W.relay;
   if (!FL.N.up || !FL.R || !FL.R.up) return false;

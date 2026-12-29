@@ -18,7 +18,7 @@ to all those files, that's why they are now completely redundant."*
 Andy: *"the only thing i'd hard-code protect from is ownership change, and the node has no verbs for that"*, and of the
 owner-only guards: *"they go now"*.
 
-- **The star is granted as any verb**: a member granted `spirit.contact` or `spirit.contact.faceable` asking
+- **😏 faceable is granted as any verb**: a member granted `spirit.contact` or `spirit.contact.faceable` asking
   `spirit.contact.faceable` reaches the server; a member granted only `spirit.contact.get` asking it is refused `not-granted`
   with no server asked; the owner reaches it.
 - A member granted `spirit.contact` is served a tree holding `faceable`; one granted only `spirit.contact.get` a tree holding
