@@ -918,7 +918,7 @@ function askThenEnd(j, pids, who) {
     if (!over()) { try { kid.kill('SIGKILL'); } catch (e) { logError(who + ': the kill', e); } }
   };
   if (over()) { finish(); return; }
-  kid.once('exit', function () { setTimeout(finish, 500); });
+  kid.once('exit', finish);
   try { if (kid.connected) kid.send({ stop: true }); } catch (e) { logError(who + ': the stop message', e); }
   setTimeout(finish, STOP_GRACE_MS);
 }

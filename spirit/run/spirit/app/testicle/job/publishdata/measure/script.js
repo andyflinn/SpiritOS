@@ -10,6 +10,7 @@ const AT_REST_MS = 30000;
 const CALLS = 100;
 const CRYPTO_ROUNDS = 1000;
 const UP_MS = 60000;
+const TRAFFIC_MS = 10000;
 const PEER_END_MS = 256000;
 
 function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -175,8 +176,9 @@ async function round(senders, perPeer, packet, relayPid) {
   const runtime = Number(process.hrtime.bigint() - began) / 1e6;
   const cpuUsed = Math.max(0, cpuOf(relayPid) - cpuBefore);
   const asked = senders.reduce(function (a, p) { return a + perPeer * p.to.length; }, 0);
-  await sleep(500);
-  const rows = [].concat.apply([], senders.map(function (p) { return trafficOf(p.from, since); }));
+  const replies = function () { return [].concat.apply([], senders.map(function (p) { return trafficOf(p.from, since); })); };
+  await until(function () { return replies().length >= asked - refused; }, TRAFFIC_MS);
+  const rows = replies();
   const mean = function (x) { return x.length ? x.reduce(function (u, v) { return u + v; }, 0) / x.length : 0; };
   const times = rows.map(function (r) { return r.ms; });
   return { slowest: times.length ? Math.max.apply(null, times) : 0, fastest: times.length ? Math.min.apply(null, times) : 0, average: mean(times),
