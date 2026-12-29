@@ -32,6 +32,7 @@ After: `The type spirit.type.string.glyph: one glyph of at most 32 bytes (goal/G
 
 ## As you go
 
-- Every spec you open for any reason, you leave with no quote in it.
+- Every spec you open for any reason, you clean whole before you save it: no quote and no history left anywhere in the file, not only in the lines you came for.
+- Words: the star is ownership of a node or relay; faceable alone controls a face. Never write star for a face.
 - A spec line a check stands on still changes only as the check allows; dropping a quote changes no rule.
 - Quotes of Andy's yes belong in commit messages, where the rules ask for them, never in specs.
