@@ -1,6 +1,6 @@
 # spirit/type/object/fileText/script.js
 
-The type spirit.type.object.fileText (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): one file's path and its text. It is the reply of `fs/load.json`.
+The type spirit.type.object.fileText: one file's path and its text. It is the reply of `fs/load.json`.
 
 ## Requirements
 

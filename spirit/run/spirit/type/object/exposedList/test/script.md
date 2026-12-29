@@ -1,6 +1,6 @@
 # spirit/type/object/exposedList/script.js
 
-The type spirit.type.object.exposedList (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): the list a script exposes: the script, its exposed paths, and whether the list is stale. It is the reply of `app/testicle/exposed.get.json`.
+The type spirit.type.object.exposedList: the list a script exposes: the script, its exposed paths, and whether the list is stale. It is the reply of `app/testicle/exposed.get.json`.
 
 ## Requirements
 

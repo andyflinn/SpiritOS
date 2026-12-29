@@ -1,6 +1,6 @@
 # spirit/type/object/revoked/script.js
 
-The type spirit.type.object.revoked (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): whether a grant was taken back. It is the reply of `grant/delete.json`.
+The type spirit.type.object.revoked: whether a grant was taken back. It is the reply of `grant/delete.json`.
 
 ## Requirements
 

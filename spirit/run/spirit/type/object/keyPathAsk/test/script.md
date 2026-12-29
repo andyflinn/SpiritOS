@@ -1,6 +1,6 @@
 # spirit/type/object/keyPathAsk/script.js
 
-The request type of spirit.grant.add, spirit.grant.get (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what those verbs ask for, as one type.
+The request type of spirit.grant.add, spirit.grant.get: what those verbs ask for, as one type.
 
 ## Requirements
 

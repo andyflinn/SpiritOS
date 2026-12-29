@@ -1,6 +1,6 @@
 # spirit/type/object/idKeyPage/script.js
 
-The type spirit.type.object.idKeyPage (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a page of a search whose rows are keyed by an id: the rows, and whether more follow. It is the reply of `app/agent/model.search.json`, `app/agent/persona.search.json`, `app/chat/chats.search.json`, `provider/offer/search.json`, `provider/search.json`.
+The type spirit.type.object.idKeyPage: a page of a search whose rows are keyed by an id: the rows, and whether more follow. It is the reply of `app/agent/model.search.json`, `app/agent/persona.search.json`, `app/chat/chats.search.json`, `provider/offer/search.json`, `provider/search.json`.
 
 ## Requirements
 

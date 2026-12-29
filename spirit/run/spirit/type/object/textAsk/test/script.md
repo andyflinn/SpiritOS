@@ -1,6 +1,6 @@
 # spirit/type/object/textAsk/script.js
 
-The request type of spirit.app.icons.icon.search, spirit.app.testicle.script.search, spirit.grant.search, spirit.provider.search (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what those verbs ask for, as one type.
+The request type of spirit.app.icons.icon.search, spirit.app.testicle.script.search, spirit.grant.search, spirit.provider.search: what those verbs ask for, as one type.
 
 ## Requirements
 

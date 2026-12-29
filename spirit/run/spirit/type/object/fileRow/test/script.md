@@ -1,6 +1,6 @@
 # spirit/type/object/fileRow/script.js
 
-The type spirit.type.object.fileRow (goal/G49.70, Andy: "search variants must supply their row definitions"): one row of spirit.fs.search.
+The type spirit.type.object.fileRow: one row of spirit.fs.search.
 
 ## Requirements
 

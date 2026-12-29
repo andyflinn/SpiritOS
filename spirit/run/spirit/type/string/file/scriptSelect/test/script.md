@@ -1,6 +1,6 @@
 # spirit/type/string/file/scriptSelect/test/script.js
 
-The tests of spirit/type/string/file/scriptSelect/script.js (goal/G49.58, step 5; Andy: "<type>Select.js requires <type>.js, when validating <type>Select.js FIRST checks for "", and returns true if the value is "", it otherwise it lets <type>.js handle the check").
+The tests of spirit/type/string/file/scriptSelect/script.js.
 
 - The script exists and loads.
 - isValid answers true for "" and for a production script.

@@ -1,6 +1,6 @@
 # spirit/type/object/bundleKey/script.js
 
-The type spirit.type.object.bundleKey (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a bundle named by its owner and label. It is the reply of `bundle/add.json`, `bundle/delete.json`, `bundle/get.json`.
+The type spirit.type.object.bundleKey: a bundle named by its owner and label. It is the reply of `bundle/add.json`, `bundle/delete.json`, `bundle/get.json`.
 
 ## Requirements
 

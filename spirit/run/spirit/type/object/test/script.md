@@ -1,6 +1,6 @@
 # spirit/type/object/script.js
 
-The type spirit.type.object (goal/G49.70, Andy: "empty object: spirit/type/object/script.js"): the answer of a verb with nothing to hand back. It holds no member, so any member is refused.
+The type spirit.type.object: the answer of a verb with nothing to hand back. It holds no member, so any member is refused.
 
 ## Requirements
 

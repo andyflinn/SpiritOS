@@ -1,6 +1,6 @@
 # spirit/type/object/publicKeyAsk/script.js
 
-The request type of spirit.contact.accept, spirit.contact.forget, spirit.contact.unblock (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what those verbs ask for, as one type.
+The request type of spirit.contact.accept, spirit.contact.forget, spirit.contact.unblock: what those verbs ask for, as one type.
 
 ## Requirements
 

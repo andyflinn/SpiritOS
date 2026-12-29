@@ -1,6 +1,6 @@
 # spirit/type/string/json/script.js
 
-The type spirit.type.string.json: JSON carried in a string, at most the payload limit, 22528 bytes (Q3, Andy: "make spirit/type/string/json/script.js and set the limit same as payload, but verify parsing....") (goal/G48.4). Its test: `./script.js`.
+The type spirit.type.string.json: JSON carried in a string, at most the payload limit, 22528 bytes (goal/G48.4). Its test: `./script.js`.
 
 ## What it is
 

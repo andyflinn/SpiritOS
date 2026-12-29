@@ -1,6 +1,6 @@
 # spirit/type/object/remoteNodes/script.js
 
-The type spirit.type.object.remoteNodes (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): the nodes an app can work on, the current one, and whether more follow. It is the reply of `server/app/verbs/remote.json`.
+The type spirit.type.object.remoteNodes: the nodes an app can work on, the current one, and whether more follow. It is the reply of `server/app/verbs/remote.json`.
 
 ## Requirements
 

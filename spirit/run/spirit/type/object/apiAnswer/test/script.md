@@ -1,6 +1,6 @@
 # spirit/type/object/apiAnswer/script.js
 
-The type spirit.type.object.apiAnswer (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): an api's answer: status, body and whether it finished. It is the reply of `api/openaichat/models.json`.
+The type spirit.type.object.apiAnswer: an api's answer: status, body and whether it finished. It is the reply of `api/openaichat/models.json`.
 
 ## Requirements
 

@@ -1,6 +1,6 @@
 # spirit/type/object/contactKeep/script.js
 
-The type spirit.type.object.contactKeep (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a contact's key with whether it is kept and whether it is blocked. It is the reply of `contact/accept.json`, `contact/block.json`, `contact/unblock.json`.
+The type spirit.type.object.contactKeep: a contact's key with whether it is kept and whether it is blocked. It is the reply of `contact/accept.json`, `contact/block.json`, `contact/unblock.json`.
 
 ## Requirements
 

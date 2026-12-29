@@ -1,6 +1,6 @@
 # spirit/type/object/contactLink/script.js
 
-The type spirit.type.object.contactLink (goal/G49.70, Andy: no duplicate types): the answer of spirit.contact.add (url, relayKey), spirit.contact.face (url, name, email), spirit.contact.join (url, label) and spirit.contact.leave (url).
+The type spirit.type.object.contactLink: the answer of spirit.contact.add (url, relayKey), spirit.contact.face (url, name, email), spirit.contact.join (url, label) and spirit.contact.leave (url).
 
 ## Requirements
 

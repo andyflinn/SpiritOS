@@ -1,6 +1,6 @@
 # spirit/type/object/qAsk/script.js
 
-The request type of spirit.app.search, spirit.job.search (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what those verbs ask for, as one type.
+The request type of spirit.app.search, spirit.job.search: what those verbs ask for, as one type.
 
 ## Requirements
 

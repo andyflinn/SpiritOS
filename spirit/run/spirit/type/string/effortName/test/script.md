@@ -1,6 +1,6 @@
 # spirit/type/string/effortName/script.js
 
-The type spirit.type.string.effortName: the name of a thinking effort, letters a to z, a small one first, camel case allowed, 1 to 32 of them (goal/G49.70; Andy agreed: the type checks the shape, the provider checks the list). Its test: `./script.js`.
+The type spirit.type.string.effortName: the name of a thinking effort, letters a to z, a small one first, camel case allowed, 1 to 32 of them. Its test: `./script.js`.
 
 ## What it is
 

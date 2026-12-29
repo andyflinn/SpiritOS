@@ -1,6 +1,6 @@
 # spirit/type/object/contactLabel/script.js
 
-The type spirit.type.object.contactLabel (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a contact's key with the own name given it and the caption shown. It is the reply of `contact/label.json`.
+The type spirit.type.object.contactLabel: a contact's key with the own name given it and the caption shown. It is the reply of `contact/label.json`.
 
 ## Requirements
 

@@ -1,6 +1,6 @@
 # spirit/type/object/jobGetAsk/script.js
 
-The request type of spirit.job.get (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what that verb asks for, as one type.
+The request type of spirit.job.get: what that verb asks for, as one type.
 
 ## Requirements
 

@@ -1,6 +1,6 @@
 # spirit/type/object/grantKey/script.js
 
-The type spirit.type.object.grantKey (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a grant: the member's key, its label and the path granted. It is the reply of `grant/add.json`.
+The type spirit.type.object.grantKey: a grant: the member's key, its label and the path granted. It is the reply of `grant/add.json`.
 
 ## Requirements
 

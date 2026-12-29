@@ -1,6 +1,6 @@
 # spirit/type/object/testicleSetupAsk/script.js
 
-The request type of spirit.app.testicle.setup (goal/G49.75, the box section "Setups run to their end"; every request format is a spirit type, Andy goal/G49.70): what that verb asks for, as one type.
+The request type of spirit.app.testicle.setup: what that verb asks for, as one type.
 
 ## Requirements
 

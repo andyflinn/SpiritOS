@@ -1,6 +1,6 @@
 # spirit/type/object/faceableKey/script.js
 
-The type spirit.type.object.faceableKey (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a row's key and whether it is faceable. It is the reply of `contact/faceable.json`.
+The type spirit.type.object.faceableKey: a row's key and whether it is faceable. It is the reply of `contact/faceable.json`.
 
 ## Requirements
 

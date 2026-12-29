@@ -1,6 +1,6 @@
 # spirit/type/object/streamKind/script.js
 
-The type spirit.type.object.streamKind (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): the kind of a stream that opened. It is the reply of `relay/stream.json`, `subscribe.json`.
+The type spirit.type.object.streamKind: the kind of a stream that opened. It is the reply of `relay/stream.json`, `subscribe.json`.
 
 ## Requirements
 

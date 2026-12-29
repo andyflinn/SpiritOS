@@ -1,6 +1,6 @@
 # spirit/type/object/verbList/script.js
 
-The type spirit.type.object.verbList (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): the verbs of a branch a caller may call. It is the reply of `verb.json`.
+The type spirit.type.object.verbList: the verbs of a branch a caller may call. It is the reply of `verb.json`.
 
 ## Requirements
 

@@ -1,6 +1,6 @@
 # spirit/type/string/glyphSelect/script.js
 
-The type spirit.type.string.glyphSelect: a glyph that may be left empty: "" for the app's own icon, else a glyph as spirit.type.string.glyph takes (goal/G49.37, by the rule of goal/G48.4; Andy: "<type>Select.js FIRST checks for "", and returns true if the value is "", it otherwise it lets <type>.js handle the check"; "agreed as long as no empty label is persisted, anywhere"). Its test: `./script.js`.
+The type spirit.type.string.glyphSelect: a glyph that may be left empty: "" for the app's own icon, else a glyph as spirit.type.string.glyph takes. Its test: `./script.js`.
 
 ## What it is
 

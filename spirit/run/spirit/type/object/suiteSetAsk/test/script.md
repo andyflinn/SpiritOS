@@ -1,6 +1,6 @@
 # spirit/type/object/suiteSetAsk/script.js
 
-The request type of spirit.app.testicle.suite.set (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what that verb asks for, as one type.
+The request type of spirit.app.testicle.suite.set: what that verb asks for, as one type.
 
 ## Requirements
 

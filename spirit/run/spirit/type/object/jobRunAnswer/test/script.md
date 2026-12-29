@@ -1,6 +1,6 @@
 # spirit/type/object/jobRunAnswer/script.js
 
-The type spirit.type.object.jobRunAnswer (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): what the agent's job run answers: the run. It is the reply of `app/agent/job.run.json`.
+The type spirit.type.object.jobRunAnswer: what the agent's job run answers: the run. It is the reply of `app/agent/job.run.json`.
 
 ## Requirements
 

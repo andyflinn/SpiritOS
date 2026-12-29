@@ -1,6 +1,6 @@
 # spirit/type/object/runLimit/script.js
 
-The type spirit.type.object.runLimit (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): the whole run's limit in ms, 0 for none. It is the reply of `app/testicle/run.limit.get.json`, `app/testicle/run.limit.set.json`.
+The type spirit.type.object.runLimit: the whole run's limit in ms, 0 for none. It is the reply of `app/testicle/run.limit.get.json`, `app/testicle/run.limit.set.json`.
 
 ## Requirements
 

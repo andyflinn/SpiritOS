@@ -1,8 +1,6 @@
 # spirit/type/string/fileSelect/script.js
 
-The type spirit.type.string.fileSelect: the file a search narrows to: empty for all, else a file as spirit.type.string.file is (goal/G48.4, Andy: "<type>Select.js requires <type>.js, when
-validating <type>Select.js FIRST checks for \"\", and returns true if the value is \"\", it otherwise it lets <type>.js handle
-the check"). Its test: `./script.js`.
+The type spirit.type.string.fileSelect: the file a search narrows to: empty for all, else a file as spirit.type.string.file is. Its test: `./script.js`.
 
 ## What it is
 

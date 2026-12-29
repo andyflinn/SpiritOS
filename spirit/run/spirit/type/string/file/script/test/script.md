@@ -1,6 +1,6 @@
 # spirit/type/string/file/script/test/script.js
 
-The tests of spirit/type/string/file/script/script.js (goal/G49.65; Andy: *"spirit.type.string.file.script"*, and a test is a script too: spirit.type.string.file.script.testicle is its child). Its face comes from goal/G49.58 (Andy: *"if there IS already a spirit/element/search/script/ why is that not the one specified"*).
+The tests of spirit/type/string/file/script/script.js. Its face comes from goal/G49.58.
 
 - The script exists and loads.
 - isValid answers true for a production script, and for a test script, a general rule module and a runner: all are scripts.

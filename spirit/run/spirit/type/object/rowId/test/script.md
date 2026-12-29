@@ -1,6 +1,6 @@
 # spirit/type/object/rowId/script.js
 
-The type spirit.type.object.rowId (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): an answer naming the row a write touched: its id. It is the reply of `app/agent/model.add.json`, `app/agent/model.delete.json`, `app/agent/model.set.json`, `app/agent/persona.add.json`, `app/agent/persona.delete.json`, `app/agent/persona.set.json`, `provider/add.json`, `provider/delete.json`, `provider/offer/add.json`, `provider/offer/delete.json`, `provider/offer/set.json`, `provider/set.json`.
+The type spirit.type.object.rowId: an answer naming the row a write touched: its id. It is the reply of `app/agent/model.add.json`, `app/agent/model.delete.json`, `app/agent/model.set.json`, `app/agent/persona.add.json`, `app/agent/persona.delete.json`, `app/agent/persona.set.json`, `provider/add.json`, `provider/delete.json`, `provider/offer/add.json`, `provider/offer/delete.json`, `provider/offer/set.json`, `provider/set.json`.
 
 ## Requirements
 

@@ -1,6 +1,6 @@
 # spirit/type/object/subscribed/script.js
 
-The type spirit.type.object.subscribed (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): whether the caller is subscribed. It is the reply of `server/app/verbs/subscribe.json`.
+The type spirit.type.object.subscribed: whether the caller is subscribed. It is the reply of `server/app/verbs/subscribe.json`.
 
 ## Requirements
 

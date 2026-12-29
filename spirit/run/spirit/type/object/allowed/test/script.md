@@ -1,6 +1,6 @@
 # spirit/type/object/allowed/script.js
 
-The type spirit.type.object.allowed (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): whether a member's key is granted a path. It is the reply of `grant/get.json`.
+The type spirit.type.object.allowed: whether a member's key is granted a path. It is the reply of `grant/get.json`.
 
 ## Requirements
 

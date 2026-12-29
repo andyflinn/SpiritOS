@@ -1,6 +1,6 @@
 # spirit/type/object/scriptRow/script.js
 
-The type spirit.type.object.scriptRow (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a row of testicle's script table: name, hash and its class. It is the reply of `app/testicle/script.get.json`, `app/testicle/script.set.json`.
+The type spirit.type.object.scriptRow: a row of testicle's script table: name, hash and its class. It is the reply of `app/testicle/script.get.json`, `app/testicle/script.set.json`.
 
 ## Requirements
 

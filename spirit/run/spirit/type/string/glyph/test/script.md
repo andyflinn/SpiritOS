@@ -1,6 +1,6 @@
 # spirit/type/string/glyph/script.js
 
-The type spirit.type.string.glyph: one glyph of at most 32 bytes (Andy: *"glyphs are capped at 32 bytes, one character."*) (goal/G48.4). Its test: `./script.js`.
+The type spirit.type.string.glyph: one glyph of at most 32 bytes (goal/G48.4). Its test: `./script.js`.
 
 ## What it is
 

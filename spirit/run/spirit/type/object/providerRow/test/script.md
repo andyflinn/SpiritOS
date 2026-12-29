@@ -1,6 +1,6 @@
 # spirit/type/object/providerRow/script.js
 
-The type spirit.type.object.providerRow (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): one provider, without its secrets: which secrets are set. It is the reply of `provider/get.json`.
+The type spirit.type.object.providerRow: one provider, without its secrets: which secrets are set. It is the reply of `provider/get.json`.
 
 ## Requirements
 

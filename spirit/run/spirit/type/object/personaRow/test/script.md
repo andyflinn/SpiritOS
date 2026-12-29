@@ -1,6 +1,6 @@
 # spirit/type/object/personaRow/script.js
 
-The type spirit.type.object.personaRow (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a row of the agent's persona table, without its private keys. It is the reply of `app/agent/persona.get.json`.
+The type spirit.type.object.personaRow: a row of the agent's persona table, without its private keys. It is the reply of `app/agent/persona.get.json`.
 
 ## Requirements
 

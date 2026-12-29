@@ -1,6 +1,6 @@
 # spirit/type/object/leaveAsk/script.js
 
-The request type of spirit.contact.leave (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what that verb asks for, as one type.
+The request type of spirit.contact.leave: what that verb asks for, as one type.
 
 ## Requirements
 

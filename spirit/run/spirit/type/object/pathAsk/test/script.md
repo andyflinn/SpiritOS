@@ -1,6 +1,6 @@
 # spirit/type/object/pathAsk/script.js
 
-The request type of spirit.fs.delete, spirit.fs.load, spirit.fs.stat (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what those verbs ask for, as one type.
+The request type of spirit.fs.delete, spirit.fs.load, spirit.fs.stat: what those verbs ask for, as one type.
 
 ## Requirements
 

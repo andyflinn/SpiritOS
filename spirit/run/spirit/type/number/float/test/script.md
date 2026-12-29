@@ -1,7 +1,7 @@
 # spirit/type/number/float/script.js
 
 The type spirit.type.number.float: a finite number, with or without a fractional part, such as a disc size of 1.5
-gigabytes (goal/G48.4, Q23; Andy: "spirit.type.number.float"). Its test: `./script.js`.
+gigabytes. Its test: `./script.js`.
 
 ## What it is
 

@@ -1,9 +1,7 @@
 # spirit/type/object/iconRow/script.js
 
 The type spirit.type.object.iconRow (goal/G49.35): one row of an icon set, the one format the Icons app and the intrinsic icon
-selector share. The box: *"the ony thing they share is a json-file format which should be a spirit.type.object.iconRow and
-spirit.type.string.glyph"*; box v3: *"one row of an icon set, its glyph (spirit/type/string/glyph/script.js) and its keywords, the
-words it is found by"*. An icon set file is such rows keyed by their glyph, `{ glyph: [keywords] }`. Its test: `./script.js`.
+selector share: its glyph (spirit/type/string/glyph/script.js) and its keywords, the words it is found by. An icon set file is such rows keyed by their glyph, `{ glyph: [keywords] }`. Its test: `./script.js`.
 
 ## How it is tested
 

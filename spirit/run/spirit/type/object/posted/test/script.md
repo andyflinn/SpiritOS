@@ -1,6 +1,6 @@
 # spirit/type/object/posted/script.js
 
-The type spirit.type.object.posted (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a posted payload's hash. It is the reply of `peer/post.json`.
+The type spirit.type.object.posted: a posted payload's hash. It is the reply of `peer/post.json`.
 
 ## Requirements
 

@@ -1,6 +1,6 @@
 # spirit/type/object/branchList/script.js
 
-The type spirit.type.object.branchList (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): the branches a caller may reach. It is the reply of `branch.json`.
+The type spirit.type.object.branchList: the branches a caller may reach. It is the reply of `branch.json`.
 
 ## Requirements
 

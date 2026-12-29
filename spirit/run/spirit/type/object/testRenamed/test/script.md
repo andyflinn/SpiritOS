@@ -1,6 +1,6 @@
 # spirit/type/object/testRenamed/script.js
 
-The type spirit.type.object.testRenamed (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): how many rows a title change renamed. It is the reply of `app/testicle/testicle.rename.json`.
+The type spirit.type.object.testRenamed: how many rows a title change renamed. It is the reply of `app/testicle/testicle.rename.json`.
 
 ## Requirements
 

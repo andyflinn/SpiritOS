@@ -1,7 +1,6 @@
 # spirit/type/string/testResult/script.js
 
-An options type (goal/G48.4, the box: *"options for a multiple-choice will be held in a separate script file for each field
-type that has its own options"*): its choices in `OPTIONS`, `isValid` true for one of them and an error for anything else.
+An options type: its choices in `OPTIONS`, `isValid` true for one of them and an error for anything else.
 Its test: `./script.js`; what every type file keeps, `spirit/testicle/test/any/typeRules/script.js`.
 
 ## What its test judges

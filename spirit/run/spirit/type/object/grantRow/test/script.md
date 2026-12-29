@@ -1,6 +1,6 @@
 # spirit/type/object/grantRow/script.js
 
-The type spirit.type.object.grantRow (goal/G49.70, Andy: "search variants must supply their row definitions"): one row of spirit.grant.search.
+The type spirit.type.object.grantRow: one row of spirit.grant.search.
 
 ## Requirements
 

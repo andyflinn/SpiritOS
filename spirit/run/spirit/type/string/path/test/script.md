@@ -1,6 +1,6 @@
 # spirit/type/string/path/script.js
 
-The type spirit.type.string.path: a path: it designates a folder and always starts with spirit (the box: "a path ... inside of SpiritOS, must always start with spirit") (goal/G48.4). Its test: `./script.js`.
+The type spirit.type.string.path: a path: it designates a folder and always starts with spirit (goal/G48.4). Its test: `./script.js`.
 
 ## What it is
 

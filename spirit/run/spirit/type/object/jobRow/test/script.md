@@ -1,6 +1,6 @@
 # spirit/type/object/jobRow/script.js
 
-The type spirit.type.object.jobRow (goal/G49.70, Andy: "I want NO duplicate types, i'd rather have row-types with optional members"): one row of spirit.job.search, key and label, and the answer of spirit.job.get, key and the job. label and job are each optional, so one type serves both.
+The type spirit.type.object.jobRow: one row of spirit.job.search, key and label, and the answer of spirit.job.get, key and the job. label and job are each optional, so one type serves both.
 
 ## Requirements
 

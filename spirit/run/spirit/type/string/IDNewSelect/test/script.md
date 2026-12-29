@@ -1,6 +1,6 @@
 # spirit/type/string/IDNewSelect/script.js
 
-The type spirit.type.string.IDNewSelect: a key that may be left empty: "" for none, else a key as spirit.type.string.IDNew takes (goal/G48.4; Andy: "<type>Select.js FIRST checks for "", and returns true if the value is "", it otherwise it lets <type>.js handle the check"). Its test: `./script.js`.
+The type spirit.type.string.IDNewSelect: a key that may be left empty: "" for none, else a key as spirit.type.string.IDNew takes. Its test: `./script.js`.
 
 ## What it is
 

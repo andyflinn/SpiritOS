@@ -1,6 +1,6 @@
 # spirit/type/object/contactForgotten/script.js
 
-The type spirit.type.object.contactForgotten (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a key taken out of the contacts: whether it was forgotten, and whether it stays blocked. It is the reply of `contact/forget.json`.
+The type spirit.type.object.contactForgotten: a key taken out of the contacts: whether it was forgotten, and whether it stays blocked. It is the reply of `contact/forget.json`.
 
 ## Requirements
 

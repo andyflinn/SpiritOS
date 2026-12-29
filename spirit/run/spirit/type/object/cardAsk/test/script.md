@@ -1,6 +1,6 @@
 # spirit/type/object/cardAsk/script.js
 
-The request type of spirit.relay.card, spirit.relay.claim, spirit.relay.config, spirit.relay.debug, spirit.relay.face, spirit.relay.invite, spirit.relay.join.confirm, spirit.relay.join, spirit.relay.monitor, spirit.relay.post, spirit.relay.relay.label, spirit.relay.remove.peer, spirit.relay.rename, spirit.relay.revoke, spirit.relay.search (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what those verbs ask for, as one type.
+The request type of spirit.relay.card, spirit.relay.claim, spirit.relay.config, spirit.relay.debug, spirit.relay.face, spirit.relay.invite, spirit.relay.join.confirm, spirit.relay.join, spirit.relay.monitor, spirit.relay.post, spirit.relay.relay.label, spirit.relay.remove.peer, spirit.relay.rename, spirit.relay.revoke, spirit.relay.search: what those verbs ask for, as one type.
 
 ## Requirements
 

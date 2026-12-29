@@ -1,6 +1,6 @@
 # spirit/type/object/appRow/script.js
 
-The type spirit.type.object.appRow (goal/G49.70, Andy: "search variants must supply their row definitions"): one row of spirit.app.search, keyed by the app's path.
+The type spirit.type.object.appRow: one row of spirit.app.search, keyed by the app's path.
 
 ## Requirements
 

@@ -1,6 +1,6 @@
 # spirit/type/object/offerRow/script.js
 
-The type spirit.type.object.offerRow (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): one pairing of an api and a provider. It is the reply of `provider/offer/get.json`.
+The type spirit.type.object.offerRow: one pairing of an api and a provider. It is the reply of `provider/offer/get.json`.
 
 ## Requirements
 

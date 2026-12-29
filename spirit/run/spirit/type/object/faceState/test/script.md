@@ -1,6 +1,6 @@
 # spirit/type/object/faceState/script.js
 
-The type spirit.type.object.faceState (goal/G49.70, Andy: no duplicate types): the answer of spirit.relay.face.state (face, loggedIn), face.login and face.logout (loggedIn).
+The type spirit.type.object.faceState: the answer of spirit.relay.face.state (face, loggedIn), face.login and face.logout (loggedIn).
 
 ## Requirements
 

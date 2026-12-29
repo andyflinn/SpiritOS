@@ -1,6 +1,6 @@
 # spirit/type/object/contactRow/script.js
 
-The type spirit.type.object.contactRow (goal/G49.70, Andy: "i hope that we can find a way where a contact.get returns the same type of objects as the search does", "I want NO duplicate types, i'd rather have row-types with optional members"): one row of spirit.contact.search, key and label, and the answer of spirit.contact.get, key, the person and the relay when it is one.
+The type spirit.type.object.contactRow: one row of spirit.contact.search, key and label, and the answer of spirit.contact.get, key, the person and the relay when it is one.
 
 ## Requirements
 

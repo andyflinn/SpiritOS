@@ -1,6 +1,6 @@
 # spirit/type/object/jobCancelAsk/script.js
 
-The request type of spirit.job.cancel, spirit.job.delete (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what those verbs ask for, as one type.
+The request type of spirit.job.cancel, spirit.job.delete: what those verbs ask for, as one type.
 
 ## Requirements
 

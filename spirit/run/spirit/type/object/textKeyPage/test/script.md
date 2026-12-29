@@ -1,6 +1,6 @@
 # spirit/type/object/textKeyPage/script.js
 
-The type spirit.type.object.textKeyPage (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a page of a search whose rows are keyed by a text: the rows, and whether more follow. It is the reply of `app/testicle/red.json`, `app/testicle/script.search.json`, `app/testicle/suite.search.json`, `app/testicle/testicle.search.json`, `bundle/entry/search.json`, `bundle/search.json`.
+The type spirit.type.object.textKeyPage: a page of a search whose rows are keyed by a text: the rows, and whether more follow. It is the reply of `app/testicle/red.json`, `app/testicle/script.search.json`, `app/testicle/suite.search.json`, `app/testicle/testicle.search.json`, `bundle/entry/search.json`, `bundle/search.json`.
 
 ## Requirements
 

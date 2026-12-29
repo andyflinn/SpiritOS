@@ -1,6 +1,6 @@
 # spirit/type/object/faceAsk/script.js
 
-The request type of spirit.contact.face (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what that verb asks for, as one type.
+The request type of spirit.contact.face: what that verb asks for, as one type.
 
 ## Requirements
 

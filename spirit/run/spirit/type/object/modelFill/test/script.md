@@ -1,6 +1,6 @@
 # spirit/type/object/modelFill/script.js
 
-The type spirit.type.object.modelFill (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): what a fill of the model list did: rows added, rows removed, and what failed. It is the reply of `app/agent/model.fill.json`.
+The type spirit.type.object.modelFill: what a fill of the model list did: rows added, rows removed, and what failed. It is the reply of `app/agent/model.fill.json`.
 
 ## Requirements
 

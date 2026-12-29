@@ -1,6 +1,6 @@
 # spirit/type/object/bundleEntryKey/script.js
 
-The type spirit.type.object.bundleEntryKey (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): an entry of a bundle: its owner, label and path. It is the reply of `bundle/entry/add.json`, `bundle/entry/delete.json`, `bundle/entry/get.json`.
+The type spirit.type.object.bundleEntryKey: an entry of a bundle: its owner, label and path. It is the reply of `bundle/entry/add.json`, `bundle/entry/delete.json`, `bundle/entry/get.json`.
 
 ## Requirements
 

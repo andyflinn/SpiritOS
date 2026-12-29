@@ -1,6 +1,6 @@
 # spirit/type/string/fileContent/script.js
 
-The type spirit.type.string.fileContent: a file's content, with no limit (Andy: "i allow "no limit" for spirit/type/string/fileContent/script.js") (goal/G48.4). Its test: `./script.js`.
+The type spirit.type.string.fileContent: a file's content, with no limit (goal/G48.4). Its test: `./script.js`.
 
 ## What it is
 

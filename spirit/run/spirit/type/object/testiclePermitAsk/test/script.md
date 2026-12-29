@@ -1,6 +1,6 @@
 # spirit/type/object/testiclePermitAsk/script.js
 
-The request type of spirit.app.testicle.permit (goal/G49.75, the box section "Signed time grants"; goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*): what that verb asks for, as one type.
+The request type of spirit.app.testicle.permit: what that verb asks for, as one type.
 
 ## Requirements
 

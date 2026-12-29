@@ -1,6 +1,6 @@
 # spirit/type/object/relayReceipt/script.js
 
-The type spirit.type.object.relayReceipt (goal/G49.70, Andy: no duplicate types): what a relay answers a packet posted to it, the answer of spirit.relay.post and of every verb of the relay's own (card, claim, join, join.confirm, face, search, rename, remove.peer, invite, revoke, config, debug, monitor, relay.label). from, text and sig come only when the answer is carried back on the post.
+The type spirit.type.object.relayReceipt: what a relay answers a packet posted to it, the answer of spirit.relay.post and of every verb of the relay's own (card, claim, join, join.confirm, face, search, rename, remove.peer, invite, revoke, config, debug, monitor, relay.label). from, text and sig come only when the answer is carried back on the post.
 
 ## Requirements
 

@@ -1,6 +1,6 @@
 # spirit/type/object/suiteVerdict/script.js
 
-The type spirit.type.object.suiteVerdict (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a suite's verdict for one script: script, suite and success. It is the reply of `app/testicle/suite.set.json`.
+The type spirit.type.object.suiteVerdict: a suite's verdict for one script: script, suite and success. It is the reply of `app/testicle/suite.set.json`.
 
 ## Requirements
 

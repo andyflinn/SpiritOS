@@ -1,6 +1,6 @@
 # spirit/type/object/started/script.js
 
-The type spirit.type.object.started (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): an answer saying whether a run was started. It is the reply of `app/pullorigin/run.json`, `app/pushorigin/run.json`, `app/testicle/job/publishdata/run.json`, `app/testicle/run.all.json`, `app/testicle/run.json`, `job/peerbranchsearch/run.json`.
+The type spirit.type.object.started: an answer saying whether a run was started. It is the reply of `app/pullorigin/run.json`, `app/pushorigin/run.json`, `app/testicle/job/publishdata/run.json`, `app/testicle/run.all.json`, `app/testicle/run.json`, `job/peerbranchsearch/run.json`.
 
 ## Requirements
 

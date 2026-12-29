@@ -1,6 +1,6 @@
 # spirit/type/object/claimedSeat/script.js
 
-The type spirit.type.object.claimedSeat (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a seat claimed on a relay: the public label and key, when, the card, and whether it is this node's. It is the reply of `contact/claim.json`.
+The type spirit.type.object.claimedSeat: a seat claimed on a relay: the public label and key, when, the card, and whether it is this node's. It is the reply of `contact/claim.json`.
 
 ## Requirements
 

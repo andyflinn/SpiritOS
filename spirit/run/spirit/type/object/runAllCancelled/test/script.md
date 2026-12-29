@@ -1,6 +1,6 @@
 # spirit/type/object/runAllCancelled/script.js
 
-The type spirit.type.object.runAllCancelled (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): whether a Run All was going and was cancelled. It is the reply of `app/testicle/run.all.cancel.json`.
+The type spirit.type.object.runAllCancelled: whether a Run All was going and was cancelled. It is the reply of `app/testicle/run.all.cancel.json`.
 
 ## Requirements
 

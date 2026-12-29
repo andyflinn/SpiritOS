@@ -1,6 +1,6 @@
 # spirit/type/object/saveAsk/script.js
 
-The request type of spirit.fs.save (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what that verb asks for, as one type.
+The request type of spirit.fs.save: what that verb asks for, as one type.
 
 ## Requirements
 

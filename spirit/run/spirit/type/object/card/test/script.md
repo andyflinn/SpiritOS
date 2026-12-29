@@ -1,6 +1,6 @@
 # spirit/type/object/card/script.js
 
-The type spirit.type.object.card (goal/G49.70, Andy: "MUST be defined - spirit.type.object.card", "I want NO duplicate types, i'd rather have row-types with optional members"): the answer of spirit.card, the whole card, and of spirit.set.name and spirit.set.description, the one member each changed. So every member is optional.
+The type spirit.type.object.card: the answer of spirit.card, the whole card, and of spirit.set.name and spirit.set.description, the one member each changed. So every member is optional.
 
 ## Requirements
 

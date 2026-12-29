@@ -1,8 +1,7 @@
 # spirit/type/string/descriptionSelect/script.js
 
 The type spirit.type.string.descriptionSelect: the words a search narrows by: empty for all, else a description as
-spirit.type.string.description is (goal/G48.4, Q22; Andy: "isn't description enough?", "description, 128 bytes for a search
-string is plenty"). It takes the place of lineSelect, which went with line.js. Its test: `./script.js`.
+spirit.type.string.description is. It takes the place of lineSelect, which went with line.js. Its test: `./script.js`.
 
 ## What it is
 
