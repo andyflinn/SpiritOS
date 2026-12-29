@@ -1,7 +1,6 @@
 # spirit/net/client/script.js — its own test
 
-What a client knows of the net branch (goal/G41.28; Andy: *"WSL, make sure you assert that every branch in the api
-tree HAS a clientCacheManager"*). Owed since the rule *"every production script has its own test"* (goal/G47.1, box v72). It runs as it does, in a window of its own beside the real
+What a client knows of the net branch: every branch has a client cache manager, and this is the net branch's. It runs as it does, in a window of its own beside the real
 `spirit/client/script.js`, which it writes into; in node it comes with its branch's interface, `spirit/net/script.js`, the one script that requires it.
 
 net.fetch answers one fetch the node made for the caller, not a row anyone reads again.

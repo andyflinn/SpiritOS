@@ -1,8 +1,7 @@
 # spirit/grant/client/script.js — its own test
 
-What a client knows of a node's grants (goal/G49.21, box v24): the rows of node.db's grant table, from the node's job
-`spirit.grant`, each grant given or taken back. Owed since the rule *"every production script has its own test"*
-(goal/G47.1, box v72). It runs beside the real `spirit/client/script.js`; the test reads through its reads alone.
+What a client knows of a node's grants: the rows of node.db's grant table, from the node's job
+`spirit.grant`, each grant given or taken back. It runs beside the real `spirit/client/script.js`; the test reads through its reads alone.
 
 - In node, `spirit.requireScript('spirit/grant/script.js')` brings it, the one script that requires it, and it stands at
   `spirit.grant.client`.

@@ -1,8 +1,7 @@
 # spirit/streamSink/script.js — its own test
 
 `createStreamSink(res, opts)`, the sink a relay hands `relay.js` for one held stream, and the one place that notices a
-reader that stopped reading (R35). Owed since the rule *"every production script has its own test"* (goal/G47.1, the
-cycle "the top 10 reds of Andy's testicle", 8).
+reader that stopped reading.
 
 The held response is a hand that keeps what is done to it; its unread backlog (`writableLength`) is set by the test.
 
@@ -13,7 +12,7 @@ The held response is a hand that keeps what is done to it; its unread backlog (`
   and writes nothing.
 - With no cap given the cap is `limits.STREAM_BACKLOG_MAX`: at it nothing is cut, one byte past it is.
 - `sayGoingAway(sinks, backInMs)`: a `retry:` hint to each sink, then a close of each (the FIN behind the hint), counting
-  those told; bounded 0 to an hour (here since goal/G49.37, so a plain node loads no relay module to say it).
+  those told; bounded 0 to an hour; it lives here so a plain node loads no relay module to say it.
 
 ## What its test must try to break
 

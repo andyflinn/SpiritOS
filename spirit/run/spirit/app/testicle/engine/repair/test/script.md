@@ -1,6 +1,6 @@
 # spirit/app/testicle/engine/repair/script.js
 
-testicle's repair of its world before each suite (goal/G49.70, Andy: *"the risk of using the common, provided node is: all following tests might fail if the node is not repaired for every suite"*, *"and extra tabs are cleared before every suite"*).
+testicle's repair of its world before each suite: the common, provided node is repaired for every suite, so a broken node does not fail all the tests that follow, and extra tabs are cleared before every suite.
 
 `repair(env)` takes the world's environment (SPIRIT_MOUNT_BASE, SPIRIT_MOUNT_RUN, SPIRIT_CHROME_PORT) and:
 

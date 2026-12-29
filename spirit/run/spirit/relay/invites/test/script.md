@@ -1,8 +1,7 @@
 # spirit/relay/invites/script.js — its own test
 
-The relay's invites, the `invites` table in `node.db` (goal/G49.43): a waiting room, not a guestbook (Andy: *"as soon as that label
-claims itself and deposits its key, the label must be deleted from invites, and move to the key."*). Owed since the
-rule *"every production script has its own test"* (goal/G47.1, box v72). Run in process on a scratch root.
+The relay's invites, the `invites` table in `node.db`: a waiting room, not a guestbook. As soon as a label claims
+itself and deposits its key, the label is deleted from invites and moves to the key. Run in process on a scratch root.
 
 - `normalizeDays`: whole days 1-15; nothing, zero or junk is 7. `normalizeToken` trims. `newToken`: 32 hex, new each
   time.
@@ -11,7 +10,7 @@ rule *"every production script has its own test"* (goal/G47.1, box v72). Run in 
 - `match`: ok with the invite for its token and label; 403 `invite required`, `invite not found`,
   `invite label mismatch`, `invite expired`.
 - `consume`: answers the row and deletes it, so a spent token is `invite not found`; null for an unknown token.
-- `revokeInvite` (Andy: *"we need revokeInvite(label)"*): every invite of that label, unclaimed ones too, the count
+- `revokeInvite(label)`: every invite of that label, unclaimed ones too, the count
   answered; no label revokes nothing.
 - `sweepExpired`: removes the expired, keeps the live, at the time given or now.
 

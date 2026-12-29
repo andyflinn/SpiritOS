@@ -1,15 +1,14 @@
 # spirit/contact/engine/script.js
 
-The owner's acts on the contacts, rows of the one table (`contact` in node.db, goal/G49.43): where the star comes from, and the verb that
-sets 😏. This test holds one part of it (goal/G47.4).
+The owner's acts on the contacts, rows of the one table (`contact` in node.db): where the star comes from, and the verb that
+sets 😏. This test holds one part of it.
 
 ## Requirements
 
-The box, v33: *"the star is shown as before on nodes and relays and is set only by true ownership (the signed card names
-this node as owner); no button or verb changes it"*, *"😏 is the row field faceable, set by the new verb contact.faceable
-{key, faceable}, for a relay this node holds a seat on only; it does what own did"*, *"contact.own goes"*. Andy: *"it needs
-TWO fucking fields, - one signifying \"mine\" and not changeable by the ui or a verb. - and \"faceable\", settable by a user,
-with a verb by the same fucking name."*
+The star is shown on nodes and relays and is set only by true ownership (the signed card names this node as owner); no button
+or verb changes it. 😏 is the row field faceable, set by the verb contact.faceable {key, faceable}, for a relay this node holds a
+seat on only. There is no verb contact.own. A row has two fields: `mine`, not changeable by the UI or a verb, and `faceable`,
+settable by a user, with a verb of the same name.
 
 - **The star is the card's owner.** `setCard` keeps a valid signed card and sets `mine`: on when the card names this node's
   key as its owner, off when a newer card names another or nobody.

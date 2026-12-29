@@ -1,10 +1,9 @@
 # spirit/app/testicle/job/analyze/script.js — its own test
 
-THE ANALYSIS OF ONE RED, A TOOL SCRIPT (goal/G49.6, box v15; Andy: "analyze, the verb goes, and analyze becomes a tool
-script at spirit/app/testicle/job/analyze/script.js", "analyze is a developer tool and maybe can be invoked directly by
-agents, so no waiting for or interrupting the server"). The box: "its checks are its own suite ... run on a copied
-database". A scratch run root holds a planted testicle.db; the script is started in it, as an agent starts it in its own
-node's tree, handed a red or none, and what it prints is judged against the box's own words.
+THE ANALYSIS OF ONE RED, A TOOL SCRIPT at spirit/app/testicle/job/analyze/script.js; there is no analyze verb. It is a
+developer tool agents may invoke directly, so it neither waits for nor interrupts the server. Its checks are its own suite,
+run on a copied database. A scratch run root holds a planted testicle.db; the script is started in it, as an agent starts it
+in its own node's tree, handed a red or none, and what it prints is judged against these checks.
 
 ## What it judges
 

@@ -1,6 +1,6 @@
 # spirit/provider — its tests
 
-The provider table branch, `spirit.provider` (goal/G49.47): outside services are reached through providers. Judged on the provided node at its one door. The names are the item's box's.
+The provider table branch, `spirit.provider`: outside services are reached through providers. Judged on the provided node at its one door.
 
 ## Requirements
 
@@ -12,10 +12,9 @@ The provider table branch, `spirit.provider` (goal/G49.47): outside services are
 - `set {id, ...}` answers `{id}` and changes what it names; secrets not named are kept.
 - `search {text}` answers `{items, more}`, every row ranked by the words; a row whose label holds the text comes first.
 - `delete {id}` answers `{id}`.
-- Rows and secrets are kept in the node store: a fresh open of it in the suite process finds them; the testicle-provided node is never restarted (Andy, 2026-12-23, Q51 and Q52: "yes").
-
+- Rows and secrets are kept in the node store: a fresh open of it in the suite process finds them; the testicle-provided node is never restarted.
 - `add` and `set` take `refuseMultipleRequests`, yes or no, no by default; `get` and `search` answer it; a `set` not
-  naming it keeps it (goal/G49.49, box point 13).
+  naming it keeps it.
 
 ## What its test must try to break
 

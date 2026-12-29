@@ -1,7 +1,7 @@
 # spirit/sendMail/mailgun/script.js — its own test
 
-A sendMail driver: Mailgun (goal/G30.2). `create(settings, fetch)` answers `{ send }` or null; `send` is one HTTPS post
-per mail. Owed since the rule *"every production script has its own test"* (goal/G47.1, box v72). Every send goes to a
+A sendMail driver: Mailgun. `create(settings, fetch)` answers `{ send }` or null; `send` is one HTTPS post per mail.
+Every send goes to a
 planted fetch; the settings and key are made up, and the platform fetch refuses anything past the loopback.
 
 - `create`: null with no url, a url that is not https, no domain or no key; `{ send }` over good settings.

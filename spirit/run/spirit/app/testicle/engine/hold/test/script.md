@@ -1,6 +1,6 @@
 # Who holds a red script
 
-goal/G49.75. The module is `../script.js`, its test `./script.js`. Testicle's verb script.hold decides with it whether a hold is taken, answered, refused or cleared; the verb itself checks the script and writes the row. The engine's own suite checked these through a second testicle; Andy, 2026-12-23, Q52: *"yes"* to checking the engine's rules directly.
+The module is `../script.js`, its test `./script.js`. Testicle's verb script.hold decides with it whether a hold is taken, answered, refused or cleared; the verb itself checks the script and writes the row. Its rules are checked directly, by calling it.
 
 `decide({ by, since, red, asker, holder, now })`: `by` and `since` the row's holder and when it was taken, `red` whether the script holds a current red, `asker` the key asking, `holder` the holder asked for (left out to ask who holds it). It answers what the verb does:
 

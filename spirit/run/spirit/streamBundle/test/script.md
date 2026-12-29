@@ -1,8 +1,7 @@
-# spirit/streamBundle/script.js — its tests (goal/G48.7)
+# spirit/streamBundle/script.js — its tests
 
-Andy: *"spirit/server/app/script.js and console would need to share the module that unpacks the collated stream packages, i
-would NOT want that to be done in two places"*; Q1: *"the module is spirit/streamBundle/script.js"*. The box: one module, both
-halves of a bundle and nothing else.
+spirit/server/app/script.js and the console share this one module to pack and unpack the collated stream bundles; the
+unpacking is never done in two places. The module holds both halves of a bundle and nothing else.
 
 A delivery is the bundle's JSON as the json string of a listener request, and its room is the app server's own: half a
 sealed packet less 512 bytes for its envelope (`BUNDLE_ROOM` in spirit/server/app/script.js).
@@ -26,4 +25,4 @@ sealed packet less 512 bytes for its envelope (`BUNDLE_ROOM` in spirit/server/ap
 - it parses no delivery's json itself;
 - it packs with the module and keeps no bundleOf of its own.
 
-The app server's own suite stays green on the build; the console's use comes with goal/G48.6.
+The app server's own suite stays green.

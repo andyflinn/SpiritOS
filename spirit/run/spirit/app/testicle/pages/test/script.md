@@ -1,6 +1,6 @@
 # spirit/app/testicle/pages — the mount page
 
-goal/G49.60, issue 14. Andy: *no hook; the page is a file*. Its test is `./script.js`; the module is `../script.js`.
+No hook: the page is a file. Its test is `./script.js`; the module is `../script.js`.
 
 ## Requirements
 
@@ -11,9 +11,9 @@ goal/G49.60, issue 14. Andy: *no hook; the page is a file*. Its test is `./scrip
 
 ### What its test must try to break
 
-On a held lab node: the mount page is served as 200 text/html; a page opened with a module mounts it and reports mounted; a module with no file, or one that climbs out of `spirit/`, reports failed. These checks, and the report checks below, borrow lab nodes and open Chrome pages, so they run in the restart suite, `spirit/testicle/restart/test/script.js`, under this script (Andy, 2026-12-25: *"IT IS START/STOP TESTS (NOT SUITES) THAT SHOULD BE MOVED THERE"*).
+On a held lab node: the mount page is served as 200 text/html; a page opened with a module mounts it and reports mounted; a module with no file, or one that climbs out of `spirit/`, reports failed. These checks, and the report checks below, borrow lab nodes and open Chrome pages, so they run in the restart suite, `spirit/testicle/restart/test/script.js`, under this script: these start/stop checks run there, not this whole suite.
 
-## The report tells the classifier what it needs (goal/G49.70)
+## The report tells the classifier what it needs
 
 The classifier loads each script once, on this page, and classifies from that load, so the report says what the classifier read from a page of its own:
 

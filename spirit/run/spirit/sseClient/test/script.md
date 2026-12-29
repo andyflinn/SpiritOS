@@ -1,7 +1,6 @@
 # spirit/sseClient/script.js — its own test
 
-`connect(opts)`: reading Server-Sent Events, a parser and a reconnect loop. Owed since the rule *"every production script
-has its own test"* (goal/G47.1, the cycle "the top 10 reds of Andy's testicle", 9). Its fetch, timers and randomness are
+`connect(opts)`: reading Server-Sent Events, a parser and a reconnect loop. Its fetch, timers and randomness are
 handed in; a timer is kept, not run, so each wait asked for is read.
 
 - A stream of two events with heartbeats, then its end: fetched at its url with the headers its function gives; open said

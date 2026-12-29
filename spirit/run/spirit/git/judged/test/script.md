@@ -1,12 +1,12 @@
 # spirit/git/judged/script.js — its own test
 
-The repository's pre-commit hook (goal/G49.75). Andy: *"WSL, make and assert the existence of a commit hook that makes sure a test has verified a production script as ALL-GREEN, against the hash of the file that is being committed."*
+The repository's pre-commit hook: it makes sure a test has verified a production script as all green, against the hash of the file being committed.
 
 ## Requirements
 
 - `spirit/git/hook/`, the folder every node points its clone's `core.hooksPath` at when it starts (`spirit/git/hook/script.js`, `install`), holds `pre-commit`: a shell script git runs before every commit, which starts this script through the server script's `--run`.
 - Started, it looks at the commit being made in the repository it is started in. In a clone whose origin is not github.com/andyflinn/SpiritOS (https or ssh), it passes: labs are free, as for the pre-push hook.
-- In a clone of SpiritOS, every staged `.js` under `spirit/run`, not vendored, not in a state folder, is judged (Andy, goal/G49.75: *"refusing commit *.js is what i NEED NOW"*). A production script, or a rule under spirit/testicle/test, must have been judged by that clone's own testicle, in its database under the clone's `spirit/run`:
+- In a clone of SpiritOS, every staged `.js` under `spirit/run`, not vendored, not in a state folder, is judged, and refused when it fails. A production script, or a rule under spirit/testicle/test, must have been judged by that clone's own testicle, in its database under the clone's `spirit/run`:
   - no suite of it still owed;
   - at least one current row, and every current row, cognitive jobs' rows left out, judged on the sha256 of the very file being committed, as testicle hashes a script;
   - every one of those rows green.

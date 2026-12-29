@@ -1,8 +1,6 @@
 # spirit/bundle/entry/server/script.js — its own test
 
-The spirit.bundle.entry branch's node work: a bundle's entries (goal/G49.39, box v12; Andy: *"ANY REFERENCE TO A BRANCH OTHER THAN
-BY spirit-path is absolutely and profoundly IDIOTIC"*, *"wsl wins, and it is equivalent to what exists without the fucking
-numbers"*). Judged on a scratch node at its one door.
+The spirit.bundle.entry branch's node work: a bundle's entries, a branch referred to by its spirit path only, never by a number. Judged on a scratch node at its one door.
 
 ## Requirements
 

@@ -1,10 +1,8 @@
 # spirit/relay/script.js — its own test
 
-The spirit.relay branch (goal/G49.25, box v25: *"the api portion of the spirit.relay branch is removed from
-spirit/relay/processor and implemented properly as a system branch in the tree"*; *"the entire set of relay verbs moves into
-spirit.relay.<verb>, with only ONE, SINGLE door: /spirit"*): every verb the relay mounts for the branch, each argument with its
-rule (`?` optional). Owed since the rule *"every production script has its own test"* (goal/G47.1, box v72). Its verbs and
-their arguments are read from it, never listed in the test.
+The spirit.relay branch, a system branch in the tree, apart from spirit/relay/processor: the entire set of relay verbs
+is spirit.relay.<verb>, with only one door, /spirit. This test covers every verb the relay mounts for the branch, each
+argument with its rule (`?` optional). Its verbs and their arguments are read from it, never listed in the test.
 
 ## Requirements
 
@@ -18,8 +16,9 @@ their arguments are read from it, never listed in the test.
   it does not declare is no-such-verb there.
 - Called with no arguments, a verb with a required argument is refused 400 bad-request, naming one of the arguments it declares
   required; a verb that requires none is never refused for an argument.
-- On a node it is no branch (box v25: *"the fs watcher, when !spirit.IS_RELAY, will never mark spirit.relay as a branch"*): a
-  scratch node answers each verb it declares as no such verb.
+- On a node it is no branch: the fs watcher, when `!spirit.IS_RELAY`, never marks spirit.relay as a branch, and a
+  scratch node answers each verb it declares as no such verb. That check and the scratch node it runs on are in
+  spirit/testicle/restart, the start/stop suite; nodes are started and stopped only there.
 
 ## What its test must try to break
 

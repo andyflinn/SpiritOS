@@ -10,8 +10,7 @@ back through the log's own readers, the store closed and opened again.
 ### The module
 
 - It exports `createTrafficLog(opts)`, `opts` `{ rootDir, relayMode, now }`; the log it answers has `note`, `read`,
-  `size`, `arrivals`, `untaken`, `byHash` and `taken`. It has no `ownerEvents`: owner events are kept nowhere
-  (goal/G47.1, Q16).
+  `size`, `arrivals`, `untaken`, `byHash` and `taken`. It has no `ownerEvents`: owner events are kept nowhere.
 
 ### No store, and a broken one
 

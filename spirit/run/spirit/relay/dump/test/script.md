@@ -1,7 +1,6 @@
 # spirit/relay/dump/script.js — its own test
 
-What a relay holds, asked over SSH, read-only. Owed
-since the rule *"every production script has its own test"* (goal/G47.1, box v72). A relay's node.db is made on a scratch root
+What a relay holds, asked over SSH, read-only. A relay's node.db is made on a scratch root
 with this tree's relayStore.js, owner.json beside it, and `run(rootDir, args, out)` is called in process.
 
 - No verb: the counts, members and invites, exit 0.

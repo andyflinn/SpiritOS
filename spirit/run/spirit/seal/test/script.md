@@ -1,8 +1,7 @@
 # spirit/seal/script.js — its own test
 
-What the relay carries and cannot read (cycle 10, R4): ephemeral-static X25519, HKDF-SHA256, AES-256-GCM, sender and
-recipient bound in as associated data. Owed since the rule *"every production script has its own test"* (goal/G47.1,
-box v71, 8). Pure, so each test makes its own keys in process.
+What the relay carries and cannot read: ephemeral-static X25519, HKDF-SHA256, AES-256-GCM, sender and recipient bound
+in as associated data. Pure, so each test makes its own keys in process.
 
 - `seal`: the wire object `{ sealed: 1, e, n, c }`, a 12-byte nonce; the text is not readable in it; each seal its own
   throwaway key, nonce and ciphertext. Null, never a plaintext, with no recipient key, a bad one, or no sender or

@@ -1,9 +1,9 @@
 # spirit/element/nodeInfo/script.js
 
-What this node says about itself, an element (goal/G43.24, requirement 6; Q2, Andy: *"nodeInfo is fine."*): all of Info.
-The Info app is its wrapper (`spirit/app/info/element/script.js`, Andy: *"no i want those apps to basically be wrappers for
-spirit/element/ things...."*). Its test is `./script.js`, the one test file of nodeInfo.js; the rotate key dialog opening over Info on a real page is
-judged in its rotate part (once `./nodeInfo-rotate.js`), the sections below.
+What this node says about itself, an element: all of Info.
+The Info app is its wrapper (`spirit/app/info/element/script.js`): such apps are wrappers for spirit/element/ things. Its test
+is `./script.js`, the one test file of nodeInfo.js; the rotate key dialog opening over Info on a real page is judged in its
+rotate part, the sections below.
 
 ## Requirements
 
@@ -12,35 +12,33 @@ judged in its rotate part (once `./nodeInfo-rotate.js`), the sections below.
   `callDialog` of the old shell.
 - **It loads what it uses itself** (rule/26), through `spirit.requireScript`: `spirit/element/changeMyLabel/script.js`,
   `changeMyDescription.js`, `joinForm.js`, `faceForm.js`, `rowForm.js` and `panel.js`; `spirit/element/rotateKey/script.js` only
-  when the dialog is opened. A part refused, it says that part's error, `<path> could not be loaded: <reason>` (goal/G49.75: a use finding its part's error writes the error's message in its place).
-- **What it needs, it gets itself** (Andy: *"every fucking element gets the interfaces it needs"*): the spirit object's
+  when the dialog is opened. A part refused, it says that part's error, `<path> could not be loaded: <reason>` (a use finding its part's error writes the error's message in its place).
+- **What it needs, it gets itself**: every element gets the interfaces it needs. The spirit object's
   branches (`spirit.required.spirit.node.api.card`, contact.search and contact.get, through `spirit.readyPromise` and `spirit.callOutcome`); no api, no
   `api.verb`, no `peerPost`.
 - **The page**: it empties its container and draws one fill box: the heading *What this node says about itself*, the
   note *Anybody who asks this node is told these two things, whether or not you have ever met. Nothing else about this
   box is answered to a stranger.*, then a slot each for the name, the description, what it says, the email form, the face
   form and the rotate row.
-- **Its two fields are the two elements** (goal/G41.6): changeMyLabel in the name slot, changeMyDescription in the
+- **Its two fields are the two elements**: changeMyLabel in the name slot, changeMyDescription in the
   description slot, each made with its container alone (no api handed); each holds its own rule, check and save.
-- **The card**: it requires the node branch's interface (`spirit.requireScript('spirit/script.js')`, the spirit branch since goal/G49.23, which brings its data.js; no data.js
+- **The card**: it requires the node branch's interface (`spirit.requireScript('spirit/script.js')`, the spirit branch, which brings its data.js; no data.js
   itself), asks `spirit.required.spirit.node.api.card({})`
-  once and keeps the answer in `spirit.required.spirit.data.node.data.card` (goal/G41.28), from which each field draws itself. A refusal
+  once and keeps the answer in `spirit.required.spirit.data.node.data.card`, from which each field draws itself. A refusal
   is said in the node's words and nothing is kept; no answer is said as *node.card did not answer*.
-- **No key is shown** (goal/G40.10; Andy: *"remove ANY indication of keys from all user interfaces"*): neither the
-  node's nor a relay's.
+- **No key is shown**, no indication of keys in any user interface: neither the node's nor a relay's.
 - **The two forms**: the email form (`joinForm.mount`) above the face form (`faceForm.mount`), each in its slot, over the
-  relays this node holds a seat on: from contact.search and contact.get (goal/G49.11), only a row claimed or owned whose roll names the
+  relays this node holds a seat on: from contact.search and contact.get, only a row claimed or owned whose roll names the
   relay's key. The email form picks among them (`pick: 'seated'`); neither is handed an escape (each escapes with
-  `spirit.escapeHtml` itself, goal/G43.24); the face form is
+  `spirit.escapeHtml` itself); the face form is
   handed a `reload` that asks contact.search again and draws both forms again. The relays land when they land: the fields
   and the card do not wait for them. contact.search refused, both forms are drawn over no relay and nothing throws.
-- **"What each relay calls you" is dropped** (Andy, 2026-10-27): no relay table, no push of a saved name to every relay,
+- **There is no "What each relay calls you"**: no relay table, no push of a saved name to every relay,
   no rename.
 - **Nothing ticks**: no timer; nothing changes without this element asking.
-- **The key rotation is a rowForm** (goal/G41.27; Andy: *"[🆘] [Rotate this node's cipher key]"*): one, in the rotate
+- **The key rotation is a rowForm**, `[🆘] [Rotate this node's cipher key]`: one, in the rotate
   slot, its icon 🆘, its button `Rotate this node's cipher key`, its span empty; no button of its own. Pressing it rotates
-  nothing; it opens the rotate key dialog (`spirit/element/rotateKey/script.js`) as a layer over Info (Andy: *"it's just a panel
-  that opens exactly overtop of the calling panel, new-shell-style."*, *"like fstat"*), key `rotateKey`, 🆘 and the
+  nothing; it opens the rotate key dialog (`spirit/element/rotateKey/script.js`) as a layer over Info, a panel that opens exactly over the calling panel, new-shell-style, as fstat does; key `rotateKey`, 🆘 and the
   label *Rotate this node's cipher key*:
   - through the mounter's stack, `opts.open(key, spec)`, when it is handed one; it then makes no stack of its own;
   - otherwise through its own panel.js stack, `spirit.elements.panel.create(its box, its page)`, so the layer covers all
@@ -59,53 +57,53 @@ judged in its rotate part (once `./nodeInfo-rotate.js`), the sections below.
 - A key shown anywhere.
 - A rotate button that rotates, opens the old shell's dialog, opens outside the mounter's stack when handed one, or
   makes its own stack beside the mounter's.
-- The relay table, the push or the rename back in the file; a timer.
+- The relay table, the push or the rename in the file; a timer.
 
 ## Info's two relay forms
 
-goal/G43.27, requirements 9 and 10, the forms part of `spirit/run/spirit/element/nodeInfo/test/script.js` (once `nodeInfo-forms.js`).
+The forms part of `spirit/run/spirit/element/nodeInfo/test/script.js`.
 
-Andy: "setting a star on a relay is what makes the face-form appear in \"info\", the email form must always show in \"info\"".
+Setting a relay faceable is what makes the face form appear in "info"; the email form always shows in "info".
 
-nodeInfo.js runs on a bare window, with the real joinForm.js and faceForm.js. The rowForm is a stand-in. contact.search and contact.get answer as the contact branch's own `status` does: `{ status, text, body: { rows, ... } }`. Its rows are a seat on A (claimed), one on O (owned), and B, which is only listed. A star is a row's `mine`, the field faceForm reads (faceForm.js:33).
+nodeInfo.js runs on a bare window, with the real joinForm.js and faceForm.js. The rowForm is a stand-in. contact.search and contact.get answer as the contact branch's own `status` does: `{ status, text, body: { rows, ... } }`. Its rows are a seat on A (claimed), one on O (owned), and B, which is only listed. Faceable is a row's `faceable`, the field faceForm reads.
 
 ### Requirements
 
 - **9. The email form always shows.**
-  - It shows with seats and no star.
-  - It shows with A starred.
+  - It shows with seats and none faceable.
+  - It shows with A faceable.
   - It shows with no seat on any relay.
-- **10. The face form only for a starred relay.**
-  - With no relay starred, there is no face form.
-  - With A starred, the face form shows, and it offers A alone.
+- **10. The face form only for a faceable relay.**
+  - With no relay faceable, there is no face form.
+  - With A faceable, the face form shows, and it offers A alone.
 
 ## spirit/element/nodeInfo/script.js: all of Info in one element
 
-goal/G43.24, requirement 6. Its test is the parts part of `./script.js` (once `./nodeInfo-parts.js`): nodeInfo.js read as it is, comments stripped.
+Its test is the parts part of `./script.js`: nodeInfo.js read as it is, comments stripped.
 
-Andy: *"i just moved them, didn't fix the manifest."*, *"no i want those apps to basically be wrappers for spirit/element/ things...."*, and *"box that these apps must mount in the new format of the new shell."*
+Such apps are wrappers for spirit/element/ things, and mount in the new format of the new shell.
 
 ### Requirements
 
-- Info's own parts move into `spirit/element/nodeInfo/script.js` (Q2: *"nodeInfo is fine."*): it is there, it asks contact.search, contact.get and node.card, and it draws the rotate button.
+- Info's own parts are in `spirit/element/nodeInfo/script.js`: it is there, it asks contact.search, contact.get and node.card, and it draws the rotate button.
 
 ## The rotate key dialog, an element over Info
 
-goal/G43.24, requirement 8. Its test is the rotate part of `./script.js` (once `./nodeInfo-rotate.js`): the tree read as it is, then a real node on a lab node reset to the files under test (goal/G47.3) (tracked and new, not ignored) and real clicks in a real Chrome on `/face.html`, Info opened from its tile in the shell app. No key is rotated: the page's `node.rotateCipher` is replaced by a recorder that refuses, and the node's card is compared before and after. The dialog's own test moves to `../../rotateKey/test/script.js`; this one judges the move and the opening.
+Its test is the rotate part of `./script.js`: the tree read as it is, then a real node on a lab node reset to the files under test (tracked and new, not ignored) and real clicks in a real Chrome on `/face.html`, Info opened from its tile in the shell app. No key is rotated: the page's `node.rotateCipher` is replaced by a recorder that refuses, and the node's card is compared before and after. The dialog's own test is `../../rotateKey/test/script.js`; this one judges where it stands and the opening.
 
-Andy, on "Info's rotate button opens the old shell's dialog": *"not good."* *"do it right!"* And: *"it's just a panel that opens exactly overtop of the calling panel, new-shell-style."*, *"like fstat"*.
+Info's rotate button does not open the old shell's dialog: the dialog is a panel that opens exactly over the calling panel, new-shell-style, as fstat does.
 
 ### Requirements
 
-#### The move
+#### No old shell dialog
 
 - nodeInfo opens no dialog of the old shell: no `callDialog` in `spirit/element/nodeInfo/script.js`.
-- The move itself is done (the old folder gone with `shell/`, its test moved): its checks are dropped (goal/G47.1). The element alone, its explanation, its button and its arming, is `../../rotateKey/test/script.js`'s own test; here it is judged over Info.
+- The element alone, its explanation, its button and its arming, is `../../rotateKey/test/script.js`'s own test; here it is judged over Info.
 
 #### Over Info, through panel.js
 
 - Info's Rotate this node's cipher key opens the dialog: its explanation shows and Info's name and description fields are out of view.
-- *"like fstat"*: as file opens fstat, over all of the one that opens it, its bar too (the file suite's "one bar in view"): one bar in view, not Info's, and one panel.js close (`.app-container-close`) in view.
+- Like fstat: as file opens fstat, over all of the one that opens it, its bar too (the file suite's "one bar in view"): one bar in view, not Info's, and one panel.js close (`.app-container-close`) in view.
 - The layer shows Rotate the key; one press arms it and rotates nothing.
 - Its ✕ shows Info again, the dialog out of view, and Info's bar is the one in view again.
 - The node's card is as it was.

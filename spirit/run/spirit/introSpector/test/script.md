@@ -1,12 +1,10 @@
 # No branch writes its folder, a core file least of all
 
-goal/G43.23, item 1, and goal/G43.20. Its test is `./script.js`: a real node on a scratch copy of the
-tracked files, asked as the owner at its own loopback door, the desk app turned on for it.
+Its test is `./script.js`: a real node on a scratch copy of the tracked files, asked as the owner at its own loopback
+door, the desk app turned on for it.
 
-The box of goal/G43.23: *"core files unprotected: a branch's FS.saveFile / deleteFile (introSpector.js) never asks
-fileWritable, so it can overwrite any api.js or app code (G30.21)."* goal/G43.20 took the FS set off every branch (Andy:
-*"those owner only FS verbs are no longer needed, because not the api ID spirit.fs or spirit.api.desk ARE the path to all
-those files"*), so a branch's files are written through `spirit.fs` alone, behind `fileWritable`.
+No branch carries owner-only FS verbs: `spirit.fs` is the path to all files, so a branch's files are written through
+`spirit.fs` alone, behind `fileWritable`, and no branch can overwrite an api.js or app code.
 
 ## Requirements
 

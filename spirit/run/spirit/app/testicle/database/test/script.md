@@ -1,12 +1,12 @@
 # spirit/app/testicle/database/script.js
 
-The one place testicle's database is named and opened (goal/G49.75, Andy: *"assert that functionalty is reached via an exposed interface, module level or branch level"*). Owed classifications were counted three ways in three places, one of them publishdata's own query on testicle.db; the general rule of database owners (83089006b) names this script the owner of testicle.db. The engine, publishdata and the analyze job open it here and hand the database to testicle's table scripts.
+The one place testicle's database is named and opened: that functionality is reached through this exposed interface. The general rule of database owners names this script the owner of testicle.db. The engine, publishdata and the analyze job open it here and hand the database to testicle's table scripts.
 
     file(dir) -> the path of testicle.db in dir, or in testicle's data folder of this run when dir is left out
     open({ dir, readOnly, busyMs }) -> a DatabaseSync on that file, its busy timeout busyMs (5000 when left out);
                                        with readOnly, null when the file is not there, and nothing is made;
                                        a writable open sets WAL and synchronous NORMAL, as spirit/nodeStore does: a commit
-                                       waits on no disk flush (one per committed result made every suite wait on the disk)
+                                       waits on no disk flush (one per committed result would make every suite wait on the disk)
 
 Node only.
 

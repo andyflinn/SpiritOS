@@ -1,12 +1,11 @@
 # spirit/sendMail/script.js — its own test
 
-The relay sends mail through a driver, never a vendor (goal/G30.2): `createSender(rootDir, { fetch })` reads
-spirit/state/mail.json and loads the driver it names from sendMail/. Owed since the rule *"every production script has
-its own test"* (goal/G47.1, box v72). Every mail.json is written in a scratch home; no mail leaves the machine (the
+The relay sends mail through a driver, never a vendor: `createSender(rootDir, { fetch })` reads spirit/state/mail.json
+and loads the driver it names from sendMail/. Every mail.json is written in a scratch home; no mail leaves the machine (the
 sender gets a planted fetch, and the platform fetch refuses anything past the loopback).
 
 - No mail.json, one that is not JSON or not an object: null.
-- A mail.json naming no driver sends no mail, whatever settings it holds: no fallback in core (decided by Andy).
+- A mail.json naming no driver sends no mail, whatever settings it holds: no fallback in core.
 - A driver with no file in sendMail/: null. The name must be a plain word, so a path, a dot, a slash, an upper first
   letter or a leading digit loads nothing outside sendMail/.
 - Settings the driver will not take (mailgun with no key): null.

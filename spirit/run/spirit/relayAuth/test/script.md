@@ -3,11 +3,10 @@
 `./script.js` holds what is relayAuth's own; its keys, signatures and grants are judged where they are used (apiAuth,
 contacts, faceHome, relay).
 
-## The node's identity, kept in memory once read (goal/G47.1)
+## The node's identity, kept in memory once read
 
-Andy: *"why is the tiny bit of memory to expensive to cache the identity of the node?"*, and of the fix: *"we need a red
-so no fool takes your fix out again"*. The node asked for its identity on every owner call, a disc read of
-`identity.json` and a parse of its key each time, on its one thread.
+The node keeps its identity in memory once read, rather than reading `identity.json` from disc and parsing its key on
+every owner call, on its one thread. This check exists so that the caching is not taken out.
 
 In a child process, on a scratch state folder: an identity saved, then asked fifty times, every read of `identity.json`
 counted.
@@ -20,7 +19,7 @@ counted.
 
 An identity read from disc on every ask; one object shared by every caller; a save that leaves the old identity kept.
 
-## The hint signature goes (goal/G47.1, box v69)
+## No hint signature
 
-*"A post carries no hints: the node sends none, the hint signature goes, and the relay takes a post with hints no
-more."* relayAuth hands out neither `hintMessage` nor `hintsSigned`.
+A post carries no hints: the node sends none, there is no hint signature, and the relay does not take a post with
+hints. relayAuth hands out neither `hintMessage` nor `hintsSigned`.

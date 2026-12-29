@@ -1,6 +1,6 @@
 # How a result lands on its row
 
-goal/G49.75. The module is `../script.js`, its test `./script.js`. Testicle's engine asks it, for each result a suite reports, whether the result goes on the current row of its title or starts a new one, and which time the row keeps. The engine's own suite checked this by running fake suites through a second testicle on a restarted node; Andy, 2026-12-23, Q52: *"yes"* to checking the engine's rules by calling them directly.
+The module is `../script.js`, its test `./script.js`. Testicle's engine asks it, for each result a suite reports, whether the result goes on the current row of its title or starts a new one, and which time the row keeps. Its rules are checked directly, by calling it.
 
 `landing(was, now)`: `was` is the current row of the title (or null), `now` the result: `verified`, `scriptHash`, `suiteHash`, `testHash`, `runMs`. It answers `{ same, ms }`.
 

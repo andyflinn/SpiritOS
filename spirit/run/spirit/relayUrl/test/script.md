@@ -1,7 +1,6 @@
 # spirit/relayUrl/script.js — its own test
 
-Which address a relay may be reached at (goal/G22.4): https, or http to loopback for lab relays. It sends nothing. Owed
-since the rule *"every production script has its own test"* (goal/G47.1, box v71, 10).
+Which address a relay may be reached at: https, or http to loopback for lab relays. It sends nothing.
 
 - `isLoopbackHost`: `localhost` (any case), `127.0.0.1` and `::1` are loopback, `::1` also as a URL's hostname gives it,
   `[::1]`; any other host, an empty one and none are not.

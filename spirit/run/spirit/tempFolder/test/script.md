@@ -1,7 +1,5 @@
 # spirit/tempFolder/script.js
 
-goal/G47.1, the box, OTHER STUFF, no pollution: names and folders. Andy, Q30: *"spirit/tempFolder/script.js is fine"*.
-
 `tempFolder(route, { run })` answers the absolute path of a process's temp folder, made and empty; `tempFolder.path(route, { run })` answers the same path and makes nothing. Node only. Placed at `spirit.required.spirit.tempFolder` by `spirit.requireScript`.
 
 Its test is `./script.js`: runs of its own with keys of their own, every folder under the system temp folder and removed after. It is the one test that reads the system temp folder itself, to check the helper's paths against it.
@@ -18,7 +16,7 @@ Its test is `./script.js`: runs of its own with keys of their own, every folder 
 - `path` names the same folder and makes nothing.
 - A route with an empty part, a `.` or `..` part, or any character but letters, digits, `.`, `-`, `_` and `/` is refused.
 
-## Every node's root is swept (goal/G49.27)
+## Every node's root is swept
 
 A hand-out in a fresh process sweeps every root under <tmp>/spirit: a dead process's spot in another node's root goes, and that root
 with it once no live owner is left and it is an hour untouched; a root no process owns, an hour old, goes whole; a root whose

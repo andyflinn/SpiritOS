@@ -1,6 +1,6 @@
 # measure.js
 
-The figures of a platform README's Summary (goal/G47.1, box v170, "#### publishdata"), measured on lab nodes and a lab
+The figures of a platform README's Summary, measured on lab nodes and a lab
 relay only, never the node publishdata was started by, never a live relay. Spec of `spirit/app/testicle/job/publishdata/measure/script.js`;
 its test is `./script.js`.
 
@@ -22,14 +22,13 @@ its test is `./script.js`.
   - `relayed`: 100 card asks from one lab node to the other through the lab relay, both seated on it (the first owns
     it, the second claims with an invite the first minted), in ms; `crypto` the sealing and signing of both hops, timed
     apart 1000 times on packets of the same size, in ms per request.
-- Medians and the worst only: no list of the iterations leaves it (the box: "no raw numbers").
+- Medians and the worst only: no list of the iterations leaves it: no raw numbers.
 - `say`, when given, hears each step.
 
 ## setup(lab, say)
 
-Andy, 2026-12-23: *"all six lab nodes and the relay started at the beginning and shut down at the very end. the tests should
-only test what makes sense - the setup/instrumentation: all six nodes can send one card request to all others. no more
-transactions."*
+All six lab nodes and the relay are started at the beginning and shut down at the very end. The tests test only the
+setup and instrumentation: all six nodes can send one card request to all others, and no more transactions.
 
 - Starts the six lab nodes at once, and the lab relay as soon as node a is up; says 'six lab nodes and the lab relay are up'.
 - Node a claims the relay as its owner; b to f each take a seat with an invite a minted; each seat is said.
@@ -51,29 +50,26 @@ transactions."*
 - A lab node or relay still held after it answered.
 - A figure taken from the node that started publishdata, or from a live relay.
 
-## The 120/720 measurement (goal/G49.40, box v16, v17)
+## The 120/720 measurement
 
 - One lab relay, the lab's six personal nodes. Group 1: one pair, then two pairs at once, then three pairs at once, each pair sending one
   way. Group 2: rounds of 3, 4, 5 and 6 nodes, each node sending to every other.
-- Every sender sends 720 requests divided by the divisor, split evenly over its peers; the divisor is 4 unless given (box v17: "the
-  default divisor is 4"; Andy, Q5: "configurable"), so 180 a sender: 90, 60, 45 and 36 to each peer in group 2.
+- Every sender sends 720 requests divided by the divisor, split evenly over its peers; the divisor is configurable, 4 unless given, so 180 a sender: 90, 60, 45 and 36 to each peer in group 2.
 - Its answer holds `rounds: { divisor, pairs: { '1', '2', '3' }, mesh: { '3', '4', '5', '6' } }`, each round `{ nodes, senders,
-  perSender, perPeer, posts, slowest, fastest, average, refused }`, the three figures per request in ms (box: "slowest, fastest,
-  average"). No list, as the rest of the answer holds none.
+  perSender, perPeer, posts, slowest, fastest, average, refused }`, the three figures per request in ms. No list, as the rest of the answer holds none.
 - `measure(say, { divisor })` takes the divisor. `plan(divisor)` answers the same rounds without figures, the counts a run with
   that divisor makes; the default is judged on `plan()` with no lab. The lab run is handed 12 (60 a sender), not the default, which
-  would spend some 6 minutes sending (goal/G49.41: a test in a minute; the 10-minute run limit).
-- Where a request waits, apart (Andy: "yes, lets extract high-quality info."; built 95f80f54f): each round carries `wait`, its senders'
+  would spend some 6 minutes sending (a test takes a minute at most; the run limit is 10 minutes).
+- Where a request waits, apart: each round carries `wait`, its senders'
   posts' average queue wait, and `flight`, their average ms less that wait, both in ms.
-- One clock for a request (Andy: "go" to cw's proposal): slowest, fastest and average come from the nodes' own log, as wait and flight
+- One clock for a request: slowest, fastest and average come from the nodes' own log, as wait and flight
   do; the outside clock times only the round's runtime. So a round's average is its wait plus its flight, within 1 ms of rounding.
 
-## The relay's processor time (goal/G49.40)
+## The relay's processor time
 
-Andy: *"do it. i wonder."*, on cw's proposal to read the relay process's processor time before and after each round. Every round
-carries `relay`, the relay's processor time over the round divided by its posts, in ms, above 0 (cw named it
-relay, 600e0b310).
+The relay process's processor time is read before and after each round. Every round carries `relay`, the relay's processor
+time over the round divided by its posts, in ms, above 0.
 
-## The whole lab (goal/G49.75)
+## The whole lab
 
 It calls `test.wholeLab()` at its top: testicle shuts its shared test node and Chrome before its first test and lets it go five minutes silent, so its RAM numbers are its own nodes' alone; testicle names no suite for it.
