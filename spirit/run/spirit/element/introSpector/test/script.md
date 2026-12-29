@@ -1,6 +1,6 @@
 # spirit/element/introSpector/script.js, see what a party lets you call
 
-Its test is `./script.js`. The box (goal/G43.29, v3): *"Each works exactly as the old one"*, *"the old apps' code moves there"*. Written from reading the old `shell/introSpector/introSpector.js` (Andy, of it: *"this all happens because i want to SEE"*).
+Its test is `./script.js`. The box (goal/G43.29, v3): *"Each works exactly as the old one"*, *"the old apps' code moves there"*. Written from reading the old `shell/introSpector/introSpector.js`.
 
 `spirit.required.introSpector.create(container)`, mounted alone in a box of a real Chrome on a scratch node's face page, the party self. The branch and the verb are picked by setting each half's value and saying change, as a pick in its dropdown does.
 

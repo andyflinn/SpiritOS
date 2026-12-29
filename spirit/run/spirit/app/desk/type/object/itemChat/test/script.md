@@ -1,6 +1,6 @@
 # spirit/app/desk/type/object/itemChat/script.js
 
-The type spirit.app.desk.type.object.itemChat (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): the chat under an item: its lines, and whether more follow. It is the reply of `app/desk/item.chat.json`.
+The type spirit.app.desk.type.object.itemChat: the chat under an item: its lines, and whether more follow. It is the reply of `app/desk/item.chat.json`.
 
 ## Requirements
 

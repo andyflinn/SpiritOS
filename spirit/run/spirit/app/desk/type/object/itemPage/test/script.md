@@ -1,6 +1,6 @@
 # spirit/app/desk/type/object/itemPage/script.js
 
-The type spirit.app.desk.type.object.itemPage (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a page of a search of desk items: the rows, and whether more follow. It is the reply of `app/desk/items.search.json`.
+The type spirit.app.desk.type.object.itemPage: a page of a search of desk items: the rows, and whether more follow. It is the reply of `app/desk/items.search.json`.
 
 ## Requirements
 

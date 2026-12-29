@@ -1,6 +1,6 @@
 # spirit/app/desk/type/string/paragraphSelect/script.js
 
-The type spirit.app.desk.type.string.paragraphSelect: a paragraph that may be left empty: "" for none, else a paragraph as spirit.type.string.paragraph takes (goal/G48.4; Andy: "<type>Select.js FIRST checks for "", and returns true if the value is "", it otherwise it lets <type>.js handle the check"). Its test: `./script.js`.
+The type spirit.app.desk.type.string.paragraphSelect: a paragraph that may be left empty: "" for none, else a paragraph as spirit.type.string.paragraph takes. Its test: `./script.js`.
 
 ## What it is
 

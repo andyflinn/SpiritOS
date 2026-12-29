@@ -1,6 +1,6 @@
 # spirit/app/icons/type/object/glyphAsk/script.js
 
-The request type of spirit.app.icons.icon.delete, spirit.app.icons.icon.get (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what those verbs ask for, as one type.
+The request type of spirit.app.icons.icon.delete, spirit.app.icons.icon.get: what those verbs ask for, as one type.
 
 ## Requirements
 

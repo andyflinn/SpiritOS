@@ -1,6 +1,6 @@
 # spirit/app/desk/type/object/deskPressAbandonAsk/script.js
 
-The request type of spirit.app.desk.press.abandon, spirit.app.desk.press.bring.back, spirit.app.desk.press.close, spirit.app.desk.press.design.complete, spirit.app.desk.press.done, spirit.app.desk.press.end.design, spirit.app.desk.press.go.all, spirit.app.desk.press.go, spirit.app.desk.press.make.current, spirit.app.desk.press.reopen, spirit.app.desk.press.start.design (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what those verbs ask for, as one type.
+The request type of spirit.app.desk.press.abandon, spirit.app.desk.press.bring.back, spirit.app.desk.press.close, spirit.app.desk.press.design.complete, spirit.app.desk.press.done, spirit.app.desk.press.end.design, spirit.app.desk.press.go.all, spirit.app.desk.press.go, spirit.app.desk.press.make.current, spirit.app.desk.press.reopen, spirit.app.desk.press.start.design: what those verbs ask for, as one type.
 
 ## Requirements
 

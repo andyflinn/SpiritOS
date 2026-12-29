@@ -3,8 +3,7 @@
 The join form, a rowForm, in its modes (goal/G41.27). Its test is `./script.js`. Join, Info and the relay details
 draw it by mount (goal/G40.10: *"the SAME FUCKING FORM EVERYWHERE"*).
 
-It escapes what it draws with `spirit.escapeHtml` itself (goal/G43.24; Andy: *"every element that accesses ANY api must
-require them themselves"*): no escape is handed to it, and a mounter hands only its relays and its own options.
+It escapes what it draws with `spirit.escapeHtml` itself: no escape is handed to it, and a mounter hands only its relays and its own options.
 
 Andy, on G41.27: *"joinForm? it has several modes:\n\nsuggestions?"*, then *"wsl, agreed."* to these:
 
@@ -30,7 +29,7 @@ Asked of a real browser, the real rowForm composed: `./joinForm-laid.html`, open
 - **Change**, Beta picked in the dropdown: the same, now ✏️ and Change, the title Change email address.
 - **Fixed** to Beta: ✏️ and Change; the dropdown holds Beta alone and is fixed.
 - **A press**, the email empty: the line saying why stands below the bubble, not in it.
-- **A press with an email** asks the relay through the rowForm's `press` (goal/G47.1, Q20; Andy: *"mark the button busy from press until the mounter's answer comes"*): the button stays busy, disabled with its turning mark, while the relay is asked. Enter in the email presses the button.
+- **A press with an email** asks the relay through the rowForm's `press`: the button stays busy, disabled with its turning mark, while the relay is asked. Enter in the email presses the button.
 
 ## What its test must try to break
 
@@ -46,15 +45,13 @@ not, with `contact.claim` kept as it is called:
 
 - on the mail relay, the email form; on the other, none;
 - on the relay that sends no mail, an invite field and its label: at least two text fields besides the email (judged by what
-  they do, below); with only relays that send mail, the email form and no invite field (goal/G49.37; Andy: "Why offer a tedious
-  method when a simple, more automatic options is available?", "cw. box it, build it");
+  they do, below); with only relays that send mail, the email form and no invite field;
 - with only the relay that sends no mail, no email form, and the invite field;
 - the invite sent calls `contact.claim` with that relay's key, the invite and its label.
 
 The relays of the older modes say they send mail, as the email form is now for those alone.
 
-The invite's fields are judged by what they do, not by their names (goal/G49.37; Andy's yes to lifting the relay details' one
-invite form, its invite word, its token and the public name): the form draws at least two text fields besides the email on every
+The invite's fields are judged by what they do, not by their names: the form draws at least two text fields besides the email on every
 relay, and, each filled with a value of its own and sent, `contact.claim` is handed the relay's key and two of those values, one
 as `invite` and the other as `inviteLabel`.
 - On a relay this node owns (its row says owned) whose card says no mail yet, the email form is still drawn, so the owner can

@@ -14,19 +14,15 @@ No agents talk to each other through it: each agent sees itself as the only agen
 ## Requirements
 
 - It is an element (goal/G43.13): `spirit.required.spirit.app.agent.element.create(container)` answers `{ destroy() }`. It names no `activateApp`.
-- It reads only its container (the `{ title, open }` the appSelector's launch hands it go unread), and hands its tables no api (goal/G43.24; Andy: *"every element that accesses ANY api must require them themselves"*): each table is made with its box and the detail pane, `create(box, detail)`, and its list asks `agent.<table>` through the spirit object itself. No new verb; its code makes no api.
+- It reads only its container (the `{ title, open }` the appSelector's launch hands it go unread), and hands its tables no api: each table is made with its box and the detail pane, `create(box, detail)`, and its list asks `agent.<table>` through the spirit object itself. No new verb; its code makes no api.
 - It keeps no state of its own: no `showDebug`, no `relay-state`, no title of the old shell, and opening it saves no file.
 - Its whole app area is one workBench: it hands `workBench.create` a box that takes the shell's `fill` class (rule/16).
-- It bootstraps its own components (Andy: "the shell should not know that. every app needs to bootstrap its own
-  components."): with no workBench on the page, it loads `spirit/element/workBench/script.js` through `spirit.requireScript`, then builds.
+- It bootstraps its own components: with no workBench on the page, it loads `spirit/element/workBench/script.js` through `spirit.requireScript`, then builds.
 - The workBench has two tools on its right strip (the server's and the bundle editor, below), and on its left one per table of `agent.db`,
-  in the order model, persona, job (goal/G49.48 took the provider one), each with an icon of its own (goal/G41.4, box v22: "every one of
-  these tables will come with a left-edge icon that puts up a panel in the left-side tool-display of the workBench UI
-  used in this app").
+  in the order model, persona, job (goal/G49.48 took the provider one), each with an icon of its own.
 - A table's tool mounts that table's own element: it requires `spirit/app/agent/table/<name>/list.js` into a
   box of the shell's `fill` class.
-- The server's tool on the right strip takes ⚙, not 🐞, and its panel shows serverDEBUG for the agent (goal/G43.15; Andy:
-  *"agent will in the server-config, on the right icon strip the ⚙ icon instead of 🐞"*): its mount loads
+- The server's tool on the right strip takes ⚙, not 🐞, and its panel shows serverDEBUG for the agent: its mount loads
   `spirit/element/search/app/serverDEBUG/script.js` and makes it in its box. It draws no checkbox and calls no debug verb of the agent's.
   Above serverDEBUG it shows the agent's icon and label, through changeAppIcon and changeAppLabel (goal/G43.15).
 

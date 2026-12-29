@@ -14,7 +14,7 @@ has no gradient."* Asked of a real browser, on a scratch node's page.
 - Moved and left, it shows the number moved to and no longer the text.
 - Reset returns it to its default: to none, showing the text again; to a number, that number.
 - With a gradient of two colours the track runs from the first to the second (tried both ways round); with none given it has none.
-- With named stops (Andy, goal/G49.70: *"the snap-position is not the snap-boundary"*, *"with any number of values: the lowest snap position must be left most, the highest snap postion must be right most"*, *"the snap-boundaries must be in the middle between the positions the slider snaps to"*): stop k of n stands at k/(n-1) of the track, the first at the left end and the last at the right end, the knob on its stop once left, and each boundary halfway between two stops. Judged for two, three, four and six names, as fractions of the input's own min and max, so it holds whatever track the slider draws.
+- With named stops: stop k of n stands at k/(n-1) of the track, the first at the left end and the last at the right end, the knob on its stop once left, and each boundary halfway between two stops. Judged for two, three, four and six names, as fractions of the input's own min and max, so it holds whatever track the slider draws.
 
 ## What the box does not name, assumed in the test's one `ASSUMED` block
 

@@ -1,6 +1,6 @@
 # spirit/app/icons/type/object/iconChanged/script.js
 
-The type spirit.app.icons.type.object.iconChanged (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): an icon change: whether it changed, and its row. It is the reply of `app/icons/icon.set.json`.
+The type spirit.app.icons.type.object.iconChanged: an icon change: whether it changed, and its row. It is the reply of `app/icons/icon.set.json`.
 
 ## Requirements
 

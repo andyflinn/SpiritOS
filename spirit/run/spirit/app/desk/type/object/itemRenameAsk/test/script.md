@@ -1,6 +1,6 @@
 # spirit/app/desk/type/object/itemRenameAsk/script.js
 
-The request type of spirit.app.desk.item.rename (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what that verb asks for, as one type.
+The request type of spirit.app.desk.item.rename: what that verb asks for, as one type.
 
 ## Requirements
 

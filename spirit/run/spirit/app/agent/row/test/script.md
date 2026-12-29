@@ -12,14 +12,11 @@ Its test is `./rowTable.js`.
 - The table is named `def.name`. It has `id`, the one primary key, then `privateKey`, `sealPublicKey` and
   `sealPrivateKey`. Every table also has the common fields `icon` and `label`, then the fields `def`
   names. A bool is kept as an INTEGER and a list as JSON text.
-- Every row is keyed as the shadow roll keys a peer (Andy, box v22: "keyed by ID same as the shadow-roll"; "the ID-key
-  for each row of these tables is generated at \"add-row\", including the rest of the key-set stored on that table
-  row"):
+- Every row is keyed as the shadow roll keys a peer:
   - add makes a whole identity with `spirit/relayAuth/script.js` `generateIdentity`.
   - Its public key is the row's `id`.
   - Its private key, seal public key and seal private key sit on the row.
-- The secrets never leave the table (Andy: an API_KEY "will never reach the browser or any place outside of the agent
-  process except the model providers API"; "The private halves of that set stay in the agent process"):
+- The secrets never leave the table:
   - No answer and no published row carries `privateKey`, `sealPrivateKey` or a field `def.secret` names.
   - In place of each secret, a row says `<field>Set`, true or false.
 - One verb for each action, and none switches on an argument (goal/G49.50, box v2, point 1):
@@ -29,8 +26,7 @@ Its test is `./rowTable.js`.
   - `get {id}` answers the row: bools as bools, lists as lists, no secret.
   - `search {text, fields? to narrow}` answers `{ items, more }`, one answer at most. Each item is `{ key: id, label: JSON }`, ranked
     best first. With no words it answers every row that fits.
-  - **A search answers only what a list shows** (goal/G41.18; Andy: *"only the ID and the fields shown in a table,
-    that's all it needs."*, and *"that exactly what GET is for, to bring in the rest for detail panels etc..."*): the
+  - **A search answers only what a list shows**: the
     label is the id and the fields the table names in `def.listed`, by default `icon` and `label` (a narrowed search adds the fields
     it was narrowed by). It still ranks by the whole row as get serves it, so a word of a field it does not answer finds its row. `get` answers the whole row.
 - Every change is published:

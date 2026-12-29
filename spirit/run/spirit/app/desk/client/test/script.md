@@ -19,8 +19,7 @@ in an appServer that subscribes, which reads it from its own disc.
 It registers a translator on `spirit.required.spirit.data` (its `onJob` reads jobs of module `spirit/app/desk` whose `app` is an
 object) and answers `spirit.required.spirit.data.desk.data = { published(o), took(verb, args, answer), item, items, part, current, change,
 ... }`. Without `spirit.required.spirit.data` it does nothing. It writes only through `set`, `merge` and `del`, into the desk branch's
-view of the node that served the row (goal/G41.28, Andy, the box: *"The RAM-CACHE-is organized BY SERVER-NODE-ID at
-it's lowest level."*): a row comes with its job's `fromNode`, appServer's sender. Its branches are its own and only it
+view of the node that served the row: a row comes with its job's `fromNode`, appServer's sender. Its branches are its own and only it
 names them; the test reads through `spirit.required.spirit.data.desk.data`: `item(id)` an item's facts, `items()` every one, `part(id)` the
 parts read so far, `current()` the goal last pushed whole, `change()` the newest change number heard.
 
@@ -29,13 +28,12 @@ parts read so far, `current()` the goal last pushed whole, `change()` the newest
 - **A row** (`item`, an object or a JSON string, with an id) is kept as the item's facts (`item(id)`); facts without an id, broken
   JSON and non-objects are dropped.
 - **A goal pushed whole** (`verb: 'goal.whole'`) becomes `current()`, and nothing kept of other goals goes, rows or parts
-  (goal/G41.12, box v15: *"The cache keeps everything the server sends, every goal, no filtering on the client side"*). No
-  goal is treated apart since goal/G43.22 (Andy: *"G0 goes, from ui and server, kept in database."*).
+ . No
+  goal is treated apart since goal/G43.22.
 - **A removed row** deletes the item's facts and its parts.
 - **The change number** is raised, never lowered; a change that is not a number is not taken.
 - **A bundle is appServer's**: it opens it and hands the rows in one by one, so the translator takes one row at a time
-  and knows nothing of bundling (goal/G41.24, Andy: *"i think the translator has no business knowing anything about
-  \"bundling\""*, and his decision: *"the three bundle checks go, and the other three assert my G41.12 words."*).
+  and knows nothing of bundling.
 - **took** keeps a part only for an item that has a row, of the current goal, once a goal was
   pushed: `item.box` `{box, version}` (version a number), `item.chat` `{chat, chatMore}` (one answer, never in parts).
   Anything else keeps nothing and throws nothing. `item.checks` and `item.files` went (goal/G48.8).

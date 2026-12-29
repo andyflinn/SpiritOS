@@ -14,8 +14,7 @@ refusal, a result) is the mounter's, below the bubble, not in it."*
 
 `window.spirit.required.rowForm.create(container, { icon, button, press })` draws the form into the container and answers
 `{ root, span, button }`. `icon` is the glyph, `button` the button's words. The mounter drops its form elements into
-`span`. Its button is its own to hear, a busyButton (goal/G47.1, Q20; Andy: *"mark the button busy from press until the
-mounter's answer comes"*): given `press`, a press calls it and the button is busy until its answer comes, then plain again;
+`span`. Its button is its own to hear, a busyButton: given `press`, a press calls it and the button is busy until its answer comes, then plain again;
 with none given, a press sends nothing and leaves the form as it was. A mounter may still wire the button itself (an
 armingButton). Its root keeps what it holds inside (overflow clip).
 
@@ -51,8 +50,7 @@ Andy: *"rowForms should carry their own upper 1em spacing, so when they're invis
 - Its root carries 1em above it, its own margin, so two forms one under the other stand 1em apart.
 - Hidden, a form takes that 1em with it: the next one stands 1em below what is above.
 
-A field row (goal/G47.4; Andy: *"✏️ (pinned to left edge) \"text\" [INPUT] [change button] where the input gets any spare
-space before the change button..."*):
+A field row:
 
 - In a 600px form holding words and a text input, the input reaches from one gap after the words to the end of the span,
   before the button, on the words' row.

@@ -1,8 +1,6 @@
 # spirit/app/pullorigin/cgi/script.js — its own test
 
-pullorigin as a cgi app, one pull per call of its verb `run` (goal/G49.32, box v7: the one-shot jobs *"become cgi apps with a verb run"*
-as the other cgi apps are, *"cgi/script.js serving run (it answers started and works on, its prints and publishings on the app's job)"*; *"run
-works on the clone the app stands in"*). The real `cgi/script.js` of this tree, on a scratch node with pullorigin switched on.
+pullorigin as a cgi app, one pull per call of its verb `run`. The real `cgi/script.js` of this tree, on a scratch node with pullorigin switched on.
 
 No real clone is touched. A lab node's tree is a worktree of `repo://lab/repo`, so the clone it stands in would be that one.
 Before the node starts, the app's own folder in the tree is made a clone of its own, the nearest one its `cgi/script.js` finds,

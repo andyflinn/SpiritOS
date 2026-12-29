@@ -2,14 +2,14 @@
 
 The Info app (goal/G40.10, G41.6, G43.24): what this node says about itself to anybody who asks, its name and its
 description; the two relay forms; and the key rotation. Since goal/G43.24 it is an app of `spirit/app/`, intrinsic by its
-own `manifest.json`, and a wrapper (Andy: *"no i want those apps to basically be wrappers for spirit/element/ things...."*):
+own `manifest.json`, and a wrapper:
 all of Info is the element nodeInfo (`spirit/element/nodeInfo/script.js`, its contract `spirit/element/nodeInfo/test/script.md`).
 Its test is `./info.js`; its manifest, its tile and its opening in a real Chrome are judged in
 its wrapper part (below).
 
 ## Requirements
 
-- **Mounted the new shell's way** (Andy: *"box that these apps must mount in the new format of the new shell."*), as
+- **Mounted the new shell's way**, as
   `spirit/app/file/element/script.js` is: it sets `spirit.required.spirit.app.info.element = { create(container, { open }) -> { destroy() } }`. No
   `spirit.shell.activateApp`.
 - **A wrapper**: it loads `spirit/element/nodeInfo/script.js` through `spirit.requireScript` (rule/26), and only that. It asks nothing

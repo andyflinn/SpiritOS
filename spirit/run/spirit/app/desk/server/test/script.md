@@ -2,7 +2,7 @@
 
 The desk server: Andy's goals and items, their boxes, chats and checks, written into its keyed tables (desk.db) and
 published to his pages and to every subscriber. This spec holds what its test asserts; the rest of the module's behaviour
-is added here as its test folder grows (box v10: "The desk system scripts get their own test folders").
+is added here as its test folder grows.
 
 ## The desk cut (goal/G48.8)
 
@@ -15,18 +15,14 @@ nick and ALL, the auto-cap and the box hold, the phase wake, the agent bubbles a
 and the desk-owner mark went with them, and the seeded items carry no blocks.
 
 - His Go on an item with no file listed is taken; there is no code press.
-- **One verb per press** (goal/G49.50, box v2: *"each {id} -> {change}, refused as today"*; *"What each action does is
-  unchanged ... refusals and published rows"*), on a desk of its own: no verb `press` is served; `press.go` where it is
+- **One verb per press**, on a desk of its own: no verb `press` is served; `press.go` where it is
   not offered is refused not-offered; each of Andy's nine (go, go-all, done, reopen, close, abandon, start-design,
   end-design, make-current) is refused a member as not-owner; bring-back and design-complete are a member's too; each of
   the eleven does what its press did; what `press.go` publishes still says verb `press`, what `go`; and
   `press.start.design` with an empty id, on a desk with nothing open, starts a new goal in design.
-- **The plunger** (goal/G49; Andy: *"put the plunger back ... which will add an item with <Title> blocking the
-  goal/item it was created from."*): `item.add` with `blocks` makes an item of that title whose facts name the item it
+- **The plunger**: `item.add` with `blocks` makes an item of that title whose facts name the item it
   blocks.
-- **A line's first word is its `to`** (Andy: *"all desk needs to do is scan for a line starting with a \"word:\" ... and
-  throw it into a \"to\" field, that your wait can check"*, *"desk doesn't need to know"*; of cw's *"the first word of
-  every chat line, lowercased, goes into its to, checked against nothing"*: *"agreed, no punctuation."*): his lines
+- **A line's first word is its `to`**: his lines
   "wsl, look here", "all: your thoughts?", "cw (a) leaves it clean" and "The plainest rule" are published, to his pages
   and to a subscriber, with `to` wsl, all, cw and the.
 - A subscriber is another node's desk in client mode (`subscribe {branch: desk}`, its deliveries to `desk.listener`),
@@ -42,7 +38,7 @@ EXIST."*
 
 ## Requirements (goal/G41.11)
 
-- **Bundles, for Desk only** (Andy: "agreed to publishing lists, FOR DESK ONLY, this is NOT a general rule"): the desk's
+- **Bundles, for Desk only**: the desk's
   list publishes go out as bundles: a goal pushed whole (made current, or a client subscribing) reaches a subscriber as
   bundles of rows, several rows a post, each post within one payload, not one post a row.
 - **The box's room**: a box write too big for one answer is refused with the room of one answer; a write to 80% of it
@@ -51,9 +47,7 @@ EXIST."*
   of goal/G41.12), once, after its last row (Q5: the push has landed whole). A subscribe with no since, or since 0,
   brings the current goal's facts whole and no chat line, check or box.
 - **Not required, so not checked**: a catch-up from a desk change number (a subscribe's position is the publisher's
-  `(run, since)`, goal/G41.12), and a subscriber kept after a failed delivery (Andy: "take the 3 seconds out,
-  appServer.js calls peerPost in the most basic way": a delivery left unanswered drops its subscriber, which subscribes
-  again when it is back).
+  `(run, since)`, goal/G41.12), and a subscriber kept after a failed delivery.
 - `chat.search` keeps the lines since a UTC time, and before one (goal/G48.4, Q5).
 
 ## The pretend node
@@ -91,6 +85,6 @@ Andy: *"Next we kill rules from desk. nobody observes them"*, *"are we ready to 
 ## The listener and the publisher's verbs (goal/G47.5)
 
 The desk, a publisher only, serves listener, subscribe, unsubscribe and remote in server mode, and no
-streamListener (Andy: *"they're both auto-verbs. MUST BE."*, *"PLEASE call the damn thing jus \"listener\""*). An app
+streamListener. An app
 server answers no api tree since goal/G49.45: each verb is asked with an argument no verb takes, refused by the argument
 check when served, no-such-verb when not; no handler runs.

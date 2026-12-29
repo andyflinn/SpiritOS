@@ -1,7 +1,6 @@
 # spirit/element/search/job/script.js, the job selector
 
-The job branch's search (goal/G43.32; Andy: *"uniformity, in the search elements and their folders, contain list, row an
-detail elements."*). Its test is `./script.js`: the browser file run in node on a bare window, its list a stand-in that keeps
+The job branch's search. Its test is `./script.js`: the browser file run in node on a bare window, its list a stand-in that keeps
 what it was handed; the list is judged in its own folder (`../job/test/`).
 
 `spirit.required.spirit.element.search.job.create(container, { open })` -> root.

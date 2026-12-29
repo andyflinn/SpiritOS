@@ -18,7 +18,7 @@ hands it (goal/G41.16). The grants panel draws it. Its test is `./grant.js`.
   its own data source (`options.search`), never as an api (goal/G43.24).
 - Its columns are `name` (whose grant), `path` and `revoke`, Revoke the rightmost. Each row is a grant row element (`spirit/element/search/grant/row/script.js`), handed
   the same table and `serves`.
-- It hands its search no `matched()`: the whole row is matched (goal/G41.28; Andy, box v15: *"All client side searches will be fixed, too, and search the whole row, as cached in spirit.required.spirit.data."*).
+- It hands its search no `matched()`: the whole row is matched.
 - `filters` are its own: the page hands them. So are `selectors`, handed to the search as they are, for its 🪣 row
   (goal/G41.26).
 - `refresh()` and `destroy()` reach the search element; `.list` is it.

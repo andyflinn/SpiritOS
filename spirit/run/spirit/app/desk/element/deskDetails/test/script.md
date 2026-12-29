@@ -6,7 +6,7 @@ G43.3 and G43.22 require of it, and the verifier's removal.
 
 ## Requirements (goal/G41.1)
 
-- **Icons are glyphs** (Andy: the icon set is the only source of icons on the face): each panel of `DD_PANELS` names
+- **Icons are glyphs**: each panel of `DD_PANELS` names
   its icon as the glyph itself. Its panels are two, in this order: the box, the red Qs (no
   rules panel since goal/G47.4; no blocks or files panel since goal/G48.8). The strip is the workBench's (goal/G41.22), handed each glyph as it is; that is checked
   on what it is handed (below).
@@ -18,7 +18,7 @@ G43.3 and G43.22 require of it, and the verifier's removal.
 
 ## Requirements (goal/G41.9)
 
-Every are-you-sure in the dialog is an armingButton (`spirit/element/armingButton/script.js`; Andy, Q1: "absolutely"), in place of
+Every are-you-sure in the dialog is an armingButton, in place of
 the arming deskDetails.js hand-rolled.
 
 - **It loads armingButton itself**, through `spirit.requireScript('spirit/element/armingButton/script.js')`.
@@ -62,8 +62,7 @@ first displayed."
   first press arms, the second sends `press.start.design` / `press.end.design`, each with the id alone (goal/G49.50: one
   verb per press).
 - **Rename** opens its field (`dd-name`) holding the current title of the goal or item; Save sends the title as edited.
-- **The chat keeps what it shows** (Andy: "in ALL the chats, new lines are no added, THE WHOLE FUCKING THING IS
-  REDRAWN, killing my attempted copies"): every line already shown stays the same element, through a new line and
+- **The chat keeps what it shows**: every line already shown stays the same element, through a new line and
   through any other repaint (a check, a status), so a selection survives. The whole chat is drawn again only when the
   panel reloads (a dropped update, another subject). Where a new line goes is goal/G41.22's, below.
 
@@ -87,8 +86,7 @@ vertically"*.
   - Its **left** tools are today's panels, `DD_PANELS`, each by its key and glyph, in order. A left icon shows that
     panel in the left pane.
   - Its **right** side has no tool: it is blank.
-  - Its **centre** is the chat: the lines (`dd-chat`), the input (`dd-say`) at the bottom. No chat search (goal/G43.22;
-    Andy: *"take out the chat-search do, it's not actually usable."*).
+  - Its **centre** is the chat: the lines (`dd-chat`), the input (`dd-say`) at the bottom. No chat search.
 - **The button row** (`dd-name-row`) stands above the workBench, outside it, the whole width.
 - **The input** resizes up and down only (`resize: vertical`).
 - **Newest at the bottom**: the lines read oldest to newest, top to bottom. A new line from the stream goes in at the
@@ -107,9 +105,7 @@ an item with 200 chat lines and a long box. The desk is a stand-in that answers 
 - The page does not scroll, nor the app area; the chat input's bottom is on screen.
 - The chat is scrolled to its end, and the newest line is its last, shown whole above the chat's bottom.
 - At open a left panel shows.
-- **Every left panel uses all the height** (Andy: *"the box must use the full vertical space"*, *"all left side panels
-  must fucking use all available vertical space, especially the lists"*): the box and the red Qs (60), each shown in turn, the first time its icon is pressed (Andy:
-  *"i want to see the panel content THE FIRST  TIME i pop in a panel, NOT the second time."*). The pane itself never
+- **Every left panel uses all the height**: the box and the red Qs (60), each shown in turn, the first time its icon is pressed. The pane itself never
   scrolls; the panel's own list, or the box's text, scrolls in itself, its bottom at the pane's bottom.
 
 ## What its test must try to break (goal/G41.22)
@@ -124,7 +120,7 @@ an item with 200 chat lines and a long box. The desk is a stand-in that answers 
 
 ## goal/G43.3: the box panel, who asked
 
-- *"i want the UI to allow me to search the box currently displayed: the exact content of the box on my screen, also a codeMirror box on-screen would help because it show line-numbers?"* In a real browser: the box is a CodeMirror showing line numbers, holding the box's text, every line of it (goal/G49.70: the editor element's rename to codeEditor checked that it still shows the text). There is no search field beside it (goal/G43.22; Andy: *"take out your search of the items text, the codeMirror search works better for editing purposes."*). No server is asked. Leaving it changed writes his text on the version it read, as the textarea did.
+- *"i want the UI to allow me to search the box currently displayed: the exact content of the box on my screen, also a codeMirror box on-screen would help because it show line-numbers?"* In a real browser: the box is a CodeMirror showing line numbers, holding the box's text, every line of it (goal/G49.70: the editor element's rename to codeEditor checked that it still shows the text). There is no search field beside it. No server is asked. Leaving it changed writes his text on the version it read, as the textarea did.
 - *"above the box i want to see the the last-stored version number of the box."* The version the desk answered stands above the box.
 - *"red Q's should indicate who posted them."* The Qs panel shows the question and who placed it.
 

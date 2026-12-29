@@ -9,11 +9,11 @@ judged by `spirit.checkArgs`, the check the spirit object runs before a call lea
 - Every rule is one of `spirit.ruleNames`.
 - Its verbs are `search`, `active`, `label`, `icon`, each one the node mounts for the app branch (server.js), with the
   same arguments, and the node mounts no verb it does not list.
-- `search { q? }`: a search string and nothing else (Andy: *"it's minimum, no filters, just a search string."*).
-- `active { key, active }`: active a boolean, both required (goal/G43.9, Andy's yes on Q1).
-- `label { key, label }`, `icon { key, icon }`: texts, required (Q4, Andy: *"yes."*).
+- `search { q? }`: a search string and nothing else.
+- `active { key, active }`: active a boolean, both required.
+- `label { key, label }`, `icon { key, icon }`: texts, required.
 - `functions` maps each verb to its own function, `searchApp`, `activeApp`, `labelApp`, `iconApp`; none is named as a
-  verb (Andy: *"spirit.required.spirit.app.api.searchApp() which IMPLEMENTS the verb search, but isn't the verb itself."*).
+  verb.
 
 ## What its test must try to break
 

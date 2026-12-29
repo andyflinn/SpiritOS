@@ -1,6 +1,6 @@
 # spirit/element/search/script/script.js
 
-`spirit/run/spirit/element/search/script/script.js` is the script selector, a search over testicle's script table (goal/G49.58, the box "Script search cleanup": *"the script search is over the testicle's script table"*; Andy, 2026-12-09). Its test is `./script.js`.
+`spirit/run/spirit/element/search/script/script.js` is the script selector, a search over testicle's script table. Its test is `./script.js`.
 
 - It makes the standard search over the table's own handle: its data is the `script` table of testicle's cache, its verb `testicle.script.search`; face, placeholder, all and pick go through as they came.
 - What the search asks is `script.search` with the words as typed, answered as `{status, body: {items, more}}`, the rows kept in the `script` table.

@@ -1,6 +1,6 @@
 # spirit/app/desk/type/object/itemChecks/script.js
 
-The type spirit.app.desk.type.object.itemChecks (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): the checks of an item. It is the reply of `app/desk/item.checks.json`.
+The type spirit.app.desk.type.object.itemChecks: the checks of an item. It is the reply of `app/desk/item.checks.json`.
 
 ## Requirements
 

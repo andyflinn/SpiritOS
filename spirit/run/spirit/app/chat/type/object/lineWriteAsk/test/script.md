@@ -1,6 +1,6 @@
 # spirit/app/chat/type/object/lineWriteAsk/script.js
 
-The request type of spirit.app.chat.line.write (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what that verb asks for, as one type.
+The request type of spirit.app.chat.line.write: what that verb asks for, as one type.
 
 ## Requirements
 

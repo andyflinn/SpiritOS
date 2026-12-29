@@ -1,6 +1,6 @@
 # spirit/app/desk/type/object/itemStatusAsk/script.js
 
-The request type of spirit.app.desk.item.status (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what that verb asks for, as one type.
+The request type of spirit.app.desk.item.status: what that verb asks for, as one type.
 
 ## Requirements
 

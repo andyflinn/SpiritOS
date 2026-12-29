@@ -13,13 +13,11 @@ list.js and a row.js script to fit within the probabilitySearch framework."*
   `spirit/bundle/script.js`, through `spirit.requireScript`; no arming button (Delete is the bundle detail's, goal/G41.32), and
   no client script of its own.
 - It registers `spirit.element.search.bundle.row.create(row)`: a row element (`spirit/element/row/script.js`) of kind `bundle`,
-  keyed by the bundle's owner and label, a newline between; its row is `{ owner, label }`, no number (goal/G49.39, box v12;
-  Andy: *"ANY REFERENCE TO A BRANCH OTHER THAN BY spirit-path is absolutely and profoundly IDIOTIC"*).
+  keyed by the bundle's owner and label, a newline between; its row is `{ owner, label }`, no number.
 - Its fields are `label` and `owner`, in that order (goal/G41.25: the owner *"displayed right after the bundles label"*). The
   owner is drawn escaped, as the bundle names it, and never as an input: *"the owner field can never be changed after a bundle
   is added"*. The label is drawn escaped.
-- **The label is shown only** (goal/G41.26, Andy: *"bundleSelector:pane mode the Label should now just be an output, field: A
-  bundles label is determined when it's added, and cannot be modified."*): mounted, with the old `editable` option or without
+- **The label is shown only**: mounted, with the old `editable` option or without
   it, the label cell shows the label, escaped, and holds no input; the row asks the node no set, ever.
 - Owner and label are its key and never change, so another bundle's row reaching the page changes nothing here.
 - No Edit and no Delete (goal/G41.32): a row pressed is the selector's, Delete is the bundle detail's.

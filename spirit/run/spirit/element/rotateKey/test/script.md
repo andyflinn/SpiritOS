@@ -1,10 +1,7 @@
 # spirit/element/rotateKey/script.js
 
 The rotate key dialog, an element (goal/G43.24, requirement 8; cycle-10/R13): what rotating this node's cipher key does
-and costs, then one two-press button that does it. A crisis measure (Andy, 2026-09-26: *"so rotation is a crisis.measure
-and should not be used wastefully"*, *"it must be made available in a portion of the UI with the are-you-sure
-mechanism"*). nodeInfo opens it as a layer over Info through panel.js, as file opens fstat (Andy: *"it's just a panel
-that opens exactly overtop of the calling panel, new-shell-style."*, *"like fstat"*); that opening is judged in
+and costs, then one two-press button that does it. A crisis measure. nodeInfo opens it as a layer over Info through panel.js, as file opens fstat; that opening is judged in
 `../../nodeInfo/test/script.js` and on a real page in `./nodeInfoRotate.js`. Its test is `./script.js`.
 
 ## Requirements
@@ -12,7 +9,7 @@ that opens exactly overtop of the calling panel, new-shell-style."*, *"like fsta
 - **Mounted the new shell's way**: it sets `spirit.elements.rotateKey = { create(container) -> { destroy() } }`, mounted
   with its container alone. No
   `spirit.shell.activateApp`, no `callDialog` or `closeDialog` of the old shell.
-- **What it needs, it gets itself** (Andy: *"every fucking element gets the interfaces it needs"*): the rotation is the
+- **What it needs, it gets itself**: the rotation is the
   node branch's own verb, `spirit.required.spirit.node.api.rotate.cipher({})`, its answer read through `spirit.callOutcome`; no `api.verb`.
 - **It loads `spirit/element/armingButton/script.js` itself**, through `spirit.requireScript` (rule/26).
 - **Its explanation first, as it is**: its title *Rotate this node's cipher key*; *When to use it*, *What it does*, *What

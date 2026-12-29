@@ -31,7 +31,7 @@ draws and ranks.
     `onFace`, `tile`, `visible`, `filters`, `selectors`, `score`, `rows`, `fold`, `details`, `pick`, `empty`,
     `placeholder`, `all`, `name`. A `matched` is not read (goal/G41.28).
   - A search that is not a dropdown asks once by itself when it is made, with the field empty, and not a second time when
-    its owner also calls `refresh`; a dropdown does not (Andy, goal/G49.68: *"it belongs in the general search element"*).
+    its owner also calls `refresh`; a dropdown does not.
 - `matchRanges(text, words)` returns `[[from, to), ...]`.
 
 ## Requirements of order
@@ -49,8 +49,7 @@ draws and ranks.
 - **What the words are matched against**:
   - `score(row, values)` replaces the match when it answers a value. A null or undefined answer falls back to the match.
   - Otherwise the whole row, as cached in `spirit.required.spirit.data`, its fields not shown too: with columns or without, and a
-    `matched(row)` a list hands is not used (goal/G41.28; Andy, box v15: *"All client side searches will be fixed, too,
-    and search the whole row, as cached in spirit.required.spirit.data."*).
+    `matched(row)` a list hands is not used.
 - **Without words**:
   - With `sort` naming a column that has a `sort`, the rows go by that column, ascending or descending.
     - `text` compares case-insensitively.
@@ -74,8 +73,7 @@ draws and ranks.
 - **Typing**:
   - Re-ranks the cache at once.
   - Asks `server.verb` with `args(words, values)`, or `{ text }` without `args`: through its own data source
-    `search(args, verb)` when the mounter hands one, else through the spirit object itself (goal/G43.24; Andy: *"every
-    element that accesses ANY api must require them themselves"*): the branch on `spirit.readyPromise`, or the one
+    `search(args, verb)` when the mounter hands one, else through the spirit object itself: the branch on `spirit.readyPromise`, or the one
     `spirit.requireScript(spirit.branchPath(server))` binds, a dotted verb walked as a path into it, answered by
     `spirit.callOutcome`. It takes no api from its options. With neither a source nor a server and verb it asks nobody.
 - **One call on the wire**:
@@ -185,7 +183,7 @@ Asked of a real browser, since widths and places are layout: `./search-bubble-la
 
 In a pane and in a dropdown's pane alike:
 
-- **The 🪣 row of selectors on top** (Andy: *"the selectorRow must start with a\n🪣icon"*): its 🪣 the icon element
+- **The 🪣 row of selectors on top**: its 🪣 the icon element
   too, a square of its font size, over the 🗜; its first selector starting where the search input does.
 - **The row icons are the icon element** (`spirit/element/icon/script.js`): 🗜 and 🔎 are spans of class `shell-icon`.
 - **A cell of only pictographs is the icon element too**, so a page draws no pictograph outside it (the page rules): the model list's rated 🟢 and every row's icon; a cell with words beside a pictograph stays text, its matched letters marked.
@@ -221,7 +219,7 @@ Andy, box: *"probabilitySearch gets a third face, 'tiles', beside 'pane' and 'dr
 ### Requirements
 
 - `face: 'tiles'`: one `.app-icon` tile per row, its image from `row.icon` above its label from `row.label`. No table, headers or sort triggers. One search field.
-- The tiles are a grid: side by side, never one per line, and still so after words are typed and cleared (goal/G47.1; Andy, after the kept rows: *"the FUCKING TILE MODE IN APP-SEARCH ... IS NO GRID ANYMORE"*).
+- The tiles are a grid: side by side, never one per line, and still so after words are typed and cleared.
 - With no words there is no bar, and its space stays: with words a tile's label stands where it stood.
 - With words the best row comes first, with a bar between image and label, horizontal and centered: `.list-rank` as the lists draw it, the same colour and number.
 - A tile the words miss stays, last, with an empty bar. Nothing is cut.
@@ -245,8 +243,8 @@ Andy, on Q14 *"May I change the shared search list, so the Files tiles can show 
 - Since goal/G47.4 the option `tile(row, key)` is the search's tile part and answers the tile's node (below); the files list hands its own, `spirit/element/search/file/tile/script.js`.
 - The files list hands a file its kind's icon (fstat's `iconOf`), a folder 📁 shut and 📂 open, and the file's name.
 
-- A grid of tiles (goal/G47.1; Andy: *"the FUCKING TILE MODE IN APP-SEARCH (OR SEARCH ITSELF) FUCKING IS NO GRID ANYMORE, EVERY FUCKING TILE IS CENTERED ON IT'S OWN FUCKING ROW!"*): three tiles in an 800 px box share one line, left to right, each apart from the next.
-- The list stays inside its page (goal/G47.1; Andy: *"THE FUCKING LIST IS NOT CONTAINED WITHIN THE FUCKING PAGE, LIKE IT IS SUPPOSED TO, GID OR NO GRID!!!!!!!!!!!!!!"*): forty rows in a 400 by 240 px box, as tiles and as a list: nothing is drawn below the box, and the rows that do not fit scroll inside it.
+- A grid of tiles: three tiles in an 800 px box share one line, left to right, each apart from the next.
+- The list stays inside its page: forty rows in a 400 by 240 px box, as tiles and as a list: nothing is drawn below the box, and the rows that do not fit scroll inside it.
 
 ## The search keeps its rows (goal/G47.1)
 

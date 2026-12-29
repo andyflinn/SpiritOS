@@ -1,7 +1,6 @@
 # spirit/element/codeEditor/script.js
 
-The CodeMirror shell element (goal/G41.7; Andy, Q1: "make codeMirror a shell element by the same name. and make sure
-that it supports both read and edit-mode, and that the text viewer uses that new element as well."). One CodeMirror 5
+The CodeMirror shell element. One CodeMirror 5
 on a file's text, in one of two modes. The text element (`spirit/app/text/element/script.js`) edits with it; deskDetails,
 introSpector, jobDetail and the agent tables' rows draw with it. The text viewer (the old textViewer element) and the
 TextEditor app are gone. It replaces the old textView element, which is gone.
@@ -21,8 +20,7 @@ TextEditor app are gone. It replaces the old textView element, which is gone.
 
 ## Requirements
 
-- **It loads none of CodeMirror itself** (goal/G49.15, box v16: *"the page list goes. the vendored codeMirror will be loaded
-  by face.html with a script tag"*, which ends G43.5's *"only access to codeMirror library is through the element!"*):
+- **It loads none of CodeMirror itself**:
   face.html puts the library, its four add-ons, its five modes and its three sheets on the page by tags of its own,
   before the element runs. The element requires, reads and puts on the page no file of `spirit/element/codeMirror/`,
   and its code names none. **It never reads `index.html`** (goal/G40.7: the face never reads
@@ -45,14 +43,14 @@ TextEditor app are gone. It replaces the old textView element, which is gone.
 
 ## The CodeMirror library in spirit/element/codeMirror/
 
-goal/G43.5: `spirit/element/codeEditor/script.js`'s part of the element move. Its test is the library part of `./script.js`. `spirit/element/codeMirror/` is the vendored library the element wraps; goal/G49.70 gave the element its own folder, spirit/element/codeEditor/ (Andy: *"spirit/element/codeEditor/script.js separates our element from the vendor which could be replaced one day"*).
+goal/G43.5: `spirit/element/codeEditor/script.js`'s part of the element move. Its test is the library part of `./script.js`. `spirit/element/codeMirror/` is the vendored library the element wraps; goal/G49.70 gave the element its own folder, spirit/element/codeEditor/.
 
 ### Requirements
 
 - *"ALL move the fucking library inside run::/spirit/element/codeMirror/"*. CodeMirror's 15 files, licence included, stand there (that no file names its old place is `spirit/testicle/test/any/elementHomeRules/script.js`'s). On a real page, the provided node's face page in the world's Chrome (goal/G49.70; it plants nothing), the element draws from there with its sheet and search, and asks no other place.
 - Since goal/G49.15 (box v16): the page starts with `window.CodeMirror` on it, from face.html's tags, and no product file but
-  `spirit/shell/face.html` and `spirit/fs/fileSystem/script.js` (its one list of vendored folders) names the library's folder. testicle's bare mount page loads the same tags by reading face.html when it opens, so an element is judged on the page it really runs on (Andy, goal/G49.75: "THE PAGE is supposed to load codeMirror"; one list, in face.html).
+  `spirit/shell/face.html` and `spirit/fs/fileSystem/script.js` (its one list of vendored folders) names the library's folder. testicle's bare mount page loads the same tags by reading face.html when it opens, so an element is judged on the page it really runs on.
 
 The rest of the element move is the elementMove part of `spirit/test/script.md`.
 
-- **It takes all the room** (Andy, goal/G49.60: *"codeMirror is the exact type of element that ALWAYS should take all available space"*): the box it draws CodeMirror in carries the class `fill` (shell.css, rule 16), put there by the element itself, so no caller wraps it and a bare host never leaves CodeMirror its own 300 px.
+- **It takes all the room**: the box it draws CodeMirror in carries the class `fill` (shell.css, rule 16), put there by the element itself, so no caller wraps it and a bare host never leaves CodeMirror its own 300 px.

@@ -1,11 +1,10 @@
 # spirit/app/grants/element/script.js
 
 The Grants app (apiAuth/G1.6; goal/G41.5, G41.13, G41.14, G41.16, G41.32, G43.24): the owner's screen for who may call
-which api. Intrinsic by its own `manifest.json`, so it shows on every face, the loopback face's and a relay face's alike
-(Andy, Q1: *"Of course on both, how else can i give someone access when i travel?"*). Its test is `./grants.js`; its
+which api. Intrinsic by its own `manifest.json`, so it shows on every face, the loopback face's and a relay face's alike. Its test is `./grants.js`; its
 manifest, its tile and its opening in a real Chrome are judged in its wrapper part (below).
 
-It is a wrapper (Andy: *"no i want those apps to basically be wrappers for spirit/element/ things...."*): its Grants tab is
+It is a wrapper: its Grants tab is
 the grants panel, which knows no table of its own; this app configures it (*"the callers (Grants and agent shell apps
 should boody well know how to configure the damn grantsPanel element"*). The node's grants table, once this app's, is the
 panel's `grantsPanel.nodeGrants` since goal/G43.24, and what the panel draws and does is the panel's
@@ -13,7 +12,7 @@ panel's `grantsPanel.nodeGrants` since goal/G43.24, and what the panel draws and
 
 ## Requirements
 
-- **Mounted the new shell's way** (Andy: *"box that these apps must mount in the new format of the new shell."*), as
+- **Mounted the new shell's way**, as
   `spirit/app/file/element/script.js` is: it sets `spirit.required.spirit.app.grants.element = { create(container, opts) -> { destroy() } }`. No
   `spirit.shell.activateApp`; nothing of the old shell (no `shellCreateListSearch`, no `api.ui.elements`, no
   `apiBranchSelector`).
@@ -25,8 +24,8 @@ panel's `grantsPanel.nodeGrants` since goal/G43.24, and what the panel draws and
   - The Grants tab is the grants panel, made in the tab's box: `ids` the contacts' table,
     `spirit.contact.search`; `grants` the node's own, `grantsPanel.nodeGrants`; nothing else, no api.
   - The Bundles tab is the bundle editor, made in the tab's box, handed this app's own tabContainer to open each
-    bundle's tab in (Andy: *"in the Grants app, this will be the grant app's tabContainer."*) and a `tabLabel` naming each
-    tab owner-bundle, `node` when no owner is said (Andy: *"Grants: <owner>-<bundle>."*); nothing else, no api.
+    bundle's tab in and a `tabLabel` naming each
+    tab owner-bundle, `node` when no owner is said; nothing else, no api.
 - An element refused, the container says that element's error, `<path> could not be loaded: <reason>` (goal/G49.75: a use finding its part's error writes the error's message in its place).
 - `destroy()` destroys the tabs and empties the container; destroyed before its elements load, nothing is made.
 
@@ -34,7 +33,7 @@ panel's `grantsPanel.nodeGrants` since goal/G43.24, and what the panel draws and
 
 On the node and the browser its runner provides, starting none of its own (goal/G49.70), the Grants app opened from its tile in the shell app on `/face.html`, the box's
 bundle lines judged by real clicks: no Edit or Delete in the pane; a row pressed opens a closable tab in the app's own tab
-row, named owner-bundle (Andy: *"the tabs should name owner-bundle"*), its close button small and on the tab's right; the
+row, named owner-bundle, its close button small and on the tab's right; the
 same row again makes that tab active; the close button takes the tab away and the bundle stays. The branchEditor has a
 rowForm below the others: ❌, *"Delete <bundle-name> bundle and branches"*, an arming button: one press only arms, the
 second deletes and the tab closes. A bundle deleted at the door closes its tab. A server's bundle opens read-only, with no
@@ -43,8 +42,7 @@ goal/G41.32, no bundle sync since goal/G43.20), so the test plants one in the pr
 node.db made before holds it. The bundles and the row it plants are taken away before it plants and again after. With no tabContainer configured, as in the agent app for now, the
 pane has no Edit or Delete, and a press throws nothing.
 
-goal/G49.73, the grant's name on the page (Andy: *"I WANT TO SEE THE LABEL, IT IS VISIBLE IN THE CONTACT PICKER!!!! THE
-GRANT IS ADDED TO THE LIST, THE LABEL IS NOT VISIBLE"*): the test plants a contact the node knows only by the name it gives
+goal/G49.73, the grant's name on the page: the test plants a contact the node knows only by the name it gives
 itself, its own label empty, adds a grant to it through the node, opens the Grants tab and finds that name in the list,
 with no reload. Red on the grant auth before bd01744e0. The grant and the contact row are taken away after.
 

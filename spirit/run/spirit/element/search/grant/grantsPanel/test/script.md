@@ -17,13 +17,12 @@ boody well know how to configure the damn grantsPanel element"*.
   `search(text)`, `grant(id, path)` (answering `{ ok }`, or `{ ok: false, code, error }`), `revoke(id, path)`,
   `watch(fn(id + newline + path, row))`, its cache manager's, answering its release (goal/G41.28);
 
-**What it needs, it gets itself** (goal/G43.24; Andy: *"every fucking element gets the interfaces it needs"*): it asks its
+**What it needs, it gets itself**: it asks its
 verbs through the spirit object, each branch's verb called on the branch `spirit.requireScript` of its script path binds; its answer
 read through `spirit.callOutcome`, and its markup escaped with `spirit.escapeHtml`. No `api.verb`, no `api.escapeHtml`, and no api
 handed on: its rows' arming buttons hear a click elsewhere themselves. No branch carries an FS set (goal/G43.20).
 
-Made without its ID table or its grants table, it throws nothing and says so (goal/G41.19, box v23: *"throws nothing
-even when unconfigured (it says it is not configured)"*): one note, `not configured: ` and the table it lacks, and
+Made without its ID table or its grants table, it throws nothing and says so: one note, `not configured: ` and the table it lacks, and
 nothing else drawn; its `destroy()` empties the host. It never falls back to one caller's setting.
 
 ## Requirements
@@ -38,33 +37,30 @@ nothing else drawn; its `destroy()` empties the host. It never falls back to one
   a bundle's entries (`spirit.bundle.entry.search`) is its own.
 - Its selectors are made in the shell's element shape, `<name>.create(container, options)` (goal/G41.19), each in a
   container of its own, then set in the line it stands in.
-- **The grant form, a rowForm** (goal/G41.27; Andy: *"grantsPanel:\n\n➕ [choose an ID… ▾][choose a bundle… ▾][Grant]"*):
+- **The grant form, a rowForm**:
   it loads `spirit/element/rowForm/script.js` itself and makes one rowForm, its icon ➕ and its button Grant; its span holds the ID
   selector then the bundle selector, nothing else; the word "grant" at its start is gone, and it draws no Grant button
   of its own; the rowForm's button is the Grant, the grant its `press`. Both ID selectors (the form's and the filter) search the
   ID table it was handed: its location, key and label.
-- **Its selectors in the search's 🪣 row** (goal/G41.26; Andy: *"any searchSelector in our system must go into the probabilitySearch's selectorRow, so that the user-can see, which elements belong to the search."*): it draws no filter line of its own and no
+- **Its selectors in the search's 🪣 row**: it draws no filter line of its own and no
   deprecated button; it hands the grant list `selectors`, the ID filter then the branch picker, each with a name and a test.
 - **The list**: one grant list, handed the grants table it was given, in a `fill` box; nothing above it fills.
 - **The selectors narrow it**: nothing chosen, every grant passes; the ID filter by the grants table's own key field;
   the branch picker to that branch's paths (the path itself or below it, never cut at its first dot), and with a verb to that
   verb. Their change redraws the list, the search's own work.
-- **No deprecated** (goal/G47.4; Andy: *"get rid of that deprecated filter and the field in the database if it's there
-  as well, what the hell is it even for?"*): no deprecated filter is handed to the list, nothing that judges whether a
+- **No deprecated**: no deprecated filter is handed to the list, nothing that judges whether a
   server serves a path, no api tree is read, a server job changing reads nothing, and grantsPanel.js names no deprecated.
 - **Grant**: with no bundle or no ID chosen, nothing is asked. Otherwise it reads the chosen bundle's entries by its owner and label,
   no number (`spirit.bundle.entry.search { text, owner, label }`; goal/G49.39, box v12), and grants each through the grants table it
   was handed, `grant(id, path)`, the entry's path as it is. Nothing is granted or read past that table. A path the ID holds already
   is counted done, never said as a refusal; any other refusal is said. No grant is read again: each new one arrives through
   the grants table's watch, and the panel says it arrived (rule/19).
-- **No warning before a grant** (goal/G43.27; Andy: *"compare that to giving a linux user root authority, he then can fuck up
-  the whole system, not our problem."*): it reads no `<verb>.warning.txt` and asks the owner nothing; the grant goes out at
+- **No warning before a grant**: it reads no `<verb>.warning.txt` and asks the owner nothing; the grant goes out at
   once. The auth branch's old grant.warning.txt is gone.
 
 ### grantsPanel.nodeGrants, the node's own grants table (goal/G43.24)
 
-Moved here from the Grants app (the box: *"Still its own: the panel's data source, auth.search and auth.grant /
-auth.revoke over the auth cache (GR_GRANTS). It moves into grantsPanel."*). The panel still knows no table of its own: a
+Moved here from the Grants app. The panel still knows no table of its own: a
 caller picks this one by name, `grants: grantsPanel.nodeGrants`, and the panel takes it as any grants table.
 
 - `branch` a handle on the grant client's rows (`spirit/grant/client/script.js`); keyed `key`, labelled `label`; no `stream` of its
@@ -80,8 +76,7 @@ caller picks this one by name, `grants: grantsPanel.nodeGrants`, and the panel t
 ### Grant waits, busy (goal/G41.23, goal/G47.1)
 
 Box: *"first users: Ask in the agent's Update model list, and Grant in the grants panel"* (the Update model list is now
-the agent's model table, `spirit/element/table/model/list/script.js`). Since goal/G47.1 (Q20; Andy: *"mark the
-button busy from press until the mounter's answer comes"*) the grant is handed to the rowForm as `press`, and the rowForm's
+the agent's model table, `spirit/element/table/model/list/script.js`). Since goal/G47.1 the grant is handed to the rowForm as `press`, and the rowForm's
 own busyButton waits on it; the rowForm is tested in its own folder, and here a stand-in calls `press` on a press and keeps
 what it answers.
 

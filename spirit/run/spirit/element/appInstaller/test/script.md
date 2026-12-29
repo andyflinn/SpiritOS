@@ -16,7 +16,7 @@ come later.
   - A press asks the node, `spirit.required.spirit.app.api.activeApp({ key, active })`, the row's active turned over.
   - It draws only what the stream then brings (rule/19): a press leaves the button as it was until the row changes.
 - **An intrinsic app** (its row says `intrinsic: true`) gets no button and no note (goal/G43.15).
-- **No face part** (goal/G43.20; Andy: *"drop the old shells face parts altogether."*): a shell app's script, or any path
+- **No face part**: a shell app's script, or any path
   that is not an app's own script, gets nothing, and no face part is read or written.
 - **The button** says `Activate` while off and `Deactivate` while on, and carries `data-on`.
 - **A press stays its own**: the click does not reach the row or panel around it (a row's press opens its details).

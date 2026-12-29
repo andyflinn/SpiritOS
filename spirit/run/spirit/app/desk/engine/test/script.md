@@ -8,7 +8,7 @@ Andy, the box: *"the apps and plugin system goes."*, *"there will only be goals,
 
 - The plugin folders are gone: the desk's own plugins folder, the one in its desk element, and `shell/stackFrameCheckDetail/`.
 - `desk/server/server.js` mounts no plugin and asks none for a refusal; the desk's api serves no verb of a plugin (`stackFrameChecks.*`, `vision.*`, `fallout.*`).
-- goal/G47.1, Q16 (Andy, of old box versions: *"ALL OF THEM. KILL THEM."*): the desk's api serves `item.box` and no
+- goal/G47.1, Q16: the desk's api serves `item.box` and no
   `item.box.search`.
 - The desk's api is its interface, `spirit/app/desk/script.js`, read from disc once the scratch desk answers a call of its own: an
   app server answers no `api` since goal/G49.45.
@@ -16,10 +16,10 @@ Andy, the box: *"the apps and plugin system goes."*, *"there will only be goals,
 
 ## What went, in the desk's own test (goal/G47.4)
 
-Moved here from `spirit/server/app/test/script.js`, being about the desk itself, not the app server (Andy: *"you make bloody well sure that such stupid hard-coded tests move to app-child-* immediately, or whatever is fucking appropriate"*):
+Moved here from `spirit/server/app/test/script.js`, being about the desk itself, not the app server:
 
 - The desk server has no `bundled()` of its own (box v15, what goes).
-- Nothing in the desk folder (its scripts and json, tests aside) names `DEPENDENCIES` or hands `serve()` a dependencies list (goal/G41.24, Andy: *"DEPENDENCIES will be killed, eradicated, from all code where it appears, and from the desk folder itself."*).
+- Nothing in the desk folder (its scripts and json, tests aside) names `DEPENDENCIES` or hands `serve()` a dependencies list.
 
 ## No core in the desk (2026-11-17)
 

@@ -3,7 +3,7 @@
 The desk server's interface (goal/G32.3): every verb the desk serves, each argument with its rule, written to
 spirit.js's standard (`'?'` after a rule makes it optional). The node answers this text to `api {branch}` and maps it to
 its name; the spirit object checks every call against it before the call leaves (`spirit.checkArgs`). Written by hand from
-the handlers (Andy, 2026-10-22: "request validation worth a damn?").
+the handlers.
 
 ## Requirements
 
@@ -63,7 +63,7 @@ check.add and check.set *"fine, keep those"*.
   box.release, item.take, item.release, line.take, item.files, item.files.add, item.files.remove, item.files.search,
   item.checks.search, seen.get, seen.set, phase.take, phase.may, phase.done, claim, work.open,
   item.claims.search, block, block.targets, unblock. Their argument checks go.
-- check.add and check.set are still declared, for the red Qs; item.checks stays too (Q8, Andy: *"whatever you want"*).
+- check.add and check.set are still declared, for the red Qs; item.checks stays too.
 
 ## Desk in the new format (goal/G49.34)
 

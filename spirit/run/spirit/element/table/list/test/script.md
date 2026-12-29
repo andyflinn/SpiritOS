@@ -12,8 +12,7 @@ the table)"*.
 - It registers `spirit.required.spirit.element.table.list` and the shared `spirit.required.spirit.element.table.list`, and no other element: one file,
   one element (goal/G41.28). The row's editor, `agentRow`, is `./row.js`'s, which builds on `agentDetail`, and
   is tested in its own suite (`./row.md`).
-- **Every pane's look is in one place** (Andy: *"is it possible to organize the code so that my changes so far are only
-  done in one place?"*). `agentDetail` holds:
+- **Every pane's look is in one place**. `agentDetail` holds:
   - `titleRow(look, words)`: the `agent-title` row, the icon, then the words, each in a part of its own. It is set as a
     title, bigger and semibold (*"a bit more title-like a bit bigger"*), and escapes what it shows.
   - `fieldLine(label, input)`: the label at its own width, 1em, then the input to the pane's right edge (*"with only the

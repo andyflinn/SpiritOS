@@ -23,11 +23,9 @@ icon of the pane shown collapses it, another icon shows that tool's content. It 
   `strip-right`.
 - Space is granted top-down (rule/16): its root takes the shell's `fill` class, and it sets no width or height on the
   container it is given.
-- Every box from the app to a tool states its size (rule/16; goal/G41.18, Andy, with many model rows: *"the lists
-  violate: rule/16 — A list gets a box of a stated size. Files and contacts do it right, agents must as well."*): each
+- Every box from the app to a tool states its size: each
   side pane, the centre and each icon strip are `fill` boxes, each scrolling inside its own height (`overflow: auto`),
-  and so is the box a tool is mounted in, given before its mount (Andy: *"fix workBench for all 3 panes AND the icon
-  strips"*). A list in a
+  and so is the box a tool is mounted in, given before its mount. A list in a
   tool then stands in its pane's height and scrolls inside it, never growing the pane with its rows.
 - Each strip has one button per tool, carrying `data-side`, `data-tool` (the tool's name), the tool's icon and its title.
   A side with no tools draws no strip, no pane and no border.
@@ -56,8 +54,7 @@ one workBench in each container below, a tool on each side and every pane given 
 - In each, the workBench is no taller than its container, its bottom inside it; the container does not spill, and
   neither the page nor the app area scrolls.
 - In each, the left pane, the right pane and the centre scroll inside the container.
-- In each, every strip button is a square, as wide as it is tall (goal/G41.23; Andy: *"the buttons are still not
-  square"*, *"the rounded shape, it that's the button, id DEFINITELY NOT square"*): in the shell's app area too, whose
+- In each, every strip button is a square, as wide as it is tall: in the shell's app area too, whose
   sheet gives an app's buttons a height of their own.
 
 ### The icon strip (goal/G41.23)

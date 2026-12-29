@@ -1,7 +1,6 @@
 # spirit/app/pushorigin/script.js — its own test
 
-The pushorigin app's interface (goal/G49.32, box v7: the one-shot jobs *"become cgi apps with a verb run"*, each with *"script.js
-declaring the one verb run"* and *"a run.json"*; run takes nothing). Judged on disc and in node; no node is started.
+The pushorigin app's interface. Judged on disc and in node; no node is started.
 
 - Its `script.js` loads in node and declares its verbs.
 - Its one verb is `run`, and `run` takes nothing.

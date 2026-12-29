@@ -7,7 +7,7 @@ goal/G41.28), drawn by `probabilitySearch`, each row a contact row element (`spi
 ## API
 
 `spirit.required.search.contact.list = { create(host, opts) -> { list, refresh(), destroy() }, filters }`; opts `open` (the mounter's panel stack, handed to each row), `face`, `placeholder`, `all`, `pick(row, key)`, `say(text)`, `onAdded(row)`, `empty`. It is
-handed no api (goal/G43.24; Andy: *"every element that accesses ANY api must require them themselves"*): its search is
+handed no api: its search is
 the probabilitySearch's own data source (`options.search`), and what it asks a peer goes through the spirit object.
 
 ## Requirements
@@ -30,11 +30,11 @@ the probabilitySearch's own data source (`options.search`), and what it asks a p
 - **The one table is the contact branch's cache** (goal/G41.28): the list subscribes to no stream of its own; a row
   the node's `shadow` job hands is in `spirit.required.spirit.data.contact.data`'s branch, the one the list hands its search.
 - `refresh` and `destroy` are the search element's.
-- **One contact list** (goal/G43.32; Andy: *"contact: there should be only 1 list, i didn't even know there where two...."*):
+- **One contact list**:
   what the contact picker drew as a list of its own, this list does. `opts.filters`, the caller's hidden filters, come after
   its own; `opts.statuses` adds a mark column, last, and `mark(key, status)` gives that row its glyph, the first status the
   default; `opts.details: null` makes a pane's press pick instead of opening the row.
-- **Any ID table** (goal/G41.13, Andy, Q2): `opts.table` its verb's spirit path, `<branch>.<verb>` (goal/G49.45; was `loopback://api/<branch>/<verb>`), is searched through the spirit object
+- **Any ID table**: `opts.table` its verb's spirit path, `<branch>.<verb>` (goal/G49.45; was `loopback://api/<branch>/<verb>`), is searched through the spirit object
   at that branch and verb, `{ text }` and no op (goal/G49.50); `opts.key` and `opts.label` name the
   fields a row's ID and label are in. A table's rows are plain rows of their label, kind `id`: no contact filters, one
   column, nothing to open. Naming the contacts' own table is naming none.

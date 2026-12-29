@@ -1,6 +1,6 @@
 # spirit/app/chat/type/object/lineReceiveAsk/script.js
 
-The request type of spirit.app.chat.line.receive (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what that verb asks for, as one type.
+The request type of spirit.app.chat.line.receive: what that verb asks for, as one type.
 
 ## Requirements
 

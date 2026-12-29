@@ -9,7 +9,7 @@ Andy: *"file should be the same as files is. i don't want to loose all the nice 
 ### The move
 
 - `shell/files/` is gone and no code names `shell/files`; `spirit/app/file/element/script.js` is there.
-- `manifest.json` (goal/G49.32: flat, as spirit/type/object/manifest/script.js has it; what kind of app it is, its folders say): an icon, today 📁 (an icon; which one is Andy's and not tested, goal/G47.1), label Files, intrinsic true; its face `element/script.js`; no `server/script.js` and no `cgi/script.js`, so the node starts nothing for it, and no api folder.
+- `manifest.json` (goal/G49.32: flat, as spirit/type/object/manifest/script.js has it; what kind of app it is, its folders say): an icon, today 📁, label Files, intrinsic true; its face `element/script.js`; no `server/script.js` and no `cgi/script.js`, so the node starts nothing for it, and no api folder.
 - New never requires old: no script of `spirit/app/file/` names the old shell or a `shell/` path.
 - The list of files stays where every app shares it (Q8): `file.js` draws with `spirit/element/search/file/script.js`.
 - `spirit.required.spirit.app.file.element.create(container)` draws into it and answers `{ destroy }`; destroy leaves it empty.
@@ -26,7 +26,7 @@ Andy: *"file should be the same as files is. i don't want to loose all the nice 
 
 - A tiles mode, its tiles drawn by the file search's tile part, with the switch between pane and tiles (goal/G47.4).
 - A file's icon by its kind, in the pane and the tiles alike: text 📜, video 📹, image 🌇, audio 🔊, a folder 📁, any other ❔, never 📄.
-- A press opens the file over all of file, one bar in view, the list out of view: text for text, media as `img`, `video` or `audio`, fstat only for a file of unknown kind. Text and media handed a file show their whole selves, the file picker too (Andy: *"i changed my mind"*).
+- A press opens the file over all of file, one bar in view, the list out of view: text for text, media as `img`, `video` or `audio`, fstat only for a file of unknown kind. Text and media handed a file show their whole selves, the file picker too.
 - The bars: `✏️ Text Editor: notes.txt`; `🌇 Media Viewer: pic.png`, `📹 Media Viewer: clip.mp4`, `🔊 Media Viewer: song.mp3`, the file's own icon (Q15); fstat's ends in the file's name.
 - A contents match opens text with the words marked; its ✕ shows the list as it was left, its words kept.
 - Text and media are separate from fstat: the file's name only in the bar, no facts. Text's Save sits in a bubble of the kind rowForm uses, `.shell-bubble`, and in a pane 120px wide nothing of that row goes past its edge.

@@ -1,7 +1,6 @@
 # spirit/element/search/branch/script.js
 
-`spirit/run/spirit/element/search/branch/script.js` is the branch picker (goal/G49.39, box v12: *"branch picker = file selector
-filtered to branch folders + verb dropdown"*), which takes the place of the api picker in grants and bundles. Andy: *"a file
+`spirit/run/spirit/element/search/branch/script.js` is the branch picker, which takes the place of the api picker in grants and bundles. Andy: *"a file
 selection filtered to "branch" folders selects a branch, and a verb-dropdown then optionally can limit the grant to a verb"*, and
 *"ANY REFERENCE TO A BRANCH OTHER THAN BY spirit-path is absolutely and profoundly IDIOTIC"*. Its test is `./script.js`.
 

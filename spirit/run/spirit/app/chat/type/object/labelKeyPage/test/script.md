@@ -1,6 +1,6 @@
 # spirit/app/chat/type/object/labelKeyPage/script.js
 
-The type spirit.app.chat.type.object.labelKeyPage (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a page of a search whose rows are keyed by a label: the rows, and whether more follow. It is the reply of `app/chat/chat.read.json`, `app/chat/chat.search.json`, `app/desk/chat.search.json`.
+The type spirit.app.chat.type.object.labelKeyPage: a page of a search whose rows are keyed by a label: the rows, and whether more follow. It is the reply of `app/chat/chat.read.json`, `app/chat/chat.search.json`, `app/desk/chat.search.json`.
 
 ## Requirements
 

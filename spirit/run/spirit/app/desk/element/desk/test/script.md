@@ -5,7 +5,7 @@ goal/G41.1 (box v19-v20), goal/G41.9, goal/G41.11, goal/G43.22, goal/G43.3 and t
 
 ## Requirements (goal/G41.1)
 
-- **Icons are glyphs** (Andy: the icon set is the only source of icons on the face): every icon desk.js draws is written as the glyph itself: a goal's 📁, an item's ❌ while it asks Andy and
+- **Icons are glyphs**: every icon desk.js draws is written as the glyph itself: a goal's 📁, an item's ❌ while it asks Andy and
   💻 otherwise, and the battle mark ⚔️.
 - It reads no icon table (`iconIndex`, `ICON`) and has no lookup of a name into one (`deskIcon`).
 
@@ -15,7 +15,7 @@ goal/G41.1 (box v19-v20), goal/G41.9, goal/G41.11, goal/G43.22, goal/G43.3 and t
 
 ## Requirements (goal/G41.9)
 
-Every are-you-sure on the page is an armingButton (`spirit/element/armingButton/script.js`; Andy, Q1: "absolutely"), in place of
+Every are-you-sure on the page is an armingButton, in place of
 the arming desk.js hand-rolled.
 
 - **It loads armingButton itself**, through `spirit.requireScript('spirit/element/armingButton/script.js')`.
@@ -55,7 +55,7 @@ user gets to actually press done. No verifier involvement with desk anywhere."*
 
 ## Requirements (goal/G43.22)
 
-- **No Team and no Apps** (Andy: *"G0 goes, from ui and server, kept in database."*): the page draws no Team chat,
+- **No Team and no Apps**: the page draws no Team chat,
   no Team tab and no Apps tab.
 
 ## What its test must try to break (goal/G41.11, goal/G43.22)

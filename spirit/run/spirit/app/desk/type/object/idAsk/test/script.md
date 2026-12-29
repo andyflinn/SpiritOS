@@ -1,6 +1,6 @@
 # spirit/app/desk/type/object/idAsk/script.js
 
-The request type of spirit.app.desk.item.box, spirit.app.desk.item.chat, spirit.app.desk.item.checks, spirit.app.desk.item.delete, spirit.app.desk.item.get (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what those verbs ask for, as one type.
+The request type of spirit.app.desk.item.box, spirit.app.desk.item.chat, spirit.app.desk.item.checks, spirit.app.desk.item.delete, spirit.app.desk.item.get: what those verbs ask for, as one type.
 
 ## Requirements
 

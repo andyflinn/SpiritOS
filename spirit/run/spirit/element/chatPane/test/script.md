@@ -77,4 +77,4 @@ A line sent asks the persona's model with the persona's `temperature` when it is
   beside it, a send at off asks no thinking, and a later step is what that provider is then asked (reasoning_effort medium of a
   plain row, effort high of Anthropic's newer model).
 
-- The layout (Andy, goal/G49.54): the input line is 6em high, and every control and button of the pane, the slider and Send among them, stands on a row below it, at the bottom of the centre.
+- The layout: the input line is 6em high, and every control and button of the pane, the slider and Send among them, stands on a row below it, at the bottom of the centre.

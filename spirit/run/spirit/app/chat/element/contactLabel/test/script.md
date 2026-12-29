@@ -7,8 +7,7 @@ is the node's caption for the key, never a rule of its own.
 
 `contactLabel.create(container, { key, caption?, editable?, className? })` → a `span.contact-label`
 (`contact-label-editable` in mode 2, the caller's class added), holding `span.contact-label-text` and
-`span.contact-label-error`, appended to the container (box v23: *"every element gets a container and appends
-itself"*). `createContactLabel` is no more.
+`span.contact-label-error`, appended to the container. `createContactLabel` is no more.
 
 ## Requirements
 

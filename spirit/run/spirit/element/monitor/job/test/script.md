@@ -2,7 +2,7 @@
 
 goal/G47.1, the box, the monitor tiles: spirit/element/monitor/job/script.js replaces the monitor's old spirit.js; it lays out the six job tiles. The monitor app's wrapper mounts it, and the old file goes.
 
-`spirit.required.spirit.element.monitor.job.create(container)` answers `{ destroy() }`. The six tiles are elements of their own in `./job/` (memory, cpu, uptime, delay, connections, running; no file named jobs, Andy's rule of the singular), each filling itself from the node's spirit job; it reads no stats itself.
+`spirit.required.spirit.element.monitor.job.create(container)` answers `{ destroy() }`. The six tiles are elements of their own in `./job/`, each filling itself from the node's spirit job; it reads no stats itself.
 
 Its test is `./script.js`: a real Chrome on a scratch node's page, the node's own spirit job on the real stream.
 

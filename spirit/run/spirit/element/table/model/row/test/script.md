@@ -15,7 +15,7 @@ was handed. The same world as the other tables' `row` tests.
   `detail.look('model')` (null with no detail pane).
 - Its fields are `label`, `offer`, `capabilities` (goal/G49.48, box v7) and `useProbability` (goal/G49.51, box v15, points 1 and 9).
 - Every field but `useProbability` is output only (goal/G41.21: *"model details, capabilites, is output only"*); `useProbability` is the one to edit, and it gives the slider "never" for 0 and "always" for 1.
-- Its label is the model's name as the provider gives it, shown as Model (Andy: *"the label hold the model name as provided by the provider, and is output only in the models UI"*).
+- Its label is the model's name as the provider gives it, shown as Model.
 - Its `offer`, the pairing it came from, is shown as that pairing's icon and label, asked of `spirit/provider/offer`; a
   pairing no longer there is said to be gone.
 - Its `destroy` destroys the row element it made; destroyed before the row element has loaded, it makes none.

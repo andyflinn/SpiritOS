@@ -13,7 +13,7 @@ equivalent to what exists without the fucking numbers"*.
   entry branch's interface, `spirit/bundle/entry/script.js`, which brings its client; no client script asked by itself.
 - It registers `spirit.element.search.bundle.entry.row.create(row)`: a row element of kind `entry`, keyed by its bundle's owner
   and label and its path, newlines between; its row is `{ owner, label, path }`, no number.
-- Its fields are `path` and `delete`, in that order (Andy, box: *"armingButton 'Delete'"*). The path is drawn escaped; delete is
+- Its fields are `path` and `delete`, in that order. The path is drawn escaped; delete is
   a button naming its action.
 - Mounted, its Delete is an arming button; its second press asks `spirit.bundle.entry.delete({ owner, label, path })` and nothing
   else.

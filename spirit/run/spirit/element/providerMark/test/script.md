@@ -1,6 +1,6 @@
 # providerMark, tests
 
-Spec of `../script.js` (goal/G49.54; Andy: *"the search.provider:pane should also show the mark"*).
+Spec of `../script.js`.
 
 - `load()` answers a `mark(row)`: the green circle for a provider with a model rated above 0 in any of its offers, `''` for one without, for a row given by id or key, and for no row.
 - It asks the model search of each offer by the offer argument (a model search row holds no offer).

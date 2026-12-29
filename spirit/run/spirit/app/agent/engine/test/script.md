@@ -31,7 +31,7 @@ No agents talk to each other through it: each agent sees itself as the only agen
 
 - **agent.db holds three tables, model, persona and job**: agent.grant is gone (goal/G41.21), and so is the agent's own
   provider table (goal/G49.48, box v7). The interface declares a verb for each action of each (goal/G49.50), and no old table folder is left.
-- A model keeps `offer`, `capabilities` and `useProbability` (a number from 0 to 1, 0 when none is given; goal/G49.51, box v15); a persona `persona`, `model` and `temperature`; a job `job`, `maxTokens` and `temperature` (a number from 0 to 2, or -1 for none, which a new row holds; goal/G49.51, box v18), and no model (box v15, point 2: *"A cognitive job loses its model field. A persona keeps its model."*).
+- A model keeps `offer`, `capabilities` and `useProbability` (a number from 0 to 1, 0 when none is given; goal/G49.51, box v15); a persona `persona`, `model` and `temperature`; a job `job`, `maxTokens` and `temperature` (a number from 0 to 2, or -1 for none, which a new row holds; goal/G49.51, box v18), and no model.
   `persona.add` takes a model, `job.add` none; setting a model on a job is refused.
 
 ### No description, no model name (goal/G41.21)
@@ -46,11 +46,10 @@ Andy: *"ALL, drop the description for ALL tables. it does NOTHING AND IS USELESS
 
 - Every table has `id` (an ed25519 public key, as the shadow-roll keys a row), `privateKey`, `sealPublicKey`,
   `sealPrivateKey`, `icon`, `label`, keyed by `id` alone, camelCase as the shadow-roll is (cw).
-- **One verb per action** (goal/G49.50, box v2; Andy: *"ASSERT THAT THIS OP SHIT IS ILLEGAL. THEN WE GO ... FIX THEM
-  ALL"*): `<table>.add` answers the new id, `.set`, `.delete`, `.get` and `.search` (items and more), `model.fill` and
+- **One verb per action**: `<table>.add` answers the new id, `.set`, `.delete`, `.get` and `.search` (items and more), `model.fill` and
   `job.run`; the old verbs `model`, `persona` and `job` are served no more, with no alias.
-- **The key set at add-row** (Andy: *"including the rest of the key-set stored on that table row"*).
-- **No private key leaves the process** (Andy: *"The private halves of that set stay in the agent process"*): no answer
+- **The key set at add-row**.
+- **No private key leaves the process**: no answer
   of add, set, get or search carries one.
 - The table servers publish their rows.
 - Not asserted yet: the stream's rows carry no private key (a test server's stream reaches no node).

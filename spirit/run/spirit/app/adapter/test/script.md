@@ -48,9 +48,7 @@ node starts every app server, one-shot and long-running alike, as appServer.js w
 - A permanent app server runs as `spirit/server/app/script.js` with the app's script path after it (read from the process's
   command line, on Linux).
 - A call that breaks a one-shot app's verb file (`icons.icon.search {text: 42}`, `text` not words) is refused 400 by the node,
-  checked against the verbs of the app's `script.js`, and no run of the app starts for it (goal/G49.70, Q3, Andy: *"yes. that
-  makes sense."* to the node refusing a bad call to a one-shot app by its verb file instead of starting the app's process only
-  to refuse it). A good call after it starts a run, and that run is `spirit/server/app/script.js` with the app's path.
+  checked against the verbs of the app's `script.js`, and no run of the app starts for it. A good call after it starts a run, and that run is `spirit/server/app/script.js` with the app's path.
 
 ### What its test must try to break
 

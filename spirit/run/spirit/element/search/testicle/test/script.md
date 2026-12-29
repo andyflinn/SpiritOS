@@ -22,16 +22,12 @@ opens).
 - *"The script column and the suite column show the file name only, no path; hovering over a script or a suite shows its
   full name as a tooltip."* *"The test title is shown in full."*
 - *"The list is sortable by all its columns."*
-- *"The testicle search's default equals testicle.red: all scripts, all suites, reds only, most severe first"* (Andy:
-  *"the default setting for testicle search should be EQUAL the the RED verb of testicle."*; and earlier, *"the empty
-  search string with no script or suite selected should already fill up with more that 20 reds when i open the app!, and
-  typing in the search bar sends requests and returns NOTHING$!"*). The red and green choice, the script and the suite go
-  to the server with the words, so it narrows before it cuts. One answer, no paging (Q17, Andy: *"WTF is search
-  paging"*): it holds about 13 tests; more is found by saying more (words, a script, a suite, one filter).
+- *"The testicle search's default equals testicle.red: all scripts, all suites, reds only, most severe first"*. The red and green choice, the script and the suite go
+  to the server with the words, so it narrows before it cuts. One answer, no paging: it holds about 13 tests; more is found by saying more (words, a script, a suite, one filter).
 
 ## What its test does
 
-The world (Andy, goal/G49.75: *"ALL MOTHERUCKING TESTS/SUITES used to test testicle, must be fucking fakes, designed to return red/green FAST"*): the provided node, the planted scripts in its tree for the script selector (the file search) and put back at the end, and testicle on it stood in by headLessChrome's `standInOn`, answering at once: `testicle.search` with a passing test of alpha at severity 1 with a long title, a failing test of beta at 1, a test of alpha in a general suite failing at 0 with the passing row it replaced, and 2 failing tests of gamma, a third planted script in a folder of its own; `suite.search` with each script's suites, and the same suites with no script. The search filters current rows, results, script and suite itself. Rows that come later go out on testicle's stream through `publisher`. No real testicle scans or classifies anything, and the node is not restarted. The search is mounted alone on the face page in a real Chrome.
+The world: the provided node, the planted scripts in its tree for the script selector (the file search) and put back at the end, and testicle on it stood in by headLessChrome's `standInOn`, answering at once: `testicle.search` with a passing test of alpha at severity 1 with a long title, a failing test of beta at 1, a test of alpha in a general suite failing at 0 with the passing row it replaced, and 2 failing tests of gamma, a third planted script in a folder of its own; `suite.search` with each script's suites, and the same suites with no script. The search filters current rows, results, script and suite itself. Rows that come later go out on testicle's stream through `publisher`. No real testicle scans or classifies anything, and the node is not restarted. The search is mounted alone on the face page in a real Chrome.
 
 - The module and its folder's two parts are there; it loads the file search.
 - It lists each test once, by its current row.
@@ -47,8 +43,7 @@ The world (Andy, goal/G49.75: *"ALL MOTHERUCKING TESTS/SUITES used to test testi
   suite selector, and a suite chosen narrows them; None unselects each again.
 - A test testicle pushes shows in the list with no press (a failure, at 0.4: a full page cache drops green rows first, so a pass could be dropped before the list draws it, as in the list's own suite).
 - destroy leaves its container empty.
-- The search fix (goal/G47.1, the box: *"Every test search answers its failed tests first, then by severity"*, *"Opened
-  with no words and no selector, the page shows the reds first; typed words show the tests they find"*; Q17, one answer):
+- The search fix:
   testicle is stood in again with one bounded answer, about 60 rows: 25 failing tests of alpha at 0.3, gamma's 2, 30 of beta's loud passes at 1 and alpha's quiet pass (quokka) at 0, and a
   fresh page opens the search. What testicle answers for a search, a bucket of one answer, is the engine suite's to check; here the page's side is checked, and choosing a script is seen to ask testicle again with that script. Opened, the reds one answer holds, no success, the most severe first (the default equals
   testicle.red); green pressed, the reds first, one answer, far fewer than all, and no further ask. Green off shows

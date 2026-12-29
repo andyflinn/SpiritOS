@@ -1,9 +1,8 @@
 # spirit/element/search/file/detail/script.js, one file, its detail
 
 goal/G43.32, the box: *"every branch's search is search/<branch>.js, the selector, and its folder holds list.js,
-row.js and detail.js"*. The file search's detail is the file's info, drawn by fstat
-(`spirit/element/fstat/script.js`; Andy: *"fstat is a file-info viewer"*). The Files app opens it for a file neither of its
-openers takes (Andy: *"let fstat pop up for unknows file types (❔) only"*).
+row.js and detail.js"*. The file search's detail is the file's info, drawn by fstat. The Files app opens it for a file neither of its
+openers takes.
 
 Its test is `./script.js`: a real Chrome on a scratch node's face page, the detail mounted by itself on
 `spirit/script.js`.

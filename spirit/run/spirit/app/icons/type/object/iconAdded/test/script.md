@@ -1,6 +1,6 @@
 # spirit/app/icons/type/object/iconAdded/script.js
 
-The type spirit.app.icons.type.object.iconAdded (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): an icon add: whether it was added, the row, and the glyph already known. It is the reply of `app/icons/icon.add.json`.
+The type spirit.app.icons.type.object.iconAdded: an icon add: whether it was added, the row, and the glyph already known. It is the reply of `app/icons/icon.add.json`.
 
 ## Requirements
 

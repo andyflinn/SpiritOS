@@ -1,7 +1,7 @@
 # spirit/element/inviteForm/script.js
 
 The invite form, one shell element (goal/G49.37): the relay details' redeem-invite form, lifted into an element of its own and
-shared by Join and the relay details (Andy: *"yes."*). An invite needs no third party: a relay mints one for a name, and its token
+shared by Join and the relay details. An invite needs no third party: a relay mints one for a name, and its token
 and that name take the seat through `contact.claim`, a verb the node already has. Its test: `./script.js`.
 
 ## How it is tested

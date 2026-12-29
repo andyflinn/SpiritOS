@@ -1,6 +1,6 @@
 # spirit/app/desk/type/string/box/script.js
 
-The type spirit.app.desk.type.string.box: the text of a Desk box: any string, empty too, at most the node's payload limit (goal/G48.4; Andy: "unlimited strings are forbidden in SpiritOS."). Its test: `./script.js`.
+The type spirit.app.desk.type.string.box: the text of a Desk box: any string, empty too, at most the node's payload limit. Its test: `./script.js`.
 
 ## What it is
 

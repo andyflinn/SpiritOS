@@ -8,7 +8,7 @@ keep what they were handed.
 - Before it runs the page has no model table element; once it has, it stands there with `create`.
 - `create(container, detail)` loads what it uses itself (rule/26) and makes the shared element in its container, told its
   table, `model`, and the detail pane.
-- No Add (Andy, on G41.18: *"get RID of [Add a Model] button"*).
+- No Add.
 - It names no columns of its own: the shared table's columns for `model` stand (tested there).
 - A row picked opens in the model row editor.
 - Under the title stands a row form, `?` and `Ask`, holding the provider dropdown with its chat api filter set by this

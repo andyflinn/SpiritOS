@@ -1,6 +1,6 @@
 # spirit/app/desk/type/object/newItem/script.js
 
-The type spirit.app.desk.type.object.newItem (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a goal or item just added: its id and the change that added it. It is the reply of `app/desk/goal.add.json`, `app/desk/item.add.json`.
+The type spirit.app.desk.type.object.newItem: a goal or item just added: its id and the change that added it. It is the reply of `app/desk/goal.add.json`, `app/desk/item.add.json`.
 
 ## Requirements
 

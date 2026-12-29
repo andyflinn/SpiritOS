@@ -15,7 +15,7 @@
 - Andy, box: *"the appSelector will only show icon and label in the list."*
 - It finds `server`. Typed words that fit nothing rank it at nothing and it stands, last, as in every list of the shared search: "a row the words miss scores 0 and still stands, last".
 - A row pressed sets `value` and `row` and says `change`, and shows that app's detail.
-- **Who paints, listens** (Andy, G41.32): `server.json` changed on the disk changes the row on the page, with no reload and no second search asked by hand.
+- **Who paints, listens**: `server.json` changed on the disk changes the row on the page, with no reload and no second search asked by hand.
 - Destroy leaves its container empty.
 
 ## One appSelector, three faces (goal/G43.9)
@@ -28,7 +28,7 @@
 - *"row 0: rowForm: [✏️] "Icon" [iconSelector:dropdown] [Change]"*. It shows the app's icon; a changed icon writes `icon` to `node.json`, not to `<name>.json`, and the bar follows. The test sets it through `spirit.required.spirit.app.api.iconApp`; pressing the dropdown itself is not driven.
 - *"row 1: rowForm: [✏️] "Label" [label input box] [Change]"*. Change writes `label` to `spirit/state/<name>/node.json`, not to `<name>.json` (Q4), and the row and the panel follow.
 - Row 2: *"if inactive: [🔴] "Activate <app-label> "face" "and" "server" [🟢]"*, *"if active: [🟢] "Deactivate <app-label> "face" "and" "server" [🔴]"*. *"face"* only if `shell.mount`, *"server"* only if `node.mount`, *"and"* only if both.
-- Row 3, the Allow row, is gone (goal/G43.18, box v29: *"the Allow row of the app detail and its element, spirit/app/appSelector/rowFormAppShell.js, are deleted"*): no row says Allow or Don't allow as shell, and <name>.json alone says whether an app may be a shell.
+- Row 3, the Allow row, is gone: no row says Allow or Don't allow as shell, and <name>.json alone says whether an app may be a shell.
 - *"in :tiles mode, only activated apps will appear."* Reached by the switch or from the start; an app made active appears and one made inactive leaves, no search asked.
 - *"in :tiles mode, appSelector icons will 'launch'"*: Andy left "(or mount?)" open and raised no objection to today's behaviour, so a tile opens its app inside through `spirit.app.<name>.createApp` where the app has one (monitor), else
   `spirit.elements.<name>.create`, and the close icon brings the tiles back.
@@ -44,7 +44,7 @@ Andy: *"all, MAKE SURE aN APP WITHOUT shell:mount NEVER SHOWS A FUCKING TILE!"*,
 - Planted apps, each made active first: one saying `shell.mount: true` (its tile must show, or nothing is judged), and every way of not saying it: `false`, absent, `"true"`, `1`, a `null` shell, no shell part, and a `node.run` app. None shows a tile.
 - Judged on the tiles from the start, the tiles reached by the switch, and the shell's own tiles (`hide: ['shell']`).
 - An app whose json drops `shell.mount` on disk loses its tile with no reload; with its shell part gone it does not come back; saying it again brings it back.
-- THE TREE'S OWN APPS ARE NOT NAMED HERE (goal/G47.4; Andy: *"THIS IS something that belongs in fucking app-child-browser"*, *"that fucking test is useless, it fucking assumes settings in fucking spirit/app/<name>/<name>.json"*): each is judged by its own manifest in `spirit/testicle/test/app/browser/mountRules/script.js`: no tile without `shell.mount: true`, a face that mounts with it, and for `node.run` the pane, the dropdown, Run and no Activate. This test judges only the apps it plants.
+- THE TREE'S OWN APPS ARE NOT NAMED HERE: each is judged by its own manifest in `spirit/testicle/test/app/browser/mountRules/script.js`: no tile without `shell.mount: true`, a face that mounts with it, and for `node.run` the pane, the dropdown, Run and no Activate. This test judges only the apps it plants.
 
 ## The shell part: The shell app, and a shell that replaces itself
 
@@ -57,7 +57,7 @@ goal/G43.18, box v29, *The shell* and *Join*. Its test is `./shell.js`: a real n
 - *"RULE: a shell must be able to replace itself"*, *"boot.js does the link home and the face stream only, then loads the shell the node names"*: with `zzshell` named at home, the page loads and draws it, and shows nothing of the other shell nor a desktop of boot.js's own.
 - Q19 (goal/G47.1), *"On a fake shell, which is possible, join (apps) don't need to be visible, that's the job of the shell, not the app."*: nothing is asserted of Join under `zzshell`.
 - The app detail's two rows, *"shown only for an app whose <name>.json says shell:true:true"*: none in Contacts' detail; a Home shell and a Face shell row in zzshell's. The Home shell dropdown first shows the configured home shell, the shell app's label.
-- *"Both dropdowns list only the apps whose <name>.json says shell:true:true"*: opened, each lists Zz Shell, and no other app; not the shell app either (Q28, Andy: *"no, the shell icon is now properly missing :)"*).
+- *"Both dropdowns list only the apps whose <name>.json says shell:true:true"*: opened, each lists Zz Shell, and no other app; not the shell app either"*).
 - *"[armingButton-'Set']"*: Zz Shell chosen in Home shell, Set armed by its first press and pressed again, the node names `zzshell` at home, and face stays `shell`.
 
 ## The Remote dropdown in the title bar (goal/G47.5)
@@ -68,10 +68,9 @@ apps that have a server"*; Andy: *"i understand that it touches the shared title
 Chat and Testicle (servers), Icons (cgi) and Starter (none) switched on, each opened from its tile on the face:
 
 - Testicle's title bar, the row form naming it, holds the shared search dropdown (a button whose id ends in field).
-- Opening the app asks its server no remote; pressing the dropdown asks remote once, with no argument (Andy, goal/G49.68:
-  *"the first search should be triggered when i activate the dropdown"*).
-- Before any pick, the field names the server remote answers as current (Andy: *"the selector dropdown on andy-wsl's desk finds \"Andy Flinn\" but won't accept the selection, the setting remains on \"WSL ANDY VSCode\""*).
-- Testicle's published remote row reaches the page's `spirit.required.spirit.data.testicle.remote`, naming the same current (Andy: *"all, agreed. spirit/client/script.js"*).
+- Opening the app asks its server no remote; pressing the dropdown asks remote once, with no argument.
+- Before any pick, the field names the server remote answers as current.
+- Testicle's published remote row reaches the page's `spirit.required.spirit.data.testicle.remote`, naming the same current.
 - A remote row landing in `spirit.required.spirit.data.testicle.remote` is what the field then names.
 - Picking a row of the dropdown sends remote with that row's id.
 - A switch the node refuses says why in the title bar. The refusal is stood in for at the page's fetch.

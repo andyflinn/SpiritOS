@@ -32,7 +32,7 @@ a subject needs), and is since goal/G41.28 the fs branch's data.js's, which the 
     minute.
 - **It repaints from the file tree**: its path changed there, its cells repaint; its path gone, it is marked gone.
 - **Its actions ask and paint nothing**: `open` hands its path to the viewer the page gave (`ctx.open`), or else the text
-  launcher; `remove` asks `fs.delete { path }`; `expandInfo` asks `fs.stat`, and no annotations (goal/G43.20; Andy: *"ANNOTATIONS WILL BE NODE ONLY."*).
+  launcher; `remove` asks `fs.delete { path }`; `expandInfo` asks `fs.stat`, and no annotations.
 
 ## What its test must try to break
 

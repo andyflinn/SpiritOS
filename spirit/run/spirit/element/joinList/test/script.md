@@ -7,8 +7,7 @@ where the node stands is the join news on the node's spirit job, as the jobs bra
     spirit.required.spirit.element.joinList.create(container, {}) -> { destroy() }
 
 Its test is `./script.js`, on a bare window; it is also the proof the general rules take that what it watches redraws
-it (Andy, goal/G43.32: *"cw, yes"*, to *"shall join's own test prove that it redraws, as you ruled for deskDetails in
-Q24?"*): a marked row in the jobs or the contacts cannot change the steps it draws.
+it: a marked row in the jobs or the contacts cannot change the steps it draws.
 
 ## Requirements
 

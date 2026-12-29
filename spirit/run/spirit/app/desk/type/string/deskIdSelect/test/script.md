@@ -1,6 +1,6 @@
 # spirit/app/desk/type/string/deskIdSelect/script.js
 
-The type spirit.app.desk.type.string.deskIdSelect: a Desk id that may be left empty: "" for none, else an id as spirit.app.desk.type.string.deskId takes (goal/G48.4; Andy: "<type>Select.js FIRST checks for "", and returns true if the value is "", it otherwise it lets <type>.js handle the check"). Its test: `./script.js`.
+The type spirit.app.desk.type.string.deskIdSelect: a Desk id that may be left empty: "" for none, else an id as spirit.app.desk.type.string.deskId takes. Its test: `./script.js`.
 
 ## What it is
 

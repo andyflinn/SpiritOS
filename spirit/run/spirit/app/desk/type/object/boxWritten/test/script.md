@@ -1,6 +1,6 @@
 # spirit/app/desk/type/object/boxWritten/script.js
 
-The type spirit.app.desk.type.object.boxWritten (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a box written: the change and the box's new version. It is the reply of `app/desk/box.write.json`.
+The type spirit.app.desk.type.object.boxWritten: a box written: the change and the box's new version. It is the reply of `app/desk/box.write.json`.
 
 ## Requirements
 

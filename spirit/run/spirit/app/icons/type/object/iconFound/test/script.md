@@ -1,6 +1,6 @@
 # spirit/app/icons/type/object/iconFound/script.js
 
-The type spirit.app.icons.type.object.iconFound (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): one icon by its glyph: its row, left out when there is none. It is the reply of `app/icons/icon.get.json`.
+The type spirit.app.icons.type.object.iconFound: one icon by its glyph: its row, left out when there is none. It is the reply of `app/icons/icon.get.json`.
 
 ## Requirements
 

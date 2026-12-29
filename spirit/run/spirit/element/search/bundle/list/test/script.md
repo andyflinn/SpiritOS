@@ -6,9 +6,8 @@ dropdown. Its test is `./script.js`.
 
 Andy, box: *"bundleSelector.js and bundleSelector/ folder, featuring a pane mode and a dropdown mode for displaying and
 selecting bundle rows."* It is a view of the node's bundles as the bundle branch's client keeps them (`spirit/bundle/client/script.js`),
-kept current by the node's stream, so every list of bundles on a page shows the same rows (Andy: *"EVERY FUCKING element MUST
-FUCKING LISTING to anything that changes their data set"*). A bundle is known by its owner and its label, a newline between; no
-number names one (goal/G49.39, box v12; Andy: *"wsl wins, and it is equivalent to what exists without the fucking numbers"*).
+kept current by the node's stream, so every list of bundles on a page shows the same rows. A bundle is known by its owner and its label, a newline between; no
+number names one.
 
 ## Requirements
 
@@ -26,8 +25,7 @@ number names one (goal/G49.39, box v12; Andy: *"wsl wins, and it is equivalent t
   none.
 - `refresh()` and `destroy()` reach the search element; `.list` is it.
 - Its probabilitySearch's `data` is a handle on the bundle branch's rows as its client keeps them.
-- A picked bundle is shown by its label (the list's `name(row)`; Andy: *"the bundleSelector shows a fucking number is selected
-  instead of the fucking label or the bundle."*).
+- A picked bundle is shown by its label.
 - **Made for an app server** (goal/G41.25), `opts.owner` the app server's dotted path (goal/G49.39): its search asks
   `spirit.bundle.search({ text, owner })`, and of the bundles the page holds it offers that owner's alone, as the real
   `probabilitySearch.order` judges its state. Without it, its search names no owner and it offers every bundle.

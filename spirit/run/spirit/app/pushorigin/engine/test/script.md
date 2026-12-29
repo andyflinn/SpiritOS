@@ -1,7 +1,6 @@
 # spirit/app/pushorigin/engine/script.js — its own test
 
-pushorigin's engine (goal/G43.21; goal/G49.32, box v7: *"pushorigin/pushorigin.js --> pushorigin/engine/script.js, its command line
-over spirit/git/push"*). Its test is `./script.js`: a scratch clone with a bare origin of its own in the temp folder, holding a
+pushorigin's engine. Its test is `./script.js`: a scratch clone with a bare origin of its own in the temp folder, holding a
 copy of the engine where the app keeps it, run with no argument from a folder that is no repo. What can go wrong in the push
 itself is judged by `spirit/git/push/test/script.js`.
 

@@ -17,14 +17,13 @@ Andy, box v22: *"row.js (a panel element, to maintain and edit one row of the ta
   (goal/G43.24): its pick lists and its Delete each reach what they need themselves:
   - Its row is the one at `<node>/agent/<table>/<id>` in spirit.required.spirit.data. It asks `<table>.get {id}` as it opens, whatever the
     branch holds, and puts the answer there: a search answers only what a list shows, so a row in the branch may be
-    slim (goal/G41.18; Andy: *"that exactly what GET is for, to bring in the rest for detail panels etc..."*).
+    slim.
   - Its title row says Add while the row is new, and Change once saved or when opened from the list.
   - The icon is its first field (*"the detail panel's first input will be the icon i choose for that row"*). It is
     chosen with the shell's icon selector, `spirit.required.spirit.element.search.icon.create(the icon field, …)`
     (`spirit/element/search/icon/script.js`, the shell's element shape, goal/G41.19), on the table's icon while the row has none.
   - Each field shows the row: a line its value, a bool its tick, a list its words split by commas.
-  - **It follows its row by itself** (Andy: *"make sure that all element LISTEN to what needs listening to, by
-    themselves, automatically"*): a row written to its path shows at once, and a row deleted there says `Deleted.`
+  - **It follows its row by itself**: a row written to its path shows at once, and a row deleted there says `Deleted.`
   - **The page only proposes (rule/19):**
     - A field changed sends the whole row, `<table>.set {id, ...every field it shows}` (goal/G41.21, below).
     - The row changes only by the stream, never by what was typed.
@@ -34,14 +33,11 @@ Andy, box v22: *"row.js (a panel element, to maintain and edit one row of the ta
 
 ## Requirements (goal/G41.21, box v17)
 
-- **A field changed saves the whole row at once; there is no Save** (Andy: *"and why the fuck does a row not
-  automatically save when i make a change to a field?"*, and on Q2: *"yes, send the whole row for update. it costs
-  nothing, and we don't need more fucking verbs than necessary."*): the editor draws no Save button; an edit of a field
+- **A field changed saves the whole row at once; there is no Save**: the editor draws no Save button; an edit of a field
   (its change event), a tick, or a pick sends `<table>.set {id, ...every field it shows}` by
   itself. A refused save says the server's reason. The editor still
   draws only what the stream brings (rule/19).
-- **Delete is an are-you-sure button** (Andy: *"and why are the 'Delete' buttons in the detail panels not
-  armingButtons?"*): the editor loads `spirit/element/armingButton/script.js` itself and attaches its Delete button; a first press
+- **Delete is an are-you-sure button**: the editor loads `spirit/element/armingButton/script.js` itself and attaches its Delete button; a first press
   deletes nothing, the second calls `<table>.delete {id}` once.
 
 ### A pick saves, whatever else is unpicked (goal/G41.21)
@@ -84,4 +80,4 @@ the words that resolves to (goal/G49.48: the model's pairing).
 - A pick refused for a field the user never touched.
 - An output field drawn as a picker or an input, or sent with a save.
 
-- **A code field left saves the row and says `Saved.`** (goal/G49.48; Andy: *"in agent, those codeMirror items, they don't report \"saved\" and don't save when left...."*), the persona's text and the job's alike, and again after the editor is drawn anew. Judged on a real node and a real page.
+- **A code field left saves the row and says `Saved.`**, the persona's text and the job's alike, and again after the editor is drawn anew. Judged on a real node and a real page.

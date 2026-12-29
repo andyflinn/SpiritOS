@@ -1,6 +1,6 @@
 # spirit/app/icons/script.js, the icons branch's interface
 
-Its test is `./api.js`. The box (goal/G43.19, v16), 7: *"api.js is the branch's interface, the verbs and arguments the node checks a call against and a page binds by, not the code that handles a call (Andy: "appClient does NOT route to api.js, that file has a different purpose")"*; Q5: *"api.js at the app's top with no api/ folder"*; 5: *"the api branch is icons"*.
+Its test is `./api.js`. The box (goal/G43.19, v16), 7: *"api.js is the branch's interface, the verbs and arguments the node checks a call against and a page binds by, not the code that handles a call"*; Q5: *"api.js at the app's top with no api/ folder"*; 5: *"the api branch is icons"*.
 
 Who checks a call is goal/G43.32's decided 9, which replaces the node in that 7: the app's run, `spirit/server/app/script.js` in front of `icons.js`, checks it, never the node. Andy: *"isolation, we don't want the NODE to run the validation"*, *"for one-shot servers, appClient launches appServer with the argument "spirit/app/<name>/name.js""*.
 
@@ -15,7 +15,7 @@ A scratch node with Icons switched on, raw calls and a real Chrome on its face p
 
 ## What its test must try to break
 
-- A verb it does not name, an argument it does not name, a glyph that is no text, keywords that are no list, an op, which `icon.search` takes no more: each refused. The node knows the valid verbs and arguments from spirit/app/icons/script.js, so no run of the app is needed for it (Andy, goal/G49.70, Q8).
+- A verb it does not name, an argument it does not name, a glyph that is no text, keywords that are no list, an op, which `icon.search` takes no more: each refused. The node knows the valid verbs and arguments from spirit/app/icons/script.js, so no run of the app is needed for it.
 
 ## Icons in the new format, a cgi app (goal/G49.35)
 

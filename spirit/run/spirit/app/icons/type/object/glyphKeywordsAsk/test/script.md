@@ -1,6 +1,6 @@
 # spirit/app/icons/type/object/glyphKeywordsAsk/script.js
 
-The request type of spirit.app.icons.icon.add, spirit.app.icons.icon.set (goal/G49.70, Andy: *"EVERY REQUEST FORMAT IS IDENTIFIED BY A spirit type"*, and no redundant types): what those verbs ask for, as one type.
+The request type of spirit.app.icons.icon.add, spirit.app.icons.icon.set: what those verbs ask for, as one type.
 
 ## Requirements
 

@@ -1,6 +1,6 @@
 # spirit/app/icons/type/object/iconPage/script.js
 
-The type spirit.app.icons.type.object.iconPage (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a page of a search of the icon set: the rows, and whether more follow. It is the reply of `app/icons/icon.search.json`.
+The type spirit.app.icons.type.object.iconPage: a page of a search of the icon set: the rows, and whether more follow. It is the reply of `app/icons/icon.search.json`.
 
 ## Requirements
 

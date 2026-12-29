@@ -1,7 +1,6 @@
 # spirit/element/search/branch/row/script.js, one branch as a row
 
-The api search's row (goal/G43.32; Andy: *"uniformity, in the search elements and their folders, contain list, row an
-detail elements."*): one branch of an api tree in the branch list (`../../list/script.js`), its one field the branch's name,
+The api search's row: one branch of an api tree in the branch list (`../../list/script.js`), its one field the branch's name,
 the name column that list drew before. Its test is `./script.js`: the browser file run in node on a bare window, the
 shared row element a stand-in that keeps the spec it is handed.
 

@@ -1,8 +1,7 @@
 # spirit/element/search/bundle/detail/script.js
 
 `spirit/run/spirit/element/search/bundle/detail/script.js` is one bundle's entries, edited: what a closable tab holds when the
-bundle selector's pane opens a bundle (goal/G41.32, G41.14). Since goal/G49.39 (box v12: *"a bundle is known by owner and label"*,
-*"an entry is known by bundle and one path"*, *"branch picker = file selector filtered to branch folders + verb dropdown"*) no
+bundle selector's pane opens a bundle (goal/G41.32, G41.14). Since goal/G49.39 no
 number names a bundle or an entry. Its test is `./script.js`.
 
 ## Requirements

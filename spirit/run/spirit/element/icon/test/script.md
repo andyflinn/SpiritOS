@@ -23,8 +23,7 @@ It carries a class of its own, by which the shell's other elements are seen to p
 - **The glyph centred**: its middle is the square's middle, within a tenth of the side (the font's own glyph metrics).
 - **The glyph is the glyph**: `🔑` shows `🔑`; no key looked up.
 - **It follows its container like a text character**: its colour is its container's.
-- **Scaled to fit, measured unseen** (Q22; Andy: *"how about proportionally scale-to-fit?"*, *"can the drawing not happen in
-  a hidden (maybe global) screen for measurement?"*, *"cw, yes, build the icon that way."*): a glyph wider than its square
+- **Scaled to fit, measured unseen**: a glyph wider than its square
   is drawn smaller, evenly, inside it, from the first frame; one that fits is drawn as it is. The square keeps what it
   holds inside (overflow hidden). Glyphs are measured unseen, on a canvas never put in the page, each once: nothing of it
   is added to the page, and 800 icons of new glyphs draw in under 300 ms (the icon list draws some 800).

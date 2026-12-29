@@ -1,6 +1,6 @@
 # The app cache holds the node's app rows as the node sends them
 
-Its test is `./script.js`: a real Chrome on a scratch node's face page. The app list is drawn in tiles mode, then the node's `apps` job replaces the rows the page holds (a label written through `app.label`), and the rows the page holds are judged against the row `spirit/app/manager/script.js` makes. The old `run` and `runOnly` went with goal/G49.31 and G49.32 (box v9: *"the app manager's rows: cgi in place of run; runOnly goes"*).
+Its test is `./script.js`: a real Chrome on a scratch node's face page. The app list is drawn in tiles mode, then the node's `apps` job replaces the rows the page holds (a label written through `app.label`), and the rows the page holds are judged against the row `spirit/app/manager/script.js` makes. The old `run` and `runOnly` went with goal/G49.31 and G49.32.
 
 ## Requirements
 

@@ -1,6 +1,6 @@
 # spirit/app/chat/type/object/lineWritten/script.js
 
-The type spirit.app.chat.type.object.lineWritten (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): a written chat line: its sequence number and how it went. It is the reply of `app/chat/line.write.json`.
+The type spirit.app.chat.type.object.lineWritten: a written chat line: its sequence number and how it went. It is the reply of `app/chat/line.write.json`.
 
 ## Requirements
 

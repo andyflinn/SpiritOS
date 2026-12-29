@@ -1,6 +1,6 @@
 # spirit/app/desk/type/object/itemFacts/script.js
 
-The type spirit.app.desk.type.object.itemFacts (goal/G49.70, Andy: *"EVERY REPLY FORMAT IS IDENTIFIED BY A spirit type"*, *"FIX THAT MISERABLE STATE OF AFFAIRS WHERE NOT EVERY FUCKING VERB ASSERTS ITS REQUEST AND REPLY spirit.types"*): one item's facts as json, with the box's version and the change. It is the reply of `app/desk/item.get.json`.
+The type spirit.app.desk.type.object.itemFacts: one item's facts as json, with the box's version and the change. It is the reply of `app/desk/item.get.json`.
 
 ## Requirements
 
