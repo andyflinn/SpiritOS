@@ -212,20 +212,21 @@ function feed() {
   req.flushHeaders();
   return req;
 }
-function faceOpens() { return F.R.lines.filter(function (l) { return l.stream === 'harbour' && /face-open/.test(l.line); }).length; }
+function faceOpens() { return F.R.lines().then(function (l) { return l.filter(function (x) { return x.stream === F.name && /face-open/.test(x.line); }).length; }); }
 function wait(fn, ms) { return H.until(function () { return Promise.resolve(fn()); }, ms || 5000); }
 
-test.run('a scratch relay comes up with harbour seated with a face, its node present and its face logged in', 0.2, async function () {
-  F.R = await H.scratchFaceRelay({ members: ['harbour'] });
+test.run('the testicle-provided face relay is handed, a member seated on it with a face, its node present and its face logged in', 0.2, async function () {
+  F.R = await H.providedRelay();
   if (!F.R.up) return false;
-  F.M = F.R.members.harbour;
-  return true;
-}, { why: 'it starts a scratch relay with a face' });
+  F.name = 'harbour' + Array.from({ length: 6 }, function () { return String.fromCharCode(97 + Math.floor(Math.random() * 26)); }).join('');
+  F.M = await F.R.seat(F.name);
+  return !!(F.M && F.M.sid && F.M.privateKey) || false;
+}, { why: 'it is handed the provided face relay and seats a member of its own on it' });
 test.run('the face opens its stream, and the home node hears face-open', 0.2, async function () {
   if (!F.M) return false;
-  const opensBefore = faceOpens();
+  const opensBefore = await faceOpens();
   F.face = await openFace();
-  return (await wait(function () { return faceOpens() > opensBefore; }) && !F.face.ended) || false;
+  return (await wait(function () { return faceOpens().then(function (n) { return n > opensBefore; }); }) && !F.face.ended) || false;
 }, { why: 'it opens the face stream and waits for face-open' });
 test.run('the home node\'s feed reaches the face', 0.2, async function () {
   if (!F.face) return false;
@@ -253,9 +254,9 @@ test.run('the relay ends the face\'s stream: the face sees it end, and retries',
 }, { why: 'it waits up to 8 s for the relay to end the stream' });
 test.run('the face opens its stream again, and the home node hears face-open once more', 0.2, async function () {
   if (!F.M) return false;
-  const opensNow = faceOpens();
+  const opensNow = await faceOpens();
   F.again = await openFace();
-  return (await wait(function () { return faceOpens() > opensNow; }) && !F.again.ended) || false;
+  return (await wait(function () { return faceOpens().then(function (n) { return n > opensNow; }); }) && !F.again.ended) || false;
 }, { why: 'it reopens the face stream and waits for face-open' });
 test.run('the home node\'s updates reach the face again, with no reload', 0.2, async function () {
   if (!F.again) return false;

@@ -41,7 +41,7 @@ stand-in; nothing is sent.
 
 A face reconnects by itself, with no refresh. The face retries only once its stream ends (spirit/shell/boot/script.js, every 5 seconds), so the relay ends a face's stream when the home node's feed into it goes.
 
-On a real scratch relay (spirit/testicle/headLessChrome/script.js `scratchFaceRelay`), a member seated with a face, its node present and its face logged in; the face's stream (the call `spirit.relay.face.events` at the relay's one door, `POST /spirit`, its `spirit_face` cookie, its own host and Origin) and the home node's feed (`POST /spirit`, the call `spirit.relay.face.feed` named in `X-Spirit-Call`, signed for this relay and `stream`) over HTTP; there are no routes `GET /face/stream` and `POST /spirit/relay/face/stream`:
+On the face relay testicle provides (spirit/testicle/headLessChrome/script.js `providedRelay`), a member the suite seats there under a name of its own for the run, with a face, its node present and its face logged in; the face's stream (the call `spirit.relay.face.events` at the relay's one door, `POST /spirit`, its `spirit_face` cookie, its own host and Origin) and the home node's feed (`POST /spirit`, the call `spirit.relay.face.feed` named in `X-Spirit-Call`, signed for this relay and `stream`) over HTTP; there are no routes `GET /face/stream` and `POST /spirit/relay/face/stream`:
 
 - The face opens its stream and the home node hears `face-open`; the feed's lines reach the face.
 - **A feed replaced by a newer one** goes, and the face's stream stays open: the newer feed still reaches it.

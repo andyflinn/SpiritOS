@@ -23,7 +23,7 @@ function withFaces(o) {
     const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
     const store = SPIRIT.requireScript('spirit/nodeStore/script.js').open(box.rootDir ? box.rootDir() : process.cwd());
     const out = { relayKey: box.relayPublicKey(), members: {} };
-    names.forEach(function (name) {
+    const seatOne = function (name) {
       const id = auth.generateIdentity(name);
       const mail = name + '@example.org';
       box.join(id.publicKey, mail, 'http://127.0.0.1:1/face.html', '');
@@ -34,9 +34,13 @@ function withFaces(o) {
       box.streamOpen(id.publicKey, auth.sign(id.privateKey, auth.streamMessage(id.publicKey, box.relayPublicKey())), sink);
       box.faceLogin(name, mail);
       const token = mails[mails.length - 1].text.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return /^[A-Za-z0-9_-]{16,}$/.test(l); })[0];
-      out.members[name] = { publicKey: id.publicKey, privateKey: id.privateKey, sid: box.faceLogin(name, token).session, host: name + '.' + domain };
+      return { publicKey: id.publicKey, privateKey: id.privateKey, sid: box.faceLogin(name, token).session, host: name + '.' + domain };
+    };
+    names.forEach(function (name) { out.members[name] = seatOne(name); });
+    process.on('message', function (m) {
+      if (m && m.setFace) { store.members.setFace(m.setFace[0], m.setFace[1], m.setFace[2]); send({ faceSet: m.setFace[1] }); }
+      if (m && typeof m.seat === 'string') { let member = null; try { member = seatOne(m.seat); } catch (e) { member = null; } send({ seated: { name: m.seat, member: member } }); }
     });
-    process.on('message', function (m) { if (m && m.setFace) { store.members.setFace(m.setFace[0], m.setFace[1], m.setFace[2]); send({ faceSet: m.setFace[1] }); } });
     send({ ready: out });
   }
   R.createRelay = function (root, deps) {

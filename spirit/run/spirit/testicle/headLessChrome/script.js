@@ -346,10 +346,12 @@ async function scratchFaceRelay(o) {
   const lines = [];
   const mailed = [];
   let ready = null;
-  const hear = function (m) { if (m && m.ready) ready = m.ready; else if (m && m.mail) mailed.push(m.mail); else if (m && m.stream) lines.push(m); };
+  const seated = {};
+  const hear = function (m) { if (m && m.ready) ready = m.ready; else if (m && m.mail) mailed.push(m.mail); else if (m && m.stream) lines.push(m); else if (m && m.seated) { const w = seated[m.seated.name]; delete seated[m.seated.name]; if (w) w(m.seated.member); } };
   child.onMessage(hear);
   const up = await until(function () { return ready ? fetch(base + '/').then(function (r) { return r.status > 0; }) : false; }, 30000);
   return { up: up && !!ready, root: root, run: run, base: base, port: port, child: child, auth: auth, relayKey: ready && ready.relayKey, members: ready ? ready.members : {}, lines: lines, mailed: mailed, setFace: function (key, name, mail) { child.send({ setFace: [key, name, mail] }); },
+    seat: function (name) { return new Promise(function (r) { seated[name] = r; child.send({ seat: String(name) }); }); },
     becomeOwned: async function (key) {
       child.kill();
       await child.done;
@@ -427,6 +429,9 @@ function providedRelay(kind) {
     return { up: true, shared: true, kind: k, base: w.base, port: Number(w.port), run: w.run, relayKey: w.relayKey, owner: w.owner, domain: w.domain,
       mails: function () { return worldDoor('relay/mail/' + k).then(function (m) { return Array.isArray(m) ? m : []; }); },
       setFace: function (key, name, mail) { return worldDoor('relay/face', { key: key, name: name, mail: mail }); },
+      seat: function (name) { return worldDoor('relay/seat', { name: name }); },
+      lines: function () { return worldDoor('relay/lines/' + k).then(function (l) { return Array.isArray(l) ? l : []; }); },
+      auth: relayAuth(),
       stop: function () { return Promise.resolve(); }, release: function () { return Promise.resolve(); } };
   });
 }
@@ -699,7 +704,14 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
       return up;
     };
     const door = require('http').createServer(function (q, r) {
-      const relayAsk = /^\/relay\/(info|mail|lend|back)(?:\/(face|plain))?$/.exec(q.url);
+      const relayAsk = /^\/relay\/(info|mail|lend|back|lines)(?:\/(face|plain))?$/.exec(q.url);
+      if (relayAsk && relayAsk[1] === 'lines') { const x = relays[relayAsk[2] || 'face']; r.end(JSON.stringify(x && x.lines ? x.lines : [])); return; }
+      if (q.url === '/relay/seat' && q.method === 'POST') {
+        let said = '';
+        q.on('data', function (d) { said += String(d); });
+        q.on('end', function () { let f = null; try { f = JSON.parse(said); } catch (e) { f = null; } if (!f || !relays.face || !relays.face.seat) { r.end('null'); return; } relays.face.seat(String(f.name)).then(function (m) { r.end(JSON.stringify(m || null)); }); });
+        return;
+      }
       if (relayAsk && relayAsk[1] === 'info') { r.end(JSON.stringify(relayInfo(relayAsk[2] || 'face'))); return; }
       if (relayAsk && relayAsk[1] === 'mail') { const x = relays[relayAsk[2] || 'face']; r.end(JSON.stringify(x && x.mailed ? x.mailed : [])); return; }
       if (relayAsk && relayAsk[1] === 'lend') { resetting = resetting.then(dropRelays).then(function () { r.end(JSON.stringify({ lent: true })); return true; }); return; }
