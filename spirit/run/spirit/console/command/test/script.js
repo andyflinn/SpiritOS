@@ -269,6 +269,12 @@ const waitWith = async function (whileWaiting) {
   if (whileWaiting) { await waiting(); whileWaiting(); }
   return p;
 };
+const sentinel = function (tag) { return zz('ping', { x: 1, tag: tag }); };
+const onlyWoke = function (p, tag) {
+  if (!(p.ended && p.code === 0)) return false;
+  const lines = String(p.out).split('\n').filter(function (l) { try { JSON.parse(l); return true; } catch (e) { return false; } });
+  return lines.length > 0 && lines.every(function (l) { return l.indexOf(tag) !== -1; });
+};
 const timedOut = function (p) { return p.ended && p.code !== 0 && p.code !== 1 && p.code !== null && String(p.out).trim() !== ''; };
 const woke = function (p, row) {
   if (!(p.ended && p.code === 0)) return false;
@@ -312,16 +318,16 @@ test.run('a delivered call matching call=zzwait.ping x=1 wakes the wait: one JSO
 }, { why: 'it runs a wait in console.js, woken a second in' });
 test.run('the row one wait read does not wake the next', 0.4, async function () {
   if (!up()) return false;
-  return timedOut(await waitWith()) || false;
-}, { why: 'it waits for a 3 s wait to time out' });
+  return onlyWoke(await waitWith(function () { arrive(sentinel('zzsent1')); }), 'zzsent1') || false;
+}, { why: 'it runs a wait in console.js, woken by a later match' });
 test.run('a delivered call of zzwait.ping with x=2 does not wake it', 0.4, async function () {
   if (!up()) return false;
-  return timedOut(await waitWith(function () { arrive(zz('ping', { x: 2 })); })) || false;
-}, { why: 'it waits for a 3 s wait to time out' });
+  return onlyWoke(await waitWith(function () { arrive(zz('ping', { x: 2 })); arrive(sentinel('zzsent2')); }), 'zzsent2') || false;
+}, { why: 'it runs a wait in console.js, woken by a later match' });
 test.run('an outgoing call of zzwait.ping with x=1 does not wake it', 0.4, async function () {
   if (!up()) return false;
-  return timedOut(await waitWith(function () { arrive(zz('ping', { x: 1 }), 'out'); })) || false;
-}, { why: 'it waits for a 3 s wait to time out' });
+  return onlyWoke(await waitWith(function () { arrive(zz('ping', { x: 1 }), 'out'); arrive(sentinel('zzsent3')); }), 'zzsent3') || false;
+}, { why: 'it runs a wait in console.js, woken by a later match' });
 test.run('a match that came while no wait ran wakes the next wait', 0.4, async function () {
   if (!up()) return false;
   arrive(zz('ping', { x: 1 }));
@@ -335,28 +341,30 @@ test.run('a listener\'s bundle is matched on each entry\'s row: call=zzwait.list
 }, { why: 'it runs a wait in console.js, woken a second in' });
 test.run('a bundle whose entries are all by bob does not wake call=zzwait.listener by=andy', 0.4, async function () {
   if (!up()) return false;
-  return timedOut(await waitWith(function () { arrive(zz('listener', { json: bundle(['bob', 'bob']) })); })) || false;
-}, { why: 'it waits for a 3 s wait to time out' });
+  return onlyWoke(await waitWith(function () { arrive(zz('listener', { json: bundle(['bob', 'bob']) })); arrive(sentinel('zzsent4')); }), 'zzsent4') || false;
+}, { why: 'it runs a wait in console.js, woken by a later match' });
 test.run('one wait at a time: a second wait while one runs is refused and ends 1', 0.4, async function () {
   if (!up()) return false;
   const first = run(['wait']);
   await waiting();
   const second = await go('wait');
+  arrive(sentinel('zzsent5'));
   const one = await first;
-  return (timedOut(one) && second.ended && second.code === 1 && second.out.indexOf('no-such-command') === -1) || false;
-}, { why: 'it waits for a 3 s wait to time out' });
+  return (onlyWoke(one, 'zzsent5') && second.ended && second.code === 1 && second.out.indexOf('no-such-command') === -1) || false;
+}, { why: 'it runs two waits in console.js, the first woken by a match' });
 test.run('a wait-row added while a wait runs is still in wait list once that wait has ended', 0.4, async function () {
   if (!up()) return false;
   const first = run(['wait']);
   await waiting();
   await go('wait add call=zzwait.later z=1');
   arrive(zz('ping', { x: 3 }));
+  arrive(sentinel('zzsent6'));
   const one = await first;
   const p = await go('wait list');
   const kept = p.ended && p.out.indexOf('call=zzwait.later z=1') !== -1;
   await go('wait remove call=zzwait.later z=1');
-  return (timedOut(one) && kept) || false;
-}, { why: 'it waits for a 3 s wait to time out' });
+  return (onlyWoke(one, 'zzsent6') && kept) || false;
+}, { why: 'it runs a wait in console.js, woken by a match' });
 test.run('wait remove takes the stored string out of wait list', 0.4, async function () {
   if (!up()) return false;
   await go('wait remove ' + PING);
@@ -372,8 +380,8 @@ const AT_ONCE_MS = 2500;
 test.run('a wait-row call=zzseq.ping is added, and a wait that reads what came before it times out, so the next starts clean', 0.4, async function () {
   if (!up()) return false;
   await go('wait add ' + SEQ);
-  return timedOut(await waitWith()) || false;
-}, { why: 'it waits for a 3 s wait to time out' });
+  return onlyWoke(await waitWith(function () { arrive(seq('SEQ-W1')); }), 'SEQ-W1') || false;
+}, { why: 'it runs a wait in console.js, woken by a later line' });
 test.run('two lines that came while no wait ran are both handed over at once on arming, oldest first', 0.4, async function () {
   if (!up()) return false;
   arrive(seq('SEQ-A'));
@@ -385,8 +393,8 @@ test.run('two lines that came while no wait ran are both handed over at once on 
 }, { why: 'it runs a wait in console.js' });
 test.run('a second arming after that waits for a new line: the two handed over are not handed over again', 0.4, async function () {
   if (!up()) return false;
-  return timedOut(await waitWith()) || false;
-}, { why: 'it waits for a 3 s wait to time out' });
+  return onlyWoke(await waitWith(function () { arrive(seq('SEQ-W2')); }), 'SEQ-W2') || false;
+}, { why: 'it runs a wait in console.js, woken by a later line' });
 test.run('a line that comes while the wait is armed is handed over at once, and only that line', 0.4, async function () {
   if (!up()) return false;
   const p = await timeIt(function () { arrive(seq('SEQ-C')); });
@@ -394,17 +402,17 @@ test.run('a line that comes while the wait is armed is handed over at once, and 
 }, { why: 'it runs a wait in console.js, woken a second in' });
 test.run('the next arming does not repeat the line that came while the wait was armed', 0.4, async function () {
   if (!up()) return false;
-  return timedOut(await waitWith()) || false;
-}, { why: 'it waits for a 3 s wait to time out' });
+  return onlyWoke(await waitWith(function () { arrive(seq('SEQ-W3')); }), 'SEQ-W3') || false;
+}, { why: 'it runs a wait in console.js, woken by a later line' });
 test.run('a line that came, with the console run again in between, is still handed over by the next arming, once', 0.4, async function () {
   if (!up()) return false;
   arrive(seq('SEQ-D'));
   await go('wait list');
   await go('path <<');
   const p = await timeIt();
-  const again = await waitWith();
-  return (p.ended && p.code === 0 && p.ms < AT_ONCE_MS && times(p, 'SEQ-D') === 1 && timedOut(again)) || false;
-}, { why: 'it runs console.js several times and waits for a 3 s wait to time out' });
+  const again = await waitWith(function () { arrive(seq('SEQ-W4')); });
+  return (p.ended && p.code === 0 && p.ms < AT_ONCE_MS && times(p, 'SEQ-D') === 1 && onlyWoke(again, 'SEQ-W4')) || false;
+}, { why: 'it runs console.js several times, the last wait woken by a later line' });
 test.run('with the console\'s state file unwritable while the wait prints, the line is handed over and the next wait does not hand it over again', 0.4, async function () {
   if (!up()) return false;
   const file = path.join(W.node.run, 'spirit', 'state', 'console', 'node.json');
@@ -413,9 +421,9 @@ test.run('with the console\'s state file unwritable while the wait prints, the l
     const p = await timeIt(function () { fs.chmodSync(file, 0o444); arrive(seq('SEQ-E')); });
     held = p;
   } finally { try { fs.chmodSync(file, 0o644); } catch (e) {  } }
-  const again = await waitWith();
-  return (!!held && times(held, 'SEQ-E') === 1 && timedOut(again)) || false;
-}, { why: 'it runs two waits in console.js, the last one to its 3 s timeout' });
+  const again = await waitWith(function () { arrive(seq('SEQ-W5')); });
+  return (!!held && times(held, 'SEQ-E') === 1 && onlyWoke(again, 'SEQ-W5')) || false;
+}, { why: 'it runs two waits in console.js, the last woken by a later line' });
 test.run('wait remove takes call=zzseq.ping out again', 0.4, async function () {
   if (!up()) return false;
   await go('wait remove ' + SEQ);
