@@ -166,8 +166,8 @@ one it names first, in backticks.
 
 ## It pauses testicle while it measures
 
-If testicle is running, publishdata shuts it down for the duration, freeing all lab nodes: publishdata sets testicle to interactive, remembering how it was,
-waits for the run in progress to end, measures on the free lab, and sets testicle back as it was, also when the run fails.
+If testicle is running, publishdata shuts it down for the duration: publishdata sets testicle to interactive, remembering how it was,
+waits for the run in progress to end, then measures on the lab, and sets testicle back as it was, also when the run fails.
 Judged on looks (`--only packets --out`), which measure as a whole run does. The stub's testicle answers as each case plants it:
 `PD_INTERACTIVE=true` found interactive, else auto; `PD_BUSY_N` the number of busy asks that answer true first, a run in progress;
 `PD_MEASURE_FAIL` makes the measuring fail. Its `preferences` sets the mode and answers it; every ask and the measuring are logged
@@ -180,8 +180,7 @@ in one order.
   and before the measuring.
 - A run whose measuring fails still sets testicle back to auto after the measuring.
 
-Not asserted: that testicle has let its lab node go before the measuring. The stub has no lab, and the lab's locks are no cheap thing
-to watch from here; testicle lets its node go once nothing is left to run, which the busy check stands for. The timed asks are
+Not asserted: that no suite runs on the lab while it measures. The stub has no lab; the busy check stands for it. The timed asks are
 at least 3 busy asks, and its asks are busy and preferences only.
 
 ## The job shows which round runs

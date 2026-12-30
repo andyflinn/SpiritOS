@@ -78,7 +78,7 @@ No code references "admit" or "hold": the contact row holds no heldActions.
 Its test is the relayOnFace part of `./script.js`. A contact row follows its row: what it draws is `spirit/element/search/contact/row/script.js`'s, so it is judged
 beside it. A real Chrome on a real face of the testicle-provided node, joined to the relay testicle provides, logged in. The suite
 starts no node and no relay. The node leaves and forgets that relay before it joins and again after the suite, and the join and login
-codes are read from the relay's mail counted from where it stood before the ask, as other suites use the same relay.
+codes are read from the relay's mail counted from where it stood before the ask, as earlier suites leave mail on the same relay.
 
 ### Requirements
 

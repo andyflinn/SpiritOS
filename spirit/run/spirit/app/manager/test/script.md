@@ -4,7 +4,7 @@
 
 The branch is a skeleton core api branch, not a separate server, built the old way; it is called `app`.
 
-It runs on the node its runner provides (goal/G49.70), which other suites share: it sets every app's `node.json` aside at its start, so the apps stand as before any press, and at its end it removes the apps it planted and writes the `node.json` files back.
+It runs on the node its runner provides (goal/G49.70), which every suite uses in turn: it sets every app's `node.json` aside at its start, so the apps stand as before any press, and at its end it removes the apps it planted and writes the `node.json` files back.
 
 ## Requirements
 

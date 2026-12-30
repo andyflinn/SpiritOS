@@ -207,9 +207,8 @@ failed, however correct it reads.
     fresh clone on Linux showed six red — all six were Andy's labMaster
     answering from his checkout. The same six appeared on Windows from
     our own leftovers, plus **four more in `relayConfigWire.js`, which
-    has nothing to do with labMaster**: the six failed in milliseconds
-    instead of holding their runner slots, the schedule reshuffled, and
-    an unrelated suite blew its timeout. A stale labMaster does not
+    has nothing to do with labMaster**: the six failed in milliseconds,
+    and an unrelated suite blew its timeout. A stale labMaster does not
     produce a contained error.
 
     **So: stop it or update it, never leave it.** A labMaster is cheap to

@@ -19,7 +19,7 @@ argument with its rule (`?` optional). Its verbs and their arguments are read fr
 - On a node it is no branch: the fs watcher, when `!spirit.IS_RELAY`, never marks spirit.relay as a branch, and the
   testicle-provided node answers each verb it declares as no such verb.
 - The suite starts no node and no relay: it uses the provided node and the provided relay. The join and login codes are read
-  from the relay's mail counted from where it stood before the ask, as other suites use the same relay. After the suite the
+  from the relay's mail counted from where it stood before the ask, as earlier suites leave mail on the same relay. After the suite the
   provided node leaves and forgets the relay.
 
 ## What its test must try to break

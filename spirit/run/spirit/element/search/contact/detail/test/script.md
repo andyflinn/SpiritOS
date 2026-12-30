@@ -128,7 +128,7 @@ owner changes tells its new owner at once, so the row says owned with no wait fo
   faceable relay, alone or beside one without 😏; false for a member's or an owner's relay without 😏, one it holds no seat on,
   and none. In Info it follows 😏 with no reload and no read: neither faceable, no form and no empty tile; one, it offers that
   one alone; both, both; 😏 off one, that one goes.
-- **The lab holds two relays** (`spirit/testicle/labNodes/script.js`): a relay whose checks are over is stopped and freed before the next is asked for.
+- **The lab has two relays** (`spirit/testicle/labNodes/script.js`), both provided by the world for the whole suite.
 - **A relay this node is not a member of cannot be made faceable**: 😏 is for a relay this node holds a seat on only.
   `contact.faceable` refuses it at the node with a code, and refuses a node; its panel offers no 😏; a member can;
   leaving takes 😏 away, and it cannot be put back; an owned relay can.
