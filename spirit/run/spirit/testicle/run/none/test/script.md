@@ -32,7 +32,7 @@ The test plants six tiny modules in a tree of its own (one of each resource, one
 
 Every general test, browser, node or none, relies only on the browser and the node provided. The app mount rules rely on the one provided node and reset it.
 
-- Handed a node and a Chrome (`SPIRIT_MOUNT_BASE`, `SPIRIT_MOUNT_RUN`, `SPIRIT_CHROME_PORT`, as testicle's world hands them), the runner and every rule it runs start no other node and no other Chrome. The test starts a world as testicle does (`headLessChrome/script.js --world`), runs the runner on desk's `script.js` and watches every process the runner starts: none may be a node (`spirit/server/script.js` without `--app`) or a Chrome main process. A runner cut short by the limit is red, never a vacuous green.
+- Handed a node and a Chrome (`SPIRIT_MOUNT_BASE`, `SPIRIT_MOUNT_RUN`, `SPIRIT_CHROME_PORT`, as testicle's world hands them), the runner and every rule it runs start no other node and no other Chrome. The test starts no world: it hands the runner the node and Chrome testicle's world hands the suite, runs the runner on desk's `script.js` and watches every process the runner starts: none may be a node (`spirit/server/script.js` without `--app`) or a Chrome main process. A runner cut short by the limit is red, never a vacuous green.
 
 ## The tree is read once
 

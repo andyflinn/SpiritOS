@@ -151,17 +151,6 @@ function plainEnv() {
   Object.keys(env).forEach(function (k) { if (/^SPIRIT_/.test(k) && test.runVariables.indexOf(k) === -1) delete env[k]; });
   return env;
 }
-function worldUp(ms) {
-  return new Promise(function (resolve) {
-    const kid = childNode.start({ args: SPIRIT.requireScript('spirit/path/script.js').startArgs('spirit/testicle/headLessChrome/script.js', ['--world']), cwd: NONE.RUN, env: plainEnv() });
-    let text = '';
-    let said = false;
-    const say = function (w) { if (said) return; said = true; clearTimeout(late); resolve({ kid: kid, world: w }); };
-    const late = setTimeout(function () { say(null); }, ms);
-    kid.onStdout(function (c) { text += c; const m = /@@WORLD (.*)\n/.exec(text); if (m) { let w = null; try { w = JSON.parse(m[1]); } catch (e) {  } say(w); } });
-    kid.done.then(function () { say(null); });
-  });
-}
 function runnerWatched(scripts, w, ms) {
   return new Promise(function (resolve) {
     const env = Object.assign(plainEnv(), { SPIRIT_MOUNT_BASE: w.base, SPIRIT_MOUNT_RUN: w.run, SPIRIT_CHROME_PORT: w.chromePort });
@@ -185,17 +174,13 @@ function runnerWatched(scripts, w, ms) {
     });
   });
 }
-const WORLD_UP_MS = 15000;
 const RUN_WATCH_MS = 30000;
 test.run('handed one node and one Chrome, the runner and every rule it runs start no other node and no other Chrome: desk\'s script.js run, its processes hold neither', 0.9, async function () {
-  const began = Date.now();
-  const up = await worldUp(WORLD_UP_MS);
-  try {
-    if (!up.world || !up.world.base || !up.world.chromePort) return false;
-    const r = await runnerWatched(['spirit/app/desk/script.js'], up.world, RUN_WATCH_MS - (Date.now() - began) - 2000);
-    return (!r.cut && r.nodes === 0 && r.chromes === 0) || false;
-  } finally { try { up.kid.closeInput(); } catch (e) {  } }
-}, { why: 'it starts a node and a Chrome to hand over, then runs the none rules on one app script and watches every process the runner starts' });
+  const world = { base: process.env.SPIRIT_MOUNT_BASE, run: process.env.SPIRIT_MOUNT_RUN, chromePort: process.env.SPIRIT_CHROME_PORT };
+  if (!world.base || !world.chromePort) return false;
+  const r = await runnerWatched(['spirit/app/desk/script.js'], world, RUN_WATCH_MS);
+  return (!r.cut && r.nodes === 0 && r.chromes === 0) || false;
+}, { why: 'it runs the none rules on one app script, handed the world\'s node and Chrome, and watches every process the runner starts' });
 
 test.run('read answers a file\'s text as readFileSync does, and reads it once: a change on the disc after the first read is not seen', 0.8, function () {
   const at = plant('zzRead/one.txt', 'first');
