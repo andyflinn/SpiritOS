@@ -72,7 +72,8 @@ function reporterFor(dir, t) {
 
 const readKept = new Map();
 function read(at) {
-  const abs = path.isAbsolute(String(at)) ? String(at) : path.join(RUN, String(at));
+  const whole = path.resolve(path.isAbsolute(String(at)) ? String(at) : path.join(RUN, String(at)));
+  const abs = process.platform === 'win32' ? whole.toLowerCase() : whole;
   if (!readKept.has(abs)) { try { readKept.set(abs, { text: fs.readFileSync(abs, 'utf8') }); } catch (e) { readKept.set(abs, { error: e }); } }
   const held = readKept.get(abs);
   if (held.error) throw held.error;

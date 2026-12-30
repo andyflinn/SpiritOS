@@ -64,7 +64,7 @@ const NOT_JUDGED_DOC = /^andy\/|^platform\/README\.md$|^platform\/(windows|wsl|u
 function checks(scriptPath, tools) {
   if (String(scriptPath || '')) return;
   const test = tools.test;
-  const fs = require('fs');
+  const fs = tools.fs || require('fs');
   const path = require('path');
   const RUN = tools.run;
   const REPO = path.join(RUN, '..', '..');

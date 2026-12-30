@@ -40,7 +40,7 @@ function checks(scriptPath, tools) {
   function spared(repoRel) { return isVendored(repoRel) || /(^|\/)node_modules\//.test(repoRel); }
   function fileHolds(abs) {
     let text = '';
-    try { text = fs.readFileSync(abs, 'utf8'); } catch (e) { return false; }
+    try { text = (tools.fs || fs).readFileSync(abs, 'utf8'); } catch (e) { return false; }
     return holdsOldWord(TITLES.quotes(path.relative(ROOT, abs).split(path.sep).join('/')) ? TITLES.out(text) : text);
   }
   function repoFiles() {
