@@ -276,6 +276,8 @@ function probeTree(port) {
   }
   const put = function (rel, text) { fs.mkdirSync(path.dirname(path.join(run, rel)), { recursive: true }); fs.writeFileSync(path.join(run, rel), text); };
   put('spirit/zzprobe/probe.js', "'use strict';\n// the production script the probe tests\n");
+  put('spirit/zzprobe/quiet.js', "'use strict';\n");
+  put(QUIET_SUITE, PROBE);
   put('spirit/zzprobe/test/probe.js', PROBE);
   put('spirit/zzprobe/test/twice.js', TWICE);
   put('spirit/zzprobe/twice.js', "'use strict';\n");
@@ -317,6 +319,7 @@ function probeTree(port) {
 }
 
 const TESTICLE = 'spirit.app.testicle';
+const QUIET_SUITE = 'spirit/zzprobe/test/quiet.js';
 const rowOf = function (a) { return { key: a.script + '|' + a.suite + '|' + a.test, id: 1, script: a.script, suite: a.suite, test: a.test, current: true, verified: a.verified === true, tested: 1, judged: 'zzhash', suiteHash: 'abc123', severity: a.severity, ms: Number.isInteger(a.ms) && a.verified === true ? a.ms : 0, slow: a.verified !== true && a.slow === true }; };
 const successReply = function (a) { return { script: a.script, suite: a.suite, success: a.success === true }; };
 function fakeNode() {
@@ -335,6 +338,7 @@ function fakeNode() {
       let msg = null;
       try { msg = JSON.parse(body); } catch (e) { msg = null; }
       const send = function (status, obj) { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(obj)); };
+      if (msg && msg.args && msg.args.suite === QUIET_SUITE) { req.socket.destroy(); return; }
       const planted = msg && msg.args ? String(msg.args.script || '') : '';
       if (planted.indexOf('spirit/zzflood/') === 0) {
         if (msg.call === TESTICLE + '.suite.set' && flood.landed.success === undefined) flood.landed.success = Date.now();
@@ -375,7 +379,7 @@ function runSuite(run, rel, args, extraEnv) {
   });
 }
 
-const W = { timed: null, node: null, tree: null, probe: null, alone: null, twice: null, general: null, two: null, quiet: null, quietTree: null };
+const W = { timed: null, node: null, tree: null, probe: null, alone: null, twice: null, general: null, two: null, quiet: null };
 const setOf = function (title) { return ((W.node && W.node.sets) || []).filter(function (s) { return s && s.suite === 'spirit/zzprobe/test/probe.js' && s.test === title; }); };
 const markIn = function (out, title) {
   let mark = '';
@@ -389,15 +393,14 @@ const failed = function (title) { return !!W.probe && markIn(W.probe.out, title)
 test.run('a fake node and a scratch tree with planted suites stand up', 0.2, async function () {
   W.node = await fakeNode();
   W.tree = probeTree(W.node.port);
-  W.quietTree = probeTree(0);
   const timed = function (suite, times) { const at = Date.now(); return runSuite(W.tree.run, suite, [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', times) }).then(function (r) { r.ms = Date.now() - at; return r; }); };
   W.gap = timed('spirit/zzprobe/test/gap.js', 'gapTimes.json');
   W.gapWaited = timed('spirit/zzprobe/test/gapWaited.js', 'gapTimes.json');
   W.probeRun = timed('spirit/zzprobe/test/probe.js', 'probeTimes.json');
   W.steppedRun = timed('spirit/zzprobe/test/stepped.js', 'steppedTimes.json');
-  W.quietRun = runSuite(W.quietTree.run, 'spirit/zzprobe/test/probe.js', [], { SPIRIT_TEST_TIMES: path.join(W.quietTree.run, 'spirit', 'zzprobe', 'probeTimes.json') });
+  W.quietRun = runSuite(W.tree.run, QUIET_SUITE, [], { SPIRIT_TEST_TIMES: path.join(W.tree.run, 'spirit', 'zzprobe', 'probeTimes.json') });
   return fs.existsSync(path.join(W.tree.run, 'spirit', 'zzprobe', 'test', 'probe.js')) && W.node.port > 0 || false;
-}, { why: 'it copies two trees, starts a fake node and starts the planted suites with a check that never answers' });
+}, { why: 'it copies the tree once, starts a fake node and starts the planted suites with a check that never answers' });
 
 
 
@@ -721,7 +724,7 @@ test.run('each script\'s suite.set reaches the node after every result of that s
 });
 test.after(function () {
   try { if (W.node) W.node.close(); } catch (e) {  }
-  [W.tree, W.quietTree].forEach(function (t) { try { if (t) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(t); } catch (e) {  } });
+  [W.tree].forEach(function (t) { try { if (t) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(t); } catch (e) {  } });
 });
 
 const SLEEP_ROW = 'no test sleeps on a fixed timer: every wait ends when what it waits for comes';
@@ -849,7 +852,7 @@ test.run('one test named runs the sequence up to it, and no test after it', 0.2,
 test.run('a checkout with no node runs the probe suite', 0.2, async function () {
   W.quiet = await W.quietRun;
   return true;
-}, { setup: true, why: 'it waits for the planted suite started at the start in the second tree' });
+}, { setup: true, why: 'it waits for the planted suite started at the start, whose every call the fake node drops unanswered' });
 test.run('with no node a suite still prints its lines, counts its reports lost and exits 1', 0.2, function () {
   return (markIn(W.quiet.out, 'it passes') === '✅' && /Test completed\./.test(W.quiet.out) && /are lost/.test(W.quiet.out) && W.quiet.code === 1) || false;
 });
