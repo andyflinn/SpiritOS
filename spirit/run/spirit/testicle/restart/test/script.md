@@ -19,8 +19,8 @@ The one place a node handed to a suite is stopped, started or restarted.
 Checks of a scratch node seated on a scratch relay, judging spirit/relay/server/script.js. Only the owner's next connect restarts a node; a node reaches a relay added to its list while it runs.
 
 - The owner node and its relay boot side by side: the owner's key is written into its tree before it starts, as the node would write it, so the relay can be told its owner first.
-- The world keeps both lab relays up for every suite. This suite alone takes them down: it asks the world to lend them before the check of two relays asked at once, and again before the relay server's checks, and gives them back after that check and at its end, the world bringing them up again. The face list check above uses the world's face relay while it is up. The one-seat relay is one of the lent lab relays; it stops the first one before it starts, gives that tree a new key, and hands itself over to the peer checks below when they start.
-- A relay's key is read from its tree's identity file once it is up: the lab cleans a tree before it hands it out again, so a key read earlier for the same folder may be one that tree no longer has.
+- The world keeps both lab relays up for every suite. This suite alone takes them down: it asks the world to lend them before the check of two relays asked at once, and again before the relay server's checks, and gives them back after that check, and at its end, the world bringing them up again. The face list check above uses the world's face relay while it is up. The one-seat relay is one of the lent lab relays; it stops the first one before it starts, gives that tree a new key, and hands itself over to the peer checks below when they start.
+- A relay's key is read from its tree's identity file once it is up: the lab resets a tree before its next use, so a key read earlier for the same folder may be one that tree no longer has.
 
 ## The peer server's scratch-node checks
 
@@ -34,7 +34,7 @@ The node server's garbage restart check: the node, restarted, comes up with ever
 
 ## The testicle mount page's lab-node checks
 
-- Each borrows a lab node from testicle's lab, and most open a Chrome page on it: the mount page served as 200 text/html, a page mounting its module, a missing or climbing module failing, and the three report checks.
+- Each uses the provided node, its files planted in its tree and removed when the suite ends, and most open a Chrome page on it: the mount page served as 200 text/html, a page mounting its module, a missing or climbing module failing, and the three report checks.
 
 ## The test helpers' node checks
 

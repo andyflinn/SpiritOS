@@ -127,7 +127,6 @@
     stream = spirit.readStream({
       lines: true,
       any: true,
-      retryMs: 5000,
       open: function (signal) {
         var L = spirit.faceLink;
         var args = {};

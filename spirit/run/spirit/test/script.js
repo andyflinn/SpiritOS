@@ -350,6 +350,57 @@ const T = {};
 const s = spirit;
 const code = SOURCE.replace(/\/\/[^\n]*/g, function (c) { return ' '.repeat(c.length); });
 
+const SIL = {};
+function goBetween(port) {
+  const answers = [];
+  const own = '127.0.0.1:' + port;
+  let still = false;
+  const server = http.createServer(function (req, res) {
+    const headers = Object.assign({}, req.headers, { host: own });
+    if (headers.origin) headers.origin = 'http://' + own;
+    if (headers.referer) headers.referer = String(headers.referer).replace(/^http:\/\/[^/]+/, 'http://' + own);
+    const out = http.request({ host: '127.0.0.1', port: port, method: req.method, path: req.url, headers: headers }, function (answer) {
+      answers.push(answer);
+      res.writeHead(answer.statusCode, answer.headers);
+      if (still) answer.pause();
+      answer.on('data', function (b) { res.write(b); });
+      answer.on('end', function () { res.end(); });
+      answer.on('error', function () { res.destroy(); });
+    });
+    out.on('error', function () { res.destroy(); });
+    res.on('close', function () { if (!res.writableEnded) out.destroy(); });
+    req.pipe(out);
+  });
+  return new Promise(function (resolve) {
+    server.listen(0, '127.0.0.1', function () {
+      resolve({
+        base: 'http://127.0.0.1:' + server.address().port,
+        quiet: function (on) { still = !!on; answers.forEach(function (a) { if (still) a.pause(); else a.resume(); }); },
+        stop: function () { answers.forEach(function (a) { a.destroy(); }); server.closeAllConnections(); server.close(); },
+      });
+    });
+  });
+}
+test.run('a page on the provided node has its stream open', 0.2, async function () {
+  SIL.node = await provided();
+  if (!SIL.node.up) return false;
+  SIL.gate = await goBetween(Number(new URL(SIL.node.base).port));
+  SIL.page = await H.providedPage(H.findChrome());
+  if (!SIL.page || SIL.page.error) return false;
+  await SIL.page.send('Page.navigate', { url: SIL.gate.base + '/' });
+  if (!(await H.until(function () { return SIL.page.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 30000))) return false;
+  await SIL.page.evaluate('window.zzConn = []; window.spirit.eventStream.subscribe({ onConnection: function (u) { window.zzConn.push(u); } }); true');
+  if (!(await H.until(function () { return Promise.resolve(subscribes() > 0); }, 10000))) return false;
+  SIL.before = subscribes();
+  SIL.old = subscribeIds()[SIL.before - 1];
+  SIL.conn = Number(await SIL.page.evaluate('window.zzConn.length'));
+  SIL.gate.quiet(true);
+  return true;
+}, { why: 'it opens the provided node\'s page through a go-between and silences its stream, so the reset is judged at the end' });
+test.after(async function () {
+  try { if (SIL.gate) SIL.gate.stop(); } catch (e) {  }
+  try { if (SIL.page && SIL.page.kid) SIL.page.kid.kill(); } catch (e) {  }
+});
 test.run('in node, isNode() answers true and isBrowser() false', 0.2, function () {
   return (s.isNode() === true && s.isBrowser() === false) || false;
 });
@@ -1323,7 +1374,7 @@ test.run('on a real page, no branch\'s api is asked that the page neither calls 
 test.run('the page fetched more than two scripts as it loaded', 0.2, function () {
   if (!L.atLoad) return false;
   L.gets = L.page.heard.filter(function (m) { return m.method === 'Network.requestWillBeSent' && m.params.request.method === 'GET'; }).map(function (m) {
-    const frames = (m.params.initiator && m.params.initiator.stack && m.params.initiator.stack.callFrames) || [];
+    const frames = ((m.params.initiator && m.params.initiator.stack && m.params.initiator.stack.callFrames) || []).filter(function (f) { return !!f.url; });
     return { file: m.params.request.url.replace(L.node.base, '').replace(/^\//, '').replace(/[?#].*$/, ''), by: frames.length ? frames[0].url.replace(L.node.base, '').replace(/^\//, '') : '' };
   });
   L.scripts = L.gets.filter(function (g) { return /\.js$/.test(g.file); });
@@ -1426,71 +1477,19 @@ test.after(async function () {
 });
 
 
-const SIL = {};
-function goBetween(port) {
-  const answers = [];
-  const own = '127.0.0.1:' + port;
-  let still = false;
-  const server = http.createServer(function (req, res) {
-    const headers = Object.assign({}, req.headers, { host: own });
-    if (headers.origin) headers.origin = 'http://' + own;
-    if (headers.referer) headers.referer = String(headers.referer).replace(/^http:\/\/[^/]+/, 'http://' + own);
-    const out = http.request({ host: '127.0.0.1', port: port, method: req.method, path: req.url, headers: headers }, function (answer) {
-      answers.push(answer);
-      res.writeHead(answer.statusCode, answer.headers);
-      if (still) answer.pause();
-      answer.on('data', function (b) { res.write(b); });
-      answer.on('end', function () { res.end(); });
-      answer.on('error', function () { res.destroy(); });
-    });
-    out.on('error', function () { res.destroy(); });
-    res.on('close', function () { if (!res.writableEnded) out.destroy(); });
-    req.pipe(out);
-  });
-  return new Promise(function (resolve) {
-    server.listen(0, '127.0.0.1', function () {
-      resolve({
-        base: 'http://127.0.0.1:' + server.address().port,
-        quiet: function (on) { still = !!on; answers.forEach(function (a) { if (still) a.pause(); else a.resume(); }); },
-        stop: function () { answers.forEach(function (a) { a.destroy(); }); server.closeAllConnections(); server.close(); },
-      });
-    });
-  });
-}
-test.run('a page on the provided node has its stream open', 0.2, async function () {
-  await freeEarlierWorlds();
-  SIL.node = await provided();
-  if (!SIL.node.up) return false;
-  SIL.gate = await goBetween(Number(new URL(SIL.node.base).port));
-  SIL.page = await H.providedPage(H.findChrome());
-  if (!SIL.page || SIL.page.error) return false;
-  await SIL.page.send('Page.navigate', { url: SIL.gate.base + '/' });
-  if (!(await H.until(function () { return SIL.page.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 30000))) return false;
-  await SIL.page.evaluate('window.zzConn = []; window.spirit.eventStream.subscribe({ onConnection: function (u) { window.zzConn.push(u); } }); true');
-  return true;
-}, { why: 'it opens the provided node\'s page through a go-between' });
-test.after(async function () {
-  try { if (SIL.gate) SIL.gate.stop(); } catch (e) {  }
-  try { if (SIL.page && SIL.page.kid) SIL.page.kid.kill(); } catch (e) {  }
-});
 const subscribeIds = function () { return SIL.page.heard.filter(function (m) { return m.method === 'Network.requestWillBeSent' && /spirit\.subscribe/.test(String(m.params.request.postData || '')); }).map(function (m) { return m.params.requestId; }); };
 const subscribes = function () { return subscribeIds().length; };
 const endedAt = function (id) { let at = -1; SIL.page.heard.forEach(function (m, i) { if ((m.method === 'Network.loadingFinished' || m.method === 'Network.loadingFailed') && m.params.requestId === id && at < 0) at = i; }); return at; };
 const sentAt = function (id) { let at = -1; SIL.page.heard.forEach(function (m, i) { if (m.method === 'Network.requestWillBeSent' && m.params.requestId === id && at < 0) at = i; }); return at; };
 test.run('a stream with no event for 5 s is reset, and the page opens a new one by itself', 0.8, async function () {
-  if (!SIL.page || !SIL.gate) return false;
-  await H.until(function () { return Promise.resolve(subscribes() > 0); }, 10000);
-  const before = subscribes();
-  if (!before) return false;
-  SIL.old = subscribeIds()[before - 1];
-  SIL.conn = Number(await SIL.page.evaluate('window.zzConn.length'));
-  SIL.gate.quiet(true);
-  const reset = await H.until(function () { return Promise.resolve(subscribes() > before); }, 6500);
+  if (!SIL.page || !SIL.gate || !SIL.before) return false;
+  const before = SIL.before;
+  const reset = await H.until(function () { return Promise.resolve(subscribes() > before); }, 4800);
   SIL.fresh = subscribeIds()[before];
   SIL.saidDown = (await SIL.page.evaluate('window.zzConn.slice(' + SIL.conn + ')')) || [];
   SIL.gate.quiet(false);
   return !!reset || false;
-}, { why: 'it silences the stream and waits for a new one' });
+}, { why: 'it waits for the new stream, the old one silent since the suite began' });
 test.run('the page cancels the silent stream first, so the old one ended before the new one was sent', 0.8, function () {
   if (!SIL.old || !SIL.fresh) return false;
   const ended = endedAt(SIL.old), sent = sentAt(SIL.fresh);

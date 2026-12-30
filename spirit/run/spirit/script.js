@@ -1019,6 +1019,7 @@
   }
 
   var SILENT_MS = 5000;
+  var RETRY_MAX_MS = 1000;
   function readStream(o) {
     var stopped = false;
     var now = null;
@@ -1027,6 +1028,7 @@
     var stood = false;
     var told = false;
     var retry = null;
+    var gap = 0;
     var every = typeof root.setInterval === 'function' ? root.setInterval.bind(root) : (typeof setInterval === 'function' ? setInterval : null);
     var check = every ? every(function () { if (!stopped && now && Date.now() - last >= SILENT_MS) end(now, 0); }, 1000) : null;
     if (check && typeof check.unref === 'function') check.unref();
@@ -1039,7 +1041,9 @@
       if (up || !told) { told = true; say('onDown'); }
       up = false;
       if (stopped) return;
-      retry = setTimeout(function () { retry = null; open(); }, wait == null ? (o.retryMs || 2000) : wait);
+      var after = wait == null ? gap : wait;
+      if (wait == null) gap = gap ? Math.min(gap * 1.5, RETRY_MAX_MS) : 1;
+      retry = setTimeout(function () { retry = null; open(); }, after);
     }
     function units(t) {
       var sep = o.lines ? '\n' : '\n\n';
@@ -1081,6 +1085,7 @@
         if (!r || !r.body || (!r.ok && !o.any)) throw refusal('no-stream', 'the stream was answered ' + (r && r.status));
         t.reader = r.body.getReader();
         last = Date.now();
+        gap = 0;
         up = true;
         told = false;
         say('onUp', stood);
