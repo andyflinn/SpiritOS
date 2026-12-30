@@ -3,8 +3,11 @@
 The spirit.relay branch's node work: the relay's verbs, spirit.relay.<verb> at its one door, POST /spirit, run by the one server
 started as a relay (`spirit/server/script.js --relay`). The entire set of relay verbs is spirit.relay.<verb>, with only one
 door, /spirit; there is no spirit.server.relay. This test holds parts of it: how it serves a face its files, the face
-page and a token in its address, and who may post to the face's routes. A scratch relay with a face and a scratch node
-are asked the same addresses; the posts go to a scratch relay with faces (`scratchFaceRelay`). The relays run this code
+page and a token in its address, and who may post to the face's routes. The face relay testicle provides and the provided node
+are asked the same addresses; the posts go to that face relay, two members seated on it for the run under names of their own
+(`providedRelay`). The suite starts no relay: it uses the two relays the world brings up, the face one and the plain one
+that sends no mail, and puts back what it wrote into them. Its strangers post from 127.0.0.2, so a stranger held back by
+its address never holds back the suites after it, which reach the same relays from 127.0.0.1. The relays run this code
 the same day as the nodes (no backward compatibility before alpha).
 
 ## Requirements
@@ -90,7 +93,7 @@ A section of this test. The node's doors are `garbage.js`; this is the relay's.
 ## No route caching
 
 A post carries no hints: the node sends none, there is no hint signature, and the relay does not take a post with
-hints. Two scratch relays (a stranger's second post within its minute is held by its address, 429, which is no refusal
+hints. The two relays the world provides (a stranger's second post within its minute is held by its address, 429, which is no refusal
 of hints): a signed card ask, `spirit.relay.card` with no to, as it is is taken (200); the same with hints and a
 hint signature beside it is refused as a bad request (400).
 

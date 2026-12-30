@@ -426,7 +426,7 @@ function providedRelay(kind) {
   const k = kind === 'plain' ? 'plain' : 'face';
   return takeNode().then(function () { return worldDoor('relay/info/' + k); }).then(function (w) {
     if (!w || !w.base) return { up: false, base: '', port: 0, error: 'no ' + k + ' relay is provided: the world named none' };
-    return { up: true, shared: true, kind: k, base: w.base, port: Number(w.port), run: w.run, relayKey: w.relayKey, owner: w.owner, domain: w.domain,
+    return { up: true, shared: true, kind: k, base: w.base, port: Number(w.port), run: w.run, child: { pid: Number(w.pid) || 0 }, relayKey: w.relayKey, owner: w.owner, domain: w.domain,
       mails: function () { return worldDoor('relay/mail/' + k).then(function (m) { return Array.isArray(m) ? m : []; }); },
       setFace: function (key, name, mail) { return worldDoor('relay/face', { key: key, name: name, mail: mail }); },
       seat: function (name) { return worldDoor('relay/seat', { name: name }); },
@@ -609,7 +609,7 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
     const bringRelays = function () {
       return Promise.all([
         scratchFaceRelay({ members: [], faceDomain: 'localhost', ownerKey: relayOwner.publicKey }).then(null, function () { return null; }),
-        scratchRelay({ owner: relayOwner }).then(null, function () { return null; }),
+        scratchRelay({ owner: relayOwner, debug: true, faceDomain: 'localhost' }).then(null, function () { return null; }),
       ]).then(function (got) { relays.face = got[0]; relays.plain = got[1]; });
     };
     const dropRelays = async function () {
@@ -622,7 +622,7 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
       if (!x || !x.up) return null;
       let key = x.relayKey || '';
       if (!key) { try { key = relayAuth().loadIdentity(x.run).publicKey; } catch (e) { key = ''; } }
-      return { kind: kind, base: x.base, port: x.port, run: x.run, relayKey: key, domain: kind === 'face' ? 'localhost' : '', mails: kind === 'face', owner: { publicKey: relayOwner.publicKey, privateKey: relayOwner.privateKey } };
+      return { kind: kind, base: x.base, port: x.port, run: x.run, pid: x.child && x.child.pid ? x.child.pid : 0, relayKey: key, domain: 'localhost', mails: kind === 'face', owner: { publicKey: relayOwner.publicKey, privateKey: relayOwner.privateKey } };
     };
     const both = await Promise.all([scratchNode({}), findChrome() ? browserJob.ensure().then(null, function () { return null; }) : Promise.resolve(null), bringRelays()]);
     const node = both[0], chrome = both[1];

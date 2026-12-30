@@ -8,7 +8,7 @@ const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const http = require('http');
 const net = require('net');
-const { sleep, until: when, scratchRelay, scratchFaceRelay, scratchNode, providedNode, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { sleep, until: when, providedRelay, scratchNode, providedNode, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const limits = LOADER.requireScript('spirit/limits/script.js');
 const jobRun = LOADER.requireScript('spirit/job/run/script.js');
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
@@ -18,39 +18,29 @@ const FILES = [path.join(spirit.runRoot, 'spirit/relay/server/script.js'), path.
 
 const src = FILES.map(function (f) { return fs.readFileSync(f, 'utf8'); }).join('\n');
 
-const FACE_DOMAIN = 'relay.example';
-const BOTH = { F: null, P: null, letF: false, letP: false };
-const faceUp = scratchFaceRelay({ members: ['harbour', 'quay'], faceDomain: FACE_DOMAIN })
-  .then(function (r) { BOTH.F = r; return !!r.up; }, function () { return false; });
+const FACE_DOMAIN = 'localhost';
+const STRANGER = '127.0.0.2';
+const BOTH = { F: null, P: null };
+const tag = Array.from({ length: 6 }, function () { return String.fromCharCode(97 + Math.floor(Math.random() * 26)); }).join('');
+const faceUp = providedRelay('face').then(async function (r) {
+  if (!r.up) return false;
+  r.names = { harbour: 'harbour' + tag, quay: 'quay' + tag };
+  r.members = { harbour: await r.seat(r.names.harbour), quay: await r.seat(r.names.quay) };
+  BOTH.F = r;
+  return !!(r.members.harbour && r.members.quay);
+}, function () { return false; });
 let plainUp = null;
 function plainRelay() {
-  if (!plainUp) plainUp = scratchRelay({ debug: true, faceDomain: FACE_DOMAIN }).then(function (r) { BOTH.P = r; return !!r.up; }, function () { return false; });
+  if (!plainUp) plainUp = providedRelay('plain').then(function (r) { BOTH.P = r; return !!r.up; }, function () { return false; });
   return plainUp;
 }
-async function letFaceGo() {
-  if (BOTH.letF) return true;
-  BOTH.letF = true;
-  await faceUp;
-  try { if (BOTH.F) await BOTH.F.stop(); } catch (e) { return false; }
-  return true;
-}
-async function letBothGo() {
-  let ok = await letFaceGo();
-  if (plainUp && !BOTH.letP) {
-    BOTH.letP = true;
-    await plainUp;
-    try { if (BOTH.P) await BOTH.P.release(); } catch (e) { ok = false; }
-  }
-  return ok;
-}
-test.after(letBothGo);
 const nodeUp = providedNode();
 const SAME = { R: null, N: null };
 const started = Promise.all([faceUp, plainRelay(), nodeUp]).then(function (r) { SAME.R = BOTH.F; SAME.N = r[2]; return r[0] && r[1]; }, function () { return false; });
-test.run('a scratch relay with a face and the provided node come up', 0.2, async function () {
+test.run('the testicle-provided face relay, two members seated on it, and the provided node are handed', 0.2, async function () {
   const up = await started;
   return (up && !!SAME.R && SAME.R.up && !!SAME.N && SAME.N.up) || false;
-}, { setup: true, why: 'it brings up the two relays and the provided node, which the checks after it use' });
+}, { setup: true, why: 'it is handed the two relays and the provided node and seats two members, which the checks after it use' });
 test.run('the relay keeps no list of the files it serves: no FACE_FILES', 0.2, function () {
   return (src.length > 0 && !/\bFACE_FILES\b/.test(src)) || false;
 });
@@ -198,7 +188,7 @@ test.run('the reply route the one door replaced, /spirit/relay/reply, is no rout
 });
 
 const FP = { R: null };
-function faceEvents(from) { return FP.R.lines.slice(from).filter(function (l) { return /^event: face\n/.test(l.line); }); }
+function faceEvents(from) { return FP.R.lines().then(function (all) { return all.slice(from).filter(function (l) { return /^event: face\n/.test(l.line); }); }); }
 function facePost(verb, o) {
   const R = FP.R; const H = R.members.harbour;
   return new Promise(function (resolve) {
@@ -229,13 +219,13 @@ function faceCall(request) {
 function markedCall() { return faceCall({ call: 'spirit.zzmarker', args: {} }); }
 async function faceRefused(o) {
   if (!FP.R || !FP.R.up) return false;
-  const from = FP.R.lines.length;
+  const from = (await FP.R.lines()).length;
   const r = await facePost('face.call', o);
   const q = markedCall();
-  const marked = function () { return faceEvents(from).some(function (l) { return l.line.indexOf('zzmarker') !== -1; }); };
+  const marked = function () { return faceEvents(from).then(function (ev) { return ev.some(function (l) { return l.line.indexOf('zzmarker') !== -1; }); }); };
   const came = await when(marked, 5000);
   q.destroy();
-  const ev = faceEvents(from);
+  const ev = await faceEvents(from);
   return (r.status >= 400 && r.status < 500 && came && ev.length === 1) || false;
 }
 test.run('a scratch relay comes up with two faces, present and logged in', 0.2, async function () {
@@ -258,12 +248,12 @@ test.run('a spirit.relay.face.call with another member\'s session at this face\'
 });
 test.run('the face\'s own page, its Origin and json, still reaches its node', 0.2, async function () {
   if (!FP.R || !FP.R.up) return false;
-  const from = FP.R.lines.length;
+  const from = (await FP.R.lines()).length;
   const q = faceCall({ call: 'spirit.card', args: {} });
-  const came = await when(function () { return faceEvents(from).length > 0; }, 5000);
+  const came = await when(function () { return faceEvents(from).then(function (ev) { return ev.length > 0; }); }, 5000);
   q.destroy();
-  const ev = faceEvents(from);
-  return (came && ev.length === 1 && ev[0].stream === 'harbour') || false;
+  const ev = await faceEvents(from);
+  return (came && ev.length === 1 && ev[0].stream === FP.R.names.harbour) || false;
 }, { why: 'it posts a face call through the relay to its node' });
 test.run('a spirit.relay.face.state call with an Origin of another face is refused with a 4xx', 0.8, async function () {
   if (!FP.R || !FP.R.up) return false;
@@ -288,7 +278,7 @@ function raw(base, head, body, opts) {
   return new Promise(function (resolve) {
     let got = '';
     let done = false;
-    const s = net.connect(Number(u.port), u.hostname);
+    const s = net.connect({ port: Number(u.port), host: u.hostname, localAddress: STRANGER });
     const finish = function (r) { if (done) return; done = true; s.destroy(); resolve(r); };
     when(function () { return done; }, o.ms || ASK_MS).then(function (came) { if (!came) finish(got ? answer() : { hung: true }); });
     function answer() { const m = /^HTTP\/1\.[01] (\d{3})/.exec(got); return { status: m ? Number(m[1]) : 0, text: got.slice(got.indexOf('\r\n\r\n') + 4, got.indexOf('\r\n\r\n') + 304) }; }
@@ -323,7 +313,7 @@ async function fresh() { await started; BA.R = BOTH.F; return !!BA.R && !!BA.R.u
 async function answered(headers, alone) {
   const R = BA.R;
   const m = R.members.harbour;
-  const from = R.lines.length;
+  const from = (await R.lines()).length;
   let asked = null;
   const viewer = new Promise(function (resolve) {
     const b = JSON.stringify({ call: 'spirit.relay.face.call', args: { request: JSON.stringify({ call: 'spirit.card', args: {} }) } });
@@ -333,7 +323,7 @@ async function answered(headers, alone) {
     q.end(b);
   });
   let line = null;
-  for (let i = 0; i < 100 && !line; i++) { await sleep(20); line = R.lines.slice(from).filter(function (l) { return /^event: face\n/.test(l.line); })[0]; }
+  for (let i = 0; i < 100 && !line; i++) { await sleep(20); line = (await R.lines()).slice(from).filter(function (l) { return /^event: face\n/.test(l.line); })[0]; }
   const id = line ? (/"id":"([^"]+)"/.exec(line.line) || [])[1] : '';
   if (!id) return { viewer: 0, noCall: true };
   const sig = R.auth.sign(m.privateKey, R.auth.faceMessage(m.publicKey, R.relayKey, id));
@@ -407,7 +397,6 @@ test.run('two scratch relays come up, and a signed card ask is posted to one as 
   const hints = ['MCowBQYDK2VwAyEAHINTHINTHINTHINTHINTHINTHINTHINTHINTHINTHINT='];
   const hintSig = typeof c.A.hintMessage === 'function' ? c.A.sign(c.who.privateKey, c.A.hintMessage(c.body.sig, hints)) : 'AAAA';
   HN.hinted = await post(HN.R2.base, 'card', Object.assign({}, c.body, { hints: hints, hintSig: hintSig }));
-  await letFaceGo();
   return (!!HN.plain && !!HN.hinted && !!HN.plain.status && !!HN.hinted.status) || false;
 }, { why: 'it posts a card ask to each of two scratch relays' });
 test.run('a post with no hints is taken', 0.2, function () {
@@ -780,9 +769,6 @@ test.run('a stranger that posts too early a thousand and more times is told to w
   try { const o = JSON.parse(/\{[\s\S]*\}/.exec(BAN.last.text)[0]); wait = o.retryAfterMs === null ? Infinity : Number(o.retryAfterMs); } catch (e) { wait = NaN; }
   return (BAN.sent === 1100 && Number.isFinite(wait) && wait > 0 && wait <= 3600000) || false;
 }, { why: 'it posts over a thousand times to a scratch relay' });
-test.run('the two scratch relays are let go', 0.2, async function () {
-  return (await letBothGo()) || false;
-}, { why: 'it stops the two scratch relays' });
 
 test.run("no branch server but spirit.relay's empties its verbs on spirit.IS_RELAY", 0.2, function () {
   const top = path.join(RUN, 'spirit');
