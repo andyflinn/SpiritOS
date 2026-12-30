@@ -286,13 +286,11 @@ function pidFolder(j) {
 const PROCESSES = spirit.requireScript('spirit/app/testicle/engine/processes/script.js');
 let sweeping = Promise.resolve();
 let swept = null;
-function slotOf(f) { return f.replace(/\.(lock|pid)$/, ''); }
-function lockOf(records, name) { const l = records.filter(function (r) { return r.f === name + '.lock'; })[0]; return l ? l.pid : 0; }
+function slotOf(f) { return f.replace(/\.pid$/, ''); }
 function foldersIn(dir) { try { return dir ? fs.readdirSync(dir) : []; } catch (e) { return []; } }
 function nothingNew(records, folders) {
   return !!swept && folders.every(function (n) { return swept.folders.indexOf(n) !== -1; }) && records.every(function (r) {
-    const lock = lockOf(records, slotOf(r.f));
-    return (lock && alive(lock) && swept.locks[slotOf(r.f)] === lock) || (r.pid && swept.pids.indexOf(r.pid) !== -1 && alive(r.pid));
+    return (r.holder && alive(r.holder) && swept.holders[slotOf(r.f)] === r.holder) || (r.pid && swept.pids.indexOf(r.pid) !== -1 && alive(r.pid));
   });
 }
 function sweep(when) {
@@ -302,10 +300,10 @@ function sweep(when) {
 function sweepNow(when) {
   const records = [];
   try {
-    fs.readdirSync(LAB_NODES).filter(function (f) { return /\.(lock|pid)$/.test(f) && f !== '.lab.lock' && LAB.POOLS.suite.indexOf(f.replace(/\.(lock|pid)$/, '')) === -1; }).forEach(function (f) {
+    fs.readdirSync(LAB_NODES).filter(function (f) { return /\.pid$/.test(f) && LAB.POOLS.suite.indexOf(slotOf(f)) === -1; }).forEach(function (f) {
       const at = path.join(LAB_NODES, f);
-      let pid = 0; try { pid = Number(fs.readFileSync(at, 'utf8').trim()) || 0; } catch (e) { pid = 0; }
-      records.push({ f: f, at: at, pid: pid });
+      let said = []; try { said = fs.readFileSync(at, 'utf8').trim().split(/\s+/); } catch (e) { said = []; }
+      records.push({ f: f, at: at, pid: Number(said[0]) || 0, holder: Number(said[1]) || 0 });
     });
   } catch (e) {  }
   let profiles = '';
@@ -317,9 +315,9 @@ function sweepNow(when) {
   return PROCESSES.list().then(function (rows) {
     if (!rows) { logError('sweep ' + when + ': no list of the processes, nothing ended', null); return; }
     const spared = endLoiterers(when, records, profiles, rows);
-    const locks = Object.create(null);
-    records.forEach(function (r) { if (/\.lock$/.test(r.f) && r.pid && spared(r.pid)) locks[slotOf(r.f)] = r.pid; });
-    swept = { folders: folders, locks: locks, pids: records.map(function (r) { return r.pid; }).filter(function (p) { return p && spared(p); }) };
+    const holders = Object.create(null);
+    records.forEach(function (r) { if (r.holder && spared(r.pid)) holders[slotOf(r.f)] = r.holder; });
+    swept = { folders: folders, holders: holders, pids: records.map(function (r) { return r.pid; }).filter(function (p) { return p && spared(p); }) };
   });
 }
 function endLoiterers(when, records, profiles, rows) {
@@ -334,18 +332,17 @@ function endLoiterers(when, records, profiles, rows) {
   above.push(process.ppid);
   const held = [];
   records.forEach(function (r) {
-    if (!r.pid || (above.indexOf(r.pid) === -1 && !(/\.lock$/.test(r.f) && mine.indexOf(r.pid) !== -1))) return;
-    const name = r.f.replace(/\.(lock|pid)$/, '');
-    records.forEach(function (o) { if (o.pid && o.f.replace(/\.(lock|pid)$/, '') === name) held.push.apply(held, treeOf(o.pid, pairs)); });
+    if (!r.pid || (above.indexOf(r.pid) === -1 && !(r.holder && mine.indexOf(r.holder) !== -1))) return;
+    held.push.apply(held, treeOf(r.pid, pairs));
   });
   const spare = mine.concat(beside, above, held);
   const spared = function (pid) { return pid === process.pid || spare.indexOf(pid) !== -1; };
   let pids = [];
   records.forEach(function (r) {
-    if (r.pid && spared(r.pid)) return;
+    if (!r.pid || spared(r.pid)) return;
     let now = '';
     try { now = fs.readFileSync(r.at, 'utf8').trim(); } catch (e) { return; }
-    if ((Number(now) || 0) !== r.pid) return;
+    if ((Number(now.split(/\s+/)[0]) || 0) !== r.pid) return;
     if (r.pid && pids.indexOf(r.pid) === -1) pids.push(r.pid);
     try { fs.rmSync(r.at, { force: true }); } catch (e) { logError('sweep ' + when + ': ' + r.f, e); }
   });

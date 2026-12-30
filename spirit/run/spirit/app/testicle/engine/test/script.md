@@ -13,9 +13,9 @@ Every 5 s the engine reads its node's crash files (spirit/crashFile): spirit/sta
 
 ## One world at a time
 
-- A new world is booted only once the world process before it has exited, so two worlds never hold the lab's trees at once.
+- A new world is booted only once the world process before it has exited.
 
 ## The sweep spares the world's node
 
-- After a run and before the next, the sweep ends what lab pid files name and no living holder keeps. A lab node whose lock the world holds is the world's, with every process its pid file names, though a suite stopped it and started it again outside the world's process tree (the restart suite does): its node is not ended, so the next run is handed it.
+- After a run and before the next, the sweep ends what lab pid files name and no living holder keeps. A lab node whose pid file names the world, or a process of its tree, as holder is the world's, with every process its pid file names, though a suite stopped it and started it again outside the world's process tree (the restart suite does): its node is not ended, so the next run is handed it.
 - The restart suite is judged on no survival row, as it stops and starts the provided node by design. After its run the world is still asked once, so it notes the node's new process and its app servers, and the next suite is not judged as having started the node again.
