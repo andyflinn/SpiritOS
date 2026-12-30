@@ -62,7 +62,10 @@ test.after(function () { try { fsNode.rmSync(tempFolder.path('spirit/fs/test/api
 const LOCAL = {};
 test.run('the world: a run root with no node, and a process asking its spirit.fs', 0.2, function () {
   const root = tempFolder('spirit/fs/test/api/noNode');
-  fsNode.cpSync(path.join(RUN, 'spirit'), path.join(root, 'spirit'), { recursive: true, filter: function (src) { return src !== path.join(RUN, 'spirit', 'state'); } });
+  LOADER.requireScript('spirit/testicle/planter/script.js').loadedBy(['spirit/script.js', 'spirit/fs/script.js', 'spirit/fs/node/script.js'].concat(fsNode.readdirSync(path.join(RUN, 'spirit', 'fs')).filter(function (n) { return /\.json$/.test(n); }).map(function (n) { return 'spirit/fs/' + n; }))).forEach(function (rel) {
+    fsNode.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+    fsNode.copyFileSync(path.join(RUN, rel), path.join(root, rel));
+  });
   fsNode.mkdirSync(path.join(root, 'media', 'zzLocal'), { recursive: true });
   fsNode.writeFileSync(path.join(root, 'media', 'zzLocal', 'hello.txt'), 'hello local');
   LOCAL.root = root;
@@ -71,7 +74,6 @@ test.run('the world: a run root with no node, and a process asking its spirit.fs
     const out = {};
     function settle(p) { return Promise.resolve(p).then(function (v) { return { ok: v }; }, function (e) { return { no: { status: e && e.status, code: e && e.code } }; }); }
     (async function () {
-      // The branch as spirit.requireScript answers it (goal/G49.9: never read at a spirit.required place).
       const got = await settle(s.requireScript('spirit/fs/script.js'));
       const f = (got && got.ok) || {};
       const st = f.stat ? f.stat({ path: 'media/zzLocal/hello.txt' }) : null;
