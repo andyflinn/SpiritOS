@@ -634,6 +634,7 @@ async function detailOffers(title, id, what) {
 }
 async function pressOnce(id) {
   if (!S.there) return false;
+  await H.until(function () { return S.page2.evaluate('(function () { var b = ' + btn(id) + '; return !!b && typeof b.armed === "function"; })()'); }, 3000);
   await S.page2.evaluate('(function () { var b = ' + btn(id) + '; if (b) b.click(); return !!b; })()');
   return !!(await H.until(function () { return S.page2.evaluate('(function () { var b = ' + btn(id) + '; return !!b && b.hasAttribute("data-armed"); })()'); }, 5000));
 }
