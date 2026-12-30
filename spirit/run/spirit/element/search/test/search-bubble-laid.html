@@ -27,7 +27,8 @@ window.laid = function () {
       P.create(box, { face: face, placeholder: 'pick', columns: [{ field: 'name' }], rows: function () { return [{ key: 'a', name: 'a' }]; },
         selectors: [{ name: 'who', element: sel, test: function () { return 1; } }],
         filters: [{ name: 'mine', toggle: true, word: 'Mine', test: function () { return 1; } }] });
-      return new Promise(function (r) { setTimeout(r, 300); }).then(function () {
+      var ready = function () { return face === 'dropdown' ? !!box.querySelector('button') : box.textContent.indexOf('🗜') !== -1 && box.textContent.indexOf('🔎') !== -1; };
+      return new Promise(function (r) { (function go() { if (ready()) r(); else setTimeout(go, 10); }()); }).then(function () { return new Promise(function (r) { setTimeout(r, 0); }); }).then(function () {
         if (face === 'dropdown') { var f = box.querySelector('button'); if (f) f.click(); }
         var all = Array.prototype.slice.call(box.querySelectorAll('*'));
         // Each row's icon: the innermost element showing 🗜 or 🔎, and the control after it on its row.

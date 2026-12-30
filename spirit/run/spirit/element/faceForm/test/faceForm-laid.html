@@ -29,7 +29,7 @@ window.laid = function () {
     var RELAYS = [{ url: 'wss://a.example', label: 'Alpha', faceable: true }, { url: 'wss://b.example', label: 'Beta', claimed: true, faceable: true, face: { name: 'andy' } }, { url: 'wss://c.example', label: 'Gamma', owned: true, faceable: true }, { url: 'wss://d.example', label: 'Delta', claimed: true }];
     out.offers = { faceable: F.offers([RELAYS[1]]), notFaceable: F.offers([RELAYS[3]]) };
     function box() { var b = document.createElement('div'); b.style.cssText = 'width:600px;margin:10px'; document.body.appendChild(b); return b; }
-    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    function settle() { return new Promise(function (r) { setTimeout(r, 0); }); }
     function seen(b) {
       var live = made.filter(function (m) { return b.contains(m.f.root); });
       var m = live[live.length - 1];
@@ -56,12 +56,12 @@ window.laid = function () {
     }
     var b1 = box();
     F.mount(b1, { relays: RELAYS });
-    return wait(200).then(function () {
+    return settle().then(function () {
       var s1 = seen(b1);
       out.pane = Object.assign({}, s1, { f: undefined });
       // A press with no face name: the line saying why stands below the bubble.
       if (s1.f) { var nm = s1.f.f.span.querySelector('input'); if (nm) nm.value = ''; s1.f.f.button.click(); }
-      return wait(300);
+      return settle();
     }).then(function () {
       var s2 = seen(b1);
       var leaves = Array.prototype.slice.call(b1.querySelectorAll('*')).filter(function (el) { return !el.children.length; });
@@ -71,19 +71,19 @@ window.laid = function () {
       // A press with a face name asks the relay (goal/G47.1, Q20; Andy: "mark the button busy from press until the mounter's
       // answer comes"): read once the press itself is done, while the relay is still asked.
       if (s2.f) { var nm2 = s2.f.f.span.querySelector('input'); if (nm2) nm2.value = 'zzface'; s2.f.f.button.click(); }
-      return wait(0).then(function () {
+      return settle().then(function () {
         var bt = s2.f ? s2.f.f.button : null;
         out.asking = bt ? { disabled: !!bt.disabled, mark: !!bt.querySelector('.shell-busy') } : null;
       });
     }).then(function () {
       var b2 = box();
       F.mount(b2, { relays: RELAYS, fixed: 'wss://c.example' });
-      return wait(200).then(function () {
+      return settle().then(function () {
         out.fixed = Object.assign({}, seen(b2), { f: undefined });
         // No relay with a seat: the form draws nothing (Andy: "doesn't show up if the user has zero verified emails anywhere").
         var b3 = box();
         F.mount(b3, { relays: [RELAYS[0], RELAYS[3]] });
-        return wait(200).then(function () { out.none = { forms: seen(b3).forms, text: b3.textContent.trim(), kids: b3.children.length }; return JSON.stringify(out); });
+        return settle().then(function () { out.none = { forms: seen(b3).forms, text: b3.textContent.trim(), kids: b3.children.length }; return JSON.stringify(out); });
       });
     });
   });

@@ -29,7 +29,7 @@ window.laid = function () {
     // Both relays send mail (goal/G49.37: the email form is for "a relay whose card says services.sendMail"), so these modes judge it.
     var RELAYS = [{ key: 'MCowBQYDK2VwAyEAzzjoinFormAlphaAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', url: 'wss://a.example', label: 'Alpha', services: { sendMail: true } }, { key: 'MCowBQYDK2VwAyEAzzjoinFormBetaAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', url: 'wss://b.example', label: 'Beta', claimed: true, services: { sendMail: true } }];
     function box() { var b = document.createElement('div'); b.style.cssText = 'width:600px;margin:10px'; document.body.appendChild(b); return b; }
-    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    function settle() { return new Promise(function (r) { setTimeout(r, 0); }); }
     // What a box shows now: its one bubble (a rowForm root still on the page in it), its icon, span and button.
     function seen(b) {
       var live = made.filter(function (m) { return b.contains(m.f.root); });
@@ -54,18 +54,18 @@ window.laid = function () {
     var b1 = box();
     J.mount(b1, { relays: RELAYS });
     var b2 = box();
-    return wait(200).then(function () {
+    return settle().then(function () {
       out.join = seen(b1);
       // Another relay picked, one with a seat: the mode changes.
       var sel = b1.querySelector('select');
       if (sel) { sel.value = 'wss://b.example'; sel.dispatchEvent(new Event('change', { bubbles: true })); }
-      return wait(200);
+      return settle();
     }).then(function () {
       out.change = seen(b1);
       // A press, the email empty: the line below the bubble says why.
       var live = made.filter(function (m) { return b1.contains(m.f.root); }).pop();
       if (live) live.f.button.click();
-      return wait(300);
+      return settle();
     }).then(function () {
       var live = made.filter(function (m) { return b1.contains(m.f.root); }).pop();
       var line = Array.prototype.slice.call(b1.querySelectorAll('*')).filter(function (el) { return !el.children.length && /email/i.test(el.textContent) && (!live || !live.f.root.contains(el)) && el !== b1.querySelector('.sp-join-title'); })[0] || null;
@@ -76,10 +76,10 @@ window.laid = function () {
       var mail = b1.querySelector('.sp-join-email');
       if (mail) mail.value = 'zz@example.com';
       if (live) live.f.button.click();
-      return wait(0).then(function () {
+      return settle().then(function () {
         out.asking = live ? { disabled: !!live.f.button.disabled, mark: !!live.f.button.querySelector('.shell-busy') } : null;
         J.mount(b2, { relays: RELAYS, fixed: 'wss://b.example' });
-        return wait(200);
+        return settle();
       });
     }).then(function () {
       out.fixed = seen(b2);
@@ -102,7 +102,7 @@ window.offers = function () {
     var MAIL = { key: 'MCowBQYDK2VwAyEAzzjoinFormMailAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', url: 'wss://mail.example', label: 'Mail', services: { sendMail: true } };
     var BARE = { key: 'MCowBQYDK2VwAyEAzzjoinFormBareAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', url: 'wss://bare.example', label: 'Bare', services: { sendMail: false } };
     function box() { var b = document.createElement('div'); b.style.cssText = 'width:600px;margin:10px'; document.body.appendChild(b); return b; }
-    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    function settle() { return new Promise(function (r) { setTimeout(r, 0); }); }
     // THE INVITE'S FIELDS, JUDGED BY WHAT THEY DO, NOT BY WHAT THEY ARE CALLED (goal/G49.37; Andy's yes to one invite form, the relay
     // details' own, lifted: its invite word, its token and the public name): every visible text field that is not the email's.
     function inputs(b) { return Array.prototype.slice.call(b.querySelectorAll('input')).filter(function (i) { return i.offsetParent !== null || i.getClientRects().length; }); }
@@ -125,9 +125,9 @@ window.offers = function () {
     var OWNED = { key: 'MCowBQYDK2VwAyEAzzjoinFormOwnAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=', url: 'wss://own.example', label: 'Own', owned: true, services: { sendMail: false } };
     var owner = box();
     J.mount(owner, { relays: [OWNED] });
-    return wait(250).then(function () {
+    return settle().then(function () {
       pick(both, MAIL.url);
-      return wait(200);
+      return settle();
     }).then(function () {
       out.mail = seen(both);
       // The relays the email form offers: the options of the select that stands with the email field (goal/G49.37: a dropdown of the
@@ -138,7 +138,7 @@ window.offers = function () {
       out.emailOffers = sel ? Array.prototype.slice.call(sel.options).map(function (op) { return op.value; }) : [];
       out.bareUrl = BARE.url;
       pick(both, BARE.url);
-      return wait(200);
+      return settle();
     }).then(function () {
       out.bare = seen(both);
       out.none = seen(none);
@@ -155,7 +155,7 @@ window.offers = function () {
         if (bs.length) button = bs[0];
       }
       if (button) button.click();
-      return wait(300);
+      return settle();
     }).then(function () {
       out.claims = claims;
       out.noneKey = BARE.key;
