@@ -380,20 +380,20 @@ test.run('pressing [Goals Only] turns [Current Goal Only] off', 0.2, async funct
   if (noF1()) return false;
   const g = F1.g = await read1('window.press("goalsOnly")');
   return (g.goals === true && g.current === false) || false;
-}, { why: 'it presses a filter and waits 800 ms' });
+}, { why: 'it presses a filter and waits for the List to draw it' });
 test.run('with [Goals Only] on, the search asks for every goal', 0.2, function () { const g = F1.g; if (!g) return false; return (!!g.args && g.args.goalsOnly === true && g.args.currentGoalOnly === false) || false; });
 test.run('with [Goals Only] on, the List shows the goals and no item', 0.2, function () { const g = F1.g; if (!g) return false; return (g.currentGoal === true && g.olderGoal === true && g.olderItem === false && g.openItem === false) || false; });
 test.run('pressing [Current Goal Only] turns [Goals Only] off', 0.2, async function () {
   if (noF1()) return false;
   const c = F1.c = await read1('window.press("current")');
   return (c.current === true && c.goals === false) || false;
-}, { why: 'it presses a filter and waits 800 ms' });
+}, { why: 'it presses a filter and waits for the List to draw it' });
 test.run('with [Current Goal Only] on, the List shows the current goal alone', 0.2, function () { const c = F1.c; if (!c) return false; return (c.openItem === true && c.olderGoal === false && c.olderItem === false) || false; });
 test.run('pressing [Current Goal Only] again turns both filters off', 0.2, async function () {
   if (noF1()) return false;
   const off = F1.off = await read1('window.press("current")');
   return (off.current === false && off.goals === false) || false;
-}, { why: 'it presses a filter and waits 800 ms' });
+}, { why: 'it presses a filter and waits for the List to draw it' });
 test.run('with both filters off, the List shows every goal\'s items', 0.2, function () {
   stop(F1);
   const off = F1.off;
