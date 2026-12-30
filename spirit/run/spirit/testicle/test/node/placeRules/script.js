@@ -73,7 +73,7 @@ function checks(scriptPath, tools) {
         else if (!r.placed) E.nodeBad.push(f);
       }
       return E.nodeLoaded.length > 0 || false;
-    }, { why: 'it spawns node to require each product script' });
+    }, { setup: true, why: 'it spawns node to require each product script, the facts the checks after it judge' });
     test.run('on the node, every script that loads answers at once and stands at spirit.<path minus spirit>', 0.4, function () {
       if (!E.nodeLoaded) return false;
       return (E.nodeLoaded.length > 0 && !E.nodeBad.length) || false;
