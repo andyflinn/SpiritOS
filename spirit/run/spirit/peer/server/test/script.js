@@ -5,7 +5,7 @@ const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const verbRequest = LOADER.requireScript('spirit/testicle/verbRequest/script.js');
 const RUN = spirit.runRoot;
-const { scratchNode, until, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = 'spirit/peer/server/script.js';
 const BRANCH = 'spirit/peer/script.js';
 const NAME = 'spirit.peer';
@@ -29,7 +29,7 @@ const FOUND = auth.generateIdentity('zzFound').publicKey;
 const AWAY = auth.generateIdentity('zzAway').publicKey;
 
 const W = { declared: [], node: null, own: '', relays: [] };
-test.after(async function () { try { if (W.node) await W.node.release(); } catch (e) {  } });
+test.after(async function () { if (!W.node || !W.node.up) return; for (const key of [FOUND, AWAY]) { try { await ask('spirit.contact.forget', { publicKey: key }); } catch (e) {  } } });
 
 test.run('spirit.requireScript of its path hands back verbs, and nothing else', 0.2, function () {
   return (!!M && typeof M.verbs === 'function' && same(Object.keys(M), ['verbs'])) || false;
@@ -52,14 +52,14 @@ test.run('on a relay it hands the same answers as on a node', 0.2, function () {
   return (!!got && node.length > 0 && same(Object.keys(got).sort(), node)) || false;
 });
 
-test.run('a scratch node comes up, its own key read from its card and its relays from its contact search', 0.2, async function () {
-  W.node = await scratchNode();
+test.run('the testicle-provided node is handed, its own key read from its card and its relays from its contact search', 0.2, async function () {
+  W.node = await providedNode({});
   if (!W.node || !W.node.up) return false;
   W.own = String(((await ask('spirit.card', {})).body || {}).publicKey || '');
   const r = await ask('spirit.contact.search', { relay: true });
   W.relays = ((r.body && r.body.items) || []).map(function (i) { return (parsed(i.label) || {}).url; }).filter(Boolean);
   return (!!W.own && W.relays.length > 0) || false;
-}, { why: 'it starts a scratch node and asks its contacts' });
+}, { why: 'it is handed the testicle-provided node and asks its contacts' });
 test.run('acquire adds a key to the contacts with its label, answering 201 {publicKey, publicLabel, keep: true}', 0.2, async function () {
   const r = await ask(NAME + '.acquire', { publicKey: FOUND, publicLabel: 'Zz Found' });
   return (r.status === 201 && same(r.body, { publicKey: FOUND, publicLabel: 'Zz Found', keep: true })) || false;

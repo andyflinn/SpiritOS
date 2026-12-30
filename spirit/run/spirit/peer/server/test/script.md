@@ -2,9 +2,9 @@
 
 The peer branch's node work, which lives at spirit/<branch>/server/script.js and hands its verbs' answers to the scan:
 `verbs(node)`, an answer `{ handler }` for each verb of the old-shape branch's `spirit/peer/script.js`, over the hub and
-the router, mounted under its own word, peer; the same on a relay. What each answer does is judged on a scratch node, at
+the router, mounted under its own word, peer; the same on a relay. What each answer does is judged on the testicle-provided node, at
 its one door, against the verb's own description, `spirit/peer/<verb>.json`. The peers are keys made by the test; the
-relays are the scratch node's own list, read from its contact search.
+relays are the provided node's own list, read from its contact search. The keys acquired are forgotten again after the suite.
 
 ## Requirements
 
@@ -30,4 +30,4 @@ relays are the scratch node's own list, read from its contact search.
 
 Nodes are started and stopped only in the start/stop suite. The checks of two scratch nodes on a scratch relay, which
 restart A and stop B, run in spirit/testicle/restart/test/script.js, judging this script; what is written about them
-here holds. So do the checks of the one scratch node that acquire runs on.
+here holds.
