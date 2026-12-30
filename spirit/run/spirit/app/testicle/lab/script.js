@@ -114,12 +114,15 @@ function keepAhead(sha) {
     return addTreeNow({ folder: keptOf(x) }, sha);
   }).then(null, function () {}).then(function () { ahead = false; setTimeout(function () { keepAhead(sha); }, 0); });
 }
+function keptInside(folder, files) {
+  Object.keys(files || {}).forEach(function (rel) {
+    const at = path.resolve(folder, rel);
+    if (at !== folder && at.indexOf(folder + path.sep) !== 0) throw refused('bad-request');
+  });
+}
 async function plant(s, files) {
   const names = Object.keys(files || {});
-  names.forEach(function (rel) {
-    const at = path.resolve(s.folder, rel);
-    if (at !== s.folder && at.indexOf(s.folder + path.sep) !== 0) throw refused('bad-request');
-  });
+  keptInside(s.folder, files);
   const sha = await LABNODES.snapshot();
   await treeAt(s, sha);
   keepAhead(sha);
@@ -130,6 +133,7 @@ async function plant(s, files) {
   });
 }
 async function hand(a, caller) {
+  keptInside(slots[0].folder, a.files);
   const until = Date.now() + WAIT_MAX_MS;
   let s = null;
   while (!(s = slots.filter(function (x) { return x.state === 'free'; })[0])) {
