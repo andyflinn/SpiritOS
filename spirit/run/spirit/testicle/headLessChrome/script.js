@@ -413,6 +413,12 @@ async function attach(url) {
   return page;
 }
 function providedNode(o) {
+  if (o && o.second === true) {
+    return takeNode().then(function () { return worldDoor('node/second'); }).then(function (w) {
+      if (!w || !w.base) return { base: '', root: '', run: '', up: false, shared: true, error: 'no second node is provided: the world named none', release: function () { return Promise.resolve(); } };
+      return { base: w.base, root: w.root, run: w.run, port: Number(w.port), name: w.name, child: null, up: true, debug: true, shared: true, second: true, release: function () { return Promise.resolve(); } };
+    });
+  }
   if (!process.env.SPIRIT_MOUNT_BASE) return Promise.resolve({ base: '', root: '', run: '', child: null, up: false, debug: false, shared: true, error: 'no node is provided: SPIRIT_MOUNT_BASE names none', release: function () { return Promise.resolve(); } });
   return handed(o || {});
 }
@@ -626,6 +632,7 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
     };
     const both = await Promise.all([scratchNode({}), findChrome() ? browserJob.ensure().then(null, function () { return null; }) : Promise.resolve(null), bringRelays()]);
     const node = both[0], chrome = both[1];
+    const second = await scratchNode({}).then(null, function () { return null; });
     const out = { base: node && node.up ? node.base : '', run: node && node.up ? node.run : '', chromePort: chrome && chrome.port ? String(chrome.port) : '', ask: '' };
     let ended = false;
     const end = async function () {
@@ -635,6 +642,7 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
       await dropRelays();
       try { if (node && node.name) LAB.get().stopNode(node.name); } catch (e) {  }
       try { if (node && node.release) await node.release(); } catch (e) {  }
+      try { if (second && second.release) await second.release(); } catch (e) {  }
       process.exit(0);
     };
     const KEEP = ['identity.json', 'environment.json'];
@@ -704,6 +712,7 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
       return up;
     };
     const door = require('http').createServer(function (q, r) {
+      if (q.url === '/node/second') { r.end(JSON.stringify(second && second.up ? { base: second.base, run: second.run, root: second.root, port: second.port, name: second.name } : null)); return; }
       const relayAsk = /^\/relay\/(info|mail|lend|back|lines)(?:\/(face|plain))?$/.exec(q.url);
       if (relayAsk && relayAsk[1] === 'lines') { const x = relays[relayAsk[2] || 'face']; r.end(JSON.stringify(x && x.lines ? x.lines : [])); return; }
       if (q.url === '/relay/seat' && q.method === 'POST') {
