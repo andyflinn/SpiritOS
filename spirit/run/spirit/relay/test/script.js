@@ -234,14 +234,19 @@ test.run('the browser holds the login', 0.2, async function () {
   FL.cookie = !!(set.result && set.result.success);
   return FL.cookie || false;
 });
-test.run('logged in, the face draws the home node\'s shell', 0.2, async function () {
+test.run('logged in, the face makes its sealed link to the home node', 0.2, async function () {
   if (!FL.out) return false;
+  await FL.chrome.send('Page.navigate', { url: faceUrl() });
+  FL.linked = await until(function () { return FL.chrome.evaluate('!!(window.spirit && window.spirit.faceLink && window.spirit.faceLink.sealed === true)'); }, 30000);
+  return !!FL.linked || false;
+}, { why: 'it opens the face page and waits for its sealed link' });
+test.run('logged in, the face draws the home node\'s shell', 0.2, async function () {
+  if (!FL.linked) return false;
   const chrome = FL.chrome;
-  await chrome.send('Page.navigate', { url: faceUrl() });
   FL.drew = await until(function () { return chrome.evaluate(SEEN).then(function (t) { const v = parsed(t) || {}; return v.shell === true; }); }, 30000);
   FL.inn = parsed(await chrome.evaluate(SEEN)) || {};
   return !!FL.drew || false;
-}, { why: 'it opens the face page and waits for the shell' });
+}, { why: 'it waits for the shell on the face page it opened' });
 test.run('logged in, none of boot.js, shell.css or face.css came as the relay\'s own file', 0.2, function () {
   if (!FL.inn) return false;
   const plainGets = (FL.inn.loaded || []).filter(function (n) { return /^\/shell\/(boot\.js|face\.css)|^\/shell\.css/.test(n); });
