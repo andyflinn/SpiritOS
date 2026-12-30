@@ -4,9 +4,11 @@
 
 ## The rule
 
-**spirit.js is the only JavaScript client interface to the SpiritOS core.** Every module and every page loads it
-first and does everything through it. A module whose first require is not spirit.js goes red
-(`spirit/testicle/test/any/moduleRules/script.js`).
+**spirit.js is the only JavaScript client interface to the SpiritOS core.** Every module and every page does everything
+through it. In node only the two starters, spirit/server/script.js and spirit/console/script.js, load it; every other
+script finds the one global spirit already there and reaches the tree through spirit.requireScript, so no second copy can
+be loaded (`spirit/testicle/test/any/climbRules/script.js`, `spirit/testicle/test/any/moduleRules/script.js`). A page
+loads it by its own path, /spirit/script.js.
 
 ## Its role
 
