@@ -527,3 +527,28 @@ test.run('a half-written owner.json leaves the relay its last good owner; owner.
   } finally { R.auth.loadOwner = read; }
   return (!!before && kept && gone) || false;
 }, { why: 'it breaks and then deletes a running relay\'s owner.json and reads the owner after each' });
+test.run('a member on its stream that owner.json then names as owner hears its relay-status at once, with no reconnect', 0.8, async function () {
+  const home = ownTemp('spirit-relay-newowner-');
+  fs.mkdirSync(path.join(home, 'spirit', 'state'), { recursive: true });
+  const A = S.requireScript('spirit/relayAuth/script.js');
+  A.saveIdentity(home, A.generateIdentity('relay'));
+  const owner = A.generateIdentity('owner');
+  A.writeOwner(home, owner.publicKey);
+  const box = S.requireScript('spirit/relay/processor/script.js').createRelay(home);
+  BUILT.push(box);
+  box.claim('owner', A.sign(owner.privateKey, A.claimMessage('owner')), owner.publicKey);
+  const m = A.generateIdentity('member');
+  const minted = box.mint('owner', 'member', 7, '');
+  if (!minted || !minted.invite) return false;
+  const c = box.claim('member', A.sign(m.privateKey, A.claimMessage('member')), m.publicKey, null, minted.invite.token, 'member');
+  if (!c || c.ok === false) return false;
+  const heard = [];
+  const st = box.streamOpen(m.publicKey, A.sign(m.privateKey, A.streamMessage(m.publicKey, box.relayPublicKey())), { write: function (chunk) { heard.push(String(chunk)); return true; }, close: function () {} });
+  if (st && st.ok === false) return false;
+  const from = heard.length;
+  const status = function () { return heard.slice(from).some(function (l) { return /relay-status/.test(l); }); };
+  const before = status();
+  A.writeOwner(home, m.publicKey);
+  const came = await wait(status, 3000);
+  return (!before && !!came && box.ownerPublic().ownerKey === m.publicKey) || false;
+}, { why: 'it writes a seated member\'s key into a running relay\'s owner.json and waits for that member to hear its status' });
