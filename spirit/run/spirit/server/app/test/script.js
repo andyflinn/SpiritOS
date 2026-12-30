@@ -428,7 +428,7 @@ function gateSection() {
       "  { gate: function (verb) { return verb === 'zero' ? Promise.resolve({ status: 0, body: { ok: false, code: 'peer-unreachable' } }) : null; } });",
       "const http = require('http');",
       "const ask = function (verb) { return new Promise(function (r) { const b = JSON.stringify({ [verb]: {} }); const q = http.request({ socketPath: pipe, path: '/', method: 'POST', headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(b) } }, function (res) { res.resume(); res.on('end', function () { r(res.statusCode); }); }); q.on('error', function () { r(-1); }); q.end(b); }); };",
-      "s.listen(pipe, async function () { const zero = await ask('zero'); await new Promise(function (r) { setTimeout(r, 300); }); const ping = await ask('ping'); console.log(JSON.stringify({ zero: zero, ping: ping })); process.exit(0); });",
+      "s.listen(pipe, async function () { const zero = await ask('zero'); await new Promise(function (r) { setImmediate(r); }); const ping = await ask('ping'); console.log(JSON.stringify({ zero: zero, ping: ping })); process.exit(0); });",
     ].join('\n');
     const dir = ownTemp('statusZero');
     const r = childNode.run({ args: ['-e', src, dir], cwd: RUN, limitMs: 20000 });

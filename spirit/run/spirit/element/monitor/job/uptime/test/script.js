@@ -63,7 +63,7 @@ test.run('it writes its value with spirit.formatTime, seconds times 1000, and ke
 });
 test.run('a change written into the spirit job\'s row writes its value again at once', 0.4, async function () {
   if (!W.made) return false;
-  const said = await js('(function () { var D = window.spirit.client; var at = "spirit.job/jobs/spirit"; var before = D.getPath(at); if (!before) return Promise.resolve("no row"); var n = 0; var mo = new MutationObserver(function (l) { n += l.length; }); mo.observe(window.__box, { subtree: true, childList: true, characterData: true }); D.setPath(at, Object.assign({}, before, { label: "zzprobe" })); return new Promise(function (r) { setTimeout(r, 300); }).then(function () { mo.disconnect(); D.setPath(at, before); return n > 0 ? "redrew" : "still"; }); })()');
+  const said = await js('(function () { var D = window.spirit.client; var at = "spirit.job/jobs/spirit"; var before = D.getPath(at); if (!before) return Promise.resolve("no row"); var n = 0; var mo = new MutationObserver(function (l) { n += l.length; }); mo.observe(window.__box, { subtree: true, childList: true, characterData: true }); D.setPath(at, Object.assign({}, before, { label: "zzprobe" })); return new Promise(function (r) { var t0 = Date.now(); (function w() { if (n > 0 || Date.now() - t0 > 300) return r(); setTimeout(w, 10); }()); }).then(function () { mo.disconnect(); D.setPath(at, before); return n > 0 ? "redrew" : "still"; }); })()');
   return said === 'redrew' || false;
 });
 test.run('destroyed, it leaves its container empty, and a change of the row draws nothing', 0.2, async function () {
