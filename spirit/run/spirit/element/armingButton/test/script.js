@@ -40,7 +40,7 @@ function world() {
     document: { createElement: element,
       addEventListener: function (t, fn) { if (t === 'click') docClicks.push(fn); },
       removeEventListener: function (t, fn) { if (t === 'click') docClicks = docClicks.filter(function (f) { return f !== fn; }); } },
-    setTimeout: setTimeout, Promise: Promise, JSON: JSON, Object: Object, Array: Array, String: String,
+    setTimeout: setTimeout, clearTimeout: clearTimeout, Promise: Promise, JSON: JSON, Object: Object, Array: Array, String: String,
     console: { log: function () {}, error: function () {} },
   };
   win.window = win;
@@ -51,7 +51,7 @@ function world() {
 }
 const isArmed = function (b) { return b.hasAttribute('data-armed'); };
 
-let win, E, ran, box, b, threw, ran2, one, two, ran4, drawn, same, other, SRC, ran3, bare, blank, kept;
+let win, E, ran, box, b, threw, ran2, one, two, ran4, drawn, same, other, SRC, ran3, bare, blank, kept, timed, timedAt;
 test.run('spirit/element/armingButton/script.js exists', 0.2, function () {
   return (fs.existsSync(FILE)) ? true : false;
 });
@@ -229,4 +229,18 @@ test.run('with no label given, it keeps its own words', 0.2, function () {
   kept.textContent = 'Delete';
   E.attach(kept, { run: function () {} });
   return (kept.textContent === 'Delete') ? true : false;
+});
+test.run('armed with disarmAfter, it says when it disarms: that many ms after the press', 0.2, async function () {
+  timed = E.create(element('div'), { label: 'Erase', disarmAfter: 60, run: function () {} });
+  const at = Date.now();
+  timed.press();
+  await settle();
+  timedAt = typeof timed.disarmsAt === 'function' ? timed.disarmsAt() : 0;
+  return (isArmed(timed) && timedAt >= at + 60 && timedAt <= Date.now() + 60) ? true : false;
+});
+test.run('armed with disarmAfter, it disarms by itself when that time is up, and then says no time', 0.2, async function () {
+  if (!timed || !timedAt) return false;
+  const end = Date.now() + 1000;
+  while (isArmed(timed) && Date.now() < end) await new Promise(function (r) { setImmediate(r); });
+  return (!isArmed(timed) && Date.now() >= timedAt && timed.disarmsAt() === 0 && timed.textContent === 'Erase') ? true : false;
 });

@@ -32,6 +32,7 @@ on a new `<button type="button">`, its title and class put on it, appended to th
   armingButton armed before it.
 - **Its disarm is harmless twice.**
 - `armed()` says whether it is armed; `disarm()` puts it back from the app's side (a screen opened on a new subject).
+- With `disarmAfter` (ms), a press that arms it sets its disarm that many ms later: `disarmsAt()` answers that time, and 0 while it is not armed; when the time is up it disarms by itself.
 
 - **A button says what it does before it is pressed**:
   `attach` with a `label`, on a button drawn empty, shows that label at once.
