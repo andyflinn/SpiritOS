@@ -57,6 +57,7 @@ function createFaceQueue(sink, encode) {
   return { push: push, beat: beat };
 }
 const FACE_BEAT_MS = 1000;
+const FACE_SLICE = 32;
 
 function createFaceHome(opts) {
   const o = opts || {};
@@ -259,7 +260,9 @@ function createFaceHome(opts) {
   function toFaces(priority, event) {
     Object.keys(faces).forEach(function (url) {
       if (!faceIsHere(url)) { close(url); say('face: ' + url + ' is no longer held, its stream is closed'); return; }
-      if (faceIsOwned(url)) faces[url].queue.push(priority, event);
+      if (!faceIsOwned(url)) return;
+      if (faces[url].pending) faces[url].pending.push([priority, event]);
+      else faces[url].queue.push(priority, event);
     });
   }
 
@@ -303,7 +306,7 @@ function createFaceHome(opts) {
     const key = String(k || '');
     const me = key ? o.identity() : null;
     const encode = key ? function (line) { return JSON.stringify(seal.seal(key, me.publicKey, key, line)); } : null;
-    const face = { req: req, queue: createFaceQueue(req, encode) };
+    const face = { req: req, queue: createFaceQueue(req, encode), pending: [] };
     face.beating = setInterval(function () { if (faces[url] !== face) { clearInterval(face.beating); return; } if (faceIsOwned(url)) face.queue.beat(FACE_BEAT_MS); }, FACE_BEAT_MS / 4);
     if (typeof face.beating.unref === 'function') face.beating.unref();
     faces[url] = face;
@@ -317,21 +320,29 @@ function createFaceHome(opts) {
       const servable = fileSystem.fileServable;
       spirit.requireScript('spirit/fs/dataset/script.js').commands().forEach(function (command) {
         if (!servable(String(command.path))) return;
-        face.queue.push(FACE_PRIORITY.fs, { event: 'job-updated', data: Object.assign({}, fsJob, { data: { command: command } }) });
+        face.pending.push([FACE_PRIORITY.fs, { event: 'job-updated', data: Object.assign({}, fsJob, { data: { command: command } }) }]);
       });
-      face.queue.push(FACE_PRIORITY.fs, { event: 'job-updated', data: Object.assign({}, fsJob, { data: { treeComplete: true } }) });
+      face.pending.push([FACE_PRIORITY.fs, { event: 'job-updated', data: Object.assign({}, fsJob, { data: { treeComplete: true } }) }]);
     }
     const contact = all.filter(function (j) { return j.id === 'spirit.contact'; })[0];
     const table = contact && typeof jobs.newsOf === 'function' ? jobs.newsOf(contact).map(function (one) { return one.data; }).filter(function (d) { return d && d.presence; })[0] : null;
     const now = (table && table.presence) || {};
     presence = Object.assign(Object.create(null), now);
     Object.keys(now).forEach(function (key) {
-      face.queue.push(FACE_PRIORITY.presence, { event: 'presence', data: { key: key, present: now[key].present === true, at: now[key].at } });
+      face.pending.push([FACE_PRIORITY.presence, { event: 'presence', data: { key: key, present: now[key].present === true, at: now[key].at } }]);
     });
     all.forEach(function (j) {
       if (j.id === 'spirit.fs' || j.id === 'spirit.contact') return;
-      (j.kind === 'permanent' && typeof jobs.newsOf === 'function' ? jobs.newsOf(j) : [j]).forEach(function (one) { face.queue.push(priorityOf(one) || FACE_PRIORITY.app, { event: 'job-updated', data: one }); });
+      (j.kind === 'permanent' && typeof jobs.newsOf === 'function' ? jobs.newsOf(j) : [j]).forEach(function (one) { face.pending.push([priorityOf(one) || FACE_PRIORITY.app, { event: 'job-updated', data: one }]); });
     });
+    drain(url, face);
+  }
+
+  function drain(url, face) {
+    if (faces[url] !== face || !face.pending) return;
+    face.pending.splice(0, FACE_SLICE).forEach(function (p) { face.queue.push(p[0], p[1]); });
+    if (face.pending.length) { setImmediate(function () { drain(url, face); }); return; }
+    face.pending = null;
   }
 
   function close(url) {

@@ -32,6 +32,7 @@ Bundles, branches and grants, a job deleted, running jobs, join steps, relay eve
 - **A relay not faceable gets no stream**: face-open there starts none, as on a relay where this node set no face.
 - **An owner's relay event is one line**: it reaches a face by the node's dispatcher alone.
 - **A face on a faceable relay that opens gets the jobs a loopback page gets on connect** (`event.js`, the snapshot). The envelope is the builder's: only that each job is on the stream is judged.
+- The snapshot is sealed and written in slices, the node yielding between them, so the face's calls are answered while it is sent; an event that comes meanwhile is written after the snapshot.
 - **The queue does not change**: its levels are as they were, one write at a time, and nothing new is lost while it waits.
 - **No restrictions on a faceable relay**: every verb of every branch reaches the door, sealed and not, `relay.face` on the relay it is called through and a `peer.post` carrying a face name to it among them; both are refused on a relay not faceable. `contact.faceable` stays refused, on and off.
 - A quiet face stream carries a beat each second: in 4 s with nothing to send, no gap between its writes to the relay is longer than 1.5 s.
