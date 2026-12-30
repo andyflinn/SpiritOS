@@ -74,12 +74,12 @@ const OLD_PATHS = ['spirit/' + 'appServer.js', 'spirit/' + 'relayServer.js', 'sp
 const OLD_FILES = ['spirit/' + 'appServer.js', 'spirit/' + 'relayServer.js', 'spirit/' + 'serveCommon.js', 'spirit/app/agent/node' + 'Agent.js', 'spirit/app/chat/node' + 'Chat.js', 'spirit/app/desk/node' + 'Desk.js', 'spirit/app/icons/node' + 'Icons.js'];
 test.run('no tracked file names an old path: none of the three moved core files, none of the four node<Name>.js', 0.4, function () {
   const REPO = path.resolve(RUN, '..', '..');
-  const hits = OLD_PATHS.filter(function (p) { try { execL('git', ['grep', '-l', '-F', p], { cwd: REPO }); return true; } catch (e) { return false; } });
   const q = "'";
   const pieces = new RegExp('RUN, ' + q + 'spirit' + q + ', ' + q + '(' + ['app' + 'Server', 'relay' + 'Server', 'serve' + 'Common'].join('|') + ')\\.js' + q);
-  let built = '';
-  try { built = execL('git', ['grep', '-n', '-E', pieces.source], { cwd: REPO }); } catch (e) { built = ''; }
-  return (!hits.length && !built.trim()) || false;
+  const patterns = OLD_PATHS.map(function (p) { return p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).concat([pieces.source]);
+  let found = '';
+  try { found = execL('git', ['grep', '-l', '-E'].concat(patterns.reduce(function (all, p) { return all.concat(['-e', p]); }, [])), { cwd: REPO }); } catch (e) { found = ''; }
+  return !found.trim() || false;
 }, { why: 'it runs git grep over the whole repo' });
 test.run('no file stands at an old path: neither the three core files nor the four node<Name>.js', 0.4, function () {
   return !OLD_FILES.some(function (f) { return fs.existsSync(path.join(RUN, f)); }) || false;
