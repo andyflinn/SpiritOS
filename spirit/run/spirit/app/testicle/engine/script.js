@@ -1102,6 +1102,7 @@ function apply(changed, P) {
         const own = fileOfOwnTest(rel);
         if (there(own) && concerned.indexOf(own) === -1) concerned.push(own);
         concerned.forEach(function (file) { if (!scripts.get(file)) scriptUp(file); if (suiteChanged(file, rel)) suiteUp(file, rel); });
+        suiteTable.ofSuite(rel).forEach(function (r) { if (!r.deleted && concerned.indexOf(r.script) === -1 && there(r.script) && suiteChanged(r.script, rel)) { touched(r.script, rel); suiteTable.put(r.script, rel, hash(rel), now); } });
         return;
       }
       if (DEBUG && rel === CLASSIFY) return;
