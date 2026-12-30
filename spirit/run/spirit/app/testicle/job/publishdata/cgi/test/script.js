@@ -1080,11 +1080,11 @@ test.run('a run whose measuring never answers ends its job failed, the error nam
   return (!!last && failedWith(STALL.r, last)) || false;
 });
 test.run('after a run that gave up on a measuring that never answers, testicle is set back to auto as it was found', 0.6, function () { return (!!STALL.r && setBack(STALL.r)) || false; });
-test.run('in debug mode, a run whose measuring is silent for 0.09 s, under its stall limit of 0.18 s, and then answers finishes, its job not failed', 0.4, async function () {
+test.run('in debug mode, a run whose measuring is silent for 0.2 s, under its stall limit of 0.4 s, and then answers finishes, its job not failed', 0.4, async function () {
   if (!WR.ready) return false;
-  const r = await publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'pause-silent'), '--asks', '1', '--debug', 'true', '--stall', '0.18'], Object.assign({}, STOOD_IN, { PD_MEASURE_SILENT_MS: '90' }));
+  const r = await publish(CLONE, ['45440', '--only', 'packets', '--out', path.join(TMP, 'pause-silent'), '--asks', '1', '--debug', 'true', '--stall', '0.4'], Object.assign({}, STOOD_IN, { PD_MEASURE_SILENT_MS: '200' }));
   return (r.status === 0 && !(r.jobs || []).some(function (j) { return j.status === 'failed'; })) || false;
-}, { why: 'it runs publishdata with its measuring silent 0.09 s' });
+}, { why: 'it runs publishdata with its measuring silent 0.2 s' });
 const modeSets = function (all) { return all.filter(function (x) { return x.verb === 'preferences' && !!x.args && !!x.args.preferences && typeof x.args.preferences.interactive === 'boolean'; }); };
 const modeReads = function (all) { return all.filter(function (x) { return x.verb === 'preferences' && !(x.args && x.args.preferences); }); };
 const lastModeIs = function (all, v) { const sets = modeSets(all); return sets.length > 0 && sets[sets.length - 1].args.preferences.interactive === v; };

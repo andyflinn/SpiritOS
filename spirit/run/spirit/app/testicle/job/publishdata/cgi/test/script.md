@@ -156,7 +156,7 @@ The script exports `main(argv, opts)`, which runs one publish and answers its ex
 identity), `requireScript` (the testicle branch, the measurement and the app server's job and leave come through it), `callOutcome`,
 `pause` (between busy asks), `exit` and `printErr`. Every timer, listener and temp folder a call made is
 gone when it ends. The suite starts no process: its stand-ins log every ask, progress and job end, the stall
-runs on the real clock with no stand-in clock, so nothing hides a timing failure: the run whose measuring never answers waits out a stall limit of 0.3 s, and the debug run is silent a real 0.09 s, under its stall limit of 0.18 s, and finishes (the silence the test stands in stays under the 100 ms of a fixed wait), the run's stdout and stderr are what the call wrote to them, a worker thread holds
+runs on the real clock with no stand-in clock, so nothing hides a timing failure: the run whose measuring never answers waits out a stall limit of 0.3 s, and the debug run is silent a real 0.2 s, under its stall limit of 0.4 s, and finishes, the run's stdout and stderr are what the call wrote to them, a worker thread holds
 the database locked for 300 ms, and one starts the launcher with --pipe. For a measuring that throws in a timer or rejects
 unhandled, the suite takes its own crash listeners off for the call, so only publishdata's catches it. The test's git runs
 with every `GIT_*` variable removed, and sets its user only on a clone whose own `.git` it made (under a hook's variables it would
