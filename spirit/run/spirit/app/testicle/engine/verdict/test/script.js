@@ -10,10 +10,10 @@ test.run('spirit/app/testicle/engine/verdict/script.js loads, handing out TITLES
   try { V = LOADER.requireScript(SUBJECT); } catch (e) { V = null; }
   return (!!V && !!V.TITLES && Array.isArray(V.OWN) && ['isOwn', 'turnsRed', 'cleansUnheard', 'unheard'].every(function (k) { return typeof V[k] === 'function'; })) || false;
 });
-test.run('the own checks are the eight the engine writes for every suite, each an own title', 0.6, function () {
+test.run('the own checks are the nine the engine writes for every suite, each an own title', 0.6, function () {
   if (!V) return false;
-  const want = ['it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'it ends on its own, neither hung nor crashed', 'the run node survives it: the same process from before, still answering', 'the run browser survives it: the same process from before, still answering', 'the app servers of the run node survive it: each the same process from before', 'it starts no node, browser or relay'];
-  return (V.OWN.length === 8 && want.every(function (t) { return V.OWN.indexOf(t) !== -1 && V.isOwn(t); }) && !V.isOwn('a check of the suite')) || false;
+  const want = ['it leaves nothing new in the run folder', 'it leaves no temp folder behind', 'it leaves no process behind', 'it ends on its own, neither hung nor crashed', 'the run node survives it: the same process from before, still answering', 'the run browser survives it: the same process from before, still answering', 'the app servers of the run node survive it: each the same process from before', 'it starts no node, browser or relay', 'it starts no browser'];
+  return (V.OWN.length === 9 && want.every(function (t) { return V.OWN.indexOf(t) !== -1 && V.isOwn(t); }) && !V.isOwn('a check of the suite')) || false;
 });
 test.run('a red own check turns the verdict red; a green own check or a red of the suite does not', 0.6, function () {
   if (!V) return false;

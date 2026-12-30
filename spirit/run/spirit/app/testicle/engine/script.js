@@ -712,7 +712,7 @@ function jobEnded(j) {
   suiteTable.judge(j.script, j.suite, 'red', Date.now());
   suiteTable.reason(j.script, j.suite, GAP.reasonOf(j));
   tell('suite', serve.suite(suiteTable.get(j.script, j.suite)), 'updated');
-  try { setResult(j.script, j.suite, ENDS, false, ENDS_SEVERITY, j.scriptHash, j.suiteHash, '', 0, !!j.timedOut); }
+  try { setResult(j.script, j.suite, ENDS, false, ENDS_SEVERITY, j.scriptHash, j.suiteHash, '', j.started ? Math.max(1, Date.now() - j.started) : 0, !!j.timedOut); }
   catch (e) { logError('jobEnded: the row ' + ENDS + ' of ' + j.script + ' ' + j.suite, e); }
 }
 function classifierRow(script, suiteHash) {
@@ -816,6 +816,7 @@ const SURVIVE_BROWSER = VERDICT.TITLES.SURVIVE_BROWSER;
 const SURVIVE_APPS = VERDICT.TITLES.SURVIVE_APPS;
 const SURVIVE_SEVERITY = 0.8;
 const STARTS_NOTHING = VERDICT.TITLES.STARTS_NOTHING;
+const STARTS_NO_BROWSER = VERDICT.TITLES.STARTS_NO_BROWSER;
 const STARTS_SEVERITY = 0.8;
 const FLIPS_KEPT = 10;
 let lastSurvival = Promise.resolve();
@@ -843,28 +844,29 @@ function judgeSurvival(j) {
     });
   }, function (e) { logError('judgeSurvival ' + j.suite, e); });
 }
-function startsIn(j) {
-  return STARTS.startsOf(foldersIn(j.pids).map(function (f) {
+function linesIn(j) {
+  return foldersIn(j.pids).map(function (f) {
     try { return JSON.parse(fs.readFileSync(path.join(j.pids, f), 'utf8')); } catch (e) { return null; }
-  }));
+  });
 }
 function judgeStarts(j) {
   if (!j || j.classify || j.stopped || !j.pids || !/\.js$/.test(j.suite)) return;
-  if (STARTS.allowed(j.suite)) {
-    const gone = testTable.rowsOf(j.script, j.suite, STARTS_NOTHING);
-    if (!gone.length) return;
+  const lines = linesIn(j);
+  const own = STARTS.allowed(j.suite);
+  const title = own ? STARTS_NO_BROWSER : STARTS_NOTHING;
+  const gone = own ? STARTS_NOTHING : STARTS_NO_BROWSER;
+  const starts = own ? STARTS.browsersOf(lines) : STARTS.startsOf(lines);
+  if (starts.length) logError('runner: ' + j.suite + (j.script ? ' for ' + j.script : '') + ' started ' + starts.length + (own ? ' browser(s)' : ' node(s), browser(s) or relay(s)') + ': ' + starts.map(function (l) { return l.join(' '); }).join('; '), null);
+  const stale = testTable.rowsOf(j.script, j.suite, gone);
+  if (stale.length) {
     db.exec('BEGIN');
-    try { testTable.eraseTitle(j.suite, STARTS_NOTHING); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); logError('judgeStarts ' + j.suite, e); return; }
-    gone.forEach(function (g) { tell('testicle', serve.test(g), 'deleted'); });
-    return;
+    try { testTable.eraseTitle(j.suite, gone); db.exec('COMMIT'); stale.forEach(function (g) { tell('testicle', serve.test(g), 'deleted'); }); } catch (e) { db.exec('ROLLBACK'); logError('judgeStarts ' + j.suite, e); }
   }
-  const starts = startsIn(j);
-  if (starts.length) logError('runner: ' + j.suite + (j.script ? ' for ' + j.script : '') + ' started ' + starts.length + ' node(s), browser(s) or relay(s): ' + starts.map(function (l) { return l.join(' '); }).join('; '), null);
   const on = j.batch ? j.scripts.map(function (s) { return [s, j.hashes[s]]; }) : j.script ? [[j.script, j.scriptHash]] : [];
   on.forEach(function (p) {
     const row = suiteTable.get(p[0], j.suite);
     if (!row || row.deleted) return;
-    try { setResult(p[0], j.suite, STARTS_NOTHING, !starts.length, STARTS_SEVERITY, p[1], j.suiteHash); }
+    try { setResult(p[0], j.suite, title, !starts.length, STARTS_SEVERITY, p[1], j.suiteHash); }
     catch (e) { logError('judgeStarts ' + p[0] + ' ' + j.suite, e); }
   });
 }

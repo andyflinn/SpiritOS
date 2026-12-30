@@ -35,17 +35,18 @@ plantRepo('breaks', 'README/HARNESS/HUMAN_TOOLS.md', '# The human tools\n');
 plant('keeps', 'spirit/testicle/test/zz/zzRules/script.js', "'use strict';\nfunction checks(p, tools) { const n = tools.node.node; return n; }\nmodule.exports = { checks: checks };\n");
 plant('keeps', 'spirit/testicle/test/zz/zzRules/test/script.js', "'use strict';\nconst H = {};\nif (H.scratchNode) H.scratchNode({});\n");
 plant('breaks', 'spirit/testicle/test/zz/zzRules/script.js', "'use strict';\nfunction checks(p, tools) { if (!tools.node.node) return H.sharedChrome(); return tools.node.node; }\nmodule.exports = { checks: checks };\n");
-plant('suites', 'spirit/relay/test/script.js', "'use strict';\nconst H = {};\nH.scratchRelay({});\n");
+plant('suites', 'spirit/testicle/restart/test/script.js', "'use strict';\nconst H = {};\nH.scratchRelay({});\n");
+plant('relay', 'spirit/relay/test/script.js', "'use strict';\nconst H = {};\nH.scratchRelay({});\n");
 plant('suites', 'spirit/zzSuite/test/script.js', "'use strict';\nconst page = {};\nmodule.exports = page;\n");
 plant('breaks', 'spirit/zzSuite/test/script.js', "'use strict';\nconst H = {};\nif (!process.env.SPIRIT_MOUNT_BASE) H.scratchNode({});\n");
 plant('top', 'spirit/test/script.js', "'use strict';\nconst H = {};\nH.scratchNode({});\n");
-const MADE = { keeps: gitTree('keeps'), breaks: gitTree('breaks'), suites: gitTree('suites'), top: gitTree('top') };
+const MADE = { keeps: gitTree('keeps'), breaks: gitTree('breaks'), suites: gitTree('suites'), top: gitTree('top'), relay: gitTree('relay') };
 
 test.run('it hands out appliesTo, its resource none, own false, its forbids and checks', 0.4, function () {
   return (typeof RULE.appliesTo === 'function' && RULE.resource === 'none' && RULE.own === false && Array.isArray(RULE.forbids) && typeof RULE.checks === 'function') || false;
 });
 test.run('the planted repositories are git trees', 0.2, function () {
-  return (MADE.keeps && MADE.breaks && MADE.suites && MADE.top) || false;
+  return (MADE.keeps && MADE.breaks && MADE.suites && MADE.top && MADE.relay) || false;
 });
 const RULE_TITLE = 'repo://README/ holds no tracked file';
 test.run('a planted repository with a README.md and no README folder keeps the rule', 0.4, async function () {
@@ -61,9 +62,12 @@ test.run('a planted general rule that only takes the node it is handed keeps the
 test.run('a planted general rule that starts a browser only inside an if, when no node is handed, is red', 0.6, async function () {
   return (await verdict('breaks', '', STARTER_TITLE)) === false;
 });
-const SUITE_TITLE = 'no suite names a function that starts a lab node, a lab tree or a browser, but the relay suites, publishdata and the lab tool\'s own suites: no file in a test folder holds one of those words, anywhere in it';
-test.run('a planted relay suite starting a relay, and a suite naming none of the words, keep the suite rule', 0.6, async function () {
+const SUITE_TITLE = 'no suite names a function that starts a lab node, a lab tree or a browser, but the start/stop suite spirit/testicle/restart: no file in a test folder holds one of those words, anywhere in it';
+test.run('a planted start/stop suite starting a relay, and a suite naming none of the words, keep the suite rule', 0.6, async function () {
   return (await verdict('suites', '', SUITE_TITLE)) === true;
+});
+test.run('a planted relay suite starting a relay of its own is red on the suite rule: only the start/stop suite may', 0.6, async function () {
+  return (await verdict('relay', '', SUITE_TITLE)) === false;
 });
 test.run('a planted suite that starts its own node only inside an if, when none is handed, is red on the suite rule', 0.6, async function () {
   return (await verdict('breaks', '', SUITE_TITLE)) === false;

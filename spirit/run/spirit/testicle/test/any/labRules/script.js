@@ -58,8 +58,8 @@ if (!String(ARGS[0] || '')) {
     let c = ''; try { c = fs.readFileSync(path.join(root, 'spirit', 'run', f), 'utf8'); } catch (e) { return false; }
     return !STARTERS.some(function (w) { return new RegExp('\\b' + w + '\\b').test(c); });
   }, { why: 'it reads every tracked general test file' });
-  const LEFT_OUT = SPIRIT.requireScript('spirit/testicle/labNodes/script.js').STARTS_ALLOWED.concat(['spirit/testicle/test/any/labRules/test/']);
-  test.over('no suite names a function that starts a lab node, a lab tree or a browser, but the relay suites, publishdata and the lab tool\'s own suites: no file in a test folder holds one of those words, anywhere in it', 0.8, function () {
+  const LEFT_OUT = SPIRIT.requireScript('spirit/app/testicle/engine/starts/script.js').ALLOWED.concat(['spirit/testicle/test/any/labRules/test/']);
+  test.over('no suite names a function that starts a lab node, a lab tree or a browser, but the start/stop suite spirit/testicle/restart: no file in a test folder holds one of those words, anywhere in it', 0.8, function () {
     return trackedAll().filter(function (f) { return /^spirit\/run\/spirit\/(.*\/)?test\/[^/]+\.js$/.test(f); })
       .map(function (f) { return f.slice('spirit/run/'.length); })
       .filter(function (f) { return !LEFT_OUT.some(function (o) { return f.indexOf(o) === 0; }); });

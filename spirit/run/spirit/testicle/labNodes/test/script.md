@@ -20,7 +20,6 @@ A tool of the test system in the tree, loaded by `spirit.requireScript`, its dat
 - **Before a reset cleans a node's folder:** `endInFolder(dir)` ends every process whose command line names a path in that
   folder, and for one started by a spirit node the node with it, its own process and its parents excepted.
 - **A reset that fails:** a broken worktree index is dropped and the reset tried again; any other failure is tried again only once every process in the folder has ended (waited for up to 10 s), and a failure with no process in the folder fails the reset at once, with no blind wait and retry.
-- **The suites that may start a node, a browser or a relay:** `STARTS_ALLOWED`, path prefixes: the relay suites, publishdata and the lab tool's own suites, testicle's lab suite among them, the none runner by its own test folder only, never the runner suites; the node and browser runners' test folders are not on the list (no check runs a whole suite). labRules and testicle's engine both read it, so the two judge the same set.
 
 ## The snapshot handed by testicle
 

@@ -8,7 +8,8 @@
     SURVIVE_NODE: 'the run node survives it: the same process from before, still answering',
     SURVIVE_BROWSER: 'the run browser survives it: the same process from before, still answering',
     SURVIVE_APPS: 'the app servers of the run node survive it: each the same process from before',
-    STARTS_NOTHING: 'it starts no node, browser or relay'
+    STARTS_NOTHING: 'it starts no node, browser or relay',
+    STARTS_NO_BROWSER: 'it starts no browser'
   };
   const OWN = Object.keys(TITLES).map(function (k) { return TITLES[k]; });
 
