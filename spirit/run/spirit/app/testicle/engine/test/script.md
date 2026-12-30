@@ -14,6 +14,7 @@ Every 5 s the engine reads its node's crash files (spirit/crashFile): spirit/sta
 ## One world at a time
 
 - A new world is booted only once the world process before it has exited.
+- A run of a suite for one script that ends by itself, exit 0, having judged no check of that script, retires that script and suite pair, its rows with it, instead of a red row it ends on its own; the suite's own script keeps its pair. A pair comes back when the suite judges that script again.
 
 ## The sweep spares the world's node
 

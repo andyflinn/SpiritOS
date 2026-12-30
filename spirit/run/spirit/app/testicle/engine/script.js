@@ -690,6 +690,15 @@ function eraseUnreportedElsewhere(suite, started, judged) {
     rows.forEach(function (r) { tell('testicle', serve.test(r), 'deleted'); });
   });
 }
+function live(script, suite) { const r = suiteTable.get(script, suite); return !!r && !r.deleted; }
+function dropPair(script, suite) {
+  testTable.titlesOf(script, suite).forEach(function (t) {
+    const rows = testTable.rowsOf(script, suite, t.test);
+    testTable.erase(script, suite, t.test);
+    rows.forEach(function (x) { tell('testicle', serve.test(x), 'deleted'); });
+  });
+  if (suiteTable.drop(script, suite, Date.now())) tell('suite', serve.suite(suiteTable.get(script, suite)), 'deleted');
+}
 function jobEnded(j) {
   if (j.stopped) return;
   if (j.classify) return classifyEnded(j);
@@ -704,6 +713,7 @@ function jobEnded(j) {
     return;
   }
   if (j.title) return;
+  if (!j.killed && !j.timedOut && !j.gotVerdict && j.exitCode === 0 && ownTestOf(j.script) !== j.suite) { dropPair(j.script, j.suite); return; }
   const row = suiteTable.get(j.script, j.suite);
   const sr = scripts.get(j.script);
   if (!row || row.deleted || !sr || row.hash !== j.suiteHash || sr.hash !== j.scriptHash) {
@@ -1730,7 +1740,7 @@ function suiteSuccess(a) {
   const sr = scripts.get(script);
   if (ran && sr && sr.hash !== ran) return { script: script, suite: suite, success: a.success };
   if (suite === CLASSIFY) classifierRow(script, job && job.classify ? job.suiteHash : classifierHash());
-  else if (there(suite) && !suiteTable.get(script, suite)) suiteTable.put(script, suite, hashOf(suite), Date.now());
+  else if (there(suite) && !live(script, suite)) suiteTable.put(script, suite, hashOf(suite), Date.now());
   if (!suiteTable.get(script, suite)) throw refused('no-such-file');
   if (ran && job && job.suite === suite && job.reported) { job.reported[script] = true; if (job.batch && job.timer) armLimit(job, generalLimitMs()); }
   if (ran && job && job.suite === suite) judgeLitter(job, script, ran);
@@ -1821,7 +1831,7 @@ function testSet(a) {
   told();
   return Promise.resolve(stale && there(script) ? pairs().then(function (P) { apply([script], P); }) : null).then(function () {
     if (suite === CLASSIFY) classifierRow(script, job && job.classify ? job.suiteHash : hashOf(suite));
-    else if (there(suite) && !suiteTable.get(script, suite)) {
+    else if (there(suite) && !live(script, suite)) {
       suiteTable.put(script, suite, hashOf(suite), Date.now());
       tell('suite', serve.suite(suiteTable.get(script, suite)), 'added');
       soon();
