@@ -341,6 +341,7 @@ The relay serves a logged-out face one plain page, the one-field form, with spir
 - On the face, `spirit.faceLogin` holds `state`, `login` and `logout`. Logged out, the page shows one field and loads nothing but `spirit.js` and `seal.js` (its favicon and its calls at `/spirit` aside).
 - Logged in, the face draws the home node's shell (Contacts on its list), and none of `boot.js`, `shell.css` or `face.css` came as the relay's own file.
 - After `spirit.faceLogin.logout()`, the page shows the one field again, and the relay holds the login no more.
+- Logged in, but the home node refusing the link (its star off), the page says the home node did not answer, in one line, and throws nothing.
 
 ## No old format, no old branch shape
 

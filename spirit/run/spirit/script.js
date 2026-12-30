@@ -1559,7 +1559,7 @@
       self.faceState = { home: false, loggedIn: !!(s && s.loggedIn), name: String((s && s.face) || '') };
       if (s && s.face && root.document) root.document.title = String(s.face);
       if (!self.faceState.loggedIn) { drawLogin(''); return null; }
-      return makeLink().then(function () { return boot(FACE); });
+      return makeLink().then(function () { return boot(FACE); }, function (e) { if (root.document && root.document.body) root.document.body.textContent = 'The home node did not answer: ' + ((e && e.message) || e); return null; });
     }, function (e) { drawLogin('The relay did not answer: ' + ((e && e.message) || e)); return null; });
   }
   function placeable(v) { return !!v && typeof v === 'object'; }
