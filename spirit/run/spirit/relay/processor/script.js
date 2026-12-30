@@ -72,12 +72,22 @@ function createRelay(rootDir, deps) {
   function refreshActive(key) {
     if (activeRows[key]) rememberActive(key);
   }
-  var ownerKey = auth.loadOwner(rootDir);
-  if (ownerKey) {
+  var ownerKey = '';
+  function readOwner() {
+    ownerKey = auth.loadOwner(rootDir);
+    if (!ownerKey) return;
     try {
       if (!store.members.get(ownerKey)) store.members.put({ publicKey: ownerKey, publicLabel: 'owner', claimedAt: Date.now(), card: '' });
     } catch (e) {  }
   }
+  readOwner();
+  var ownerWatch = null;
+  try {
+    var stateDir = path.join(rootDir, 'spirit', 'state');
+    fs.mkdirSync(stateDir, { recursive: true });
+    ownerWatch = fs.watch(stateDir, { persistent: false }, function (event, name) { if (!name || String(name) === 'owner.json') readOwner(); });
+    ownerWatch.on('error', function () {  });
+  } catch (e) { ownerWatch = null; }
   var strangers = [];
 
   function addressKey(address) {

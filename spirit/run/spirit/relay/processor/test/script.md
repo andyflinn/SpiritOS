@@ -59,6 +59,12 @@ The relay sends no route event after an exchange. Its announcement of a member s
 member's label and presence. Two members of a scratch relay on their streams; A posts to B, B answers: from
 the answer on, neither stream hears a route event.
 
+## The owner is read from owner.json whenever it changes
+
+The relay reads its owner from spirit/state/owner.json at start, and again each time that file changes while it runs: a key
+written there is the relay's owner at once, with no restart, and the new owner gets its member row as at start. A relay with
+members and no owner, whose owner restores owner.json, takes claims again without a restart.
+
 ## The card says sendMail only once the owner's email is confirmed
 
 The relay's card says services.sendMail only when a mail driver is loaded and the owner's own member row holds an email

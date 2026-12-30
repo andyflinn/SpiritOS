@@ -1,10 +1,8 @@
 'use strict';
-const jobRun = spirit.requireScript('spirit/job/run/script.js');
 
 
 const fs = require('fs');
 const path = require('path');
-const RUN = spirit.runRoot;
 const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = S.requireScript('spirit/tempFolder/script.js').tempFolder;
@@ -23,11 +21,6 @@ function closeStoresUnder(top) {
 
 function scratchRelay(noMail) {
   const home = ownTemp('spirit-relay-');
-  const js = path.join(home, 'spirit');
-  fs.mkdirSync(js, { recursive: true });
-  jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit'], cwd: RUN }).split('\n').filter(Boolean)
-    .filter(function (f) { return fs.existsSync(path.join(RUN, f)); })
-    .forEach(function (f) { const d = path.join(home, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(RUN, f), d); });
   const planted = S.requireScript('spirit/relayAuth/script.js');
   planted.saveIdentity(home, planted.generateIdentity('relay'));
   planted.nameIdentity(home, 'relay');
@@ -494,3 +487,11 @@ test.run('a claim answers the seated member with claimed as a number, and no cla
   const m = c && c.peer;
   return (!!m && Number.isInteger(m.claimed) && m.claimed > 1e12 && !('claimedAt' in m)) || false;
 });
+test.run('a running relay takes the owner written into its owner.json, with no restart', 0.9, async function () {
+  const R = scratchRelay();
+  const before = R.relay.ownerPublic().ownerKey;
+  const next = R.auth.generateIdentity('owner').publicKey;
+  R.auth.writeOwner(R.home, next);
+  const took = await wait(function () { return R.relay.ownerPublic().ownerKey === next; }, 3000);
+  return (!!before && before !== next && !!took && R.relay.ownerPublic().ownerKey === next) || false;
+}, { why: 'it writes a new owner key into a running relay\'s owner.json and waits until the relay names it' });
