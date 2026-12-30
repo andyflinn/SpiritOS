@@ -420,7 +420,7 @@ test.run('a general test runs with the file it judges', 0.2, async function () {
   return /Test completed\./.test(W.general.out) || false;
 }, { why: 'it runs a planted suite as a process' });
 test.run('a general test reports the file it judges as its script', 0.4, function () {
-  const g = ((W.node && W.node.sets) || []).filter(function (s) { return s && s.suite === 'spirit/testicle/run/none/script.js' && s.test !== SLEEP_ROW && s.test !== GLOBALS_ROW; });
+  const g = ((W.node && W.node.sets) || []).filter(function (s) { return s && s.suite === 'spirit/testicle/run/none/script.js' && s.test !== SLEEP_ROW && s.test !== GLOBALS_ROW && s.test !== ONE_ROW; });
   return (g.length === 1 && g[0].script === 'spirit/zzprobe/probe.js' && g[0].test === 'a general rule holds' && g[0].severity === 0.4) || false;
 });
 
@@ -492,7 +492,7 @@ test.run('test.over times its whole walk under its one limit: a walk past it is 
 test.run('test.over prints each failing file\'s row under that file, and counts each red row', 0.4, function () {
   const out = String((W.over && W.over.out) || '').split('\n').map(function (l) { return l.replace(/^\*+\s*/, '').trim(); });
   const at = out.indexOf('spirit/zzprobe/third.js');
-  return (at !== -1 && out[at + 1] === 'over, two of three files fail ❌' && /✅:3\s+❌:7/.test(W.over.out)) || false;
+  return (at !== -1 && out[at + 1] === 'over, two of three files fail ❌' && /✅:4\s+❌:7/.test(W.over.out)) || false;
 });
 
 
@@ -727,7 +727,7 @@ test.run('each script\'s suite.set reaches the node after every result of that s
     const got = M.node.results[script] || {};
     const at = Object.keys(got).map(function (t) { return got[t]; });
     const set = M.node.sets[script] || [];
-    return at.length === 12 && set.length === 1 && set[0] >= Math.max.apply(null, at);
+    return at.length === 13 && set.length === 1 && set[0] >= Math.max.apply(null, at);
   }) || false;
 });
 test.after(function () {
@@ -818,8 +818,8 @@ test.run('the tests after a crash and a hang still run', 0.2, function () {
 test.run('test.after runs once every test has run', 0.2, function () {
   return fs.existsSync(path.join(W.tree.run, 'spirit', 'zzprobe', 'test', 'after.txt')) || false;
 });
-test.run('the completion line counts every test, the reporter\'s own no-sleep and no-global-name rows too, and the exit code says a test failed', 0.2, function () {
-  return (/✅:5\s+❌:7/.test(W.probe.out) && W.probe.code === 1) || false;
+test.run('the completion line counts every test, the reporter\'s own no-sleep, one-check-at-a-time and no-global-name rows too, and the exit code says a test failed', 0.2, function () {
+  return (/✅:5\s+❌:8/.test(W.probe.out) && W.probe.code === 1) || false;
 });
 test.run('each test is reported to spirit.app.testicle.testicle.result of the node of its checkout, once', 0.2, function () {
   const titles = ['it passes', 'the spirit object stays global after a report', 'it fails with false', 'it throws', 'it rejects', 'it never answers', 'a security check', 'it passes after a hang'];
@@ -912,6 +912,17 @@ test.run('a check handed 1.5 times its best time of 5 s that never answers is cu
 test.run('the check after a check cut at 5 s runs, and passes', 0.7, function () {
   return /✅/.test(lineOf(W.gapDone && W.gapDone.out, 'it runs after them'));
 });
+const ONE_ROW = 'no check starts while another check still runs';
+test.run('a suite whose next check starts while a check cut at 5 s still runs gets the reporter\'s own test row, no check starts while another check still runs, red, naming both checks', 0.9, function () {
+  const out = (W.gapDone && W.gapDone.out) || '';
+  const rows = ((W.node && W.node.gapSets) || []).filter(function (a) { return a && a.test === ONE_ROW; });
+  return (markIn(out, ONE_ROW) === '❌' && /the check it runs after them started while still running: its best time 5 s, it never answers/.test(out) && rows.length === 1 && rows[0].verified === false) || false;
+});
+test.run('a suite whose checks each end before the next starts gets the row no check starts while another check still runs green', 0.9, async function () {
+  const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/sleepy.js');
+  const rows = ((W.node && W.node.sets) || []).filter(function (a) { return a && a.suite === 'spirit/zzprobe/test/sleepy.js' && a.test === ONE_ROW; });
+  return (markIn(run.out, ONE_ROW) === '✅' && rows.length >= 1 && rows.every(function (r) { return r.verified === true; })) || false;
+}, { why: 'it runs a planted suite as a process' });
 test.run('a suite not started by testicle refuses to run: started with no testicle run mark it says so, runs no test, reports nothing and exits 1', 0.9, async function () {
   if (!W.tree) return false;
   const before = W.node.sets.length;

@@ -163,6 +163,14 @@ function setterOf(sites) {
   }
   return '';
 }
+const ONE_TITLE = 'no check starts while another check still runs';
+const runningBodies = new Set();
+const overlapOf = Object.create(null);
+function overlapped(t) {
+  if (!runningBodies.size) return;
+  const s = t.script || SCRIPT;
+  (overlapOf[s] = overlapOf[s] || []).push({ test: String(t.title), during: Array.from(runningBodies).map(function (o) { return String(o.title); }) });
+}
 function slept(t, ms, at) { const s = t.script || SCRIPT; (sleptOf[s] = sleptOf[s] || []).push({ test: String(t.title), ms: ms, at: at }); }
 function testCode(rel) { return /(^|\/)test\//.test(rel) || rel.indexOf('spirit/testicle/') === 0; }
 global.setTimeout = function (fn, ms) {
@@ -343,7 +351,11 @@ function one(t) {
     };
     const late = function () { return Date.now() - began > limit; };
     let answered;
+    overlapped(t);
+    runningBodies.add(t);
     try { answered = Promise.resolve(t.body()); } catch (e) { answered = Promise.reject(e); }
+    const finished = function () { runningBodies.delete(t); };
+    answered.then(finished, finished);
     answered.then(function (v) {
       clearTimeout(timer);
       if (t.done && t.verdict && t.verdict.hung) { t.realMs = Math.max(1, Date.now() - began); if (typeof t.realSend === 'function') t.realSend(t.realMs); return; }
@@ -421,8 +433,24 @@ async function runAll() {
     const testHash = require('crypto').createHash('sha256').update(GLOBALS_TITLE).digest('hex').slice(0, 32);
     reportToTesticle({ script: script, suite: SUITE_FILE, test: cutTitle(GLOBALS_TITLE), verified: pass, severity: 0.7, testHash: testHash }, undefined, reportGate);
   };
+  const oneTold = Object.create(null);
+  const oneRow = function (script) {
+    if (ONLY !== null || !ranHere[script] || oneTold[script]) return;
+    oneTold[script] = true;
+    const over = overlapOf[script] || [];
+    const pass = over.length === 0;
+    if (pass) { test.successCount++; line(ONE_TITLE + ' ' + ICON.SUCCESS); }
+    else {
+      test.failureCount++; line(ONE_TITLE + ' ' + ICON.ERROR);
+      held[script] = false;
+      over.forEach(function (o) { process.stderr.write(ICON.ERROR + ' ' + script + ' | the check ' + o.test + ' started while still running: ' + o.during.join('; ') + '\n'); });
+    }
+    const testHash = require('crypto').createHash('sha256').update(ONE_TITLE).digest('hex').slice(0, 32);
+    reportToTesticle({ script: script, suite: SUITE_FILE, test: cutTitle(ONE_TITLE), verified: pass, severity: 0.9, testHash: testHash }, undefined, reportGate);
+  };
   const succeeded = function (script) {
     sleepRow(script);
+    oneRow(script);
     globalsRow(script);
     if (ONLY === null) foreignVerdicts(script);
     if (ONLY !== null || (reported[script] && !since[script])) return;
