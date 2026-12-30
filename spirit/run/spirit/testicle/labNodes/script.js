@@ -38,23 +38,6 @@ async function git(args, opts) {
 function labGit(args) { return git(['--git-dir=' + path.join(LAB_REPO, '.git'), '--work-tree=' + REPO].concat(args), { cwd: REPO }); }
 function alive(pid) { if (!pid) return false; try { process.kill(Number(pid), 0); return true; } catch (e) { return e.code === 'EPERM'; } }
 
-const LAB_LOCK_STALE_MS = 30000;
-function tryLabLock(at) {
-  try { fs.writeFileSync(at, String(process.pid), { flag: 'wx' }); return true; } catch (e) {
-    if (e.code !== 'EEXIST') throw e;
-    let pid = ''; let age = 0;
-    try { pid = fs.readFileSync(at, 'utf8').trim(); age = Date.now() - fs.statSync(at).mtimeMs; } catch (r) { return false; }
-    if (pid && !alive(pid) && age > LAB_LOCK_STALE_MS) { try { fs.unlinkSync(at); } catch (r) {  } }
-    return false;
-  }
-}
-async function withLabLock(fn) {
-  fs.mkdirSync(NODES, { recursive: true });
-  const at = path.join(NODES, '.lab.lock');
-  while (!tryLabLock(at)) await sleep(50);
-  try { return await fn(); } finally { try { fs.unlinkSync(at); } catch (e) {  } }
-}
-
 const IGNORECASE = /^\s*ignorecase\s*=.*$/gim;
 const LAB_CONFIG = '[core]\n\tignorecase = false\n\tautocrlf = false\n\tsafecrlf = false\n[user]\n\tname = lab\n\temail = lab@lab.invalid\n[commit]\n\tgpgsign = false\n';
 async function ensureRepo() {
@@ -87,7 +70,7 @@ function recasedTwice(names) {
   }
   return false;
 }
-async function snapshotUnlocked() {
+async function takeSnapshot() {
   const made = await ensureRepo();
   clearGitLocks(path.join(LAB_REPO, '.git'), ['index.lock', 'HEAD.lock', path.join('refs', 'heads', BRANCH + '.lock')]);
   const fresh = !fs.existsSync(path.join(LAB_REPO, '.git', 'index'));
@@ -130,11 +113,11 @@ function snapshot() {
   const handed = handedSha();
   if (handed) return Promise.resolve(handed);
   if (snapshotKept && Date.now() - snapshotKept.at < SNAPSHOT_KEEP_MS) return Promise.resolve(snapshotKept.sha);
-  return withLabLock(snapshotUnlocked).then(function (sha) { snapshotKept = { at: Date.now(), sha: sha }; return sha; });
+  return takeSnapshot().then(function (sha) { snapshotKept = { at: Date.now(), sha: sha }; return sha; });
 }
 function snapshotNow() {
   const head = headNow();
-  return withLabLock(snapshotUnlocked).then(function (sha) { snapshotKept = { at: Date.now(), sha: sha }; return { sha: sha, head: head }; });
+  return takeSnapshot().then(function (sha) { snapshotKept = { at: Date.now(), sha: sha }; return { sha: sha, head: head }; });
 }
 
 function pidPath(name) { return path.join(NODES, name + '.pid'); }
@@ -311,7 +294,7 @@ async function reset(name, sha) {
   const own = fs.existsSync(path.join(dir, '.git')) ? nodeGitDir(dir) : '';
   if (!own) {
     if (fs.existsSync(dir)) { await endInFolder(dir); fs.rmSync(dir, { recursive: true, force: true }); }
-    await withLabLock(function () { return addWorktree(dir, sha); });
+    await addWorktree(dir, sha);
     return dir;
   }
   clearGitLocks(own, ['index.lock', 'HEAD.lock']);
@@ -346,4 +329,4 @@ function seatMembers(run, rows) {
   (rows || []).forEach(function (r) { store.members.put({ publicKey: r.publicKey, publicLabel: r.publicLabel || '', claimedAt: at }); });
   return (rows || []).length;
 }
-module.exports = { withLabLock: withLabLock, endInFolder: endInFolder, reset: reset, handOut: handOut, noteNode: noteNode, stopNode: stopNode, snapshot: snapshot, snapshotNow: snapshotNow, headNow: headNow, seatMembers: seatMembers, POOLS: POOLS, LAB: LAB, NODES: NODES, LAB_REPO: LAB_REPO, BRANCH: BRANCH, REPO: REPO, NESTED: NESTED, FOUND: FOUND };
+module.exports = { endInFolder: endInFolder, reset: reset, handOut: handOut, noteNode: noteNode, stopNode: stopNode, snapshot: snapshot, snapshotNow: snapshotNow, headNow: headNow, seatMembers: seatMembers, POOLS: POOLS, LAB: LAB, NODES: NODES, LAB_REPO: LAB_REPO, BRANCH: BRANCH, REPO: REPO, NESTED: NESTED, FOUND: FOUND };
