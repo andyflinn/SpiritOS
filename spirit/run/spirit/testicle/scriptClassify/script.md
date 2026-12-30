@@ -9,7 +9,7 @@ and this file.
 ## Requirements
 
 - A script is classified by loading it. Each script given (none given: every tracked product script of
-  `spirit/run/`) is loaded twice: once as a node script, in a worker thread of its own (eight at a time;
+  `spirit/run/`) is loaded twice: once as a node script, in a worker thread of its own (one at a time;
   a worker, not a process: its own module cache and globals), and once in a page, a
   fresh bare page for each script (spirit.js alone, served by its scratch node from a test folder of the copy; plain scripts share a page's top-level scope, so one page for all would let one break the next), of
   its own scratch node (booted once per run, where all tests run), in headless
