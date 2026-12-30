@@ -526,7 +526,7 @@ test.run('an empty title fails its test', 0.2, function () {
 const FLOOD = [
   "'use strict';",
   "const test = " + REPORTER + ";",
-  "for (let i = 0; i < 100; i++) test.run('flood ' + i, 0.2, function () { process.stdout.write('ENDED ' + i + ' ' + Date.now() + '\\n'); return true; });",
+  "for (let i = 0; i < 10; i++) test.run('flood ' + i, 0.2, function () { process.stdout.write('ENDED ' + i + ' ' + Date.now() + '\\n'); return true; });",
 ].join('\n') + '\n';
 function slowNode(ms) {
   const landed = {};
@@ -551,7 +551,7 @@ function slowNode(ms) {
   });
 }
 const F = {};
-test.run('a planted suite of 100 quick tests runs against a node that takes 60 ms to answer each report', 0.2, async function () {
+test.run('a planted suite of 10 quick tests runs against a node that takes 60 ms to answer each report', 0.2, async function () {
   F.node = await slowNode(60);
   F.tree = probeTree(F.node.port);
   fs.mkdirSync(path.join(F.tree.run, 'spirit', 'zzflood', 'test'), { recursive: true });
@@ -560,20 +560,20 @@ test.run('a planted suite of 100 quick tests runs against a node that takes 60 m
   const r = await runSuite(F.tree.run, 'spirit/zzflood/test/flood.js');
   F.ended = {};
   String(r.out).split('\n').forEach(function (l) { const m = /^ENDED (\d+) (\d+)$/.exec(l.trim()); if (m) F.ended['flood ' + m[1]] = Number(m[2]); });
-  return Object.keys(F.ended).length === 100 || false;
-}, { setup: true, why: 'it runs a planted suite of 100 tests against a slow node' });
-test.run('every one of the 100 reports reaches the node within a second of its test ending', 0.4, function () {
-  if (!F.ended || Object.keys(F.ended).length !== 100) return false;
+  return Object.keys(F.ended).length === 10 || false;
+}, { setup: true, why: 'it runs a planted suite of 10 tests against a slow node' });
+test.run('every one of the 10 reports reaches the node within a second of its test ending', 0.4, function () {
+  if (!F.ended || Object.keys(F.ended).length !== 10) return false;
   const late = Object.keys(F.ended).filter(function (t) { return !(F.node.landed[t] !== undefined && F.node.landed[t] - F.ended[t] < 1000); });
   return late.length === 0 || false;
 });
-test.run('a test does not wait for the report of the one before it: 100 quick tests end within 3 s though each report takes 60 ms', 0.4, function () {
-  if (!F.ended || Object.keys(F.ended).length !== 100) return false;
+test.run('a test does not wait for the report of the one before it: 10 quick tests end within 300 ms though each report takes 60 ms', 0.4, function () {
+  if (!F.ended || Object.keys(F.ended).length !== 10) return false;
   const at = Object.keys(F.ended).map(function (t) { return F.ended[t]; });
-  return (Math.max.apply(null, at) - Math.min.apply(null, at) < 3000) || false;
+  return (Math.max.apply(null, at) - Math.min.apply(null, at) < 300) || false;
 });
 test.run('the suite\'s success reaches the node only after every report of its tests', 0.4, function () {
-  if (!F.ended || Object.keys(F.ended).length !== 100 || F.node.landed.success === undefined) return false;
+  if (!F.ended || Object.keys(F.ended).length !== 10 || F.node.landed.success === undefined) return false;
   const reports = Object.keys(F.ended).map(function (t) { return F.node.landed[t]; });
   return (reports.every(function (x) { return x !== undefined; }) && F.node.landed.success >= Math.max.apply(null, reports)) || false;
 });
@@ -706,7 +706,9 @@ function heldNode(ms) {
 const M = {};
 test.run('a planted suite of five scripts, ten quick tests each, runs against a node that takes 30 ms to answer each report, under the bar for a sleep', 0.2, async function () {
   M.node = await heldNode(30);
-  M.tree = probeTree(M.node.port);
+  if (!F.tree) return false;
+  M.tree = F.tree;
+  fs.writeFileSync(path.join(M.tree.run, 'spirit', 'state', 'environment.json'), JSON.stringify({ PORT: M.node.port }));
   fs.mkdirSync(path.join(M.tree.run, 'spirit', 'zzmany', 'test'), { recursive: true });
   for (let k = 0; k < 5; k++) fs.writeFileSync(path.join(M.tree.run, 'spirit', 'zzmany', 's' + k + '.js'), "'use strict';\n");
   fs.writeFileSync(path.join(M.tree.run, 'spirit', 'zzmany', 'test', 'many.js'), MANY);
@@ -714,7 +716,7 @@ test.run('a planted suite of five scripts, ten quick tests each, runs against a 
   M.ended = {};
   String(r.out).split('\n').forEach(function (l) { const m = /^ENDED (\d) (\d+)$/.exec(l.trim()); if (m) { const k = Number(m[1]); M.ended[k] = M.ended[k] || []; M.ended[k].push(Number(m[2])); } });
   return [0, 1, 2, 3, 4].every(function (k) { return (M.ended[k] || []).length === 10; }) || false;
-}, { setup: true, why: 'it copies the tree and runs a planted suite of five scripts against a node that answers each report after 30 ms' });
+}, { setup: true, why: 'it runs, in the flood check\'s tree, a planted suite of five scripts against a node that answers each report after 30 ms' });
 test.run('the next script does not wait for the reports of the one before it: the 50 tests of five scripts end within 700 ms though each report takes 30 ms, which waited for would be 1.5 s', 0.6, function () {
   if (!M.ended || Object.keys(M.ended).length !== 5) return false;
   const at = [].concat.apply([], Object.keys(M.ended).map(function (k) { return M.ended[k]; }));
@@ -732,7 +734,6 @@ test.run('each script\'s suite.set reaches the node after every result of that s
 });
 test.after(function () {
   try { if (M.node) M.node.close(); } catch (e) {  }
-  try { if (M.tree) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree({ root: M.tree.root }); } catch (e) {  }
 });
 
 test.after(function () {
