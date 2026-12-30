@@ -62,8 +62,10 @@ the answer on, neither stream hears a route event.
 ## The owner is read from owner.json whenever it changes
 
 The relay reads its owner from spirit/state/owner.json at start, and again each time that file changes while it runs: a key
-written there is the relay's owner at once, with no restart, and the new owner gets its member row as at start. A relay with
-members and no owner, whose owner restores owner.json, takes claims again without a restart.
+written there is the relay's owner at once, with no restart, and the new owner gets its member row as at start; the old owner's
+row no longer says owner. A half-written or broken owner.json leaves the relay its last good owner; owner.json gone leaves it
+none. A relay with members and no owner, whose owner restores owner.json, takes claims again without a restart. The watch keeps
+no process alive, and the relay's close() ends it; the suite closes every relay it builds.
 
 ## The card says sendMail only once the owner's email is confirmed
 

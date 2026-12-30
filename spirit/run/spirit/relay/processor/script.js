@@ -73,11 +73,16 @@ function createRelay(rootDir, deps) {
     if (activeRows[key]) rememberActive(key);
   }
   var ownerKey = '';
+  var ownerFile = path.join(rootDir, 'spirit', 'state', 'owner.json');
   function readOwner() {
-    ownerKey = auth.loadOwner(rootDir);
-    if (!ownerKey) return;
+    var was = ownerKey;
+    var key = auth.loadOwner(rootDir);
+    if (!key && fs.existsSync(ownerFile)) return;
+    ownerKey = key;
     try {
-      if (!store.members.get(ownerKey)) store.members.put({ publicKey: ownerKey, publicLabel: 'owner', claimedAt: Date.now(), card: '' });
+      var old = was && was !== ownerKey ? store.members.get(was) : null;
+      if (old && old.publicLabel === 'owner') store.members.put({ publicKey: was, publicLabel: '', claimedAt: old.claimedAt, card: old.card });
+      if (ownerKey && !store.members.get(ownerKey)) store.members.put({ publicKey: ownerKey, publicLabel: 'owner', claimedAt: Date.now(), card: '' });
     } catch (e) {  }
   }
   readOwner();
@@ -1870,6 +1875,7 @@ function createRelay(rootDir, deps) {
     relaySealKey: relaySealKey,
     relayLabel: relayLabel,
     ownerPublic: ownerPublic,
+    close: function () { if (ownerWatch) { try { ownerWatch.close(); } catch (e) {  } ownerWatch = null; } },
     setRelayLabel: setRelayLabel,
     mint: mint,
     snapshot: snapshot,

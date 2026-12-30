@@ -19,6 +19,8 @@ function closeStoresUnder(top) {
   }(top, 0));
 }
 
+const BUILT = [];
+test.after(function () { BUILT.splice(0).forEach(function (r) { try { if (r && typeof r.close === 'function') r.close(); } catch (e) {  } }); });
 function scratchRelay(noMail) {
   const home = ownTemp('spirit-relay-');
   const planted = S.requireScript('spirit/relayAuth/script.js');
@@ -32,6 +34,7 @@ function scratchRelay(noMail) {
   const deps = { now: function () { return now; } };
   if (!noMail) deps.sendMail = function (m) { mails.push(m); return Promise.resolve({ ok: true }); };
   const relay = S.requireScript('spirit/relay/processor/script.js').createRelay(home, deps);
+  BUILT.push(relay);
   return { home: home, relay: relay, mails: mails, auth: planted, later: function (ms) { now += ms; } };
 }
 
@@ -495,3 +498,31 @@ test.run('a running relay takes the owner written into its owner.json, with no r
   const took = await wait(function () { return R.relay.ownerPublic().ownerKey === next; }, 3000);
   return (!!before && before !== next && !!took && R.relay.ownerPublic().ownerKey === next) || false;
 }, { why: 'it writes a new owner key into a running relay\'s owner.json and waits until the relay names it' });
+test.run('after a new owner is written, the old owner\'s member row no longer says owner, and the new owner\'s does', 0.8, async function () {
+  const R = scratchRelay();
+  const before = R.relay.ownerPublic().ownerKey;
+  const next = R.auth.generateIdentity('owner').publicKey;
+  R.auth.writeOwner(R.home, next);
+  await wait(function () { return R.relay.ownerPublic().ownerKey === next; }, 3000);
+  const store = S.requireScript('spirit/nodeStore/script.js').open(R.home);
+  const old = store.members.get(before);
+  const now = store.members.get(next);
+  return (!!old && old.publicLabel !== 'owner' && !!now && now.publicLabel === 'owner') || false;
+}, { why: 'it writes a new owner key into a running relay\'s owner.json and waits until the relay names it' });
+test.run('a half-written owner.json leaves the relay its last good owner; owner.json gone leaves it none', 0.8, async function () {
+  const R = scratchRelay();
+  const before = R.relay.ownerPublic().ownerKey;
+  const file = path.join(R.home, 'spirit', 'state', 'owner.json');
+  const read = R.auth.loadOwner;
+  let reads = 0;
+  R.auth.loadOwner = function () { reads += 1; return read.apply(this, arguments); };
+  let kept = false, gone = false;
+  try {
+    fs.writeFileSync(file, '{"owner": "MCowBQ');
+    const seen = await wait(function () { return reads > 0; }, 3000);
+    kept = !!seen && R.relay.ownerPublic().ownerKey === before;
+    fs.rmSync(file, { force: true });
+    gone = !!(await wait(function () { return R.relay.ownerPublic().ownerKey === ''; }, 3000));
+  } finally { R.auth.loadOwner = read; }
+  return (!!before && kept && gone) || false;
+}, { why: 'it breaks and then deletes a running relay\'s owner.json and reads the owner after each' });
