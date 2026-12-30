@@ -71,6 +71,7 @@ sent; a node reader on `spirit.subscribe` hears what `send` published, on the ap
 
 - until polls every 50 ms, below the reporter's 100 ms bar for a sleep, so waiting for a condition that comes is never a sleep; an until that runs out of its time tells the reporter, if one is loaded, through its `ranOut(ms)`, so watching a window for something not to happen is one.
 
+- In a test run every page headLessChrome opens gets the watch of spirit/testicle/testWatch before its first script, so the reporter can judge the page's timers like its own.
 - providedPage opens a tab only in the browser a runner provides (SPIRIT_CHROME_PORT) and starts none; with none provided it answers an error at once: general tests start no lab node and no browser. The general rules open their pages with it; chromePage, which starts the shared browser when none is there, is for runners and tests.
 - It holds no way to start a browser: there is no sharedChrome, renewChrome or chromePage; providedPage is the one opener. The owner of a run starts the one browser through the browser job; the test hands a node and that browser on.
 

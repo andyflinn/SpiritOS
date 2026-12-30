@@ -407,6 +407,7 @@ async function connect(url) {
 async function attach(url) {
   const page = await connect(url);
   await page.send('Runtime.enable'); await page.send('Network.enable'); await page.send('Log.enable'); await page.send('Page.enable');
+  if (process.env.SPIRIT_TESTICLE_RUN) await page.send('Page.addScriptToEvaluateOnNewDocument', { source: SPIRIT.requireScript('spirit/testicle/testWatch/script.js').pageSource() });
   return page;
 }
 function providedNode(o) {

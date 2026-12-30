@@ -122,6 +122,7 @@ function takesRow(rel) {
 const ownTimeout = setTimeout;
 const ownImmediate = setImmediate;
 const SLEEP_MS = 100;
+const PAGE_ASK_MS = 500;
 const SLEEP_TITLE = 'no test sleeps on a fixed timer: every wait ends when what it waits for comes';
 const sleptOf = Object.create(null);
 const GLOBALS_TITLE = 'the suite adds no name to the global object or to process but spirit';
@@ -173,19 +174,58 @@ function overlapped(t) {
 }
 function slept(t, ms, at) { const s = t.script || SCRIPT; (sleptOf[s] = sleptOf[s] || []).push({ test: String(t.title), ms: ms, at: at }); }
 function testCode(rel) { return /(^|\/)test\//.test(rel) || rel.indexOf('spirit/testicle/') === 0; }
-global.setTimeout = function (fn, ms) {
-  const n = Number(ms) || 0;
-  const t = current;
-  if (n < SLEEP_MS || !t || typeof fn !== 'function') return ownTimeout.apply(this, arguments);
-  const at = setterOf(stackSites());
-  if (!at || !testCode(at)) return ownTimeout.apply(this, arguments);
-  const args = Array.prototype.slice.call(arguments);
-  args[0] = function () {
-    if (current === t && !t.done) slept(t, n, at);
-    return fn.apply(this, arguments);
-  };
-  return ownTimeout.apply(this, args);
-};
+const WATCH = SPIRIT.requireScript('spirit/testicle/testWatch/script.js');
+const watched = WATCH.inNode(globalThis);
+const EVALUATED = 'code the test ran in the page';
+function setterInStack(stack) {
+  const lines = String(stack || '').split('\n').slice(2);
+  for (const l of lines) {
+    if (/<anonymous>:\d+:\d+/.test(l)) return EVALUATED;
+    const url = /(https?:\/\/[^/\s]+)?(\/[^\s():]+|[A-Za-z]:\\[^():]+?)(\?[^\s():]*)?:\d+:\d+/.exec(l);
+    if (!url) continue;
+    const where = url[2];
+    if (/^node:|internal\//.test(where)) continue;
+    const rel = url[1] ? where.replace(/^\//, '') : runRel(path.resolve(where));
+    if (!rel || rel === 'spirit/script.js' || rel === 'spirit/testicle/testReport/script.js') continue;
+    return rel;
+  }
+  return '';
+}
+function pageAsk(ws, expr) {
+  return new Promise(function (resolve) {
+    let sock = null;
+    const done = function (v) { try { if (sock) sock.close(); } catch (e) {  } resolve(v); };
+    const cap = ownTimeout(function () { done(null); }, PAGE_ASK_MS);
+    try { sock = new WebSocket(ws); } catch (e) { clearTimeout(cap); return resolve(null); }
+    sock.onerror = function () { clearTimeout(cap); done(null); };
+    sock.onopen = function () { sock.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression: expr, returnByValue: true } })); };
+    sock.onmessage = function (m) { let o = null; try { o = JSON.parse(String(m.data)); } catch (e) { o = null; } if (!o || o.id !== 1) return; clearTimeout(cap); done(o.result && o.result.result ? o.result.result.value : null); };
+  });
+}
+async function pageTimers(since) {
+  const port = process.env.SPIRIT_CHROME_PORT;
+  if (!port) return [];
+  let list = [];
+  try { list = await fetch('http://127.0.0.1:' + port + '/json/list').then(function (r) { return r.json(); }); } catch (e) { return []; }
+  const out = [];
+  for (const p of (Array.isArray(list) ? list : []).filter(function (x) { return x && x.type === 'page' && x.webSocketDebuggerUrl; })) {
+    const said = await pageAsk(p.webSocketDebuggerUrl, WATCH.pageRead(since));
+    let rows = [];
+    try { rows = JSON.parse(String(said || '[]')); } catch (e) { rows = []; }
+    (Array.isArray(rows) ? rows : []).forEach(function (r) { out.push(r); });
+  }
+  return out;
+}
+async function watchedSleeps(t) {
+  if (!t || !t.startedAt) return;
+  const to = t.endedAt || Date.now();
+  const seen = watched.timers(t.startedAt).concat(await pageTimers(t.startedAt));
+  seen.forEach(function (r) {
+    if (!r || Number(r.at) > to || Number(r.ms) < SLEEP_MS) return;
+    const at = setterInStack(r.stack);
+    if (at === EVALUATED || (at && testCode(at))) slept(t, Number(r.ms), at);
+  });
+}
 test.ranOut = function (ms) {
   const t = current;
   const n = Number(ms) || 0;
@@ -259,7 +299,7 @@ test.after = function (fn) { afters.push(fn); start(); };
 test.limitFor = function (body) { return limitOf({ body: body }); };
 
 let current = null;
-function settle(t, verdict) { if (current === t && !t.done) { t.done = true; t.verdict = verdict; t.resolve(); } }
+function settle(t, verdict) { if (current === t && !t.done) { t.done = true; t.endedAt = Date.now(); t.verdict = verdict; t.resolve(); } }
 let crashedOutside = false;
 function thrown() {
   if (current) { settle(current, { pass: false, crash: true }); return; }
@@ -328,6 +368,7 @@ function one(t) {
   return new Promise(function (resolve) {
     t.resolve = resolve;
     current = t;
+    t.startedAt = Date.now();
     const cut = gapCut();
     const limit = limitOf(t);
     const hung = function () { if (!t.done) t.tookMs = Math.max(1, Date.now() - began); settle(t, { pass: false, crash: true, hung: true }); };
@@ -479,7 +520,7 @@ async function runAll() {
     if (seen[once]) { dupTitles[script] = true; held[script] = false; }
     if (firstSent && !firstLanded) { await firstSent; firstLanded = true; } else await new Promise(function (r) { ownImmediate(r); });
     if (titleProblem(title) || typeof t.severity !== 'number' || !(sev >= 0 && sev <= 1) || typeof t.body !== 'function') t.verdict = { pass: false, crash: true };
-    else { if (t.setup) await holdSilence(title); await one(t); ranHere[script] = true; }
+    else { if (t.setup) await holdSilence(title); await one(t); await watchedSleeps(t); ranHere[script] = true; }
     seen[once] = true;
     const v = t.verdict || { pass: false };
     const severity = v.late ? LATE_SEVERITY : v.crash ? 0.7 : (sev >= 0 && sev <= 1 ? sev : 0.7);
