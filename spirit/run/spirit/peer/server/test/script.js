@@ -78,7 +78,6 @@ test.run('acquire of this node\'s own key is refused 400', 0.8, async function (
   if (!W.own) return false;
   return ((await ask(NAME + '.acquire', { publicKey: W.own, publicLabel: 'Zz Me' })).status === 400) || false;
 });
-const { scratchRelay } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const nodeCard = LOADER.requireScript('spirit/nodeCard/script.js');
 
 test.run('spirit/peer/script.js\'s post declares no via, nor does post.json\'s request', 0.2, async function () {

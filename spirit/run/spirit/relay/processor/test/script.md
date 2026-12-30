@@ -61,7 +61,7 @@ the answer on, neither stream hears a route event.
 
 ## The owner is read from owner.json whenever it changes
 
-The relay reads its owner from spirit/state/owner.json at start, and again each time that file changes while it runs: a key
+The relay reads its owner from owner.json, in its state folder, at start, and again each time that file changes while it runs: a key
 written there is the relay's owner at once, with no restart, and the new owner gets its member row as at start, and, when it
 is present, its status report at once; the old owner's
 row no longer says owner. A half-written or broken owner.json leaves the relay its last good owner; owner.json gone leaves it

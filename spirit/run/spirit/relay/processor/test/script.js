@@ -21,7 +21,7 @@ function closeStoresUnder(top) {
 
 const BUILT = [];
 test.after(function () { BUILT.splice(0).forEach(function (r) { try { if (r && typeof r.close === 'function') r.close(); } catch (e) {  } }); });
-function scratchRelay(noMail) {
+function memoryRelay(noMail) {
   const home = ownTemp('spirit-relay-');
   const planted = S.requireScript('spirit/relayAuth/script.js');
   planted.saveIdentity(home, planted.generateIdentity('relay'));
@@ -50,7 +50,7 @@ function ask(link) {
   return { said: said || {}, mail: W.R.mails.length > before ? W.R.mails[W.R.mails.length - 1] : null };
 }
 test.run('a scratch relay comes up with its mail kept', 0.2, function () {
-  W.R = scratchRelay();
+  W.R = memoryRelay();
   return !!(W.R && W.R.relay);
 }, { why: 'it plants a scratch relay, a copy of the tree' });
 
@@ -319,7 +319,7 @@ const confirmed = function (R, key, email) {
   return !!(out && out.ok && out.emailVerified === true);
 };
 test.run('with a mail driver and the owner\'s email not yet confirmed, the relay\'s card says no sendMail', 0.4, function () {
-  MS.R = scratchRelay();
+  MS.R = memoryRelay();
   MS.owner = ownerOfCard(MS.R);
   return (!!MS.owner && sendsMail(MS.R) === false) || false;
 }, { why: 'it plants a scratch relay, a copy of the tree' });
@@ -333,7 +333,7 @@ test.run('once the owner has confirmed his email through its link, the card says
   return (confirmed(MS.R, MS.owner, 'owner@example.org') && sendsMail(MS.R) === true) || false;
 });
 test.run('with no mail driver loaded the card says no sendMail, whatever the owner\'s row holds', 0.4, function () {
-  const R = scratchRelay(true);
+  const R = memoryRelay(true);
   const owner = ownerOfCard(R);
   let set = false;
   try { set = S.requireScript('spirit/nodeStore/script.js').open(R.home).members.setEmail(owner, 'owner@example.org'); } catch (e) { set = false; }
@@ -457,7 +457,7 @@ const nodeCardOf = function (answer) {
 };
 const NC = {};
 test.run('the relay\'s card answer carries a node card that nodeCard.verify accepts', 0.4, function () {
-  NC.R = scratchRelay();
+  NC.R = memoryRelay();
   NC.card = NC.R.relay.relayCard();
   NC.first = nodeCardOf(NC.card);
   return !!NC.first || false;
@@ -492,7 +492,7 @@ test.run('a claim answers the seated member with claimed as a number, and no cla
   return (!!m && Number.isInteger(m.claimed) && m.claimed > 1e12 && !('claimedAt' in m)) || false;
 });
 test.run('a running relay takes the owner written into its owner.json, with no restart', 0.9, async function () {
-  const R = scratchRelay();
+  const R = memoryRelay();
   const before = R.relay.ownerPublic().ownerKey;
   const next = R.auth.generateIdentity('owner').publicKey;
   R.auth.writeOwner(R.home, next);
@@ -500,7 +500,7 @@ test.run('a running relay takes the owner written into its owner.json, with no r
   return (!!before && before !== next && !!took && R.relay.ownerPublic().ownerKey === next) || false;
 }, { why: 'it writes a new owner key into a running relay\'s owner.json and waits until the relay names it' });
 test.run('after a new owner is written, the old owner\'s member row no longer says owner, and the new owner\'s does', 0.8, async function () {
-  const R = scratchRelay();
+  const R = memoryRelay();
   const before = R.relay.ownerPublic().ownerKey;
   const next = R.auth.generateIdentity('owner').publicKey;
   R.auth.writeOwner(R.home, next);
@@ -511,7 +511,7 @@ test.run('after a new owner is written, the old owner\'s member row no longer sa
   return (!!old && old.publicLabel !== 'owner' && !!now && now.publicLabel === 'owner') || false;
 }, { why: 'it writes a new owner key into a running relay\'s owner.json and waits until the relay names it' });
 test.run('a half-written owner.json leaves the relay its last good owner; owner.json gone leaves it none', 0.8, async function () {
-  const R = scratchRelay();
+  const R = memoryRelay();
   const before = R.relay.ownerPublic().ownerKey;
   const file = path.join(R.home, 'spirit', 'state', 'owner.json');
   const read = R.auth.loadOwner;
