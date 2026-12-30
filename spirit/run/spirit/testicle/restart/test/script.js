@@ -7,6 +7,117 @@ const R = spirit.requireScript('spirit/testicle/restart/script.js');
 
 test.forScript('spirit/testicle/headLessChrome/script.js', function () {
 const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const RUN = spirit.runRoot;
+const SPIRIT = spirit;
+const childNode = spirit.requireScript('spirit/testicle/child/script.js');
+const nodeChild = function (args, o) {
+  const kid = childNode.start(Object.assign({ args: args }, o || {}));
+  kid.out = '';
+  kid.onLine(function (l) { kid.out += l + '\n'; });
+  return kid;
+};
+const gitSays = function (args, cwd) { const d = jobRun.runSync({ command: 'git', args: args, cwd: cwd }); if (d.exitCode !== 0) throw new Error('git ' + args[0]); return d.stdout; };
+const REPO = path.resolve(RUN, '..', '..');
+const LAB_NODES = SPIRIT.requireScript('spirit/testicle/labNodes/script.js').NODES;
+const LOAD_H = 'require(' + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + '); const H = spirit.requireScript("spirit/testicle/headLessChrome/script.js");';
+const until = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').until;
+const under = function (p, dir) { const rel = path.relative(dir, String(p || '')); return !!p && !!rel && rel.indexOf('..') !== 0 && !path.isAbsolute(rel); };
+const tempCopies = function () { try { return fs.readdirSync(os.tmpdir()).filter(function (n) { return /^spirit-(shell-child|relay-child|relay-face)-/.test(n); }).length; } catch (e) { return -1; } };
+const within = function (p, ms) { let t = null; return Promise.race([p.then(function (v) { clearTimeout(t); return v; }), new Promise(function (r) { t = setTimeout(function () { r('waiting'); }, ms); })]); };
+const W = { first: null, head: gitSays(['rev-parse', 'HEAD'], REPO).trim(), branch: gitSays(['rev-parse', '--abbrev-ref', 'HEAD'], REPO).trim() };
+const tree = function () { return spirit.requireScript('spirit/testicle/headLessChrome/script.js').scratchTree(); };
+test.run('scratchTree hands out a lab node\'s tree, starting no program: its tree lies under the node folder of labNodes', 0.4, async function () {
+  const before = tempCopies();
+  const t = await tree();
+  W.first = { root: t.root, run: t.run };
+  W.copies = tempCopies() - before;
+  t.release();
+  return under(W.first.root, LAB_NODES) || false;
+}, { setup: true, why: 'it takes the lab node the next checks read' });
+test.run('no copy of the tree is made for the lab node in the temp folder', 0.4, function () {
+  if (!W.first) return false;
+  return W.copies === 0 || false;
+});
+test.run('its repo has no github remote, and the checkout\'s branch and HEAD are untouched', 0.4, function () {
+  if (!W.first) return false;
+  let remotes = '';
+  try { remotes = gitSays(['remote', '-v'], W.first.root); } catch (e) { return false; }
+  const head = gitSays(['rev-parse', 'HEAD'], REPO).trim();
+  const branch = gitSays(['rev-parse', '--abbrev-ref', 'HEAD'], REPO).trim();
+  if (/github\.com/i.test(remotes)) return false;
+  if (W.head && (head !== W.head || branch !== W.branch)) return false;
+  return true;
+});
+test.run('lab resets a node before each hand-out: a file a test left in its spirit/state/ is gone when the node is handed out again', 0.4, async function () {
+  const l = await tree();
+  try { fs.mkdirSync(path.join(l.run, 'spirit', 'state'), { recursive: true }); fs.writeFileSync(path.join(l.run, 'spirit', 'state', 'zzLeftByATest.txt'), 'left by a test'); } catch (e) { l.release(); return false; }
+  const root = l.root;
+  l.release();
+  for (let i = 0; i < 6; i++) {
+    const n = await tree();
+    const same = n.root === root;
+    const gone = !fs.existsSync(path.join(n.run, 'spirit', 'state', 'zzLeftByATest.txt'));
+    n.release();
+    if (same) return gone || false;
+  }
+  return false;
+});
+function inChild(code, ms, env) {
+  const kid = nodeChild(['-e', LOAD_H + '(async function () { ' + code + ' }());'], { cwd: RUN, env: Object.assign({}, process.env, env || {}) });
+  kid.closeInput();
+  return within(new Promise(function (r) { kid.done.then(function () { const m = /@@(.*)/.exec(kid.out); try { r(m ? JSON.parse(m[1]) : { error: true }); } catch (e) { r({ error: true }); } }); }), ms);
+}
+const NOTED = function () { try { return fs.readdirSync(LAB_NODES).filter(function (n) { return /^(personal|relay)\d+\.pid$/.test(n); }); } catch (e) { return []; } };
+const notedPids = function (n) { try { return fs.readFileSync(path.join(LAB_NODES, n), 'utf8').trim().split(/\s+/).map(Number); } catch (e) { return []; } };
+const living = function (pid) { if (!pid) return false; try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+test.run('scratchTree takes one lab node and no more, writing no lock file, and a node asked after it is another one', 0.4, async function () {
+  const r = await inChild('const fs = require("fs"); const t = await H.scratchTree(); const locks = fs.existsSync(require("path").join(' + JSON.stringify(LAB_NODES) + ', t.name + ".lock")) ? [t.name] : []; H.scratchNode({ start: false }).then(function (n) { console.log("@@" + JSON.stringify({ tree: t.root, locks: locks.length, node: n.root })); process.exit(0); });', 120000);
+  if (!r || r === 'waiting' || r.error) return false;
+  return (r.locks === 0 && under(r.tree, LAB_NODES) && under(r.node, LAB_NODES) && r.tree !== r.node) || false;
+}, { why: 'a child process takes a lab tree and a node' });
+test.run('freeTree frees the lab node and deletes nothing: its tree is still there, and the next scratchTree of the process takes it again', 0.4, async function () {
+  const r = await inChild('const t = await H.scratchTree(); H.freeTree({ root: t.root, run: t.run }); const tree = require("fs").existsSync(require("path").join(t.run, "spirit", "script.js")); const again = await H.scratchTree();' +
+    ' console.log("@@" + JSON.stringify({ first: t.name, again: again.name, tree: tree })); setTimeout(function () { process.exit(0); }, 200);', 120000);
+  if (!r || r === 'waiting' || r.error) return false;
+  return (!!r.first && r.again === r.first && r.tree === true) || false;
+}, { why: 'a child process takes and frees a lab tree' });
+test.run('no lab node is left running once its holder ended', 0.2, async function () {
+  const others = SPIRIT.requireScript('spirit/testicle/labNodes/script.js').OTHERS.node;
+  const left = function () { return NOTED().filter(function (n) { return others.indexOf(n.replace(/\.pid$/, '')) !== -1 && living(notedPids(n)[0]); }); };
+  return !!(await until(function () { return Promise.resolve(left().length === 0); }, 5000)) || false;
+});
+const LAB_GIT = path.join(SPIRIT.requireScript('spirit/testicle/labNodes/script.js').LAB_REPO, '.git');
+const planted = [];
+const plantLock = function (at) { try { if (fs.existsSync(path.dirname(at)) && !fs.existsSync(at)) { fs.writeFileSync(at, ''); planted.push(at); return true; } } catch (e) {  } return false; };
+const unplant = function () { planted.splice(0).forEach(function (at) { try { fs.rmSync(at, { force: true }); } catch (e) {  } }); };
+test.after(unplant);
+test.run('with a git lock left in lab\'s repo and no git running, lab still hands out a node, and the lock is gone', 0.4, async function () {
+  const at = path.join(LAB_GIT, 'index.lock');
+  if (!plantLock(at)) { unplant(); return false; }
+  const r = await inChild('const t = await H.scratchTree(); console.log("@@" + JSON.stringify({ name: t.name || "" })); setTimeout(function () { process.exit(0); }, 200);', 120000, { SPIRIT_LAB_SHA: '' });
+  const gone = !fs.existsSync(at);
+  unplant();
+  return (!!r && r !== 'waiting' && !r.error && !!r.name && gone) || false;
+}, { why: 'a child process asks lab for a tree' });
+const heldByOthers = function (n) {
+  if ((process.env.SPIRIT_MOUNT_RUN || '').split(/[\\/]/).indexOf(n) !== -1) return true;
+  return living(notedPids(n + '.pid')[0]);
+};
+test.run('a git lock left in every free personal node\'s repo: lab still hands one out, its lock gone; held nodes are not touched', 0.4, async function () {
+  const P = SPIRIT.requireScript('spirit/testicle/labNodes/script.js').POOLS;
+  const names = ((P && P.node) || []).filter(function (n) { return !heldByOthers(n); });
+  const mine = names.filter(function (n) { return plantLock(path.join(LAB_GIT, 'worktrees', n, 'index.lock')); });
+  if (!mine.length || mine.length !== names.length) { unplant(); return false; }
+  const r = await inChild('const t = await H.scratchTree(); console.log("@@" + JSON.stringify({ name: t.name || "" })); setTimeout(function () { process.exit(0); }, 200);', 120000);
+  const gone = !!r && !!r.name && !fs.existsSync(path.join(LAB_GIT, 'worktrees', r.name, 'index.lock'));
+  unplant();
+  return (gone && r !== 'waiting' && !r.error) || false;
+}, { why: 'a child process asks lab for a tree' });
+});
+test.forScript('spirit/testicle/headLessChrome/script.js', function () {
+const fs = require('fs');
 const path = require('path');
 const nodeChild = function (args, o) {
   const kid = childNode.start(Object.assign({ args: args }, o || {}));
@@ -1492,5 +1603,22 @@ test.run('standInOn stands an app\'s server in on the provided node and puts the
   const after = await ask('spirit.app.chat.chats.search');
   return (s.up && /zzstood/.test(said) && fs.readFileSync(file, 'utf8') === was && !/zzstood/.test(after)) || false;
 }, { why: 'it stands a server in on the provided node, asks it, and puts the real one back' });
+});
+test.forScript('spirit/app/testicle/job/headlessbrowser/script.js', function () {
+const LOADER = spirit;
+const SUBJECT = 'spirit/app/testicle/job/headlessbrowser/script.js';
+const HANDED = process.env.SPIRIT_CHROME_PORT || '';
+let B = null;
+const answers = function (port) { return fetch('http://127.0.0.1:' + port + '/json/version').then(function (r) { return r.status === 200; }, function () { return false; }); };
+test.run('spirit/app/testicle/job/headlessbrowser/script.js exists and loads, handing out ensure, newPage, isUp and stop', 0.2, function () {
+  try { B = LOADER.requireScript(SUBJECT); } catch (e) { B = null; }
+  return (!!B && ['ensure', 'newPage', 'isUp', 'stop'].every(function (k) { return typeof B[k] === 'function'; })) || false;
+});
+test.run('with a Chrome handed in SPIRIT_CHROME_PORT, ensure answers that port and starts no browser of its own, and stop leaves the handed one up', 0.9, async function () {
+  if (!B || !HANDED) return false;
+  const b = await B.ensure();
+  await B.stop();
+  return (String(b.port) === HANDED && b.pid === 0 && await answers(HANDED)) || false;
+});
 });
 test.after(async function () { try { await spirit.requireScript('spirit/testicle/headLessChrome/script.js').takeRelaysBack(); } catch (e) {  } });

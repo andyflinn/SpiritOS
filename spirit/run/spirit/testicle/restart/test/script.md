@@ -9,6 +9,8 @@ The one place a node handed to a suite is stopped, started or restarted.
 
 ## Its blocks
 
+- spirit/testicle/headLessChrome, first in the suite, before any block holds a lab node: scratchTree's lab trees, freeTree, a lab reset before each hand-out, and git locks left in lab's repo.
+- spirit/app/testicle/job/headlessbrowser: the job loads and hands out ensure, newPage, isUp and stop, and with a Chrome handed in SPIRIT_CHROME_PORT, ensure answers that port and starts none.
 - spirit/element/search: a search on the provided node's page, the node restarted, asks again with nothing typed, and its new row is drawn beside the one it held.
 - spirit/app/agent/server: a restarted node starts the agent's server while it is active. A persona row is made through its verbs before the restart (setup), and after it the agent answers persona.search and still lists that row, asked through its verbs, not its page.
 - spirit/element/search/app/serverDEBUG: a server switched to DEBUG starts with DEBUG on after the node restarts too, checked on the agent app, and DEBUG is switched off again after.

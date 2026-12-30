@@ -10,6 +10,7 @@ const WHY = { why: 'it opens pages in the provided browser' };
 const HANDED = process.env.SPIRIT_CHROME_PORT || '';
 
 let B = null;
+try { B = LOADER.requireScript(SUBJECT); } catch (e) { B = null; }
 const until = LOADER.requireScript('spirit/testicle/headLessChrome/script.js').until;
 const answers = function (port) { return fetch('http://127.0.0.1:' + port + '/json/version').then(function (r) { return r.status === 200; }, function () { return false; }); };
 const serve = function () {
@@ -26,10 +27,6 @@ const open = async function (url) {
   return page;
 };
 
-test.run('spirit/app/testicle/job/headlessbrowser/script.js exists and loads, handing out ensure, newPage, isUp and stop', 0.2, function () {
-  try { B = LOADER.requireScript(SUBJECT); } catch (e) { B = null; }
-  return (!!B && ['ensure', 'newPage', 'isUp', 'stop'].every(function (k) { return typeof B[k] === 'function'; })) || false;
-});
 test.run('the job is intrinsic and internal: its manifest says intrinsic, and it serves no node verb', 0.4, function () {
   let m = null; try { m = JSON.parse(fs.readFileSync(path.join(APP, 'manifest.json'), 'utf8')); } catch (e) { return false; }
   const verbFiles = fs.readdirSync(APP).filter(function (f) { return /\.json$/.test(f) && f !== 'manifest.json'; });
@@ -94,9 +91,3 @@ test.run('a page left for another lets go of its stream: eight pages in a row ea
     return true;
   } finally { await B.stop(); s.closeAllConnections(); s.close(); }
 }, WHY);
-test.run('with a Chrome handed in SPIRIT_CHROME_PORT, ensure answers that port and starts no browser of its own, and stop leaves the handed one up', 0.9, async function () {
-  if (!B || !HANDED) return false;
-  const b = await B.ensure();
-  await B.stop();
-  return (String(b.port) === HANDED && b.pid === 0 && await answers(HANDED)) || false;
-});
