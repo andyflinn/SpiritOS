@@ -235,7 +235,7 @@ severity, and the bottom one does not repeat the 10 most severe: the top table h
 `❌ | file | severity | red (suite and title) | checked`, every red but the ten shown on top, so none drops off the page. testState.json is
 unchanged.
 
-- Lab nodes and testicle.db: testicle makes sure publishdata and the test processes do not compete for lab nodes, and keeps testicle.db whole during a publishing run: testicle pauses by itself while the publishdata job runs, read from that job's row, and stops a suite running when the job starts; a publishdata that dies leaves no hold. publishdata holds nothing itself: in its first step it cancels testicle's run, sets interactive true and waits until testicle answers not busy, and puts the mode back after its last read of testicle's database, or on any way out. Its preferences asks carry interactive alone.
+- Lab nodes and testicle.db: testicle makes sure publishdata and the test processes do not compete for lab nodes, and keeps testicle.db whole during a publishing run: testicle pauses by itself while the publishdata job runs, read from that job's row, stops a suite running when the job starts, and drops its world, answering busy until the world's process has exited, so publishdata takes no lab tree the world still holds; a publishdata that dies leaves no hold. publishdata holds nothing itself: in its first step it cancels testicle's run, sets interactive true and waits until testicle answers not busy, and puts the mode back after its last read of testicle's database, or on any way out. Its preferences asks carry interactive alone.
 
 ## The saved times
 

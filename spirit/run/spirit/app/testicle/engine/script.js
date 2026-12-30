@@ -545,6 +545,7 @@ async function suiteRun(sha) {
 let world = null;
 let worldBoot = null;
 let worldGone = Promise.resolve();
+let worldsLiving = 0;
 let treeChangedAt = 0;
 const LAB = spirit.requireScript('spirit/testicle/labNodes/script.js');
 let labShot = null;
@@ -570,7 +571,9 @@ function handWorld() {
     const since = Date.now();
     worldBoot = worldGone.then(function () { return new Promise(function (resolve) {
       const kid = kidOf(jobRun.run({ job: 'spirit.app.testicle.engine', command: process.execPath, args: PATH.startArgs(WORLD_TOOL, ['--world']), cwd: RUN, env: suiteEnv(Object.assign({}, process.env)) }));
+      worldsLiving += 1;
       worldGone = new Promise(function (gone) { kid.on('exit', gone); });
+      kid.on('exit', function () { worldsLiving = Math.max(0, worldsLiving - 1); tellHeld(); });
       let said = false;
       const say = function (env) { if (said) return; said = true; world = { kid: kid, env: env, since: since }; resolve(world); if (worldDrop) { worldDrop = false; dropWorld(); } };
       kid.handle.onLine(function (line) {
@@ -1125,7 +1128,7 @@ function apply(changed, P) {
   if (written.size || wake) soon();
 }
 
-function busyNow() { return working || !!timer || pending.size > 0 || getting > 0 || !!job || ending > 0 || !!quiet || runAllAsked > 0 || ttlLeft() > 0 || workPending; }
+function busyNow() { return working || !!timer || pending.size > 0 || getting > 0 || !!job || ending > 0 || !!quiet || runAllAsked > 0 || ttlLeft() > 0 || workPending || (publishing && worldsLiving > 0); }
 function ttlLeft() { try { return ttlNow() || 0; } catch (e) { return 0; } }
 function runningNow() {
   if (!job) return '';
