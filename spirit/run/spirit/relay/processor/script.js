@@ -90,7 +90,12 @@ function createRelay(rootDir, deps) {
   try {
     var stateDir = path.join(rootDir, 'spirit', 'state');
     fs.mkdirSync(stateDir, { recursive: true });
-    ownerWatch = fs.watch(stateDir, { persistent: false }, function (event, name) { if (!name || String(name) === 'owner.json') readOwner(); });
+    ownerWatch = fs.watch(stateDir, { persistent: false }, function (event, name) {
+      if (name && String(name) !== 'owner.json') return;
+      var was = ownerKey;
+      readOwner();
+      if (ownerKey && ownerKey !== was) { try { statusToOwner(); } catch (e) {  } }
+    });
     ownerWatch.on('error', function () {  });
   } catch (e) { ownerWatch = null; }
   var strangers = [];

@@ -106,12 +106,17 @@ row's; its title goes there.
 Its test is the relayRowStream part of `./script.js`. A relay's row and its detail, the one contact detail.
 
 Every row's data, wherever it is visible, updates instantly: who paints, listens. Being invisible does not change an
-element's duty to listen to changes. A real scratch node and relay, the node's own stream, a real Chrome.
+element's duty to listen to changes. The provided node, the two relays the world provides, the node's own stream, the
+one Chrome. The suite starts no relay: on the face relay the node joins by mail; on the plain relay, which sends no mail, it
+takes its seat by the owner's invite, signed with the owner key the world hands. A relay becomes this node's by its
+owner.json, with no restart, and the world's key is written back after; the relay's label the owner changed is put back too.
+After the suite the node leaves and forgets both relays.
 
 ### Requirements
 
 - **A relay's row carries** `claimed`, `status`, `services`, `roll` and `owned`, under the names `relay.get` answers them,
-  published as each changes: a seat taken, the stream dropped and back, a report arriving, a card changing.
+  published as each changes: a seat taken, the stream dropped and back, a report arriving, a card changing. A relay whose
+owner changes tells its new owner at once, so the row says owned with no wait for the next report.
 - **A report goes on the relay event, whole, and never on a row**: rows reach every face, faceable or not, and a report lists invites.
 - **A relay's detail** is the one contact detail, `spirit/element/search/contact/detail/script.js`, `create(host, { key, relay: true })`.
 - **😏 is a folding panel like the others**, with the same heading and style as all the other folding panels of the
