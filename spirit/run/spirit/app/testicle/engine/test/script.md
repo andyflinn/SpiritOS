@@ -18,5 +18,6 @@ Every 5 s the engine reads its node's crash files (spirit/crashFile): spirit/sta
 
 ## The sweep spares the world's node
 
-- After a run and before the next, the sweep ends every process a lab pid file names, but the world's nodes (`WORLD` of labNodes) while the world lives, though a suite stopped one and started it again outside the world's process tree (the restart suite does): its node is not ended, so the next run is handed it. The suite tree's pid file is left alone.
+- After a run and before the next, the sweep ends every process a lab pid file names, but the world's nodes (`WORLD` of labNodes) while the world lives, though a suite stopped one and started it again outside the world's process tree (the restart suite does): its node is not ended, so the next run is handed it. The suite trees' pid files are left alone.
+- A suite runs in the lab tree `suite1`; an engine whose own tree lies inside a lab tree (a world node's testicle) runs its suites in `suite2`, so it never resets the tree the outer suite runs from.
 - The restart suite is judged on no survival row, as it stops and starts the provided node by design. After its run the world is still asked once, so it notes the node's new process and its app servers, and the next suite is not judged as having started the node again.

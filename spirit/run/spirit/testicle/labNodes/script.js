@@ -15,7 +15,7 @@ function needLab() { if (!FOUND) throw new Error('no lab: neither ' + path.join(
 const LAB_REPO = path.join(LAB, 'repo');
 const NODES = path.join(LAB, 'node');
 const BRANCH = 'lab/snapshot';
-const POOLS = { node: ['personal1', 'personal2', 'personal3', 'personal4', 'personal5', 'personal6'], relay: ['relay1', 'relay2'], suite: ['suite1'] };
+const POOLS = { node: ['personal1', 'personal2', 'personal3', 'personal4', 'personal5', 'personal6'], relay: ['relay1', 'relay2'], suite: ['suite1', 'suite2'] };
 const NAMES = POOLS.node.concat(POOLS.relay, POOLS.suite);
 const WORLD = { node: ['personal1', 'personal2'], relay: ['relay1', 'relay2'] };
 const OTHERS = { node: ['personal3', 'personal4', 'personal5', 'personal6'], relay: ['relay1', 'relay2'] };

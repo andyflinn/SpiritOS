@@ -513,7 +513,7 @@ function treeState(root) {
   return said.exitCode === 0 ? said.stdout : null;
 }
 async function suiteRun(sha) {
-  if (!SUITES.lab) SUITES.lab = await LAB.node(LAB.POOLS.suite[0]);
+  if (!SUITES.lab) SUITES.lab = await LAB.node(LAB.POOLS.suite[LAB.NESTED ? 1 : 0]);
   const lab = SUITES.lab;
   const ready = async function () {
     const states = path.join(lab.run, 'spirit', 'state');
