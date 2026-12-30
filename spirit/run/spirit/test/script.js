@@ -1064,7 +1064,8 @@ test.run('on a page, a require with a key answers the peer\'s branch through the
 });
 test.run('on a page, a card ask\'s spirit.peerPost with how.answer resolves ok and the node\'s check of the card, off its delivered event', 0.2, async function () {
   if (!T.wq) return false;
-  const got = await Promise.race([T.wq.spirit.peerPost('peerKey3', '', { card: true }, { answer: true }), new Promise(function (r) { setTimeout(function () { r(null); }, 3000); })]);
+  let late = null;
+  const got = await Promise.race([T.wq.spirit.peerPost('peerKey3', '', { card: true }, { answer: true }), new Promise(function (r) { late = setTimeout(function () { r(null); }, 3000); })]).finally(function () { clearTimeout(late); });
   return (!!got && got.ok === true && !!got.card && got.card.ok === true && got.card.name === 'zed' && got.card.description === 'hi') || false;
 }, { why: 'it waits up to 3 s for the page to follow the post to its end' });
 
