@@ -28,7 +28,7 @@ Two scratch nodes seated on a scratch relay, judging spirit/peer/server/script.j
 
 ## The node server's launcher checks
 
-The seven checks that start spirit/server/script.js as a node or relay, judging it: with no mode and --port, with --node and --port, with --no-debug, --help, --port before --run, a mode it does not know, and --relay on a store that cannot open. They share one stop and one start of the provided node: the first of them stops it, each launches the server in its tree and ends that launch, and the relay check, the last, starts the node again; if a check fails on the way, the suite's after-step starts it.
+The eight checks that start spirit/server/script.js as a node or relay, judging it: a node asserts its identity (key) at boot-time and no node listens without a public key (its tree's identity file set aside before the start, the key read at the first connection the node accepts, the file put back after), with no mode and --port, with --node and --port, with --no-debug, --help, --port before --run, a mode it does not know, and --relay on a store that cannot open. They share one stop and one start of the provided node: the first of them stops it, each launches the server in its tree and ends that launch, and the relay check, the last, starts the node again; if a check fails on the way, the suite's after-step starts it.
 
 The node server's garbage restart check: the node, restarted, comes up with every app server it turned on named in its api. It takes the provided node with those servers on itself.
 

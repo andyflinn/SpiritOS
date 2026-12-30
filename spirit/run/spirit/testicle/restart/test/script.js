@@ -1245,6 +1245,24 @@ test.after(async function () {
   L.kids.forEach(function (k) { try { k.kill(); } catch (e) {  } });
   if (L.down && L.node && !(await answers(L.node.port))) await L.node.start();
 });
+test.run('A node asserts its identity (key) at boot-time, no node listens without a public key.', 0.6, async function () {
+  const n = await common();
+  if (!n.run) return false;
+  const rel = 'spirit/state/identity.json';
+  const file = path.join(n.run, ...rel.split('/'));
+  const P = PLANTER.planter(n.run);
+  P.remove(rel);
+  const before = fs.existsSync(file);
+  const l = await launchOnCommon([]);
+  if (!l) { P.restore(); return false; }
+  const keyNow = function () { try { return String(JSON.parse(fs.readFileSync(file, 'utf8')).publicKey || ''); } catch (e) { return ''; } };
+  const accepts = function () { return new Promise(function (res) { const s = require('net').connect(l.port, '127.0.0.1'); s.once('connect', function () { s.destroy(); res(true); }); s.once('error', function () { res(false); }); }); };
+  let keyAtListen = null;
+  const up = await H.until(function () { return l.r.code !== null ? Promise.resolve(false) : accepts().then(function (ok) { if (ok && keyAtListen === null) keyAtListen = keyNow(); return ok; }); }, 60000);
+  await done(l);
+  P.restore();
+  return (before === false && !!up && /^MCowBQYDK2VwAyEA/.test(keyAtListen || '')) || false;
+}, { why: 'it stops the provided node, starts a node on its tree with no identity, reads its key the moment it first listens, and puts the identity back' });
 test.run('the launcher, spirit/server/script.js, with no mode and --port, starts a node on that port', 0.4, async function () {
   return (await nodeComesUp([])) || false;
 }, { why: 'it stops the provided node, launches it again in its tree and waits for it' });
