@@ -34,6 +34,7 @@ const W = { declared: [], node: null, relay: null, own: '', relayKey: '' };
 test.after(async function () {
   if (!W.node || !W.node.up) return;
   for (const key of [W.relayKey, PERSON, BLOCKED].filter(Boolean)) {
+    try { await ask(NAME + '.leave', { key: key }); } catch (e) {  }
     try { await ask(NAME + '.unblock', { publicKey: key }); } catch (e) {  }
     try { await ask(NAME + '.forget', { publicKey: key }); } catch (e) {  }
   }

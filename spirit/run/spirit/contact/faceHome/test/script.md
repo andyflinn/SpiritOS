@@ -38,9 +38,9 @@ Bundles, branches and grants, a job deleted, running jobs, join steps, relay eve
 
 ## Faceable, end to end
 
-`spirit/contact/faceHome/test/script.js` stands in for "did this node set a face" and "is this relay faceable", so the two lines of `spirit/server/script.js` that answer them are judged end to end: a real scratch node joins real scratch relays by their mail, sets a face and logs in, and every call is what a page sends, `spirit.relay.face.call` (its login, `face.state` and `face.login`) at the relay's one door, `POST /spirit`, with its cookie, its Origin and json. Only the relay's mailer keeps its mail. A step that cannot run is red.
+`spirit/contact/faceHome/test/script.js` stands in for "did this node set a face" and "is this relay faceable", so the two lines of `spirit/server/script.js` that answer them are judged end to end: the second node testicle provides joins the face relay testicle provides by its mail, sets a face and logs in, and every call is what a page sends, `spirit.relay.face.call` (its login, `face.state` and `face.login`) at the relay's one door, `POST /spirit`, with its cookie, its Origin and json. Only the relay's mailer keeps its mail. A step that cannot run is red.
 
-These checks start that scratch node, so they run in spirit/testicle/restart, the start/stop suite; what is written here holds for them. This suite keeps every check before them, and the face's own refusal of spirit.contact.faceable. A refusal is judged by its 4xx alone.
+The suite starts no node and no relay. It is handed the second node the world provides, for its run from start to end, and the world's two relays: every face is set on the face relay, which keeps its mail, one after another (harbour, then stream, then mine, then the face the relay makes, then apps); the relay with no mail gives no face and is only listed beside it, as the other relay a face may not star. The relay becomes this node's through its owner.json and gets the world's key back, and the world writes its own key back into every relay each time it hands them out. After the suite the node leaves and forgets both relays and the apps it planted go. The face's own refusal of spirit.contact.faceable is judged here too. A refusal is judged by its 4xx alone.
 
 ### Requirements
 

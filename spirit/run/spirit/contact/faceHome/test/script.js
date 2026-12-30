@@ -14,7 +14,7 @@ test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/faceHome')
 const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
 const seal = SPIRIT.requireScript('spirit/seal/script.js');
 const { createFaceHome } = SPIRIT.requireScript('spirit/contact/faceHome/script.js');
-const { scratchNode, scratchFaceRelay, providedPage, findChrome, sleep, until, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedRelay, providedPage, findChrome, sleep, until, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const settle = async function () { for (let i = 0; i < 10; i++) await new Promise(function (r) { setImmediate(r); }); };
 
@@ -400,7 +400,7 @@ function page(relay, name, call, args, sid) {
   return new Promise(function (resolve) {
     const p = '/spirit';
     const b = JSON.stringify({ call: call, args: args || {} });
-    const host = name + '.relay.example';
+    const host = name + '.' + (relay.domain || 'localhost');
     const headers = { Host: host, Origin: 'https://' + host, 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(b) };
     if (sid) headers.Cookie = 'spirit_face=' + sid;
     const t = setTimeout(function () { q.destroy(); resolve({ status: 0, text: '' }); }, 15000);
@@ -417,10 +417,12 @@ const MAIL = 'bert@example.org';
 async function join(N, R) {
   const added = await home(N.base, 'spirit.contact.add', { url: R.base, label: 'scratch' });
   if (added.status !== 200) return false;
+  let mail = await R.mails();
+  const before = mail.length;
   const asked = await home(N.base, 'spirit.contact.join', { key: R.relayKey, email: MAIL });
   if (asked.status >= 300) return false;
-  await until(function () { return R.mailed.length > 0; }, 5000);
-  const code = R.mailed[0] && ((/[?&]join=([A-Za-z0-9_-]+)/.exec(R.mailed[0].text)) || [])[1];
+  await until(function () { return R.mails().then(function (m) { mail = m; return m.length > before; }); }, 5000);
+  const code = mail[before] && ((/[?&]join=([A-Za-z0-9_-]+)/.exec(mail[before].text)) || [])[1];
   if (!code) return false;
   const done = await home(N.base, 'spirit.contact.join', { key: R.relayKey, email: MAIL, code: code });
   if (done.status >= 300) return false;
@@ -440,10 +442,11 @@ async function logIn(R, name) {
   let state = null;
   await until(function () { return page(R, name, 'spirit.relay.face.state', {}).then(function (s) { state = s; return s.status === 200; }); }, 15000);
   if (!state || state.status !== 200) return {};
-  const from = R.mailed.length;
+  let all = await R.mails();
+  const from = all.length;
   await page(R, name, 'spirit.relay.face.login', { text: MAIL });
-  await until(function () { return R.mailed.length > from; }, 5000);
-  const mail = R.mailed[from];
+  await until(function () { return R.mails().then(function (m) { all = m; return m.length > from; }); }, 5000);
+  const mail = all[from];
   const token = mail && String(mail.text).split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return /^[A-Za-z0-9_-]{16,}$/.test(l); })[0];
   if (!token) return {};
   const done = await page(R, name, 'spirit.relay.face.login', { text: token });
@@ -453,11 +456,14 @@ async function logIn(R, name) {
 const starRefused = function (a) { return a.status >= 400 && a.status < 500; };
 
 const S = { relays: [] };
-async function letGo(r) {
-  if (!r) return;
-  try { await r.stop(); } catch (e) {  }
-  S.relays = S.relays.filter(function (x) { return x !== r; });
+async function offRelays(N) {
+  for (const r of [S.R, S.B]) {
+    if (!r || !r.relayKey) continue;
+    await home(N.base, 'spirit.contact.leave', { key: r.relayKey });
+    await home(N.base, 'spirit.contact.forget', { publicKey: r.relayKey });
+  }
 }
+function ownedBy(relay, key) { auth.writeOwner(relay.run, key); }
 const NOBODY = 'MCowBQYDK2VwAyEA' + 'zzStarNobodyzzStarNobodyzzStarNobodyzzStarNob'.slice(0, 43) + '=';
 const OWNER = { call: 'owner.command', args: { to: NOBODY, command: 'zznothing' } };
 const SAVED = 'spirit/app/zzstar/saved.txt';
@@ -490,19 +496,27 @@ function faceRefused(q) {
   };
 }
 
-test.after(function () {
+test.after(async function () {
   try { if (S.q) S.q.destroy(); } catch (e) {  }
-  S.relays.forEach(function (r) { try { r.stop(); } catch (e) {  } });
-  try { if (S.N && S.N.child) S.N.child.kill(); } catch (e) {  }
-  try { if (S.N && S.N.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(S.N); } catch (e) {  }
+  try { if (S.R && S.R.run && S.R.owner) ownedBy(S.R, S.R.owner.publicKey); } catch (e) {  }
+  try { if (S.N && S.N.up) await offRelays(S.N); } catch (e) {  }
+  if (S.run) {
+    for (const app of ['zzstar', 'zzstream']) {
+      try { await home(S.N.base, 'spirit.app.active', { key: 'spirit.app.' + app, active: false }); } catch (e) {  }
+      try { fs.rmSync(path.join(S.run, 'spirit', 'app', app), { recursive: true, force: true }); } catch (e) {  }
+    }
+  }
   try { if (S.marks) fs.rmSync(S.marks, { recursive: true, force: true }); } catch (e) {  }
 });
 
 test.run('the node says its key', 0.2, async function () {
   S.marks = ownTemp('spirit-star-marks-');
-  const N = S.N = await scratchNode();
+  const N = S.N = await providedNode({ second: true });
   if (!N.up) return false;
-  const run = S.run = path.join(N.root, 'spirit', 'run');
+  const run = S.run = N.run;
+  S.R = await providedRelay('face');
+  S.B = await providedRelay('plain');
+  await offRelays(N);
   const card = await home(N.base, 'spirit.card');
   S.me = card.body && card.body.publicKey;
   if (!S.me) return false;
@@ -512,20 +526,14 @@ test.run('the node says its key', 0.2, async function () {
   await until(function () { return home(N.base, 'spirit.app.search', { q: 'zzstar' }).then(function (r) { return ((r.body && r.body.items) || []).some(function (i) { return i.key === 'spirit.app.zzstar'; }); }); }, 30000);
   const on = await home(N.base, 'spirit.app.active', { key: 'spirit.app.zzstar', active: true });
   return on.status === 200 || false;
-}, { why: 'it starts a scratch node and asks its card' });
+}, { why: 'it is handed the second node the world provides, plants an app in it and asks its card' });
 
-test.run('a real relay comes up', 0.2, async function () {
-  const both = await Promise.all([scratchFaceRelay({ members: [] }), scratchFaceRelay({ members: [] })]);
-  const R = S.R = both[0];
-  S.S = both[1];
-  S.relays.push(R, S.S);
-  return R.up || false;
-}, { why: 'it starts two scratch face relays' });
+test.run('the relay that gives faces and the relay with no mail are handed', 0.2, async function () {
+  return (!!S.R && S.R.up && !!S.B && S.B.up) || false;
+}, { why: 'it is handed the two relays the world provides' });
 test.run('the node joins it by its mail and sets a face', 0.2, async function () {
   if (!S.me || !S.R || !S.R.up) return false;
-  const St = S.S;
   const mine = await join(S.N, S.R) && await setFace(S.N, S.R, 'harbour');
-  S.joinS = (async function () { return !!St.up && await join(S.N, St) && await setFace(S.N, St, 'stream'); }());
   return mine || false;
 }, { why: 'it joins the relay and sets a face on it' });
 test.run('the face logs in by the mailed token', 0.2, async function () {
@@ -615,11 +623,13 @@ const runOne = async function () {
 const bundle = function (label) { return home(S.N.base, 'spirit.bundle.add', { label: label }); };
 const sface = function (req) { return page(S.S, 'stream', 'spirit.relay.face.call', { request: JSON.stringify(req) }, S.LS.sid); };
 
-test.run('a relay for the stream is joined and a face is set on it', 0.2, async function () {
-  if (!S.me || !S.joinS) return false;
-  S.ok4 = (await S.joinS) === true;
+test.run('a face for the stream is set on the relay that gives faces, and the relay with no mail is listed beside it', 0.2, async function () {
+  if (!S.me || !S.R) return false;
+  S.S = S.R;
+  const listed = await home(S.N.base, 'spirit.contact.add', { url: S.B.base, label: 'plain' });
+  S.ok4 = (await setFace(S.N, S.S, 'stream')) && listed.status === 200;
   return S.ok4 || false;
-}, { why: 'it waits for the relay started and joined beside the first' });
+}, { why: 'it sets a face and lists the other relay' });
 test.run('the face logs in', 0.2, async function () {
   if (!S.S || S.ok4 !== true) return false;
   S.LS = await logIn(S.S, 'stream');
@@ -637,7 +647,7 @@ test.run('the stream opens and carries the node\'s file tree', 0.2, async functi
   S.got = [];
   let heldStream = '';
   const opening = JSON.stringify({ call: 'spirit.relay.face.events', args: {} });
-  S.q = http.request({ host: '127.0.0.1', port: S.S.port, path: '/spirit', method: 'POST', headers: { Host: 'stream.relay.example', Origin: 'https://stream.relay.example', 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(opening), Cookie: 'spirit_face=' + S.LS.sid } }, function (r) {
+  S.q = http.request({ host: '127.0.0.1', port: S.S.port, path: '/spirit', method: 'POST', headers: { Host: 'stream.' + S.S.domain, Origin: 'https://stream.' + S.S.domain, 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(opening), Cookie: 'spirit_face=' + S.LS.sid } }, function (r) {
     r.setEncoding('utf8');
     r.on('data', function (d) { heldStream += d; const parts = heldStream.split('\n'); heldStream = parts.pop(); parts.filter(Boolean).forEach(function (l) { S.got.push(l); }); });
   });
@@ -673,15 +683,15 @@ test.run('when starred, the join steps reach the face as the join news of the sp
   return hears('"join":') || false;
 });
 
-test.run('the first relay\'s star is taken off again', 0.2, async function () {
-  if (!streamUp() || !S.R) return false;
-  const rOff = await home(S.N.base, 'spirit.contact.faceable', { key: S.R.relayKey, faceable: false });
+test.run('the other relay\'s star is taken off', 0.2, async function () {
+  if (!streamUp() || !S.B) return false;
+  const rOff = await home(S.N.base, 'spirit.contact.faceable', { key: S.B.relayKey, faceable: false });
   return rOff.status === 200 || false;
 });
 test.run('starring another relay from it is refused, and no star lands', 0.8, async function () {
-  if (!streamUp() || !S.R) return false;
-  const anotherStar2 = await sface({ call: 'spirit.contact.faceable', args: { key: S.R.relayKey, faceable: true } });
-  return (starRefused(anotherStar2) && !(await starOf(S.R.relayKey))) || false;
+  if (!streamUp() || !S.B) return false;
+  const anotherStar2 = await sface({ call: 'spirit.contact.faceable', args: { key: S.B.relayKey, faceable: true } });
+  return (starRefused(anotherStar2) && !(await starOf(S.B.relayKey))) || false;
 });
 test.run('taking its own star off from it is refused, and the star stays', 0.8, async function () {
   if (!streamUp()) return false;
@@ -711,18 +721,13 @@ test.run('on the real stream, the node holds no face on that relay any more', 0.
 });
 
 test.run('a relay whose owner mark is this node\'s key is joined and a face is set on it', 0.2, async function () {
-  if (!S.me) return false;
-  await Promise.all([letGo(S.R), letGo(S.S)]);
-  const both = await Promise.all([scratchFaceRelay({ members: [] }), scratchFaceRelay({ members: [] })]);
-  const O = S.O = both[0];
-  const D = S.D = both[1];
-  S.relays.push(O, D);
-  let ok2 = !!O.up && await join(S.N, O) && await setFace(S.N, O, 'mine');
-  S.joinD = (async function () { return !!D.up && await join(S.N, D); }());
-  if (ok2 && !(await O.becomeOwned(S.me))) ok2 = false;
+  if (!S.me || !S.R) return false;
+  const O = S.O = S.R;
+  let ok2 = !!O.up && await setFace(S.N, O, 'mine');
+  if (ok2) ownedBy(O, S.me);
   S.ok2 = ok2;
   return ok2 || false;
-}, { why: 'it starts a relay, joins it and sets a face' });
+}, { why: 'it sets a face on the relay and writes this node\'s key into its owner.json' });
 test.run('the relay has sent this node its owner\'s report', 0.2, async function () {
   if (!S.O || S.ok2 !== true) return false;
   let owned = false;
@@ -741,15 +746,18 @@ test.run('owner.command from that face is refused, because the relay\'s word ope
   return starRefused(a) || false;
 });
 
-test.run('a third relay is joined and no face is asked for', 0.2, async function () {
-  if (!S.me || !S.joinD) return false;
-  await letGo(S.O);
-  S.ok3 = (await S.joinD) === true;
+test.run('the relay, its owner put back and this node\'s face taken away, holds no face this node asked for', 0.2, async function () {
+  if (!S.me || !S.O) return false;
+  ownedBy(S.O, S.O.owner.publicKey);
+  await home(S.N.base, 'spirit.contact.faceable', { key: S.O.relayKey, faceable: true });
+  await home(S.N.base, 'spirit.contact.faceable', { key: S.O.relayKey, faceable: false });
+  S.D = S.O;
+  S.ok3 = !!(await until(function () { return faceName(S.D.relayKey).then(function (n) { return n === ''; }); }, 8000));
   return S.ok3 || false;
-}, { why: 'it waits for the third relay started and joined beside the owner one' });
+}, { why: 'it writes the world\'s key back, stars and unstars the relay, and waits for the face to go' });
 test.run('the relay has made a face this node never asked for, and logged in to it', 0.2, async function () {
   if (!S.D || S.ok3 !== true) return false;
-  S.D.setFace(S.me, 'forged', MAIL);
+  await S.D.setFace(S.me, 'forged', MAIL);
   S.L3 = await logIn(S.D, 'forged');
   return !!S.L3.sid || false;
 }, { why: 'it waits and logs in to the forged face' });
@@ -795,12 +803,13 @@ function appsPage(relay, call, args) {
   });
 }
 async function faceOf(N, R) {
-  if (!(await join(N, R)) || !(await setFace(N, R, NAME))) return {};
+  if (!(await setFace(N, R, NAME))) return {};
   await until(function () { return appsPage(R, 'spirit.relay.face.state', {}).then(function (s) { return s.status === 200; }); }, 15000);
-  const from = R.mailed.length;
+  let all = await R.mails();
+  const from = all.length;
   await appsPage(R, 'spirit.relay.face.login', { text: MAIL });
-  await until(function () { return R.mailed.length > from; }, 5000);
-  const token = R.mailed[from] && String(R.mailed[from].text).split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return /^[A-Za-z0-9_-]{16,}$/.test(l); })[0];
+  await until(function () { return R.mails().then(function (m) { all = m; return m.length > from; }); }, 5000);
+  const token = all[from] && String(all[from].text).split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return /^[A-Za-z0-9_-]{16,}$/.test(l); })[0];
   if (!token) return {};
   const done = await appsPage(R, 'spirit.relay.face.login', { text: token });
   const sid = ((/spirit_face=([^;]+)/.exec(done.cookie)) || [])[1];
@@ -825,13 +834,11 @@ test.after(function () {
   const chrome = A.chrome;
   try { if (chrome && chrome.sock) chrome.sock.close(); if (chrome && chrome.kid) chrome.kid.kill(); } catch (e) {  }
   try { if (chrome && chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) {  }
-  try { if (A.R) A.R.stop(); } catch (e) {  }
 });
 
 test.run('a real node has a real face, logged in', 0.2, async function () {
-  await letGo(S.D);
   A.N = S.N;
-  A.R = await scratchFaceRelay({ members: [], faceDomain: DOMAIN });
+  A.R = S.R;
   if (!A.N || !A.N.up || !A.R.up) return false;
   const on = async function (key) {
     const r = (await labCall(A.N.port, 'spirit.app.active', { key: key, active: true })).status;
@@ -840,7 +847,7 @@ test.run('a real node has a real face, logged in', 0.2, async function () {
   if (!(await on(SPIRIT.dottedPath('spirit/app/text'))) || !(await on(SPIRIT.dottedPath('spirit/app/media')))) return false;
   A.F = await faceOf(A.N, A.R);
   return !!A.F.sid || false;
-}, { why: 'it starts a scratch node and relay and logs in' });
+}, { why: 'it sets a face on the relay that gives faces and logs in' });
 test.run('the browser holds the login', 0.2, async function () {
   if (!A.F || !A.F.sid) return false;
   const where = findChrome();
