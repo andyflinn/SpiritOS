@@ -13,7 +13,6 @@
 // will follow word.json changes live."; the colours are goal/G43.18's, below): real file rows on a scratch node, and the
 // colour of each path element as the browser computes it. Opened by ./script.js at
 // /spirit/element/search/file/row/test/row-words.html.
-function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 var made = {};
 function colourOf(el) {
   var m = /rgba?\((\d+), (\d+), (\d+)/.exec(getComputedStyle(el).color);
@@ -36,16 +35,60 @@ function read(host, parts) {
   });
   return out;
 }
+var wordChanges = 0;
 window.ready = function () {
-  return Promise.resolve(spirit.startPage()).then(function () { return spirit.requireScript('spirit/element/search/file/row/script.js'); }).then(function () { return wait(800); }).then(function () { return 'ready'; });
+  return Promise.resolve(spirit.startPage()).then(function () { return Promise.all([spirit.requireScript('spirit/element/search/file/row/script.js'), spirit.requireScript('spirit/word/script.js'), spirit.requireScript('spirit/fs/script.js')]); }).then(function (got) {
+    got[1].changed(function () { wordChanges++; });
+    return 'ready';
+  });
 };
+function track(host, el) {
+  host.paintedFor = -1;
+  host.waiters = [];
+  var apply = el.apply;
+  el.apply = function (changes) {
+    var out = apply.apply(el, arguments);
+    if (changes && 'words' in changes) { host.paintedFor = wordChanges; host.waiters.splice(0).forEach(function (w) { w(); }); }
+    return out;
+  };
+}
+function caughtUp(parts) {
+  var fsApi = window.spirit.requireScript('spirit/fs/script.js');
+  var F = fsApi.client;
+  var rels = [];
+  for (var i = 2; i <= parts.length; i++) rels.push(parts.slice(0, i).join('/') + '/word.json');
+  if (parts[0] !== 'spirit') rels = [];
+  return Promise.all(rels.map(function (rel) { return Promise.resolve(fsApi.stat({ path: rel })).then(null, function () { return null; }); })).then(function (stats) {
+    function same() {
+      return rels.every(function (rel, i) {
+        var s = stats[i] && typeof stats[i].size === 'number' ? stats[i] : null;
+        var c = F.file(rel);
+        return !s ? !c : !!c && c.size === s.size && Number(c.modified) === Number(s.changed);
+      });
+    }
+    if (same()) return true;
+    return new Promise(function (resolve) {
+      var off = F.watch(function () { if (same()) { if (off) off(); off = null; resolve(true); } });
+      if (same()) { off(); resolve(true); }
+    });
+  });
+}
+function painted(host) {
+  return new Promise(function (resolve) {
+    function look() { if (host.paintedFor === wordChanges) resolve(); else host.waiters.push(look); }
+    look();
+  });
+}
 window.row = function (p, kind) {
   var host = made[p];
+  var parts = p.split('/');
   if (!host) {
     host = made[p] = document.getElementById('rows').appendChild(document.createElement('div'));
-    window.spirit.element.search.file.row.create({ path: p, kind: kind || 'folder' }).mount({ name: host });
+    var el = window.spirit.element.search.file.row.create({ path: p, kind: kind || 'folder' });
+    track(host, el);
+    el.mount({ name: host });
   }
-  return wait(1500).then(function () { return JSON.stringify(read(host, p.split('/'))); });
+  return caughtUp(parts).then(function () { return painted(host); }).then(function () { return JSON.stringify(read(host, parts)); });
 };
 window.setObject = function (on) { if (on) window.spirit.app.thing = {}; else delete window.spirit.app.thing; };
 window.fresh = function (p) { var h = made[p]; if (h) { h.remove(); delete made[p]; } };

@@ -231,68 +231,68 @@ test.run('spirit/app, reserved and held by the spirit object as spirit.app, is l
   if (!row) return false;
   const app = await row('spirit/app');
   return app.app === 'lightblue' ? true : false;
-}, { why: 'the page waits 1.5 s for the row to paint' });
+});
 test.run('its path element spirit always has the colour of a word that holds, light blue', 0.2, async function () {
   if (!row) return false;
   const app = await row('spirit/app');
   return app.spirit === 'lightblue' ? true : false;
-}, { why: 'the page waits 1.5 s for the row to paint' });
+});
 test.run('spirit/element is light blue', 0.2, async function () {
   if (!row) return false;
   const element = await row('spirit/element');
   return element.element === 'lightblue' ? true : false;
-}, { why: 'the page waits 1.5 s for the row to paint' });
+});
 test.run('spirit/contact, a word by its word.js that the page holds as spirit.contact, is light blue', 0.2, async function () {
   if (!row) return false;
   const contact = await row('spirit/contact');
   return contact.contact === 'lightblue' ? true : false;
-}, { why: 'the page waits 1.5 s for the row to paint' });
+});
 test.run('a file inside carries the colours on its path elements too, and the file script.js, a word with no spirit.app.script, is light purple', 0.2, async function () {
   if (!row) return false;
   const inside = await row('spirit/app/script.js', 'file');
   return inside.app === 'lightblue' && inside.spirit === 'lightblue' && inside['script.js'] === 'lightpurple' ? true : false;
-}, { why: 'the page waits 1.5 s for the row to paint' });
+});
 test.run('spirit/hub is not reserved and has no colour', 0.2, async function () {
   if (!row) return false;
   const plain = await row('spirit/hub');
   return plain.hub === 'none' ? true : false;
-}, { why: 'the page waits 1.5 s for the row to paint' });
+});
 test.run('spirit/iconSet.json is not reserved and has no colour', 0.2, async function () {
   if (!row) return false;
   const plainFile = await row('spirit/iconSet.json', 'file');
   return plainFile['iconSet.json'] === 'none' ? true : false;
-}, { why: 'the page waits 1.5 s for the row to paint' });
+});
 test.run('outside spirit/ no word holds, so shell/app has no colour', 0.2, async function () {
   if (!row) return false;
   const elsewhere = await row('shell/app', 'folder');
   return elsewhere.app === 'none' ? true : false;
-}, { why: 'the page waits 1.5 s for the row to paint' });
+});
 test.run('spirit/job, a reserved folder with no spirit.processJob, is light purple where red was', 0.2, async function () {
   if (!row) return false;
   put('spirit/job/keep.txt', 'a folder for the word job');
   const job = await row('spirit/job');
   del('spirit/job/keep.txt');
   return job.job === 'lightpurple' ? true : false;
-}, { why: 'the page waits 1.5 s for the row to paint' });
+});
 
 test.run('the folder spirit/app/thing, no word, has no colour', 0.2, async function () {
   if (!row) return false;
   put('spirit/app/thing/keep.txt', 'a folder');
   const before = await row('spirit/app/thing');
   return before.thing === 'none' ? true : false;
-}, { why: 'the page waits 1.5 s for the row to paint' });
+});
 test.run('when word.json gains the word, the same row goes light purple with no reload, there being no spirit.app.thing', 0.2, async function () {
   if (!row) return false;
   put('spirit/app/word.json', JSON.stringify({ thing: true }));
   const red = await row('spirit/app/thing');
   return red.thing === 'lightpurple' ? true : false;
-}, { why: 'the page waits 1.5 s for the row to paint' });
+});
 test.run('with spirit.app.thing on the object, the row is light blue', 0.2, async function () {
   if (!row) return false;
   await page.evaluate('window.setObject(true); window.fresh("spirit/app/thing")');
   const blue = await row('spirit/app/thing');
   return blue.thing === 'lightblue' ? true : false;
-}, { why: 'the page waits 1.5 s for the row to paint' });
+});
 test.run('when word.json is gone, the row loses its colour with no reload', 0.2, async function () {
   if (!row) return false;
   await page.evaluate('window.setObject(false)');
@@ -300,4 +300,4 @@ test.run('when word.json is gone, the row loses its colour with no reload', 0.2,
   const gone = await row('spirit/app/thing');
   del('spirit/app/thing/keep.txt');
   return gone.thing === 'none' ? true : false;
-}, { why: 'the page waits 1.5 s for the row to paint' });
+});
