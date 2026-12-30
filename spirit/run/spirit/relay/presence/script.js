@@ -36,15 +36,17 @@ function createRegistry(opts) {
     try { sink.close(); } catch (e) {  }
   }
 
-  function write(sink, event, data) {
+  function line(event, data) { return 'event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n'; }
+  function writeLine(sink, said) {
     if (!sink || typeof sink.write !== 'function') return false;
     try {
-      sink.write('event: ' + event + '\ndata: ' + JSON.stringify(data) + '\n\n');
+      sink.write(said);
       return true;
     } catch (e) {
       return false;
     }
   }
+  function write(sink, event, data) { return writeLine(sink, line(event, data)); }
 
   function connect(id, sink, always) {
     if (!id || !sink) return { ok: false, status: 403 };
@@ -105,9 +107,10 @@ function createRegistry(opts) {
 
   function broadcast(event, data, keep) {
     var sent = 0;
+    var said = line(event, data);
     Object.keys(sinks).forEach(function (id) {
       if (typeof keep === 'function' && !keep(id)) return;
-      if (write(sinks[id], event, data)) sent += 1;
+      if (writeLine(sinks[id], said)) sent += 1;
       else { delete sinks[id]; delete openedAt[id]; }
     });
     return sent;

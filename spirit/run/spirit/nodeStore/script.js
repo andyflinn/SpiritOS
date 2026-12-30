@@ -622,9 +622,13 @@ function open(rootDir, opts) {
         const card = String(m.card || '');
         roomForNeverShed(key);
         writing(key, function () {
-          q.make.run(key);
-          const at = Number(m.claimedAt) || 0;
-          mq.seat.run(String(m.publicLabel || ''), at, at, card, card, key);
+          db.exec('SAVEPOINT seat');
+          try {
+            q.make.run(key);
+            const at = Number(m.claimedAt) || 0;
+            mq.seat.run(String(m.publicLabel || ''), at, at, card, card, key);
+            db.exec('RELEASE seat');
+          } catch (e) { db.exec('ROLLBACK TO seat'); db.exec('RELEASE seat'); throw e; }
         });
         return member(mq.get.get(key));
       },

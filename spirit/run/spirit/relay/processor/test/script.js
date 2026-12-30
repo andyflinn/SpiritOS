@@ -120,7 +120,7 @@ const MEMBERS = 500;
 function wordOf(stem, i) { let w = ''; let n = i; do { w = String.fromCharCode(97 + (n % 26)) + w; n = Math.floor(n / 26); } while (n > 0); return stem + w; }
 const GAP_MS = 250;
 const LS = { home: null, box: null, asker: null, heard: [], seated: 0, len: 0, posted: null, worst: 0, answered: false, ran: false };
-test.run('500 members are seated and connected', 0.2, function () {
+test.run('a relay stands with its owner, and 500 members have their keys, each signing its claim and its stream', 0.2, function () {
   LS.home = ownTemp('spirit-relay-search-');
   fs.mkdirSync(path.join(LS.home, 'spirit', 'state'), { recursive: true });
   auth.saveIdentity(LS.home, auth.generateIdentity('relay'));
@@ -128,16 +128,26 @@ test.run('500 members are seated and connected', 0.2, function () {
   auth.writeOwner(LS.home, owner.publicKey);
   const box = LS.box = S.requireScript('spirit/relay/processor/script.js').createRelay(LS.home);
   box.claim('owner', auth.sign(owner.privateKey, auth.claimMessage('owner')), owner.publicKey);
+  LS.keys = [];
   for (let i = 0; i < MEMBERS; i++) {
     const name = wordOf('m', i);
     const id = auth.generateIdentity(name);
-    const minted = box.mint('owner', name, 7, '');
+    LS.keys.push({ name: name, id: id, claim: auth.sign(id.privateKey, auth.claimMessage(name)), stream: auth.sign(id.privateKey, auth.streamMessage(id.publicKey, box.relayPublicKey())) });
+  }
+  return LS.keys.length === MEMBERS;
+}, { setup: true, why: 'it makes 500 key pairs and their signatures' });
+test.run('500 members are seated and connected', 0.2, function () {
+  const box = LS.box;
+  if (!box || !LS.keys) return false;
+  for (const k of LS.keys) {
+    const id = k.id;
+    const minted = box.mint('owner', k.name, 7, '');
     if (!minted || !minted.invite) continue;
-    const c = box.claim(name, auth.sign(id.privateKey, auth.claimMessage(name)), id.publicKey, null, minted.invite.token, name);
+    const c = box.claim(k.name, k.claim, id.publicKey, null, minted.invite.token, k.name);
     if (!c || c.ok === false) continue;
     const sink = { write: function (chunk) { if (id === LS.asker) LS.heard.push(String(chunk)); return true; }, close: function () {} };
     if (!LS.asker) LS.asker = id;
-    const st = box.streamOpen(id.publicKey, auth.sign(id.privateKey, auth.streamMessage(id.publicKey, box.relayPublicKey())), sink);
+    const st = box.streamOpen(id.publicKey, k.stream, sink);
     if (st && st.ok === false) continue;
     LS.seated += 1;
   }
