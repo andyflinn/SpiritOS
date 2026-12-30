@@ -17,6 +17,23 @@ const FILE = path.join(RUN, 'spirit', 'app', 'pushorigin', 'engine', 'script.js'
 const OWNER = S.requireScript('spirit/git/owner/script.js');
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
+function loadedBy(start) {
+  const seen = new Set();
+  const named = /spirit\/[A-Za-z0-9_\/.-]+?\.(js|json)/g;
+  const queue = ['spirit/script.js', start];
+  while (queue.length) {
+    const p = queue.shift();
+    if (seen.has(p) || /^spirit\/state\//.test(p)) continue;
+    const full = path.join(RUN, p);
+    if (!fs.existsSync(full) || !fs.statSync(full).isFile()) continue;
+    seen.add(p);
+    const text = fs.readFileSync(full, 'utf8');
+    let m;
+    while ((m = named.exec(text))) queue.push(m[0]);
+    if (/(^|\/)script\.js$/.test(p)) fs.readdirSync(path.dirname(full)).forEach(function (e) { if (/\.json$/.test(e)) queue.push(path.posix.join(path.posix.dirname(p), e)); });
+  }
+  return Array.from(seen);
+}
 const W = {};
 test.after(function () { if (W.tmp) { try { fs.rmSync(W.tmp, { recursive: true, force: true }); } catch (e) {  } } });
 
@@ -37,8 +54,8 @@ test.run('a clone is made with one commit its bare origin does not hold', 0.2, f
   const copy = W.copy = path.join(clone, 'spirit', 'run', 'spirit', 'app', 'pushorigin', 'engine', 'script.js');
   W.run = path.join(clone, 'spirit', 'run');
   const repo = path.resolve(path.dirname(FILE), '..', '..', '..', '..', '..', '..');
-  (jobRun.runSync({ command: 'git', args: ['ls-files', '--', 'spirit/run/spirit'], cwd: repo }).stdout || '').split('\n').filter(Boolean)
-    .filter(function (f) { return fs.existsSync(path.join(repo, f)) && !OWNER.isRecord(f); })
+  loadedBy('spirit/app/pushorigin/engine/script.js').map(function (p) { return 'spirit/run/' + p; })
+    .filter(function (f) { return !OWNER.isRecord(f); })
     .forEach(function (f) { const d = path.join(clone, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(repo, f), d); });
   fs.mkdirSync(path.dirname(copy), { recursive: true });
   fs.copyFileSync(FILE, copy);
@@ -47,7 +64,7 @@ test.run('a clone is made with one commit its bare origin does not hold', 0.2, f
   const made = git(['commit', '-q', '-m', 'the commit to push'], clone);
   W.head = (git(['rev-parse', 'HEAD'], clone).stdout || '').trim();
   return made.exitCode === 0 && !!W.head ? true : false;
-}, { why: 'it makes a git origin and clone, and copies the tree\'s 2700 files into the clone and commits them' });
+}, { why: 'it makes a git origin and clone, and copies into the clone, and commits, the files the pushorigin engine loads' });
 
 test.run('run with no argument it ends well', 0.2, function () {
   if (!W.head) return false;

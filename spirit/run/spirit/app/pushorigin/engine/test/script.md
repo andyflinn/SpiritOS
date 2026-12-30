@@ -47,4 +47,4 @@ The push to origin (GitHub) is what is guarded; the labs repo stays unrestricted
 - On a node that is not the owner, its commit leaves every changed `test/script.json` out: it ends ok, origin master holds the other changes and not the record, and the record stays in the clone, uncommitted.
 - A push from a node that is not the owner carrying a `test/script.json` to GitHub is refused by the repo's pre-push hook, `spirit/git/hook/script.js`, not here.
 - On the owner's node a changed `test/script.json` is committed and pushed like any other file.
-- The whole-tree case at the top copies the tree without its records, since its scratch origin has no owner.
+- The case at the top, which runs pushorigin as a process in its clone, copies into the clone only the files that process loads (spirit/script.js and every spirit/ path named, from there on, in the files it reaches, with each script's folder's .json files), never the whole tree, and none of the records, since its scratch origin has no owner.
