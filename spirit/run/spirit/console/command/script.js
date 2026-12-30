@@ -8,6 +8,7 @@ Promise.resolve(appAsked).then(null, function () {  });
 const arrivals = spirit.requireScript('spirit/peer/arrivals/script.js');
 const streamBundle = spirit.requireScript('spirit/streamBundle/script.js');
 const trafficLog = spirit.requireScript('spirit/trafficLog/script.js');
+const nodeStore = spirit.requireScript('spirit/nodeStore/script.js');
 
 const RUN = spirit.runRoot;
 const STATE = path.join(RUN, 'spirit', 'state', 'console', 'node.json');
@@ -307,8 +308,15 @@ function waitCommand(s, words, line) {
     pointerWritten(since);
     try { if (withLine) logged(state(), line); } catch (e) { if (!e || (e.code !== 'EBUSY' && e.code !== 'EPERM')) throw e; }
   };
-  return new Promise(function (resolve) {
+  return new Promise(function (settle) {
+    let timer = null;
+    let watcher = null;
+    let over = false;
+    const resolve = function (r) { over = true; clearTimeout(timer); try { if (watcher) watcher.close(); } catch (e) {  } settle(r); };
+    const soon = function (ms) { clearTimeout(timer); timer = setTimeout(look, ms); };
+    try { watcher = fs.watch(path.dirname(nodeStore.dbPath(RUN)), function () { if (!over) soon(0); }); } catch (e) { watcher = null; }
     function look() {
+      if (over) return;
       let rows = [];
       try { rows = log.arrivals({ since: s.since, limit: WAIT_READ_MAX }) || []; } catch (e) { rows = []; }
       const waits = state().waits;
@@ -320,14 +328,14 @@ function waitCommand(s, words, line) {
         const since = s.since;
         if (found.length) { unlock(); resolve({ ok: true, out: out, path: s.path, printed: function () { movePointer(since, true); } }); return; }
         movePointer(since, false);
-        if (rows.length >= WAIT_READ_MAX) { setImmediate(look); return; }
+        if (rows.length >= WAIT_READ_MAX) { soon(0); return; }
       }
       if (Date.now() >= deadline) {
         unlock();
         resolve({ ok: false, exit: WAIT_TIMED_OUT, out: notes.concat([{ timeout: s.timeout, nothing: true }]).map(function (o) { return JSON.stringify(o); }).join('\n'), path: s.path });
         return;
       }
-      setTimeout(look, WAIT_POLL_MS);
+      soon(Math.min(WAIT_POLL_MS, Math.max(0, deadline - Date.now())));
     }
     look();
   });
