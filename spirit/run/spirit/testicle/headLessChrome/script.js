@@ -13,7 +13,7 @@ const WAIT = 20000;
 
 const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 function reporter() { const r = require.cache[path.join(RUN, 'spirit/testicle/testReport/script.js')]; return r && r.exports ? r.exports : null; }
-async function until(fn, ms) { const end = Date.now() + ms; while (Date.now() < end) { try { if (await fn()) return true; } catch (e) {  } await sleep(50); } const r = reporter(); if (r && typeof r.ranOut === 'function') r.ranOut(ms); return false; }
+async function until(fn, ms) { const end = Date.now() + ms; let gap = 1; while (Date.now() < end) { try { if (await fn()) return true; } catch (e) {  } await sleep(gap); gap = Math.min(gap * 1.5, 50); } const r = reporter(); if (r && typeof r.ranOut === 'function') r.ranOut(ms); return false; }
 function freePort() { return new Promise(function (resolve) { const s = net.createServer(); s.listen(0, '127.0.0.1', function () { const p = s.address().port; s.close(function () { resolve(p); }); }); }); }
 
 function labCall(port, verb, args) {
@@ -621,7 +621,7 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
     const dropRelays = async function () {
       const was = [relays.face, relays.plain];
       relays.face = null; relays.plain = null;
-      for (const x of was) { try { if (x && x.stop) await x.stop(); else if (x && x.release) await x.release(); } catch (e) {  } }
+      await Promise.all(was.map(function (x) { return Promise.resolve().then(function () { if (x && x.stop) return x.stop(); if (x && x.release) return x.release(); return null; }).then(null, function () { return null; }); }));
     };
     const ownRelays = function () {
       for (const k of Object.keys(relays)) {
@@ -637,9 +637,8 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
       if (!key) { try { key = relayAuth().loadIdentity(x.run).publicKey; } catch (e) { key = ''; } }
       return { kind: kind, base: x.base, port: x.port, run: x.run, pid: x.child && x.child.pid ? x.child.pid : 0, relayKey: key, domain: 'localhost', mails: kind === 'face', owner: { publicKey: relayOwner.publicKey, privateKey: relayOwner.privateKey } };
     };
-    const both = await Promise.all([scratchNode({}), findChrome() ? browserJob.ensure().then(null, function () { return null; }) : Promise.resolve(null), bringRelays()]);
-    const node = both[0], chrome = both[1];
-    const second = await scratchNode({}).then(null, function () { return null; });
+    const both = await Promise.all([scratchNode({}), findChrome() ? browserJob.ensure().then(null, function () { return null; }) : Promise.resolve(null), bringRelays(), scratchNode({}).then(null, function () { return null; })]);
+    const node = both[0], chrome = both[1], second = both[3];
     const out = { base: node && node.up ? node.base : '', run: node && node.up ? node.run : '', chromePort: chrome && chrome.port ? String(chrome.port) : '', ask: '' };
     let ended = false;
     const end = async function () {
@@ -671,12 +670,13 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
     };
     let heard = '';
     let resetting = Promise.resolve();
+    let relaysReady = Promise.resolve();
     const PROC = SPIRIT.requireScript('spirit/app/testicle/engine/processes/script.js');
     const APP_LINE = /--app (\S+\/server\/script\.js)/;
     const LIFE_ASK_MS = 3000;
     const living = function (pid) { if (!pid) return false; try { process.kill(Number(pid), 0); return true; } catch (e) { return e.code === 'EPERM'; } };
     const within = function (p) { return Promise.race([p, new Promise(function (r) { const t = setTimeout(function () { r(false); }, LIFE_ASK_MS); if (t.unref) t.unref(); })]); };
-    const nodePid = function () { try { return Number(fs.readFileSync(path.join(LAB.get().NODES, node.name + '.pid'), 'utf8').trim()) || 0; } catch (e) { return 0; } };
+    const nodePid = function () { try { return Number(fs.readFileSync(path.join(LAB.get().NODES, node.name + '.pid'), 'utf8').trim().split(/\s+/)[0]) || 0; } catch (e) { return 0; } };
     const appsOf = async function (pid) {
       const rows = await PROC.list();
       if (!rows) return null;
@@ -722,21 +722,21 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
     const door = require('http').createServer(function (q, r) {
       if (q.url === '/node/second') { r.end(JSON.stringify(second && second.up ? { base: second.base, run: second.run, root: second.root, port: second.port, name: second.name } : null)); return; }
       const relayAsk = /^\/relay\/(info|mail|lend|back|lines)(?:\/(face|plain))?$/.exec(q.url);
-      if (relayAsk && relayAsk[1] === 'lines') { const x = relays[relayAsk[2] || 'face']; r.end(JSON.stringify(x && x.lines ? x.lines : [])); return; }
+      if (relayAsk && relayAsk[1] === 'lines') { relaysReady.then(function () { const x = relays[relayAsk[2] || 'face']; r.end(JSON.stringify(x && x.lines ? x.lines : [])); }); return; }
       if (q.url === '/relay/seat' && q.method === 'POST') {
         let said = '';
         q.on('data', function (d) { said += String(d); });
-        q.on('end', function () { let f = null; try { f = JSON.parse(said); } catch (e) { f = null; } if (!f || !relays.face || !relays.face.seat) { r.end('null'); return; } relays.face.seat(String(f.name)).then(function (m) { r.end(JSON.stringify(m || null)); }); });
+        q.on('end', function () { relaysReady.then(function () { let f = null; try { f = JSON.parse(said); } catch (e) { f = null; } if (!f || !relays.face || !relays.face.seat) { r.end('null'); return; } relays.face.seat(String(f.name)).then(function (m) { r.end(JSON.stringify(m || null)); }); }); });
         return;
       }
-      if (relayAsk && relayAsk[1] === 'info') { r.end(JSON.stringify(relayInfo(relayAsk[2] || 'face'))); return; }
-      if (relayAsk && relayAsk[1] === 'mail') { const x = relays[relayAsk[2] || 'face']; r.end(JSON.stringify(x && x.mailed ? x.mailed : [])); return; }
-      if (relayAsk && relayAsk[1] === 'lend') { resetting = resetting.then(dropRelays).then(function () { r.end(JSON.stringify({ lent: true })); return true; }); return; }
-      if (relayAsk && relayAsk[1] === 'back') { resetting = resetting.then(function () { return relays.face || relays.plain ? null : bringRelays(); }).then(function () { r.end(JSON.stringify({ back: !!(relayInfo('face') && relayInfo('plain')) })); return true; }); return; }
+      if (relayAsk && relayAsk[1] === 'info') { relaysReady.then(function () { r.end(JSON.stringify(relayInfo(relayAsk[2] || 'face'))); }); return; }
+      if (relayAsk && relayAsk[1] === 'mail') { relaysReady.then(function () { const x = relays[relayAsk[2] || 'face']; r.end(JSON.stringify(x && x.mailed ? x.mailed : [])); }); return; }
+      if (relayAsk && relayAsk[1] === 'lend') { relaysReady = resetting = resetting.then(dropRelays).then(function () { r.end(JSON.stringify({ lent: true })); return true; }); return; }
+      if (relayAsk && relayAsk[1] === 'back') { relaysReady = resetting = resetting.then(function () { return relays.face || relays.plain ? null : bringRelays(); }).then(function () { return true; }, function () { return true; }); r.end(JSON.stringify({ back: true })); return; }
       if (q.url === '/relay/face' && q.method === 'POST') {
         let said = '';
         q.on('data', function (d) { said += String(d); });
-        q.on('end', function () { let f = null; try { f = JSON.parse(said); } catch (e) { f = null; } if (f && relays.face && relays.face.setFace) relays.face.setFace(f.key, f.name, f.mail); r.end(JSON.stringify({ set: !!(f && relays.face) })); });
+        q.on('end', function () { relaysReady.then(function () { let f = null; try { f = JSON.parse(said); } catch (e) { f = null; } if (f && relays.face && relays.face.setFace) relays.face.setFace(f.key, f.name, f.mail); r.end(JSON.stringify({ set: !!(f && relays.face) })); }); });
         return;
       }
       if (q.method === 'GET') {
