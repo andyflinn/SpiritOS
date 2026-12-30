@@ -44,6 +44,8 @@ the one format: `manifest.json` and folders. No app of the tree is named.
 
 - The cgi app, on in its `node.json` at boot, is in the node's branch list (`spirit.branch`) with no `app.active` asked, the planted server beside it.
 - Switched off, a call to it answers `app-not-served` and the tree holds it no more; on again, it is back with no restart.
+- A one-shot app ticks while its process lives; its ticks stop within three seconds of the process ending, and its row stays. A run that starts within two seconds of the last one ending keeps its row from saying end. A run that starts after its row says end takes the end off the row, and the app ticks again.
+- The planted `zzlong` lives until the suite writes its stop file, so a check ends an app's run when it chooses, never after a fixed time.
 - The attacker: a `cgi/script.js` with `script.js` and no `client/script.js`, one with `client/script.js` and no `script.js`, and a cgi app never switched on are not served, and their script never runs (a marker on the disc).
 
 ## A job's id is a route

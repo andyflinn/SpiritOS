@@ -360,6 +360,7 @@ function installJobs(port, given) {
       };
       job._runAlive = true;
       if (endTimers.has(job.id)) { clearTimeout(endTimers.get(job.id)); endTimers.delete(job.id); }
+      if (job.app && job.app.job && job.app.job.state === 'end') updateJob(job.id, { app: {} });
       child.on('exit', function (code) {
         job._runAlive = false;
         if (endTimers.has(job.id)) clearTimeout(endTimers.get(job.id));

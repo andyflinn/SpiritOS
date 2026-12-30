@@ -131,38 +131,72 @@ const exitedIn = function (text) {
 };
 const endedIn = function (text) { return /"id":"spirit\.app\.zzlong"[^\n]*"state":"end"|"state":"end"[^\n]*"id":"spirit\.app\.zzlong"/.test(text); };
 const controlTicks = function (got, n) { return until(function () { return Promise.resolve(ticksOf(got.text, 'spirit.app.chat') >= n); }, 10000); };
-test.run('a one-shot app that is running ticks while its process lives, and the node stops its ticks within three seconds of its process ending, though its row stays', 0.9, async function () {
-  await handedOut;
-  if (!J.node || !J.node.up) return false;
+const LONG_STOP = path.join(J.marks, 'zzlong.stop');
+let longPlanted = null;
+function plantLong() {
+  if (longPlanted) return longPlanted;
+  longPlanted = (async function () {
+    await handedOut;
+    if (!J.node || !J.node.up || !J.run) return false;
+    const dir = path.join(J.run, 'spirit', 'app', 'zzlong');
+    fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
+    fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'Z', label: 'Zz Long', intrinsic: false }));
+    fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
+    fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+    fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');", "const fs = require('fs');", "const app = spirit.requireScript('spirit/server/app/script.js');",
+      'const DIR = ' + JSON.stringify(J.marks) + ';', 'const STOP = ' + JSON.stringify(LONG_STOP) + ';',
+      "app.serve({ run: { request: {}, reply: { started: true }, handler: function () { const w = fs.watch(DIR, function () { if (!fs.existsSync(STOP)) return; try { fs.unlinkSync(STOP); } catch (e) {  } w.close(); app.leave(0); }); return { started: true }; } } });", ''].join('\n'));
+    if (!(await untilApp(J.node.base, 'zzlong'))) return false;
+    return (await H.labCall(J.node.port, 'spirit.app.active', { key: appId('zzlong'), active: true })).status === 200;
+  }());
+  return longPlanted;
+}
+const stopLong = function () { fs.writeFileSync(LONG_STOP, 'stop'); };
+test.after(function () { try { stopLong(); } catch (e) {  } });
+const LIVING = { heard: null };
+test.run('a one-shot app that is running ticks while its process lives', 0.9, async function () {
+  if (!(await plantLong())) return false;
   const first = listenTicks();
+  LIVING.heard = first;
   const r = await H.labCall(J.node.port, 'spirit.app.zzlong.run', {});
   if (r.status !== 200) { first.stop(); return false; }
   await until(function () { return Promise.resolve(ticksOf(first.text, 'spirit.app.zzlong') >= 2); }, 6000);
-  const while_ = ticksOf(first.text, 'spirit.app.zzlong');
+  return ticksOf(first.text, 'spirit.app.zzlong') >= 2;
+}, { why: 'it starts a one-shot app that lives until the check tells it to leave and reads its ticks while it lives' });
+test.run('the node stops a one-shot app\'s ticks within three seconds of its process ending, though its row stays', 0.9, async function () {
+  const first = LIVING.heard;
+  if (!first || ticksOf(first.text, 'spirit.app.zzlong') < 2) { if (first) first.stop(); return false; }
+  stopLong();
   const gone = await until(function () { return Promise.resolve(exitedIn(first.text)); }, 12000);
-  first.stop();
-  const after = listenTicks();
+  const LONG_TICK = JSON.stringify({ id: 'spirit.app.zzlong', alive: true });
+  const from = first.text.lastIndexOf(LONG_TICK) + LONG_TICK.length;
+  const after = { get text() { return first.text.slice(from); } };
   await controlTicks(after, 3);
-  after.stop();
-  return (while_ >= 2 && gone && ticksOf(after.text, 'spirit.app.chat') >= 3 && ticksOf(after.text, 'spirit.app.zzlong') === 0) || false;
-}, { why: 'it starts a one-shot app that lives six seconds, reads its ticks while it lives, and after its exit while the planted server ticks three times' });
+  first.stop();
+  return (gone && ticksOf(after.text, 'spirit.app.chat') >= 3 && ticksOf(after.text, 'spirit.app.zzlong') === 0) || false;
+}, { why: 'it tells the app the check before started to leave, and reads the stream after its exit while the planted server ticks three times' });
 test.run('a one-shot app that runs again within two seconds of its process ending never has its row say end between the two runs', 0.9, async function () {
-  await handedOut;
-  if (!J.node || !J.node.up) return false;
+  if (!(await plantLong())) return false;
   const start = function () { return H.labCall(J.node.port, 'spirit.app.zzlong.run', {}); };
-  await until(function () { return streamedJobs(J.node.base).then(function (all) { const j = all.filter(function (x) { return x.id === 'spirit.app.zzlong'; })[0]; return !j || !!(j.app && j.app.job && j.app.job.state === 'end'); }); }, 15000);
   const heard = listenTicks();
   const a = await start();
   if (a.status !== 200) { heard.stop(); return false; }
-  if (!(await until(function () { return Promise.resolve(exitedIn(heard.text)); }, 12000))) { heard.stop(); return false; }
+  const alive = function (pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+  let pidA = 0;
+  await until(function () { return streamedJobs(J.node.base).then(function (all) { const j = all.filter(function (x) { return x.id === 'spirit.app.zzlong'; })[0]; pidA = j && j.data ? Number(j.data.pid) || 0 : 0; return pidA > 0 && alive(pidA); }); }, 6000);
+  stopLong();
+  if (!pidA || !(await until(function () { return Promise.resolve(!alive(pidA)); }, 8000))) { heard.stop(); return false; }
   const from = heard.text.length;
   const b = await start();
   if (b.status !== 200) { heard.stop(); return false; }
   const after = { get text() { return heard.text.slice(from); } };
   await until(function () { return Promise.resolve(ticksOf(after.text, 'spirit.app.zzlong') >= 2); }, 6000);
   heard.stop();
-  return (ticksOf(after.text, 'spirit.app.zzlong') >= 2 && !endedIn(after.text)) || false;
-}, { why: 'it runs a six second app, runs it again as soon as its process exits, and reads its row until the second run ticked twice, past the two seconds the end waits' });
+  const verdict = (ticksOf(after.text, 'spirit.app.zzlong') >= 2 && !endedIn(after.text)) || false;
+  stopLong();
+  return verdict;
+}, { why: 'it runs an app until the check tells it to leave, runs it again as soon as its process exits, and reads its row until the second run ticked twice, past the two seconds the end waits' });
 test.after(function () {
   try { if (J.marks) fs.rmSync(J.marks, { recursive: true, force: true }); } catch (e) {  }
 });
