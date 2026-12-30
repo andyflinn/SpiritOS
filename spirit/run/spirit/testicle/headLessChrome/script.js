@@ -528,7 +528,8 @@ async function standInOn(node, appId, answers, test) {
   P.plant(rel, standInText(answers));
   await toggle();
   const first = verbs[0];
-  const up = !first || await until(function () { return asked(first).then(function (r) { return r.status === 200 && r.text === JSON.stringify(answers[first]); }); }, 30000);
+  let undeclared = false;
+  const up = !first || (await until(function () { return asked(first).then(function (r) { if (r.body && r.body.code === 'no-such-verb') { undeclared = true; return true; } return r.status === 200 && r.text === JSON.stringify(answers[first]); }); }, 30000) && !undeclared);
   let undone = false;
   const undo = async function () { if (undone) return; undone = true; P.restore(); await toggle(); if (first) await until(function () { return asked(first).then(function (r) { return r.status !== 0 && !/app-not-running/.test(r.text) && r.text !== JSON.stringify(answers[first]); }); }, 30000); };
   if (test && typeof test.after === 'function') test.after(undo);
