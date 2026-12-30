@@ -201,7 +201,7 @@ test.run('a node that does not answer when a run asks for it is said on the worl
   const w = await askedWorld();
   if (!w.said.ask) return false;
   const note = require('path').join(LAB_NODES, require('path').basename(require('path').dirname(require('path').dirname(w.said.run))) + '.pid');
-  const pid = Number(require('fs').readFileSync(note, 'utf8').trim());
+  const pid = Number(require('fs').readFileSync(note, 'utf8').trim().split(/\s+/)[0]);
   if (!pid) return false;
   try { process.kill(pid, 'SIGKILL'); } catch (e) { return false; }
   const got = await w.by('run three');
@@ -267,7 +267,7 @@ test.run('handed a node and a Chrome, scratchNode and providedPage start neither
 const RS = {};
 const HANDOFF = [];
 const keyIn = function (run) { try { return JSON.parse(require('fs').readFileSync(require('path').join(run, 'spirit', 'state', 'identity.json'), 'utf8')).publicKey || ''; } catch (e) { return ''; } };
-const pidOf = function (n) { const L = spirit.requireScript('spirit/testicle/labNodes/script.js'); try { return require('fs').readFileSync(require('path').join(L.NODES, require('path').basename(n.root) + '.pid'), 'utf8').trim(); } catch (e) { return ''; } };
+const pidOf = function (n) { const L = spirit.requireScript('spirit/testicle/labNodes/script.js'); try { return require('fs').readFileSync(require('path').join(L.NODES, require('path').basename(n.root) + '.pid'), 'utf8').trim().split(/\s+/)[0]; } catch (e) { return ''; } };
 const answersAt = function (base) { return H.labCall(new URL(base).port, 'spirit.branch').then(function (r) { return r.status === 200; }); };
 test.after(async function () {
   if (!RS.n || !RS.n.base) return;
