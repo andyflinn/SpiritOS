@@ -1309,7 +1309,7 @@ function wholeLab(a) {
   job.wholeLab = true;
   dropWorld();
   armLimit(job, jobLimitMs());
-  return { started: true };
+  return worldGone.then(function () { return { started: true }; });
 }
 
 

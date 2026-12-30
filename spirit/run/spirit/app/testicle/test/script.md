@@ -27,14 +27,13 @@ an old file left, a moved file missing, the engine left inside the server.
 
 - Every manifest.json under spirit/app/testicle (testicle and the job it owns, publishdata; gaps runs inside testicle and has none) says `intrinsic: true`: whatever testicle owns is intrinsic.
 
-## The lab verbs
+## No lab verbs
 
-- `lab.hand { files }` (a textMap of the files to plant), `lab.give { id }` (a word, the slot) each answer one slot: id, state, holder, port, folder, since, typed as the lab type holds them. No `op`, no other member; `lab.get` is not a verb.
-- Owner only until granted, and the lease, the wait when the lab is full and the refusal of a slot not in the lab object are the lab module's tests, not this one's.
+- `lab.get`, `lab.hand` and `lab.give` are not verbs, and no `.json` of them is left.
 
 ## suite.whole.lab, and suite.set without requires
 
-- `suite.whole.lab { suite }` answers `{ started }`: the running suite asks for the whole lab; its request type is spirit/type/object/suiteWholeLabAsk, its reply spirit/type/object/started.
+- `suite.whole.lab { suite }` answers `{ started }` once the world's node and Chrome have exited, so every lab node is free: the running suite asks for the whole lab; its request type is spirit/type/object/suiteWholeLabAsk, its reply spirit/type/object/started.
 - `suite.set` declares script, suite, success and reason?; it takes no requires, a script's requires being what its own code names.
 
 ## setup, a setup check starts
