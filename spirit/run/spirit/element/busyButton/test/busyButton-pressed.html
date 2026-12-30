@@ -15,7 +15,7 @@ var heard = { errors: 0, unhandled: 0 };
 window.addEventListener('error', function () { heard.errors += 1; });
 window.addEventListener('unhandledrejection', function () { heard.unhandled += 1; });
 window.pressed = function () {
-  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function settle() { return new Promise(function (r) { setTimeout(r, 0); }); }
   var sheetsBefore = document.styleSheets.length;
   var stylesBefore = document.querySelectorAll('style').length;
   return Promise.resolve().then(function () { return spirit.requireScript('spirit/element/busyButton/script.js'); }).catch(function () { return null; }).then(function (E) {
@@ -57,40 +57,40 @@ window.pressed = function () {
     var b = E.create(host, { label: 'Ask', title: 'ask the provider', className: 'my-ask', run: function () { runs += 1; return new Promise(function (r) { letGo = r; }); } });
     out.create = { button: !!b && b.tagName === 'BUTTON' && b.type === 'button', appended: host.lastElementChild === b, title: b && b.title, className: b && b.className, before: look(b) };
     b.click();
-    return wait(150).then(function () {
+    return settle().then(function () {
       out.waiting = look(b);
       out.waiting.runs = runs;
       // A second press while it waits: a click, and an event dispatched as a script would.
       b.click();
       b.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-      return wait(100);
+      return settle();
     }).then(function () {
       out.secondPress = runs;
       if (letGo) letGo({ ok: true });
-      return wait(150);
+      return settle();
     }).then(function () {
       out.answered = look(b);
       b.click();
-      return wait(100);
+      return settle();
     }).then(function () {
       out.again = runs;
       if (letGo) letGo({ ok: true });
-      return wait(100);
+      return settle();
     }).then(function () {
       // Refused: the request's promise rejects.
       var refuse = null;
       var r = E.create(host, { label: 'Grant', run: function () { return new Promise(function (res, rej) { refuse = rej; }); } });
       r.click();
-      return wait(100).then(function () {
+      return settle().then(function () {
         out.refusedWaiting = look(r);
         if (refuse) refuse(new Error('owner only'));
-        return wait(150);
+        return settle();
       }).then(function () { out.refused = look(r); });
     }).then(function () {
       // Thrown: run throws as it is called.
       var t = E.create(host, { label: 'Throw', run: function () { throw new Error('thrown'); } });
       t.click();
-      return wait(150).then(function () { out.thrown = look(t); });
+      return settle().then(function () { out.thrown = look(t); });
     }).then(function () {
       // No promise: run answers at once.
       var nowRuns = 0;
@@ -101,7 +101,7 @@ window.pressed = function () {
       // A second press at once is a press of its own: no busy mark of a request with no answer to wait for swallows it.
       n.click();
       out.nowRuns = nowRuns;
-      return wait(150).then(function () { out.atOnce = look(n); });
+      return settle().then(function () { out.atOnce = look(n); });
     }).then(function () {
       // attach: a button already in the page, its own text the label.
       var drawn = document.createElement('button'); drawn.type = 'button'; drawn.textContent = 'Reload';
@@ -110,10 +110,10 @@ window.pressed = function () {
       var same = E.attach(drawn, { run: function () { return new Promise(function (r) { hold = r; }); } });
       out.attach = { same: same === drawn };
       drawn.click();
-      return wait(100).then(function () {
+      return settle().then(function () {
         out.attach.waiting = look(drawn);
         if (hold) hold();
-        return wait(150);
+        return settle();
       }).then(function () { out.attach.answered = look(drawn); });
     }).then(function () {
       out.sheets = { before: sheetsBefore, after: document.styleSheets.length, stylesBefore: stylesBefore, stylesAfter: document.querySelectorAll('style').length };
