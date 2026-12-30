@@ -53,10 +53,11 @@ test.run('a code block is coloured by the CodeMirror mode of its language', 0.2,
 test.run('raw html in the text is shown as text and never run: no tag of it is made, no script runs', 0.2, async function () {
   if (!X.ready) return false;
   const raw = '<b id="zzBold">bold</b> and <img src="x" onerror="window.zzRan = 1"> and <script>window.zzRan = 2</script>';
-  const r = await ev('(' + MOUNT('zzB', raw).slice(0, -1) + ').then(function () { return new Promise(function (ok) { setTimeout(function () { var c = document.getElementById("zzB");' +
-    ' ok({ tags: !!c.querySelector("b, img, script"), ran: window.zzRan === undefined ? "" : String(window.zzRan), shown: c.textContent.indexOf("<b id=") !== -1 && c.textContent.indexOf("<script>") !== -1 }); }, 500); }); }))');
+  const r = await ev('(' + MOUNT('zzB', raw).slice(0, -1) + ').then(function () { var c = document.getElementById("zzB");' +
+    ' return Promise.all(Array.prototype.map.call(c.querySelectorAll("img"), function (i) { return i.complete ? null : new Promise(function (done) { i.addEventListener("load", done); i.addEventListener("error", done); }); })).then(function () {' +
+    ' return { tags: !!c.querySelector("b, img, script"), ran: window.zzRan === undefined ? "" : String(window.zzRan), shown: c.textContent.indexOf("<b id=") !== -1 && c.textContent.indexOf("<script>") !== -1 }; }); }))');
   return (!!r && r.tags === false && r.ran === '' && r.shown === true) || false;
-}, { why: 'it waits for an image that cannot load to fail' });
+}, { why: 'it waits for any image it made to load or fail' });
 const FILLED = function (flex) {
   return '(function () { var c = document.createElement("div"); c.id = "zzFill' + flex + '"; c.style.cssText = "width:600px;height:400px;display:flex;' + (flex === 'Col' ? 'flex-direction:column;' : '') + '"; document.body.appendChild(c);' +
     ' return window.spirit.readyPromise.then(function () { return spirit.requireScript(' + JSON.stringify(PLACE) + '); }).then(function (E) { E.create(c, { text: "# short" });' +

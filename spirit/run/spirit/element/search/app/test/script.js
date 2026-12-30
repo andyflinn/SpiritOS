@@ -65,9 +65,9 @@ test.run('a press hands the row to pick', 0.2, async function () {
 }, { why: 'it waits for the press to reach pick' });
 test.run('refresh asks again', 0.2, async function () {
   if (!text) return false;
-  const refreshed = await chrome.evaluate('(function () { var n = window.asked.length; window.list.refresh(); return new Promise(function (r) { setTimeout(function () { r(window.asked.length > n); }, 500); }); }())');
+  const refreshed = await chrome.evaluate('(function () { var n = window.asked.length; window.list.refresh(); return new Promise(function (r) { (function go() { if (window.asked.length > n) r(true); else setTimeout(go, 10); }()); }); }())');
   return refreshed === true ? true : false;
-}, { why: 'it refreshes and waits 500 ms for the ask' });
+}, { why: 'it refreshes and waits for the ask' });
 test.run('destroy empties its host', 0.2, async function () {
   if (!text) return false;
   const empty = await chrome.evaluate('(function () { window.list.destroy(); return document.getElementById("under-test").children.length === 0; }())');
