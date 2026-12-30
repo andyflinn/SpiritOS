@@ -151,6 +151,11 @@ const REACH = [
   "const test = " + REPORTER + ";",
   "test.run('reach, its script loads a file of its test folder by a built path', 0.2, function () { return spirit.requireScript('spirit/zzprobe/reach.js').helped === true; });",
 ].join('\n');
+const PAGE = [
+  "'use strict';",
+  "const test = " + REPORTER + ";",
+  "test.run('page, it passes in node while its page throws and loads a file of a test folder', 0.2, function () { return true; });",
+].join('\n');
 const BARE = [
   "'use strict';",
   "const test = " + REPORTER + ";",
@@ -289,6 +294,7 @@ function probeTree(port) {
   put('spirit/zzprobe/test/early.js', EARLY);
   put('spirit/zzprobe/test/bare.js', BARE);
   put('spirit/zzprobe/test/reach.js', REACH);
+  put('spirit/zzprobe/test/page.js', PAGE);
   put('spirit/zzprobe/reach.js', "'use strict';\nmodule.exports = { helped: require(['.', 'test', 'helper.js'].join('/')).helps === true };\n");
   put('spirit/zzprobe/test/helper.js', "'use strict';\nmodule.exports = { helps: true };\n");
   put('spirit/zzprobe/test/awake.js', AWAKE);
@@ -709,6 +715,7 @@ test.run('each script\'s suite.set reaches the node after every result of that s
 });
 test.after(function () {
   try { if (W.node) W.node.close(); } catch (e) {  }
+  [W.dirtyChrome, W.cleanChrome].forEach(function (c) { try { if (c) c.close(); } catch (e) {  } });
   [W.tree].forEach(function (t) { try { if (t) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(t); } catch (e) {  } });
 });
 
@@ -751,6 +758,70 @@ test.run('a suite whose production code loads nothing of a test folder gets that
   const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/bare.js');
   const rows = ((W.node && W.node.sets) || []).filter(function (a) { return a && a.suite === 'spirit/zzprobe/test/bare.js' && a.test === REACH_ROW; });
   return (run.code === 0 && markIn(run.out, REACH_ROW) === '✅' && rows.length >= 1 && rows.every(function (r) { return r.verified === true; })) || false;
+}, { why: 'it runs a planted suite as a process' });
+function fakeChrome(answer) {
+  const crypto = require('crypto');
+  const srv = http.createServer(function (req, res) {
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify([{ type: 'page', webSocketDebuggerUrl: 'ws://127.0.0.1:' + srv.address().port + '/page' }]));
+  });
+  srv.on('upgrade', function (req, sock) {
+    const accept = crypto.createHash('sha1').update(String(req.headers['sec-websocket-key']) + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+    sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
+    let buf = Buffer.alloc(0);
+    sock.on('error', function () {  });
+    sock.on('data', function (d) {
+      buf = Buffer.concat([buf, d]);
+      while (buf.length >= 2) {
+        const op = buf[0] & 15;
+        let len = buf[1] & 127;
+        let at = 2;
+        if (len === 126) { if (buf.length < 4) return; len = buf.readUInt16BE(2); at = 4; }
+        const mask = (buf[1] & 128) ? buf.slice(at, at + 4) : null;
+        if (mask) at += 4;
+        if (buf.length < at + len) return;
+        const body = Buffer.from(buf.slice(at, at + len));
+        if (mask) for (let i = 0; i < body.length; i++) body[i] ^= mask[i & 3];
+        buf = buf.slice(at + len);
+        if (op === 8) { sock.end(); return; }
+        if (op !== 1) continue;
+        let o = null; try { o = JSON.parse(body.toString()); } catch (e) { o = null; }
+        if (!o) continue;
+        const out = Buffer.from(JSON.stringify({ id: o.id, result: { result: { value: answer(String((o.params && o.params.expression) || '')) } } }));
+        const head = out.length < 126 ? Buffer.from([129, out.length]) : Buffer.from([129, 126, out.length >> 8, out.length & 255]);
+        sock.write(Buffer.concat([head, out]));
+      }
+    });
+  });
+  return new Promise(function (resolve) { srv.listen(0, '127.0.0.1', function () { resolve(srv); }); });
+}
+const PAGE_SUITE = 'spirit/zzprobe/test/page.js';
+const PAGE_CHECK = 'page, it passes in node while its page throws and loads a file of a test folder';
+function dirtyPage(expr) {
+  if (/"errors"/.test(expr)) return JSON.stringify([{ at: 0, what: 'Error: zz planted page throw' }]);
+  if (/"loads"/.test(expr)) return JSON.stringify([{ at: 0, file: 'spirit/zzprobe/test/helper.js', stack: 'Error\n    at root.fetch (<anonymous>:1:1)\n    at load (http://127.0.0.1:1/spirit/zzprobe/pagereach.js:1:1)' }]);
+  return '[]';
+}
+function pageRun() {
+  if (!W.pageRun) W.pageRun = fakeChrome(dirtyPage).then(function (c) { W.dirtyChrome = c; return runSuite(W.tree.run, PAGE_SUITE, [], { SPIRIT_CHROME_PORT: String(c.address().port) }); });
+  return W.pageRun;
+}
+const pageRows = function (title) { return ((W.node && W.node.sets) || []).filter(function (a) { return a && a.suite === PAGE_SUITE && a.test === title; }); };
+test.run('a check during which a page throws is red, and the page\'s error is printed', 0.6, async function () {
+  const run = await pageRun();
+  const rows = pageRows(PAGE_CHECK);
+  return (run.code !== 0 && markIn(run.out, PAGE_CHECK) === '❌' && /a page threw during .*zz planted page throw/.test(run.out) && rows.length === 1 && rows[0].verified === false) || false;
+}, { why: 'it runs a planted suite as a process' });
+test.run('a page in which a production script loads a file of a test folder gets that row red, naming both files', 0.6, async function () {
+  const run = await pageRun();
+  const rows = pageRows(REACH_ROW);
+  return (markIn(run.out, REACH_ROW) === '❌' && /spirit\/zzprobe\/pagereach\.js loads spirit\/zzprobe\/test\/helper\.js/.test(run.out) && rows.length === 1 && rows[0].verified === false) || false;
+}, { why: 'it runs a planted suite as a process' });
+test.run('a page that throws nothing and loads no file of a test folder leaves the check and that row green', 0.6, async function () {
+  const c = await fakeChrome(function () { return '[]'; });
+  W.cleanChrome = c;
+  const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/bare.js', [], { SPIRIT_CHROME_PORT: String(c.address().port) });
+  return (run.code === 0 && markIn(run.out, REACH_ROW) === '✅' && markIn(run.out, 'bare, it passes and puts no name anywhere') === '✅') || false;
 }, { why: 'it runs a planted suite as a process' });
 test.run('a suite that waits only for conditions, an until among them, under limits it clears, and pauses under 100 ms, gets that row green', 0.6, async function () {
   const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/awake.js');

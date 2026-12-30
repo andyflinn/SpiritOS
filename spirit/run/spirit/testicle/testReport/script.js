@@ -151,7 +151,7 @@ const reached = [];
     try { target = relOf(Module._resolveFilename(id, this)); } catch (e) { target = ''; }
     if (target && P.isUnderTest(target) && target !== SUITE_FILE) {
       const by = callerOf(this);
-      if (by && by !== SUITE_FILE && !P.isUnderTest(by)) reached.push(by + ' loads ' + target);
+      if (by && by !== SUITE_FILE && !P.isUnderTest(by) && !P.isRunner(by)) reached.push(by + ' loads ' + target);
     }
     return plain.apply(this, arguments);
   };
@@ -222,39 +222,60 @@ function setterInStack(stack) {
   }
   return '';
 }
-function pageAsk(ws, expr) {
+function pageAsk(ws, exprs) {
   return new Promise(function (resolve) {
     let sock = null;
-    const done = function (v) { try { if (sock) sock.close(); } catch (e) {  } resolve(v); };
-    const cap = ownTimeout(function () { done(null); }, PAGE_ASK_MS);
-    try { sock = new WebSocket(ws); } catch (e) { clearTimeout(cap); return resolve(null); }
-    sock.onerror = function () { clearTimeout(cap); done(null); };
-    sock.onopen = function () { sock.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { expression: expr, returnByValue: true } })); };
-    sock.onmessage = function (m) { let o = null; try { o = JSON.parse(String(m.data)); } catch (e) { o = null; } if (!o || o.id !== 1) return; clearTimeout(cap); done(o.result && o.result.result ? o.result.result.value : null); };
+    const said = exprs.map(function () { return null; });
+    let left = exprs.length;
+    const done = function () { try { if (sock) sock.close(); } catch (e) {  } resolve(said); };
+    const cap = ownTimeout(done, PAGE_ASK_MS);
+    try { sock = new WebSocket(ws); } catch (e) { clearTimeout(cap); return resolve(said); }
+    sock.onerror = function () { clearTimeout(cap); done(); };
+    sock.onopen = function () { exprs.forEach(function (expr, k) { sock.send(JSON.stringify({ id: k + 1, method: 'Runtime.evaluate', params: { expression: expr, returnByValue: true } })); }); };
+    sock.onmessage = function (m) {
+      let o = null; try { o = JSON.parse(String(m.data)); } catch (e) { o = null; }
+      if (!o || !(o.id >= 1 && o.id <= exprs.length) || said[o.id - 1] !== null) return;
+      said[o.id - 1] = o.result && o.result.result ? o.result.result.value : '[]';
+      if (--left === 0) { clearTimeout(cap); done(); }
+    };
   });
 }
-async function pageTimers(since) {
+const PAGE_KINDS = ['timers', 'errors', 'loads'];
+async function pageWatch(since) {
+  const out = { timers: [], errors: [], loads: [] };
   const port = process.env.SPIRIT_CHROME_PORT;
-  if (!port) return [];
+  if (!port) return out;
   let list = [];
-  try { list = await fetch('http://127.0.0.1:' + port + '/json/list').then(function (r) { return r.json(); }); } catch (e) { return []; }
-  const out = [];
+  try { list = await fetch('http://127.0.0.1:' + port + '/json/list').then(function (r) { return r.json(); }); } catch (e) { return out; }
   for (const p of (Array.isArray(list) ? list : []).filter(function (x) { return x && x.type === 'page' && x.webSocketDebuggerUrl; })) {
-    const said = await pageAsk(p.webSocketDebuggerUrl, WATCH.pageRead(since));
-    let rows = [];
-    try { rows = JSON.parse(String(said || '[]')); } catch (e) { rows = []; }
-    (Array.isArray(rows) ? rows : []).forEach(function (r) { out.push(r); });
+    const said = await pageAsk(p.webSocketDebuggerUrl, PAGE_KINDS.map(function (k) { return WATCH.pageRead(since, k); }));
+    PAGE_KINDS.forEach(function (k, i) {
+      let rows = [];
+      try { rows = JSON.parse(String(said[i] || '[]')); } catch (e) { rows = []; }
+      (Array.isArray(rows) ? rows : []).forEach(function (r) { out[k].push(r); });
+    });
   }
   return out;
 }
-async function watchedSleeps(t) {
+async function watchedPages(t) {
   if (!t || !t.startedAt) return;
   const to = t.endedAt || Date.now();
-  const seen = watched.timers(t.startedAt).concat(await pageTimers(t.startedAt));
-  seen.forEach(function (r) {
+  const page = await pageWatch(t.startedAt);
+  watched.timers(t.startedAt).concat(page.timers).forEach(function (r) {
     if (!r || Number(r.at) > to || Number(r.ms) < SLEEP_MS) return;
     const at = setterInStack(r.stack);
     if (at === EVALUATED || (at && testCode(at))) slept(t, Number(r.ms), at);
+  });
+  page.errors.forEach(function (r) {
+    if (!r || Number(r.at) > to) return;
+    t.verdict = { pass: false, crash: true };
+    process.stderr.write(ICON.ERROR + ' a page threw during ' + String(t.title) + ': ' + String(r.what || '').split('\n')[0] + '\n');
+  });
+  const P = SPIRIT.requireScript('spirit/path/script.js');
+  page.loads.forEach(function (r) {
+    if (!r || Number(r.at) > to) return;
+    const by = setterInStack(r.stack);
+    if (by && by !== EVALUATED && by !== SUITE_FILE && !P.isUnderTest(by) && !P.isRunner(by)) reached.push(by + ' loads ' + String(r.file));
   });
 }
 test.ranOut = function (ms) {
@@ -567,7 +588,7 @@ async function runAll() {
     if (seen[once]) { dupTitles[script] = true; held[script] = false; }
     if (firstSent && !firstLanded) { await firstSent; firstLanded = true; } else await new Promise(function (r) { ownImmediate(r); });
     if (titleProblem(title) || typeof t.severity !== 'number' || !(sev >= 0 && sev <= 1) || typeof t.body !== 'function') t.verdict = { pass: false, crash: true };
-    else { if (t.setup) await holdSilence(title); await one(t); await watchedSleeps(t); ranHere[script] = true; }
+    else { if (t.setup) await holdSilence(title); await one(t); await watchedPages(t); ranHere[script] = true; }
     seen[once] = true;
     const v = t.verdict || { pass: false };
     const severity = v.late ? LATE_SEVERITY : v.crash ? 0.7 : (sev >= 0 && sev <= 1 ? sev : 0.7);
