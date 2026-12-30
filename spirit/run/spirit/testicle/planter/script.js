@@ -110,14 +110,8 @@ function during(run, test, o) {
 function planted(fn, test) {
   return function (run) {
     const p = planter(run, test);
-    const rel = function (f) { return typeof f === 'string' ? p.inside(f) : null; };
-    fs.writeFileSync = function (f, data) { const r = rel(f); if (r === null) return real.writeFileSync.apply(fs, arguments); p.plant(r, data); };
-    fs.appendFileSync = function (f, data) { const r = rel(f); if (r === null) return real.appendFileSync.apply(fs, arguments); p.add(r, data); };
-    fs.copyFileSync = function (from, to) { const r = rel(to); if (r === null) return real.copyFileSync.apply(fs, arguments); p.plant(r, real.readFileSync(from)); };
-    fs.mkdirSync = function (d) { const r = rel(d); if (r === null) return real.mkdirSync.apply(fs, arguments); p.folder(r); };
-    fs.unlinkSync = function (f) { const r = rel(f); if (r === null) return real.unlinkSync.apply(fs, arguments); p.remove(r); };
-    fs.rmSync = function (f) { const r = rel(f); if (r === null || !real.existsSync(f) || real.statSync(f).isDirectory()) return real.rmSync.apply(fs, arguments); p.remove(r); };
-    try { return fn(run); } finally { ['writeFileSync', 'appendFileSync', 'copyFileSync', 'mkdirSync', 'unlinkSync', 'rmSync'].forEach(function (k) { fs[k] = real[k]; }); }
+    route(p);
+    try { return fn(run); } finally { unroute(); }
   };
 }
 
