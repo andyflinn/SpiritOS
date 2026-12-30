@@ -51,8 +51,9 @@
         seen = false;
         stamp = j.updatedAt;
         endText = j.status === 'failed' ? (quiet ? 'failed' : 'failed: ' + String((c && c.text) || j.error || '')) : j.status === 'completed' ? 'finished' : 'cancelled';
-        endUntil = Date.now() + 5000;
-        endTimer = setTimeout(function () { endTimer = null; endText = ''; paint(); }, 5000);
+        endUntil = Math.min(Date.now(), Number(j.updatedAt) || Date.now()) + 5000;
+        if (endTimer) clearTimeout(endTimer);
+        endTimer = setTimeout(function () { endTimer = null; endText = ''; paint(); }, Math.max(0, endUntil - Date.now()));
       }
       var m = !ended && !quiet ? String((c && c.text) || '') : '';
       var shown = endText && Date.now() < endUntil;
