@@ -43,7 +43,6 @@ var ANSWER_MAX = Math.floor(SEALED_MAX / 2);
 
 var CACHE_MAX_PAGE = 1024 * 1024;
 var CACHE_MAX_NODE = 16 * 1024 * 1024;
-var MAX_LAB_NODES = 8;
 
 
 function fitsSealed(text) {
@@ -120,7 +119,6 @@ var limitsApi = {
   ANSWER_MAX: ANSWER_MAX,
   CACHE_MAX_PAGE: CACHE_MAX_PAGE,
   CACHE_MAX_NODE: CACHE_MAX_NODE,
-  MAX_LAB_NODES: MAX_LAB_NODES,
   fitsSealed: fitsSealed,
   WIRE_OVERHEAD: WIRE_OVERHEAD,
   WIRE_HEADROOM: WIRE_HEADROOM,

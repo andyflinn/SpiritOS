@@ -164,7 +164,8 @@ test.run('freeTree frees the lab node and deletes nothing: its tree is still the
   return (!!r.first && r.again === r.first && r.tree === true) || false;
 }, { why: 'a child process takes and frees a lab tree' });
 test.run('no lab node is left running once its holder ended', 0.2, async function () {
-  const left = function () { return NOTED().filter(function (n) { const p = notedPids(n); return living(p[0]) && !living(p[1]); }); };
+  const others = SPIRIT.requireScript('spirit/testicle/labNodes/script.js').OTHERS.node;
+  const left = function () { return NOTED().filter(function (n) { return others.indexOf(n.replace(/\.pid$/, '')) !== -1 && living(notedPids(n)[0]); }); };
   return !!(await until(function () { return Promise.resolve(left().length === 0); }, 5000)) || false;
 });
 const LAB_GIT = path.join(SPIRIT.requireScript('spirit/testicle/labNodes/script.js').LAB_REPO, '.git');
@@ -182,8 +183,7 @@ test.run('with a git lock left in lab\'s repo and no git running, lab still hand
 }, { why: 'a child process asks lab for a tree' });
 const heldByOthers = function (n) {
   if ((process.env.SPIRIT_MOUNT_RUN || '').split(/[\\/]/).indexOf(n) !== -1) return true;
-  const p = notedPids(n + '.pid');
-  return living(p[0]) && (!p[1] || living(p[1]));
+  return living(notedPids(n + '.pid')[0]);
 };
 test.run('a git lock left in every free personal node\'s repo: lab still hands one out, its lock gone; held nodes are not touched', 0.4, async function () {
   const P = SPIRIT.requireScript('spirit/testicle/labNodes/script.js').POOLS;

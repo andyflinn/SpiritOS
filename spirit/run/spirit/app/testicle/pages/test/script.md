@@ -11,7 +11,7 @@ No hook: the page is a file. Its test is `./script.js`; the module is `../script
 
 ### What its test must try to break
 
-On a held lab node: the mount page is served as 200 text/html; a page opened with a module mounts it and reports mounted; a module with no file, or one that climbs out of `spirit/`, reports failed. These checks, and the report checks below, borrow lab nodes and open Chrome pages, so they run in the restart suite, `spirit/testicle/restart/test/script.js`, under this script: these start/stop checks run there, not this whole suite.
+On the provided node: the mount page is served as 200 text/html; a page opened with a module mounts it and reports mounted; a module with no file, or one that climbs out of `spirit/`, reports failed. These checks, and the report checks below, use the provided node and open Chrome pages, so they run in the restart suite, `spirit/testicle/restart/test/script.js`, under this script: these start/stop checks run there, not this whole suite.
 
 ## The report tells the classifier what it needs
 

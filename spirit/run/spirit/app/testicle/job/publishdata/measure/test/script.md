@@ -27,27 +27,24 @@ its test is `./script.js`.
 
 ## setup(lab, say)
 
-All six lab nodes and the relay are started at the beginning and shut down at the very end. The tests test only the
-setup and instrumentation: all six nodes can send one card request to all others, and no more transactions.
+All six lab nodes and the relay are started at the beginning of publishdata and shut down at its very end. Measure is part of publishdata, a performance snapshot that uses the lab, not a test.
 
 - Starts the six lab nodes at once, and the lab relay as soon as node a is up; says 'six lab nodes and the lab relay are up'.
 - Node a claims the relay as its owner; b to f each take a seat with an invite a minted; each seat is said.
 - Every node sends one card request through the relay to each of the five others, and each answers; said per node.
-- Answers `{ nodes, relay, packet, release }`; `release` stops them all and frees their locks.
+- Answers `{ nodes, relay, packet, release }`; `release` stops them all and removes their pid files.
 - `measure` runs on it. The six nodes are one stranger address on 127.0.0.1 to the relay; its stranger pause starts at 20 ms, so
   their seats are not held off.
 
 ## What the suite judges
 
-- The setup only, one check per step it says, and that `release` frees every lock. No round, no member cost: the full
-  measurement is publishdata's, not its suite's.
+- It starts no node and no relay: the setup and the measurement are publishdata's, not its suite's.
 - The pure parts: what is exported, `rssOf` of its own process, and `plan()` with and without a divisor.
 
 ## What would be a fault
 
 - A memory figure of 0 for a running process, or one for a process that is gone.
 - A median above its worst, a crypto share of 0 or above the request it is a share of.
-- A lab node or relay still held after it answered.
 - A figure taken from the node that started publishdata, or from a live relay.
 
 ## The 120/720 measurement
@@ -69,7 +66,3 @@ setup and instrumentation: all six nodes can send one card request to all others
 
 The relay process's processor time is read before and after each round. Every round carries `relay`, the relay's processor
 time over the round divided by its posts, in ms, above 0.
-
-## The whole lab
-
-It calls `test.wholeLab()` at its top: testicle shuts its shared test node and Chrome before its first test and lets it go five minutes silent, so its RAM numbers are its own nodes' alone; testicle names no suite for it.

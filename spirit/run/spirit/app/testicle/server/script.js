@@ -3,7 +3,6 @@
 
 const appServer = spirit.requireScript('spirit/server/app/script.js');
 const engine = spirit.requireScript('spirit/app/testicle/engine/script.js');
-const lab = spirit.requireScript('spirit/app/testicle/lab/script.js');
 const gaps = spirit.requireScript('spirit/app/testicle/gaps/script.js').open({
   run: spirit.runRoot,
   publish: function (said) { appServer.publish({ testicle: said }); },
@@ -42,8 +41,6 @@ appServer.serve(module.exports = {
   },
   'exposed.set': verb(function (a) { return engine.exposedSet(a); }),
   'exposed.get': verb(function (a) { return engine.exposedGet(a); }),
-  'lab.hand': { accepts: anObject, handler: function (a, caller) { return lab.hand(a, caller); } },
-  'lab.give': verb(function (a) { return lab.give(a); }),
   'script.json.clear': {
     accepts: anObject,
     handler: function () { return engine.clearScriptJson(); },

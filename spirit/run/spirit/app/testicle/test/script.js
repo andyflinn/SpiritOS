@@ -27,10 +27,7 @@ const SHAPES = {
   'script.hold': ['script holder?', 'holder'],
 };
 const TABLE_VERBS = Object.keys(SHAPES);
-const LAB_SLOT = 'id state holder port folder since';
-const LAB = { 'lab.hand': ['files', LAB_SLOT], 'lab.give': ['id', LAB_SLOT] };
-const LAB_VERBS = Object.keys(LAB);
-const VERBS = TABLE_VERBS.concat(LAB_VERBS, ['suite.whole.lab', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.all', 'run.red', 'script.json.clear', 'exposed.set', 'exposed.get', 'busy', 'preferences', 'run.all.cancel', 'permit', 'setup', 'gaps.run', 'gaps.due', 'gaps.reply', 'gaps.cancel']);
+const VERBS = TABLE_VERBS.concat(['suite.whole.lab', 'run.limit.get', 'run.limit.set', 'red', 'run', 'run.all', 'run.red', 'script.json.clear', 'exposed.set', 'exposed.get', 'busy', 'preferences', 'run.all.cancel', 'permit', 'setup', 'gaps.run', 'gaps.due', 'gaps.reply', 'gaps.cancel']);
 const OLD = ['script', 'suite', 'testicle', 'hold', 'script.classify', 'suite.success', 'testicle.set', 'testicle.title'];
 const KEY = { script: 'spirit/seal/script.js', suite: 'spirit/seal/test/script.js', test: 'a title' };
 
@@ -61,7 +58,7 @@ test.run("every rule is one of spirit.js's standard rules or a type's path, a tr
   });
   return bad === 0 || false;
 });
-test.run('script.js names exactly the nine table verbs, lab.hand and lab.give, suite.whole.lab, the run limits, red, run, runAll, run.red, scriptJson.clear, exposed.set, exposed.get, busy, preferences, run.all.cancel, permit, setup, gaps.run, gaps.due, gaps.reply and gaps.cancel', 0.2, function () {
+test.run('script.js names exactly the nine table verbs, suite.whole.lab, the run limits, red, run, runAll, run.red, scriptJson.clear, exposed.set, exposed.get, busy, preferences, run.all.cancel, permit, setup, gaps.run, gaps.due, gaps.reply and gaps.cancel', 0.2, function () {
   if (!W.api) return false;
   return W.names.slice().sort().join() === VERBS.slice().sort().join() || false;
 });
@@ -131,33 +128,9 @@ test.run("run takes a script and a suite, required, and a test's title, optional
     && refusedAs('run', { script: 'spirit/seal/script.js' }) === 'bad-request') || false;
 });
 
-const labDeclares = function (v) {
-  const j = jsonOf(v);
-  return (!!j && typeof j.description === 'string' && said(j.request) === LAB[v][0] && said(j.reply) === LAB[v][1].split(' ').sort().join(' ')) || false;
-};
-test.run('lab.hand.json declares files, a textMap of the files to plant, answering one slot of the lab', 0.4, function () {
-  const j = jsonOf('lab.hand');
-  return (labDeclares('lab.hand') && j.request.files === 'spirit/type/object/textMap/script.js') || false;
-});
-test.run('lab.give.json declares id, a word, the slot asked for, answering that slot', 0.4, function () {
-  const g = jsonOf('lab.give');
-  return (labDeclares('lab.give') && g.request.id === 'spirit/type/string/word/script.js') || false;
-});
-test.run('a lab slot answered by a lab verb is typed: id a word, port a count, since a UTC time', 0.4, function () {
-  return LAB_VERBS.every(function (v) {
-    const j = jsonOf(v);
-    return !!j && j.reply && j.reply.id === 'spirit/type/string/word/script.js' && j.reply.state === 'spirit/type/string/word/script.js' && j.reply.port === 'spirit/type/number/count/script.js' && j.reply.since === 'spirit/type/number/UTC/script.js';
-  }) || false;
-});
-test.run('the lab verbs take what a suite process or a job hands them, and refuse an op or a name they do not hold', 0.4, function () {
+test.run('no lab verb is left: lab.get, lab.hand and lab.give are not verbs and have no .json', 0.4, function () {
   if (!W.api) return false;
-  return (passes('lab.hand', { files: { 'a/b.js': 'x' } }) && passes('lab.give', { id: 'laba' }) &&
-    LAB_VERBS.every(function (v) { return refusedAs(v, { op: 'hand' }) === 'no-such-argument' || refusedAs(v, { op: 'hand' }) === 'bad-request'; }) &&
-    refusedAs('lab.give', {}) === 'bad-request' && refusedAs('lab.give', { id: 'laba', port: 5 }) === 'no-such-argument') || false;
-});
-test.run('lab.get is not a verb', 0.4, function () {
-  if (!W.api) return false;
-  return (W.names.indexOf('lab.get') === -1 && !jsonOf('lab.get')) || false;
+  return ['lab.get', 'lab.hand', 'lab.give'].every(function (v) { return W.names.indexOf(v) === -1 && !jsonOf(v); }) || false;
 });
 test.run('run.json, busy.json and preferences.json stay', 0.4, function () {
   return ['run', 'busy', 'preferences'].every(function (v) { return !!jsonOf(v); }) || false;

@@ -287,10 +287,11 @@ const PROCESSES = spirit.requireScript('spirit/app/testicle/engine/processes/scr
 let sweeping = Promise.resolve();
 let swept = null;
 function slotOf(f) { return f.replace(/\.pid$/, ''); }
+function worldOwns(r) { return !!(world && world.kid) && LAB.WORLD.node.concat(LAB.WORLD.relay).indexOf(slotOf(r.f)) !== -1; }
 function foldersIn(dir) { try { return dir ? fs.readdirSync(dir) : []; } catch (e) { return []; } }
 function nothingNew(records, folders) {
   return !!swept && folders.every(function (n) { return swept.folders.indexOf(n) !== -1; }) && records.every(function (r) {
-    return (r.holder && alive(r.holder) && swept.holders[slotOf(r.f)] === r.holder) || (r.pid && swept.pids.indexOf(r.pid) !== -1 && alive(r.pid));
+    return worldOwns(r) || (r.pid && swept.pids.indexOf(r.pid) !== -1 && alive(r.pid));
   });
 }
 function sweep(when) {
@@ -303,7 +304,7 @@ function sweepNow(when) {
     fs.readdirSync(LAB_NODES).filter(function (f) { return /\.pid$/.test(f) && LAB.POOLS.suite.indexOf(slotOf(f)) === -1; }).forEach(function (f) {
       const at = path.join(LAB_NODES, f);
       let said = []; try { said = fs.readFileSync(at, 'utf8').trim().split(/\s+/); } catch (e) { said = []; }
-      records.push({ f: f, at: at, pid: Number(said[0]) || 0, holder: Number(said[1]) || 0 });
+      records.push({ f: f, at: at, pid: Number(said[0]) || 0 });
     });
   } catch (e) {  }
   let profiles = '';
@@ -315,9 +316,7 @@ function sweepNow(when) {
   return PROCESSES.list().then(function (rows) {
     if (!rows) { logError('sweep ' + when + ': no list of the processes, nothing ended', null); return; }
     const spared = endLoiterers(when, records, profiles, rows);
-    const holders = Object.create(null);
-    records.forEach(function (r) { if (r.holder && spared(r.pid)) holders[slotOf(r.f)] = r.holder; });
-    swept = { folders: folders, holders: holders, pids: records.map(function (r) { return r.pid; }).filter(function (p) { return p && spared(p); }) };
+    swept = { folders: folders, pids: records.map(function (r) { return r.pid; }).filter(function (p) { return p && spared(p); }) };
   });
 }
 function endLoiterers(when, records, profiles, rows) {
@@ -332,7 +331,7 @@ function endLoiterers(when, records, profiles, rows) {
   above.push(process.ppid);
   const held = [];
   records.forEach(function (r) {
-    if (!r.pid || (above.indexOf(r.pid) === -1 && !(r.holder && mine.indexOf(r.holder) !== -1))) return;
+    if (!r.pid || (above.indexOf(r.pid) === -1 && !worldOwns(r))) return;
     held.push.apply(held, treeOf(r.pid, pairs));
   });
   const spare = mine.concat(beside, above, held);
@@ -514,7 +513,7 @@ function treeState(root) {
   return said.exitCode === 0 ? said.stdout : null;
 }
 async function suiteRun(sha) {
-  if (!SUITES.lab) SUITES.lab = await LAB.handOut('suite');
+  if (!SUITES.lab) SUITES.lab = await LAB.node(LAB.POOLS.suite[0]);
   const lab = SUITES.lab;
   const ready = async function () {
     const states = path.join(lab.run, 'spirit', 'state');

@@ -9,7 +9,7 @@ function checks(scriptPath, tools) {
   const fs = tools.fs || require('fs');
   const path = require('path');
   const SKIP = ['state', 'app-state', '.git', 'lab'];
-  const OWN = ['spirit/testicle/labNodes/', 'spirit/app/testicle/lab/', 'spirit/testicle/test/any/labNodeRules/'];
+  const OWN = ['spirit/testicle/labNodes/', 'spirit/testicle/test/any/labNodeRules/'];
   const A = 'la' + 'b';
   const B = 'no' + 'de';
   const NAMES = new RegExp('[\'"]' + A + '[\'"]\\s*,\\s*[\'"]' + B + '[\'"]|' + A + '[/\\\\]' + B + '(?![A-Za-z])');

@@ -15,7 +15,10 @@ function needLab() { if (!FOUND) throw new Error('no lab: neither ' + path.join(
 const LAB_REPO = path.join(LAB, 'repo');
 const NODES = path.join(LAB, 'node');
 const BRANCH = 'lab/snapshot';
-const POOLS = { node: ['personal1', 'personal2', 'personal3', 'personal4', 'personal5', 'personal6'], relay: ['relay1', 'relay2'], suite: ['suite1', 'suite2'] };
+const POOLS = { node: ['personal1', 'personal2', 'personal3', 'personal4', 'personal5', 'personal6'], relay: ['relay1', 'relay2'], suite: ['suite1'] };
+const NAMES = POOLS.node.concat(POOLS.relay, POOLS.suite);
+const WORLD = { node: ['personal1', 'personal2'], relay: ['relay1', 'relay2'] };
+const OTHERS = { node: ['personal3', 'personal4', 'personal5', 'personal6'], relay: ['relay1', 'relay2'] };
 
 const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 let gitBinary = '';
@@ -121,51 +124,17 @@ function snapshotNow() {
 }
 
 function pidPath(name) { return path.join(NODES, name + '.pid'); }
-function pidsOf(name) {
+function pidOf(name) {
   let said = ''; try { said = fs.readFileSync(pidPath(name), 'utf8').trim(); } catch (e) { said = ''; }
-  const parts = said.split(/\s+/);
-  return { node: Number(parts[0]) || 0, holder: Number(parts[1]) || 0 };
+  return Number(said.split(/\s+/)[0]) || 0;
 }
-function takenElsewhere(name) {
-  const p = pidsOf(name);
-  if (p.holder) return p.holder !== process.pid && alive(p.holder);
-  return !!p.node && alive(p.node);
-}
-function claim(name) {
-  for (let i = 0; i < 2; i += 1) {
-    try { fs.writeFileSync(pidPath(name), '0 ' + process.pid, { flag: 'wx' }); return true; } catch (e) { if (e.code !== 'EEXIST') throw e; }
-    if (takenElsewhere(name)) return false;
-    try { fs.unlinkSync(pidPath(name)); } catch (e) {  }
-  }
-  return false;
-}
-function take(kind, skip) {
-  if (!POOLS[kind]) throw new Error('no lab pool ' + kind);
-  const pool = POOLS[kind].filter(function (n) { return !skip || skip.indexOf(n) === -1; });
-  if (!pool.length) return '';
-  fs.mkdirSync(NODES, { recursive: true });
-  const name = pool.find(function (n) { return !held.has(n) && claim(n); }) || '';
-  if (name) return name;
-  if (pool.every(function (n) { return held.has(n); })) throw new Error('this test holds every lab ' + kind + ' (' + pool.join(', ') + ') and asks for one more: free one first');
-  throw new Error('every lab ' + kind + ' runs a node of another holder: ' + pool.map(function (n) { const p = pidsOf(n); return n + ' node ' + (p.node || 'none') + ' of ' + (p.holder || 'nobody'); }).join(', '));
-}
-const held = new Set();
-function release(name) {
-  stopNode(name);
-  try { fs.unlinkSync(pidPath(name)); } catch (e) {  }
-  held.delete(name);
-}
-process.on('exit', function () { Array.from(held).forEach(release); });
-
 function noteNode(name, pid) {
-  const was = pidsOf(name).holder;
-  const holder = was && was !== process.pid && alive(was) ? was : process.pid;
-  try { fs.writeFileSync(pidPath(name), String(pid) + ' ' + String(holder)); } catch (e) {  }
+  try { fs.writeFileSync(pidPath(name), String(pid)); } catch (e) {  }
 }
 function stopNode(name) {
-  const p = pidsOf(name);
-  if (p.node && alive(p.node)) spirit.requireScript('spirit/job/run/script.js').endTree(p.node);
-  try { if (p.holder && alive(p.holder)) fs.writeFileSync(pidPath(name), '0 ' + String(p.holder)); else fs.unlinkSync(pidPath(name)); } catch (e) {  }
+  const pid = pidOf(name);
+  if (pid && alive(pid)) spirit.requireScript('spirit/job/run/script.js').endTree(pid);
+  try { fs.unlinkSync(pidPath(name)); } catch (e) {  }
 }
 
 async function addWorktree(dir, sha) {
@@ -305,22 +274,19 @@ async function reset(name, sha) {
   return resetTree(name, dir, sha);
 }
 
-async function handOut(kind) {
-  needLab();
-  const sha = await snapshot();
-  const skip = [];
-  let last = null;
-  for (;;) {
-    const name = take(kind, skip);
-    if (!name) throw last || new Error('no lab node of ' + kind + ' could be reset');
-    held.add(name);
-    try {
-      const root = await reset(name, sha);
-      fs.writeFileSync(pidPath(name), '0 ' + String(process.pid));
-      return { name: name, root: root, run: path.join(root, 'spirit', 'run'), sha: sha,
-        started: function (pid) { noteNode(name, pid); }, release: function () { release(name); } };
-    } catch (e) { release(name); last = e; skip.push(name); console.error('lab: ' + name + ' could not be reset, the next node taken: ' + String(e && e.message || e).slice(0, 300)); }
-  }
+let gitTurn = Promise.resolve();
+function node(name) {
+  try { needLab(); } catch (e) { return Promise.reject(e); }
+  if (NAMES.indexOf(name) === -1) return Promise.reject(new Error('no lab node ' + name + ': the lab has ' + NAMES.join(', ')));
+  const made = gitTurn.then(async function () {
+    const sha = await snapshot();
+    fs.mkdirSync(NODES, { recursive: true });
+    const root = await reset(name, sha);
+    return { name: name, root: root, run: path.join(root, 'spirit', 'run'), sha: sha,
+      started: function (pid) { noteNode(name, pid); }, release: function () { stopNode(name); } };
+  });
+  gitTurn = made.then(null, function () { return null; });
+  return made;
 }
 
 function seatMembers(run, rows) {
@@ -329,4 +295,4 @@ function seatMembers(run, rows) {
   (rows || []).forEach(function (r) { store.members.put({ publicKey: r.publicKey, publicLabel: r.publicLabel || '', claimedAt: at }); });
   return (rows || []).length;
 }
-module.exports = { endInFolder: endInFolder, reset: reset, handOut: handOut, noteNode: noteNode, stopNode: stopNode, snapshot: snapshot, snapshotNow: snapshotNow, headNow: headNow, seatMembers: seatMembers, POOLS: POOLS, LAB: LAB, NODES: NODES, LAB_REPO: LAB_REPO, BRANCH: BRANCH, REPO: REPO, NESTED: NESTED, FOUND: FOUND };
+module.exports = { endInFolder: endInFolder, reset: reset, node: node, noteNode: noteNode, stopNode: stopNode, snapshot: snapshot, snapshotNow: snapshotNow, headNow: headNow, seatMembers: seatMembers, POOLS: POOLS, NAMES: NAMES, WORLD: WORLD, OTHERS: OTHERS, LAB: LAB, NODES: NODES, LAB_REPO: LAB_REPO, BRANCH: BRANCH, REPO: REPO, NESTED: NESTED, FOUND: FOUND };

@@ -95,6 +95,8 @@ function findChrome() {
 }
 
 let LAB_MODULE = null;
+const AS_WORLD = SPIRIT.requireScript('spirit/path/script.js').isStarted('spirit/testicle/headLessChrome/script.js') && process.argv.indexOf('--world') !== -1;
+process.on('exit', function () { if (LAB_MODULE) LAB.using.forEach(function (name) { LAB_MODULE.stopNode(name); }); });
 const LAB = {
   get: function () {
     if (LAB_MODULE) return LAB_MODULE;
@@ -104,7 +106,19 @@ const LAB = {
     return LAB_MODULE;
   },
   nested: false,
-  handOut: function (kind) { return LAB.get().handOut(kind).then(LAB.own); },
+  using: new Set(),
+  nodeOf: function (kind) {
+    const L = LAB.get();
+    const names = (AS_WORLD && !LAB.nested ? L.WORLD : L.OTHERS)[kind] || [];
+    const name = names.filter(function (x) { return !LAB.using.has(x); })[0];
+    if (!name) return Promise.reject(new Error('every lab ' + kind + ' of this run is in use: ' + names.join(', ')));
+    LAB.using.add(name);
+    return L.node(name).then(function (lab) {
+      const stop = lab.release;
+      lab.release = function () { LAB.using.delete(name); stop(); };
+      return LAB.own(lab);
+    }, function (e) { LAB.using.delete(name); throw e; });
+  },
   own: async function (lab) {
     if (LAB.nested) await syncChanged(RUN, lab);
     return lab;
@@ -247,7 +261,7 @@ async function handed(opts) {
 async function scratchNode(o) {
   const opts = o || {};
   if (process.env.SPIRIT_MOUNT_BASE && opts.shared === true) return handed(opts);
-  const lab = await LAB.handOut('node');
+  const lab = await LAB.nodeOf('node');
   const run = lab.run;
   trees.set(path.resolve(run), lab);
   (opts.servers || []).forEach(function (name) {
@@ -272,7 +286,7 @@ async function scratchNode(o) {
 
 const trees = new Map();
 async function scratchTree() {
-  const lab = await LAB.handOut('node');
+  const lab = await LAB.nodeOf('node');
   trees.set(path.resolve(lab.run), lab);
   return { root: lab.root, run: lab.run, name: lab.name, release: function () { trees.delete(path.resolve(lab.run)); lab.release(); } };
 }
@@ -306,7 +320,7 @@ function relayEnv(port, ask) { return Object.assign({}, process.env, { PORT: Str
 function relayAuth() { return SPIRIT.requireScript('spirit/relayAuth/script.js'); }
 async function scratchRelay(o) {
   const opts = o || {};
-  const lab = await LAB.handOut('relay');
+  const lab = await LAB.nodeOf('relay');
   const root = lab.root;
   const run = lab.run;
   const auth = relayAuth();
@@ -330,7 +344,7 @@ async function scratchFaceRelay(o) {
   const opts = o || {};
   const domain = opts.faceDomain || 'relay.example';
   const names = opts.members || ['harbour', 'quay'];
-  const lab = await LAB.handOut('relay');
+  const lab = await LAB.nodeOf('relay');
   const root = lab.root;
   const run = lab.run;
   const auth = relayAuth();
@@ -613,6 +627,7 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
     const relayOwner = relayAuth().generateIdentity('owner');
     const relays = { face: null, plain: null };
     const bringRelays = function () {
+      if (LAB.get().NESTED) return Promise.resolve();
       return Promise.all([
         scratchFaceRelay({ members: [], faceDomain: 'localhost', ownerKey: relayOwner.publicKey }).then(null, function () { return null; }),
         scratchRelay({ owner: relayOwner, debug: true, faceDomain: 'localhost' }).then(null, function () { return null; }),

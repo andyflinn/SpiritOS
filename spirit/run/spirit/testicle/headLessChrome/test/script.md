@@ -20,9 +20,9 @@ test: `./script.js`. This spec holds what is required of the nodes and relays it
 - **No test of waiting for a lab node**: there is no check that an ask with every node held waits; one run per tree and
   the lab as a stack.
 - **A git lock a killed run left behind** is cleaned up by the system: with git's `index.lock` left in lab's repo and no git running, lab
-  still hands out a node, and the lock is gone; the same with one left in every free personal node's own repo, never in one another run holds or the node its runner was handed: one is handed
+  still hands out a node, and the lock is gone; the same with one left in every free personal node's own repo, never in a node that is running or the node its runner was handed: one is handed
   out, and that node's lock is gone.
-- **The relays:** `scratchRelay` hands out one of lab's two relays, under `repo://lab/node/`, and two asked at once are the two
+- **The relays:** `scratchRelay` hands out one of lab's two relays, under `repo://lab/node/`, and two asked at once by one process are the two
   different relays, so members of one relay can be tested talking to members of the other.
 
 ## The helpers a test's own world uses
@@ -37,8 +37,8 @@ Every node a test uses is one of lab's, through three helpers:
 
 `scratchNode(o)` also takes `o.before(run)` (plant before the node starts), `o.start: false` (no node yet), `o.port`, and
 answers `start()`, `stop()`, `restart()`, `release()`. Lab itself is `spirit/testicle/labNodes/script.js`, its data in `repo://lab/`: lab's repo `repo://lab/repo/`,
-the nodes `repo://lab/node/<name>/`, no lock files, a node a holder started noted in
-`<name>.pid` with its holder; a reset removes even a file whose name passes Windows' old path limit.
+the nodes `repo://lab/node/<name>/`, no lock files, a node started on a lab node noted in
+`<name>.pid`, its pid alone; a reset removes even a file whose name passes Windows' old path limit.
 
 The layout of `repo://lab/` itself (labMaster there, no leftovers of the old test folder, `.gitignore`, no test starting
 `spirit/server/script.js` itself) is judged by `spirit/testicle/test/any/labRules/script.js` over the whole repository.
@@ -75,6 +75,7 @@ sent; a node reader on `spirit.subscribe` hears what `send` published, on the ap
 - It holds no way to start a browser: there is no sharedChrome, renewChrome or chromePage; providedPage is the one opener. The owner of a run starts the one browser through the browser job; the test hands a node and that browser on.
 
 - providedNode({ servers }) hands the node a runner provides (SPIRIT_MOUNT_BASE), those apps turned on, and starts none; with none provided it answers a node that is not up, with an error, at once. Every suite but the relay suites is scanned for forbidden lab functions.
+- The lab nodes are named, never handed out: the world started with --world takes `WORLD` of labNodes (personal1, personal2, relay1, relay2); every other user, a world started inside a lab node's tree too, takes `OTHERS` (personal3 to personal6, and the two relays, which the world lends first); a world started inside a lab node's tree brings up no relays, the run's world holds them; within one process a name in use is not taken twice.
 - The world started with --world brings up, beside its node and the one browser, both lab relays: a face relay on the domain localhost, its mail kept by the world, and a plain relay that sends no mail, both owned by a key it makes. providedRelay(kind), kind face (the default) or plain, hands the one asked for and starts none; it reads the relay's base, port, run, relayKey, domain and owner (both keys) from the world through its ask address (relay/info), never from an environment variable, since a relay brought up again has a new port. The face relay's mails() answers every mail it has sent (relay/mail), setFace(key, name, mail) sets a face on it (relay/face), seat(name) seats a new member under that name with a face, logged in, its stream open, and answers its publicKey, privateKey, sid and host (relay/seat), and lines() answers every line the members' streams have carried, each with the member's name (relay/lines); auth is spirit/relayAuth; its stop and release do nothing. With none up it answers a relay that is not up, with an error, at once. The world also brings up a second lab node; providedNode({ second: true }) hands it (base, run, root, port, name), read from the world through its ask address (node/second), and starts none; with none up it answers a node that is not up, with an error. Each time it hands its node to a new run, the world writes its own owner key back into every relay's owner.json, so a suite that made a relay its node's leaves no trace for the next. lendRelays() asks the world to take both relays down and hand their lab trees back (relay/lend); takeRelaysBack() asks it to bring both up again (relay/back) and is answered at once, while the relays start; every other relay door of the world waits until they are up, or down after a lend, before it answers; only the start/stop suite calls them. The world stops its relays when it ends.
 
 - The world started with --world takes a line reset on its input: it stops its node (by the lab pid file, so a node a suite restarted is stopped too), clears spirit/state but identity.json (the key pair) and environment.json (the port), starts the node again on the same address, and answers @@RESET with up and the address.

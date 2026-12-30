@@ -30,10 +30,6 @@ too generous); a byte cap measured in characters; an answer cut instead of refus
   running full blast to compute how many members it allows; `idleMembersFor` at its idle cost alone; null with no RAM figure, never
   negative.
 
-## MAX_LAB_NODES
-
-The most lab nodes testicle holds at once: a whole number above zero, one number in this script. `spirit.type.object.lab` refuses a list of more slots than this number.
-
 ## The platform name
 
 A platform is named plainly, such as wsl, ubuntu or fedora. `platformFrom(machine)` names a machine from its platform,

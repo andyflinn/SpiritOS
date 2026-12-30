@@ -44,14 +44,8 @@ function cpuOf(pid) {
   try { const f = fs.readFileSync('/proc/' + pid + '/stat', 'utf8').split(') ')[1].split(' '); return (Number(f[11]) + Number(f[12])) * 10; } catch (e) { return 0; }
 }
 
-let WAIT_SAY = function () {};
-async function handOutSaying(lab, kind) {
-  let said = false;
-  const timer = setTimeout(function () { said = true; WAIT_SAY('waiting for a free lab ' + kind + ': a test holds them'); }, 3000);
-  try { return await lab.handOut(kind); } finally { clearTimeout(timer); if (said) WAIT_SAY('got a lab ' + kind); }
-}
-async function labNode(lab) {
-  const got = await handOutSaying(lab, 'node');
+async function labNode(lab, name) {
+  const got = await lab.node(name);
   const port = await freePort();
   const cfgFile = path.join(got.run, 'spirit', 'state', 'config.json');
   fs.mkdirSync(path.dirname(cfgFile), { recursive: true });
@@ -67,7 +61,7 @@ async function labNode(lab) {
 }
 
 async function labRelay(lab, ownerKey) {
-  const got = await handOutSaying(lab, 'relay');
+  const got = await lab.node(lab.POOLS.relay[0]);
   const auth = spirit.requireScript('spirit/relayAuth/script.js');
   auth.writeOwner(got.run, ownerKey);
   const port = await freePort();
@@ -248,7 +242,7 @@ async function memberStream(base, relayKey, id, auth) {
 
 async function memberCost(lab, ownerKey, tell) {
   const auth = spirit.requireScript('spirit/relayAuth/script.js');
-  const got = await handOutSaying(lab, 'relay');
+  const got = await lab.node(lab.POOLS.relay[1]);
   auth.writeOwner(got.run, ownerKey);
   const ids = [];
   for (let i = 0; i < MEMBERS_STEPS * MEMBERS_STEP; i++) ids.push(auth.generateIdentity('m' + i));
@@ -309,7 +303,7 @@ async function setup(lab, tell) {
   const release = async function () { const all = held.splice(0); await Promise.all(all.map(function (h) { return Promise.resolve().then(function () { return h.release(); }).then(null, function () {}); })); };
   try {
     const starting = [];
-    for (let i = 0; i < LAB_SIZE; i++) starting.push(labNode(lab).then(function (n) { held.push(n); say('lab node ' + NAMES[i] + ' is up'); return n; }));
+    for (let i = 0; i < LAB_SIZE; i++) starting.push(labNode(lab, lab.POOLS.node[i]).then(function (n) { held.push(n); say('lab node ' + NAMES[i] + ' is up'); return n; }));
     const a = await starting[0];
     const relayStarting = labRelay(lab, a.key).then(function (x) { held.push(x); say('the lab relay is up'); return x; });
     const nodes = await Promise.all(starting);
@@ -335,7 +329,6 @@ async function setup(lab, tell) {
 async function measure(say, options) {
   const divisor = Number(options && options.divisor) > 0 ? Number(options.divisor) : DIVISOR;
   const tell = typeof say === 'function' ? say : function () {};
-  WAIT_SAY = tell;
   const lab = spirit.requireScript('spirit/testicle/labNodes/script.js');
   const held = [];
   try {
