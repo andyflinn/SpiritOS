@@ -407,7 +407,9 @@ function plantedReq(headers, socketAddress) {
 }
 const LATE = {};
 function within(promise, ms) {
-  return Promise.race([promise, new Promise(function (r) { setTimeout(function () { r(LATE); }, ms); })]);
+  let timer = null;
+  const late = new Promise(function (r) { timer = setTimeout(function () { r(LATE); }, ms); });
+  return Promise.race([promise, late]).finally(function () { clearTimeout(timer); });
 }
 function withExit(fn) {
   const was = { exit: process.exit, error: console.error };

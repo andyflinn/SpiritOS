@@ -38,6 +38,8 @@ line starts `GET /` and names its addresses. At least one stands; every address 
 scripts) is the one door, `/spirit`, or named in exactly one document; every address a document names is in a product script's
 code.
 
+A server under systemd moves its unit's memory cap only when it is that unit's main process. A server started inside another's unit, its INVOCATION_ID inherited, leaves that unit's cap alone.
+
 Presence lives at spirit/relay/presence/script.js and spirit/contact/nodePresence/script.js; nothing at the old presence and presenceNode paths, no product script requires them.
 
 ## The helpers it hands out

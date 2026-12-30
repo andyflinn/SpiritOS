@@ -1600,8 +1600,11 @@ function setServiceCap(mb) {
     const own = ownUnit();
     if (!own) return false;
     const user = /\/user@\d+\.service\//.test(own.cgroup);
+    const run = spirit.requireScript('spirit/job/run/script.js');
+    const main = run.runSync({ command: 'systemctl', args: (user ? ['--user'] : []).concat(['show', '-p', 'MainPID', '--value', own.unit]), limitMs: 10000 });
+    if (main.exitCode !== 0 || Number(String(main.stdout).trim()) !== process.pid) return false;
     const args = (user ? ['--user'] : []).concat(['set-property', own.unit, 'MemoryMax=' + Math.floor(mb) + 'M']);
-    const said = spirit.requireScript('spirit/job/run/script.js').runSync({ command: 'systemctl', args: args, limitMs: 10000 });
+    const said = run.runSync({ command: 'systemctl', args: args, limitMs: 10000 });
     if (said.exitCode !== 0) throw new Error(said.stderr.trim() || 'systemctl exited ' + said.exitCode);
     console.log('    service cap of ' + own.unit + ' moved to ' + Math.floor(mb) + ' MB (twice the RAM limit)');
     return true;
