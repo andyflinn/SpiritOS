@@ -142,7 +142,7 @@ function loadedBy(roots) {
       walk(p);
     }
   };
-  real.readdirSync(path.join(RUN, 'spirit')).filter(function (n) { return /\.json$/.test(n); }).forEach(function (n) { walk('spirit/' + n); });
+  real.readdirSync(path.join(RUN, 'spirit')).filter(function (n) { return /\.json$/.test(n); }).forEach(function (n) { walk(path.relative(RUN, path.join(RUN, 'spirit', n)).split(path.sep).join('/')); });
   (Array.isArray(roots) ? roots : [roots]).forEach(function (r) { walk(String(r)); });
   const isVendored = spirit.requireScript('spirit/path/script.js').isVendored;
   return Array.from(seen).filter(function (rel) { return !isVendored(path.join(RUN, rel)); }).sort();
