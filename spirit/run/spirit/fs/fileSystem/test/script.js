@@ -177,7 +177,9 @@ test.run('in the provided node\'s tree a link to its spirit/state/ is planted, a
     const p = PLANTER.planter(run, test);
     p.plant('spirit/state/zzSecret.json', '{"zz":"secret"}');
     p.remove('spirit/state/zzWritten.json');
-    p.link(path.join(run, 'spirit', 'state'), 'zzStateLink', 'junction');
+    const link = path.join(run, 'zzStateLink');
+    test.after(function () { try { fs.rmSync(link, { force: true }); } catch (e) {  } });
+    fs.symlinkSync(path.join(run, 'spirit', 'state'), link, 'junction');
     const probe = 'const S = require("./spirit/script.js"); const F = S.requireScript("spirit/fs/fileSystem/script.js");' +
       'const r = {' +
       ' save: F.saveFile("zzStateLink/zzWritten.json", "{}") };' +

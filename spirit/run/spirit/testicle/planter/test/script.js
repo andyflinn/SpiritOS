@@ -62,54 +62,6 @@ test.run('a process that ends without its clean-up step, even by an error, still
   childNode.run({ args: ['-e', code], encoding: 'buffer' });
   return (fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' && !fs.existsSync(path.join(TREE, 'x'))) || false;
 }, { why: 'it runs a child process that plants and throws' });
-test.run('planted runs a plant step of plain file writes, a new app folder with its files and an old file overwritten, and puts all of it back when the suite ends', 0.6, function () {
-  seed();
-  const T = fake();
-  const step = P.planted(function (run) {
-    fs.mkdirSync(path.join(run, 'app', 'zznew', 'cgi'), { recursive: true });
-    fs.writeFileSync(path.join(run, 'app', 'zznew', 'cgi', 'script.js'), 'served');
-    fs.writeFileSync(path.join(run, 'kept', 'old.js'), 'over');
-    fs.appendFileSync(path.join(run, 'kept', 'old.js'), ' more');
-  }, T);
-  step(TREE);
-  const planted = fs.readFileSync(path.join(TREE, 'app', 'zznew', 'cgi', 'script.js'), 'utf8') === 'served' && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'over more';
-  const outside = path.join(require('os').tmpdir(), 'zz-planter-outside-' + process.pid + '.txt');
-  P.planted(function () { fs.writeFileSync(outside, 'x'); }, T)(TREE);
-  const left = fs.existsSync(outside);
-  try { fs.rmSync(outside, { force: true }); } catch (e) {  }
-  T.end();
-  return (planted && left && !fs.existsSync(path.join(TREE, 'app')) && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' && fs.writeFileSync.name !== '') || false;
-});
-test.run('a link to a folder, a link to a file and a second name of a file are taken away when the suite ends, and what they point at stays', 0.6, function () {
-  seed();
-  const T = fake();
-  const p = P.planter(TREE, T);
-  p.plant('kept/secret.json', 'zz');
-  p.link(path.join(TREE, 'kept'), 'links/folder', 'junction');
-  let fileLinked = true;
-  try { p.link(path.join('..', 'kept', 'secret.json'), 'links/file.json', 'file'); } catch (e) { fileLinked = e && e.code === 'EPERM' ? null : false; }
-  p.hardLink('kept/secret.json', 'links/hard.json');
-  const seen = fs.readFileSync(path.join(TREE, 'links', 'folder', 'secret.json'), 'utf8') === 'zz' && fs.readFileSync(path.join(TREE, 'links', 'hard.json'), 'utf8') === 'zz' && (fileLinked === null || fs.readFileSync(path.join(TREE, 'links', 'file.json'), 'utf8') === 'zz');
-  T.end();
-  return (seen && fileLinked !== false && !fs.existsSync(path.join(TREE, 'links')) && !fs.existsSync(path.join(TREE, 'kept', 'secret.json')) && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old') || false;
-});
-test.run('during routes every write inside the tree, files, folders, links and removals, through a planter for the rest of the suite, and at its end puts all of it back and the file functions with it', 0.6, function () {
-  seed();
-  const T = fake();
-  const writeBefore = fs.writeFileSync;
-  P.during(TREE, T);
-  fs.mkdirSync(path.join(TREE, 'app', 'zzlater', 'cgi'), { recursive: true });
-  fs.writeFileSync(path.join(TREE, 'app', 'zzlater', 'cgi', 'script.js'), 'later');
-  fs.writeFileSync(path.join(TREE, 'kept', 'old.js'), 'over');
-  fs.symlinkSync(path.join(TREE, 'kept'), path.join(TREE, 'zzlink'), 'junction');
-  const outside = path.join(require('os').tmpdir(), 'zz-planter-during-' + process.pid + '.txt');
-  fs.writeFileSync(outside, 'x');
-  const seen = fs.readFileSync(path.join(TREE, 'app', 'zzlater', 'cgi', 'script.js'), 'utf8') === 'later' && fs.readFileSync(path.join(TREE, 'zzlink', 'old.js'), 'utf8') === 'over' && fs.writeFileSync !== writeBefore;
-  T.end();
-  const left = fs.existsSync(outside);
-  try { fs.rmSync(outside, { force: true }); } catch (e) {  }
-  return (seen && left && !fs.existsSync(path.join(TREE, 'app')) && !fs.existsSync(path.join(TREE, 'zzlink')) && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' && fs.writeFileSync === writeBefore) || false;
-});
 test.run('a folder removed, with files in folders under it, comes back whole when the suite ends', 0.4, function () {
   seed();
   fs.mkdirSync(path.join(TREE, 'kept', 'deep'), { recursive: true });
@@ -119,20 +71,4 @@ test.run('a folder removed, with files in folders under it, comes back whole whe
   const gone = !fs.existsSync(path.join(TREE, 'kept'));
   T.end();
   return (gone && fs.readFileSync(path.join(TREE, 'kept', 'old.js'), 'utf8') === 'old' && fs.readFileSync(path.join(TREE, 'kept', 'deep', 'inner.js'), 'utf8') === 'inner') || false;
-});
-test.run('during leaves alone the folders it is told to, and routes the rest', 0.4, function () {
-  seed();
-  const T = fake();
-  P.during(TREE, T, { leave: ['state'] });
-  fs.mkdirSync(path.join(TREE, 'state'), { recursive: true });
-  fs.writeFileSync(path.join(TREE, 'state', 'own.json'), '{}');
-  fs.writeFileSync(path.join(TREE, 'kept', 'zz.js'), 'z');
-  T.end();
-  const stays = fs.existsSync(path.join(TREE, 'state', 'own.json'));
-  return (stays && !fs.existsSync(path.join(TREE, 'kept', 'zz.js'))) || false;
-});
-test.run('loadedBy answers what a script loads: the server starter brings spirit.js, the spirit object\'s verb file card.json and the type rule it names, and nothing of a test folder', 0.4, function () {
-  const got = P.loadedBy(['spirit/server/script.js']);
-  const card = JSON.parse(fs.readFileSync(path.join(spirit.runRoot, 'spirit', 'card.json'), 'utf8')).request;
-  return (got.indexOf('spirit/server/script.js') !== -1 && got.indexOf('spirit/script.js') !== -1 && got.indexOf('spirit/card.json') !== -1 && got.indexOf(card) !== -1 && !got.some(function (r) { return /(^|\/)test\//.test(r); })) || false;
 });

@@ -20,7 +20,7 @@ const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const W = { tmps: [] };
 test.after(function () { W.tmps.forEach(function (t) { try { fs.rmSync(t, { recursive: true, force: true }); } catch (e) {  } }); });
 
-function loadedBy(start) { return spirit.requireScript('spirit/testicle/planter/script.js').loadedBy(['spirit/script.js', start]); }
+function loadedBy(start) { return spirit.requireScript('spirit/testicle/loadedBy/script.js').loadedBy(['spirit/script.js', start]); }
 function world() {
   const tmp = ownTemp('spirit-pullorigin');
   W.tmps.push(tmp);

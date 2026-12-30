@@ -7,6 +7,8 @@ const path = require('path');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 const RULE = SPIRIT.requireScript('spirit/testicle/test/any/pollutionRules/script.js');
 const PLANTER = SPIRIT.requireScript('spirit/testicle/planter/script.js');
+let plants = null;
+const plantedBy = function (fn) { return function (run) { plants = PLANTER.planter(run, test); return fn(run); }; };
 const { providedNode } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
@@ -55,10 +57,10 @@ test.after(function () {
   try { if (node && node.root) SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(node); } catch (e) {  }
 });
 function plantAll(at) {
-  Object.keys(TREE_PLANT).forEach(function (f) { fs.mkdirSync(path.dirname(path.join(at, f)), { recursive: true }); fs.writeFileSync(path.join(at, f), TREE_PLANT[f]); });
+  Object.keys(TREE_PLANT).forEach(function (f) { plants.plant(path.join(at, f), TREE_PLANT[f]); });
 }
 test.run('the provided node comes up with the scripts planted in its tree', 0.2, async function () {
-  node = await providedNode({ before: PLANTER.planted(plantAll, test) });
+  node = await providedNode({ before: plantedBy(plantAll) });
   if (!node || !node.up || !node.run) return false;
   run = node.run;
   return Object.keys(TREE_PLANT).every(function (f) { return fs.existsSync(path.join(run, f)); }) || false;

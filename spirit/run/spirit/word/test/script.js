@@ -81,7 +81,7 @@ test.run('word.js runs from a scratch copy of the run tree with word.json files 
       else if (e.name === 'word.json') words.push(r);
     });
   }('spirit'));
-  LOADER.requireScript('spirit/testicle/planter/script.js').loadedBy(['spirit/script.js', 'spirit/word/script.js']).concat(words).forEach(function (rel) {
+  LOADER.requireScript('spirit/testicle/loadedBy/script.js').loadedBy(['spirit/script.js', 'spirit/word/script.js']).concat(words).forEach(function (rel) {
     fs.mkdirSync(path.dirname(path.join(W.run, rel)), { recursive: true });
     fs.copyFileSync(path.join(RUN, rel), path.join(W.run, rel));
   });

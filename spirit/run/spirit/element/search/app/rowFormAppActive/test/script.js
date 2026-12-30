@@ -6,6 +6,8 @@ const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
+let plants = null;
+const plantedBy = function (fn) { return function (run) { plants = PLANTER.planter(run, test); return fn(run); }; };
 const { providedNode, providedPage, findChrome, until, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function parsed(t) { try { return JSON.parse(t); } catch (e) { return null; } }
@@ -15,12 +17,11 @@ const NEW_LABEL = 'Zz New Both';
 function plantNew(run) {
   const fs = require('fs'), path = require('path');
   const dir = path.join(run, 'spirit', 'app', 'zznewboth');
-  ['element', 'server', 'client'].forEach(function (d) { fs.mkdirSync(path.join(dir, d), { recursive: true }); });
-  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'Z', label: NEW_LABEL, intrinsic: false }));
-  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: {} };\n");
-  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
-  fs.writeFileSync(path.join(dir, 'element', 'script.js'), "'use strict';\nmodule.exports = {};\n");
-  fs.writeFileSync(path.join(dir, 'server', 'script.js'), "'use strict';\n");
+  plants.plant(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'Z', label: NEW_LABEL, intrinsic: false }));
+  plants.plant(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: {} };\n");
+  plants.plant(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  plants.plant(path.join(dir, 'element', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  plants.plant(path.join(dir, 'server', 'script.js'), "'use strict';\n");
 }
 
 let node, chrome, loaded;
@@ -32,7 +33,7 @@ test.after(function () {
 });
 
 test.run('a scratch node comes up, and Chrome opens its face page', 0.2, async function () {
-  node = await providedNode({ before: PLANTER.planted(plantNew, test) });
+  node = await providedNode({ before: plantedBy(plantNew) });
   chrome = await providedPage(findChrome());
   if (!node.up || chrome.error) return false;
   await chrome.send('Page.navigate', { url: node.base + '/' });

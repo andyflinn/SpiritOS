@@ -7,6 +7,8 @@ const path = require('path');
 const RUN = spirit.runRoot;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
+let plants = null;
+const plantedBy = function (fn) { return function (run) { plants = PLANTER.planter(run, test); return fn(run); }; };
 const H = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
@@ -22,9 +24,8 @@ test.after(async function () {
 const OLD_SHAPE = 'spirit/zzoldshape';
 function plantOldShape(run) {
   const d = path.join(run, 'spirit', 'zzoldshape');
-  fs.mkdirSync(d, { recursive: true });
-  fs.writeFileSync(path.join(d, 'api.js'), "'use strict';\nmodule.exports = { verbs: {} };\n");
-  fs.writeFileSync(path.join(d, 'data.js'), "'use strict';\nmodule.exports = {};\n");
+  plants.plant(path.join(d, 'api.js'), "'use strict';\nmodule.exports = { verbs: {} };\n");
+  plants.plant(path.join(d, 'data.js'), "'use strict';\nmodule.exports = {};\n");
 }
 const ASKED = ['spirit/app/desk', 'spirit/app/testicle', 'spirit/app/job', 'spirit/fs', OLD_SHAPE, 'spirit/app/desk/server/script.js', 'spirit/zzfsflag', 'spirit/server/script.js', 'spirit/state'];
 function caller() {
@@ -56,7 +57,7 @@ test.run('spirit/fs/dataset/script.js exists', 0.2, function () {
   return fs.existsSync(path.join(RUN, 'spirit', 'fs', 'dataset', 'script.js')) || false;
 });
 test.run('a scratch node comes up', 0.2, async function () {
-  W.node = await H.providedNode({ before: PLANTER.planted(plantOldShape, test) });
+  W.node = await H.providedNode({ before: plantedBy(plantOldShape) });
   return (!!W.node && W.node.up) || false;
 }, { why: 'it starts a scratch node' });
 const up = function () { return !!W.node && W.node.up; };

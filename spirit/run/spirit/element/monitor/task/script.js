@@ -36,6 +36,7 @@
     var endText = '';
     var endUntil = 0;
     var endTimer = null;
+    var stopping = false;
     function paint() {
       if (gone || !form) return;
       var j = job();
@@ -62,7 +63,7 @@
       word(form.button, buttonWords);
       var state = c ? String(c.state || '') : '';
       form.button.style.display = quiet && !ended ? 'none' : '';
-      if (stopEl) stopEl.style.display = !ended && (quiet || state === 'running' || state === 'progress') ? '' : 'none';
+      if (stopEl) stopEl.style.display = stopping || (!ended && (quiet || state === 'running' || state === 'progress')) ? '' : 'none';
     }
     function press() {
       said.textContent = '';
@@ -95,7 +96,7 @@
         stopEl.textContent = 'Cancel';
         stopEl.setAttribute('data-part', 'cancel');
         stopEl.style.cssText = 'display:none';
-        stopEl.addEventListener('click', function () { var j = job(); if (JOB && j) Promise.resolve(JOB.cancel({ id: String(j.id || id) })).then(function () { paint(); }, function (e) { if (!gone) said.textContent = String((e && e.message) || e); }); });
+        stopEl.addEventListener('click', function () { var j = job(); if (!JOB || !j || stopping) return; stopping = true; Promise.resolve(JOB.cancel({ id: String(j.id || id) })).then(function () { stopping = false; paint(); }, function (e) { stopping = false; paint(); if (!gone) said.textContent = String((e && e.message) || e); }); });
         form.root.appendChild(document.createTextNode(' '));
         form.root.appendChild(stopEl);
         said = document.createElement('div');

@@ -17,7 +17,7 @@ const FILE = path.join(RUN, 'spirit', 'app', 'pushorigin', 'engine', 'script.js'
 const OWNER = S.requireScript('spirit/git/owner/script.js');
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
-function loadedBy(start) { return spirit.requireScript('spirit/testicle/planter/script.js').loadedBy(['spirit/script.js', start]); }
+function loadedBy(start) { return spirit.requireScript('spirit/testicle/loadedBy/script.js').loadedBy(['spirit/script.js', start]); }
 const W = {};
 test.after(function () { if (W.tmp) { try { fs.rmSync(W.tmp, { recursive: true, force: true }); } catch (e) {  } } });
 

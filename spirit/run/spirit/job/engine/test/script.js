@@ -15,7 +15,15 @@ test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/job'), { r
 const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const { sleep, until } = H;
 const PLANTER = SPIRIT.requireScript('spirit/testicle/planter/script.js');
-if (process.env.SPIRIT_MOUNT_RUN) PLANTER.during(path.resolve(process.env.SPIRIT_MOUNT_RUN), test, { leave: ['spirit/state'] });
+const MOUNT = process.env.SPIRIT_MOUNT_RUN ? path.resolve(process.env.SPIRIT_MOUNT_RUN) : '';
+const TREE = MOUNT ? PLANTER.planter(MOUNT, test) : null;
+const LEAVE = path.join('spirit', 'state');
+const inTree = function (f) { if (!TREE || typeof f !== 'string') return false; const r = path.relative(MOUNT, path.resolve(f)); return !!r && r.indexOf('..') !== 0 && !path.isAbsolute(r) && r !== LEAVE && r.indexOf(LEAVE + path.sep) !== 0; };
+const treeWrite = function (f, data) { if (inTree(f)) return TREE.plant(f, data); return fs.writeFileSync.apply(fs, arguments); };
+const treeFolder = function (d) { if (inTree(d)) return; return fs.mkdirSync.apply(fs, arguments); };
+const treeRemove = function (f) { if (inTree(f) && fs.existsSync(f)) return TREE.remove(f); return fs.rmSync(f, { recursive: true, force: true }); };
+const treeCopy = function (from, to) { if (inTree(to)) return TREE.plant(to, fs.readFileSync(from)); return fs.copyFileSync.apply(fs, arguments); };
+const treeLink = function (target, f, type) { if (inTree(f)) { TREE.plant(f, ''); fs.rmSync(f, { force: true }); } return fs.symlinkSync.apply(fs, arguments); };
 const appId = function (name) { return SPIRIT.dottedPath('spirit/app/' + name); };
 function untilApp(base, name) {
   const id = appId(name);
@@ -75,7 +83,7 @@ const call = async function (args) {
   return { status: r.status, code: r.body && r.body.code, text: r.text };
 };
 const script = function (m) { return 'require("fs").writeFileSync(' + JSON.stringify(m) + ',"ran");'; };
-const plant = function (rel, m) { const f = path.join(J.run, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, script(m)); return f; };
+const plant = function (rel, m) { const f = path.join(J.run, rel); treeFolder(path.dirname(f), { recursive: true }); treeWrite(f, script(m)); return f; };
 const mark = function (n) { return path.join(J.marks, n); };
 const refusedCase = async function (name, m, args) {
   const a = await call(args);
@@ -139,12 +147,12 @@ function plantLong() {
     await handedOut;
     if (!J.node || !J.node.up || !J.run) return false;
     const dir = path.join(J.run, 'spirit', 'app', 'zzlong');
-    fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
-    fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
-    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'Z', label: 'Zz Long', intrinsic: false }));
-    fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
-    fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
-    fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');", "const fs = require('fs');", "const app = spirit.requireScript('spirit/server/app/script.js');",
+    treeFolder(path.join(dir, 'cgi'), { recursive: true });
+    treeFolder(path.join(dir, 'client'), { recursive: true });
+    treeWrite(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'Z', label: 'Zz Long', intrinsic: false }));
+    treeWrite(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
+    treeWrite(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+    treeWrite(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');", "const fs = require('fs');", "const app = spirit.requireScript('spirit/server/app/script.js');",
       'const DIR = ' + JSON.stringify(J.marks) + ';', 'const STOP = ' + JSON.stringify(LONG_STOP) + ';',
       "app.serve({ run: { request: {}, reply: { started: true }, handler: function () { const w = fs.watch(DIR, function () { if (!fs.existsSync(STOP)) return; try { fs.unlinkSync(STOP); } catch (e) {  } w.close(); app.leave(0); }); return { started: true }; } } });", ''].join('\n'));
     if (!(await untilApp(J.node.base, 'zzlong'))) return false;
@@ -152,7 +160,7 @@ function plantLong() {
   }());
   return longPlanted;
 }
-const stopLong = function () { fs.writeFileSync(LONG_STOP, 'stop'); };
+const stopLong = function () { treeWrite(LONG_STOP, 'stop'); };
 test.after(function () { try { stopLong(); } catch (e) {  } });
 const LIVING = { heard: null };
 test.run('a one-shot app that is running ticks while its process lives', 0.9, async function () {
@@ -198,7 +206,7 @@ test.run('a one-shot app that runs again within two seconds of its process endin
   return verdict;
 }, { why: 'it runs an app until the check tells it to leave, runs it again as soon as its process exits, and reads its row until the second run ticked twice, past the two seconds the end waits' });
 test.after(function () {
-  try { if (J.marks) fs.rmSync(J.marks, { recursive: true, force: true }); } catch (e) {  }
+  try { if (J.marks) treeRemove(J.marks, { recursive: true, force: true }); } catch (e) {  }
 });
 
 test.run('/bin/sh with a command line is refused with a code', 0.8, async function () {
@@ -220,7 +228,7 @@ test.run('this node\'s own executable given code to run with -e is refused with 
 test.run('a script outside spirit/app is refused with a code', 0.8, async function () {
   await handedOut;
   const outside = path.join(J.marks, 'outside.js');
-  fs.writeFileSync(outside, script(mark('outside')));
+  treeWrite(outside, script(mark('outside')));
   RC.outside = await refusedCase('a script outside spirit/app', mark('outside'), { command: process.execPath, args: [outside] });
   return refused('outside');
 }, { why: 'it asks the node' });
@@ -233,10 +241,10 @@ test.run('a path climbing out of spirit/app is refused with a code', 0.8, async 
 
 const plantRunApp = function (m) {
   plant('spirit/app/zzrun/cgi/script.js', m);
-  fs.writeFileSync(path.join(J.run, 'spirit/app/zzrun/manifest.json'), JSON.stringify({ icon: 'Z', label: 'zz', intrinsic: false }));
-  fs.writeFileSync(path.join(J.run, 'spirit/app/zzrun/script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
-  fs.mkdirSync(path.join(J.run, 'spirit/app/zzrun/client'), { recursive: true });
-  fs.writeFileSync(path.join(J.run, 'spirit/app/zzrun/client/script.js'), "'use strict';\nmodule.exports = {};\n");
+  treeWrite(path.join(J.run, 'spirit/app/zzrun/manifest.json'), JSON.stringify({ icon: 'Z', label: 'zz', intrinsic: false }));
+  treeWrite(path.join(J.run, 'spirit/app/zzrun/script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
+  treeFolder(path.join(J.run, 'spirit/app/zzrun/client'), { recursive: true });
+  treeWrite(path.join(J.run, 'spirit/app/zzrun/client/script.js'), "'use strict';\nmodule.exports = {};\n");
   return 'spirit/app/zzrun/cgi/script.js';
 };
 const notIncluded = async function (k, m, args) {
@@ -257,12 +265,12 @@ test.run('plain node with a cgi app\'s own cgi/script.js is refused, process-not
 test.run('a folder with run/script.js, script.js and client/script.js, and no cgi, server or element, is no app any more', 0.8, async function () {
   await handedOut;
   plant('spirit/app/zznewrun/run/script.js', mark('newRun'));
-  fs.writeFileSync(path.join(J.run, 'spirit/app/zznewrun/script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
-  fs.mkdirSync(path.join(J.run, 'spirit/app/zznewrun/client'), { recursive: true });
-  fs.writeFileSync(path.join(J.run, 'spirit/app/zznewrun/client/script.js'), "'use strict';\nmodule.exports = {};\n");
-  fs.writeFileSync(path.join(J.run, 'spirit/app/zznewrun/manifest.json'), JSON.stringify({ icon: 'Z', label: 'Zz New Run', intrinsic: false }));
+  treeWrite(path.join(J.run, 'spirit/app/zznewrun/script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
+  treeFolder(path.join(J.run, 'spirit/app/zznewrun/client'), { recursive: true });
+  treeWrite(path.join(J.run, 'spirit/app/zznewrun/client/script.js'), "'use strict';\nmodule.exports = {};\n");
+  treeWrite(path.join(J.run, 'spirit/app/zznewrun/manifest.json'), JSON.stringify({ icon: 'Z', label: 'Zz New Run', intrinsic: false }));
   plant('spirit/app/zzcontrol/element/script.js', mark('control'));
-  fs.writeFileSync(path.join(J.run, 'spirit/app/zzcontrol/manifest.json'), JSON.stringify({ icon: 'Z', label: 'Zz Control', intrinsic: false }));
+  treeWrite(path.join(J.run, 'spirit/app/zzcontrol/manifest.json'), JSON.stringify({ icon: 'Z', label: 'Zz Control', intrinsic: false }));
   if (!(await untilApp(J.node.base, 'zzcontrol'))) return false;
   const b = (await H.labCall(J.node.port, 'spirit.app.search', { q: '' })).body;
   RC.runListed = !!(b && Array.isArray(b.items) && b.items.some(function (it) { return it.key === appId('zznewrun'); }));
@@ -278,7 +286,7 @@ test.run('a new run/script.js is refused as a start with a code', 0.8, async fun
 test.run('a new app with a face and no run/script.js has nothing to start: its element/script.js is refused with a code', 0.8, async function () {
   await handedOut;
   plant('spirit/app/zznewface/element/script.js', mark('newFace'));
-  fs.writeFileSync(path.join(J.run, 'spirit/app/zznewface/manifest.json'), JSON.stringify({ icon: 'Z', label: 'Zz New Face', intrinsic: false }));
+  treeWrite(path.join(J.run, 'spirit/app/zznewface/manifest.json'), JSON.stringify({ icon: 'Z', label: 'Zz New Face', intrinsic: false }));
   if (!(await untilApp(J.node.base, 'zznewface'))) return false;
   RC.newFace = await refusedCase('a new app\'s element/script.js', mark('newFace'), { command: process.execPath, args: ['spirit/app/zznewface/element/script.js'] });
   return refused('newFace');
@@ -293,8 +301,8 @@ const ownRunApp = function () { return plantRunApp(mark('runAgain')); };
 test.run('a spirit/server/app/script.js outside this node\'s tree, given before the own script of a cgi app, is refused with a code', 0.8, async function () {
   await handedOut;
   const fake = path.join(J.marks, 'elsewhere', 'spirit', 'appServer.js');
-  fs.mkdirSync(path.dirname(fake), { recursive: true });
-  fs.writeFileSync(fake, script(mark('fakeOutside')));
+  treeFolder(path.dirname(fake), { recursive: true });
+  treeWrite(fake, script(mark('fakeOutside')));
   RC.fakeOutside = await refusedCase('a spirit/server/app/script.js outside this node\'s tree', mark('fakeOutside'), { command: process.execPath, args: [fake, ownRunApp()] });
   return refused('fakeOutside');
 }, { why: 'it asks the node' });
@@ -314,7 +322,7 @@ test.run('this node\'s own spirit/server/script.js, then --app, then the own scr
 test.run('a spirit/server/script.js outside this node\'s tree, then --app, then the own script of a cgi app, is refused with a code', 0.8, async function () {
   await handedOut;
   const fake = path.join(J.marks, 'elsewhere2', 'spirit', 'server', 'script.js');
-  fs.mkdirSync(path.dirname(fake), { recursive: true }); fs.writeFileSync(fake, script(mark('fakeServerOut')));
+  treeFolder(path.dirname(fake), { recursive: true }); treeWrite(fake, script(mark('fakeServerOut')));
   RC.fakeServerOut = await refusedCase('a spirit/server/script.js outside this node\'s tree', mark('fakeServerOut'), { command: process.execPath, args: [fake, '--app', ownRunApp()] });
   return refused('fakeServerOut');
 }, { why: 'it asks the node' });
@@ -390,7 +398,7 @@ test.run('with DEBUG off, the node\'s own line stays in the job\'s log', 0.2, fu
 test.run('with DEBUG off, a line the process published stays in the job\'s log', 0.2, function () { return noisyLog() && J.r1.said.indexOf('zzPublishedLine') !== -1 ? true : false; });
 test.run('a process that crashes as it starts runs under the job engine', 0.2, async function () {
   J.r2 = await onEngine(false, function (ch) { if (ch.stdout) ch.stdout.write('zzBeforeCrash\n'); if (ch.stderr) ch.stderr.write('Error: zzCrashLine\n'); endsWith(1)(ch); });
-  try { fs.rmSync(path.join(SPIRIT.requireScript('spirit/crashFile/script.js').appStateOf('spirit/app/chat/server/script.js'), 'crash.json'), { force: true }); } catch (e) {  }
+  try { treeRemove(path.join(SPIRIT.requireScript('spirit/crashFile/script.js').appStateOf('spirit/app/chat/server/script.js'), 'crash.json'), { force: true }); } catch (e) {  }
   return (!!J.r2.job && J.r2.ended) || false;
 });
 test.run('a crashed process\'s last error output is in its log, and nothing else it wrote to its console', 0.2, function () {
@@ -464,15 +472,15 @@ test.run('switched on again, the cgi app is named in the list again, no restart 
 
 const notOneShot = async function (name, files) {
   const dir = path.join(J.run, 'spirit', 'app', name);
-  fs.mkdirSync(dir, { recursive: true });
+  treeFolder(dir, { recursive: true });
   plant('spirit/app/' + name + '/cgi/script.js', mark(name));
-  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'Z', label: name, intrinsic: false }));
-  if (files.script) fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { zz: {} } };\n");
-  if (files.client) { fs.mkdirSync(path.join(dir, 'client'), { recursive: true }); fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n"); }
+  treeWrite(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'Z', label: name, intrinsic: false }));
+  if (files.script) treeWrite(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { zz: {} } };\n");
+  if (files.client) { treeFolder(path.join(dir, 'client'), { recursive: true }); treeWrite(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n"); }
   if (files.script && files.client) await untilApp(J.node.base, name);
   else {
-    fs.writeFileSync(path.join(J.run, 'spirit', 'app', 'zzctl' + name, 'element', 'script.js'), "'use strict';\n");
-    fs.writeFileSync(path.join(J.run, 'spirit', 'app', 'zzctl' + name, 'manifest.json'), JSON.stringify({ icon: 'Z', label: 'zzctl' + name, intrinsic: false }));
+    treeWrite(path.join(J.run, 'spirit', 'app', 'zzctl' + name, 'element', 'script.js'), "'use strict';\n");
+    treeWrite(path.join(J.run, 'spirit', 'app', 'zzctl' + name, 'manifest.json'), JSON.stringify({ icon: 'Z', label: 'zzctl' + name, intrinsic: false }));
     await untilApp(J.node.base, 'zzctl' + name);
   }
   if (files.on !== false) await door('spirit.app.active', { key: appId(name), active: true });
@@ -521,12 +529,12 @@ const OWN = ['spirit', 'spirit.app', 'spirit.bundle', 'spirit.bundle.entry', 'sp
 function plantApp(run, name, ms, cgi) {
   const dir = path.join(run, 'spirit', 'app', name);
   const own = path.join(dir, cgi ? 'cgi' : 'element', 'script.js');
-  fs.mkdirSync(path.dirname(own), { recursive: true });
-  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🧪', label: name, intrinsic: false }));
-  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
-  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
-  fs.writeFileSync(own, 'setTimeout(function () {}, ' + ms + ');\n');
+  treeFolder(path.dirname(own), { recursive: true });
+  treeFolder(path.join(dir, 'client'), { recursive: true });
+  treeWrite(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🧪', label: name, intrinsic: false }));
+  treeWrite(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
+  treeWrite(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  treeWrite(own, 'setTimeout(function () {}, ' + ms + ');\n');
   return own;
 }
 const RT = {};
@@ -588,8 +596,8 @@ test.run('a job has no type field any more: the id says what it is', 0.2, async 
 test.run('another script, in no app folder, is refused', 0.8, async function () {
   RT.runApp = plantApp(RT.run, 'zzrun', 4000, true);
   RT.mountApp = plantApp(RT.run, 'zzmount', 4000, false);
-  fs.mkdirSync(path.join(RT.run, 'scratchScripts'), { recursive: true });
-  fs.writeFileSync(path.join(RT.run, 'scratchScripts', 'zzother.js'), 'setTimeout(function () {}, 100);\n');
+  treeFolder(path.join(RT.run, 'scratchScripts'), { recursive: true });
+  treeWrite(path.join(RT.run, 'scratchScripts', 'zzother.js'), 'setTimeout(function () {}, 100);\n');
   await untilApp(RT.node.base, 'zzrun'); await untilApp(RT.node.base, 'zzmount');
   const other = await rask('spirit.job.create', { command: process.execPath, args: [path.join(RT.run, 'scratchScripts', 'zzother.js')] });
   return other.status >= 400 ? true : false;
@@ -616,11 +624,11 @@ test.run('every crooked way to a cgi app\'s route is refused', 0.8, async functi
   const run = RT.run;
   const runApp = RT.runApp;
   const app = function (n) { return path.join(run, 'spirit', 'app', n); };
-  fs.writeFileSync(path.join(app('zzrun'), 'other.js'), 'setTimeout(function () {}, 100);\n');
-  fs.mkdirSync(path.join(app('zzbare'), 'cgi'), { recursive: true });
-  fs.writeFileSync(path.join(app('zzbare'), 'cgi', 'script.js'), 'setTimeout(function () {}, 100);\n');
+  treeWrite(path.join(app('zzrun'), 'other.js'), 'setTimeout(function () {}, 100);\n');
+  treeFolder(path.join(app('zzbare'), 'cgi'), { recursive: true });
+  treeWrite(path.join(app('zzbare'), 'cgi', 'script.js'), 'setTimeout(function () {}, 100);\n');
   const link = path.join(run, 'scratchScripts', 'zzlink.js');
-  try { fs.symlinkSync(runApp, link); } catch (e) {  }
+  try { treeLink(runApp, link); } catch (e) {  }
   const crooked = [
     [path.join(app('zzrun'), '..', 'zzmount', 'element', 'script.js')],
     [path.join(app('zzrun'), 'other.js')],
@@ -673,12 +681,12 @@ function keep() {
   if (keepUp) return keepUp;
   keepUp = (async function () {
     const dir = path.join(SL.run, 'spirit', 'app', KEEP);
-    fs.mkdirSync(path.join(dir, 'server'), { recursive: true });
-    fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
-    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'K', label: 'Zz Keep', intrinsic: false }));
-    fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { ping: {} } };\n");
-    fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
-    fs.writeFileSync(path.join(dir, 'server', 'script.js'), ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } });", ''].join('\n'));
+    treeFolder(path.join(dir, 'server'), { recursive: true });
+    treeFolder(path.join(dir, 'client'), { recursive: true });
+    treeWrite(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'K', label: 'Zz Keep', intrinsic: false }));
+    treeWrite(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { ping: {} } };\n");
+    treeWrite(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+    treeWrite(path.join(dir, 'server', 'script.js'), ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } });", ''].join('\n'));
     if (SL.servers.indexOf(KEEP) === -1) SL.servers.push(KEEP);
     if (!(await untilApp(SL.base, KEEP))) return '';
     await sask('spirit.app.active', { key: appId(KEEP), active: true });
@@ -689,8 +697,8 @@ function keep() {
 test.after(async function () {
   if (!keepUp || !SL.run) return;
   try { await sask('spirit.app.active', { key: appId(KEEP), active: false }); } catch (e) {  }
-  try { fs.rmSync(path.join(SL.run, 'spirit', 'app', KEEP), { recursive: true, force: true }); } catch (e) {  }
-  try { fs.rmSync(path.join(SL.apps, KEEP), { recursive: true, force: true }); } catch (e) {  }
+  try { treeRemove(path.join(SL.run, 'spirit', 'app', KEEP), { recursive: true, force: true }); } catch (e) {  }
+  try { treeRemove(path.join(SL.apps, KEEP), { recursive: true, force: true }); } catch (e) {  }
 });
 const sask = function (call, args) {
   return H.labCall(SL.node.port, call, args);
@@ -783,7 +791,7 @@ test.run('an app server\'s process killed, the node starts it again as a new pro
   if (!SL.killed) return false;
   try { process.kill(SL.killed); } catch (e) { return false; }
   const again = await H.until(function () { return serverPid(one).then(function (p) { return p > 0 && p !== SL.killed; }); }, 15000);
-  try { fs.rmSync(path.join(SL.apps, one, 'crash.json'), { force: true }); } catch (e) {  }
+  try { treeRemove(path.join(SL.apps, one, 'crash.json'), { force: true }); } catch (e) {  }
   return (again && await answersApi(one)) || false;
 }, { why: 'it kills an app server and waits for the node to start it again' });
 test.run('through the kill, its node.json says active true', 0.2, function () {
@@ -828,13 +836,13 @@ function bootPart() {
     const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
     auth.saveIdentity(run, auth.generateIdentity('zzboot'));
     const app = path.join(run, 'spirit', 'app', n);
-    fs.mkdirSync(path.join(app, 'server'), { recursive: true });
-    fs.copyFileSync(path.join(from, 'manifest.json'), path.join(app, 'manifest.json'));
-    fs.copyFileSync(path.join(from, 'server', 'script.js'), path.join(app, 'server', 'script.js'));
+    treeFolder(path.join(app, 'server'), { recursive: true });
+    treeCopy(path.join(from, 'manifest.json'), path.join(app, 'manifest.json'));
+    treeCopy(path.join(from, 'server', 'script.js'), path.join(app, 'server', 'script.js'));
     const st = path.join(run, ...SPIRIT.statePath('spirit/app/' + n).split('/'));
-    fs.mkdirSync(st, { recursive: true });
-    fs.writeFileSync(path.join(st, 'node.json'), JSON.stringify({ active: active }));
-    if (door) { const p = SPIRIT.requireScript('spirit/app/adapter/script.js').pipePathFor(run, 'spirit/app/' + n, process.platform); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, ''); }
+    treeFolder(st, { recursive: true });
+    treeWrite(path.join(st, 'node.json'), JSON.stringify({ active: active }));
+    if (door) { const p = SPIRIT.requireScript('spirit/app/adapter/script.js').pipePathFor(run, 'spirit/app/' + n, process.platform); treeFolder(path.dirname(p), { recursive: true }); treeWrite(p, ''); }
     return run;
   }
   const BOOT_CODE = "require('./spirit/script.js'); const EE = require('events'); const D = spirit.requireScript('spirit/fs/dataset/script.js'); const run = process.argv[1]; const app = 'spirit/app/' + (process.argv[2] || 'chat');" +

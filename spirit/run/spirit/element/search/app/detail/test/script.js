@@ -7,6 +7,8 @@ const path = require('path');
 const RUN = spirit.runRoot;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
+let plants = null;
+const plantedBy = function (fn) { return function (run) { plants = PLANTER.planter(run, test); return fn(run); }; };
 const { providedNode, providedPage, findChrome, until } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const FILE = path.join(RUN, 'spirit', 'element', 'search', 'app', 'detail', 'script.js');
@@ -19,52 +21,41 @@ const R = JSON.stringify(ROW);
 const RUN_ROW = { key: 'spirit.app.zzrun', label: 'Zz Run Label', icon: '🏃' };
 function plantRunApp(run) {
   const dir = path.join(run, 'spirit', 'app', 'zzrun');
-  fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
-  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: RUN_ROW.icon, label: RUN_ROW.label, intrinsic: false }));
-  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nif (typeof require === 'function') require('../../script.js').requireScript('spirit/app/zzrun/client/script.js'); else window.spirit.requireScript('spirit/app/zzrun/client/script.js');\nmodule.exports = { verbs: { run: {} } };\n");
-  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\n(function branch(given, out) {\n  var OUT = out || {};\n  if (!out && typeof module !== 'undefined' && module) module.exports = OUT;\n  var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : given;\n  if (!D) { var got = window.spirit.requireScript('spirit/client/script.js'); if (got && typeof got.then === 'function') got.then(function (g) { if (g && typeof g.getPath === 'function') branch(g, OUT); }); else if (got && typeof got.getPath === 'function') branch(got, OUT); return; }\n  D.makeStore(OUT, 'spirit.app.zzrun', function () { return {}; });\n}());\n");
-  fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ run: { request: {}, reply: { started: true }, handler: function () { setTimeout(function () {}, 200); return { started: true }; } } });", ''].join('\n'));
+  plants.plant(path.join(dir, 'manifest.json'), JSON.stringify({ icon: RUN_ROW.icon, label: RUN_ROW.label, intrinsic: false }));
+  plants.plant(path.join(dir, 'script.js'), "'use strict';\nif (typeof require === 'function') require('../../script.js').requireScript('spirit/app/zzrun/client/script.js'); else window.spirit.requireScript('spirit/app/zzrun/client/script.js');\nmodule.exports = { verbs: { run: {} } };\n");
+  plants.plant(path.join(dir, 'client', 'script.js'), "'use strict';\n(function branch(given, out) {\n  var OUT = out || {};\n  if (!out && typeof module !== 'undefined' && module) module.exports = OUT;\n  var D = typeof require === 'function' ? require('../../../script.js').requireScript('spirit/client/script.js') : given;\n  if (!D) { var got = window.spirit.requireScript('spirit/client/script.js'); if (got && typeof got.then === 'function') got.then(function (g) { if (g && typeof g.getPath === 'function') branch(g, OUT); }); else if (got && typeof got.getPath === 'function') branch(got, OUT); return; }\n  D.makeStore(OUT, 'spirit.app.zzrun', function () { return {}; });\n}());\n");
+  plants.plant(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ run: { request: {}, reply: { started: true }, handler: function () { setTimeout(function () {}, 200); return { started: true }; } } });", ''].join('\n'));
 }
 const ARGS_ROW = { key: 'spirit.app.zzargs', label: 'Zz Args Label', icon: '🧮' };
 function plantArgsApp(run) {
   const dir = path.join(run, 'spirit', 'app', 'zzargs');
-  fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
-  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: ARGS_ROW.icon, label: ARGS_ROW.label, intrinsic: false, runArguments: true }));
-  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: ['run'] };\n");
-  fs.writeFileSync(path.join(dir, 'run.json'), JSON.stringify({ description: 'Publishes the word it is given.',
+  plants.plant(path.join(dir, 'manifest.json'), JSON.stringify({ icon: ARGS_ROW.icon, label: ARGS_ROW.label, intrinsic: false, runArguments: true }));
+  plants.plant(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: ['run'] };\n");
+  plants.plant(path.join(dir, 'run.json'), JSON.stringify({ description: 'Publishes the word it is given.',
     request: { word: 'spirit/type/string/word/script.js', pick: 'spirit/type/string/zzFaced/script.js' }, reply: { started: 'spirit/type/boolean/script.js' } }));
-  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
-  fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');",
+  plants.plant(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  plants.plant(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');",
     "spirit.requireScript('spirit/server/app/script.js').serve({",
     "  run: { request: { word: 'spirit/type/string/word/script.js', pick: 'spirit/type/string/zzFaced/script.js' }, reply: { started: true }, handler: function (args) { spirit.eventStream.publish({ job: { state: 'progress', name: 'zz', done: 1, total: 2, text: 'got ' + String((args || {}).word) } }); setTimeout(function () { process.exit(0); }, 60000); return { started: true }; } },",
     '}, {});', ''].join('\n'));
-  fs.mkdirSync(path.join(dir, 'element'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'element', 'script.js'), "'use strict';\nvar T = window.spirit.requireScript('spirit/element/oneShotJobElement/script.js');\nmodule.exports = { create: function (host) { var m = document.createElement('i'); m.setAttribute('data-part', 'zzmark'); host.appendChild(m); var inner = null; Promise.resolve(T).then(function (c) { inner = c.create(host, { app: 'spirit/app/zzargs/script.js' }); }); return { destroy: function () { if (inner) inner.destroy(); m.remove(); } }; } };\n");
+  plants.plant(path.join(dir, 'element', 'script.js'), "'use strict';\nvar T = window.spirit.requireScript('spirit/element/oneShotJobElement/script.js');\nmodule.exports = { create: function (host) { var m = document.createElement('i'); m.setAttribute('data-part', 'zzmark'); host.appendChild(m); var inner = null; Promise.resolve(T).then(function (c) { inner = c.create(host, { app: 'spirit/app/zzargs/script.js' }); }); return { destroy: function () { if (inner) inner.destroy(); m.remove(); } }; } };\n");
   const state = path.join(run, 'spirit', 'state', 'app', 'zzargs');
-  fs.mkdirSync(state, { recursive: true });
-  fs.writeFileSync(path.join(state, 'node.json'), JSON.stringify({ active: true }));
+  plants.plant(path.join(state, 'node.json'), JSON.stringify({ active: true }));
   const type = path.join(run, 'spirit', 'type', 'string', 'zzFaced');
-  fs.mkdirSync(type, { recursive: true });
-  fs.writeFileSync(path.join(type, 'script.js'), "'use strict';\nmodule.exports = { defaultValue: function () { return ''; }, ruleDescription: function () { return 'any text'; }, isValid: function () { return true; }, face: 'spirit/element/zzFacePick/script.js' };\n");
+  plants.plant(path.join(type, 'script.js'), "'use strict';\nmodule.exports = { defaultValue: function () { return ''; }, ruleDescription: function () { return 'any text'; }, isValid: function () { return true; }, face: 'spirit/element/zzFacePick/script.js' };\n");
   const el = path.join(run, 'spirit', 'element', 'zzFacePick');
-  fs.mkdirSync(el, { recursive: true });
-  fs.writeFileSync(path.join(el, 'script.js'), "'use strict';\nmodule.exports = { create: function (box) { var s = document.createElement('span'); s.setAttribute('data-widget', 'zzFacePick'); box.appendChild(s); return { destroy: function () { s.remove(); } }; } };\n");
+  plants.plant(path.join(el, 'script.js'), "'use strict';\nmodule.exports = { create: function (box) { var s = document.createElement('span'); s.setAttribute('data-widget', 'zzFacePick'); box.appendChild(s); return { destroy: function () { s.remove(); } }; } };\n");
 }
 const PLAIN_ROW = { key: 'spirit.app.zzplain', label: 'Zz Plain Label', icon: '📎' };
 function plantPlainApp(run) {
   const dir = path.join(run, 'spirit', 'app', 'zzplain');
-  fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
-  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: PLAIN_ROW.icon, label: PLAIN_ROW.label, intrinsic: false }));
-  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: ['run'] };\n");
-  fs.writeFileSync(path.join(dir, 'run.json'), JSON.stringify({ description: 'Takes a word.', request: { word: 'spirit/type/string/word/script.js' }, reply: { started: 'spirit/type/boolean/script.js' } }));
-  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
-  fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ run: { request: { word: 'spirit/type/string/word/script.js' }, reply: { started: true }, handler: function () { setTimeout(function () { process.exit(0); }, 100); return { started: true }; } } }, {});", ''].join('\n'));
+  plants.plant(path.join(dir, 'manifest.json'), JSON.stringify({ icon: PLAIN_ROW.icon, label: PLAIN_ROW.label, intrinsic: false }));
+  plants.plant(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: ['run'] };\n");
+  plants.plant(path.join(dir, 'run.json'), JSON.stringify({ description: 'Takes a word.', request: { word: 'spirit/type/string/word/script.js' }, reply: { started: 'spirit/type/boolean/script.js' } }));
+  plants.plant(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  plants.plant(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ run: { request: { word: 'spirit/type/string/word/script.js' }, reply: { started: true }, handler: function () { setTimeout(function () { process.exit(0); }, 100); return { started: true }; } } }, {});", ''].join('\n'));
   const state = path.join(run, 'spirit', 'state', 'app', 'zzplain');
-  fs.mkdirSync(state, { recursive: true });
-  fs.writeFileSync(path.join(state, 'node.json'), JSON.stringify({ active: true }));
+  plants.plant(path.join(state, 'node.json'), JSON.stringify({ active: true }));
 }
 const runText = function () { return chrome.evaluate('String((document.getElementById("under-run") || {}).innerText || "")'); };
 
@@ -77,7 +68,7 @@ test.after(function () {
 
 test.run('a scratch node comes up, and Chrome opens its face page', 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
-  node = await providedNode({ before: PLANTER.planted(function (run) { plantRunApp(run); plantArgsApp(run); plantPlainApp(run); }, test), servers: ['spirit.app.zzrun', 'spirit.app.zzargs', 'spirit.app.zzplain'] });
+  node = await providedNode({ before: plantedBy(function (run) { plantRunApp(run); plantArgsApp(run); plantPlainApp(run); }), servers: ['spirit.app.zzrun', 'spirit.app.zzargs', 'spirit.app.zzplain'] });
   chrome = await providedPage(findChrome());
   if (!node.up || chrome.error) return false;
   await chrome.send('Page.navigate', { url: node.base + '/' });

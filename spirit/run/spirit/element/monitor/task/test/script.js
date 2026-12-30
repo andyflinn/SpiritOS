@@ -7,46 +7,40 @@ const RUN = spirit.runRoot;
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
+let plants = null;
+const plantedBy = function (fn) { return function (run) { plants = PLANTER.planter(run, test); return fn(run); }; };
 const { providedNode, providedPage, findChrome, until, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const FILE = path.join(RUN, 'spirit', 'element', 'monitor', 'task', 'script.js');
 const NEW_TASK = { label: 'Zz New Task', icon: '🛰️' };
 function plant(run) {
   const dir = path.join(run, 'spirit', 'app', 'zznewtask');
-  fs.mkdirSync(path.join(dir, 'cgi'), { recursive: true });
-  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: NEW_TASK.icon, label: NEW_TASK.label, intrinsic: false }));
-  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
-  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
-  fs.writeFileSync(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');",
+  plants.plant(path.join(dir, 'manifest.json'), JSON.stringify({ icon: NEW_TASK.icon, label: NEW_TASK.label, intrinsic: false }));
+  plants.plant(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { run: {} } };\n");
+  plants.plant(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  plants.plant(path.join(dir, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');",
     "spirit.requireScript('spirit/server/app/script.js').serve({",
     "  run: { request: {}, reply: { started: true }, handler: function () { spirit.eventStream.publish({ job: { state: 'progress', name: 'zz', done: 1, total: 2, text: 'new halfway' } }); setTimeout(function () { process.exit(0); }, 60000); return { started: true }; } },",
     '}, {});', ''].join('\n'));
   const state = path.join(run, 'spirit', 'state', 'app', 'zznewtask');
-  fs.mkdirSync(state, { recursive: true });
-  fs.writeFileSync(path.join(state, 'node.json'), JSON.stringify({ active: true }));
+  plants.plant(path.join(state, 'node.json'), JSON.stringify({ active: true }));
   const arg = path.join(run, 'spirit', 'app', 'zzargtask');
-  fs.mkdirSync(path.join(arg, 'cgi'), { recursive: true });
-  fs.mkdirSync(path.join(arg, 'client'), { recursive: true });
-  fs.writeFileSync(path.join(arg, 'manifest.json'), JSON.stringify({ icon: '🎯', label: 'Zz Arg Task', intrinsic: false }));
-  fs.writeFileSync(path.join(arg, 'script.js'), "'use strict';\nmodule.exports = { verbs: ['run'] };\n");
-  fs.writeFileSync(path.join(arg, 'run.json'), JSON.stringify({ description: 'Publishes the word it is given.', request: { word: 'spirit/type/string/word/script.js?' }, reply: { started: 'spirit/type/boolean/script.js' } }));
-  fs.writeFileSync(path.join(arg, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
-  fs.writeFileSync(path.join(arg, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');",
+  plants.plant(path.join(arg, 'manifest.json'), JSON.stringify({ icon: '🎯', label: 'Zz Arg Task', intrinsic: false }));
+  plants.plant(path.join(arg, 'script.js'), "'use strict';\nmodule.exports = { verbs: ['run'] };\n");
+  plants.plant(path.join(arg, 'run.json'), JSON.stringify({ description: 'Publishes the word it is given.', request: { word: 'spirit/type/string/word/script.js?' }, reply: { started: 'spirit/type/boolean/script.js' } }));
+  plants.plant(path.join(arg, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  plants.plant(path.join(arg, 'cgi', 'script.js'), ["'use strict';", "require('../../../script.js');",
     "spirit.requireScript('spirit/server/app/script.js').serve({",
     "  run: { request: { word: 'spirit/type/string/word/script.js?' }, reply: { started: true }, handler: function (args) { spirit.eventStream.publish({ job: { state: 'progress', name: 'zz', done: 1, total: 2, text: 'got ' + String((args || {}).word) } }); setTimeout(function () { process.exit(0); }, 60000); return { started: true }; } },",
     '}, {});', ''].join('\n'));
   const argState = path.join(run, 'spirit', 'state', 'app', 'zzargtask');
-  fs.mkdirSync(argState, { recursive: true });
-  fs.writeFileSync(path.join(argState, 'node.json'), JSON.stringify({ active: true }));
+  plants.plant(path.join(argState, 'node.json'), JSON.stringify({ active: true }));
   const old = path.join(run, 'spirit', 'app', 'zzoldrun');
-  fs.mkdirSync(old, { recursive: true });
-  fs.writeFileSync(path.join(old, 'zzoldrun.json'), JSON.stringify({ identity: { icon: '🧪', label: 'Zz Old Run', intrinsic: false }, mount: { 'zzoldrun.js': true }, shell: { mount: false, tile: false }, node: { mount: false, run: true } }));
-  fs.writeFileSync(path.join(old, 'zzoldrun.js'), "'use strict';\nsetTimeout(function () {}, 60000);\n");
+  plants.plant(path.join(old, 'zzoldrun.json'), JSON.stringify({ identity: { icon: '🧪', label: 'Zz Old Run', intrinsic: false }, mount: { 'zzoldrun.js': true }, shell: { mount: false, tile: false }, node: { mount: false, run: true } }));
+  plants.plant(path.join(old, 'zzoldrun.js'), "'use strict';\nsetTimeout(function () {}, 60000);\n");
   const face = path.join(run, 'spirit', 'app', 'zzface');
-  fs.mkdirSync(path.join(face, 'element'), { recursive: true });
-  fs.writeFileSync(path.join(face, 'manifest.json'), JSON.stringify({ icon: '🚫', label: 'Zz Face', intrinsic: false }));
-  fs.writeFileSync(path.join(face, 'element', 'script.js'), "'use strict';\nmodule.exports = { create: function () { return { destroy: function () {} }; } };\n");
+  plants.plant(path.join(face, 'manifest.json'), JSON.stringify({ icon: '🚫', label: 'Zz Face', intrinsic: false }));
+  plants.plant(path.join(face, 'element', 'script.js'), "'use strict';\nmodule.exports = { create: function () { return { destroy: function () {} }; } };\n");
 }
 
 let node, chrome, loaded;
@@ -65,7 +59,7 @@ const waitFor = function (app, fn, ms) { return until(function () { return look(
 
 test.run('a scratch node comes up with three apps planted, and Chrome opens its face page', 0.2, async function () {
   if (!fs.existsSync(FILE)) return false;
-  node = await providedNode({ before: PLANTER.planted(plant, test) });
+  node = await providedNode({ before: plantedBy(plant) });
   chrome = await providedPage(findChrome());
   if (!node.up || chrome.error) return false;
   const on = function (key) { return labCall(node.port, 'spirit.app.active', { key: key, active: true }).then(function (r) { return r.status === 200; }); };

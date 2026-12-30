@@ -8,6 +8,8 @@ const RUN = spirit.runRoot;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const PLANTER = S.requireScript('spirit/testicle/planter/script.js');
+let plants = null;
+const plantedBy = function (fn) { return function (run) { plants = PLANTER.planter(run, test); return fn(run); }; };
 
 const jobRun = spirit.requireScript('spirit/job/run/script.js');
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
@@ -49,7 +51,7 @@ const runTree = function () {
   const T = S.requireScript('spirit/tempFolder/script.js').tempFolder;
   const run = RUN_TREE.run = path.join(T('spirit/server/test/runTree'), 'spirit', 'run');
   test.after(function () { try { fs.rmSync(T.path('spirit/server/test/runTree'), { recursive: true, force: true }); } catch (e) {  } });
-  S.requireScript('spirit/testicle/planter/script.js').loadedBy(['spirit/server/script.js']).forEach(function (rel) {
+  S.requireScript('spirit/testicle/loadedBy/script.js').loadedBy(['spirit/server/script.js']).forEach(function (rel) {
     fs.mkdirSync(path.dirname(path.join(run, rel)), { recursive: true });
     fs.copyFileSync(path.join(RUN, rel), path.join(run, rel));
   });
@@ -140,7 +142,7 @@ function clientOf(name) {
 }
 const ZZ_REPLY_SAY = { description: 'Says a word back.', request: { word: 'spirit/type/string/word/script.js' }, reply: { said: 'spirit/type/string/word/script.js' } };
 function plantBranches(run) {
-  const put = function (rel, text) { const f = path.join(run, rel); if (fs.existsSync(f)) return; fs.writeFileSync(f, text); };
+  const put = function (rel, text) { const f = path.join(run, rel); if (fs.existsSync(f)) return; plants.plant(f, text); };
   ['zzloaded', 'relay'].forEach(function (b) {
     put('spirit/' + b + '/script.js', "'use strict';\n// a planted trunk branch, new shape (goal/G49.25's test)\n" +
       "if (typeof require === 'function') require('../script.js').requireScript('spirit/" + b + "/client/script.js'); else window.spirit.requireScript('spirit/" + b + "/client/script.js');\n" +
@@ -176,7 +178,7 @@ function branchList(b) { return b && Array.isArray(b.branches) ? b.branches : nu
 function verbList(b) { return b && Array.isArray(b.verbs) ? b.verbs : null; }
 function statusOf(rel) { return fetch(PLANTED.node.base + '/' + rel).then(function (r) { return r.status; }, function () { return 0; }); }
 test.run('the provided node comes up with planted trunk branches: spirit/zzloaded, a folder of the old shape spirit/zzold, and a marked spirit/relay', 0.4, async function () {
-  PLANTED.node = await H.providedNode({ before: PLANTER.planted(plantBranches, test) });
+  PLANTED.node = await H.providedNode({ before: plantedBy(plantBranches) });
   if (!PLANTED.node || !PLANTED.node.up) return false;
   await H.until(function () { return askNode('spirit.branch', {}).then(function (b) { PLANTED.tree = branchList(b); return !!(PLANTED.tree && PLANTED.tree.indexOf('spirit.fs') !== -1); }); }, 30000);
   return !!(PLANTED.tree && PLANTED.tree.indexOf('spirit.fs') !== -1) || false;
@@ -210,7 +212,7 @@ test.run('a caller of its own, its node a stand-in answering as the handler does
   const n = await common();
   if (!n.run) return false;
   const t = { run: n.run };
-  PLANTER.planted(plantBranches, test)(t.run);
+  plantedBy(plantBranches)(t.run);
   const env = path.join(t.run, 'spirit', 'state', 'environment.json');
   let cur = {}; try { cur = JSON.parse(fs.readFileSync(env, 'utf8')) || {}; } catch (e) { cur = {}; }
   cur.PORT = REPLY.standIn.address().port;

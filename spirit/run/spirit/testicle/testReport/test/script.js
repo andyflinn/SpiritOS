@@ -253,7 +253,7 @@ let plantedFiles = null;
 function probeTree(port) {
   const root = ownTemp('g472-report-');
   const run = path.join(root, 'run');
-  plantedFiles = plantedFiles || SPIRIT.requireScript('spirit/testicle/planter/script.js').loadedBy(PLANTED_LOADS);
+  plantedFiles = plantedFiles || SPIRIT.requireScript('spirit/testicle/loadedBy/script.js').loadedBy(PLANTED_LOADS);
   plantedFiles.forEach(function (rel) { fs.mkdirSync(path.dirname(path.join(run, rel)), { recursive: true }); fs.copyFileSync(path.join(RUN, rel), path.join(run, rel)); });
   fs.mkdirSync(path.join(run, 'spirit', 'test'), { recursive: true });
   fs.copyFileSync(path.join(RUN, 'spirit', 'testicle', 'testReport', 'script.js'), path.join(run, 'spirit', 'testicle', 'testReport', 'script.js'));

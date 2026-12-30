@@ -6,6 +6,8 @@ const fs = require('fs');
 const path = require('path');
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const PLANTER = LOADER.requireScript('spirit/testicle/planter/script.js');
+let plants = null;
+const plantedBy = function (fn) { return function (run) { plants = PLANTER.planter(run, test); return fn(run); }; };
 const { until, providedNode, providedPage, findChrome, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 
 function readJson(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } }
@@ -16,12 +18,10 @@ const ID = 'spirit.app.' + NAME;
 
 function plant(run) {
   const dir = path.join(run, 'spirit', 'app', NAME);
-  fs.mkdirSync(path.join(dir, 'server'), { recursive: true });
-  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🐛', label: LABEL, intrinsic: false }));
-  fs.writeFileSync(path.join(dir, 'server', 'script.js'), "'use strict';\nif (typeof window === 'undefined') {\n  require('../../../script.js');\n  require('../../../server/app/script.js').serve({ pid: { request: {}, reply: {}, handler: function () { return { pid: process.pid }; } } }, {});\n}\n");
-  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
-  fs.writeFileSync(path.join(dir, 'script.js'), 'module.exports = { verbs: { pid: {} } };\n');
+  plants.plant(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🐛', label: LABEL, intrinsic: false }));
+  plants.plant(path.join(dir, 'server', 'script.js'), "'use strict';\nif (typeof window === 'undefined') {\n  require('../../../script.js');\n  require('../../../server/app/script.js').serve({ pid: { request: {}, reply: {}, handler: function () { return { pid: process.pid }; } } }, {});\n}\n");
+  plants.plant(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  plants.plant(path.join(dir, 'script.js'), 'module.exports = { verbs: { pid: {} } };\n');
   plantNew(run);
 }
 async function call(base, verb, args) {
@@ -39,12 +39,10 @@ const NEW_LABEL = 'Zz New Debug';
 const NEW_ID = 'spirit.app.' + NEW_NAME;
 function plantNew(run) {
   const dir = path.join(run, 'spirit', 'app', NEW_NAME);
-  fs.mkdirSync(path.join(dir, 'server'), { recursive: true });
-  fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🐞', label: NEW_LABEL, intrinsic: false }));
-  fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { pid: {} } };\n");
-  fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
-  fs.writeFileSync(path.join(dir, 'server', 'script.js'), "'use strict';\nif (typeof window === 'undefined') {\n  require('../../../script.js');\n  require('../../../server/app/script.js').serve({ pid: { request: {}, reply: {}, handler: function () { return { pid: process.pid }; } } }, {});\n}\n");
+  plants.plant(path.join(dir, 'manifest.json'), JSON.stringify({ icon: '🐞', label: NEW_LABEL, intrinsic: false }));
+  plants.plant(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { pid: {} } };\n");
+  plants.plant(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+  plants.plant(path.join(dir, 'server', 'script.js'), "'use strict';\nif (typeof window === 'undefined') {\n  require('../../../script.js');\n  require('../../../server/app/script.js').serve({ pid: { request: {}, reply: {}, handler: function () { return { pid: process.pid }; } } }, {});\n}\n");
 }
 
 let N, c, loaded, pid, v0, detail, gaps;
@@ -73,7 +71,7 @@ test.after(function () {
 });
 
 test.run('the provided node comes up with the two apps planted', 0.2, async function () {
-  N = await providedNode({ before: PLANTER.planted(plant, test) });
+  N = await providedNode({ before: plantedBy(plant) });
   return N.up || false;
 }, { why: 'it plants two apps and restarts the node to see them' });
 

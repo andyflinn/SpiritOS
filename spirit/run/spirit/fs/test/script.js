@@ -62,7 +62,7 @@ test.after(function () { try { fsNode.rmSync(tempFolder.path('spirit/fs/test/api
 const LOCAL = {};
 test.run('the world: a run root with no node, and a process asking its spirit.fs', 0.2, function () {
   const root = tempFolder('spirit/fs/test/api/noNode');
-  LOADER.requireScript('spirit/testicle/planter/script.js').loadedBy(['spirit/script.js', 'spirit/fs/script.js', 'spirit/fs/node/script.js'].concat(fsNode.readdirSync(path.join(RUN, 'spirit', 'fs')).filter(function (n) { return /\.json$/.test(n); }).map(function (n) { return 'spirit/fs/' + n; }))).forEach(function (rel) {
+  LOADER.requireScript('spirit/testicle/loadedBy/script.js').loadedBy(['spirit/script.js', 'spirit/fs/script.js', 'spirit/fs/node/script.js'].concat(fsNode.readdirSync(path.join(RUN, 'spirit', 'fs')).filter(function (n) { return /\.json$/.test(n); }).map(function (n) { return 'spirit/fs/' + n; }))).forEach(function (rel) {
     fsNode.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     fsNode.copyFileSync(path.join(RUN, rel), path.join(root, rel));
   });
