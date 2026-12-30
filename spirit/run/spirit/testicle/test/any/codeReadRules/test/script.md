@@ -11,7 +11,7 @@ No production code reads production code: it never opens a production .js file a
 - A production script is a `.js` file outside any `test` folder and outside the vendored libraries. Tests are not production: they may read code.
 - A script reads code when its code (comments left out) opens a `.js` file as text: `readFileSync`, `readFile` (callback or promise), `createReadStream`, `openSync`, or the page's `loadFile`, whose file is named as a `.js` file, by a literal, by its parts (`'cgi', 'script.js'`) or by a variable it set to one, or is an app's `cgi`/`element`/`server` script.
 - Loading (`require`, `requireScript`) and serving a file are not reading it as text. A `.json`, `.md` or data file read is not code. A comment that names a read is not a read. A file named after a script with its `.js` stripped (`basename(script, '.js') + '.md'`) is that other file, not the script.
-- There is no exception; the spirit/devtool/ folder is gone.
+- There is no exception; the devtool folder is gone.
 - On the tree as it stands the test is red where something reads code (the first known is `spirit/element/monitor/task/script.js`, which asks `loadFile` for an app's cgi script).
 
 ### What its test must try to break

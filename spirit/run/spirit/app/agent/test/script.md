@@ -3,7 +3,7 @@
 The agent's branch at the app's top (goal/G43.27, requirements 1, 3 and 4). Its test is `./api.js`: the tree read as it
 is, comments stripped. The tree before the move is commit 8baa09c3; the check that read its api.js judged history alone, which a suite tree does not hold, and is gone (goal/G49.75).
 
-A `spirit/app/<name>/` folder has the same shape as `spirit/jobs/` and the other system branches: its interface sits at
+A `spirit/app/<name>/` folder has the same shape as `spirit/contact/` and the other system branches: its interface sits at
 the folder's top, not in an `./api/` folder.
 
 ## Requirements

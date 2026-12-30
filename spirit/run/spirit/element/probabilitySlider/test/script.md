@@ -1,7 +1,7 @@
 # spirit/element/probabilitySlider/script.js — its own test
 
 The probability slider (goal/G49.51): useProbability is edited in the model row's editor with an element of its own,
-spirit/element/probability/slider: a horizontal slider that reaches exactly 0 and 1 and shows its number beside it. It can be
+spirit/element/probabilitySlider: a horizontal slider that reaches exactly 0 and 1 and shows its number beside it. It can be
 configured with an optional string for 0 and one for 1, shown in place of the number at that end; the model row gives `never`
 and `always`. The slider on its own: with no strings given, the ends show 0 and 1; with strings given, the ends
 show them; between, the number; the left end is exactly 0. Asked of a real browser, on a scratch node's page.

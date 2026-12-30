@@ -1,6 +1,6 @@
 # spirit/app/job/element/script.js, the app
 
-Its test is `./job.js`. `spirit/app/jobs/` holds the Job Monitor, once in `shell/jobs/` (goal/G43.29): the same icon, `shell.mount` only, a wrapper for separate `spirit/element/` files, and intrinsic.
+Its test is `./job.js`. `spirit/app/job/` holds the Job Monitor: the same icon, `shell.mount` only, a wrapper for separate `spirit/element/` files, and intrinsic.
 
 ## Requirements
 

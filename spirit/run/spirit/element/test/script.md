@@ -20,7 +20,7 @@
 
 ## One appSelector, three faces (goal/G43.9)
 
-- `spirit/app/appTiles.js` and `spirit.app.appTiles()` are removed.
+- The app folder's `appTiles.js` and `spirit.app.appTiles()` are removed.
 - In pane mode (the list) every row shows, active and inactive, with the activate or deactivate button at the end of each row. Both apps are listed, and each row ends in its one button, which says Activate or Deactivate. The row still shows nothing else but icon and label.
 - A press writes `spirit/state/<key>/node.json`; the stream brings `active` to the row and the button follows, no search asked. A search seated over the row does not lose `active`.
 - The detail panel opens on top of the whole container. A pick in the pane opens it over the whole container, with the list out of sight, and its close icon brings the list back. It launches nothing.
