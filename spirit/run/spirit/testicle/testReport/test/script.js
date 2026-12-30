@@ -237,36 +237,13 @@ const OWN_OVER = [
   "test.over('over, failing on its own script', 0.4, ['spirit/zzprobe/own.js'], function () { return false; });",
 ].join('\n');
 
-const PLANTED_LOADS = ['spirit/server/script.js', 'spirit/script.js', 'spirit/testicle/testReport/script.js', 'spirit/testicle/headLessChrome/script.js', 'spirit/testicle/child/script.js', 'spirit/path/script.js', 'spirit/tempFolder/script.js', 'spirit/app/testicle/engine/limits/script.js'];
-function loadedBy(roots) {
-  const seen = new Set();
-  const walk = function (rel) {
-    if (seen.has(rel) || !fs.existsSync(path.join(RUN, rel))) return;
-    seen.add(rel);
-    const code = fs.readFileSync(path.join(RUN, rel), 'utf8');
-    if (/\.json$/.test(rel)) { (code.match(/spirit\/[\w\/.-]+\.js/g) || []).forEach(walk); return; }
-    if (!/\.js$/.test(rel)) return;
-    (code.match(/spirit\/type\/[\w\/.-]+\.js/g) || []).forEach(walk);
-    const dir = path.dirname(rel);
-    fs.readdirSync(path.join(RUN, dir)).filter(function (n) { return /\.json$/.test(n); }).forEach(function (n) { walk(dir + '/' + n); });
-    const re = /require(?:Script)?\(\s*['"]([^'"]+)['"]\s*\)/g;
-    let m;
-    while ((m = re.exec(code))) {
-      let p = m[1];
-      if (/^\.\.?\//.test(p)) p = path.relative(RUN, path.resolve(path.dirname(path.join(RUN, rel)), p)).split(path.sep).join('/');
-      else if (p.indexOf('spirit/') !== 0) continue;
-      if (!/\.(js|json)$/.test(p)) p += fs.existsSync(path.join(RUN, p + '.js')) ? '.js' : '/script.js';
-      walk(p);
-    }
-  };
-  roots.forEach(walk);
-  return Array.from(seen).filter(function (rel) { return !isVendored(path.join(RUN, rel)); });
-}
+const PLANTED_LOADS = ['spirit/server/script.js', 'spirit/testicle/testReport/script.js', 'spirit/testicle/headLessChrome/script.js', 'spirit/testicle/child/script.js', 'spirit/tempFolder/script.js', 'spirit/app/testicle/engine/limits/script.js',
+  'spirit/app/testicle/script.js'].concat(fs.readdirSync(path.join(RUN, 'spirit', 'app', 'testicle')).filter(function (n) { return /\.json$/.test(n); }).map(function (n) { return 'spirit/app/testicle/' + n; }));
 let plantedFiles = null;
 function probeTree(port) {
   const root = ownTemp('g472-report-');
   const run = path.join(root, 'run');
-  plantedFiles = plantedFiles || loadedBy(PLANTED_LOADS);
+  plantedFiles = plantedFiles || SPIRIT.requireScript('spirit/testicle/planter/script.js').loadedBy(PLANTED_LOADS);
   plantedFiles.forEach(function (rel) { fs.mkdirSync(path.dirname(path.join(run, rel)), { recursive: true }); fs.copyFileSync(path.join(RUN, rel), path.join(run, rel)); });
   fs.mkdirSync(path.join(run, 'spirit', 'test'), { recursive: true });
   fs.copyFileSync(path.join(RUN, 'spirit', 'testicle', 'testReport', 'script.js'), path.join(run, 'spirit', 'testicle', 'testReport', 'script.js'));

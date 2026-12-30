@@ -121,4 +121,31 @@ function planted(fn, test) {
   };
 }
 
-module.exports = { planter: planter, planted: planted, during: during };
+function loadedBy(roots) {
+  const RUN = spirit.runRoot;
+  const seen = new Set();
+  const walk = function (rel) {
+    if (seen.has(rel) || !real.existsSync(path.join(RUN, rel))) return;
+    seen.add(rel);
+    const code = String(real.readFileSync(path.join(RUN, rel), 'utf8'));
+    if (/\.json$/.test(rel)) { (code.match(/spirit\/[\w\/.-]+\.js/g) || []).forEach(walk); return; }
+    if (!/\.js$/.test(rel)) return;
+    (code.match(/spirit\/type\/[\w\/.-]+\.js/g) || []).forEach(walk);
+    const dir = path.posix.dirname(rel);
+    const re = /require(?:Script)?\(\s*['"]([^'"]+)['"]\s*\)/g;
+    let m;
+    while ((m = re.exec(code))) {
+      let p = m[1];
+      if (/^\.\.?\//.test(p)) p = path.relative(RUN, path.resolve(path.join(RUN, dir), p)).split(path.sep).join('/');
+      else if (p.indexOf('spirit/') !== 0) continue;
+      if (!/\.(js|json)$/.test(p)) p += real.existsSync(path.join(RUN, p + '.js')) ? '.js' : '/script.js';
+      walk(p);
+    }
+  };
+  real.readdirSync(path.join(RUN, 'spirit')).filter(function (n) { return /\.json$/.test(n); }).forEach(function (n) { walk('spirit/' + n); });
+  (Array.isArray(roots) ? roots : [roots]).forEach(function (r) { walk(String(r)); });
+  const isVendored = spirit.requireScript('spirit/path/script.js').isVendored;
+  return Array.from(seen).filter(function (rel) { return !isVendored(path.join(RUN, rel)); }).sort();
+}
+
+module.exports = { planter: planter, planted: planted, during: during, loadedBy: loadedBy };

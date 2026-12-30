@@ -131,3 +131,8 @@ test.run('during leaves alone the folders it is told to, and routes the rest', 0
   const stays = fs.existsSync(path.join(TREE, 'state', 'own.json'));
   return (stays && !fs.existsSync(path.join(TREE, 'kept', 'zz.js'))) || false;
 });
+test.run('loadedBy answers what a script loads: the server starter brings spirit.js, the spirit object\'s verb file card.json and the type rule it names, and nothing of a test folder', 0.4, function () {
+  const got = P.loadedBy(['spirit/server/script.js']);
+  const card = JSON.parse(fs.readFileSync(path.join(spirit.runRoot, 'spirit', 'card.json'), 'utf8')).request;
+  return (got.indexOf('spirit/server/script.js') !== -1 && got.indexOf('spirit/script.js') !== -1 && got.indexOf('spirit/card.json') !== -1 && got.indexOf(card) !== -1 && !got.some(function (r) { return /(^|\/)test\//.test(r); })) || false;
+});
