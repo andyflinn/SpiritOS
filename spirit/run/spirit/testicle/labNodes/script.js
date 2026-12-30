@@ -39,7 +39,6 @@ function labGit(args) { return git(['--git-dir=' + path.join(LAB_REPO, '.git'), 
 function alive(pid) { if (!pid) return false; try { process.kill(Number(pid), 0); return true; } catch (e) { return e.code === 'EPERM'; } }
 
 const LAB_LOCK_STALE_MS = 30000;
-const TAKE_WAIT_MS = 10000;
 function tryLabLock(at) {
   try { fs.writeFileSync(at, String(process.pid), { flag: 'wx' }); return true; } catch (e) {
     if (e.code !== 'EEXIST') throw e;
@@ -138,50 +137,52 @@ function snapshotNow() {
   return withLabLock(snapshotUnlocked).then(function (sha) { snapshotKept = { at: Date.now(), sha: sha }; return { sha: sha, head: head }; });
 }
 
-function lockPath(name) { return path.join(NODES, name + '.lock'); }
 function pidPath(name) { return path.join(NODES, name + '.pid'); }
-function firstFree(pool) { return pool.find(tryLock) || ''; }
-function tryLock(name) {
-  const at = lockPath(name);
-  try { fs.writeFileSync(at, String(process.pid), { flag: 'wx' }); return true; } catch (e) {
-    if (e.code !== 'EEXIST') throw e;
-    let pid = ''; try { pid = fs.readFileSync(at, 'utf8').trim(); } catch (r) { return false; }
-    if (pid && alive(pid)) return false;
-    try { fs.unlinkSync(at); } catch (r) { return false; }
-    try { fs.writeFileSync(at, String(process.pid), { flag: 'wx' }); return true; } catch (r) { return false; }
-  }
+function pidsOf(name) {
+  let said = ''; try { said = fs.readFileSync(pidPath(name), 'utf8').trim(); } catch (e) { said = ''; }
+  const parts = said.split(/\s+/);
+  return { node: Number(parts[0]) || 0, holder: Number(parts[1]) || 0 };
 }
-async function take(kind, skip) {
-  const pool = (POOLS[kind] || []).filter(function (n) { return !skip || skip.indexOf(n) === -1; });
+function takenElsewhere(name) {
+  const p = pidsOf(name);
+  if (p.holder) return p.holder !== process.pid && alive(p.holder);
+  return !!p.node && alive(p.node);
+}
+function claim(name) {
+  for (let i = 0; i < 2; i += 1) {
+    try { fs.writeFileSync(pidPath(name), '0 ' + process.pid, { flag: 'wx' }); return true; } catch (e) { if (e.code !== 'EEXIST') throw e; }
+    if (takenElsewhere(name)) return false;
+    try { fs.unlinkSync(pidPath(name)); } catch (e) {  }
+  }
+  return false;
+}
+function take(kind, skip) {
   if (!POOLS[kind]) throw new Error('no lab pool ' + kind);
+  const pool = POOLS[kind].filter(function (n) { return !skip || skip.indexOf(n) === -1; });
   if (!pool.length) return '';
   fs.mkdirSync(NODES, { recursive: true });
-  const until = Date.now() + TAKE_WAIT_MS;
-  for (;;) {
-    const name = await withLabLock(function () { return firstFree(pool); });
-    if (name) return name;
-    selfStarved(kind, pool);
-    if (Date.now() > until) throw new Error('no free lab ' + kind + ' within ' + TAKE_WAIT_MS + ' ms: ' + pool.map(function (n) { let pid = ''; try { pid = fs.readFileSync(lockPath(n), 'utf8').trim(); } catch (e) { pid = ''; } return n + ' held by ' + (pid || 'nobody'); }).join(', '));
-    await sleep(50);
-  }
-}
-function selfStarved(kind, pool) {
-  if (!pool.every(function (n) { return held.has(n); })) return;
-  throw new Error('this test holds every lab ' + kind + ' (' + pool.join(', ') + ') and asks for one more: free one first');
+  const name = pool.find(function (n) { return !held.has(n) && claim(n); }) || '';
+  if (name) return name;
+  if (pool.every(function (n) { return held.has(n); })) throw new Error('this test holds every lab ' + kind + ' (' + pool.join(', ') + ') and asks for one more: free one first');
+  throw new Error('every lab ' + kind + ' runs a node of another holder: ' + pool.map(function (n) { const p = pidsOf(n); return n + ' node ' + (p.node || 'none') + ' of ' + (p.holder || 'nobody'); }).join(', '));
 }
 const held = new Set();
 function release(name) {
   stopNode(name);
-  try { if (fs.readFileSync(lockPath(name), 'utf8').trim() === String(process.pid)) fs.unlinkSync(lockPath(name)); } catch (e) {  }
+  try { fs.unlinkSync(pidPath(name)); } catch (e) {  }
   held.delete(name);
 }
 process.on('exit', function () { Array.from(held).forEach(release); });
 
-function noteNode(name, pid) { try { fs.writeFileSync(pidPath(name), String(pid)); } catch (e) {  } }
+function noteNode(name, pid) {
+  const was = pidsOf(name).holder;
+  const holder = was && was !== process.pid && alive(was) ? was : process.pid;
+  try { fs.writeFileSync(pidPath(name), String(pid) + ' ' + String(holder)); } catch (e) {  }
+}
 function stopNode(name) {
-  let pid = ''; try { pid = fs.readFileSync(pidPath(name), 'utf8').trim(); } catch (e) { return; }
-  if (pid && alive(pid)) spirit.requireScript('spirit/job/run/script.js').endTree(Number(pid));
-  try { fs.unlinkSync(pidPath(name)); } catch (e) {  }
+  const p = pidsOf(name);
+  if (p.node && alive(p.node)) spirit.requireScript('spirit/job/run/script.js').endTree(p.node);
+  try { if (p.holder && alive(p.holder)) fs.writeFileSync(pidPath(name), '0 ' + String(p.holder)); else fs.unlinkSync(pidPath(name)); } catch (e) {  }
 }
 
 async function addWorktree(dir, sha) {
@@ -327,11 +328,12 @@ async function handOut(kind) {
   const skip = [];
   let last = null;
   for (;;) {
-    const name = await take(kind, skip);
+    const name = take(kind, skip);
     if (!name) throw last || new Error('no lab node of ' + kind + ' could be reset');
     held.add(name);
     try {
       const root = await reset(name, sha);
+      fs.writeFileSync(pidPath(name), '0 ' + String(process.pid));
       return { name: name, root: root, run: path.join(root, 'spirit', 'run'), sha: sha,
         started: function (pid) { noteNode(name, pid); }, release: function () { release(name); } };
     } catch (e) { release(name); last = e; skip.push(name); console.error('lab: ' + name + ' could not be reset, the next node taken: ' + String(e && e.message || e).slice(0, 300)); }
