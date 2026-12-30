@@ -27,7 +27,8 @@ The script tab's file detail of testicle's face, an element of its own. It was `
 ## What its test judges
 
 On a scratch lab node with testicle on, the element loaded by itself on a page: it exists; with no script
-the empty box and no ask; with a production script its title, then the suite search below once `script.get` answered; a name
-that is no production script, the error below and no search; a script planted with no own test, the own test's name in red
-right under its title, gone by itself once that test is written; a script whose own test is there, nothing in that place; overflow
+the empty box and no ask; with a production script its title; a name that is no production script, the error below and no
+search; a script planted with no own test under `spirit/app/testicle/temp/`, the only folder testicle sees in a lab tree, the
+own test's name in red right under its title, the suite search below once `script.get` answered, the red name gone by itself
+once that test is written; a script whose own test is there, nothing in that place; overflow
 not visible; destroyed, an empty container.

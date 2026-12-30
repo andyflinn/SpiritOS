@@ -60,11 +60,6 @@ test.run('mounted with a production script, the script detail\'s title is the sc
   const t = await ev('window.zz.title("zzSpirit")');
   return t === 'spirit/script.js' || false;
 });
-test.run('once script.get has answered, the suite search of that script shows below the title', 0.4, async function () {
-  if (!W.ok) return false;
-  const ok = await H.until(function () { return ev('window.zz.list("zzSpirit")').then(function (n) { return n > 0; }); }, H.WAIT);
-  return !!ok || false;
-}, { why: 'it waits for script.get to answer' });
 test.run('for a name that is no production script, the error script.get gives shows below the title, and no search', 0.4, async function () {
   if (!W.ok) return false;
   const m = await ev('window.zz.mount("zzNot", { script: "spirit/zz/notes.md" })');
@@ -73,13 +68,13 @@ test.run('for a name that is no production script, the error script.get gives sh
   const n = await ev('window.zz.list("zzNot")');
   return (!!ok && n === 0) || false;
 }, { why: 'it mounts the detail and waits for the error' });
-const LONE = 'spirit/zzDetail/zzLone.js', LONE_OWN = 'spirit/zzDetail/test/zzLone.js';
+const LONE_DIR = 'spirit/app/testicle/temp/zzDetail', LONE = LONE_DIR + '/zzLone.js', LONE_OWN = LONE_DIR + '/test/zzLone.js';
 const asked = function (call, args) { return H.labCall(W.node.port, call, args).then(function (r) { return { status: r.status }; }); };
 const own = function (id) { return ev('(function () { var t = document.querySelector("#' + id + ' .testicle-own-missing"); return t ? { text: t.textContent, color: getComputedStyle(t).color } : null; }())'); };
 test.run('for a script with no own test on disc, the own test\'s name shows in red right under its title', 0.4, async function () {
   if (!W.ok) return false;
   const run = path.join(W.node.root, 'spirit', 'run');
-  fs.mkdirSync(path.join(run, 'spirit', 'zzDetail'), { recursive: true });
+  fs.mkdirSync(path.join(run, LONE_DIR), { recursive: true });
   fs.writeFileSync(path.join(run, LONE), "'use strict';\n// zzLone, with no own test\n");
   const known = await H.until(function () { return asked('spirit.app.testicle.script.get', { script: LONE }).then(function (r) { return r.status === 200; }); }, H.WAIT);
   if (!known) return false;
@@ -90,11 +85,16 @@ test.run('for a script with no own test on disc, the own test\'s name shows in r
   const next = await ev('(function () { var t = document.querySelector("#zzLone .testicle-title"); return t && t.nextElementSibling ? t.nextElementSibling.className : null; }())');
   return (!!ok && /^rgb\(\s*(2[0-9]{2}|1[5-9][0-9]),\s*0,\s*0\)$/.test(o.color) && next === 'testicle-own-missing') || false;
 }, { why: 'it plants a script, waits until the node knows it, mounts the detail' });
+test.run('once script.get has answered, the suite search of that script shows below the title', 0.4, async function () {
+  if (!W.ok) return false;
+  const ok = await H.until(function () { return ev('window.zz.list("zzLone")').then(function (n) { return n > 0; }); }, H.WAIT);
+  return !!ok || false;
+}, { why: 'it waits for script.get to answer for the planted script' });
 test.run('when the script\'s own test is written while the detail is open, the red name goes by itself, with no new mount', 0.4, async function () {
   if (!W.ok) return false;
   if (!((await own('zzLone')) || {}).text) return false;
   const run = path.join(W.node.root, 'spirit', 'run');
-  fs.mkdirSync(path.join(run, 'spirit', 'zzDetail', 'test'), { recursive: true });
+  fs.mkdirSync(path.join(run, LONE_DIR, 'test'), { recursive: true });
   fs.writeFileSync(path.join(run, LONE_OWN), "'use strict';\n// the own test of zzLone\n");
   const ok = await H.until(function () { return own('zzLone').then(function (o) { return !!o && o.text === ''; }); }, H.WAIT);
   return !!ok || false;
