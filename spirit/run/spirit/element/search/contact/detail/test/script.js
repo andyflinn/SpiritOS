@@ -868,8 +868,11 @@ const joinedByMail = async function (relay) {
   await until(function () { return relay.mails().then(function (m) { mail = m; return m.length > from; }); }, 5000);
   return mail[from] && ((/[?&]join=([A-Za-z0-9_-]+)/.exec(mail[from].text)) || [])[1];
 };
-const claimedSeat = async function (relay, name) {
-  const c = await home(S.N.base, 'spirit.contact.claim', { key: relay.relayKey, name: name });
+const seatedByInvite = async function (relay, name) {
+  let token = '';
+  try { token = LOADER.requireScript('spirit/relay/invites/script.js').add(relay.run, { label: name, days: 1, invitedBy: 'owner' }).token; } catch (e) { token = ''; }
+  if (!token) return false;
+  const c = await home(S.N.base, 'spirit.contact.claim', { key: relay.relayKey, name: name, invite: token, inviteLabel: name });
   return c.status < 300 || c.status === 409;
 };
 const ownedBy = function (relay, key) { AUTH.writeOwner(relay.run, key); };
@@ -1099,11 +1102,11 @@ test.run('the other relay\'s row, seated and not owned, is on the stream', 0.2, 
   if (!S.Other) return false;
   const Other = S.Other;
   await home(S.N.base, 'spirit.contact.add', { url: Other.base, label: 'zzOtherRelay' });
-  await claimedSeat(Other, 'zzother');
+  await seatedByInvite(Other, 'zzother');
   await until(function () { const r = last(Other.relayKey); return !!r && r.claimed === true && r.owned === false; }, 10000);
   const otherRow = last(Other.relayKey) || {};
   return (otherRow.claimed === true && otherRow.owned === false) || false;
-}, { why: 'it claims a seat on the other relay and waits for its row' });
+}, { why: 'it takes a seat on the other relay by its owner\'s invite and waits for its row' });
 test.run('Nothing of the other relay\'s row reaches this relay\'s detail', 0.2, async function () {
   if (S.before === undefined) return false;
   const heard = await until(function () { return pageHeard([S.Other.relayKey, '"claimed":true']); }, 8000);
@@ -1228,11 +1231,11 @@ test.run('The detail of a relay with no seat has no 😏 fold', 0.2, function ()
 
 test.run('Once this node has joined the relay, 😏 goes on', 0.2, async function () {
   if (!S.Far) return false;
-  await claimedSeat(S.Far, 'zzfar');
+  await seatedByInvite(S.Far, 'zzfar');
   await until(function () { const r = last(S.Far.relayKey); return !!r && r.claimed === true; }, 10000);
   const farYes = await home(S.N.base, 'spirit.contact.faceable', { key: S.Far.relayKey, faceable: true });
   return (farYes.status === 200 && await starred(S.Far.relayKey)) || false;
-}, { why: 'it claims a seat on the relay and waits for its row' });
+}, { why: 'it takes a seat on the relay by its owner\'s invite and waits for its row' });
 test.run('it leaves the relay: its row holds no seat', 0.2, async function () {
   if (!S.Far) return false;
   const left = await home(S.N.base, 'spirit.contact.leave', { key: S.Far.relayKey });
@@ -1258,7 +1261,7 @@ test.run('a relay naming this node its owner is handed', 0.2, async function () 
 test.run('Once the owned relay\'s report has come, its row says it is owned', 0.2, async function () {
   if (!S.Own) return false;
   const Own = S.Own;
-  await claimedSeat(Own, 'zzown');
+  await seatedByInvite(Own, 'zzown');
   ownedBy(Own, S.me);
   await until(function () { const r = last(Own.relayKey); return !!r && r.owned === true; }, 20000);
   const ownedRow2 = last(Own.relayKey) || {};

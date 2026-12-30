@@ -108,7 +108,7 @@ Its test is the relayRowStream part of `./script.js`. A relay's row and its deta
 Every row's data, wherever it is visible, updates instantly: who paints, listens. Being invisible does not change an
 element's duty to listen to changes. The provided node, the two relays the world provides, the node's own stream, the
 one Chrome. The suite starts no relay: on the face relay the node joins by mail; on the plain relay, which sends no mail, it
-claims a seat, which that relay gives with no mail and no invite. A relay becomes this node's by its
+takes a seat by an invite written into that relay's own invites, as its owner's mint writes one. A relay becomes this node's by its
 owner.json, with no restart, and the world's key is written back after; the relay's label the owner changed is put back too.
 After the suite the node leaves and forgets both relays.
 
