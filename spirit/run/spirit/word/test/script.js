@@ -73,18 +73,25 @@ test.run('the hard-coded words are read from word.js itself, spirit among them',
 test.run('word.js runs from a scratch copy of the run tree with word.json files planted, and answers the checks', 0.2, function () {
   W.scratch = ownTemp('spirit-word-');
   W.run = path.join(W.scratch, 'run');
-  const SKIP = ['relay-state', 'app-state', 'media', 'published', 'test'];
-  fs.cpSync(RUN, W.run, { recursive: true, filter: function (src) {
-    const rel = path.relative(RUN, src).split(path.sep);
-    return !(rel.length === 1 && SKIP.indexOf(rel[0]) !== -1) && !isVendored(path.relative(RUN, src)) && rel.indexOf('state') === -1;
-  } });
+  const words = [];
+  (function walk(rel) {
+    fs.readdirSync(path.join(RUN, rel), { withFileTypes: true }).forEach(function (e) {
+      const r = rel + '/' + e.name;
+      if (e.isDirectory()) { if (['state', 'test', 'temp'].indexOf(e.name) === -1 && !isVendored(r)) walk(r); }
+      else if (e.name === 'word.json') words.push(r);
+    });
+  }('spirit'));
+  LOADER.requireScript('spirit/testicle/planter/script.js').loadedBy(['spirit/script.js', 'spirit/word/script.js']).concat(words).forEach(function (rel) {
+    fs.mkdirSync(path.dirname(path.join(W.run, rel)), { recursive: true });
+    fs.copyFileSync(path.join(RUN, rel), path.join(W.run, rel));
+  });
   plant('app/table/add', ['item']);
   plant('app/table', ['thing']);
   plant('app', ['activate']);
   plant('contact', ['sibling']);
   W.got = asks(W.run, cases.map(function (c) { return [c[1], c[2]]; }));
   return Array.isArray(W.got.answers) || false;
-}, { why: 'it copies the whole run tree into a scratch folder' });
+}, { why: 'it copies what word.js loads and the tree\'s word.json files into a scratch folder' });
 
 function checked(i) {
   if (!W.got || !Array.isArray(W.got.answers)) return false;
@@ -353,13 +360,13 @@ test.run('the planted spirit/app/word.json is read, and its word is found at spi
     ' return spirit.requireScript("spirit/word/script.js"); }).then(function (word) {' +
     ' var paths = ["spirit.app.zz", "spirit.app.table.zz", "spirit.app.table.rows.zz", "spirit.element.search.zz", "spirit.fs.zz", "spirit.contact.zz", "spirit.data.zz", "spirit.app.desk.element.zz"];' +
     ' var asks = []; for (var n = 0; n < 5; n++) paths.forEach(function (p) { asks.push(word.check(p, "zzword")); asks.push(word.check(p, "other")); });' +
-    ' return Promise.all(asks); }).then(function (answers) { return new Promise(function (r) { setTimeout(function () { r(answers); }, 1500); }); })' +
+    ' return Promise.all(asks); })' +
     '.then(function (answers) { return JSON.stringify({ sent: window.sentWord, appSees: answers[0], under: answers[2] }); }, function () { return JSON.stringify({ threw: true }); })');
   let got = null;
   try { got = JSON.parse(asked); } catch (e) { got = { threw: true }; }
   onPage = got;
   return (!!got && !got.threw && got.appSees === 'zzword' && got.under === 'zzword') || false;
-}, { why: 'it reloads the page and waits on its word asks' });
+}, { why: 'it loads the page and waits on its word asks' });
 function sentWord() { return (onPage && onPage.sent) || []; }
 test.run('of 80 checks along 8 paths, none asks for a word.json the file list does not hold', 0.2, function () {
   const other = sentWord().filter(function (b) { return !/spirit\/app\/word\.json/.test(b); });
