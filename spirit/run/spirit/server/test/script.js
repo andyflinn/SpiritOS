@@ -49,16 +49,10 @@ const runTree = function () {
   const T = S.requireScript('spirit/tempFolder/script.js').tempFolder;
   const run = RUN_TREE.run = path.join(T('spirit/server/test/runTree'), 'spirit', 'run');
   test.after(function () { try { fs.rmSync(T.path('spirit/server/test/runTree'), { recursive: true, force: true }); } catch (e) {  } });
-  const copy = function (rel) {
-    fs.readdirSync(path.join(RUN, rel), { withFileTypes: true }).forEach(function (e) {
-      const r = path.join(rel, e.name);
-      if (e.isDirectory()) { if (['state', 'test', 'temp'].indexOf(e.name) === -1) copy(r); return; }
-      if (!e.isFile()) return;
-      fs.mkdirSync(path.join(run, rel), { recursive: true });
-      fs.copyFileSync(path.join(RUN, r), path.join(run, r));
-    });
-  };
-  copy('spirit');
+  S.requireScript('spirit/testicle/planter/script.js').loadedBy(['spirit/server/script.js']).forEach(function (rel) {
+    fs.mkdirSync(path.dirname(path.join(run, rel)), { recursive: true });
+    fs.copyFileSync(path.join(RUN, rel), path.join(run, rel));
+  });
   fs.mkdirSync(path.join(run, 'spirit', 'zzRan'), { recursive: true });
   fs.writeFileSync(path.join(run, 'spirit', 'zzRan', 'script.js'), "console.log('zzRan ' + process.argv.slice(1).join(' '));\n");
   fs.mkdirSync(path.join(run, 'spirit', 'zzAsks'), { recursive: true });
@@ -70,12 +64,12 @@ test.run('--run writes nothing of a node into the run folder: no spirit/state, n
   const run = runTree();
   const out = runIn(run, ['spirit/zzRan/script.js', 'a']);
   return (out.exitCode === 0 && String(out.stdout).indexOf('zzRan spirit/zzRan/script.js a') !== -1 && !fs.existsSync(path.join(run, 'spirit', 'state'))) || false;
-}, { why: 'it copies the product tree and starts the server script with --run as a process' });
+}, { why: 'it copies what the server script loads and starts it with --run as a process' });
 test.run('a script --run starts that asks for spirit/server/script.js gets its whole interface, readBody among it', 0.6, function () {
   const out = runIn(runTree(), ['spirit/zzAsks/script.js']);
   const m = /zzAsks (\d+) (\w+)/.exec(String(out.stdout));
   return (out.exitCode === 0 && !!m && Number(m[1]) > 10 && m[2] === 'function') || false;
-}, { why: 'it copies the product tree and starts the server script with --run as a process' });
+}, { why: 'it copies what the server script loads and starts it with --run as a process' });
 const OLD_PATHS = ['spirit/' + 'appServer.js', 'spirit/' + 'relayServer.js', 'spirit/' + 'serveCommon.js', 'node' + 'Agent.js', 'node' + 'Chat.js', 'node' + 'Desk.js', 'node' + 'Icons.js'];
 const OLD_FILES = ['spirit/' + 'appServer.js', 'spirit/' + 'relayServer.js', 'spirit/' + 'serveCommon.js', 'spirit/app/agent/node' + 'Agent.js', 'spirit/app/chat/node' + 'Chat.js', 'spirit/app/desk/node' + 'Desk.js', 'spirit/app/icons/node' + 'Icons.js'];
 test.run('no tracked file names an old path: none of the three moved core files, none of the four node<Name>.js', 0.4, function () {
