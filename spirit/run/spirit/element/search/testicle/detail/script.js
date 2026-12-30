@@ -43,16 +43,15 @@ function keptRows(p) { var b = window.spirit.requireScript(p); return b && !(b i
       var at = container.querySelector('[data-history="grantForm"]');
       if (!at) return;
       var ms = row ? Math.round(Number(row.ms) || 0) : 0;
-      var cut = !!row && row.slow === true;
-      var shown = row ? [row.key, ms, cut].join('|') : '';
+      var shown = row ? [row.key, ms].join('|') : '';
       if (shown === grantShown) return;
       grantShown = shown;
       at.innerHTML = '';
       if (!row) return;
-      if (cut || !(ms > 0)) {
+      if (!(ms > 0)) {
         var note = document.createElement('div');
         note.setAttribute('data-history', 'grantNote');
-        note.textContent = cut ? '⏱️ cut for time at ' + ms + ' ms: its real time is not measured yet, so no grant' : '⏱️ no time measured yet, so no grant';
+        note.textContent = '⏱️ no time measured yet, so no grant';
         at.appendChild(note);
         return;
       }
