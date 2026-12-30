@@ -251,10 +251,17 @@ async function resetTree(name, dir, sha) {
     } catch (e) {
       last = e;
       if (BROKEN_INDEX.test(String(e && e.message)) && await dropIndex(dir)) continue;
-      await sleep(250);
+      if (!(await holdersEnded(dir))) break;
     }
   }
   throw new Error('lab node ' + name + ' could not be reset: ' + String(last && (last.stderr || last.message)).slice(0, 300));
+}
+const HOLDERS_MS = 10000;
+async function holdersEnded(dir) {
+  if (!(await endInFolder(dir))) return false;
+  const end = Date.now() + HOLDERS_MS;
+  while (Date.now() < end) { if (!(await endInFolder(dir))) return true; await sleep(50); }
+  return false;
 }
 function slashed(p) { return String(p).split('\\').join('/').toLowerCase(); }
 let listing = 0;
