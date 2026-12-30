@@ -739,6 +739,7 @@ function classifyEnded(j) {
       suiteTable.judge(name, CLASSIFY, 'red', now);
       tell('suite', serve.suite(suiteTable.get(name, CLASSIFY)), 'updated');
     }
+    if (!unjudged && VERDICT.cleansUnheard({ killed: j.killed, reason: '' })) dropUnheard(name, CLASSIFY, Number(j.started) || 0);
     if (scripts.classified(name, j.hashes[name], now)) tell('script', serve.script(scripts.get(name)), 'updated');
   });
 }
