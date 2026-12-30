@@ -19,19 +19,17 @@ const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
 function loadedBy(start) {
   const seen = new Set();
-  const named = /spirit\/[A-Za-z0-9_\/.-]+?\.(js|json)/g;
+  const asked = /requireScript\(\s*['"](spirit\/[^'"]+?\.js)['"]/g;
   const queue = ['spirit/script.js', start];
   while (queue.length) {
     const p = queue.shift();
-    if (seen.has(p) || /^spirit\/state\//.test(p)) continue;
-    const full = path.join(RUN, p);
-    if (!fs.existsSync(full) || !fs.statSync(full).isFile()) continue;
+    if (seen.has(p) || !fs.existsSync(path.join(RUN, p))) continue;
     seen.add(p);
-    const text = fs.readFileSync(full, 'utf8');
+    const text = fs.readFileSync(path.join(RUN, p), 'utf8');
     let m;
-    while ((m = named.exec(text))) queue.push(m[0]);
-    if (/(^|\/)script\.js$/.test(p)) fs.readdirSync(path.dirname(full)).forEach(function (e) { if (/\.json$/.test(e)) queue.push(path.posix.join(path.posix.dirname(p), e)); });
+    while ((m = asked.exec(text))) queue.push(m[1]);
   }
+  fs.readdirSync(path.join(RUN, 'spirit')).filter(function (n) { return /\.json$/.test(n); }).forEach(function (n) { seen.add('spirit/' + n); });
   return Array.from(seen);
 }
 const W = {};

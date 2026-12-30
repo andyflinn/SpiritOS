@@ -14,7 +14,7 @@ pullorigin is the counterpart of pushorigin, for plain use. It pulls to the fron
 - A rebase left in progress is ended; a merge left in progress is ended; either way the clone ends at the front of master.
 - A detached HEAD goes back to master, its own commit kept on a branch `pullorigin-<time>`.
 - A clash no side wins (origin deleted a file its owner changed) leaves master at origin's, its owner's commit kept on a branch `pullorigin-<time>`, and its answer says so.
-- Run with no argument, as Run starts it, from a folder that is no repo, it syncs the clone it lives in, and its line says ok.
+- Run with no argument, as Run starts it, from a folder that is no repo, it syncs the clone it lives in, and its line says ok. The check copies into its clone only the files that process can load (spirit/script.js and the engine, every script a spirit.requireScript call in them names, from there on, and the top-level spirit/*.json verb files), and keeps those copies out of git with the clone's own exclude file, so pullorigin commits and pushes its own script alone.
 
 ## What would make it red
 

@@ -20,6 +20,21 @@ const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const W = { tmps: [] };
 test.after(function () { W.tmps.forEach(function (t) { try { fs.rmSync(t, { recursive: true, force: true }); } catch (e) {  } }); });
 
+function loadedBy(start) {
+  const seen = new Set();
+  const asked = /requireScript\(\s*['"](spirit\/[^'"]+?\.js)['"]/g;
+  const queue = ['spirit/script.js', start];
+  while (queue.length) {
+    const p = queue.shift();
+    if (seen.has(p) || !fs.existsSync(path.join(RUN, p))) continue;
+    seen.add(p);
+    const text = fs.readFileSync(path.join(RUN, p), 'utf8');
+    let m;
+    while ((m = asked.exec(text))) queue.push(m[1]);
+  }
+  fs.readdirSync(path.join(RUN, 'spirit')).filter(function (n) { return /\.json$/.test(n); }).forEach(function (n) { seen.add('spirit/' + n); });
+  return Array.from(seen);
+}
 function world() {
   const tmp = ownTemp('spirit-pullorigin');
   W.tmps.push(tmp);
@@ -145,24 +160,15 @@ test.run('run with no argument it syncs the clone it lives in, and its line says
   if (!fs.existsSync(FILE)) return false;
   const w = world();
   const repo = path.resolve(RUN, '..', '..');
-  const P = S.requireScript('spirit/path/script.js');
-  const needed = [P.startArgs('spirit/app/pullorigin/engine/script.js')[0], 'spirit/app/pullorigin/engine/script.js'];
-  for (let i = 0; i < needed.length; i += 1) {
-    let text = '';
-    try { text = fs.readFileSync(path.join(RUN, needed[i]), 'utf8'); } catch (e) { continue; }
-    P.scriptsNamedIn(text, needed[i]).forEach(function (n) { if (needed.indexOf(n) === -1) needed.push(n); });
-  }
-  const wanted = new Set(needed.map(function (n) { return 'spirit/run/' + n; }));
-  (jobRun.runSync({ command: 'git', args: ['ls-files', '--', 'spirit/run/spirit'], cwd: repo }).stdout || '').split('\n').filter(Boolean)
-    .filter(function (f) { return wanted.has(f) || (/\.json$/.test(f) && f.split('/').indexOf('test') === -1); })
-    .filter(function (f) { return fs.existsSync(path.join(repo, f)); })
+  loadedBy('spirit/app/pullorigin/engine/script.js').map(function (p) { return 'spirit/run/' + p; })
     .forEach(function (f) { const d = path.join(w.clone, f); fs.mkdirSync(path.dirname(d), { recursive: true }); fs.copyFileSync(path.join(repo, f), d); });
   const copy = path.join(w.clone, 'spirit', 'run', 'spirit', 'app', 'pullorigin', 'engine', 'script.js');
   fs.mkdirSync(path.dirname(copy), { recursive: true });
   fs.copyFileSync(FILE, copy);
+  fs.appendFileSync(path.join(w.clone, '.git', 'info', 'exclude'), ['/spirit/run/spirit/**', '!/spirit/run/spirit/**/', '!/spirit/run/spirit/app/pullorigin/engine/script.js', ''].join('\n'));
   const r = childNode.run({ args: S.requireScript('spirit/path/script.js').startArgs('spirit/app/pullorigin/engine/script.js'), cwd: path.join(w.clone, 'spirit', 'run'), limitMs: 120000 });
   return (r.exitCode === 0 && /^pullorigin: ok/.test(r.stdout || '') && w.atFront() && (git(['ls-tree', '-r', '--name-only', 'master'], w.origin).stdout || '').indexOf('spirit/run/spirit/app/pullorigin/engine/script.js') !== -1) || false;
-}, { why: 'it copies the scripts pullorigin loads and the verb files, and runs it in the clone' });
+}, { why: 'it copies the files pullorigin can load, keeps them out of git, and runs it in the clone' });
 
 const OWNER = S.requireScript('spirit/git/owner/script.js');
 const REC = 'spirit/run/spirit/zz/test/script.json';
