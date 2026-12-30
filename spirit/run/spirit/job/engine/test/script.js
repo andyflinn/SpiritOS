@@ -667,6 +667,31 @@ function serverScriptOf(n) {
 }
 function appServers() { return fs.readdirSync(APPS).filter(function (n) { return !!serverScriptOf(n); }); }
 const SL = { servers: [] };
+const KEEP = 'zzkeep';
+let keepUp = null;
+function keep() {
+  if (keepUp) return keepUp;
+  keepUp = (async function () {
+    const dir = path.join(SL.run, 'spirit', 'app', KEEP);
+    fs.mkdirSync(path.join(dir, 'server'), { recursive: true });
+    fs.mkdirSync(path.join(dir, 'client'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify({ icon: 'K', label: 'Zz Keep', intrinsic: false }));
+    fs.writeFileSync(path.join(dir, 'script.js'), "'use strict';\nmodule.exports = { verbs: { ping: {} } };\n");
+    fs.writeFileSync(path.join(dir, 'client', 'script.js'), "'use strict';\nmodule.exports = {};\n");
+    fs.writeFileSync(path.join(dir, 'server', 'script.js'), ["'use strict';", "require('../../../script.js');", "spirit.requireScript('spirit/server/app/script.js').serve({ ping: { request: {}, reply: { pong: true }, handler: function () { return { pong: true }; } } });", ''].join('\n'));
+    if (SL.servers.indexOf(KEEP) === -1) SL.servers.push(KEEP);
+    if (!(await untilApp(SL.base, KEEP))) return '';
+    await sask('spirit.app.active', { key: appId(KEEP), active: true });
+    return (await answersApi(KEEP)) ? KEEP : '';
+  }());
+  return keepUp;
+}
+test.after(async function () {
+  if (!keepUp || !SL.run) return;
+  try { await sask('spirit.app.active', { key: appId(KEEP), active: false }); } catch (e) {  }
+  try { fs.rmSync(path.join(SL.run, 'spirit', 'app', KEEP), { recursive: true, force: true }); } catch (e) {  }
+  try { fs.rmSync(path.join(SL.apps, KEEP), { recursive: true, force: true }); } catch (e) {  }
+});
 const sask = function (call, args) {
   return H.labCall(SL.node.port, call, args);
 };
@@ -740,7 +765,7 @@ const layoutHolds = function () {
   return !bad ? true : false;
 };
 test.run('after an app server is switched off and on, the state layout holds with nothing out of place', 0.2, async function () {
-  const one = SL.servers[0];
+  const one = await keep();
   if (!one) return false;
   await sask('spirit.app.active', { key: appId(one), active: false });
   await H.until(function () { return streamedJobs(SL.base).then(function (all) { return !all.some(function (j) { return j.id === appId(one) && (j.status === 'running' || j.status === 'pending'); }); }); }, 15000);
@@ -751,7 +776,8 @@ test.run('after an app server is switched off and on, the state layout holds wit
 
 const serverPid = function (name) { return streamedJobs(SL.base).then(function (all) { const j = all.filter(function (x) { return x.id === appId(name); })[0]; return j && j.status === 'running' && j.data ? Number(j.data.pid) || 0 : 0; }); };
 test.run('an app server\'s process killed, the node starts it again as a new process, no restart of the node', 0.2, async function () {
-  const one = 'chat';
+  const one = await keep();
+  if (!one) return false;
   SL.killed = 0;
   await H.until(function () { return serverPid(one).then(function (p) { SL.killed = p; return p > 0; }); }, 5000);
   if (!SL.killed) return false;
@@ -761,7 +787,7 @@ test.run('an app server\'s process killed, the node starts it again as a new pro
   return (again && await answersApi(one)) || false;
 }, { why: 'it kills an app server and waits for the node to start it again' });
 test.run('through the kill, its node.json says active true', 0.2, function () {
-  try { return JSON.parse(fs.readFileSync(path.join(SL.apps, 'chat', 'node.json'), 'utf8')).active === true; } catch (e) { return false; }
+  try { return JSON.parse(fs.readFileSync(path.join(SL.apps, KEEP, 'node.json'), 'utf8')).active === true; } catch (e) { return false; }
 });
 test.run('after the kill, the state layout holds with nothing out of place', 0.2, function () { return layoutHolds(); });
 
@@ -795,31 +821,34 @@ test.run('with an app server\'s folder gone, the state layout holds with nothing
 
 function bootPart() {
   const B = {};
-  function bootTree(active, door) {
+  function bootTree(active, door, name) {
+    const n = name || 'chat';
+    const from = n === 'chat' ? path.join(RUN, 'spirit', 'app', 'chat') : path.join(SL.run, 'spirit', 'app', n);
     const run = path.join(ownTemp('boot-'), 'spirit', 'run');
     const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
     auth.saveIdentity(run, auth.generateIdentity('zzboot'));
-    const app = path.join(run, 'spirit', 'app', 'chat');
+    const app = path.join(run, 'spirit', 'app', n);
     fs.mkdirSync(path.join(app, 'server'), { recursive: true });
-    fs.copyFileSync(path.join(RUN, 'spirit', 'app', 'chat', 'manifest.json'), path.join(app, 'manifest.json'));
-    fs.copyFileSync(path.join(RUN, 'spirit', 'app', 'chat', 'server', 'script.js'), path.join(app, 'server', 'script.js'));
-    const st = path.join(run, ...SPIRIT.statePath('spirit/app/chat').split('/'));
+    fs.copyFileSync(path.join(from, 'manifest.json'), path.join(app, 'manifest.json'));
+    fs.copyFileSync(path.join(from, 'server', 'script.js'), path.join(app, 'server', 'script.js'));
+    const st = path.join(run, ...SPIRIT.statePath('spirit/app/' + n).split('/'));
     fs.mkdirSync(st, { recursive: true });
     fs.writeFileSync(path.join(st, 'node.json'), JSON.stringify({ active: active }));
-    if (door) { const p = SPIRIT.requireScript('spirit/app/adapter/script.js').pipePathFor(run, 'spirit/app/chat', process.platform); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, ''); }
+    if (door) { const p = SPIRIT.requireScript('spirit/app/adapter/script.js').pipePathFor(run, 'spirit/app/' + n, process.platform); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, ''); }
     return run;
   }
-  const BOOT_CODE = "require('./spirit/script.js'); const EE = require('events'); const D = spirit.requireScript('spirit/fs/dataset/script.js'); const run = process.argv[1];" +
-    " const seen = function () { return !!(D.file('spirit/app/chat') || {}).app && !!D.file('spirit/app/chat/server/script.js'); };" +
+  const BOOT_CODE = "require('./spirit/script.js'); const EE = require('events'); const D = spirit.requireScript('spirit/fs/dataset/script.js'); const run = process.argv[1]; const app = 'spirit/app/' + (process.argv[2] || 'chat');" +
+    " const seen = function () { return !!(D.file(app) || {}).app && !!D.file(app + '/server/script.js'); };" +
     " const go = function () { const spawned = []; const e = spirit.requireScript('spirit/job/engine/script.js').installJobs(0, { spawn: function (c, a) { spawned.push({ command: c, args: a || [] }); const ch = new EE(); ch.pid = 4242; ch.kill = function () {}; return ch; }, setInterval: function () { return { unref: function () {} }; } });" +
     " e.startNodeServers(run, { register: function () {}, serve: function () {} }); process.stdout.write(JSON.stringify({ spawned: spawned, jobs: e.listJobs().filter(function (j) { return j.kind === 'server'; }).map(function (j) { return j.module; }) })); process.exit(0); };" +
     " if (seen()) go(); else { D.watch(function () { if (seen()) go(); }); D.ready(); }";
-  async function booted(run) {
-    const said = await SPIRIT.requireScript('spirit/job/run/script.js').runAsync({ command: process.execPath, args: ['-e', BOOT_CODE, run], cwd: process.env.SPIRIT_MOUNT_RUN || RUN, limitMs: 10000 });
+  async function booted(run, name) {
+    const n = name || 'chat';
+    const said = await SPIRIT.requireScript('spirit/job/run/script.js').runAsync({ command: process.execPath, args: ['-e', BOOT_CODE, run, n], cwd: process.env.SPIRIT_MOUNT_RUN || RUN, limitMs: 10000 });
     let r = null;
     try { r = JSON.parse(String(said.stdout).trim()); } catch (e) { r = null; }
     if (!r) return { jobs: [], chat: null, failed: true };
-    return { jobs: r.jobs, chat: r.spawned.filter(function (x) { return x.args.join(' ').indexOf('spirit/app/chat/server/script.js') !== -1; })[0] || null };
+    return { jobs: r.jobs, chat: r.spawned.filter(function (x) { return x.args.join(' ').indexOf('spirit/app/' + n + '/server/script.js') !== -1; })[0] || null };
   }
   test.run('at boot, the job engine starts an app server switched on: chat, on in its node.json', 0.2, async function () {
     B.run = bootTree(true, false);
@@ -839,12 +868,12 @@ function bootPart() {
     const i = a.indexOf('--state');
     return i !== -1 && path.resolve(String(a[i + 1])) === path.resolve(B.run, ...SPIRIT.statePath('spirit/app/chat').split('/'), 'data');
   });
-  test.run('at boot, the job engine does not start an app server switched off: chat, off in its node.json', 0.2, async function () {
-    const port = new URL(process.env.SPIRIT_MOUNT_BASE).port;
-    if ((await H.labCall(port, 'spirit.app.active', { key: 'spirit.app.chat', active: false })).status !== 200) return false;
-    let off = null;
-    try { off = await booted(bootTree(false, false)); } finally { await H.labCall(port, 'spirit.app.active', { key: 'spirit.app.chat', active: true }); }
-    return !off.failed && !off.chat && off.jobs.indexOf('spirit.app.chat') === -1;
+  test.run('at boot, the job engine does not start an app server switched off: an app server of the suite\'s own, off in its node.json', 0.2, async function () {
+    const name = await keep();
+    if (!name) return false;
+    if ((await sask('spirit.app.active', { key: appId(name), active: false })).status !== 200) return false;
+    const off = await booted(bootTree(false, false, name), name);
+    return !off.failed && !off.chat && off.jobs.indexOf(appId(name)) === -1;
   }, { why: 'it boots a job engine in a process of its own, its process start stood in' });
   if (process.platform !== 'win32') {
     test.run('at boot, a door left behind by a server that died does not keep it from starting', 0.2, async function () {

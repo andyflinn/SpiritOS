@@ -101,7 +101,7 @@ Never a live node.
 
 ### Requirements
 
-- The testicle-provided node is handed with no `relay-state` in its tree, and is never restarted by this suite. The chat app server, switched on, whose process is killed is started again by the node as a new process at once, its `node.json` still `active` true; a server that ends again before it has run a minute waits 1 s, then twice as long each time, up to 60 s.
+- The testicle-provided node is handed with no `relay-state` in its tree, and is never restarted by this suite. A permanent app server of the suite's own, zzkeep, planted on the provided node and switched on, whose process is killed is started again by the node as a new process at once, its `node.json` still `active` true; a server that ends again before it has run a minute waits 1 s, then twice as long each time, up to 60 s.
 - Each app switched on has its folder in `spirit/state/`, which holds node.json, cache/, data/, and on Linux door.sock; an app with apps nested in its folder (testicle holds job/publishdata) also holds their state homes there, under the same folder names, as statePath mirrors the app path. On Linux each server's `door.sock` is `spirit/state/<name>/door.sock`, waited for up to 10 s and judged once per app server, reported for its own script `spirit/app/<name>/<name>.js`, so the key names the item that failed.
 - That each app server starts and answers its interface, and that its own folder holds only `node.json`, `cache/`,
   `data/` and, on Linux, `door.sock`, is judged per app from its own manifest in `spirit/testicle/test/app/browser/mountRules/script.js`:
@@ -117,7 +117,7 @@ Never a live node.
 ### The attacker
 
 After each, the layout holds (every app's folder only `node.json`, `cache/`, `data/`, `door.sock`; no `run:/relay-state`):
-- an app server switched off and on again (the first the tree's manifests give, none named);
+- an app server switched off and on again (zzkeep, the suite's own, so no app server the world runs is restarted and the world's app servers survive the suite);
   its server stopped, the node's app client is told it is served no more, and spirit.branch leaves it out;
 - an app server's process killed: the node starts it again, no restart of the node;
 - `app.active` with names of no app (`..`, `../..`, `relay-state`, `process`, `../relay-state`, `zzserve/../../x`, `.`,
