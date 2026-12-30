@@ -1,5 +1,42 @@
 'use strict';
-const SPIRIT = require('../../../script.js');
+const PROCESSOR = 'spirit/relay/processor/script.js';
+let SPIRIT = null;
+const onProcessor = [];
+let pendingDebug = null;
+
+function wrapMembers(v) {
+  const own = { requireScript: v.requireScript, debugLog: v.debugLog };
+  const wrapRequire = function (f) {
+    let patched = false;
+    return function (p) {
+      const r = f.apply(this, arguments);
+      if (!patched && p === PROCESSOR && r && typeof r === 'object') { patched = true; onProcessor.splice(0).forEach(function (fn) { fn(r); }); }
+      return r;
+    };
+  };
+  const wrapDebug = function (f) {
+    let applied = false;
+    return function () {
+      if (!applied && pendingDebug !== null) { applied = true; f.call(this, pendingDebug); }
+      return f.apply(this, arguments);
+    };
+  };
+  ['requireScript', 'debugLog'].forEach(function (k) {
+    const wrap = k === 'requireScript' ? wrapRequire : wrapDebug;
+    if (typeof own[k] === 'function') { v[k] = wrap(own[k]); return; }
+    Object.defineProperty(v, k, { configurable: true, enumerable: true, get: function () { return undefined; }, set: function (f) { Object.defineProperty(v, k, { configurable: true, enumerable: true, writable: true, value: typeof f === 'function' ? wrap(f) : f }); } });
+  });
+}
+function withSpirit() {
+  if (SPIRIT) return;
+  const g = typeof globalThis === 'object' ? globalThis : global;
+  if (g.spirit && typeof g.spirit === 'object') { SPIRIT = g.spirit; wrapMembers(SPIRIT); return; }
+  Object.defineProperty(g, 'spirit', { configurable: true, enumerable: true, get: function () { return undefined; }, set: function (v) {
+    Object.defineProperty(g, 'spirit', { configurable: true, enumerable: true, writable: true, value: v });
+    SPIRIT = v;
+    wrapMembers(v);
+  } });
+}
 
 const ASK = 'SPIRIT_SCRATCH_RELAY';
 
@@ -12,7 +49,10 @@ function asked() {
 }
 
 function withFaces(o) {
-  const R = SPIRIT.requireScript('spirit/relay/processor/script.js');
+  withSpirit();
+  onProcessor.push(function (R) { facesOn(R, o); });
+}
+function facesOn(R, o) {
   const names = Array.isArray(o.faces) ? o.faces : [];
   const domain = String(o.domain || '');
   const made = R.createRelay;
@@ -54,7 +94,7 @@ function preload(ask) {
   const o = ask === undefined ? asked() : ask;
   if (!o) return false;
   if (o.faces) withFaces(o);
-  else SPIRIT.debugLog(o.debug === true);
+  else { pendingDebug = o.debug === true; withSpirit(); }
   return true;
 }
 
