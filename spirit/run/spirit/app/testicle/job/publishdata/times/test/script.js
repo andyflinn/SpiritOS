@@ -5,7 +5,7 @@ const path = require('path');
 const RUN = spirit.runRoot;
 const SPIRIT = spirit;
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const H = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const tempFolder = SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder;
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const REL = 'spirit/app/testicle/job/publishdata/times/script.js';
 const STATE = path.join('spirit', 'state', 'app', 'testicle', 'job', 'publishdata', 'data', 'times.json');
@@ -21,7 +21,7 @@ const call = function (code) {
 const saved = function (o) { clear(); return call('return T.write(' + JSON.stringify(o) + ');'); };
 const nothing = function (r) { return !!r && (r.v === null || r.v === undefined || r.v === false); };
 
-test.after(function () { try { if (W.tree) H.freeTree(W.tree); } catch (e) {  } });
+test.after(function () { try { if (W.tree) fs.rmSync(W.tree.root, { recursive: true, force: true }); } catch (e) {  } });
 
 test.run('spirit/app/testicle/job/publishdata/times/script.js is there and loads in node, with write and read', 0.4, function () {
   if (!there()) return false;
@@ -31,12 +31,14 @@ test.run('spirit/app/testicle/job/publishdata/times/script.js is there and loads
 });
 test.run('a scratch tree holds a copy of it', 0.2, async function () {
   if (!there()) return false;
-  W.tree = await H.scratchTree();
-  const to = path.join(W.tree.run, REL);
-  fs.mkdirSync(path.dirname(to), { recursive: true });
-  fs.copyFileSync(path.join(RUN, REL), to);
-  return fs.existsSync(to) || false;
-}, { why: 'it hands out a scratch tree' });
+  const root = tempFolder('spirit/app/testicle/job/publishdata/times/test');
+  W.tree = { root: root, run: root };
+  SPIRIT.requireScript('spirit/testicle/planter/script.js').loadedBy(['spirit/script.js', REL]).forEach(function (rel) {
+    fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+    fs.copyFileSync(path.join(RUN, rel), path.join(root, rel));
+  });
+  return fs.existsSync(path.join(root, REL)) || false;
+}, { why: 'it copies what the script loads into a temp folder' });
 test.run('write puts the saved times in spirit/state/app/testicle/job/publishdata/data/times.json, as {ms, steps}', 0.8, function () {
   if (!W.tree) return false;
   saved({ ms: 12345, steps: [100, 2000, 30000, 400] });
