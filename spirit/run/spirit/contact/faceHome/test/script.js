@@ -811,14 +811,9 @@ async function desktop(chrome, url, ready) {
   await chrome.send('Page.navigate', { url: url });
   await until(function () { return chrome.evaluate('!!(window.spirit && window.spirit.eventStream)'); }, 20000);
   const enough = ready || function (now) { return now.length > 0; };
-  const end = Date.now() + DRAWN_MS;
-  let last = null; let since = Date.now();
-  for (;;) {
-    const now = linesOf(await chrome.evaluate('document.body.innerText'));
-    if (JSON.stringify(now) !== JSON.stringify(last)) { last = now; since = Date.now(); }
-    if (Date.now() >= end || (enough(now) && Date.now() - since >= 1000)) return now;
-    await sleep(50);
-  }
+  let now = [];
+  await until(function () { return chrome.evaluate('document.body.innerText').then(function (t) { now = linesOf(t); return enough(now); }); }, DRAWN_MS);
+  return now;
 }
 const OWN = ['Spirit', 'Your home node'];
 const missing = function (want, have) { return want.filter(function (n) { return OWN.indexOf(n) === -1 && have.indexOf(n) === -1; }); };
