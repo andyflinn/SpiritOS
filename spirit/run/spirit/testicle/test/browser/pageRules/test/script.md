@@ -321,7 +321,7 @@ editor's scroller still is.
 
 #### Requirements: run://process is named nowhere
 
-The run tree's process folder does not exist, and no code, test or document refers to it; no affected module mentions `spirit/run/process/`.
+The run tree's process folder does not exist, and no code, test or document refers to it.
 
 - **Every file it judges** names neither the run tree's process folder nor `run://process`, in its code or its comments: the whole text is read.
 - **Run with no file** (every module): every tracked `.js`, `.html` and `.json` of spirit/run/ outside a test folder and the vendored folders is read the same way, and none may name it; the count read is said, and none read is red.
