@@ -72,10 +72,15 @@ test.run('asked from inside a lab node\'s tree, scratchNode hands out another no
   return true;
 }, { why: 'it asks lab for a node, then one inside it' });
 test.run('two relays asked for at the same moment are two different relays, both from the lab\'s own folder', 0.4, async function () {
-  const a = ask('relay', 3000), b = ask('relay', 3000);
-  const ra = await within(a.got, 120000), rb = await within(b.got, 120000);
-  [a, b].forEach(function (x) { try { process.kill(x.kid.pid, 'SIGTERM'); } catch (e) {  } });
-  await Promise.all([a.ended, b.ended]);
+  const H = require(HELPER);
+  await H.lendRelays();
+  let ra = null, rb = null;
+  try {
+    const a = ask('relay', 3000), b = ask('relay', 3000);
+    ra = await within(a.got, 120000); rb = await within(b.got, 120000);
+    [a, b].forEach(function (x) { try { process.kill(x.kid.pid, 'SIGTERM'); } catch (e) {  } });
+    await Promise.all([a.ended, b.ended]);
+  } finally { await H.takeRelaysBack(); }
   if ([ra, rb].some(function (r) { return !r || r === 'waiting' || r.error; })) return false;
   return (under(ra.root, LAB_NODES) && under(rb.root, LAB_NODES) && ra.root !== rb.root) || false;
 }, { why: 'it asks lab for two relays at once' });
@@ -427,7 +432,7 @@ const path = require('path');
 const http = require('http');
 const RUN = spirit.runRoot;
 const LOADER = spirit;
-const { providedNode, scratchFaceRelay, providedPage, findChrome, until, labCall } = H;
+const { providedNode, providedRelay, providedPage, findChrome, until, labCall } = H;
 const SET = 'spirit/iconSet.json';
 const OWN = 'spirit/state/app/icons/data/iconSet.json';
 const DOMAIN = 'localhost';
@@ -459,20 +464,24 @@ async function faceOf(N, R) {
     const url = String(row.url || '').replace(/\/+$/, '');
     if (/^http:\/\/127\.0\.0\.1:\d+$/.test(url) && url !== String(R.base).replace(/\/+$/, '')) await home(N.base, 'spirit.contact.leave', { key: it.key });
   }
+  await home(N.base, 'spirit.contact.leave', { key: R.relayKey });
+  await home(N.base, 'spirit.contact.forget', { publicKey: R.relayKey });
   await home(N.base, 'spirit.contact.add', { url: R.base, label: 'scratch' });
+  let mail = await R.mails();
+  const before = mail.length;
   await home(N.base, 'spirit.contact.join', { key: R.relayKey, email: MAIL });
-  await until(function () { return R.mailed.length > 0; }, 5000);
-  const code = R.mailed[0] && ((/[?&]join=([A-Za-z0-9_-]+)/.exec(R.mailed[0].text)) || [])[1];
+  await until(function () { return R.mails().then(function (m) { mail = m; return m.length > before; }); }, 5000);
+  const code = mail[before] && ((/[?&]join=([A-Za-z0-9_-]+)/.exec(mail[before].text)) || [])[1];
   if (!code) return {};
   await home(N.base, 'spirit.contact.join', { key: R.relayKey, email: MAIL, code: code });
   let f = null;
   await until(function () { return home(N.base, 'spirit.contact.face', { key: R.relayKey, name: NAME }).then(function (r) { f = r; return r.status === 200; }); }, 20000);
   if (!f || f.status !== 200) return {};
   await until(function () { return facePost(R, '/spirit', { call: 'spirit.relay.face.state', args: {} }).then(function (s) { return s.status === 200; }); }, 15000);
-  const from = R.mailed.length;
+  const from = (await R.mails()).length;
   await facePost(R, '/spirit', { call: 'spirit.relay.face.login', args: { text: MAIL } });
-  await until(function () { return R.mailed.length > from; }, 5000);
-  const token = R.mailed[from] && String(R.mailed[from].text).split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return /^[A-Za-z0-9_-]{16,}$/.test(l); })[0];
+  await until(function () { return R.mails().then(function (m) { mail = m; return m.length > from; }); }, 5000);
+  const token = mail[from] && String(mail[from].text).split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return /^[A-Za-z0-9_-]{16,}$/.test(l); })[0];
   if (!token) return {};
   const done = await facePost(R, '/spirit', { call: 'spirit.relay.face.login', args: { text: token } });
   const sid = ((/spirit_face=([^;]+)/.exec(done.cookie)) || [])[1];
@@ -498,7 +507,7 @@ test.after(async function () {
   if (R && R.stop) await R.stop();
   try { if (chrome && chrome.profile) fs.rmSync(chrome.profile, { recursive: true, force: true }); } catch (e) {  }
 });
-test.run('the provided node, a scratch relay and Chrome come up', 0.2, async function () {
+test.run('the provided node, the provided relay and Chrome come up', 0.2, async function () {
   const where = findChrome();
   if (!where) return false;
   set = parsed(source(SET)) || {};
@@ -506,8 +515,8 @@ test.run('the provided node, a scratch relay and Chrome come up', 0.2, async fun
   for (let c = 0x1F980; c < 0x1FB00 && !PLANTED; c++) { const g = String.fromCodePoint(c); if (!glyphs.includes(g)) PLANTED = g; }
   if (!PLANTED || !glyphs.length) return false;
   N = await providedNode({});
-  R = await scratchFaceRelay({ members: [], faceDomain: DOMAIN });
-  if (!N.up || !R.up) return false;
+  R = await providedRelay();
+  if (!N.up || !R.up || R.domain !== DOMAIN) return false;
   const own = path.join(N.root, 'spirit', 'run', OWN);
   fs.mkdirSync(path.dirname(own), { recursive: true });
   fs.writeFileSync(own, JSON.stringify({ [PLANTED]: ['planted'] }));
@@ -533,7 +542,7 @@ test.run('the provided node, a scratch relay and Chrome come up', 0.2, async fun
     return !!(await until(function () { return chrome.evaluate('window.__box.innerText').then(function (x) { return String(x).indexOf(lastOnly) === -1 && String(x).indexOf(glyph) === -1; }); }, 6000));
   };
   return true;
-}, { setup: true, why: 'it asks the provided node, starts a scratch relay and opens Chrome' });
+}, { setup: true, why: 'it asks the provided node, is handed the provided relay and opens Chrome' });
 
 test.run('the list is made', 0.2, async function () {
   if (!open) return false;
@@ -622,7 +631,7 @@ test.run('a real node has a real face, logged in', 0.2, async function () {
   if (!open) return false;
   F = await faceOf(N, R);
   return !!F.sid ? true : false;
-}, { why: 'it logs a face in through the scratch relay' });
+}, { why: 'it logs a face in through the provided relay' });
 test.run('a relay not faceable gives no face that reads the set file', 0.8, async function () {
   if (!F || !F.sid) return false;
   FACE = 'http://' + NAME + '.' + DOMAIN + ':' + R.port + '/';
@@ -774,6 +783,7 @@ test.run('a scratch node seated as the owner of a scratch relay comes up', 0.2, 
   const owner = relayAuth.loadIdentity(NA.a.run);
   if (!owner) return false;
   NA.ka = owner.publicKey;
+  await LOADER.requireScript('spirit/testicle/headLessChrome/script.js').lendRelays();
   const both = await Promise.all([NA.a.start(), scratchRelay({ owner: owner })]);
   NA.relay = both[1];
   if (!both[0] || !NA.relay || !NA.relay.up) return false;
@@ -1490,3 +1500,4 @@ test.run('standInOn stands an app\'s server in on the provided node and puts the
   return (s.up && /zzstood/.test(said) && fs.readFileSync(file, 'utf8') === was && !/zzstood/.test(after)) || false;
 }, { why: 'it stands a server in on the provided node, asks it, and puts the real one back' });
 });
+test.after(async function () { try { await spirit.requireScript('spirit/testicle/headLessChrome/script.js').takeRelaysBack(); } catch (e) {  } });

@@ -11,14 +11,16 @@ argument with its rule (`?` optional). Its verbs and their arguments are read fr
 - Every argument of every verb is a spirit.type rule: its script, by `spirit.requireScript`, answers `isValid`, and takes its
   own `defaultValue`.
 - It declares exactly the verbs the relay's node work (`spirit/relay/server/script.js`) answers on a relay (`spirit.IS_RELAY`).
-- On a scratch relay (`scratchRelay`, `spirit/server/script.js --relay`), each verb it declares is a verb at the one door, POST
+- On the relay testicle hands every suite (`providedRelay`), each verb it declares is a verb at the one door, POST
   /spirit: as `{ call: 'spirit.relay.<verb>', args }`, or else as an upload named in `X-Spirit-Call`; never no-such-verb. A verb
   it does not declare is no-such-verb there.
 - Called with no arguments, a verb with a required argument is refused 400 bad-request, naming one of the arguments it declares
   required; a verb that requires none is never refused for an argument.
-- On a node it is no branch: the fs watcher, when `!spirit.IS_RELAY`, never marks spirit.relay as a branch, and a
-  scratch node answers each verb it declares as no such verb. That check and the scratch node it runs on are in
-  spirit/testicle/restart, the start/stop suite; nodes are started and stopped only there.
+- On a node it is no branch: the fs watcher, when `!spirit.IS_RELAY`, never marks spirit.relay as a branch, and the
+  testicle-provided node answers each verb it declares as no such verb.
+- The suite starts no node and no relay: it uses the provided node and the provided relay. The join and login codes are read
+  from the relay's mail counted from where it stood before the ask, as other suites use the same relay. After the suite the
+  provided node leaves and forgets the relay.
 
 ## What its test must try to break
 

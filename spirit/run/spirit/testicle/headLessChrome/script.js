@@ -414,6 +414,24 @@ function providedNode(o) {
   if (!process.env.SPIRIT_MOUNT_BASE) return Promise.resolve({ base: '', root: '', run: '', child: null, up: false, debug: false, shared: true, error: 'no node is provided: SPIRIT_MOUNT_BASE names none', release: function () { return Promise.resolve(); } });
   return handed(o || {});
 }
+function worldDoor(p, body) {
+  const ask = String(process.env.SPIRIT_WORLD_ASK || '');
+  if (!ask) return Promise.resolve(null);
+  const o = body === undefined ? { method: 'GET' } : { method: 'POST', body: JSON.stringify(body) };
+  return fetch(ask + p, o).then(function (r) { return r.json(); }).then(null, function () { return null; });
+}
+function providedRelay(kind) {
+  const k = kind === 'plain' ? 'plain' : 'face';
+  return takeNode().then(function () { return worldDoor('relay/info/' + k); }).then(function (w) {
+    if (!w || !w.base) return { up: false, base: '', port: 0, error: 'no ' + k + ' relay is provided: the world named none' };
+    return { up: true, shared: true, kind: k, base: w.base, port: Number(w.port), run: w.run, relayKey: w.relayKey, owner: w.owner, domain: w.domain,
+      mails: function () { return worldDoor('relay/mail/' + k).then(function (m) { return Array.isArray(m) ? m : []; }); },
+      setFace: function (key, name, mail) { return worldDoor('relay/face', { key: key, name: name, mail: mail }); },
+      stop: function () { return Promise.resolve(); }, release: function () { return Promise.resolve(); } };
+  });
+}
+function lendRelays() { return worldDoor('relay/lend').then(function (a) { return !!(a && a.lent); }); }
+function takeRelaysBack() { return worldDoor('relay/back').then(function (a) { return !!(a && a.back); }); }
 function providedPage() {
   const port = process.env.SPIRIT_CHROME_PORT;
   if (!port) return Promise.resolve({ error: 'no browser is provided: SPIRIT_CHROME_PORT names none' });
@@ -577,11 +595,31 @@ function lifeVerdict(before, seen) {
   return { node: parts.node, browser: parts.browser, apps: parts.apps, broke: broke };
 }
 
-module.exports = { lifeVerdict: lifeVerdict, labCall: labCall, standInOn: standInOn, takeNode: takeNode, providedNode: providedNode, providedPage: providedPage, standIn: standIn, publisher: publisher, runAsPage: runAsPage, pageSpirit: pageSpirit, sleep: sleep, until: until, freePort: freePort, appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome, scratchNode: scratchNode, scratchTree: scratchTree, startNodeOn: startNodeOn, freeTree: freeTree, scratchRelay: scratchRelay, scratchFaceRelay: scratchFaceRelay, WAIT: WAIT };
+module.exports = { lifeVerdict: lifeVerdict, labCall: labCall, standInOn: standInOn, takeNode: takeNode, providedNode: providedNode, providedRelay: providedRelay, lendRelays: lendRelays, takeRelaysBack: takeRelaysBack, providedPage: providedPage, standIn: standIn, publisher: publisher, runAsPage: runAsPage, pageSpirit: pageSpirit, sleep: sleep, until: until, freePort: freePort, appRuns: appRuns, watchRuns: watchRuns, findChrome: findChrome, scratchNode: scratchNode, scratchTree: scratchTree, startNodeOn: startNodeOn, freeTree: freeTree, scratchRelay: scratchRelay, scratchFaceRelay: scratchFaceRelay, WAIT: WAIT };
 
 if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/headLessChrome/script.js') && process.argv.indexOf('--world') !== -1) {
   (async function () {
-    const both = await Promise.all([scratchNode({}), findChrome() ? browserJob.ensure().then(null, function () { return null; }) : Promise.resolve(null)]);
+    const relayOwner = relayAuth().generateIdentity('owner');
+    const relays = { face: null, plain: null };
+    const bringRelays = function () {
+      return Promise.all([
+        scratchFaceRelay({ members: [], faceDomain: 'localhost', ownerKey: relayOwner.publicKey }).then(null, function () { return null; }),
+        scratchRelay({ owner: relayOwner }).then(null, function () { return null; }),
+      ]).then(function (got) { relays.face = got[0]; relays.plain = got[1]; });
+    };
+    const dropRelays = async function () {
+      const was = [relays.face, relays.plain];
+      relays.face = null; relays.plain = null;
+      for (const x of was) { try { if (x && x.stop) await x.stop(); else if (x && x.release) await x.release(); } catch (e) {  } }
+    };
+    const relayInfo = function (kind) {
+      const x = relays[kind];
+      if (!x || !x.up) return null;
+      let key = x.relayKey || '';
+      if (!key) { try { key = relayAuth().loadIdentity(x.run).publicKey; } catch (e) { key = ''; } }
+      return { kind: kind, base: x.base, port: x.port, run: x.run, relayKey: key, domain: kind === 'face' ? 'localhost' : '', mails: kind === 'face', owner: { publicKey: relayOwner.publicKey, privateKey: relayOwner.privateKey } };
+    };
+    const both = await Promise.all([scratchNode({}), findChrome() ? browserJob.ensure().then(null, function () { return null; }) : Promise.resolve(null), bringRelays()]);
     const node = both[0], chrome = both[1];
     const out = { base: node && node.up ? node.base : '', run: node && node.up ? node.run : '', chromePort: chrome && chrome.port ? String(chrome.port) : '', ask: '' };
     let ended = false;
@@ -589,6 +627,7 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
       if (ended) return;
       ended = true;
       try { if (chrome) await browserJob.stop(); } catch (e) {  }
+      await dropRelays();
       try { if (node && node.name) LAB.get().stopNode(node.name); } catch (e) {  }
       try { if (node && node.release) await node.release(); } catch (e) {  }
       process.exit(0);
@@ -660,6 +699,17 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
       return up;
     };
     const door = require('http').createServer(function (q, r) {
+      const relayAsk = /^\/relay\/(info|mail|lend|back)(?:\/(face|plain))?$/.exec(q.url);
+      if (relayAsk && relayAsk[1] === 'info') { r.end(JSON.stringify(relayInfo(relayAsk[2] || 'face'))); return; }
+      if (relayAsk && relayAsk[1] === 'mail') { const x = relays[relayAsk[2] || 'face']; r.end(JSON.stringify(x && x.mailed ? x.mailed : [])); return; }
+      if (relayAsk && relayAsk[1] === 'lend') { resetting = resetting.then(dropRelays).then(function () { r.end(JSON.stringify({ lent: true })); return true; }); return; }
+      if (relayAsk && relayAsk[1] === 'back') { resetting = resetting.then(function () { return relays.face || relays.plain ? null : bringRelays(); }).then(function () { r.end(JSON.stringify({ back: !!(relayInfo('face') && relayInfo('plain')) })); return true; }); return; }
+      if (q.url === '/relay/face' && q.method === 'POST') {
+        let said = '';
+        q.on('data', function (d) { said += String(d); });
+        q.on('end', function () { let f = null; try { f = JSON.parse(said); } catch (e) { f = null; } if (f && relays.face && relays.face.setFace) relays.face.setFace(f.key, f.name, f.mail); r.end(JSON.stringify({ set: !!(f && relays.face) })); });
+        return;
+      }
       if (q.method === 'GET') {
         resetting = resetting.then(survived).then(function (a) { r.end(JSON.stringify(a)); return true; }, function (e) { r.end(JSON.stringify({ node: false, browser: false, apps: false, broke: ['the check itself failed: ' + String((e && e.message) || e).slice(0, 200)] })); return true; });
         return;
