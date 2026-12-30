@@ -1009,7 +1009,7 @@ test.run('it paints the relay\'s label', 0.2, async function () {
 const FOLDS = 'Array.prototype.slice.call(document.querySelectorAll("#zzPanel .nd-fold"))';
 test.run('its heading stands among the others', 0.2, async function () {
   if (!S.chrome) return false;
-  S.star = await S.chrome.evaluate('(function () { var all = ' + FOLDS + '; var s = all.filter(function (h) { return h.textContent.indexOf("Give this relay full face capability") !== -1; })[0]; var o = all.filter(function (h) { return h !== s; })[0]; if (!s || !o) return { star: !!s, other: !!o }; return { star: true, other: true, sameHeading: s.className === o.className && s.tagName === o.tagName, sameTile: s.parentElement.className.split(" ").slice(0, 2).join(" ") === o.parentElement.className.split(" ").slice(0, 2).join(" "), mark: !!s.querySelector(".nd-fold-mark"), details: !!document.querySelector("#zzPanel details"), buttonWhileShut: !!document.querySelector("#zzPanel .nd-faceable") }; }())');
+  await until(async function () { S.star = await S.chrome.evaluate('(function () { var all = ' + FOLDS + '; var s = all.filter(function (h) { return h.textContent.indexOf("Give this relay full face capability") !== -1; })[0]; var o = all.filter(function (h) { return h !== s; })[0]; if (!s || !o) return { star: !!s, other: !!o }; return { star: true, other: true, sameHeading: s.className === o.className && s.tagName === o.tagName, sameTile: s.parentElement.className.split(" ").slice(0, 2).join(" ") === o.parentElement.className.split(" ").slice(0, 2).join(" "), mark: !!s.querySelector(".nd-fold-mark"), details: !!document.querySelector("#zzPanel details"), buttonWhileShut: !!document.querySelector("#zzPanel .nd-faceable") }; }())'); return !!S.star && S.star.star === true; }, 3000);
   return (!!S.star && S.star.star && S.star.other) || false;
 });
 test.run('The star\'s fold has the same heading, tile and fold mark as the other folds', 0.2, function () {
@@ -1103,8 +1103,8 @@ test.run('the other relay\'s row, seated and not owned, is on the stream', 0.2, 
   const Other = S.Other;
   await home(S.N.base, 'spirit.contact.add', { url: Other.base, label: 'zzOtherRelay' });
   await seatedByInvite(Other, 'zzother');
-  await until(function () { const r = last(Other.relayKey); return !!r && r.claimed === true && r.owned === false; }, 10000);
-  const otherRow = last(Other.relayKey) || {};
+  let otherRow = {};
+  await until(function () { const r = last(Other.relayKey); if (!!r && r.claimed === true && r.owned === false) otherRow = r; return otherRow === r; }, 10000);
   return (otherRow.claimed === true && otherRow.owned === false) || false;
 }, { why: 'it takes a seat on the other relay by its owner\'s invite and waits for its row' });
 test.run('Nothing of the other relay\'s row reaches this relay\'s detail', 0.2, async function () {
