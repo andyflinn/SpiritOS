@@ -146,6 +146,11 @@ const LEAKER = [
   "const test = " + REPORTER + ";",
   "test.run('leaker, puts a name on the global object', 0.2, function () { globalThis.zzSuiteLeak = 1; return true; });",
 ].join('\n');
+const REACH = [
+  "'use strict';",
+  "const test = " + REPORTER + ";",
+  "test.run('reach, its script loads a file of its test folder by a built path', 0.2, function () { return spirit.requireScript('spirit/zzprobe/reach.js').helped === true; });",
+].join('\n');
 const BARE = [
   "'use strict';",
   "const test = " + REPORTER + ";",
@@ -283,6 +288,9 @@ function probeTree(port) {
   put('spirit/zzprobe/test/leaker.js', LEAKER);
   put('spirit/zzprobe/test/early.js', EARLY);
   put('spirit/zzprobe/test/bare.js', BARE);
+  put('spirit/zzprobe/test/reach.js', REACH);
+  put('spirit/zzprobe/reach.js', "'use strict';\nmodule.exports = { helped: require(['.', 'test', 'helper.js'].join('/')).helps === true };\n");
+  put('spirit/zzprobe/test/helper.js', "'use strict';\nmodule.exports = { helps: true };\n");
   put('spirit/zzprobe/test/awake.js', AWAKE);
   put('spirit/zzprobe/test/watcher.js', WATCHER);
   put('spirit/zzprobe/steppedTimes.json', JSON.stringify({ [bodyHash(waits(150))]: 20, [bodyHash(waits(250))]: 20, [bodyHash(waits(500))]: 20, [bodyHash(NEVER)]: 20 }));
@@ -431,7 +439,7 @@ test.run('a general test runs with the file it judges', 0.2, async function () {
   return /Test completed\./.test(W.general.out) || false;
 }, { why: 'it runs a planted suite as a process' });
 test.run('a general test reports the file it judges as its script', 0.4, function () {
-  const g = ((W.node && W.node.sets) || []).filter(function (s) { return s && s.suite === 'spirit/testicle/run/none/script.js' && s.test !== SLEEP_ROW && s.test !== GLOBALS_ROW && s.test !== ONE_ROW; });
+  const g = ((W.node && W.node.sets) || []).filter(function (s) { return s && s.suite === 'spirit/testicle/run/none/script.js' && s.test !== SLEEP_ROW && s.test !== GLOBALS_ROW && s.test !== ONE_ROW && s.test !== REACH_ROW; });
   return (g.length === 1 && g[0].script === 'spirit/zzprobe/probe.js' && g[0].test === 'a general rule holds' && g[0].severity === 0.4) || false;
 });
 
@@ -503,7 +511,7 @@ test.run('test.over times its whole walk under its one limit: a walk past it is 
 test.run('test.over prints each failing file\'s row under that file, and counts each red row', 0.4, function () {
   const out = String((W.over && W.over.out) || '').split('\n').map(function (l) { return l.replace(/^\*+\s*/, '').trim(); });
   const at = out.indexOf('spirit/zzprobe/third.js');
-  return (at !== -1 && out[at + 1] === 'over, two of three files fail ❌' && /✅:4\s+❌:7/.test(W.over.out)) || false;
+  return (at !== -1 && out[at + 1] === 'over, two of three files fail ❌' && /✅:5\s+❌:7/.test(W.over.out)) || false;
 });
 
 
@@ -696,7 +704,7 @@ test.run('each script\'s suite.set reaches the node after every result of that s
     const got = M.node.results[script] || {};
     const at = Object.keys(got).map(function (t) { return got[t]; });
     const set = M.node.sets[script] || [];
-    return at.length === 13 && set.length === 1 && set[0] >= Math.max.apply(null, at);
+    return at.length === 14 && set.length === 1 && set[0] >= Math.max.apply(null, at);
   }) || false;
 });
 test.after(function () {
@@ -732,6 +740,17 @@ test.run('a suite that puts no name on the global object gets that row green', 0
   const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/bare.js');
   const rows = globalsRowOf('spirit/zzprobe/test/bare.js');
   return (run.code === 0 && markIn(run.out, GLOBALS_ROW) === '✅' && rows.length === 1 && rows[0].verified === true) || false;
+}, { why: 'it runs a planted suite as a process' });
+const REACH_ROW = 'no production module loads a file of a test folder';
+test.run('a suite whose production script loads a file of its test folder, by a path built from pieces, gets that row red, naming both files', 0.6, async function () {
+  const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/reach.js');
+  const rows = ((W.node && W.node.sets) || []).filter(function (a) { return a && a.suite === 'spirit/zzprobe/test/reach.js' && a.test === REACH_ROW; });
+  return (run.code !== 0 && markIn(run.out, REACH_ROW) === '❌' && /spirit\/zzprobe\/reach\.js loads spirit\/zzprobe\/test\/helper\.js/.test(run.out) && rows.length === 1 && rows[0].verified === false) || false;
+}, { why: 'it runs a planted suite as a process' });
+test.run('a suite whose production code loads nothing of a test folder gets that row green', 0.6, async function () {
+  const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/bare.js');
+  const rows = ((W.node && W.node.sets) || []).filter(function (a) { return a && a.suite === 'spirit/zzprobe/test/bare.js' && a.test === REACH_ROW; });
+  return (run.code === 0 && markIn(run.out, REACH_ROW) === '✅' && rows.length >= 1 && rows.every(function (r) { return r.verified === true; })) || false;
 }, { why: 'it runs a planted suite as a process' });
 test.run('a suite that waits only for conditions, an until among them, under limits it clears, and pauses under 100 ms, gets that row green', 0.6, async function () {
   const run = await runSuite(W.tree.run, 'spirit/zzprobe/test/awake.js');
@@ -777,8 +796,8 @@ test.run('the tests after a crash and a hang still run', 0.2, function () {
 test.run('test.after runs once every test has run', 0.2, function () {
   return fs.existsSync(path.join(W.tree.run, 'spirit', 'zzprobe', 'test', 'after.txt')) || false;
 });
-test.run('the completion line counts every test, the reporter\'s own no-sleep, one-check-at-a-time and no-global-name rows too, and the exit code says a test failed', 0.2, function () {
-  return (/✅:5\s+❌:8/.test(W.probe.out) && W.probe.code === 1) || false;
+test.run('the completion line counts every test, the reporter\'s own no-sleep, one-check-at-a-time, no-test-reach and no-global-name rows too, and the exit code says a test failed', 0.2, function () {
+  return (/✅:6\s+❌:8/.test(W.probe.out) && W.probe.code === 1) || false;
 });
 test.run('each test is reported to spirit.app.testicle.testicle.result of the node of its checkout, once', 0.2, function () {
   const titles = ['it passes', 'the spirit object stays global after a report', 'it fails with false', 'it throws', 'it rejects', 'it never answers', 'a security check', 'it passes after a hang'];

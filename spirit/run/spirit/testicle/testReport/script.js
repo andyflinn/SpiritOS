@@ -126,6 +126,37 @@ const PAGE_ASK_MS = 500;
 const SLEEP_TITLE = 'no test sleeps on a fixed timer: every wait ends when what it waits for comes';
 const sleptOf = Object.create(null);
 const GLOBALS_TITLE = 'the suite adds no name to the global object or to process but spirit';
+const REACH_TITLE = 'no production module loads a file of a test folder';
+const reached = [];
+(function watchReach() {
+  const Module = require('module');
+  const P = SPIRIT.requireScript('spirit/path/script.js');
+  const relOf = function (f) { const r = path.relative(RUN_ROOT, String(f || '')).split(path.sep).join('/'); return r && r.indexOf('..') !== 0 && !path.isAbsolute(r) ? r : ''; };
+  const CORE = 'spirit/script.js';
+  const OWN = relOf(__filename);
+  const callerOf = function (mod) {
+    const direct = relOf(mod && mod.filename);
+    if (direct && direct !== CORE) return direct;
+    const frames = String(new Error().stack || '').split('\n').slice(1);
+    for (let k = 0; k < frames.length; k++) {
+      const m = /\(?((?:[A-Za-z]:)?[^():]+\.js):\d+:\d+\)?\s*$/.exec(frames[k]);
+      const rel = m ? relOf(m[1]) : '';
+      if (rel && rel !== CORE && rel !== OWN) return rel;
+    }
+    return '';
+  };
+  const plain = Module.prototype.require;
+  Module.prototype.require = function (id) {
+    let target = '';
+    try { target = relOf(Module._resolveFilename(id, this)); } catch (e) { target = ''; }
+    if (target && P.isUnderTest(target) && target !== SUITE_FILE) {
+      const by = callerOf(this);
+      if (by && by !== SUITE_FILE && !P.isUnderTest(by)) reached.push(by + ' loads ' + target);
+    }
+    return plain.apply(this, arguments);
+  };
+}());
+function testReach() { return reached.slice(); }
 const namesNow = function () { return { g: Object.getOwnPropertyNames(globalThis), p: Object.getOwnPropertyNames(process) }; };
 const namesHad = namesNow();
 namesHad.g = null;
@@ -474,6 +505,21 @@ async function runAll() {
     const testHash = require('crypto').createHash('sha256').update(GLOBALS_TITLE).digest('hex').slice(0, 32);
     reportToTesticle({ script: script, suite: SUITE_FILE, test: cutTitle(GLOBALS_TITLE), verified: pass, severity: 0.7, testHash: testHash }, undefined, reportGate);
   };
+  const reachTold = Object.create(null);
+  const reachRow = function (script) {
+    if (ONLY !== null || !ranHere[script] || reachTold[script]) return;
+    reachTold[script] = true;
+    const loads = testReach();
+    const pass = loads.length === 0;
+    if (pass) { test.successCount++; line(REACH_TITLE + ' ' + ICON.SUCCESS); }
+    else {
+      test.failureCount++; line(REACH_TITLE + ' ' + ICON.ERROR);
+      held[script] = false;
+      loads.forEach(function (l) { process.stderr.write(ICON.ERROR + ' ' + script + ' | ' + l + '\n'); });
+    }
+    const testHash = require('crypto').createHash('sha256').update(REACH_TITLE).digest('hex').slice(0, 32);
+    reportToTesticle({ script: script, suite: SUITE_FILE, test: cutTitle(REACH_TITLE), verified: pass, severity: 0.9, testHash: testHash }, undefined, reportGate);
+  };
   const oneTold = Object.create(null);
   const oneRow = function (script) {
     if (ONLY !== null || !ranHere[script] || oneTold[script]) return;
@@ -492,6 +538,7 @@ async function runAll() {
   const succeeded = function (script) {
     sleepRow(script);
     oneRow(script);
+    reachRow(script);
     globalsRow(script);
     if (ONLY === null) foreignVerdicts(script);
     if (ONLY !== null || (reported[script] && !since[script])) return;
