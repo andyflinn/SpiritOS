@@ -3,7 +3,7 @@
 
 const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
-const { scratchNode, scratchRelay, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedRelay, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const SUBJECT = 'spirit/contact/server/script.js';
 const BRANCH = 'spirit/contact/script.js';
 const NAME = 'spirit.contact';
@@ -32,8 +32,11 @@ const FLAGS = ['keep', 'mine', 'relay', 'blocked', 'seated'];
 
 const W = { declared: [], node: null, relay: null, own: '', relayKey: '' };
 test.after(async function () {
-  try { if (W.node) await W.node.release(); } catch (e) {  }
-  try { if (W.relay) await W.relay.release(); } catch (e) {  }
+  if (!W.node || !W.node.up) return;
+  for (const key of [W.relayKey, PERSON, BLOCKED].filter(Boolean)) {
+    try { await ask(NAME + '.unblock', { publicKey: key }); } catch (e) {  }
+    try { await ask(NAME + '.forget', { publicKey: key }); } catch (e) {  }
+  }
 });
 
 test.run('spirit.requireScript of its path hands back verbs, and nothing else', 0.2, function () {
@@ -57,13 +60,14 @@ test.run('on a relay it hands the same answers as on a node', 0.2, function () {
   return (!!got && node.length > 0 && same(Object.keys(got).sort(), node)) || false;
 });
 
-test.run('a scratch relay and a scratch node come up, the node\'s own key read from its card', 0.2, async function () {
-  W.relay = await scratchRelay();
-  W.node = await scratchNode();
+test.run('the relay that sends no mail and the node testicle provides are handed, the node\'s own key read from its card', 0.2, async function () {
+  W.relay = await providedRelay('plain');
+  W.node = await providedNode({});
   if (!W.relay || !W.relay.up || !W.node || !W.node.up) return false;
+  if (W.relay.relayKey) { await ask(NAME + '.leave', { key: W.relay.relayKey }); await ask(NAME + '.forget', { publicKey: W.relay.relayKey }); }
   W.own = String(((await ask('spirit.card', {})).body || {}).publicKey || '');
   return !!W.own || false;
-}, { setup: true, why: 'it starts a scratch relay and a scratch node' });
+}, { setup: true, why: 'it is handed the provided relay and node and clears what the node kept of that relay' });
 test.run('add puts the scratch relay on the list by its url once its card answers, a contactLink {url, relayKey}, its key the relay\'s', 0.2, async function () {
   if (!W.relay || !W.relay.up) return false;
   const r = await ask(NAME + '.add', { url: W.relay.base, label: 'Zz Relay' });

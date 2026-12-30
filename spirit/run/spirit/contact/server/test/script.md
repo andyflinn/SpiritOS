@@ -3,8 +3,8 @@
 The spirit.contact branch's node work, which lives at spirit/<branch>/server/script.js and hands its verbs' answers to the scan:
 `verbs(node)`, an answer `{ handler }`
 for each verb of `spirit/contact/script.js`, over this node's one table, its hub and its router; the same on a relay, which is a node. The verbs are read from the branch's script; what each
-answer does is judged on a scratch node, at its one door, against the verb's own description, `spirit/contact/<verb>.json`.
-The people are keys made by the test; the relay is a scratch relay (`scratchRelay`), put on the node's list by its own add. Those checks start a scratch relay and a scratch node, so they run in spirit/testicle/restart, the start/stop suite; this suite keeps the checks of the verbs it hands.
+answer does is judged on the testicle-provided node, at its one door, against the verb's own description, `spirit/contact/<verb>.json`.
+The people are keys made by the test; the relay is the one testicle provides that sends no mail (`providedRelay('plain')`), put on the node's list by its own add. The suite starts no node and no relay: before its checks the node leaves and forgets that relay, and after them it unblocks and forgets the relay and every key it made.
 
 ## Requirements
 
