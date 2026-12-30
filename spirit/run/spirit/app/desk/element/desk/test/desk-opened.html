@@ -13,10 +13,6 @@
 // default, and it MUST show the current goal when the page opens."): the Desk page opened in the home page's app area, on a
 // desk that is a stand-in answering the reads, with nothing on the stream. Opened by ./desk.js at
 // /spirit/app/desk/element/desk/test/desk-opened.html. The filter buttons are the search element's own, read as it draws them.
-<<<<<<< Updated upstream
-function settle() { return new Promise(function (r) { setTimeout(r, 0); }); }
-function until(fn) { return new Promise(function (r) { (function go() { if (fn()) r(); else setTimeout(go, 10); }()); }); }
-=======
 function when(ready) {
   return new Promise(function (r) {
     if (ready()) { r(); return; }
@@ -32,7 +28,6 @@ function answered(n) {
   var text = shownText(document.getElementById('desk-list'));
   return CURRENT.concat(OTHER).every(function (r) { var t = JSON.parse(r.label).title; return (text.indexOf(t) !== -1) === (want.indexOf(t) !== -1); });
 }
->>>>>>> Stashed changes
 function rowOf(id, goal, title) { return { key: id, label: JSON.stringify({ id: id, goal: goal, title: title, status: 'running', buttons: [], blocking: goal ? [goal] : [], blocked: [], verified: 'none', asks: 0, alert: false, with: '', names: {} }) }; }
 var CURRENT = [rowOf('goal/G9', '', 'The current goal'), rowOf('goal/G9.1', 'goal/G9', 'An open item')];
 var OTHER = [rowOf('goal/G8', '', 'An older goal'), rowOf('goal/G8.1', 'goal/G8', 'An older item')];
@@ -83,25 +78,15 @@ window.opened = function () {
   }).then(function (E) {
     // The element as spirit.requireScript handed it back (goal/G49.23: no spirit.required).
     E.create(document.getElementById('app-content'), {});
-<<<<<<< Updated upstream
-    return until(function () { var s = state(); return s.found && searches.length > 0 && s.currentGoal; }).then(settle);
-=======
     return when(function () { return answered(0); });
->>>>>>> Stashed changes
   }).then(function () { return JSON.stringify(state()); }, function (e) { return JSON.stringify({ error: String(e && e.stack || e) }); });
 };
 window.press = function (name) {
   var b = button(name);
   if (!b) return Promise.resolve(JSON.stringify({ error: 'no button ' + name }));
-<<<<<<< Updated upstream
-  var asked = searches.length;
-  b.click();
-  return until(function () { return searches.length > asked; }).then(settle).then(settle).then(function () { return JSON.stringify(state()); });
-=======
   var n = searches.length;
   b.click();
   return when(function () { return answered(n); }).then(function () { return JSON.stringify(state()); });
->>>>>>> Stashed changes
 };
 </script>
 </body>
