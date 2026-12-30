@@ -17,21 +17,7 @@ const FILE = path.join(RUN, 'spirit', 'app', 'pushorigin', 'engine', 'script.js'
 const OWNER = S.requireScript('spirit/git/owner/script.js');
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
-function loadedBy(start) {
-  const seen = new Set();
-  const asked = /requireScript\(\s*['"](spirit\/[^'"]+?\.js)['"]/g;
-  const queue = ['spirit/script.js', start];
-  while (queue.length) {
-    const p = queue.shift();
-    if (seen.has(p) || !fs.existsSync(path.join(RUN, p))) continue;
-    seen.add(p);
-    const text = fs.readFileSync(path.join(RUN, p), 'utf8');
-    let m;
-    while ((m = asked.exec(text))) queue.push(m[1]);
-  }
-  fs.readdirSync(path.join(RUN, 'spirit')).filter(function (n) { return /\.json$/.test(n); }).forEach(function (n) { seen.add('spirit/' + n); });
-  return Array.from(seen);
-}
+function loadedBy(start) { return spirit.requireScript('spirit/testicle/planter/script.js').loadedBy(['spirit/script.js', start]); }
 const W = {};
 test.after(function () { if (W.tmp) { try { fs.rmSync(W.tmp, { recursive: true, force: true }); } catch (e) {  } } });
 

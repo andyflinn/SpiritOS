@@ -20,21 +20,7 @@ const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const W = { tmps: [] };
 test.after(function () { W.tmps.forEach(function (t) { try { fs.rmSync(t, { recursive: true, force: true }); } catch (e) {  } }); });
 
-function loadedBy(start) {
-  const seen = new Set();
-  const asked = /requireScript\(\s*['"](spirit\/[^'"]+?\.js)['"]/g;
-  const queue = ['spirit/script.js', start];
-  while (queue.length) {
-    const p = queue.shift();
-    if (seen.has(p) || !fs.existsSync(path.join(RUN, p))) continue;
-    seen.add(p);
-    const text = fs.readFileSync(path.join(RUN, p), 'utf8');
-    let m;
-    while ((m = asked.exec(text))) queue.push(m[1]);
-  }
-  fs.readdirSync(path.join(RUN, 'spirit')).filter(function (n) { return /\.json$/.test(n); }).forEach(function (n) { seen.add('spirit/' + n); });
-  return Array.from(seen);
-}
+function loadedBy(start) { return spirit.requireScript('spirit/testicle/planter/script.js').loadedBy(['spirit/script.js', start]); }
 function world() {
   const tmp = ownTemp('spirit-pullorigin');
   W.tmps.push(tmp);
