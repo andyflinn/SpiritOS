@@ -644,7 +644,6 @@ test.run('a node-owned bundle is deleted', 0.2, async function () {
 
 test.run('on a scratch node with no FS verb, an entry naming a verb its branch serves is made', 0.2, async function () {
   if (!auth) return false;
-  try { fs.rmSync(bootRoot, { recursive: true, force: true }); } catch (er) {  }
   fsRoot = ownTemp('spirit-apiAuth-fs-');
   fsTree = { desk: { 'chat.add': {} } };
   fsAuth = createApiAuth({ rootDir: fsRoot, tree: function () { return Promise.resolve(fsTree); } });
@@ -673,7 +672,6 @@ test.run('adding an entry for desk.FS.saveFile is refused no-such-verb, since no
 
 test.run('opened again on the same root, the bundles and their entries are there', 0.2, async function () {
   if (!auth) return false;
-  try { fs.rmSync(fsRoot, { recursive: true, force: true }); } catch (er) {  }
   again = createApiAuth({ rootDir: root, tree: function () { return Promise.resolve(tree); } });
   const s = await call(again, 'entry', { op: 'search', text: '', owner: 'node', label: 'Reader' });
   return ((await call(again, 'bundle', { op: 'get', owner: 'node', label: 'Reader' })).label === 'Reader' && (s.items || []).length === 1 &&
