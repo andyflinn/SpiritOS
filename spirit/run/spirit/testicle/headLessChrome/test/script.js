@@ -14,11 +14,10 @@ const HELPER = path.join(RUN, 'spirit', 'testicle', 'headLessChrome', 'script.js
 const LOAD_H = 'require(' + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + '); const H = spirit.requireScript("spirit/testicle/headLessChrome/script.js");';
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
 
-function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 const until = require(HELPER).until;
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 
-const within = function (p, ms) { return Promise.race([p, sleep(ms).then(function () { return 'waiting'; })]); };
+const within = function (p, ms) { let t = null; const cut = new Promise(function (r) { t = setTimeout(function () { r('waiting'); }, ms); }); return Promise.race([p, cut]).then(function (v) { clearTimeout(t); return v; }); };
 
 
 const PS = { world: null, ran: 0, got: undefined, again: undefined, other: null };
