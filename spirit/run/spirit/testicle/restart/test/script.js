@@ -130,7 +130,6 @@ const SPIRIT = spirit;
 const LAB_NODES = SPIRIT.requireScript('spirit/testicle/labNodes/script.js').NODES;
 const HELPER = path.join(RUN, 'spirit', 'testicle', 'headLessChrome', 'script.js');
 const LOAD_H = 'require(' + JSON.stringify(path.join(RUN, 'spirit', 'script.js')) + '); const H = spirit.requireScript("spirit/testicle/headLessChrome/script.js");';
-function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 const until = require(HELPER).until;
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const under = function (p, dir) { const rel = path.relative(dir, String(p || '')); return !!p && !!rel && rel.indexOf('..') !== 0 && !path.isAbsolute(rel); };
@@ -334,8 +333,7 @@ test.run('handed a node and a Chrome, scratchNode and providedPage start neither
   const own = { nodes: new Set(), chromes: new Set() };
   let ended = false;
   const done = kid.done.then(function () { ended = true; });
-  const t0 = Date.now();
-  while (!ended && Date.now() - t0 < 60000) {
+  await until(function () {
     try {
       const rows = jobRun.runSync({ command: 'ps', args: ['-eo', 'pid=,ppid=,args='] }).stdout.split('\n');
       const kids = {}, args = {};
@@ -343,8 +341,8 @@ test.run('handed a node and a Chrome, scratchNode and providedPage start neither
       const walk = function (p) { (kids[p] || []).forEach(function (k) { if (/spirit\/server\/script\.js --port/.test(args[k])) own.nodes.add(k); else if (/chrome/.test(args[k]) && /--headless/.test(args[k]) && !/--type=/.test(args[k])) own.chromes.add(k); walk(k); }); };
       walk(String(kid.pid));
     } catch (e) {  }
-    await sleep(50);
-  }
+    return ended;
+  }, 60000);
   if (!ended) { kid.kill(); await done; }
   const was = HANDED.node;
   HANDED.node = null;
@@ -762,7 +760,7 @@ const path = require('path');
 const LOADER = spirit;
 const http = require('http');
 const net = require('net');
-const { sleep, until: when, scratchRelay, scratchFaceRelay, scratchNode, providedNode, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { until: when, scratchRelay, scratchFaceRelay, scratchNode, providedNode, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const FP = { R: null };
 function own() { return 'https://' + FP.R.members.harbour.host; }
@@ -823,7 +821,7 @@ async function answered(headers) {
     q.end(b);
   });
   let line = null;
-  for (let i = 0; i < 100 && !line; i++) { await sleep(20); line = R.lines.slice(from).filter(function (l) { return /^event: face\n/.test(l.line); })[0]; }
+  await when(function () { line = R.lines.slice(from).filter(function (l) { return /^event: face\n/.test(l.line); })[0]; return !!line; }, 2000);
   const id = line ? (/"id":"([^"]+)"/.exec(line.line) || [])[1] : '';
   if (!id) return { viewer: 0, noCall: true };
   const sig = R.auth.sign(m.privateKey, R.auth.faceMessage(m.publicKey, R.relayKey, id));
@@ -899,12 +897,8 @@ test.run('the relay answers the plain card ask as a node does: its receipt carri
   const r = await askNA(NA.a, 'spirit.peer.post', { to: NA.rk, text: JSON.stringify({ v: 1, body: { card: true } }) });
   const hash = r.body && typeof r.body.hash === 'string' ? r.body.hash : '';
   if (r.status !== 202 || !hash) return false;
-  const until = Date.now() + 15000;
   let end = null;
-  while (Date.now() < until && !end) {
-    end = NA.stream.events.filter(function (e) { return e.kind === 'spirit.peer' && !!e.data && e.data.hash === hash && ['delivered', 'failed', 'expired'].indexOf(e.data.status) !== -1; })[0] || null;
-    if (!end) await sleep(50);
-  }
+  await when(function () { end = NA.stream.events.filter(function (e) { return e.kind === 'spirit.peer' && !!e.data && e.data.hash === hash && ['delivered', 'failed', 'expired'].indexOf(e.data.status) !== -1; })[0] || null; return !!end; }, 15000);
   const fields = end && end.data.status === 'delivered' && typeof end.data.text === 'string' ? nodeCard.verify(end.data.text) : null;
   return (!!fields && fields.publicKey === NA.rk) || false;
 }, { why: 'it waits up to 15 s for the card post to end' });
@@ -953,21 +947,16 @@ function relayRow(key) {
   } catch (e) { return null; } finally { try { if (s && typeof s.close === 'function') s.close(); } catch (e) {  } }
 }
 async function rowUntil(key, fit, ms) {
-  const until = Date.now() + ms;
-  let r = relayRow(key);
-  while (!(r && fit(r)) && Date.now() < until) { await sleep(50); r = relayRow(key); }
+  let r = null;
+  await when(function () { r = relayRow(key); return !!(r && fit(r)); }, ms);
   return (r && fit(r)) ? r : null;
 }
 async function relayAsk(n, stream, body) {
   const r = await askNA(n, 'spirit.peer.post', { to: NA.rk, text: JSON.stringify({ app: 'relay', body: body }) });
   const hash = r.body && typeof r.body.hash === 'string' ? r.body.hash : '';
   if (r.status !== 202 || !hash) return null;
-  const until = Date.now() + 15000;
   let end = null;
-  while (Date.now() < until && !end) {
-    end = stream.events.filter(function (e) { return e.kind === 'spirit.peer' && !!e.data && e.data.hash === hash && ['delivered', 'failed', 'expired'].indexOf(e.data.status) !== -1; })[0] || null;
-    if (!end) await sleep(50);
-  }
+  await when(function () { end = stream.events.filter(function (e) { return e.kind === 'spirit.peer' && !!e.data && e.data.hash === hash && ['delivered', 'failed', 'expired'].indexOf(e.data.status) !== -1; })[0] || null; return !!end; }, 15000);
   const text = (r.body && typeof r.body.text === 'string' && r.body.text) || (end && end.data.status === 'delivered' && end.data.text) || '';
   return text ? { text: text, body: parsedNA(text) } : null;
 }
@@ -1081,12 +1070,8 @@ test.run('past its one seat, the relay refuses the owner\'s invite as full', 0.6
   const r = await askNA(NA.a, 'spirit.peer.post', { to: P11.rk, text: JSON.stringify({ app: 'relay', body: { invite: { label: 'zztwo', days: 1 } } }) });
   const hash = r.body && typeof r.body.hash === 'string' ? r.body.hash : '';
   if (r.status !== 202 || !hash) return false;
-  const until = Date.now() + 15000;
   let end = null;
-  while (Date.now() < until && !end) {
-    end = NA.stream.events.filter(function (e) { return e.kind === 'spirit.peer' && !!e.data && e.data.hash === hash && ['delivered', 'failed', 'expired'].indexOf(e.data.status) !== -1; })[0] || null;
-    if (!end) await sleep(50);
-  }
+  await when(function () { end = NA.stream.events.filter(function (e) { return e.kind === 'spirit.peer' && !!e.data && e.data.hash === hash && ['delivered', 'failed', 'expired'].indexOf(e.data.status) !== -1; })[0] || null; return !!end; }, 15000);
   const text = (r.body && typeof r.body.text === 'string' && r.body.text) || (end && end.data.status === 'delivered' && end.data.text) || '';
   const body = parsedNA(text);
   const said = body && body.body ? body.body : body;
@@ -1095,13 +1080,12 @@ test.run('past its one seat, the relay refuses the owner\'s invite as full', 0.6
 test.run('a node that only asked the full relay\'s card has a row there, kept by nobody: the shadow', 0.2, async function () {
   if (!P11.seated || !ONE.b || !ONE.kb) return false;
   if ((await askNA(ONE.b, 'spirit.contact.add', { url: P11.relay.base, label: 'Zz One Seat' })).status !== 200) return false;
-  const until = Date.now() + 10000;
   let r = null;
-  while (!r && Date.now() < until) {
+  await when(function () {
     let s = null;
     try { s = nodeStore.open(P11.relay.run); r = s.contact.get(ONE.kb); } catch (e) { r = null; } finally { try { if (s && s.close) s.close(); } catch (e) {  } }
-    if (!r) await sleep(50);
-  }
+    return !!r;
+  }, 10000);
   P11.shadow = !!r && r.keep !== true && r.member !== true;
   return P11.shadow || false;
 }, { why: 'it lists the relay on the second node and reads the relay\'s node.db for up to 10 s' });
