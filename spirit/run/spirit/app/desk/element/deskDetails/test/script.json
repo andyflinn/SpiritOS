@@ -4,7 +4,7 @@
       "name": "spirit/app/desk/element/deskDetails/script.js",
       "size": 37443
     },
-    "reds": 0,
+    "reds": 1,
     "browser": true,
     "node": false,
     "exposed": [
@@ -30,7 +30,7 @@
       "spirit/app/desk/element/desk/script.js"
     ],
     "testFile": {
-      "size": 58071
+      "size": 58230
     },
     "tests": [
       {
@@ -374,11 +374,6 @@
         "severity": 0.2
       },
       {
-        "title": "the item detail shows a Review button",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "with Review pressed, the job gets the item's title and box in its header",
         "green": true,
         "severity": 0.2
@@ -404,18 +399,33 @@
         "severity": 0.2
       },
       {
-        "title": "with the only model rated 0 and Review pressed, the line says Not answered: no model is rated above 0",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the answer lands as a line in that item's chat, opening from: job/model/provider",
         "green": true,
         "severity": 0.2
       },
       {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
         "title": "the box is a CodeMirror editor showing line numbers",
         "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the item detail shows a Review button",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with the only model rated 0 and Review pressed, the line says Not answered: no model is rated above 0",
+        "green": false,
         "severity": 0.2
       },
       {
@@ -578,7 +588,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -1180,6 +1190,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

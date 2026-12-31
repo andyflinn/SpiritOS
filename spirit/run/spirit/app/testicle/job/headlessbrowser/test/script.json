@@ -26,14 +26,9 @@
       "spirit/testicle/scriptClassify/script.js"
     ],
     "testFile": {
-      "size": 5529
+      "size": 4899
     },
     "tests": [
-      {
-        "title": "spirit/app/testicle/job/headlessbrowser/script.js exists and loads, handing out ensure, newPage, isUp and stop",
-        "green": true,
-        "severity": 0.2
-      },
       {
         "title": "the job is intrinsic and internal: its manifest says intrinsic, and it serves no node verb",
         "green": true,
@@ -70,19 +65,24 @@
         "severity": 0.9
       },
       {
-        "title": "close of a page ends its context: the browser stays up with the other pages",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "a page left for another lets go of its stream: eight pages in a row each get theirs, and only the last one stays open",
         "green": true,
         "severity": 0.9
       },
       {
-        "title": "with a Chrome handed in SPIRIT_CHROME_PORT, ensure answers that port and starts no browser of its own, and stop leaves the hande",
+        "title": "no check starts while another check still runs",
         "green": true,
         "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "close of a page ends its context: the browser stays up with the other pages",
+        "green": true,
+        "severity": 0.8
       },
       {
         "title": "it leaves no temp folder behind",
@@ -90,9 +90,9 @@
         "severity": 0.7
       },
       {
-        "title": "it leaves no process behind",
+        "title": "it starts no node, browser or relay",
         "green": true,
-        "severity": 0.7
+        "severity": 0.8
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -108,9 +108,50 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": true,
         "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       }
     ],
     "generalTests": [
+      {
+        "name": "spirit/testicle/restart/test/script.js",
+        "size": 110696,
+        "tests": [
+          {
+            "title": "spirit/app/testicle/job/headlessbrowser/script.js exists and loads, handing out ensure, newPage, isUp and stop",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "with a Chrome handed in SPIRIT_CHROME_PORT, ensure answers that port and starts no browser of its own, and stop leaves the hande",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          }
+        ]
+      },
       {
         "name": "spirit/testicle/run/node/script.js",
         "size": 1536,
@@ -219,7 +260,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -836,6 +877,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

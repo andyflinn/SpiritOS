@@ -19,7 +19,7 @@
     ],
     "requiredBy": [],
     "testFile": {
-      "size": 9385
+      "size": 9767
     },
     "tests": [
       {
@@ -88,11 +88,6 @@
         "severity": 0.2
       },
       {
-        "title": "destroy leaves its container empty",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "mounted with a file, it shows that file loaded",
         "green": true,
         "severity": 0.2
@@ -128,6 +123,21 @@
         "severity": 0.2
       },
       {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "destroy leaves its container empty",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -136,11 +146,6 @@
         "title": "it starts no node, browser or relay",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -156,6 +161,11 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": true,
         "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -312,7 +322,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -338,6 +348,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

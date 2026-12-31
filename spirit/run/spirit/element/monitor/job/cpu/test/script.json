@@ -18,7 +18,7 @@
       "spirit/element/monitor/job/script.js"
     ],
     "testFile": {
-      "size": 5910
+      "size": 6000
     },
     "tests": [
       {
@@ -52,11 +52,6 @@
         "severity": 0.2
       },
       {
-        "title": "mounted, it is a value tile: its icon ⚙️ drawn by the icon element, and its label CPU",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "its value is the share of a CPU the node used, one decimal and a percent sign, from the spirit job's stats",
         "green": true,
         "severity": 0.4
@@ -70,6 +65,21 @@
         "title": "destroyed, it leaves its container empty, and a change of the row draws nothing",
         "green": true,
         "severity": 0.2
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "mounted, it is a value tile: its icon ⚙️ drawn by the icon element, and its label CPU",
+        "green": true,
+        "severity": 0.4
       },
       {
         "title": "it leaves no temp folder behind",
@@ -211,7 +221,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -237,6 +247,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

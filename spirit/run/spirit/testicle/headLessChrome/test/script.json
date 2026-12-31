@@ -2,9 +2,9 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/headLessChrome/script.js",
-      "size": 38871
+      "size": 47770
     },
-    "reds": 16,
+    "reds": 9,
     "browser": false,
     "node": true,
     "exposed": [
@@ -14,10 +14,12 @@
       "spirit.testicle.headLessChrome.freePort",
       "spirit.testicle.headLessChrome.freeTree",
       "spirit.testicle.headLessChrome.labCall",
+      "spirit.testicle.headLessChrome.lendRelays",
       "spirit.testicle.headLessChrome.lifeVerdict",
       "spirit.testicle.headLessChrome.pageSpirit",
       "spirit.testicle.headLessChrome.providedNode",
       "spirit.testicle.headLessChrome.providedPage",
+      "spirit.testicle.headLessChrome.providedRelay",
       "spirit.testicle.headLessChrome.publisher",
       "spirit.testicle.headLessChrome.runAsPage",
       "spirit.testicle.headLessChrome.scratchFaceRelay",
@@ -29,6 +31,7 @@
       "spirit.testicle.headLessChrome.standInOn",
       "spirit.testicle.headLessChrome.startNodeOn",
       "spirit.testicle.headLessChrome.takeNode",
+      "spirit.testicle.headLessChrome.takeRelaysBack",
       "spirit.testicle.headLessChrome.until",
       "spirit.testicle.headLessChrome.watchRuns"
     ],
@@ -44,14 +47,14 @@
       "spirit/testicle/headLessChrome/relayPreload/script.js",
       "spirit/testicle/labNodes/script.js",
       "spirit/testicle/planter/script.js",
-      "spirit/testicle/testReport/script.js"
+      "spirit/testicle/testReport/script.js",
+      "spirit/testicle/testWatch/script.js"
     ],
     "requiredBy": [
       "spirit/app/testicle/engine/repair/script.js",
       "spirit/app/testicle/engine/script.js",
       "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/job/publishdata/measure/script.js",
-      "spirit/app/testicle/lab/script.js",
       "spirit/path/script.js",
       "spirit/testicle/pageMount/script.js",
       "spirit/testicle/restart/script.js",
@@ -71,7 +74,7 @@
       "spirit/testicle/test/node/placeRules/script.js"
     ],
     "testFile": {
-      "size": 21403
+      "size": 13275
     },
     "tests": [
       {
@@ -155,11 +158,6 @@
         "severity": 0.4
       },
       {
-        "title": "the guard of a broken lab node puts its .git back when the suite that broke it is gone: its input closed, the file is as it was",
-        "green": true,
-        "severity": 0.7
-      },
-      {
         "title": "the suite adds no name to the global object or to process but spirit",
         "green": true,
         "severity": 0.7
@@ -170,29 +168,9 @@
         "severity": 0.4
       },
       {
-        "title": "no copy of the tree is made for the lab node in the temp folder",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "its repo has no github remote, and the checkout's branch and HEAD are untouched",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "lifeVerdict: the run node, browser and app servers seen as the same processes, answering, survive: node, browser and apps true, ",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "no lab node is left locked once its holders ended",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a git lock left in every free personal node's repo: lab still hands one out, its lock gone; held nodes are not touched",
-        "green": true,
-        "severity": 0.4
       },
       {
         "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
@@ -200,32 +178,7 @@
         "severity": 0.5
       },
       {
-        "title": "with a git lock left in lab's repo and no git running, lab still hands out a node, and the lock is gone",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "a page a run opened in the shared Chrome is gone once that run is killed",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "freeTree frees the lab node and deletes nothing: its tree is still there, its lock gone",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "lab resets a node before each hand-out: a file a test left in its spirit/state/ is gone when the node is handed out again",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "scratchTree hands out a lab node's tree, starting no program: its tree lies under the node folder of labNodes",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "scratchTree takes one lab node and no more, and a node asked after it is another one",
         "green": true,
         "severity": 0.4
       },
@@ -240,9 +193,29 @@
         "severity": 0.6
       },
       {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the guard of a broken lab node puts its .git back when the suite that broke it is gone: its input closed, the file is as it was",
+        "green": true,
+        "severity": 0.7
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -268,7 +241,7 @@
     "generalTests": [
       {
         "name": "spirit/testicle/restart/test/script.js",
-        "size": 98851,
+        "size": 110696,
         "tests": [
           {
             "title": "startNodeOn starts a node on a tree lab handed out, and refuses a run it did not hand out",
@@ -306,19 +279,99 @@
             "severity": 0.9
           },
           {
-            "title": "it ends on its own, neither hung nor crashed",
-            "green": false,
-            "severity": 0.8
-          },
-          {
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
           },
           {
-            "title": "standInOn stands an app's server in on the provided node and puts the real one back after: its verb answers the fixed answer, th",
-            "green": false,
+            "title": "publisher plays its steps through spirit.publish: each lands on the app's job, in order, before the next is sent",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the next run to ask gets the same node process as it stands, not reset and not started again, and it answers",
+            "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "a node that does not answer when a run asks for it is said on the world's output as one line, with the run that asked and the ru",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "handed a node and a Chrome, scratchNode and providedPage start neither, and answer the handed ones with the tree and servers",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a node reader on spirit.subscribe hears what publisher sends, on the app's job",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no copy of the tree is made for the lab node in the temp folder",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "lab resets a node before each hand-out: a file a test left in its spirit/state/ is gone when the node is handed out again",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "freeTree frees the lab node and deletes nothing: its tree is still there, and the next scratchTree of the process takes it again",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no lab node is left running once its holder ended",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "with a git lock left in lab's repo and no git running, lab still hands out a node, and the lock is gone",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a git lock left in every free personal node's repo: lab still hands one out, its lock gone; held nodes are not touched",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its repo has no github remote, and the checkout's branch and HEAD are untouched",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "scratchTree hands out a lab node's tree, starting no program: its tree lies under the node folder of labNodes",
+            "green": false,
+            "severity": 0.9
+          },
+          {
+            "title": "standInOn stands an app's server in on the provided node and puts the real one back after: its verb answers the fixed answer, th",
+            "green": true,
+            "severity": 0.6
           },
           {
             "title": "it leaves no temp folder behind",
@@ -326,50 +379,25 @@
             "severity": 0.7
           },
           {
+            "title": "it starts no browser",
+            "green": true,
+            "severity": 0.8
+          },
+          {
             "title": "it leaves no process behind",
             "green": true,
             "severity": 0.7
           },
           {
-            "title": "publisher plays its steps through spirit.publish: each lands on the app's job, in order, before the next is sent",
+            "title": "scratchTree takes one lab node and no more, writing no lock file, and a node asked after it is another one",
             "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "a node reader on spirit.subscribe hears what publisher sends, on the app's job",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "the next run to ask gets the same node process as it stands, not reset and not started again, and it answers",
-            "green": false,
-            "severity": 0.7
-          },
-          {
-            "title": "a node that does not answer when a run asks for it is said on the world's output as one line, with the run that asked and the ru",
-            "green": false,
-            "severity": 0.7
-          },
-          {
-            "title": "handed a node and a Chrome, scratchNode and providedPage start neither, and answer the handed ones with the tree and servers",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": false,
-            "severity": 0.5
-          },
-          {
-            "title": "the suite adds no name to the global object or to process but spirit",
-            "green": false,
-            "severity": 0.7
+            "severity": 0.9
           }
         ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -395,6 +423,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

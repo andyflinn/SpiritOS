@@ -2,9 +2,9 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/run/none/script.js",
-      "size": 11730
+      "size": 11821
     },
-    "reds": 5,
+    "reds": 3,
     "browser": false,
     "node": true,
     "exposed": [
@@ -42,7 +42,7 @@
       "spirit/type/string/file/script/testicle/script.js"
     ],
     "testFile": {
-      "size": 15104
+      "size": 14302
     },
     "tests": [
       {
@@ -141,11 +141,6 @@
         "severity": 0.6
       },
       {
-        "title": "handed one node and one Chrome, the runner and every rule it runs start no other node and no other Chrome: desk's script.js run,",
-        "green": false,
-        "severity": 0.9
-      },
-      {
         "title": "readTree reads every tracked file of the repository once and says how many and how long",
         "green": false,
         "severity": 0.9
@@ -156,14 +151,29 @@
         "severity": 0.6
       },
       {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "handed one node and one Chrome, the runner and every rule it runs start no other node and no other Chrome: desk's script.js run,",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
       },
       {
-        "title": "it leaves no process behind",
+        "title": "it starts no node, browser or relay",
         "green": true,
-        "severity": 0.7
+        "severity": 0.8
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -179,6 +189,11 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": true,
         "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -189,7 +204,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it leaves nothing new in the run folder",
@@ -287,6 +302,16 @@
             "severity": 0.8
           },
           {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
             "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
             "green": true,
             "severity": 0.5
@@ -310,6 +335,11 @@
             "title": "a script reaches another only through what spirit.requireScript hands back",
             "green": true,
             "severity": 0.81
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": true,
+            "severity": 0.4
           },
           {
             "title": "only the job system spins processes: no script outside spirit/job requires child_process, test files included, with no list and ",
@@ -392,22 +422,22 @@
             "severity": 0.2
           },
           {
-            "title": "no suite says one title twice",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "no suite keeps an old way of saying a check",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "every test gives its severity, a number from 0.0 to 1.0",
+            "title": "every title is one plain string, nothing built into it",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "every title is one plain string, nothing built into it",
+            "title": "no suite says one title twice",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every test gives its severity, a number from 0.0 to 1.0",
             "green": true,
             "severity": 0.2
           },
@@ -448,8 +478,8 @@
           },
           {
             "title": "it holds the old word for a branch nowhere, in any case, in code, comments or documents",
-            "green": false,
-            "severity": 0.9
+            "green": true,
+            "severity": 0.4
           },
           {
             "title": "no file of the repository outside spirit/run holds the old word for a branch, in any case",
@@ -488,6 +518,11 @@
           },
           {
             "title": "every path a document names stands in the repository",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "every path a comment names stands in the repository",
             "green": true,
             "severity": 0.6
           },
@@ -622,7 +657,7 @@
             "severity": 0.8
           },
           {
-            "title": "no suite names a function that starts a lab node, a lab tree or a browser, but the relay suites, publishdata and the lab tool's ",
+            "title": "no suite names a function that starts a lab node, a lab tree or a browser, but the start/stop suite spirit/testicle/restart: no ",
             "green": true,
             "severity": 0.8
           },
@@ -687,17 +722,17 @@
             "severity": 0.2
           },
           {
+            "title": "spirit/joinStepsJob is gone",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "spirit/app/manager/script.js is there",
             "green": true,
             "severity": 0.2
           },
           {
             "title": "spirit/app/client/script.js is there",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/joinStepsJob is gone",
             "green": true,
             "severity": 0.2
           },
@@ -722,12 +757,12 @@
             "severity": 0.2
           },
           {
-            "title": "spirit/grant/script.js is there",
+            "title": "spirit/grant/auth/script.js is there",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "spirit/grant/auth/script.js is there",
+            "title": "spirit/grant/script.js is there",
             "green": true,
             "severity": 0.2
           },
@@ -832,6 +867,11 @@
             "severity": 0.2
           },
           {
+            "title": "spirit/contact/engine/script.js is there",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "spirit/contact/client/script.js is there",
             "green": true,
             "severity": 0.2
@@ -842,17 +882,17 @@
             "severity": 0.2
           },
           {
-            "title": "spirit/contact/engine/script.js is there",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/appClient is gone",
+            "title": "spirit/apiDoor is gone",
             "green": true,
             "severity": 0.2
           },
           {
             "title": "spirit/relayKeys is gone",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "spirit/appClient is gone",
             "green": true,
             "severity": 0.2
           },
@@ -872,7 +912,7 @@
             "severity": 0.2
           },
           {
-            "title": "spirit/apiDoor is gone",
+            "title": "spirit/console/command.js is gone",
             "green": true,
             "severity": 0.2
           },
@@ -883,11 +923,6 @@
           },
           {
             "title": "spirit/contact/data.js is gone",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "spirit/console/command.js is gone",
             "green": true,
             "severity": 0.2
           },
@@ -1332,12 +1367,12 @@
             "severity": 0.4
           },
           {
-            "title": "the app's manifest is valid",
+            "title": "the app's manifest says what it is: a face, a server living with the node, or a run",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "the app's manifest says what it is: a face, a server living with the node, or a run",
+            "title": "the app's manifest is valid",
             "green": true,
             "severity": 0.4
           },
@@ -1402,12 +1437,12 @@
             "severity": 0.4
           },
           {
-            "title": "spirit/job/script.js holds the verbs search, get, create, cancel and delete, their words unchanged",
+            "title": "the job branch's face is spirit/app/job/",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "the job branch's face is spirit/app/job/",
+            "title": "spirit/job/script.js holds the verbs search, get, create, cancel and delete, their words unchanged",
             "green": true,
             "severity": 0.4
           },
@@ -1418,16 +1453,6 @@
           },
           {
             "title": "no product file calls a verb by its old name, jobs.* or events.*, nor spirit.jobs or spirit.events",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every path a comment names stands in the repository",
-            "green": false,
-            "severity": 0.9
-          },
-          {
-            "title": "every file in a test folder matches a production file: none is garbage",
             "green": true,
             "severity": 0.4
           },
@@ -1486,6 +1511,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

@@ -29,7 +29,6 @@
       "spirit/app/testicle/job/publishdata/cgi/script.js",
       "spirit/app/testicle/job/publishdata/measure/script.js",
       "spirit/app/testicle/job/run/script.js",
-      "spirit/app/testicle/lab/script.js",
       "spirit/git/hook/script.js",
       "spirit/git/judged/script.js",
       "spirit/git/owner/script.js",
@@ -369,7 +368,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -801,6 +800,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

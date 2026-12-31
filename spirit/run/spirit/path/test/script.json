@@ -228,6 +228,7 @@
       "spirit/script.js",
       "spirit/testicle/headLessChrome/script.js",
       "spirit/testicle/loadProbe/script.js",
+      "spirit/testicle/loadedBy/script.js",
       "spirit/testicle/pageMount/script.js",
       "spirit/testicle/run/browser/script.js",
       "spirit/testicle/run/node/script.js",
@@ -261,6 +262,7 @@
       "spirit/testicle/test/any/noFuckingGarbage/script.js",
       "spirit/testicle/test/any/oldNameRules/script.js",
       "spirit/testicle/test/any/oneNameRules/script.js",
+      "spirit/testicle/test/any/oneRunRules/script.js",
       "spirit/testicle/test/any/pollutionRules/script.js",
       "spirit/testicle/test/any/processRules/script.js",
       "spirit/testicle/test/any/runFolderRules/script.js",
@@ -405,6 +407,16 @@
         "severity": 0.8
       },
       {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -413,11 +425,6 @@
         "title": "it starts no node, browser or relay",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -433,6 +440,11 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": true,
         "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -590,7 +602,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -1027,6 +1039,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

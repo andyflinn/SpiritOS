@@ -4,7 +4,7 @@
       "name": "spirit/testicle/restart/script.js",
       "size": 1737
     },
-    "reds": 18,
+    "reds": 7,
     "browser": false,
     "node": true,
     "exposed": [
@@ -20,14 +20,9 @@
       "spirit/app/testicle/engine/script.js"
     ],
     "testFile": {
-      "size": 98851
+      "size": 110696
     },
     "tests": [
-      {
-        "title": "the provided node's start brings it back on the same address",
-        "green": false,
-        "severity": 0.9
-      },
       {
         "title": "the provided node's restart stops it and brings it back on the same address",
         "green": false,
@@ -59,73 +54,88 @@
         "severity": 0.9
       },
       {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the provided node's start brings it back on the same address",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "the provided node's stop leaves its address answering nothing",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the node started again is noted as the lab node's, so the world's release stops it",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a face page opens, its stream handing a subscriber the node's snapshot",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the node started again is no process the suite left: its parent is not the suite, and where its environment can be read it holds",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a search on the provided node's face page, asking through its own search and refreshed as its mounter does, draws its first answ",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the new answer is merged, so the row the search held and the row it brought are both drawn",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a persona row is made before the restart",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the persona row made before the restart is there",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "after the restart, the agent's tile opens the app",
+        "green": false,
+        "severity": 0.9
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
       },
       {
+        "title": "it starts no browser",
+        "green": true,
+        "severity": 0.8
+      },
+      {
         "title": "it leaves no process behind",
         "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "it ends on its own, neither hung nor crashed",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "the provided node's stop leaves its address answering nothing",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "the node started again is noted as the lab node's, so the world's release stops it",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "a face page opens, its stream handing a subscriber the node's snapshot",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the node started again is no process the suite left: its parent is not the suite, and where its environment can be read it holds",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "a search on the provided node's face page, asking through its own search and refreshed as its mounter does, draws its first answ",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the new answer is merged, so the row the search held and the row it brought are both drawn",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "a persona row is made before the restart",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "after the restart, the agent's tile opens the app",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "the persona row made before the restart is there",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-        "green": false,
-        "severity": 0.5
-      },
-      {
-        "title": "the suite adds no name to the global object or to process but spirit",
-        "green": false,
         "severity": 0.7
       }
     ],
@@ -208,7 +218,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -665,6 +675,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

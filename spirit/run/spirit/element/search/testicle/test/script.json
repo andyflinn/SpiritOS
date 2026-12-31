@@ -4,7 +4,7 @@
       "name": "spirit/element/search/testicle/script.js",
       "size": 1324
     },
-    "reds": 1,
+    "reds": 2,
     "browser": true,
     "node": false,
     "exposed": [
@@ -247,11 +247,6 @@
         "severity": 0.2
       },
       {
-        "title": "testicle is stood in again with one bounded answer: 25 failing tests of alpha at 0.3, gamma's 2, 30 of beta's loud passes at 1, ",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a fresh page opens the search again with no words and no selector",
         "green": true,
         "severity": 0.2
@@ -352,9 +347,24 @@
         "severity": 0.2
       },
       {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
         "title": "when opened, it shows the reds, every one of gamma's 2, in its one answer",
         "green": true,
         "severity": 0.2
+      },
+      {
+        "title": "testicle is stood in again with one bounded answer: 25 failing tests of alpha at 0.3, gamma's 2, 30 of beta's loud passes at 1, ",
+        "green": false,
+        "severity": 0.9
       },
       {
         "title": "it leaves no temp folder behind",
@@ -365,11 +375,6 @@
         "title": "it starts no node, browser or relay",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -385,6 +390,11 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": false,
         "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -581,7 +591,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -607,6 +617,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

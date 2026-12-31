@@ -4,7 +4,7 @@
       "name": "spirit/api/openaichat/server/script.js",
       "size": 600
     },
-    "reds": 0,
+    "reds": 1,
     "browser": false,
     "node": true,
     "exposed": [
@@ -98,7 +98,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -116,13 +116,23 @@
             "severity": 0.5
           },
           {
-            "title": "it loads, so it can be classified",
-            "green": true,
-            "severity": 0.8
-          },
-          {
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": false,
             "severity": 0.7
           }
         ]

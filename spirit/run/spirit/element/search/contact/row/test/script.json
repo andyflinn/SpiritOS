@@ -4,7 +4,7 @@
       "name": "spirit/element/search/contact/row/script.js",
       "size": 9399
     },
-    "reds": 2,
+    "reds": 0,
     "browser": true,
     "node": false,
     "exposed": [
@@ -23,7 +23,7 @@
       "spirit/element/search/contact/script.js"
     ],
     "testFile": {
-      "size": 25724
+      "size": 26119
     },
     "tests": [
       {
@@ -247,22 +247,42 @@
         "severity": 0.2
       },
       {
-        "title": "the face's desktop is drawn with Contacts on it",
-        "green": false,
-        "severity": 0.9
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
       },
       {
-        "title": "the provided node and a scratch face relay come up",
-        "green": false,
-        "severity": 0.9
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
       },
       {
-        "title": "the browser holds the login",
+        "title": "the provided node and the provided face relay are handed",
         "green": true,
         "severity": 0.2
       },
       {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
         "title": "the relay is starred at home, so its face is whole",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a real node has a real face, logged in",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the browser holds the login",
         "green": true,
         "severity": 0.2
       },
@@ -282,17 +302,7 @@
         "severity": 0.2
       },
       {
-        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-        "green": true,
-        "severity": 0.5
-      },
-      {
-        "title": "the suite adds no name to the global object or to process but spirit",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "a real node has a real face, logged in",
+        "title": "the face's desktop is drawn with Contacts on it",
         "green": true,
         "severity": 0.2
       },
@@ -300,6 +310,11 @@
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
       },
       {
         "title": "it leaves no process behind",
@@ -426,7 +441,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -452,6 +467,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

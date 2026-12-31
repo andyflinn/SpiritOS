@@ -4,7 +4,7 @@
       "name": "spirit/testicle/test/any/oldNameRules/script.js",
       "size": 10355
     },
-    "reds": 2,
+    "reds": 1,
     "browser": false,
     "node": true,
     "exposed": [
@@ -102,16 +102,6 @@
         "severity": 0.6
       },
       {
-        "title": "a file naming spirit.type.string.commit with dots is red for the commit rule",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the word backup inside a file, a comment too, is red for the backup rule",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "a planted repository with no commit type keeps the commit rule green",
         "green": true,
         "severity": 0.4
@@ -123,11 +113,6 @@
       },
       {
         "title": "six lower-case folders and no mixed-case name keep the names rule green",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a folder of the commit type is red for the commit rule",
         "green": true,
         "severity": 0.4
       },
@@ -158,6 +143,31 @@
       },
       {
         "title": "a planted repository missing one lower-case folder is red for the stand-in-lower-case rule",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the word backup inside a file, a comment too, is red for the backup rule",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a folder of the commit type is red for the commit rule",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a file naming spirit.type.string.commit with dots is red for the commit rule",
         "green": false,
         "severity": 0.9
       },
@@ -170,11 +180,6 @@
         "title": "it starts no node, browser or relay",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -192,9 +197,9 @@
         "severity": 0.8
       },
       {
-        "title": "it ends on its own, neither hung nor crashed",
-        "green": false,
-        "severity": 0.8
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -205,18 +210,13 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
         "size": 16406,
         "tests": [
-          {
-            "title": "it loads, so it can be classified",
-            "green": true,
-            "severity": 0.8
-          },
           {
             "title": "no folder of its path is named with a digit",
             "green": true,
@@ -231,6 +231,21 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
           }
         ]
       }

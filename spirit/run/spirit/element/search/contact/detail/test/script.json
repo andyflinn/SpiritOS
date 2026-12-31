@@ -4,7 +4,7 @@
       "name": "spirit/element/search/contact/detail/script.js",
       "size": 49129
     },
-    "reds": 7,
+    "reds": 2,
     "browser": true,
     "node": false,
     "exposed": [
@@ -29,7 +29,7 @@
       "spirit/testicle/test/any/elementCodeRules/script.js"
     ],
     "testFile": {
-      "size": 81774
+      "size": 81878
     },
     "tests": [
       {
@@ -328,11 +328,6 @@
         "severity": 0.2
       },
       {
-        "title": "two presses on the drawn Leave leave nothing without the element",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "An invite's Revoke button is made by the arming button element",
         "green": true,
         "severity": 0.2
@@ -433,11 +428,6 @@
         "severity": 0.2
       },
       {
-        "title": "The relay's Restart button is made by the arming button element",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "The armed Restart button says \"Restart? Every stream drops\"",
         "green": true,
         "severity": 0.2
@@ -458,38 +448,13 @@
         "severity": 0.2
       },
       {
-        "title": "a second relay comes up",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "a third relay comes up",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "a relay naming this node its owner comes up",
-        "green": false,
-        "severity": 0.9
-      },
-      {
         "title": "the suite adds no name to the global object or to process but spirit",
         "green": true,
         "severity": 0.7
       },
       {
-        "title": "the relay comes back with this node as its owner",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "title": "no check starts while another check still runs",
         "green": true,
-        "severity": 0.5
-      },
-      {
-        "title": "the relay mails a join code",
-        "green": false,
         "severity": 0.9
       },
       {
@@ -498,52 +463,17 @@
         "severity": 0.2
       },
       {
-        "title": "The relay's row carries status 200 while the stream is held",
+        "title": "The relay's Restart button is made by the arming button element",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "services are on the row, from the relay's card",
+        "title": "no production module loads a file of a test folder",
         "green": true,
-        "severity": 0.2
+        "severity": 0.9
       },
       {
-        "title": "the row says no sendMail while the relay's owner has not confirmed his email",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the roll is on the row",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The relay's row says it is not owned while no report has come",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "while it was gone the row said status 0",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Once the relay is back, its roll names this node its owner",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the relay event carries the report",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "no row carries a report",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the owner renames the relay",
+        "title": "In Chrome the contact detail is mounted for the relay's key, told it is a relay",
         "green": true,
         "severity": 0.2
       },
@@ -553,42 +483,7 @@
         "severity": 0.2
       },
       {
-        "title": "In Chrome the contact detail is mounted for the relay's key, told it is a relay",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "it paints the relay's label",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "its heading stands among the others",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The star's fold has the same heading, tile and fold mark as the other folds",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "The star's fold uses no fold element of its own",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "it arrives shut: its button is not shown",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "pressed, it opens and holds its button",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "With no 😏, the relay's detail has no \"A face name\" fold",
         "green": true,
         "severity": 0.2
       },
@@ -618,11 +513,6 @@
         "severity": 0.2
       },
       {
-        "title": "While shown, the relay's detail paints a new label",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "The detail asked the node for no relay status or relay details to paint the new label",
         "green": true,
         "severity": 0.2
@@ -633,7 +523,7 @@
         "severity": 0.2
       },
       {
-        "title": "the other relay's row, seated and not owned, is on the stream",
+        "title": "a second relay is handed",
         "green": true,
         "severity": 0.2
       },
@@ -693,6 +583,16 @@
         "severity": 0.2
       },
       {
+        "title": "the other relay, left and forgotten, is a relay holding no seat of this node",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "The home node refuses with a code to make faceable a relay that is listed but holds no seat",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "No 😏 lands on the relay with no seat",
         "green": true,
         "severity": 0.2
@@ -733,6 +633,11 @@
         "severity": 0.2
       },
       {
+        "title": "a relay naming this node its owner is handed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "Once the owned relay's report has come, its row says it is owned",
         "green": true,
         "severity": 0.2
@@ -758,9 +663,44 @@
         "severity": 0.2
       },
       {
-        "title": "Once the relay is back, its row says status 200 and owned",
-        "green": false,
-        "severity": 0.9
+        "title": "its heading stands among the others",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "The star's fold has the same heading, tile and fold mark as the other folds",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "The star's fold uses no fold element of its own",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it arrives shut: its button is not shown",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "With no 😏, the relay's detail has no \"A face name\" fold",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "two presses on the drawn Leave leave nothing without the element",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay mails a join code",
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "Once the join code is given, the relay's row says it is claimed",
@@ -768,7 +708,72 @@
         "severity": 0.2
       },
       {
-        "title": "The home node refuses with a code to make faceable a relay that is listed but holds no seat",
+        "title": "The relay's row carries status 200 while the stream is held",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "services are on the row, from the relay's card",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the row says no sendMail while the relay's owner has not confirmed his email",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the roll is on the row",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "The relay's row says it is not owned while no report has come",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay takes this node as its owner from its owner.json, with no restart",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Once the relay is back, its row says status 200 and owned",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Once the relay is back, its roll names this node its owner",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the relay event carries the report",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no row carries a report",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the owner renames the relay",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "pressed, it opens and holds its button",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "While shown, the relay's detail paints a new label",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "the other relay's row, seated and not owned, is on the stream",
         "green": false,
         "severity": 0.9
       },
@@ -776,6 +781,11 @@
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
       },
       {
         "title": "it leaves no process behind",
@@ -897,7 +907,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -923,6 +933,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

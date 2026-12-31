@@ -4,7 +4,7 @@
       "name": "spirit/element/busyButton/script.js",
       "size": 1399
     },
-    "reds": 1,
+    "reds": 0,
     "browser": true,
     "node": true,
     "exposed": [
@@ -34,16 +34,6 @@
         "title": "it leaves nothing new in the run folder",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-        "green": true,
-        "severity": 0.5
-      },
-      {
-        "title": "the page presses its buttons",
-        "green": false,
-        "severity": 0.9
       },
       {
         "title": "the suite adds no name to the global object or to process but spirit",
@@ -154,6 +144,26 @@
         "title": "an attached button, pressed, waits as a made one does, its own text the label, then is plain again",
         "green": true,
         "severity": 0.2
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the page presses its buttons",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
       },
       {
         "title": "it leaves no temp folder behind",
@@ -285,7 +295,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -311,6 +321,16 @@
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

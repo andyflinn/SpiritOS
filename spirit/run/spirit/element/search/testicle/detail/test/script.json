@@ -2,7 +2,7 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/element/search/testicle/detail/script.js",
-      "size": 9406
+      "size": 9254
     },
     "reds": 0,
     "browser": true,
@@ -45,11 +45,6 @@
         "title": "the test detail loads on its own and mounts for a given script, suite and test, answering destroy",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "row 1 is a row form holding the title, with its run button on the right",
-        "green": true,
-        "severity": 0.4
       },
       {
         "title": "the detail's columns are Last run, then the test row's Result and Severity, with no Title, Script or Suite",
@@ -167,14 +162,29 @@
         "severity": 0.2
       },
       {
+        "title": "the detail's title line is the test's title in full",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
         "title": "below the title, every row of the test shows, current or not, the newest flip first",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "the detail's title line is the test's title in full",
+        "title": "no production module loads a file of a test folder",
         "green": true,
-        "severity": 0.2
+        "severity": 0.9
+      },
+      {
+        "title": "row 1 is a row form holding the title, with its run button on the right",
+        "green": true,
+        "severity": 0.4
       },
       {
         "title": "it leaves no temp folder behind",
@@ -185,11 +195,6 @@
         "title": "it starts no node, browser or relay",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -205,6 +210,11 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": true,
         "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -358,19 +368,14 @@
             "severity": 0.4
           },
           {
-            "title": "it leaves no temp folder behind",
+            "title": "no check starts while another check still runs",
             "green": true,
-            "severity": 0.7
+            "severity": 0.9
           },
           {
             "title": "it starts no node, browser or relay",
             "green": true,
             "severity": 0.8
-          },
-          {
-            "title": "it leaves no process behind",
-            "green": true,
-            "severity": 0.7
           },
           {
             "title": "the run node survives it: the same process from before, still answering",
@@ -391,7 +396,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -774,11 +779,6 @@
             "severity": 0.2
           },
           {
-            "title": "a test.over is read as a test, its time limit the one after its judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "a quoted string and a plain template are plain titles",
             "green": true,
             "severity": 0.2
@@ -802,16 +802,6 @@
             "title": "a severity that is no number from 0.0 to 1.0 is found",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "a test with no time limit, or a number of its own, is found",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
@@ -847,16 +837,6 @@
             "title": "every test gives its severity, a number from 0.0 to 1.0",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "every test gives its time limit, one of the reporter's named limits",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no check that loads a Chrome page has the quick limit",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "it names no spirit/run/node_modules",
@@ -929,6 +909,16 @@
             "severity": 0.4
           },
           {
+            "title": "a test.over is read as a test, with its severity",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
             "title": "it starts no node, browser or relay",
             "green": true,
             "severity": 0.8
@@ -973,6 +963,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

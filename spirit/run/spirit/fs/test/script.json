@@ -4,7 +4,7 @@
       "name": "spirit/fs/script.js",
       "size": 1933
     },
-    "reds": 1,
+    "reds": 0,
     "browser": true,
     "node": true,
     "exposed": [
@@ -62,7 +62,7 @@
       "spirit/word/script.js"
     ],
     "testFile": {
-      "size": 13405
+      "size": 13608
     },
     "tests": [
       {
@@ -196,11 +196,6 @@
         "severity": 0.7
       },
       {
-        "title": "the world: a run root with no node, and a process asking its spirit.fs",
-        "green": false,
-        "severity": 0.9
-      },
-      {
         "title": "with no node, the spirit.fs branch's stat answers a promise of {size, changed, created} from the process's own disc",
         "green": true,
         "severity": 0.2
@@ -236,6 +231,21 @@
         "severity": 0.8
       },
       {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the world: a run root with no node, and a process asking its spirit.fs",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -244,6 +254,11 @@
         "title": "it starts no node, browser or relay",
         "green": true,
         "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -259,11 +274,6 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -325,7 +335,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -351,6 +361,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

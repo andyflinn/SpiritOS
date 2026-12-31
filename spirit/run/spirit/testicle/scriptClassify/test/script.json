@@ -4,7 +4,7 @@
       "name": "spirit/testicle/scriptClassify/script.js",
       "size": 16406
     },
-    "reds": 0,
+    "reds": 4,
     "browser": false,
     "node": true,
     "exposed": [
@@ -46,22 +46,7 @@
         "severity": 0.7
       },
       {
-        "title": "the scripts to classify are planted in the provided node's tree, with a test/<name>.json beside the node script",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the classifier is called inside this test on the handed scripts, on the provided node and browser",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "a script that is never loaded (one under a test folder) is handed by exposed.set with the keys of its module.exports, read from ",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the node script is reported classifyable and told node-only",
         "green": true,
         "severity": 0.8
       },
@@ -96,11 +81,6 @@
         "severity": 0.8
       },
       {
-        "title": "the script that fails to load is reported not classifyable and told no class",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "the script that fails to load gets no file and no exposed.set",
         "green": true,
         "severity": 0.8
@@ -122,11 +102,6 @@
       },
       {
         "title": "a script whose names exist only once it is loaded (built by code, written nowhere in its text) has them handed by exposed.set fr",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a server script that gives appServer.serve the verbs item.get and model.add has them handed by exposed.set as the exact spirit p",
         "green": true,
         "severity": 0.8
       },
@@ -206,9 +181,14 @@
         "severity": 0.9
       },
       {
-        "title": "the suite leaves the provided node's tree as it found it: no spirit/zzclassify left",
+        "title": "no check starts while another check still runs",
         "green": true,
-        "severity": 0.4
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
       },
       {
         "title": "it leaves no temp folder behind",
@@ -216,9 +196,9 @@
         "severity": 0.7
       },
       {
-        "title": "it leaves no process behind",
+        "title": "it starts no node, browser or relay",
         "green": true,
-        "severity": 0.7
+        "severity": 0.8
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -234,12 +214,52 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": true,
         "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the node script is reported classifyable and told node-only",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "the script that fails to load is reported not classifyable and told no class",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "a server script that gives appServer.serve the verbs item.get and model.add has them handed by exposed.set as the exact spirit p",
+        "green": false,
+        "severity": 0.7
+      },
+      {
+        "title": "it ends on its own, neither hung nor crashed",
+        "green": false,
+        "severity": 0.8
+      },
+      {
+        "title": "the classifier is called inside this test on the handed scripts, on the provided node and browser",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the scripts to classify are planted in the provided node's tree, with a test/<name>.json beside the node script",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the suite leaves the provided node's tree as it found it: no spirit/zzclassify left",
+        "green": true,
+        "severity": 0.4
       }
     ],
     "generalTests": [
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -265,6 +285,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

@@ -4,7 +4,7 @@
       "name": "spirit/element/chatPane/script.js",
       "size": 12239
     },
-    "reds": 3,
+    "reds": 4,
     "browser": true,
     "node": false,
     "exposed": [
@@ -167,16 +167,6 @@
         "severity": 0.2
       },
       {
-        "title": "with the persona's model loaded, the provider is asked first and the line goes at once",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a persona with temperature -1, a line sent, asks its model with no temperature in the request",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the pane of a persona on a row of no plugin has one slider in the row of controls below the input, on show, with two steps",
         "green": true,
         "severity": 0.2
@@ -217,11 +207,6 @@
         "severity": 0.7
       },
       {
-        "title": "a persona with temperature 0, a line sent, asks its model with temperature 0, a value",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "while it waits, the pane counts the time waited",
         "green": false,
         "severity": 0.9
@@ -247,22 +232,7 @@
         "severity": 0.2
       },
       {
-        "title": "before the first line to another model it asks, and again before the first line back",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "with the pairing deleted, a line sent is refused and the pane says why",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with no size ever shown for the model, nothing is cut",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "with a context of 400 tokens, the persona and the line go, the newest lines with their answers, in chat order, some 900 bytes at",
         "green": true,
         "severity": 0.2
       },
@@ -273,16 +243,6 @@
       },
       {
         "title": "every send fills anew: with a large context again, the lines left out before go again",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a list that names no size for the model leaves the size it last showed: the line that switches is cut to it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "when the persona and the line alone do not fit, nothing is sent and the chat says so",
         "green": true,
         "severity": 0.2
       },
@@ -307,7 +267,62 @@
         "severity": 0.2
       },
       {
+        "title": "a second pane, with a persona of a model anew, is drawn for the waiting and the context",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "with the persona's model loaded, the provider is asked first and the line goes at once",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "before the first line to another model it asks, and again before the first line back",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "with no size ever shown for the model, nothing is cut",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with a context of 400 tokens, the persona and the line go, the newest lines with their answers, in chat order, some 900 bytes at",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a list that names no size for the model leaves the size it last showed: the line that switches is cut to it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "when the persona and the line alone do not fit, nothing is sent and the chat says so",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "a persona with temperature 0.4, a line sent, asks its model with temperature 0.4",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a persona with temperature 0, a line sent, asks its model with temperature 0, a value",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "a persona with temperature -1, a line sent, asks its model with no temperature in the request",
         "green": true,
         "severity": 0.2
       },
@@ -315,11 +330,6 @@
         "title": "a persona on a row whose plugin is anthropic is drawn, with a model of that row",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "a second pane, with a persona of a model anew, is drawn for the waiting and the context",
-        "green": false,
-        "severity": 0.9
       },
       {
         "title": "it leaves no temp folder behind",
@@ -330,6 +340,11 @@
         "title": "it starts no node, browser or relay",
         "green": true,
         "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -345,11 +360,6 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -501,7 +511,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -998,6 +1008,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

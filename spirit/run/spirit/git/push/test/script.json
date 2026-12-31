@@ -4,7 +4,7 @@
       "name": "spirit/git/push/script.js",
       "size": 3783
     },
-    "reds": 5,
+    "reds": 4,
     "browser": false,
     "node": true,
     "exposed": [
@@ -43,16 +43,6 @@
         "severity": 0.4
       },
       {
-        "title": "it leaves no temp folder behind",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
-      },
-      {
         "title": "a detached HEAD is refused, saying so, and the clone and origin are as they were",
         "green": false,
         "severity": 0.9
@@ -68,13 +58,43 @@
         "severity": 0.9
       },
       {
-        "title": "it starts no node, browser or relay",
-        "green": true,
-        "severity": 0.8
+        "title": "it puts back only its own stash, and a stash somebody made meanwhile stays in the list untouched",
+        "green": false,
+        "severity": 0.9
       },
       {
-        "title": "it ends on its own, neither hung nor crashed",
-        "green": false,
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "given no repo, or one that is no clone, it answers ok false with a reason and throws nothing",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
         "severity": 0.8
       },
       {
@@ -93,14 +113,9 @@
         "severity": 0.8
       },
       {
-        "title": "given no repo, or one that is no clone, it answers ok false with a reason and throws nothing",
+        "title": "it leaves no process behind",
         "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "it puts back only its own stash, and a stash somebody made meanwhile stays in the list untouched",
-        "green": false,
-        "severity": 0.9
+        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -111,7 +126,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -137,6 +152,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

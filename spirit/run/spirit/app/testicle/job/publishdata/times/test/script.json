@@ -18,7 +18,7 @@
       "spirit/app/testicle/job/publishdata/cgi/script.js"
     ],
     "testFile": {
-      "size": 4522
+      "size": 3705
     },
     "tests": [
       {
@@ -40,11 +40,6 @@
         "title": "the suite adds no name to the global object or to process but spirit",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "a scratch tree holds a copy of it",
-        "green": true,
-        "severity": 0.2
       },
       {
         "title": "write puts the saved times in spirit/state/app/testicle/job/publishdata/data/times.json, as {ms, steps}",
@@ -82,9 +77,29 @@
         "severity": 0.8
       },
       {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a temp folder stands in for the run folder of another tree",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
       },
       {
         "title": "it leaves no process behind",
@@ -211,7 +226,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -818,6 +833,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

@@ -4,7 +4,7 @@
       "name": "spirit/app/agent/run/script.js",
       "size": 19484
     },
-    "reds": 8,
+    "reds": 11,
     "browser": false,
     "node": true,
     "exposed": [
@@ -105,27 +105,12 @@
         "severity": 0.6
       },
       {
-        "title": "a scratch node with the agent and the desk on, and a model of each of five stand-in pairings and a dead one",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the head's mode is one of \"answered\", \"cut short\" and \"not answered\"",
         "green": true,
         "severity": 0.2
       },
       {
         "title": "the cap goes to the first model of the rated list, not to the one that answered",
-        "green": true,
-        "severity": 0.5
-      },
-      {
-        "title": "a replyType and every model answering the wrong shape: not answered, no answer, and the why names each model asked",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a job file with a prompt alone asks the model with no temperature and no token limit",
         "green": true,
         "severity": 0.5
       },
@@ -160,16 +145,6 @@
         "severity": 0.2
       },
       {
-        "title": "two models rated differently: the line names the higher one, and only it is asked",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the higher model unreachable: the line names the next one",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a higher model the provider says is not loaded is followed by the next one",
         "green": true,
         "severity": 0.2
@@ -183,16 +158,6 @@
         "title": "a replyType that is no text is refused by the verb file's check, a type path passes",
         "green": true,
         "severity": 0.5
-      },
-      {
-        "title": "a replyType of the caller's, the model is asked for JSON: its request carries response_format of type json_object",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the plainText replyType, the request carries no response_format",
-        "green": true,
-        "severity": 0.6
       },
       {
         "title": "a replyType that is no type script refuses the run",
@@ -210,19 +175,9 @@
         "severity": 0.5
       },
       {
-        "title": "what the callback of a JSON job is handed is its head, passing the runHead type, and the parsed JSON as answer, no reply text",
-        "green": true,
-        "severity": 0.6
-      },
-      {
         "title": "an agent run whose answer is not in when its time budget runs out makes its callback as not answered, too slow, with no answer, ",
         "green": false,
         "severity": 0.9
-      },
-      {
-        "title": "a job with a token limit sends it to the model as max_tokens",
-        "green": true,
-        "severity": 0.2
       },
       {
         "title": "a job with none sends no max_tokens",
@@ -241,21 +196,6 @@
       },
       {
         "title": "what the callback is handed is {head, answer}: the head names job, model and provider, mode \"answered\", a UTC startTime and an i",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "tokensIn and tokensOut are non-negative integers the provider reported, or both left out",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the other way round, the line names the other one",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "every rated model unreachable or not loaded: the line says \"Not answered: no rated model answered\", then each one's why, the loa",
         "green": true,
         "severity": 0.2
       },
@@ -285,19 +225,9 @@
         "severity": 0.2
       },
       {
-        "title": "a job with temperature 0 asks with temperature 0, a value",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a job with no temperature, or -1, asks the model with no temperature in the request",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "a file named in files is put in for its @word, and a value for its &word, in the one message the model is asked",
-        "green": true,
-        "severity": 0.5
       },
       {
         "title": "an answer still too long after that is the original, cut at a whole character to fit the payload limit",
@@ -306,11 +236,6 @@
       },
       {
         "title": "an answer that is valid JSON and too long is not sent back to the model to be shortened: one request only",
-        "green": true,
-        "severity": 0.5
-      },
-      {
-        "title": "an answer that is valid JSON and fits the payload limit is handed over byte for byte",
         "green": true,
         "severity": 0.5
       },
@@ -335,11 +260,6 @@
         "severity": 0.5
       },
       {
-        "title": "a replyType and an answer of the wrong shape is a failed call as a refusal is: the next model is asked, and its answer, if it pa",
-        "green": true,
-        "severity": 0.6
-      },
-      {
         "title": "a run of a job file asks the model its prompt with the values in, with the file's temperature and token limit",
         "green": true,
         "severity": 0.5
@@ -350,34 +270,14 @@
         "severity": 0.5
       },
       {
-        "title": "once that agent run is done, the same callback verb takes an agent run again",
-        "green": true,
-        "severity": 0.5
-      },
-      {
         "title": "the cut answer with its head, as the callback is handed them, fits the payload limit together",
         "green": true,
         "severity": 0.5
       },
       {
-        "title": "the model is asked one message, the header with its variables filled, a value as it is; no history, no tools",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "an answer that is valid JSON wrapped in a code fence and longer than the payload limit is cut a whole list element at a time as ",
         "green": true,
         "severity": 0.5
-      },
-      {
-        "title": "a run naming a replyType, an answer that passes the type: the callback is handed the head and the answer object, and no reply te",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a run answers {run} at once, while its model still works",
-        "green": true,
-        "severity": 0.2
       },
       {
         "title": "characters a chat line refuses are taken out of the answer, line breaks and tabs kept",
@@ -395,58 +295,168 @@
         "severity": 0.5
       },
       {
-        "title": "every file it put into its node's run folder is taken away again: no spirit/zz and no spirit/sink is left there",
-        "green": false,
+        "title": "a replyType and every model answers prose: not answered, and the why names each model that was asked",
+        "green": true,
         "severity": 0.5
       },
       {
-        "title": "every model the fill added starts at useProbability 0",
+        "title": "an answer that is valid JSON and longer than the payload limit stays valid JSON: its list is cut a whole element at a time, each",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "once that agent run is done, the same callback verb takes an agent run again",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "two models rated differently: the line names the higher one, and only it is asked",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the other way round, the line names the other one",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the higher model unreachable: the line names the next one",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every rated model unreachable or not loaded: the line says \"Not answered: no rated model answered\", then each one's why, the loa",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a run answers {run} at once, while its model still works",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a file named in files is put in for its @word, and a value for its &word, in the one message the model is asked",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "a job with a token limit sends it to the model as max_tokens",
         "green": true,
         "severity": 0.2
       },
       {
         "title": "with every model at 0 the line says \"Not answered: no model is rated above 0\", and no model is asked",
-        "green": false,
+        "green": true,
         "severity": 0.2
       },
       {
         "title": "with every model at 0 the head says \"not answered\" and why, \"no model is rated above 0\"",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "an answer longer than the payload limit is sent to the first model of the rated list, and the callback gets what that said",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "a run naming a replyType, an answer that passes the type: the callback is handed the head and the answer object, and no reply te",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a replyType and an answer of the wrong shape is a failed call as a refusal is: the next model is asked, and its answer, if it pa",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a replyType and every model answering the wrong shape: not answered, no answer, and the why names each model asked",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a job file with a prompt alone asks the model with no temperature and no token limit",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the model is asked one message, the header with its variables filled, a value as it is; no history, no tools",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a job with temperature 0 asks with temperature 0, a value",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a scratch node with the agent and the desk on, and a model of each of five stand-in pairings and a dead one",
         "green": false,
         "severity": 0.9
       },
       {
-        "title": "two models at the same useProbability: the one with the lower label is asked first",
+        "title": "every model the fill added starts at useProbability 0",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "tokensIn and tokensOut are non-negative integers the provider reported, or both left out",
         "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "two models at the same useProbability: the one with the lower label is asked first",
+        "green": false,
         "severity": 0.2
       },
       {
         "title": "the higher model busy with a long request, run twice: the second says \"not answered, busy\" at once, and no other model was asked",
-        "green": true,
-        "severity": 0.2
+        "green": false,
+        "severity": 0.9
       },
       {
         "title": "the busy model's long request still answers when it is done",
-        "green": true,
+        "green": false,
         "severity": 0.2
       },
       {
         "title": "a .js file named in files is put in without its comments: whole-line, trailing and block gone, the code and a // inside a string",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "an answer longer than the payload limit is sent to the first model of the rated list, and the callback gets what that said",
-        "green": false,
+        "green": true,
         "severity": 0.5
       },
       {
-        "title": "an answer that is valid JSON and longer than the payload limit stays valid JSON: its list is cut a whole element at a time, each",
+        "title": "an answer that is valid JSON and fits the payload limit is handed over byte for byte",
         "green": false,
         "severity": 0.9
       },
       {
-        "title": "a replyType and every model answers prose: not answered, and the why names each model that was asked",
+        "title": "a replyType of the caller's, the model is asked for JSON: its request carries response_format of type json_object",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "the plainText replyType, the request carries no response_format",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "what the callback of a JSON job is handed is its head, passing the runHead type, and the parsed JSON as answer, no reply text",
         "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "every file it put into its node's run folder is taken away again: no spirit/zz and no spirit/sink is left there",
+        "green": false,
         "severity": 0.5
       },
       {
@@ -594,7 +604,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -1161,6 +1171,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

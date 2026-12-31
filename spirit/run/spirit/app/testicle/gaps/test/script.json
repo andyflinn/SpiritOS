@@ -4,7 +4,7 @@
       "name": "spirit/app/testicle/gaps/script.js",
       "size": 14233
     },
-    "reds": 5,
+    "reds": 4,
     "browser": false,
     "node": true,
     "exposed": [
@@ -73,11 +73,6 @@
         "title": "the provided node serves planted scripts with their tests and docs, testicle switched off and on again around the planting, the ",
         "green": false,
         "severity": 0.9
-      },
-      {
-        "title": "gaps.run on a script answers {} at once",
-        "green": true,
-        "severity": 0.4
       },
       {
         "title": "the cognitive object holds no prompt field: the prompt is the job file's, not repeated in the file",
@@ -195,11 +190,6 @@
         "severity": 0.8
       },
       {
-        "title": "gaps.due judges the scripts testicle has no current row of the job for, one agent run at a time, never two together",
-        "green": false,
-        "severity": 0.9
-      },
-      {
         "title": "gaps.due asks the model nothing for a script testicle holds a current row of the job for",
         "green": true,
         "severity": 0.6
@@ -270,31 +260,6 @@
         "severity": 0.7
       },
       {
-        "title": "it leaves no temp folder behind",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "it starts no node, browser or relay",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the run node survives it: the same process from before, still answering",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the run browser survives it: the same process from before, still answering",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
-      },
-      {
         "title": "a gap whose quote is empty or missing is still filed: the quote is a reference the model is asked for, and no gap is dropped for",
         "green": true,
         "severity": 0.4
@@ -303,11 +268,6 @@
         "title": "an answer whose severity is outside 0 to 1 files no judgement: the cognitive object stays as it was and its attempt holds the fa",
         "green": true,
         "severity": 0.4
-      },
-      {
-        "title": "it ends on its own, neither hung nor crashed",
-        "green": false,
-        "severity": 0.8
       },
       {
         "title": "a script the model finds nothing wrong with is filed as the cognitive object with gaps [], and the old staleDocumentation text a",
@@ -330,11 +290,6 @@
         "severity": 0.8
       },
       {
-        "title": "a script holds only its newest judgement: after more of them the older ones are gone, one object (Andy: ONE object cognitive)",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "gaps.due takes its scripts from testicle, not from the files: one whose test/script.json is up to date but has no row in testicl",
         "green": true,
         "severity": 0.6
@@ -350,24 +305,74 @@
         "severity": 0.4
       },
       {
-        "title": "a script is judged: its test/script.json holds cognitive, one object with the job id and the model's two gaps, each with sentenc",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the app servers of the run node survive it: each the same process from before",
-        "green": false,
-        "severity": 0.8
-      },
-      {
         "title": "an answer with a confidence outside 0 to 1 files no judgement: the cognitive object stays as it was and holds the failure beside",
         "green": true,
         "severity": 0.4
       },
       {
+        "title": "gaps.due judges the scripts testicle has no current row of the job for, one agent run at a time, never two together",
+        "green": true,
+        "severity": 0.6
+      },
+      {
         "title": "when a run is over it tells its end on testicle's stream: gaps with the state done, so the status tab and the icons drop it",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "gaps.run on a script answers {} at once",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a script is judged: its test/script.json holds cognitive, one object with the job id and the model's two gaps, each with sentenc",
         "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "a script holds only its newest judgement: after more of them the older ones are gone, one object (Andy: ONE object cognitive)",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": false,
+        "severity": 0.8
       }
     ],
     "generalTests": [
@@ -474,7 +479,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -1076,6 +1081,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

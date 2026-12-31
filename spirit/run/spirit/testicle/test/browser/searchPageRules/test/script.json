@@ -53,11 +53,6 @@
         "severity": 0.8
       },
       {
-        "title": "a part of a search with no scratch node is red",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "it leaves nothing new in the run folder",
         "green": true,
         "severity": 0.7
@@ -73,6 +68,26 @@
         "severity": 0.7
       },
       {
+        "title": "a script that is no search of the tree holds no title",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "with no scratch node every test is red: nothing judged is never green",
+        "green": true,
+        "severity": 0.8
+      },
+      {
         "title": "with a scratch node that has no base, every test is red as well",
         "green": true,
         "severity": 0.8
@@ -83,12 +98,7 @@
         "severity": 0.8
       },
       {
-        "title": "a script that is no search of the tree holds no title",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "with no scratch node every test is red: nothing judged is never green",
+        "title": "a part of a search with no scratch node is red",
         "green": true,
         "severity": 0.8
       },
@@ -131,7 +141,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -157,6 +167,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

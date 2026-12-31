@@ -4,7 +4,7 @@
       "name": "spirit/app/icons/cgi/script.js",
       "size": 77
     },
-    "reds": 5,
+    "reds": 1,
     "browser": false,
     "node": true,
     "exposed": [
@@ -103,11 +103,6 @@
         "severity": 0.2
       },
       {
-        "title": "Icons is switched on again",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "it leaves nothing new in the run folder",
         "green": true,
         "severity": 0.7
@@ -198,12 +193,47 @@
         "severity": 0.2
       },
       {
-        "title": "the process list finds the permanent desk.js running, once",
+        "title": "switched on and idle, no process runs icons.js",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "switched on and idle, no process runs icons.js",
+        "title": "after five Adds at once, all five are in the set, none lost to another's write",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "the glyphs added before the five stay, and the file is whole JSON",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "runs of icons.js were seen while they were answered",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "two runs of icons.js never happen at once",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "Icons is switched on again",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the process list finds the permanent desk.js running, once",
         "green": true,
         "severity": 0.2
       },
@@ -236,31 +266,6 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "the glyphs added before the five stay, and the file is whole JSON",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "runs of icons.js were seen while they were answered",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "two runs of icons.js never happen at once",
-        "green": false,
-        "severity": 0.2
-      },
-      {
-        "title": "it ends on its own, neither hung nor crashed",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "after five Adds at once, all five are in the set, none lost to another's write",
-        "green": false,
-        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -271,7 +276,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -297,6 +302,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

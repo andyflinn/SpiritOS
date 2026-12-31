@@ -4,7 +4,7 @@
       "name": "spirit/word/script.js",
       "size": 6293
     },
-    "reds": 2,
+    "reds": 0,
     "browser": true,
     "node": true,
     "exposed": [
@@ -21,7 +21,7 @@
       "spirit/element/search/file/row/script.js"
     ],
     "testFile": {
-      "size": 23572
+      "size": 23814
     },
     "tests": [
       {
@@ -76,11 +76,6 @@
       },
       {
         "title": "the word stands in spirit/app/word.json with the value true",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "adding made at spirit.nosuch.level, a level with no folder, answers false",
         "green": true,
         "severity": 0.2
       },
@@ -245,11 +240,6 @@
         "severity": 0.2
       },
       {
-        "title": "a word of 33 letters in a word.json is not found by check, one of 32 letters is",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "check answers null for a planted word and for a hard-coded word when spirit.type.string.word refuses every word",
         "green": true,
         "severity": 0.2
@@ -290,16 +280,6 @@
         "severity": 0.7
       },
       {
-        "title": "word.js runs from a scratch copy of the run tree with word.json files planted, and answers the checks",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "the planted spirit/app/word.json is read, and its word is found at spirit.app and below",
-        "green": false,
-        "severity": 0.9
-      },
-      {
         "title": "checking item at spirit.app.table.add answers item, from the word.json at the path itself",
         "green": true,
         "severity": 0.2
@@ -315,9 +295,39 @@
         "severity": 0.2
       },
       {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "word.js runs from a scratch copy of the run tree with word.json files planted, and answers the checks",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "adding made at spirit.nosuch.level, a level with no folder, answers false",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the planted spirit/app/word.json is read, and its word is found at spirit.app and below",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a word of 33 letters in a word.json is not found by check, one of 32 letters is",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "a browser opens the page of a scratch node, for the asks below",
         "green": true,
         "severity": 0.2
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
       },
       {
         "title": "it leaves no temp folder behind",
@@ -409,7 +419,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -435,6 +445,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

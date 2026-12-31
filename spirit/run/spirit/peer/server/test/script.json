@@ -4,7 +4,7 @@
       "name": "spirit/peer/server/script.js",
       "size": 407
     },
-    "reds": 5,
+    "reds": 1,
     "browser": true,
     "node": true,
     "exposed": [
@@ -13,7 +13,7 @@
     "requires": [],
     "requiredBy": [],
     "testFile": {
-      "size": 5675
+      "size": 5707
     },
     "tests": [
       {
@@ -57,11 +57,6 @@
         "severity": 0.7
       },
       {
-        "title": "a scratch node comes up, its own key read from its card and its relays from its contact search",
-        "green": false,
-        "severity": 0.9
-      },
-      {
         "title": "acquire adds a key to the contacts with its label, answering 201 {publicKey, publicLabel, keep: true}",
         "green": true,
         "severity": 0.2
@@ -87,9 +82,29 @@
         "severity": 0.8
       },
       {
+        "title": "the testicle-provided node is handed, its own key read from its card and its relays from its contact search",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
       },
       {
         "title": "it leaves no process behind",
@@ -115,15 +130,10 @@
     "generalTests": [
       {
         "name": "spirit/testicle/restart/test/script.js",
-        "size": 98851,
+        "size": 110696,
         "tests": [
           {
             "title": "two scratch nodes come up seated on one scratch relay, A its owner and B a member by A's invite",
-            "green": false,
-            "severity": 0.9
-          },
-          {
-            "title": "with B stopped, a post to B with patienceMs 3000 answers 202 and ends expired, 3 to 6 s after it was accepted",
             "green": false,
             "severity": 0.9
           },
@@ -178,11 +188,6 @@
             "severity": 0.2
           },
           {
-            "title": "a post to a key A cannot seal to is refused, and its answer holds no hash",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "B, granted spirit.peer by A, asking A for spirit.peer.post is refused",
             "green": true,
             "severity": 0.2
@@ -198,13 +203,33 @@
             "severity": 0.7
           },
           {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "with B stopped, a post to B with patienceMs 300 answers 202 and ends expired, 0.29 to 0.6 s after it was accepted",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "it leaves no temp folder behind",
             "green": true,
             "severity": 0.7
           },
           {
-            "title": "it ends on its own, neither hung nor crashed",
-            "green": false,
+            "title": "it starts no browser",
+            "green": true,
             "severity": 0.8
           },
           {
@@ -213,9 +238,9 @@
             "severity": 0.7
           },
           {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": false,
-            "severity": 0.5
+            "title": "a post to a key A cannot seal to is refused, and its answer holds no hash",
+            "green": true,
+            "severity": 0.2
           }
         ]
       },
@@ -393,7 +418,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -830,6 +855,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

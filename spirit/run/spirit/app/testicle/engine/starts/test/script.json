@@ -2,24 +2,26 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/engine/starts/script.js",
-      "size": 605
+      "size": 927
     },
     "reds": 0,
-    "browser": false,
+    "browser": true,
     "node": true,
     "exposed": [
+      "spirit.app.testicle.engine.starts.ALLOWED",
       "spirit.app.testicle.engine.starts.allowed",
+      "spirit.app.testicle.engine.starts.browsersOf",
       "spirit.app.testicle.engine.starts.startsOf"
     ],
     "requires": [
-      "spirit/path/script.js",
-      "spirit/testicle/labNodes/script.js"
+      "spirit/path/script.js"
     ],
     "requiredBy": [
-      "spirit/app/testicle/engine/script.js"
+      "spirit/app/testicle/engine/script.js",
+      "spirit/testicle/test/any/labRules/script.js"
     ],
     "testFile": {
-      "size": 2017
+      "size": 2752
     },
     "tests": [
       {
@@ -31,11 +33,6 @@
         "title": "an app server, a plain node program and a line that is no list are no starts",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "the relay suites and publishdata may start them, the lab tool's own suites too, and no other suite",
-        "green": true,
-        "severity": 0.9
       },
       {
         "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
@@ -53,12 +50,22 @@
         "severity": 0.7
       },
       {
-        "title": "spirit/app/testicle/engine/starts/script.js loads, handing out startsOf and allowed",
+        "title": "spirit/app/testicle/engine/starts/script.js loads, handing out ALLOWED, startsOf, browsersOf and allowed",
         "green": true,
         "severity": 0.4
       },
       {
-        "title": "no general test may start them: a runner suite is no exception, only the runner's own test folder",
+        "title": "of the starts, only a browser is a browser start: a node or a relay is not",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "only the start/stop suite spirit/testicle/restart may start a node or a relay: the list is that one folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no other suite may: not the relay suites, publishdata, the lab tool's own suites, the runners, a general test or the top suite",
         "green": true,
         "severity": 0.9
       },
@@ -95,14 +102,105 @@
     ],
     "generalTests": [
       {
-        "name": "spirit/testicle/run/node/script.js",
-        "size": 1536,
+        "name": "spirit/testicle/run/browser/script.js",
+        "size": 4225,
         "tests": [
           {
             "title": "the shared scratch node comes up",
             "green": true,
             "severity": 0.2
           },
+          {
+            "title": "the shared Chrome comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are scripts under spirit/app/ to judge, a scratch node with their apps' servers on, and a Chrome page",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a scratch node with its DEBUG on and a Chrome page are ready",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the node answers its DEBUG page for it",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "with no element installed, nothing it runs throws",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "with no element installed, every file it asks for is there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "with no element installed, it says no error on the console",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "with no element installed, it does not pollute the window namespace: no name of its own lands on the window",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "with no element installed, the page it is loaded on holds no name on the window but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it starts no node, browser or relay",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run node survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run browser survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the app servers of the run node survive it: each the same process from before",
+            "green": true,
+            "severity": 0.8
+          }
+        ]
+      },
+      {
+        "name": "spirit/testicle/run/node/script.js",
+        "size": 1536,
+        "tests": [
           {
             "title": "the branch folders are recognized, an app's (desk) and a system one (fs) among them",
             "green": true,
@@ -137,11 +235,6 @@
             "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "the node its runner hands it, with the apps of the scripts on, is the tree to require the scripts in",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
@@ -207,7 +300,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -495,11 +588,6 @@
             "severity": 0.2
           },
           {
-            "title": "a test.over is read as a test, its time limit the one after its judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "a quoted string and a plain template are plain titles",
             "green": true,
             "severity": 0.2
@@ -545,16 +633,6 @@
             "severity": 0.2
           },
           {
-            "title": "a test with no time limit, or a number of its own, is found",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
             "green": true,
             "severity": 0.2
@@ -573,16 +651,6 @@
             "title": "every test gives its severity, a number from 0.0 to 1.0",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "every test gives its time limit, one of the reporter's named limits",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no check that loads a Chrome page has the quick limit",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "its code skips no node_modules by its own name",
@@ -775,19 +843,14 @@
             "severity": 0.6
           },
           {
-            "title": "it leaves no temp folder behind",
+            "title": "a test.over is read as a test, with its severity",
             "green": true,
-            "severity": 0.7
+            "severity": 0.2
           },
           {
             "title": "it starts no node, browser or relay",
             "green": true,
             "severity": 0.8
-          },
-          {
-            "title": "it leaves no process behind",
-            "green": true,
-            "severity": 0.7
           },
           {
             "title": "the run node survives it: the same process from before, still answering",
@@ -829,6 +892,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

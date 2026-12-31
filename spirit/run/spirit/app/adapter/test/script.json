@@ -136,11 +136,6 @@
         "severity": 0.6
       },
       {
-        "title": "the run finishes its work after its answer: its mark is written, then its process ends",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "once the run has ended, run is taken again",
         "green": true,
         "severity": 0.2
@@ -179,6 +174,21 @@
         "title": "the process list finds the permanent zzbig server running, once",
         "green": true,
         "severity": 0.2
+      },
+      {
+        "title": "the run finishes its work after its answer: its mark is written, then its process ends",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
       },
       {
         "title": "it leaves no temp folder behind",
@@ -300,7 +310,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -897,6 +907,16 @@
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

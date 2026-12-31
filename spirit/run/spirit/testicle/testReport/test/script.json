@@ -2,9 +2,9 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/testReport/script.js",
-      "size": 24122
+      "size": 31263
     },
-    "reds": 3,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [
@@ -31,7 +31,9 @@
       "spirit/app/testicle/engine/limits/script.js",
       "spirit/app/testicle/script.js",
       "spirit/path/script.js",
+      "spirit/script.js",
       "spirit/testPermit/script.js",
+      "spirit/testicle/testWatch/script.js",
       "spirit/type/string/description/script.js"
     ],
     "requiredBy": [
@@ -44,18 +46,13 @@
       "spirit/testicle/test/any/titleRules/script.js"
     ],
     "testFile": {
-      "size": 65946
+      "size": 72468
     },
     "tests": [
       {
         "title": "it leaves nothing new in the run folder",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "a planted suite of 100 quick tests runs against a node that takes 60 ms to answer each report",
-        "green": false,
-        "severity": 0.9
       },
       {
         "title": "the probe suite runs to its end",
@@ -126,11 +123,6 @@
         "title": "a suite sent the stop message while a test runs runs its test.after and ends by itself within 10 seconds",
         "green": true,
         "severity": 0.4
-      },
-      {
-        "title": "the completion line counts every test, the reporter's own no-sleep and no-global-name rows too, and the exit code says a test fa",
-        "green": true,
-        "severity": 0.2
       },
       {
         "title": "each test is reported to spirit.app.testicle.testicle.result of the node of its checkout, once",
@@ -363,11 +355,6 @@
         "severity": 0.6
       },
       {
-        "title": "a planted suite of five scripts, ten quick tests each, runs against a node that takes 30 ms to answer each report, under the bar",
-        "green": false,
-        "severity": 0.9
-      },
-      {
         "title": "a suite whose test waits out a timer of 150 ms, whatever its callback, gets the reporter's own test row, no test sleeps on a fix",
         "green": true,
         "severity": 0.6
@@ -433,16 +420,6 @@
         "severity": 0.2
       },
       {
-        "title": "every one of the 100 reports reaches the node within a second of its test ending",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a test does not wait for the report of the one before it: 100 quick tests end within 3 s though each report takes 60 ms",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "the suite's success reaches the node only after every report of its tests",
         "green": true,
         "severity": 0.4
@@ -471,11 +448,6 @@
         "title": "a suite runs one test at a time: handed three tests that each take 200 ms, each starts only after the one before has ended",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "a fake node and a scratch tree with planted suites stand up",
-        "green": false,
-        "severity": 0.9
       },
       {
         "title": "a check past its limit runs to its end and is reported once, red and slow, with the time it took: 100 ms of work against its lim",
@@ -563,6 +535,81 @@
         "severity": 0.4
       },
       {
+        "title": "a suite whose next check starts while a check cut at 5 s still runs gets the reporter's own test row, no check starts while anot",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a suite whose checks each end before the next starts gets the row no check starts while another check still runs green",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a planted suite of 10 quick tests runs against a node that takes 60 ms to answer each report",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "every one of the 10 reports reaches the node within a second of its test ending",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a test does not wait for the report of the one before it: 10 quick tests end within 300 ms though each report takes 60 ms",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a planted suite of five scripts, ten quick tests each, runs against a node that takes 30 ms to answer each report, under the bar",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a fake node and a scratch tree with planted suites stand up",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a suite whose production script loads a file of its test folder, by a path built from pieces, gets that row red, naming both fil",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a suite whose production code loads nothing of a test folder gets that row green",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "the completion line counts every test, the reporter's own no-sleep, one-check-at-a-time, no-test-reach and no-global-name rows t",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a check during which a page throws is red, and the page's error is printed",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a page in which a production script loads a file of a test folder gets that row red, naming both files",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a page that throws nothing and loads no file of a test folder leaves the check and that row green",
+        "green": true,
+        "severity": 0.6
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -571,11 +618,6 @@
         "title": "it starts no node, browser or relay",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -591,6 +633,11 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": true,
         "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -617,6 +664,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

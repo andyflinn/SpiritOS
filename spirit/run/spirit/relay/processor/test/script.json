@@ -2,9 +2,9 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/relay/processor/script.js",
-      "size": 73818
+      "size": 74884
     },
-    "reds": 3,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [
@@ -36,7 +36,7 @@
       "spirit/testicle/headLessChrome/relayPreload/script.js"
     ],
     "testFile": {
-      "size": 30354
+      "size": 34903
     },
     "tests": [
       {
@@ -165,11 +165,6 @@
         "severity": 0.4
       },
       {
-        "title": "a member posting 650 times within a minute to a seated peer has none refused as too many posts",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "after a label change the relay's node card names the new label, its counter higher",
         "green": true,
         "severity": 0.4
@@ -200,17 +195,82 @@
         "severity": 0.4
       },
       {
-        "title": "a scratch relay comes up with harbour seated with a face, its node present and its face logged in",
-        "green": false,
+        "title": "the search thrown is at least 12000 characters, near 3/4 of the payload",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "another member confirming his email does not make the card say sendMail",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "that node card is the relay's: its identity, its cipher key, its owner and its label",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "with a mail driver and the owner's email not yet confirmed, the relay's card says no sendMail",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "with no mail driver loaded the card says no sendMail, whatever the owner's row holds",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the relay's card answer carries a node card that nodeCard.verify accepts",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a running relay takes the owner written into its owner.json, with no restart",
+        "green": true,
         "severity": 0.9
+      },
+      {
+        "title": "after a new owner is written, the old owner's member row no longer says owner, and the new owner's does",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a half-written owner.json leaves the relay its last good owner; owner.json gone leaves it none",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a member on its stream that owner.json then names as owner hears its relay-status at once, with no reconnect",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a relay stands with its owner, and 500 members have their keys, each signing its claim and its stream",
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "500 members are seated and connected",
-        "green": false,
-        "severity": 0.9
+        "green": true,
+        "severity": 0.2
       },
       {
-        "title": "the search thrown is at least 12000 characters, near 3/4 of the payload",
+        "title": "a relay with a small RAM figure admits as many members as it serves with every stream full, by its own platform's idle cost, and",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a member posting 650 times within a minute to a seated peer has none refused as too many posts",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the testicle-provided face relay is handed, a member seated on it with a face, its node present and its face logged in",
         "green": true,
         "severity": 0.2
       },
@@ -245,24 +305,9 @@
         "severity": 0.2
       },
       {
-        "title": "another member confirming his email does not make the card say sendMail",
+        "title": "no check starts while another check still runs",
         "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "that node card is the relay's: its identity, its cipher key, its owner and its label",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the relay's card answer carries a node card that nodeCard.verify accepts",
-        "green": false,
         "severity": 0.9
-      },
-      {
-        "title": "a relay with a small RAM figure admits as many members as it serves with every stream full, by its own platform's idle cost, and",
-        "green": true,
-        "severity": 0.2
       },
       {
         "title": "it leaves no temp folder behind",
@@ -270,9 +315,9 @@
         "severity": 0.7
       },
       {
-        "title": "it leaves no process behind",
+        "title": "it starts no node, browser or relay",
         "green": true,
-        "severity": 0.7
+        "severity": 0.8
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -288,6 +333,11 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": true,
         "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -356,6 +406,16 @@
             "severity": 0.7
           },
           {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
             "title": "it starts no node, browser or relay",
             "green": true,
             "severity": 0.8
@@ -379,7 +439,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -772,6 +832,16 @@
             "severity": 0.2
           },
           {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
             "title": "it starts no node, browser or relay",
             "green": true,
             "severity": 0.8
@@ -816,6 +886,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

@@ -4,7 +4,7 @@
       "name": "spirit/app/file/element/script.js",
       "size": 3961
     },
-    "reds": 3,
+    "reds": 1,
     "browser": true,
     "node": false,
     "exposed": [
@@ -19,7 +19,7 @@
     ],
     "requiredBy": [],
     "testFile": {
-      "size": 29359
+      "size": 30040
     },
     "tests": [
       {
@@ -83,11 +83,6 @@
         "severity": 0.2
       },
       {
-        "title": "create(container) draws into it and answers { destroy }, and destroy leaves it empty",
-        "green": false,
-        "severity": 0.9
-      },
-      {
         "title": "in contents both files holding the word are found, ranked above the files it misses",
         "green": false,
         "severity": 0.9
@@ -104,11 +99,6 @@
       },
       {
         "title": "the face shell opens in that page with its spirit ready",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the tiles show Files, with nothing pressed",
         "green": true,
         "severity": 0.2
       },
@@ -388,13 +378,33 @@
         "severity": 0.2
       },
       {
+        "title": "pressing Name again turns the order round",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "create(container) draws into it and answers { destroy }, and destroy leaves it empty",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "a Chrome page opens for this suite",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "pressing Name again turns the order round",
-        "green": false,
+        "title": "the tiles show Files, with nothing pressed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
         "severity": 0.9
       },
       {
@@ -597,7 +607,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -623,6 +633,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

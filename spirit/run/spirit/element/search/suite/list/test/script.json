@@ -4,7 +4,7 @@
       "name": "spirit/element/search/suite/list/script.js",
       "size": 3672
     },
-    "reds": 2,
+    "reds": 1,
     "browser": true,
     "node": false,
     "exposed": [
@@ -119,12 +119,22 @@
       },
       {
         "title": "a drawn row follows its suite row: when testicle pushes it green, the row shows \"green\" by itself",
-        "green": false,
-        "severity": 0.9
+        "green": true,
+        "severity": 0.4
       },
       {
         "title": "when testicle pushes it still red after that, the same row shows \"still red\" by itself",
-        "green": false,
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
         "severity": 0.9
       },
       {
@@ -154,7 +164,7 @@
       },
       {
         "title": "the app servers of the run node survive it: each the same process from before",
-        "green": true,
+        "green": false,
         "severity": 0.8
       }
     ],
@@ -307,7 +317,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -333,6 +343,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

@@ -113,11 +113,9 @@
       "spirit/type/object/completeAsk/script.js",
       "spirit/type/object/doc/script.js",
       "spirit/type/object/eventKind/script.js",
-      "spirit/type/object/idAsk/script.js",
       "spirit/type/object/job/script.js",
       "spirit/type/object/jobPublished/script.js",
       "spirit/type/object/jobRunAsk/script.js",
-      "spirit/type/object/labSlot/script.js",
       "spirit/type/object/providerRow/script.js",
       "spirit/type/object/streamKind/script.js",
       "spirit/type/string/route/script.js",
@@ -258,7 +256,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -284,6 +282,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

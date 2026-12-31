@@ -53,11 +53,6 @@
         "severity": 0.4
       },
       {
-        "title": "the real tree's git status is as it was before this test began",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
         "green": true,
         "severity": 0.5
@@ -83,11 +78,6 @@
         "severity": 0.4
       },
       {
-        "title": "the browser runner is called inside this test on six elements with the hung script among them, on the provided node and browser",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the first element is judged while the run still goes",
         "green": true,
         "severity": 0.4
@@ -99,11 +89,6 @@
       },
       {
         "title": "the hung script is judged red",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the first of the four elements after the hung script is judged in its turn",
         "green": true,
         "severity": 0.4
       },
@@ -138,6 +123,31 @@
         "severity": 0.4
       },
       {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the first of the four elements after the hung script is judged in its turn",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the browser runner is called inside this test on six elements with the hung script among them, on the provided node and browser",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the real tree's git status is as it was before this test began",
+        "green": true,
+        "severity": 0.4
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -146,11 +156,6 @@
         "title": "it starts no node, browser or relay",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -166,6 +171,11 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": true,
         "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -176,7 +186,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -202,6 +212,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

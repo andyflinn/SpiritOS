@@ -69,11 +69,6 @@
         "severity": 0.2
       },
       {
-        "title": "app.active switches the Agent off",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the Agent's open layer leaves the view",
         "green": true,
         "severity": 0.2
@@ -160,31 +155,6 @@
       },
       {
         "title": "the ✕ of the relay's details shows Contacts again, one step back",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "Contacts opens and lists the contact",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the contact's details open over Contacts under one bar of their own",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the list is out of view under the contact's details",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "opening the contact's details pushes no page on the navigation",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the ✕ of the contact's details shows Contacts again, one step back",
         "green": true,
         "severity": 0.2
       },
@@ -324,7 +294,7 @@
         "severity": 0.2
       },
       {
-        "title": "the second person's panel shows their own data, Public Handle zzPersonTwo and Unblock",
+        "title": "Contacts opens and lists the relay",
         "green": true,
         "severity": 0.2
       },
@@ -334,7 +304,47 @@
         "severity": 0.2
       },
       {
-        "title": "Contacts opens and lists the relay",
+        "title": "Contacts opens and lists the contact",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the contact's details open over Contacts under one bar of their own",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the list is out of view under the contact's details",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "opening the contact's details pushes no page on the navigation",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the ✕ of the contact's details shows Contacts again, one step back",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the second person's panel shows their own data, Public Handle zzPersonTwo and Unblock",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "app.active switches the Agent off",
         "green": true,
         "severity": 0.2
       },
@@ -347,6 +357,11 @@
         "title": "it starts no node, browser or relay",
         "green": true,
         "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -362,11 +377,6 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": false,
         "severity": 0.8
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -458,7 +468,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -484,6 +494,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

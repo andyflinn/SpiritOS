@@ -4,7 +4,7 @@
       "name": "spirit/app/desk/element/desk/script.js",
       "size": 27883
     },
-    "reds": 1,
+    "reds": 0,
     "browser": true,
     "node": false,
     "exposed": [
@@ -28,7 +28,7 @@
       "spirit/app/desk/element/script.js"
     ],
     "testFile": {
-      "size": 38313
+      "size": 38364
     },
     "tests": [
       {
@@ -157,19 +157,9 @@
         "severity": 0.2
       },
       {
-        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-        "green": true,
-        "severity": 0.5
-      },
-      {
         "title": "the suite adds no name to the global object or to process but spirit",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "the List draws its filter buttons",
-        "green": false,
-        "severity": 0.9
       },
       {
         "title": "[Current Goal Only] is the only filter on by default",
@@ -280,6 +270,26 @@
         "title": "each Close in the List then stands armed, waiting for the second press",
         "green": true,
         "severity": 0.2
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the List draws its filter buttons",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
       },
       {
         "title": "it leaves no temp folder behind",
@@ -481,7 +491,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -507,6 +517,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

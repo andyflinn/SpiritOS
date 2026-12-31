@@ -2,23 +2,30 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/engine/script.js",
-      "size": 88425
+      "size": 103588
     },
-    "reds": 3,
+    "reds": 1,
     "browser": false,
     "node": true,
     "exposed": [
       "spirit.app.testicle.engine.CODES",
       "spirit.app.testicle.engine.busy",
+      "spirit.app.testicle.engine.choose",
       "spirit.app.testicle.engine.classify",
       "spirit.app.testicle.engine.clearScriptJson",
       "spirit.app.testicle.engine.exposedGet",
       "spirit.app.testicle.engine.exposedSet",
+      "spirit.app.testicle.engine.gap",
       "spirit.app.testicle.engine.hold",
+      "spirit.app.testicle.engine.leftover",
+      "spirit.app.testicle.engine.limits",
+      "spirit.app.testicle.engine.order",
+      "spirit.app.testicle.engine.permit",
       "spirit.app.testicle.engine.processes",
       "spirit.app.testicle.engine.redVerb",
       "spirit.app.testicle.engine.reds",
       "spirit.app.testicle.engine.refused",
+      "spirit.app.testicle.engine.result",
       "spirit.app.testicle.engine.run",
       "spirit.app.testicle.engine.runAll",
       "spirit.app.testicle.engine.runAllCancel",
@@ -28,18 +35,31 @@
       "spirit.app.testicle.engine.scriptGet",
       "spirit.app.testicle.engine.scriptSearch",
       "spirit.app.testicle.engine.setPreferences",
+      "spirit.app.testicle.engine.setupStarts",
+      "spirit.app.testicle.engine.starts",
       "spirit.app.testicle.engine.suiteSearch",
       "spirit.app.testicle.engine.suiteSuccess",
       "spirit.app.testicle.engine.testSearch",
       "spirit.app.testicle.engine.testSet",
       "spirit.app.testicle.engine.testTitle",
-      "spirit.app.testicle.engine.timeLimit",
+      "spirit.app.testicle.engine.ttl",
+      "spirit.app.testicle.engine.verdict",
       "spirit.app.testicle.engine.wholeLab"
     ],
     "requires": [
       "spirit/app/testicle/database/script.js",
       "spirit/app/testicle/dependency/script.js",
+      "spirit/app/testicle/engine/choose/script.js",
+      "spirit/app/testicle/engine/gap/script.js",
+      "spirit/app/testicle/engine/hold/script.js",
+      "spirit/app/testicle/engine/leftover/script.js",
+      "spirit/app/testicle/engine/limits/script.js",
+      "spirit/app/testicle/engine/order/script.js",
       "spirit/app/testicle/engine/processes/script.js",
+      "spirit/app/testicle/engine/result/script.js",
+      "spirit/app/testicle/engine/starts/script.js",
+      "spirit/app/testicle/engine/ttl/script.js",
+      "spirit/app/testicle/engine/verdict/script.js",
       "spirit/app/testicle/exposed/script.js",
       "spirit/app/testicle/job/classify/script.js",
       "spirit/app/testicle/job/headlessbrowser/script.js",
@@ -54,18 +74,22 @@
       "spirit/app/testicle/testicle/script.js",
       "spirit/app/testicle/titleRename/script.js",
       "spirit/app/testicle/turn/script.js",
+      "spirit/crashFile/script.js",
       "spirit/fs/dataset/script.js",
       "spirit/job/run/script.js",
       "spirit/limits/script.js",
       "spirit/listLimiter/script.js",
       "spirit/path/script.js",
+      "spirit/relayAuth/script.js",
       "spirit/script.js",
       "spirit/search/object/script.js",
       "spirit/server/app/script.js",
+      "spirit/server/script.js",
       "spirit/tempFolder/script.js",
+      "spirit/testPermit/script.js",
       "spirit/testicle/headLessChrome/script.js",
-      "spirit/testicle/hidden/script.js",
       "spirit/testicle/labNodes/script.js",
+      "spirit/testicle/restart/script.js",
       "spirit/testicle/run/browser/script.js",
       "spirit/testicle/run/node/script.js",
       "spirit/testicle/run/none/script.js",
@@ -79,493 +103,18 @@
       "spirit/app/testicle/server/script.js"
     ],
     "testFile": {
-      "size": 166285
+      "size": 2605
     },
     "tests": [
       {
-        "title": "each fake has its own test, the classifier and the general test; -node only where it runs on the node, -browser only in a page",
+        "title": "it leaves nothing new in the run folder",
         "green": true,
-        "severity": 0.8
+        "severity": 0.7
       },
       {
-        "title": "at the start the three are classified: browser browser only, node node only, none neither",
+        "title": "the suite adds no name to the global object or to process but spirit",
         "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the testicle table holds the columns ms and limitMs, whole numbers, 0 for every row that had none",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "manual at the start, nothing pressed: no run of any kind starts, the classifier included, for five seconds",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "every run testicle starts is handed the lab snapshot it took and the commit it took it at, so no run takes one of its own",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "the provided node comes up again on the planted tree, testicle on in debug mode, its own testicle state set aside",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "every suite the engine starts is handed SPIRIT_SCRIPT_LIST, a file listing the scripts of testicle's table",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a suite run again after its tests were timed is handed SPIRIT_TEST_TIMES, their known times",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a job started by hand in manual starts the classifier first, which classifies everything outstanding, and the job runs after it",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a -browser result for the node-only fake is refused, and no row of it stands",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a change shows one second later: the script row has the new bytes, its suites flagged needs running",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "manual, only one job pressed: no fake test runs but the one pressed, and the classifier ran once for it",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the classifier saying none pulls in browser, testicle keeps that row in its dependency table",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a change to browser re-runs the own test of none, which depends on it",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a title change is refused: no row of it, the same title, not once a literal in its suite file, a suite with edits of its own",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a hold without a test is refused; of a green test, refused",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a red nobody holds, asked without holder, answers \"\"; a holder not the asker is refused",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a hold older than an hour has expired: holding it again succeeds",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "the asker's own key holds it, with its time; holding again is refused; asking without holder releases it",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "testicle turned off, the node staying up; while it is off, browser's own test is removed and none changes",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "the node fake deleted: one second later no row of it is left in the script, suite, testicle or dependency table",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a result reported for the removed node fake is refused \"no such file\", and no row of it comes back in any table",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a green result sent with ms keeps it as the test's best time, a quicker green lowers it and a slower one does not; the answer sa",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a red result sent with ms leaves the best time as it was, and a green one that is the test's first sets it",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a result sent with an ms that is a whole number of 0 or more is taken, and one that is none is refused",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a failed row whose suite is flagged to run again is still in the red answer of testicle.search, which holds no pending word",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a search for green leaves a failed row out, and a red answer of a suite not flagged has no pending word either",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "red leaves out a failed row whose suite is flagged to run again, though testicle.search still answers it",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a node restarts with a stand-in cognitive job app planted, and the stand-in answers run",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "testicle.search.json takes due, a boolean that may be left out",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "testicle.search with due, a blank script, a suite and a test title answers the scripts never judged under that title",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a script with a current row of that suite and title, red or green, is not due; one without is",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a judged script is due again once its script changes, and one that did not change is not",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "run.all.json, the verb's description, sits beside run.json in testicle's folder and names a description",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the three fakes and their own tests are planted again, as earlier checks removed two, and the engine holds a row for each own su",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "runAll is a verb testicle serves: it is not refused as a verb it has not",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "runAll marks every suite as needing running: each of the three own suites runs again though nothing changed",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "run.all.cancel.json sits beside run.all.json in testicle's folder, names a description and takes no argument",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "testicle declares run.all.cancel among its verbs, beside run.all",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "run.all.cancel with no Run All going answers cancelled false and starts nothing",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "in auto, run.all.cancel drops the forced queue and testicle goes on in its own cycle: the marked suites still run",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "turned on again, the tables follow the tree: nothing of browser's own suite is left in any of the four tables; none holds its ne",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "testicle.timeLimit of a test with no current row is refused \"no row of that script, suite and title\"",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the limit set by hand is kept on the test's row in the table",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "the ttl is revised after every recorded result: a suite of four tests of a second each, pressed again, streams four or more diff",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "testicle.timeLimit has the suite run again for that script",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a run on its stored times, most of each suite its start, streams no ttl far above what is left: a suite of a three-second start ",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "preferences given scriptJson true sets it and answers it, interactive unchanged, and sets it back to false",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "after a run that found nothing to end, a stray node with a record in the lab and a stray Chrome with a profile folder turn up: t",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a suite that goes on reporting is never ended for its length: three checks of four seconds, over the limit of ten together, all ",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "set to auto, preferences answers interactive false, and every owed fake runs until testicle rests",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the -general fake runs once, handed all three",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "the general tests run before the own tests",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a general test's result lands under each script it was handed",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a suite row says red when a test of it failed, green when all passed, and no longer needs running",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "each result lands on its row: browser answers red, node and none green, each current",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the time a suite took is kept on its row: none, slow, longer than node",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "no suite testicle runs is handed its job id, SPIRIT_JOB_ID",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "pressed, the browser test now green: its red row is no longer current, a new green row is",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a press stops the general run waiting on node: it ends early, and the pressed run starts once its process is gone",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the stopped run is re-assembled from the flags, interactive too: the next general run is handed node, never browser, which repor",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "browser, which reported before the stop, is done: its general suite row green, its flag cleared",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "node made red; then all three change in one quiet second, and testicle rests again",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "the red one's own test runs first, before the general tests",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "among the greens the quicker runs first: browser before none, the slow one",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a suite red by a test that answered false has no reason: its verdict was reached",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a test that never answers is red within seconds, and testicle rests again",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a suite whose test never answered within its limit is red with the reason hung",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a general batch that hangs is killed past its limit, its script red with the reason hung",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "after that hung batch testicle rests again, the row still red with the reason hung",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a json written beside that hung script flags its general row for no second run",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "that hung general red runs again when its own script changes",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a run that crashes before reporting erases nothing: the hang stays current, the same row",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a suite whose run ended before it said anything is red with the reason crashed",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a run that completes without the hang's title erases it: no longer current, the new title is",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a test that throws is red under its own title, and its suite red with the reason crashed",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a suite that throws at its top level is red with the reason crashed, and the process it started is ended",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a run leaving a process behind is red on \"it leaves no process behind\", and that process is ended",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a run leaving a folder in the run folder is red on \"it leaves nothing new in the run folder\", at 0.7; none, leaving nothing, gre",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a run leaving a new file one folder down in the run folder is red on \"it leaves nothing new in the run folder\"",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a run leaving its temp folder behind is red on \"it leaves no temp folder behind\", at 0.7; none, leaving none, green on it",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the browser fake leaving a process and its temp folder behind is red on both, and the process is ended",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a run killed past its limit, leaving nothing in the run folder, is green on \"it leaves nothing new in the run folder\"",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a script the classifier cannot classify is red on \"it loads, so it can be classified\", and its own test does not run",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a suite that cannot run, its script unclassifiable, is no work: testicle is idle within three seconds of its last run ending",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "when the classifier changes, every fake is classified again, browser too, which failed and did not change: now green",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "due answers a script deeper under a test folder, a rule module, and never a file directly in one",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "in manual, run.all.cancel ends the running suite of a Run All, answers cancelled true, and starts no other suite",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "after that cancel the suites the Run All had marked and not run stay marked, and nothing is running",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "a run slower than its stored times streams a ttl above what those times add up to: four tests of a second each, run again six se",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "in auto the ttl counts every suite flagged to run, less the one running: two scripts changed together, the first ttl heard holds",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "in auto busy is one flag: with two suites flagged it is heard true from the first job and never false between them, and false at",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "script.json.clear.json sits beside runAll.json in testicle's folder, names a description and takes no argument",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "testicle declares scriptJson.clear among its verbs, beside runAll",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "exposed.set.json and exposed.get.json sit beside runAll.json: set takes script and exposed, get takes script and answers script,",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "the exposed table has a branch of its own: spirit/app/testicle/exposed with a script.js and a test/script.js, and the engine hol",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "the sweep of a testicle run inside a world spares that world: its Chrome still answers after the runs above",
-        "green": true,
-        "severity": 0.8
+        "severity": 0.7
       },
       {
         "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
@@ -573,408 +122,18 @@
         "severity": 0.5
       },
       {
-        "title": "a best time holds for the script it was measured on: run again unchanged a suite is handed its times, once its script changed it",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a suite stopped by run.all.cancel leaves none of its process tree standing: the process its own child started, after that child ",
+        "title": "no check starts while another check still runs",
         "green": true,
         "severity": 0.9
       },
       {
-        "title": "the node answers while testicle starts and ends a run: pressed, no answer to preferences takes as long as 600 ms until the run i",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "during a Run All testicle's own stream carries ttl, the milliseconds left of the suite run, from above zero down to 0",
+        "title": "no production module loads a file of a test folder",
         "green": true,
         "severity": 0.9
       },
       {
-        "title": "preferences refuses a name the object does not hold and a value of the wrong type, and changes nothing",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a runAll that ends is kept in runAllResults.json among the last runs, with suites, tests, hangs, crashes and ms",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "runAllResults.json keeps the last ten runs: past ten, the oldest is gone",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a write to a script's test json, <folder>/test/<name>.json, is no change of the tree: no whole-tree run is owed by it, while a c",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "scriptJson.clear keeps the spec root of every test/script.json and drops all else it holds, fact, cognitive and an old gaps root",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "scriptJson.clear takes no argument and answers {}",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "scriptJson.clear flags no suite and owes no classification: the script rows and suite rows are as they were, and in auto no run ",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "exposed.get of a script the classifier never loaded answers an empty list and stale true",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "exposed.set files a script's list under its hash and answers {}, and exposed.get answers the same list as exact spirit paths wit",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "exposed.set again replaces the list of that script and no other: the old entries are gone, another script's list stays",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a script changed since its list was filed answers its old list with stale true, and a list filed again for its new hash is stale",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "exposed.set refuses an entry that is not a spirit path, a list that is no list, and a script that is not there, and changes noth",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a script deleted takes its exposed rows with it: no table of the database holds an entry of it, and exposed.get of it is refused",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "run.red runs again a pair that holds a red row, though nothing changed, and starts no suite that held no red row (Andy: \"runRed\"",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "run.red.json sits beside run.all.json in testicle's folder, names a description, takes no argument and answers started",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "however many timed runs testicle starts, it keeps one temp folder for their times: one owner row for it, not one per run",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a vendored script whose rows another testicle wrote into the database while this one runs is dropped, its rows with it, when tes",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a database already holding a vendored script's rows, testicle restarted on it: no row of it is left once testicle is idle after ",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a script's own test run adds nothing to its requires: none's own test loads spirit/tempFolder, and none still lists no tempFolde",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "runAll asked while a run goes on ends that run's process, and the whole run follows",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "suite.whole.lab grants the whole lab to the running suite before its first result alone: refused suite-not-running when it is no",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "-node is handed node and none, never browser; -browser browser and none, never node",
+        "title": "the testicle-provided node, its testicle switched on, refuses to hold a script with no red: no-current-red, and holds nothing",
         "green": false,
-        "severity": 0.6
-      },
-      {
-        "title": "a change to a script the classifier names, one of its parts, classifies every fake again too, as a change to the classifier itse",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a run killed past its limit, leaving a folder in the run folder, is red on \"it leaves nothing new in the run folder\"",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "testicle.timeLimit with an ms that is no count, a fraction or a negative, is refused, and a whole ms is taken",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "runAll runs the own suites fastest first: the quickest of last time first, the slowest last",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "preferences answers one object, preferences: interactive true and scriptJson false by default",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "runners planted, an idle queue and a changed tree start each once with no argument: none, then node, then browser",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the none runner's whole-tree run set a current red under browser, the runner as its suite",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the marker taken away, the runners run over the whole tree again, and browser's stale red of that check is erased",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "testicle.search, result red, answers current reds only, the red set through the verb among them",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "testicle.search of one script and suite answers its rows",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "script.get answers the row; of a script that is not there, the error \"no such file\"",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a search with a result that is neither red nor green is refused",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "suite.set with success false sets that suite row at once, red, its flag cleared; with success true, green",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a failing test row sent alone leaves the suite row as suite.set left it: none stays green",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "testicle.timeLimit sets the limit of a test with a row by hand and answers its row holding it; ms 0 takes it off",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "red answers at most 10 failed rows, the most severe first, and leaves out the two least severe of twelve planted",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a row of testicle.search holds its key and the fields the testicle list draws, no hashes, no ids",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a row of the red verb holds its key and the fields the testicle list draws, no hashes, no ids",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a row of suite.search holds its key and the fields the suite list draws, no hashes",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "script.search answers the script rows of the table as items and more, the engine of testicle among them",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "script.search with the full path of a script answers that script first",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "runLimit.get answers the limit of the whole run in ms as runLimit, 0 for none, and runLimit.set sets it and answers it, 0 taking",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a row of script.search holds its key and the fields the script list draws, no hash and no deleted",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "runLimit.set with a runLimit that is no count is refused",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "flagging the suite of a failed row to run again leaves the error count the stream tells as it was",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a failed row of the cognitive suite, at any severity, leaves the error count the stream tells and the red search as they were, a",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the red verb leaves out the rows of the cognitive suite, however severe, and keeps those of a test folder under cognitive/job",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the stream tells as blues how many scripts hold a failed row of the cognitive suite: two on one script count once, passed ones l",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a run that ends past the whole run's limit has the engine tell \"running everything took X ms, past its limit Y\" in the stream",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "while a run goes on past the limit the stream says \"and runs on\", and the next run starts with the alarm told empty",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "testicle.db holds an index of the testicle table on script, suite, test and id, in that order, and a testHash column",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "testicle's manifest.json sets remote false, and its remote refuses every call with \"no remote support\"",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "it leaves nothing new in the run folder",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "a change of a judged script never starts the job's run, interactive or auto: a cognitive job runs only when it is asked (Andy: \"",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "during none's slow run a change to browser, holding no red, waits its turn: none's run ends whole first",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a press during none's slow run jumps it: none stopped, the pressed run first, none run again after, its results untouched",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "switched to interactive during a run it started itself, testicle stops that run, starts it no more while interactive, and runs i",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "switched to interactive during a classification run, testicle ends that run at once as well: its process is gone within four sec",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a red reported again at a lower severity holds the lower one: node answers at 0.9, then at 0.3",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a red flipping to green holds the green's severity, lower than the red's: node answers green at 0.2",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the general fake red on all three, none at 0.9, browser and node at 0.6",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a change to none, holding the general suite's slot, during browser's slow run stops it",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a change to browser, red only in the general suite whose slot is none's, during none's slow run waits its turn",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "scriptJson.clear leaves a classification run in flight as it is: that run ends by itself and the classifier's answer is kept",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "while the classifier runs testicle's own stream carries in ttlParts.classify the milliseconds left of the classify run, from abo",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "in auto while testicle is busy no message of the stream carries a ttl of 0, every status message carries busy, running and ttl, ",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "in manual the ttl counts only the run in hand: two scripts changed and one suite pressed, no ttl heard above that suite's own ti",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "every variation of the test search, by script, suite, result and words, answers every current row it matches",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the red count of the stream counts only rows of scripts that are on the disc: a red row of a script gone from the disc is not co",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "while a publishdata job runs the queue is not counted: scripts changed in auto during it, no ttl above zero is heard",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "while a publishdata job runs a suite pressed by hand does not start, and once the job has ended the pressed suite runs: it waits",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "while a publishdata job runs testicle in auto starts nothing by itself, and starts the flagged suite once the job has ended",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "a suite running when a publishdata job starts is stopped at once, not run to its end, and nothing starts while the hold lasts",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "while a publishdata job runs a pressed suite whose script is owed a class starts neither the classifier nor the suite; once it h",
-        "green": true,
-        "severity": 0.9
-      },
-      {
-        "title": "a publishdata run cancelled and a second one started: each run pauses testicle and each cancel frees it, so a pressed suite wait",
-        "green": true,
         "severity": 0.9
       },
       {
@@ -983,21 +142,162 @@
         "severity": 0.7
       },
       {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": true,
+        "severity": 0.8
       }
     ],
     "generalTests": [
       {
         "name": "spirit/testicle/run/node/script.js",
-        "size": 1538,
-        "tests": []
+        "size": 1536,
+        "tests": [
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "the branch folders are recognized, an app's (desk) and a system one (fs) among them",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "an app with a server or cgi script does a spirit require of spirit/server/app/verbs/script.js in its script.js",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it declares none of the five verbs spirit/server/app/verbs describes",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "it sends its pages nothing past spirit/server/app: no event stream publish and no job report of its own",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "its cgi script ends its own process only for a bad start, exit 2: leaving once all is sent is the app server's",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "loaded in a node, it adds nothing to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it builds no temp path of its own: its temp folder comes from spirit/tempFolder/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, the script loads, answers at once and stands at spirit.<path minus spirit>",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves nothing new in run:// beside spirit/",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "on the node, loading it prints nothing",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, loading it leaves no timer running",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "on the node, every connection it opens as it loads goes through spirit",
+            "green": true,
+            "severity": 0.6
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "the shared scratch node comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the node its runner hands it, with the apps of the scripts on, is the tree to require the scripts in",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it starts no node, browser or relay",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run node survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run browser survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the app servers of the run node survive it: each the same process from before",
+            "green": true,
+            "severity": 0.8
+          }
+        ]
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 10384,
+        "size": 11821,
         "tests": [
+          {
+            "title": "it leaves nothing new in the run folder",
+            "green": true,
+            "severity": 0.7
+          },
           {
             "title": "it loads no branch file by the branch name, only by its full path",
             "green": true,
@@ -1014,14 +314,34 @@
             "severity": 0.4
           },
           {
+            "title": "there is a module to judge for its buckets",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "it seats every row a search offers its bucket, the words only ranking",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "there are suites to judge",
+            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
             "green": true,
-            "severity": 0.2
+            "severity": 0.6
+          },
+          {
+            "title": "a suite starts a child node only through spirit/testicle/child, never writing command: process.execPath itself, the job system's",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
+            "green": true,
+            "severity": 0.8
           },
           {
             "title": "no production code reads production code",
@@ -1029,79 +349,9 @@
             "severity": 0.5
           },
           {
-            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
+            "title": "no comment in the script",
             "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a script reaches another only through what spirit.requireScript hands back",
-            "green": true,
-            "severity": 0.81
-          },
-          {
-            "title": "every production script has its own test",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "it reaches through spirit.element only for elements the tree holds",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no script names the migration of times, its helper of old texts, or its copy",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every table column that holds a time is INTEGER",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its code names none of the three old probability files",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "toISOString and toUTCString stand only in the doc writers",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "commas inside a body or a regular expression do not split its arguments",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "'use strict' heads it",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "it names no shell/js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "an element of spirit/element/ named by one non-intrinsic app alone stands in that app's element folder",
-            "green": true,
-            "severity": 0.4
+            "severity": 0.5
           },
           {
             "title": "no comment in its test/script.js",
@@ -1109,92 +359,12 @@
             "severity": 0.5
           },
           {
-            "title": "spirit/app/test/ is the app branch's own test folder, the one sub-folder with no manifest",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the job branch, spirit/job/, holds api.js and data.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no comment in the script",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "none of its require paths breaks the rule",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a test with no time limit, or a number of its own, is found",
+            "title": "there are production scripts to judge for their date columns",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "the shell app, spirit/app/appSelector.js and spirit/app/appSelector/ are gone",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the app's manifest is there",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no app manifest carries shell.true; mount and tile stay its own, and a new-format manifest.json has no shell",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the job branch's face is spirit/app/job/",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "its code reaches no element through spirit.elements",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the file asked about is in a sub-folder of spirit/app/ the tree holds",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a quoted string and a plain template are plain titles",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the app's data.js, or client/script.js in the new format, is there",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "spirit/job/script.js holds the verbs search, get, create, cancel and delete, their words unchanged",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it names no spirit/run/node_modules",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the module handed has test files of its own, and they are read",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the app has a face, and its main element is element.js, or element/script.js in the new format, placed by its path",
+            "title": "every table column that holds a time is INTEGER",
             "green": true,
             "severity": 0.4
           },
@@ -1204,122 +374,17 @@
             "severity": 0.4
           },
           {
-            "title": "a joined string, a template with ${} and a bare name are built titles",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "it holds no NUL byte, so a page can load it as text",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "the event branch's verbs stand in the spirit branch: spirit/script.js, spirit/subscribe.json and spirit/publish.json",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every test gives its time limit, one of the reporter's named limits",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every file in a test folder matches a production file: none is garbage",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the app's api.js, or script.js in the new format, is valid",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "an app that is no branch holds no AGENTS.md and no <verb>.json",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "every suite says its tests through test.run",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "every test gives its severity, a number from 0.0 to 1.0",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no product file calls a verb by its old name, jobs.* or events.*, nor spirit.jobs or spirit.events",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it names neither spirit/run/process nor run://process, in code or comment",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no script makes a time text with iso(ms)",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a test.over is read as a test, its time limit the one after its judge",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no suite says one title twice",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "its file is not one of the three old probability files",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "the app branch is intrinsic, its six parts (changeAppIcon to serverDEBUG) standing in spirit/element/search/app/",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it is a script on disc",
-            "green": true,
-            "severity": 0.2
-          },
-          {
             "title": "there are scripts to judge",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "spirit/script.js holds the verbs subscribe and publish, their words unchanged, beside card, debug, setName, setDescription, rota",
+            "title": "no script names the migration of times, its helper of old texts, or its copy",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "every title is one plain string, nothing built into it",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "every spirit.requireScript of a written path in it names a file that exists",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a title said twice in one suite is found",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "title": "there are production scripts to judge for the dates they paint",
             "green": true,
             "severity": 0.2
           },
@@ -1329,22 +394,142 @@
             "severity": 0.4
           },
           {
-            "title": "its code names no old search part name",
+            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "spirit/app/app/, the shell app, is gone: the one shell is spirit/element/script.js",
+            "title": "there are production scripts to judge for the dates they write",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "its file is named by its word, never by an old search part name",
+            "title": "toISOString and toUTCString stand only in the doc writers",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "every verb field that holds a time has the type spirit.type.number.UTC",
+            "title": "no script makes a time text with iso(ms)",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no script builds or parses a date by hand: new Date and Date.parse stand only in spirit/time",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names no shell/js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code reaches no element through spirit.elements",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a database file is named and opened by its owner script alone: every other script reaches its rows through the owner",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "it places no element (no create in its exports): a switch, a server or a helper, not mounted",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it reaches through spirit.element only for elements the tree holds",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "every spirit.requireScript of a written path in it names a file that exists",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it loads only node's own modules by a plain require",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "none of its require paths breaks the rule",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the module handed has test files of its own, and they are read",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every production script has its own test",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a product script is called <name>/script.js",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "a script reaches another only through what spirit.requireScript hands back",
+            "green": true,
+            "severity": 0.81
+          },
+          {
+            "title": "every file in a test folder matches a production file: none is garbage",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it hands out every function under the name it is declared with",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "only the job system spins processes: no script outside spirit/job requires child_process, test files included, with no list and ",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "its manifest says runArguments exactly when its run.json asks for arguments",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that takes run arguments has an element built on the common part, drawing nothing of its own",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it names neither spirit/run/process nor run://process, in code or comment",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its file is named by its word, never by an old search part name",
             "green": true,
             "severity": 0.4
           },
@@ -1354,34 +539,24 @@
             "severity": 0.6
           },
           {
-            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
+            "title": "its code names no old search part name",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "a severity that is no number from 0.0 to 1.0 is found",
+            "title": "its file is not one of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "its code names none of the three old probability files",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "there is a module to judge for its searches",
             "green": true,
             "severity": 0.2
-          },
-          {
-            "title": "the app with a server has it at spirit/app/<name>/server/server.js, its <name>.js loading it there",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "a product script is called <name>/script.js",
-            "green": true,
-            "severity": 0.81
-          },
-          {
-            "title": "the app's manifest is valid",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "no file or folder is named jobs or events",
-            "green": true,
-            "severity": 0.4
           },
           {
             "title": "it hands every search the row whole",
@@ -1389,9 +564,14 @@
             "severity": 0.4
           },
           {
-            "title": "no check that loads a Chrome page has the quick limit",
+            "title": "it is a script on disc",
             "green": true,
-            "severity": 0.4
+            "severity": 0.2
+          },
+          {
+            "title": "'use strict' heads it",
+            "green": true,
+            "severity": 0.2
           },
           {
             "title": "it finds every test of a planted suite, and none in a comment",
@@ -1399,7 +579,47 @@
             "severity": 0.2
           },
           {
-            "title": "it throws nothing at its top level",
+            "title": "a quoted string and a plain template are plain titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a title said twice in one suite is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the app branch is intrinsic, its six parts (changeAppIcon to serverDEBUG) standing in spirit/element/search/app/",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "a joined string, a template with ${} and a bare name are built titles",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "commas inside a body or a regular expression do not split its arguments",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a severity that is no number from 0.0 to 1.0 is found",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are suites to judge",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every suite says its tests through test.run",
             "green": true,
             "severity": 0.2
           },
@@ -1409,22 +629,32 @@
             "severity": 0.2
           },
           {
-            "title": "the app's manifest says what it is: a face, a server living with the node, or a run",
+            "title": "every title is one plain string, nothing built into it",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no suite says one title twice",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "every test gives its severity, a number from 0.0 to 1.0",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it names no spirit/run/node_modules",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "it leaves nothing new in the run folder",
+            "title": "its code skips no node_modules by its own name",
             "green": true,
-            "severity": 0.7
+            "severity": 0.4
           },
           {
-            "title": "no verb file types its owner argument as a word: an owner is a route",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "every hash field of a verb file, request or reply, is typed spirit.type.string.hex",
+            "title": "no verb file declares an app id, a branch id or an api path as a 32-byte word",
             "green": true,
             "severity": 0.5
           },
@@ -1439,37 +669,87 @@
             "severity": 0.5
           },
           {
-            "title": "every hash member of a type is typed spirit.type.string.hex",
+            "title": "no verb file types its owner argument as a word: an owner is a route",
             "green": true,
             "severity": 0.5
           },
           {
-            "title": "there are production scripts to judge for the dates they paint",
+            "title": "the shell app, spirit/app/appSelector.js and spirit/app/appSelector/ are gone",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no app manifest carries shell.true; mount and tile stay its own, and a new-format manifest.json has no shell",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "there is a module to judge for its buckets",
+            "title": "spirit/app/app/, the shell app, is gone: the one shell is spirit/element/script.js",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "there are production scripts to judge for the dates they write",
+            "title": "an intrinsic app holds no type folder and no element but its face, element/script.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an element of spirit/element/ named by one non-intrinsic app alone stands in that app's element folder",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "an app that is no branch holds no AGENTS.md and no <verb>.json",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "spirit/app/test/ is the app branch's own test folder, the one sub-folder with no manifest",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the file asked about is in a sub-folder of spirit/app/ the tree holds",
             "green": true,
             "severity": 0.2
           },
           {
-            "title": "there is a module to judge for its searches",
+            "title": "the app's manifest is there",
             "green": true,
-            "severity": 0.2
+            "severity": 0.4
           },
           {
-            "title": "there are production scripts to judge for their date columns",
+            "title": "the app's manifest is valid",
             "green": true,
-            "severity": 0.2
+            "severity": 0.4
           },
           {
-            "title": "its code skips no node_modules by its own name",
+            "title": "the app's manifest says what it is: a face, a server living with the node, or a run",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app has a face, and its main element is element.js, or element/script.js in the new format, placed by its path",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app's api.js, or script.js in the new format, is valid",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app's data.js, or client/script.js in the new format, is there",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the app with a server has it at spirit/app/<name>/server/server.js, its <name>.js loading it there",
             "green": true,
             "severity": 0.4
           },
@@ -1479,9 +759,44 @@
             "severity": 0.4
           },
           {
-            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "title": "no file or folder is named jobs or events",
             "green": true,
-            "severity": 0.5
+            "severity": 0.4
+          },
+          {
+            "title": "the job branch, spirit/job/, holds api.js and data.js",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the event branch's verbs stand in the spirit branch: spirit/script.js, spirit/subscribe.json and spirit/publish.json",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "the job branch's face is spirit/app/job/",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "spirit/job/script.js holds the verbs search, get, create, cancel and delete, their words unchanged",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "spirit/script.js holds the verbs subscribe and publish, their words unchanged, beside card, debug, setName, setDescription, rota",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "it holds no NUL byte, so a page can load it as text",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it throws nothing at its top level",
+            "green": true,
+            "severity": 0.2
           },
           {
             "title": "node reads it as a script: node --check passes",
@@ -1489,7 +804,17 @@
             "severity": 0.2
           },
           {
-            "title": "the intrinsic app has no element of its own but element.js, the rest standing in spirit/element/",
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "no production module names or loads a test file or a suite: its requires list holds none",
             "green": true,
             "severity": 0.4
           },
@@ -1499,44 +824,29 @@
             "severity": 0.4
           },
           {
-            "title": "no script but spirit/server/script.js and spirit/console/script.js loads spirit/script.js itself",
+            "title": "a test.over is read as a test, with its severity",
             "green": true,
-            "severity": 0.8
+            "severity": 0.2
           },
           {
-            "title": "no script but spirit/script.js climbs from its own folder to the run folder",
+            "title": "no check starts while another check still runs",
             "green": true,
-            "severity": 0.8
+            "severity": 0.9
           },
           {
-            "title": "no product script posts to a node itself: it asks through headLessChrome's labCall, the core's own door and the three stream rea",
+            "title": "no production module loads a file of a test folder",
             "green": true,
-            "severity": 0.8
+            "severity": 0.9
           },
           {
-            "title": "it starts with 'use strict' and loads the tree only through spirit.requireScript",
+            "title": "no product file calls a verb by its old name, jobs.* or events.*, nor spirit.jobs or spirit.events",
             "green": true,
             "severity": 0.4
           },
           {
-            "title": "it loads only node's own modules by a plain require",
+            "title": "no product script keeps a lab lock, a lab-held flag, a pool limit or a hand-out of lab nodes: one test runs at a time and publis",
             "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it hands out every function under the name it is declared with",
-            "green": true,
-            "severity": 0.5
-          },
-          {
-            "title": "no production module names or loads a test file or a suite: its requires list holds none",
-            "green": true,
-            "severity": 0.4
-          },
-          {
-            "title": "it keeps no loaded script by its path in an object of its own: the spirit object is the one place a loaded script is kept",
-            "green": true,
-            "severity": 0.6
+            "severity": 0.9
           },
           {
             "title": "no script uses a name on a loaded script, the spirit object included, that the script does not expose, as testicle files it",
@@ -1544,7 +854,22 @@
             "severity": 0.6
           },
           {
-            "title": "a database file is named and opened by its owner script alone: every other script reaches its rows through the owner",
+            "title": "it starts no node, browser or relay",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run node survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the run browser survives it: the same process from before, still answering",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "the app servers of the run node survive it: each the same process from before",
             "green": true,
             "severity": 0.8
           }
@@ -1552,7 +877,7 @@
       },
       {
         "name": "spirit/testicle/scriptClassify/script.js",
-        "size": 16479,
+        "size": 16406,
         "tests": [
           {
             "title": "no folder of its path is named with a digit",
@@ -1565,9 +890,24 @@
             "severity": 0.5
           },
           {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

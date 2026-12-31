@@ -4,7 +4,7 @@
       "name": "spirit/app/testicle/job/publishdata/cgi/script.js",
       "size": 37167
     },
-    "reds": 9,
+    "reds": 10,
     "browser": false,
     "node": true,
     "exposed": [
@@ -378,11 +378,6 @@
         "severity": 0.6
       },
       {
-        "title": "run with --out, publishdata commits nothing and posts nothing",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the second Summary bullet is \"A SpiritOS node at rest uses <MB> MB of RAM.\"",
         "green": true,
         "severity": 0.2
@@ -409,11 +404,6 @@
       },
       {
         "title": "only the files publishdata wrote are committed: his tool in the platform folder is not, and his edit is still there",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "what he had staged stays staged, and uncommitted",
         "green": true,
         "severity": 0.2
       },
@@ -648,11 +638,6 @@
         "severity": 0.2
       },
       {
-        "title": "the whole run makes one commit on its clone",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the commit carries the standing grant's message",
         "green": true,
         "severity": 0.2
@@ -693,11 +678,6 @@
         "severity": 0.2
       },
       {
-        "title": "a rejection no one handles during the measuring ends the job failed with its message",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "the first step of a run with its five steps saved is told with an eta near the whole of them",
         "green": true,
         "severity": 0.6
@@ -718,11 +698,6 @@
         "severity": 0.2
       },
       {
-        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-        "green": false,
-        "severity": 0.5
-      },
-      {
         "title": "a run whose measuring never answers does not end as a success: it exits failed",
         "green": true,
         "severity": 0.4
@@ -736,21 +711,6 @@
         "title": "after a run that gave up on a measuring that never answers, testicle is set back to auto as it was found",
         "green": true,
         "severity": 0.6
-      },
-      {
-        "title": "the commit's files all lie in platform/<platform>/, but for platform/README.md and the limits file, and none in a folder named a",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "in debug mode, a run whose measuring is silent for 0.2 s, under its stall limit of 0.4 s, and then answers finishes, its job not",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "with scripts owed a classification it does not start: the run ends failed, its error saying how many are owed, and it measures n",
-        "green": true,
-        "severity": 0.8
       },
       {
         "title": "another clone pushes a commit of its own to the origin",
@@ -808,24 +768,9 @@
         "severity": 0.2
       },
       {
-        "title": "the origin's platform/README.md then lists every platform folder the origin holds",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the origin's master then holds the publish commit made on the other branch",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "publishdata asks testicle for its mode alone: no preferences ask carries more than interactive, since testicle pauses by itself ",
         "green": true,
         "severity": 0.9
-      },
-      {
-        "title": "run outside a git clone, publishdata exits 1 saying so and asks nothing",
-        "green": true,
-        "severity": 0.2
       },
       {
         "title": "with testicle writing its database as it reads, the test state is still written",
@@ -833,34 +778,49 @@
         "severity": 0.8
       },
       {
-        "title": "in a clone with no traffic log, publishdata exits 1 naming where it looked",
+        "title": "no check starts while another check still runs",
         "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a run that stops makes no commit",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the whole run leaves no worktree behind",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "after the publish, the other clone's file holds origin's version in the clone",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a run that stops leaves the clone working tree as it was, untracked files and their bytes included",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the origin holds no branch named after the clone's other branch",
-        "green": false,
         "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the whole run makes one commit on its clone",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in debug mode, a run whose measuring is silent for 0.2 s, under its stall limit of 0.4 s, and then answers finishes, its job not",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": false,
+        "severity": 0.5
+      },
+      {
+        "title": "with scripts owed a classification it does not start: the run ends failed, its error saying how many are owed, and it measures n",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "run outside a git clone, publishdata exits 1 saying so and asks nothing",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "run with --out, publishdata commits nothing and posts nothing",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the commit's files all lie in platform/<platform>/, but for platform/README.md and the limits file, and none in a folder named a",
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "a run whose measuring fails still sets testicle back to auto, as it found it",
@@ -873,9 +833,59 @@
         "severity": 0.4
       },
       {
+        "title": "a rejection no one handles during the measuring ends the job failed with its message",
+        "green": true,
+        "severity": 0.4
+      },
+      {
         "title": "after the publish, the clone's working tree is clean",
         "green": true,
         "severity": 0.2
+      },
+      {
+        "title": "after the publish, the other clone's file holds origin's version in the clone",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the origin holds no branch named after the clone's other branch",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the origin's master then holds the publish commit made on the other branch",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the whole run leaves no worktree behind",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "what he had staged stays staged, and uncommitted",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "in a clone with no traffic log, publishdata exits 1 naming where it looked",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the origin's platform/README.md then lists every platform folder the origin holds",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a run that stops leaves the clone working tree as it was, untracked files and their bytes included",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "a run that stops makes no commit",
+        "green": false,
+        "severity": 0.9
       },
       {
         "title": "it leaves no temp folder behind",
@@ -883,9 +893,9 @@
         "severity": 0.7
       },
       {
-        "title": "it leaves no process behind",
+        "title": "it starts no node, browser or relay",
         "green": true,
-        "severity": 0.7
+        "severity": 0.8
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -901,6 +911,11 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": true,
         "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -1017,7 +1032,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -1629,6 +1644,16 @@
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

@@ -18,7 +18,7 @@
       "spirit/element/monitor/job/script.js"
     ],
     "testFile": {
-      "size": 5961
+      "size": 6051
     },
     "tests": [
       {
@@ -42,19 +42,9 @@
         "severity": 0.2
       },
       {
-        "title": "it loads through spirit.requireScript, at spirit.element.monitor.job.delay, with a create",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "it requires the jobs branch's interface and the value tile itself",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "mounted, it is a value tile: its icon 🔁 drawn by the icon element, and its label Event loop delay",
-        "green": true,
-        "severity": 0.4
       },
       {
         "title": "its value is the 99th percentile of the event loop delay of the node, one decimal and ms, from the spirit job's stats",
@@ -70,6 +60,26 @@
         "title": "destroyed, it leaves its container empty, and a change of the row draws nothing",
         "green": true,
         "severity": 0.2
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "it loads through spirit.requireScript, at spirit.element.monitor.job.delay, with a create",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "mounted, it is a value tile: its icon 🔁 drawn by the icon element, and its label Event loop delay",
+        "green": true,
+        "severity": 0.4
       },
       {
         "title": "it leaves no temp folder behind",
@@ -211,7 +221,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -237,6 +247,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

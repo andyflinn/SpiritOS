@@ -2,9 +2,9 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/script.js",
-      "size": 79493
+      "size": 79808
     },
-    "reds": 7,
+    "reds": 3,
     "browser": true,
     "node": true,
     "exposed": [
@@ -126,6 +126,7 @@
       "spirit/testicle/test/browser/placeRules/script.js",
       "spirit/testicle/test/browser/searchPageRules/script.js",
       "spirit/testicle/test/node/placeRules/script.js",
+      "spirit/testicle/testReport/script.js",
       "spirit/type/object/complainAsk/script.js",
       "spirit/type/object/exposedSetAsk/script.js",
       "spirit/type/object/scriptFact/script.js",
@@ -133,7 +134,7 @@
       "spirit/type/string/file/script/script.js"
     ],
     "testFile": {
-      "size": 155525
+      "size": 155730
     },
     "tests": [
       {
@@ -252,44 +253,9 @@
         "severity": 0.7
       },
       {
-        "title": "it leaves no temp folder behind",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
-      },
-      {
         "title": "the instance of a scratch run root that names a fake node answers what it saw",
         "green": false,
         "severity": 0.9
-      },
-      {
-        "title": "the page cancels the silent stream first, so the old one ended before the new one was sent",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "the page says the stream is down, onConnection false, before the new one",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "it ends on its own, neither hung nor crashed",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "the run node survives it: the same process from before, still answering",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the run browser survives it: the same process from before, still answering",
-        "green": true,
-        "severity": 0.8
       },
       {
         "title": "spirit.appPath answers a promise",
@@ -365,11 +331,6 @@
         "title": "an answer typed as one object type is checked against that type's members, its rows too: a right one passes, an unnamed member i",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "it starts no node, browser or relay",
-        "green": true,
-        "severity": 0.8
       },
       {
         "title": "on a page, spirit.requireScript of a path fetches its branch parents' script.js top down, then the file, and nothing else",
@@ -852,11 +813,6 @@
         "severity": 0.2
       },
       {
-        "title": "the provided node, an old-shape folder planted in its tree and desk switched off, has a headless page on it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "spirit/script.js puts out the spirit branch's seven verbs, card, debug, setName, setDescription, rotateCipher, publish and subsc",
         "green": true,
         "severity": 0.2
@@ -927,11 +883,6 @@
         "severity": 0.2
       },
       {
-        "title": "on a real page, every script is loaded by spirit.requireScript when something requires it, and none from a list up front",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "on a real page, no detail is open, and none of an app detail's files is fetched",
         "green": true,
         "severity": 0.2
@@ -947,17 +898,7 @@
         "severity": 0.2
       },
       {
-        "title": "desk, off at load, is switched on from the page with app.active",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the desk server answers the page once switched on",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "on a real page, the Desk element opens on the page that loaded before desk was on",
         "green": true,
         "severity": 0.2
       },
@@ -973,11 +914,6 @@
       },
       {
         "title": "spirit.js asks FS.path nowhere",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a page on the provided node has its stream open",
         "green": true,
         "severity": 0.2
       },
@@ -1062,11 +998,6 @@
         "severity": 0.4
       },
       {
-        "title": "verbTable.js is deleted, moved nowhere",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "no script stands at spirit/<name>.js any more: every one is spirit/<name>/script.js",
         "green": true,
         "severity": 0.4
@@ -1098,11 +1029,6 @@
       },
       {
         "title": "the tool testReport stands at spirit/testicle/testReport/script.js, nothing is left at its old place in spirit/test, and no trac",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "the tool scriptClassify stands at spirit/testicle/scriptClassify/script.js, nothing is left at its old place in spirit/test, and",
         "green": true,
         "severity": 0.4
       },
@@ -1268,11 +1194,6 @@
       },
       {
         "title": "a field checked once against a type is checked again with no file system call, and a bad value is still refused",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a type's rule is kept: a later field of that type does not go back to the loader, and a bad value is still refused",
         "green": true,
         "severity": 0.8
       },
@@ -1492,19 +1413,9 @@
         "severity": 0.6
       },
       {
-        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-        "green": true,
-        "severity": 0.5
-      },
-      {
         "title": "the suite adds no name to the global object or to process but spirit",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "the app servers of the run node survive it: each the same process from before",
-        "green": false,
-        "severity": 0.8
       },
       {
         "title": "the provided node takes an app named over 32 bytes, planted in its tree and switched on",
@@ -1517,19 +1428,114 @@
         "severity": 0.2
       },
       {
+        "title": "on the node, spirit.card answers the node's card, and node.card is refused",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the provided node, an old-shape folder planted in its tree and desk switched off, has a headless page on it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "desk, off at load, is switched on from the page with app.active",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the tool scriptClassify stands at spirit/testicle/scriptClassify/script.js, nothing is left at its old place in spirit/test, and",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
         "title": "on a page, requireScript answers what a script.js sets as module.exports",
         "green": true,
         "severity": 0.4
       },
       {
-        "title": "on the node, spirit.card answers the node's card, and node.card is refused",
+        "title": "on a real page, every script is loaded by spirit.requireScript when something requires it, and none from a list up front",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "on a real page, the Desk element opens on the page that loaded before desk was on",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a stream with no event for 5 s is reset, and the page opens a new one by itself",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the page cancels the silent stream first, so the old one ended before the new one was sent",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the page says the stream is down, onConnection false, before the new one",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a type's rule is kept: a later field of that type does not go back to the loader, and a bad value is still refused",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "verbTable.js is deleted, moved nowhere",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a page on the provided node has its stream open",
         "green": false,
         "severity": 0.9
       },
       {
-        "title": "a stream with no event for 5 s is reset, and the page opens a new one by itself",
-        "green": false,
+        "title": "it leaves no temp folder behind",
+        "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": false,
+        "severity": 0.8
       }
     ],
     "generalTests": [
@@ -1586,6 +1592,26 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "the shared scratch node comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the shared Chrome comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           },
           {
             "title": "it starts no node, browser or relay",
@@ -1674,6 +1700,16 @@
             "severity": 0.7
           },
           {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
             "title": "it starts no node, browser or relay",
             "green": true,
             "severity": 0.8
@@ -1697,7 +1733,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -2105,19 +2141,24 @@
             "severity": 0.4
           },
           {
-            "title": "it leaves no temp folder behind",
+            "title": "no product script keeps a lab lock, a lab-held flag, a pool limit or a hand-out of lab nodes: one test runs at a time and publis",
             "green": true,
-            "severity": 0.7
+            "severity": 0.9
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           },
           {
             "title": "it starts no node, browser or relay",
             "green": true,
             "severity": 0.8
-          },
-          {
-            "title": "it leaves no process behind",
-            "green": true,
-            "severity": 0.7
           },
           {
             "title": "the run node survives it: the same process from before, still answering",
@@ -2159,6 +2200,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

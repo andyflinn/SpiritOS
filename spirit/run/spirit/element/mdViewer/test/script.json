@@ -17,7 +17,7 @@
       "spirit/element/search/script/detail/script.js"
     ],
     "testFile": {
-      "size": 6502
+      "size": 6685
     },
     "tests": [
       {
@@ -36,16 +36,6 @@
         "severity": 0.7
       },
       {
-        "title": "a scratch node comes up and its face page, which loads markdown-it, opens in Chrome",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "it loads through spirit.requireScript and create answers an object with setText and destroy",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a heading, a list, a table, a quote, a link and a code block are drawn as such",
         "green": true,
         "severity": 0.2
@@ -61,16 +51,6 @@
         "severity": 0.2
       },
       {
-        "title": "it takes all the room its container gives, however short its text: in a row container its box reaches the bottom and the right e",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "it takes all the room its container gives, however short its text: in a column container its box reaches the bottom and the righ",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "setText replaces what is shown",
         "green": true,
         "severity": 0.2
@@ -79,6 +59,36 @@
         "title": "destroy empties its container",
         "green": true,
         "severity": 0.2
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "it takes all the room its container gives, however short its text: in a row container its box reaches the bottom and the right e",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "a scratch node comes up and its face page, which loads markdown-it, opens in Chrome",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it loads through spirit.requireScript and create answers an object with setText and destroy",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it takes all the room its container gives, however short its text: in a column container its box reaches the bottom and the righ",
+        "green": true,
+        "severity": 0.8
       },
       {
         "title": "it leaves no temp folder behind",
@@ -215,7 +225,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -241,6 +251,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

@@ -101,7 +101,7 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/labNodes/script.js",
-      "size": 18071
+      "size": 15712
     },
     "reds": 0,
     "browser": false,
@@ -111,21 +111,22 @@
       "spirit.testicle.labNodes.FOUND",
       "spirit.testicle.labNodes.LAB",
       "spirit.testicle.labNodes.LAB_REPO",
+      "spirit.testicle.labNodes.NAMES",
       "spirit.testicle.labNodes.NESTED",
       "spirit.testicle.labNodes.NODES",
+      "spirit.testicle.labNodes.OTHERS",
       "spirit.testicle.labNodes.POOLS",
       "spirit.testicle.labNodes.REPO",
-      "spirit.testicle.labNodes.STARTS_ALLOWED",
+      "spirit.testicle.labNodes.WORLD",
       "spirit.testicle.labNodes.endInFolder",
-      "spirit.testicle.labNodes.handOut",
       "spirit.testicle.labNodes.headNow",
+      "spirit.testicle.labNodes.node",
       "spirit.testicle.labNodes.noteNode",
       "spirit.testicle.labNodes.reset",
       "spirit.testicle.labNodes.seatMembers",
       "spirit.testicle.labNodes.snapshot",
       "spirit.testicle.labNodes.snapshotNow",
-      "spirit.testicle.labNodes.stopNode",
-      "spirit.testicle.labNodes.withLabLock"
+      "spirit.testicle.labNodes.stopNode"
     ],
     "requires": [
       "spirit/app/testicle/engine/processes/script.js",
@@ -134,15 +135,13 @@
     ],
     "requiredBy": [
       "spirit/app/testicle/engine/script.js",
-      "spirit/app/testicle/engine/starts/script.js",
       "spirit/app/testicle/job/publishdata/measure/script.js",
-      "spirit/app/testicle/lab/script.js",
       "spirit/testicle/headLessChrome/script.js",
       "spirit/testicle/restart/script.js",
       "spirit/testicle/test/any/labRules/script.js"
     ],
     "testFile": {
-      "size": 13846
+      "size": 13986
     },
     "tests": [
       {
@@ -176,27 +175,7 @@
         "severity": 0.4
       },
       {
-        "title": "a hand-out of a node already clean at the same snapshot starts one process, its git status: no checkout, no clean, no process li",
-        "green": true,
-        "severity": 0.8
-      },
-      {
         "title": "its copy in a lab node finds the lab that node belongs to",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "stopping a lab node ends its whole process tree: the node noted and a process it started",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "release frees the node: its lock is gone",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a lab node holds the checkout's files as they stand: its commit, an edit not committed, a file never committed, the files of its",
         "green": true,
         "severity": 0.4
       },
@@ -211,7 +190,42 @@
         "severity": 0.4
       },
       {
-        "title": "handOut hands out a node of its pool under lab's nodes, locked by this process, and the event loop stays free all the while: a 1",
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "stopping a lab node ends its whole process tree: the node noted, its pid alone in its pid file, and a process it started",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "release stops the node: its pid file is gone",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "a reset of a node already clean at the same snapshot starts one process, its git status: no checkout, no clean, no process list",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "snapshotNow takes a snapshot now and answers its sha with the commit it was taken at",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "a lab node holds the checkout's files as they stand: its commit, an edit not committed, a file never committed, the files of its",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "node(name) resets that lab node under lab's nodes, writing no lock file, and the event loop stays free all the while: a 100 ms t",
         "green": true,
         "severity": 0.8
       },
@@ -221,12 +235,17 @@
         "severity": 0.4
       },
       {
-        "title": "snapshotNow takes a snapshot now and answers its sha with the commit it was taken at",
+        "title": "it leaves no temp folder behind",
         "green": true,
-        "severity": 0.4
+        "severity": 0.7
       },
       {
-        "title": "it leaves no temp folder behind",
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
       },
@@ -244,11 +263,6 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -307,6 +321,16 @@
             "severity": 0.7
           },
           {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
             "title": "it starts no node, browser or relay",
             "green": true,
             "severity": 0.8
@@ -330,7 +354,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -723,19 +747,24 @@
             "severity": 0.6
           },
           {
-            "title": "it leaves no temp folder behind",
+            "title": "no check starts while another check still runs",
             "green": true,
-            "severity": 0.7
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no product script keeps a lab lock, a lab-held flag, a pool limit or a hand-out of lab nodes: one test runs at a time and publis",
+            "green": true,
+            "severity": 0.9
           },
           {
             "title": "it starts no node, browser or relay",
             "green": true,
             "severity": 0.8
-          },
-          {
-            "title": "it leaves no process behind",
-            "green": true,
-            "severity": 0.7
           },
           {
             "title": "the run node survives it: the same process from before, still answering",
@@ -777,6 +806,16 @@
             "title": "it loads, so it can be classified",
             "green": true,
             "severity": 0.8
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

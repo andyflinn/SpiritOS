@@ -4,7 +4,7 @@
       "name": "spirit/relay/server/script.js",
       "size": 8976
     },
-    "reds": 28,
+    "reds": 4,
     "browser": true,
     "node": true,
     "exposed": [
@@ -18,18 +18,13 @@
       "spirit/server/script.js"
     ],
     "testFile": {
-      "size": 81080
+      "size": 80966
     },
     "tests": [
       {
         "title": "it leaves nothing new in the run folder",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "a scratch relay with a face and the provided node come up",
-        "green": false,
-        "severity": 0.9
       },
       {
         "title": "no branch server but spirit.relay's empties its verbs on spirit.IS_RELAY",
@@ -1187,11 +1182,6 @@
         "severity": 0.5
       },
       {
-        "title": "the two scratch relays are let go",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the relay serves /spirit/script.js as the node does",
         "green": true,
         "severity": 0.2
@@ -1257,9 +1247,29 @@
         "severity": 0.2
       },
       {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the testicle-provided face relay, two members seated on it, and the provided node are handed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
       },
       {
         "title": "it leaves no process behind",
@@ -1285,7 +1295,7 @@
     "generalTests": [
       {
         "name": "spirit/testicle/restart/test/script.js",
-        "size": 98851,
+        "size": 110696,
         "tests": [
           {
             "title": "a scratch node seated as the owner of a scratch relay comes up",
@@ -1303,22 +1313,7 @@
             "severity": 0.9
           },
           {
-            "title": "it ends on its own, neither hung nor crashed",
-            "green": false,
-            "severity": 0.8
-          },
-          {
             "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it leaves no temp folder behind",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it leaves no process behind",
             "green": true,
             "severity": 0.7
           },
@@ -1329,113 +1324,138 @@
           },
           {
             "title": "the relay answers the plain card ask as a node does: its receipt carries its node card, signed by the relay",
-            "green": false,
+            "green": true,
             "severity": 0.4
           },
           {
             "title": "the relay answers spirit.branch, as introSpector asks any peer, with its branch names",
-            "green": false,
+            "green": true,
             "severity": 0.4
           },
           {
             "title": "the relay's branch names hold spirit.relay, one more branch beside a node's",
-            "green": false,
+            "green": true,
             "severity": 0.4
           },
           {
             "title": "the relay's branch names hold every trunk branch a peer may reach that a node's own answer names, answered by the node's own cod",
-            "green": false,
+            "green": true,
             "severity": 0.4
           },
           {
             "title": "asked spirit.verb for spirit.relay, the relay answers its owner every verb of spirit/relay/script.js, sorted, nothing else",
-            "green": false,
+            "green": true,
             "severity": 0.4
           },
           {
             "title": "a claim on the relay writes the member's row in the relay's contact table, flagged member",
-            "green": false,
+            "green": true,
             "severity": 0.6
           },
           {
             "title": "spirit.contact answers its owner the same verbs on the relay as on his own node",
-            "green": false,
+            "green": true,
             "severity": 0.4
           },
           {
             "title": "on the relay, a member row's label is the name the member sent",
-            "green": false,
+            "green": true,
             "severity": 0.4
           },
           {
             "title": "the owner gives a member his own name on the relay he owns",
-            "green": false,
+            "green": true,
             "severity": 0.2
           },
           {
             "title": "the owner's search on his relay matches his own name for a member",
-            "green": false,
-            "severity": 0.4
-          },
-          {
-            "title": "zzbee takes a seat on the relay by the owner's invite, and the owner holds a row for it",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "a stranger's search on the relay finds a member by the name the member sent",
-            "green": false,
+            "green": true,
             "severity": 0.4
           },
           {
             "title": "a stranger's search on the relay is ranked by the members' own names alone: the owner's own name for a member neither raises it ",
-            "green": false,
+            "green": true,
             "severity": 0.6
           },
           {
             "title": "the owner names zzbee on his home node",
-            "green": false,
+            "green": true,
             "severity": 0.2
           },
           {
             "title": "the owner's own name for a contact reaches the relay he owns that holds the key",
-            "green": false,
+            "green": true,
             "severity": 0.6
           },
           {
             "title": "the name the member sent stays beside it on the relay, never overwritten",
-            "green": false,
+            "green": true,
             "severity": 0.4
           },
           {
             "title": "on a relay an application for a face name is refused as a relay, where a node refuses it otherwise",
-            "green": false,
+            "green": true,
             "severity": 0.6
           },
           {
             "title": "past its one seat, the relay refuses the owner's invite as full",
-            "green": false,
+            "green": true,
             "severity": 0.6
           },
           {
             "title": "a node that only asked the full relay's card has a row there, kept by nobody: the shadow",
-            "green": false,
+            "green": true,
             "severity": 0.2
           },
           {
             "title": "past its one seat, the owner's add-contact on his relay is refused relay-full, and the key is not kept",
-            "green": false,
+            "green": true,
             "severity": 0.6
           },
           {
             "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": false,
+            "green": true,
             "severity": 0.5
           },
           {
             "title": "the suite adds no name to the global object or to process but spirit",
-            "green": false,
+            "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "a stranger's search on the relay finds a member by the name the member sent",
+            "green": true,
+            "severity": 0.4
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it leaves no temp folder behind",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it starts no browser",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "it leaves no process behind",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "zzbee takes a seat on the relay by the owner's invite, and the owner holds a row for it",
+            "green": true,
+            "severity": 0.2
           }
         ]
       },
@@ -1593,7 +1613,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -2030,6 +2050,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

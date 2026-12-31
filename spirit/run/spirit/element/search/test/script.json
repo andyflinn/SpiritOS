@@ -810,11 +810,6 @@
         "severity": 0.2
       },
       {
-        "title": "forty rows are drawn in a 400 by 240 px box, as tiles and as a list",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "as tiles, nothing of the list is drawn below its box",
         "green": true,
         "severity": 0.2
@@ -881,11 +876,6 @@
       },
       {
         "title": "it requires spirit/search/string/script.js, spirit/search/object/script.js and spirit/listLimiter/script.js",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the search element loads on the page",
         "green": true,
         "severity": 0.2
       },
@@ -1055,11 +1045,6 @@
         "severity": 0.2
       },
       {
-        "title": "Escape closes the open list",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a press outside closes the open list",
         "green": true,
         "severity": 0.2
@@ -1135,11 +1120,6 @@
         "severity": 0.2
       },
       {
-        "title": "a changed record repaints its own row with its new text, in the same element",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a changed record leaves every other row element the same",
         "green": true,
         "severity": 0.2
@@ -1193,11 +1173,6 @@
         "title": "the provided node answers and a Chrome page opens for the kept rows",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-        "green": true,
-        "severity": 0.5
       },
       {
         "title": "drawing itself asks nobody",
@@ -1385,22 +1360,17 @@
         "severity": 0.7
       },
       {
-        "title": "the tiles still stand side by side once words were typed and cleared",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "with the words cleared, the same row elements move back to their order",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "typing \"eve\" moves eve's row first, the same element",
+        "title": "a list of three hundred rows holds 128 row elements in the page, its first 128 in order, all of them shown",
         "green": true,
-        "severity": 0.2
+        "severity": 0.8
       },
       {
-        "title": "in all of this the list never redrew, its table being the one first drawn",
+        "title": "the tiles still stand side by side once words were typed and cleared",
         "green": true,
         "severity": 0.2
       },
@@ -1410,9 +1380,49 @@
         "severity": 0.2
       },
       {
-        "title": "a list of three hundred rows holds 128 row elements in the page, its first 128 in order, all of them shown",
+        "title": "in all of this the list never redrew, its table being the one first drawn",
         "green": true,
-        "severity": 0.8
+        "severity": 0.2
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "typing \"eve\" moves eve's row first, the same element",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a changed record repaints its own row with its new text, in the same element",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "the search element loads on the page",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "forty rows are drawn in a 400 by 240 px box, as tiles and as a list",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "Escape closes the open list",
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "it leaves no temp folder behind",
@@ -1649,7 +1659,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -2231,6 +2241,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

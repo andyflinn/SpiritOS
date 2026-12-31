@@ -4,7 +4,7 @@
       "name": "spirit/element/search/icon/list/script.js",
       "size": 5080
     },
-    "reds": 25,
+    "reds": 1,
     "browser": true,
     "node": false,
     "exposed": [
@@ -82,42 +82,12 @@
     "generalTests": [
       {
         "name": "spirit/testicle/restart/test/script.js",
-        "size": 98851,
+        "size": 110696,
         "tests": [
-          {
-            "title": "the provided node, a scratch relay and Chrome come up",
-            "green": false,
-            "severity": 0.9
-          },
-          {
-            "title": "a face with no star reads no set file",
-            "green": false,
-            "severity": 0.8
-          },
-          {
-            "title": "a fresh starred face has the set too",
-            "green": false,
-            "severity": 0.2
-          },
           {
             "title": "it leaves nothing new in the run folder",
             "green": true,
             "severity": 0.7
-          },
-          {
-            "title": "it leaves no temp folder behind",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it leaves no process behind",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it ends on its own, neither hung nor crashed",
-            "green": false,
-            "severity": 0.8
           },
           {
             "title": "the node goes away and comes back while the page stays open",
@@ -125,104 +95,144 @@
             "severity": 0.9
           },
           {
-            "title": "the rows are still there after the reconnect",
-            "green": false,
-            "severity": 0.9
-          },
-          {
-            "title": "the list is made",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "it finds the file's last icon by its word",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "it does not find the glyph of the Icons app's own file",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "its file is spirit/iconSet.json",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "it reads that file and no other, through spirit.fs.api.loadFile",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "the list watches the file's row, and the fs tree for a reconnect",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "the rows stay after the stream connects",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "a second list on the page has them too",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "the file was read once for both lists",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "after the reconnect the file is not read again, since the page kept the set",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "all of this happens on the one load of the page",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "the open page has the changed file with no reload",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "the changed file arrives on the same load of the page",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "with the file put back, the page has the planted glyph no more",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "a real node has a real face, logged in",
-            "green": false,
-            "severity": 0.7
-          },
-          {
-            "title": "the star is put on at home",
-            "green": false,
-            "severity": 0.2
-          },
-          {
-            "title": "the starred faces get the set through one read of the file",
-            "green": false,
-            "severity": 0.2
-          },
-          {
             "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-            "green": false,
+            "green": true,
             "severity": 0.5
           },
           {
             "title": "the suite adds no name to the global object or to process but spirit",
-            "green": false,
+            "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "the list is made",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it does not find the glyph of the Icons app's own file",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "its file is spirit/iconSet.json",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it reads that file and no other, through spirit.fs.api.loadFile",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the list watches the file's row, and the fs tree for a reconnect",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the rows stay after the stream connects",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the file was read once for both lists",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "after the reconnect the file is not read again, since the page kept the set",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "all of this happens on the one load of the page",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the open page has the changed file with no reload",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the changed file arrives on the same load of the page",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "with the file put back, the page has the planted glyph no more",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the relay is made faceable at home",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a fresh face, once faceable, has the set too",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a relay not faceable gives no face that reads the set file",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it finds the file's last icon by its word",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the provided node, the provided relay and Chrome come up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "a real node has a real face, logged in",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "it leaves no temp folder behind",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it starts no browser",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "it leaves no process behind",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "a second list on the page has them too",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the rows are still there after the reconnect",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the faces get the set through one read of the file",
+            "green": true,
+            "severity": 0.2
           }
         ]
       },
@@ -369,7 +379,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -395,6 +405,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

@@ -2,7 +2,7 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/engine/verdict/script.js",
-      "size": 1358
+      "size": 1406
     },
     "reds": 0,
     "browser": true,
@@ -20,18 +20,13 @@
       "spirit/app/testicle/engine/script.js"
     ],
     "testFile": {
-      "size": 3101
+      "size": 3124
     },
     "tests": [
       {
         "title": "spirit/app/testicle/engine/verdict/script.js loads, handing out TITLES, OWN, isOwn, turnsRed, cleansUnheard and unheard",
         "green": true,
         "severity": 0.4
-      },
-      {
-        "title": "the own checks are the eight the engine writes for every suite, each an own title",
-        "green": true,
-        "severity": 0.6
       },
       {
         "title": "a red own check turns the verdict red; a green own check or a red of the suite does not",
@@ -79,6 +74,11 @@
         "severity": 0.8
       },
       {
+        "title": "the own checks are the nine the engine writes for every suite, each an own title",
+        "green": true,
+        "severity": 0.6
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -92,6 +92,21 @@
         "title": "it leaves no process behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": true,
+        "severity": 0.8
       }
     ],
     "generalTests": [
@@ -274,7 +289,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -582,16 +597,6 @@
             "severity": 0.2
           },
           {
-            "title": "a test with no time limit, or a number of its own, is found",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "a check awaiting a Chrome page on the quick limit is found; on the slow limit, or a vm page, it is not",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "a helper ok of its own, test.check, test.fail and reportSuccessFailureCount are found as old calls",
             "green": true,
             "severity": 0.2
@@ -627,16 +632,6 @@
             "severity": 0.2
           },
           {
-            "title": "every test gives its time limit, one of the reporter's named limits",
-            "green": true,
-            "severity": 0.2
-          },
-          {
-            "title": "no check that loads a Chrome page has the quick limit",
-            "green": true,
-            "severity": 0.4
-          },
-          {
             "title": "it names no spirit/run/node_modules",
             "green": true,
             "severity": 0.4
@@ -645,11 +640,6 @@
             "title": "its code skips no node_modules by its own name",
             "green": true,
             "severity": 0.4
-          },
-          {
-            "title": "a test.over is read as a test, its time limit the one after its judge",
-            "green": true,
-            "severity": 0.2
           },
           {
             "title": "it finds every test of a planted suite, and none in a comment",
@@ -842,6 +832,11 @@
             "severity": 0.7
           },
           {
+            "title": "a test.over is read as a test, with its severity",
+            "green": true,
+            "severity": 0.2
+          },
+          {
             "title": "it starts no node, browser or relay",
             "green": true,
             "severity": 0.8
@@ -886,6 +881,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

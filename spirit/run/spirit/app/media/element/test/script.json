@@ -17,7 +17,7 @@
     ],
     "requiredBy": [],
     "testFile": {
-      "size": 7693
+      "size": 8075
     },
     "tests": [
       {
@@ -86,17 +86,7 @@
         "severity": 0.2
       },
       {
-        "title": "destroy leaves its container empty",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "app.active switches the media app on",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "its tile is there and pressed",
         "green": true,
         "severity": 0.2
       },
@@ -107,6 +97,26 @@
       },
       {
         "title": "no uncaught error on the page",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "its tile is there and pressed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "destroy leaves its container empty",
         "green": true,
         "severity": 0.2
       },
@@ -295,7 +305,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -321,6 +331,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

@@ -4,7 +4,7 @@
       "name": "spirit/relay/script.js",
       "size": 382
     },
-    "reds": 4,
+    "reds": 0,
     "browser": true,
     "node": true,
     "exposed": [
@@ -56,7 +56,7 @@
     ],
     "requiredBy": [],
     "testFile": {
-      "size": 16826
+      "size": 17113
     },
     "tests": [
       {
@@ -85,19 +85,19 @@
         "severity": 0.7
       },
       {
-        "title": "a scratch relay comes up",
-        "green": false,
-        "severity": 0.9
-      },
-      {
         "title": "the suite adds no name to the global object or to process but spirit",
         "green": true,
         "severity": 0.7
       },
       {
-        "title": "a scratch node comes up",
-        "green": false,
-        "severity": 0.9
+        "title": "on a node no verb it declares is served: each is no such verb at the node's door",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
       },
       {
         "title": "every verb it declares is a verb at the relay's one door, as a call or as an upload",
@@ -120,12 +120,22 @@
         "severity": 0.2
       },
       {
-        "title": "on a node no verb it declares is served: each is no such verb at the node's door",
+        "title": "the testicle-provided relay is handed",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "the scratch relay is let go",
+        "title": "the testicle-provided node is handed",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a real node has a real face on a faceable relay, logged in",
         "green": true,
         "severity": 0.2
       },
@@ -145,6 +155,11 @@
         "severity": 0.2
       },
       {
+        "title": "spirit.faceLogin holds state, login and logout",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "logged out, the page shows one field",
         "green": true,
         "severity": 0.2
@@ -158,11 +173,6 @@
         "title": "the browser holds the login",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "logged in, the face draws the home node's shell",
-        "green": false,
-        "severity": 0.9
       },
       {
         "title": "logged in, none of boot.js, shell.css or face.css came as the relay's own file",
@@ -180,24 +190,29 @@
         "severity": 0.8
       },
       {
-        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "title": "no check starts while another check still runs",
         "green": true,
-        "severity": 0.5
+        "severity": 0.9
       },
       {
-        "title": "a real node has a real face on a starred relay, logged in",
+        "title": "logged in, the face makes its sealed link to the home node",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "spirit.faceLogin holds state, login and logout",
-        "green": false,
-        "severity": 0.9
+        "title": "logged in, the face draws the home node's shell",
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -279,7 +294,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -305,6 +320,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

@@ -4,7 +4,7 @@
       "name": "spirit/app/manager/script.js",
       "size": 6443
     },
-    "reds": 1,
+    "reds": 3,
     "browser": false,
     "node": true,
     "exposed": [
@@ -531,17 +531,12 @@
         "severity": 0.2
       },
       {
-        "title": "an intrinsic app with a server of its own is found, its row intrinsic true and its server said",
+        "title": "active true lands in spirit/state/app/agent/node.json",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "app.active true on an intrinsic app with a server is taken: its row says active and its node.json active true",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a label the node chose first stays, and the rest is copied",
+        "title": "no row but an intrinsic app's says active before a press",
         "green": true,
         "severity": 0.2
       },
@@ -551,12 +546,32 @@
         "severity": 0.2
       },
       {
-        "title": "active false lands in node.json too",
+        "title": "a folder with no manifest is not one",
         "green": true,
         "severity": 0.2
       },
       {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
         "title": "an app with its face alone, no script.js and client/script.js, has a row with branch false",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a folder named after the branch's verb is no app",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "app.active true on an intrinsic app with a server is taken: its row says active and its node.json active true",
         "green": true,
         "severity": 0.2
       },
@@ -566,24 +581,19 @@
         "severity": 0.2
       },
       {
-        "title": "a folder with no manifest is not one",
+        "title": "a label the node chose first stays, and the rest is copied",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "active true lands in spirit/state/app/agent/node.json",
-        "green": true,
-        "severity": 0.2
+        "title": "active false lands in node.json too",
+        "green": false,
+        "severity": 0.9
       },
       {
-        "title": "a folder named after the branch's verb is no app",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "no row but an intrinsic app's says active before a press",
-        "green": true,
-        "severity": 0.2
+        "title": "an intrinsic app with a server of its own is found, its row intrinsic true and its server said",
+        "green": false,
+        "severity": 0.9
       },
       {
         "title": "it leaves no temp folder behind",
@@ -705,7 +715,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -1282,6 +1292,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

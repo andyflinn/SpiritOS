@@ -34,19 +34,9 @@
         "severity": 0.7
       },
       {
-        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
-        "green": true,
-        "severity": 0.5
-      },
-      {
         "title": "the suite adds no name to the global object or to process but spirit",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "a scratch node comes up with Icons switched on, and a Chrome page opens",
-        "green": true,
-        "severity": 0.2
       },
       {
         "title": "the system set is read, and four glyphs it does not hold are found",
@@ -70,11 +60,6 @@
       },
       {
         "title": "the icon field comes first, then its keywords",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "the list shows the set, with its first glyph among it",
         "green": true,
         "severity": 0.2
       },
@@ -164,12 +149,17 @@
         "severity": 0.2
       },
       {
-        "title": "once the icon is removed, its dialog closes",
+        "title": "the list lets the removed icon go with no reload",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "the list lets the removed icon go with no reload",
+        "title": "destroy empties its container",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the list shows the set, with its first glyph among it",
         "green": true,
         "severity": 0.2
       },
@@ -194,9 +184,29 @@
         "severity": 0.2
       },
       {
-        "title": "destroy empties its container",
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a scratch node comes up with Icons switched on, and a Chrome page opens",
         "green": true,
         "severity": 0.2
+      },
+      {
+        "title": "once the icon is removed, its dialog closes",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
       },
       {
         "title": "it leaves no temp folder behind",
@@ -398,7 +408,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -424,6 +434,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

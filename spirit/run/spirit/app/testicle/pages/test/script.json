@@ -4,7 +4,7 @@
       "name": "spirit/app/testicle/pages/script.js",
       "size": 514
     },
-    "reds": 7,
+    "reds": 0,
     "browser": true,
     "node": true,
     "exposed": [
@@ -100,55 +100,10 @@
     "generalTests": [
       {
         "name": "spirit/testicle/restart/test/script.js",
-        "size": 98851,
+        "size": 110696,
         "tests": [
           {
-            "title": "a held lab node serves the mount page itself, as 200 text/html",
-            "green": false,
-            "severity": 0.7
-          },
-          {
-            "title": "a page opened on a held lab node mounts the module of its query: the box reports mounted",
-            "green": false,
-            "severity": 0.7
-          },
-          {
-            "title": "a page opened with a module that has no file reports failed, and so does one that climbs out of spirit/",
-            "green": false,
-            "severity": 0.7
-          },
-          {
-            "title": "the report of a mounted element says it was required and names what the script hands out, create among them, with no load error",
-            "green": false,
-            "severity": 0.7
-          },
-          {
-            "title": "the report of a script that is no element says it was required and names what it hands out, though the mount failed",
-            "green": false,
-            "severity": 0.7
-          },
-          {
-            "title": "the report of a script that throws while it loads holds that error among its load errors, and hands nothing out",
-            "green": false,
-            "severity": 0.7
-          },
-          {
-            "title": "it ends on its own, neither hung nor crashed",
-            "green": false,
-            "severity": 0.8
-          },
-          {
             "title": "it leaves nothing new in the run folder",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it leaves no temp folder behind",
-            "green": true,
-            "severity": 0.7
-          },
-          {
-            "title": "it leaves no process behind",
             "green": true,
             "severity": 0.7
           },
@@ -159,6 +114,61 @@
           },
           {
             "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "a held lab node serves the mount page itself, as 200 text/html",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "a page opened on a held lab node mounts the module of its query: the box reports mounted",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "a page opened with a module that has no file reports failed, and so does one that climbs out of spirit/",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "the report of a mounted element says it was required and names what the script hands out, create among them, with no load error",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "the report of a script that is no element says it was required and names what it hands out, though the mount failed",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "the report of a script that throws while it loads holds that error among its load errors, and hands nothing out",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "it leaves no temp folder behind",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it starts no browser",
+            "green": true,
+            "severity": 0.8
+          },
+          {
+            "title": "it leaves no process behind",
             "green": true,
             "severity": 0.7
           }
@@ -247,7 +257,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -273,6 +283,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

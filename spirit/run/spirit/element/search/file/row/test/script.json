@@ -4,7 +4,7 @@
       "name": "spirit/element/search/file/row/script.js",
       "size": 8440
     },
-    "reds": 14,
+    "reds": 0,
     "browser": true,
     "node": false,
     "exposed": [
@@ -24,7 +24,7 @@
       "spirit/shell/boot/script.js"
     ],
     "testFile": {
-      "size": 18886
+      "size": 18184
     },
     "tests": [
       {
@@ -168,79 +168,79 @@
         "severity": 0.5
       },
       {
-        "title": "spirit/app, reserved and held by the spirit object as spirit.app, is light blue",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "its path element spirit always has the colour of a word that holds, light blue",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "a scratch node comes up with its DEBUG on, and Chrome opens the words page",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "spirit/element is light blue",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "a file inside carries the colours on its path elements too, and the file script.js, a word with no spirit.app.script, is light p",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "spirit/iconSet.json is not reserved and has no colour",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "the folder spirit/app/thing, no word, has no colour",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "when word.json gains the word, the same row goes light purple with no reload, there being no spirit.app.thing",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "spirit/contact, a word by its word.js that the page holds as spirit.contact, is light blue",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "spirit/hub is not reserved and has no colour",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "outside spirit/ no word holds, so shell/app has no colour",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "spirit/job, a reserved folder with no spirit.processJob, is light purple where red was",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "with spirit.app.thing on the object, the row is light blue",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "when word.json is gone, the row loses its colour with no reload",
-        "green": false,
-        "severity": 0.9
-      },
-      {
         "title": "the suite adds no name to the global object or to process but spirit",
         "green": true,
         "severity": 0.7
+      },
+      {
+        "title": "a scratch node comes up with its DEBUG on, and Chrome opens the words page",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/app, reserved and held by the spirit object as spirit.app, is light blue",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "its path element spirit always has the colour of a word that holds, light blue",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/element is light blue",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/contact, a word by its word.js that the page holds as spirit.contact, is light blue",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a file inside carries the colours on its path elements too, and the file script.js, a word with no spirit.app.script, is light p",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/hub is not reserved and has no colour",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/iconSet.json is not reserved and has no colour",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "outside spirit/ no word holds, so shell/app has no colour",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "spirit/job, a reserved folder with no spirit.processJob, is light purple where red was",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the folder spirit/app/thing, no word, has no colour",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "when word.json gains the word, the same row goes light purple with no reload, there being no spirit.app.thing",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with spirit.app.thing on the object, the row is light blue",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "when word.json is gone, the row loses its colour with no reload",
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "it leaves no temp folder behind",
@@ -251,6 +251,11 @@
         "title": "it starts no node, browser or relay",
         "green": true,
         "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -266,11 +271,6 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -382,7 +382,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -408,6 +408,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

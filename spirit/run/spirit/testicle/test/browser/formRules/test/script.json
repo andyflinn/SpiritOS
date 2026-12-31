@@ -51,21 +51,6 @@
         "severity": 0.7
       },
       {
-        "title": "a headless Chrome comes up",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "fields saved when they are left, showing their old value again at once, are faulted in nothing",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a field saved through the page's one door, spirit's transport, is answered by the rules' stand-in at once, with no node",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a field saved through fetch, a call posted to the node, is answered by the rules' stand-in at once with what it was given, and n",
         "green": true,
         "severity": 0.2
@@ -96,11 +81,6 @@
         "severity": 0.2
       },
       {
-        "title": "a field that saves when left but keeps the typed value on screen, before the node's data brings it, is faulted",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a search's own box is not faulted for saving nothing",
         "green": true,
         "severity": 0.2
@@ -116,6 +96,36 @@
         "severity": 0.2
       },
       {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a field saved through the page's one door, spirit's transport, is answered by the rules' stand-in at once, with no node",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a field that saves when left but keeps the typed value on screen, before the node's data brings it, is faulted",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a headless Chrome comes up",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "fields saved when they are left, showing their old value again at once, are faulted in nothing",
+        "green": true,
+        "severity": 0.2
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -124,11 +134,6 @@
         "title": "it starts no node, browser or relay",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -144,6 +149,11 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": true,
         "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -154,7 +164,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -180,6 +190,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

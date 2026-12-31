@@ -4,7 +4,7 @@
       "name": "spirit/app/agent/script.js",
       "size": 348
     },
-    "reds": 5,
+    "reds": 3,
     "browser": true,
     "node": true,
     "exposed": [
@@ -319,22 +319,12 @@
         "severity": 0.2
       },
       {
-        "title": "the next Ask writes the task into it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "the op types tableOp, modelOp and jobOp are gone",
         "green": true,
         "severity": 0.2
       },
       {
         "title": "with the agent's DEBUG on, Ask gives up on a silent provider after 600 ms, not 60 s: it is refused provider-failed, saying why, ",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a persona keeps the temperature it is added with and set to, 0 and -1 included, and get and search answer it",
         "green": true,
         "severity": 0.2
       },
@@ -394,16 +384,6 @@
         "severity": 0.2
       },
       {
-        "title": "with nothing picked, a provider that refuses is named in failed with why, its models kept, and the others' arrive",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "a model keeps the task its provider names for it, empty when it names none",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "a deleted pairing leaves its model listed until the next fill",
         "green": true,
         "severity": 0.2
@@ -434,22 +414,52 @@
         "severity": 0.2
       },
       {
-        "title": "the tracked files on disk are read",
-        "green": false,
-        "severity": 0.9
-      },
-      {
-        "title": "the provided node is up with the agent on, its agent table new, and two pairings of a stand-in provider",
-        "green": false,
-        "severity": 0.9
-      },
-      {
         "title": "a persona added with no temperature holds -1, and get answers it",
         "green": true,
         "severity": 0.2
       },
       {
         "title": "a temperature of 3 or below 0 other than -1, or no number, is refused naming the field, by add and by set, and the persona keeps",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the tracked files on disk are read",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the provided node is up with the agent on, its agent table new, and two pairings of a stand-in provider",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a model keeps the task its provider names for it, empty when it names none",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "the next Ask writes the task into it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a persona keeps the temperature it is added with and set to, 0 and -1 included, and get and search answer it",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "with nothing picked, a provider that refuses is named in failed with why, its models kept, and the others' arrive",
         "green": true,
         "severity": 0.2
       },
@@ -568,7 +578,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -594,6 +604,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

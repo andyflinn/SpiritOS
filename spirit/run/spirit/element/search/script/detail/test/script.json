@@ -4,7 +4,7 @@
       "name": "spirit/element/search/script/detail/script.js",
       "size": 7329
     },
-    "reds": 4,
+    "reds": 0,
     "browser": true,
     "node": false,
     "exposed": [
@@ -24,7 +24,7 @@
       "spirit/app/testicle/element/script.js"
     ],
     "testFile": {
-      "size": 8166
+      "size": 8203
     },
     "tests": [
       {
@@ -48,49 +48,9 @@
         "severity": 0.5
       },
       {
-        "title": "it leaves no temp folder behind",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "when the script's own test is written while the detail is open, the red name goes by itself, with no new mount",
-        "green": false,
-        "severity": 0.4
-      },
-      {
         "title": "the suite adds no name to the global object or to process but spirit",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "it ends on its own, neither hung nor crashed",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "the run node survives it: the same process from before, still answering",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "the run browser survives it: the same process from before, still answering",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "it starts no node, browser or relay",
-        "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "a page loads the element by itself",
-        "green": true,
-        "severity": 0.2
       },
       {
         "title": "mounted with no script, the script detail draws its empty box, an empty title, and asks nothing",
@@ -123,24 +83,69 @@
         "severity": 0.2
       },
       {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "once script.get has answered, the suite search of that script shows below the title",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "when the script's own test is written while the detail is open, the red name goes by itself, with no new mount",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
         "title": "a scratch node comes up with its DEBUG on and testicle on",
         "green": true,
         "severity": 0.2
       },
       {
-        "title": "the app servers of the run node survive it: each the same process from before",
+        "title": "a page loads the element by itself",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "for a script with no own test on disc, the own test's name shows in red right under its title",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
         "green": true,
         "severity": 0.8
       },
       {
-        "title": "once script.get has answered, the suite search of that script shows below the title",
-        "green": false,
+        "title": "it leaves no process behind",
+        "green": true,
         "severity": 0.7
       },
       {
-        "title": "for a script with no own test on disc, the own test's name shows in red right under its title",
-        "green": false,
-        "severity": 0.7
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": true,
+        "severity": 0.8
       }
     ],
     "generalTests": [
@@ -257,7 +262,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -283,6 +288,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

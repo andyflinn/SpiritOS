@@ -18,7 +18,6 @@
       "spirit/app/testicle/engine/script.js",
       "spirit/app/testicle/job/headlessbrowser/script.js",
       "spirit/app/testicle/job/publishdata/cgi/script.js",
-      "spirit/app/testicle/lab/script.js",
       "spirit/contact/faceHome/script.js",
       "spirit/testicle/test/any/branchRules/script.js",
       "spirit/testicle/test/any/pollutionRules/script.js"
@@ -161,7 +160,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -187,6 +186,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

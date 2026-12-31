@@ -155,17 +155,27 @@
         "severity": 0.6
       },
       {
+        "title": "a copy of that one folder with its verbs' arguments in its script.js and no reply described breaks the two one-place rules",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
         "title": "a copy of that one folder whose script.js declares a verb the node does not serve is red on its verbs and its placing",
         "green": true,
         "severity": 0.4
       },
       {
         "title": "a copy of that one folder whose verb takes another type than the node's breaks the rule that both sides refuse alike",
-        "green": true,
-        "severity": 0.6
-      },
-      {
-        "title": "a copy of that one folder with its verbs' arguments in its script.js and no reply described breaks the two one-place rules",
         "green": true,
         "severity": 0.6
       },
@@ -178,11 +188,6 @@
         "title": "it starts no node, browser or relay",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -198,6 +203,11 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": true,
         "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -208,7 +218,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -234,6 +244,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

@@ -79,11 +79,6 @@
         "severity": 0.2
       },
       {
-        "title": "destroy lets its list go: a suite row testicle pushes after, which a live selector draws, draws nothing in it",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "create appends its own root to the container and answers it",
         "green": true,
         "severity": 0.2
@@ -95,6 +90,21 @@
       },
       {
         "title": "its list in its root shows the suites of the script it is given, and of no other, though testicle answers both",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "destroy lets its list go: a suite row testicle pushes after, which a live selector draws, draws nothing in it",
         "green": false,
         "severity": 0.9
       },
@@ -323,7 +333,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -349,6 +359,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

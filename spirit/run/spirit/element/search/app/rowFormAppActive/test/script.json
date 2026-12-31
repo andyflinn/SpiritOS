@@ -4,7 +4,7 @@
       "name": "spirit/element/search/app/rowFormAppActive/script.js",
       "size": 2560
     },
-    "reds": 0,
+    "reds": 3,
     "browser": true,
     "node": false,
     "exposed": [
@@ -21,7 +21,7 @@
       "spirit/testicle/test/app/any/appAppRules/script.js"
     ],
     "testFile": {
-      "size": 9376
+      "size": 9366
     },
     "tests": [
       {
@@ -40,11 +40,6 @@
         "severity": 0.7
       },
       {
-        "title": "a scratch node comes up, and Chrome opens its face page",
-        "green": true,
-        "severity": 0.2
-      },
-      {
         "title": "it loads through spirit.requireScript and is placed on the spirit object at its path, spirit.element.search.app.rowFormAppActive",
         "green": true,
         "severity": 0.2
@@ -56,11 +51,6 @@
       },
       {
         "title": "for Contacts, intrinsic, it shows nothing and takes no space, though the Agent's, made after it, is drawn",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "pressed, the Agent is active",
         "green": true,
         "severity": 0.2
       },
@@ -115,6 +105,26 @@
         "severity": 0.2
       },
       {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a scratch node comes up, and Chrome opens its face page",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "pressed, the Agent is active",
+        "green": false,
+        "severity": 0.9
+      },
+      {
         "title": "it leaves no temp folder behind",
         "green": true,
         "severity": 0.7
@@ -123,11 +133,6 @@
         "title": "it starts no node, browser or relay",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
       },
       {
         "title": "the run node survives it: the same process from before, still answering",
@@ -141,8 +146,13 @@
       },
       {
         "title": "the app servers of the run node survive it: each the same process from before",
-        "green": true,
+        "green": false,
         "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -259,7 +269,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -285,6 +295,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

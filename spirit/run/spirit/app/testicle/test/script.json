@@ -2,7 +2,7 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/script.js",
-      "size": 597
+      "size": 573
     },
     "reds": 0,
     "browser": true,
@@ -23,10 +23,6 @@
       "spirit.app.testicle.gapsDue",
       "spirit.app.testicle.gapsReply",
       "spirit.app.testicle.gapsRun",
-      "spirit.app.testicle.lab.give",
-      "spirit.app.testicle.lab.hand",
-      "spirit.app.testicle.labGive",
-      "spirit.app.testicle.labHand",
       "spirit.app.testicle.listener",
       "spirit.app.testicle.permit",
       "spirit.app.testicle.preferences",
@@ -95,7 +91,7 @@
       "spirit/testicle/testReport/script.js"
     ],
     "testFile": {
-      "size": 18751
+      "size": 16905
     },
     "tests": [
       {
@@ -239,29 +235,9 @@
         "severity": 0.8
       },
       {
-        "title": "lab.hand.json declares files, a textMap of the files to plant, answering one slot of the lab",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "a lab slot answered by a lab verb is typed: id a word, port a count, since a UTC time",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "lab.get is not a verb",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
         "green": true,
         "severity": 0.5
-      },
-      {
-        "title": "the lab verbs take what a suite process or a job hands them, and refuse an op or a name they do not hold",
-        "green": true,
-        "severity": 0.4
       },
       {
         "title": "suite.set.json declares script, suite, success and reason?, answering script, suite and success",
@@ -299,16 +275,6 @@
         "severity": 0.4
       },
       {
-        "title": "script.js names exactly the nine table verbs, lab.hand and lab.give, suite.whole.lab, the run limits, red, run, runAll, run.red,",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "lab.give.json declares id, a word, the slot asked for, answering that slot",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "testicle's interface script.js loads",
         "green": true,
         "severity": 0.2
@@ -322,6 +288,26 @@
         "title": "testicle.result.json declares script, suite, test, verified, severity, testHash?, ms? and slow?, and the test row it answers",
         "green": true,
         "severity": 0.4
+      },
+      {
+        "title": "script.js names exactly the nine table verbs, suite.whole.lab, the run limits, red, run, runAll, run.red, scriptJson.clear, expo",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "no lab verb is left: lab.get, lab.hand and lab.give are not verbs and have no .json",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
       },
       {
         "title": "it leaves no temp folder behind",
@@ -408,6 +394,31 @@
             "title": "with no element installed, the page it is loaded on holds no name on the window but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "the shared scratch node comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "the shared Chrome comes up",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "there are scripts under spirit/app/ to judge, a scratch node with their apps' servers on, and a Chrome page",
+            "green": true,
+            "severity": 0.2
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           },
           {
             "title": "it starts no node, browser or relay",
@@ -591,6 +602,16 @@
             "severity": 0.4
           },
           {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
             "title": "it starts no node, browser or relay",
             "green": true,
             "severity": 0.8
@@ -614,7 +635,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -1182,6 +1203,21 @@
             "severity": 0.6
           },
           {
+            "title": "no product script keeps a lab lock, a lab-held flag, a pool limit or a hand-out of lab nodes: one test runs at a time and publis",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
             "title": "it starts no node, browser or relay",
             "green": true,
             "severity": 0.8
@@ -1226,6 +1262,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

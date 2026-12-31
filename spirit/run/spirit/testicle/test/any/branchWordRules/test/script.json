@@ -2,7 +2,7 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/testicle/test/any/branchWordRules/script.js",
-      "size": 4243
+      "size": 4257
     },
     "reds": 0,
     "browser": false,
@@ -125,11 +125,6 @@
         "severity": 0.4
       },
       {
-        "title": "asked about one file holding the word, it answers red",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "a file git ignores is not judged",
         "green": true,
         "severity": 0.4
@@ -138,11 +133,6 @@
         "title": "it leaves nothing new in the run folder",
         "green": true,
         "severity": 0.7
-      },
-      {
-        "title": "in a batch it asks git for the tree once, however many scripts it judges; outside a batch it asks again for every script",
-        "green": true,
-        "severity": 0.2
       },
       {
         "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
@@ -158,6 +148,26 @@
         "title": "with that file cleaned, the outside check keeps the rule",
         "green": true,
         "severity": 0.4
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "asked about one file holding the word, it answers red",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "in a batch it asks git for the tree once, however many scripts it judges; outside a batch it asks again for every script",
+        "green": true,
+        "severity": 0.2
       },
       {
         "title": "it leaves no temp folder behind",
@@ -198,7 +208,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -224,6 +234,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

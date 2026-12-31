@@ -4,7 +4,7 @@
       "name": "spirit/element/statusBox/script.js",
       "size": 8615
     },
-    "reds": 2,
+    "reds": 3,
     "browser": true,
     "node": false,
     "exposed": [
@@ -214,11 +214,6 @@
         "severity": 0.2
       },
       {
-        "title": "its mode and busy icons stand vertically centred in the bubble",
-        "green": true,
-        "severity": 0.4
-      },
-      {
         "title": "a page loads the box by itself and mounts it alone",
         "green": true,
         "severity": 0.2
@@ -227,6 +222,21 @@
         "title": "big counts never widen the bar: in a 520 px space it stays 520 px wide, both boxes inside",
         "green": true,
         "severity": 0.8
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "its mode and busy icons stand vertically centred in the bubble",
+        "green": false,
+        "severity": 0.9
       },
       {
         "title": "it leaves no temp folder behind",
@@ -423,7 +433,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -900,6 +910,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

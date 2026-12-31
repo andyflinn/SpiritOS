@@ -4,7 +4,7 @@
       "name": "spirit/app/pullorigin/engine/script.js",
       "size": 6906
     },
-    "reds": 3,
+    "reds": 4,
     "browser": false,
     "node": true,
     "exposed": [
@@ -21,14 +21,9 @@
       "spirit/app/pullorigin/cgi/script.js"
     ],
     "testFile": {
-      "size": 14428
+      "size": 13997
     },
     "tests": [
-      {
-        "title": "given no repo, or a folder that is no clone, it answers ok false with a reason and throws nothing",
-        "green": true,
-        "severity": 0.4
-      },
       {
         "title": "with nothing of its own and nothing new on origin, it ends well and makes no commit",
         "green": true,
@@ -85,9 +80,44 @@
         "severity": 0.8
       },
       {
+        "title": "its owner's edited and new files are committed and pushed, and the clone ends at the front of master",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "behind origin, it takes origin's newest and lays its owner's change on top",
+        "green": false,
+        "severity": 0.9
+      },
+      {
         "title": "run with no argument it syncs the clone it lives in, and its line says ok",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "on a node that is not the repo owner it says how many local test/script.json changes it threw away",
         "green": true,
-        "severity": 0.2
+        "severity": 0.4
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "given no repo, or a folder that is no clone, it answers ok false with a reason and throws nothing",
+        "green": false,
+        "severity": 0.9
       },
       {
         "title": "it leaves no temp folder behind",
@@ -95,23 +125,8 @@
         "severity": 0.7
       },
       {
-        "title": "it leaves no process behind",
-        "green": true,
-        "severity": 0.7
-      },
-      {
-        "title": "its owner's edited and new files are committed and pushed, and the clone ends at the front of master",
-        "green": false,
-        "severity": 0.9
-      },
-      {
         "title": "it starts no node, browser or relay",
         "green": true,
-        "severity": 0.8
-      },
-      {
-        "title": "it ends on its own, neither hung nor crashed",
-        "green": false,
         "severity": 0.8
       },
       {
@@ -130,9 +145,9 @@
         "severity": 0.8
       },
       {
-        "title": "behind origin, it takes origin's newest and lays its owner's change on top",
-        "green": false,
-        "severity": 0.9
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -143,7 +158,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -169,6 +184,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

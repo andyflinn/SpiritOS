@@ -1,0 +1,152 @@
+{
+  "fact": {
+    "scriptFile": {
+      "name": "spirit/testicle/test/any/oneRunRules/script.js",
+      "size": 2150
+    },
+    "reds": 0,
+    "browser": false,
+    "node": true,
+    "exposed": [
+      "spirit.testicle.test.any.oneRunRules.FORBIDDEN",
+      "spirit.testicle.test.any.oneRunRules.appliesTo",
+      "spirit.testicle.test.any.oneRunRules.checks",
+      "spirit.testicle.test.any.oneRunRules.forbids",
+      "spirit.testicle.test.any.oneRunRules.own",
+      "spirit.testicle.test.any.oneRunRules.resource",
+      "spirit.testicle.test.any.oneRunRules.sideBySide"
+    ],
+    "requires": [
+      "spirit/path/script.js"
+    ],
+    "requiredBy": [],
+    "testFile": {
+      "size": 3314
+    },
+    "tests": [
+      {
+        "title": "it hands out appliesTo, resource none, own false, its forbids, checks, sideBySide and FORBIDDEN",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "it applies to product scripts, not to suites",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "each forbidden word in a script's text is red, written in a string",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the lab lock function, the lab-held flag and the pool limit are red written as code",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "a script naming none of them is green, and so is the rule's own text",
+        "green": true,
+        "severity": 0.6
+      },
+      {
+        "title": "checks judges every product script of a tree: the planted one red, its neighbour and its suite left green",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+        "green": true,
+        "severity": 0.5
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "the suite adds no name to the global object or to process but spirit",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves nothing new in the run folder",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it leaves no temp folder behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "it starts no node, browser or relay",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "it leaves no process behind",
+        "green": true,
+        "severity": 0.7
+      },
+      {
+        "title": "the run node survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the run browser survives it: the same process from before, still answering",
+        "green": true,
+        "severity": 0.8
+      },
+      {
+        "title": "the app servers of the run node survive it: each the same process from before",
+        "green": true,
+        "severity": 0.8
+      }
+    ],
+    "generalTests": [
+      {
+        "name": "spirit/testicle/scriptClassify/script.js",
+        "size": 16406,
+        "tests": [
+          {
+            "title": "no folder of its path is named with a digit",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no test sleeps on a fixed timer: every wait ends when what it waits for comes",
+            "green": true,
+            "severity": 0.5
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "the suite adds no name to the global object or to process but spirit",
+            "green": true,
+            "severity": 0.7
+          },
+          {
+            "title": "it loads, so it can be classified",
+            "green": true,
+            "severity": 0.8
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -2,9 +2,9 @@
   "fact": {
     "scriptFile": {
       "name": "spirit/app/testicle/server/script.js",
-      "size": 3707
+      "size": 3475
     },
-    "reds": 2,
+    "reds": 0,
     "browser": false,
     "node": true,
     "exposed": [
@@ -15,8 +15,6 @@
       "spirit.app.testicle.server.gaps.due",
       "spirit.app.testicle.server.gaps.reply",
       "spirit.app.testicle.server.gaps.run",
-      "spirit.app.testicle.server.lab.give",
-      "spirit.app.testicle.server.lab.hand",
       "spirit.app.testicle.server.permit",
       "spirit.app.testicle.server.preferences",
       "spirit.app.testicle.server.red",
@@ -43,7 +41,6 @@
       "spirit/app/agent/script.js",
       "spirit/app/testicle/engine/script.js",
       "spirit/app/testicle/gaps/script.js",
-      "spirit/app/testicle/lab/script.js",
       "spirit/server/app/script.js"
     ],
     "requiredBy": [],
@@ -67,7 +64,27 @@
         "severity": 0.7
       },
       {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
         "title": "the provided node comes up again with testicle switched on over its own state, its server answering",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "a verb testicle has not is refused, and that refusal is known",
+        "green": true,
+        "severity": 0.2
+      },
+      {
+        "title": "it serves the eight table verbs, run, busy, preferences, subscribe and unsubscribe: none is refused as a verb it has not",
         "green": true,
         "severity": 0.2
       },
@@ -107,6 +124,16 @@
         "severity": 0.4
       },
       {
+        "title": "suite.set with success false, then suite.search with result red, lists that suite; result green does not",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "testicle.result with verified false sets a result: testicle.search with result red alone then lists it",
+        "green": true,
+        "severity": 0.4
+      },
+      {
         "title": "testicle.rename of a title no row has is refused no-such-test",
         "green": true,
         "severity": 0.2
@@ -130,26 +157,6 @@
         "title": "preferences asked with nothing answers one object, preferences: interactive true and scriptJson false by default",
         "green": true,
         "severity": 0.2
-      },
-      {
-        "title": "a verb testicle has not is refused, and that refusal is known",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "testicle.result with verified false sets a result: testicle.search with result red alone then lists it",
-        "green": true,
-        "severity": 0.4
-      },
-      {
-        "title": "it serves the eight table verbs, run, busy, preferences, subscribe and unsubscribe: none is refused as a verb it has not",
-        "green": true,
-        "severity": 0.2
-      },
-      {
-        "title": "suite.set with success false, then suite.search with result red, lists that suite; result green does not",
-        "green": false,
-        "severity": 0.9
       },
       {
         "title": "it leaves no temp folder behind",
@@ -178,7 +185,7 @@
       },
       {
         "title": "the app servers of the run node survive it: each the same process from before",
-        "green": false,
+        "green": true,
         "severity": 0.8
       }
     ],
@@ -263,6 +270,16 @@
             "severity": 0.7
           },
           {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
             "title": "it starts no node, browser or relay",
             "green": true,
             "severity": 0.8
@@ -286,7 +303,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": [
           {
             "title": "it loads no branch file by the branch name, only by its full path",
@@ -834,6 +851,21 @@
             "severity": 0.2
           },
           {
+            "title": "no product script keeps a lab lock, a lab-held flag, a pool limit or a hand-out of lab nodes: one test runs at a time and publis",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
+          },
+          {
             "title": "it starts no node, browser or relay",
             "green": true,
             "severity": 0.8
@@ -878,6 +910,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }

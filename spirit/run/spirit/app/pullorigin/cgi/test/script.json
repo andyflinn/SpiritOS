@@ -4,7 +4,7 @@
       "name": "spirit/app/pullorigin/cgi/script.js",
       "size": 1842
     },
-    "reds": 4,
+    "reds": 2,
     "browser": false,
     "node": true,
     "exposed": [
@@ -46,14 +46,39 @@
         "severity": 0.4
       },
       {
+        "title": "no production module loads a file of a test folder",
+        "green": true,
+        "severity": 0.9
+      },
+      {
+        "title": "it prints one line on its job's log, saying pullorigin: ok",
+        "green": false,
+        "severity": 0.9
+      },
+      {
+        "title": "its app's job says done, with that line's text",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "the clone then stands at the front of origin's master, the commit it did not hold",
+        "green": true,
+        "severity": 0.4
+      },
+      {
+        "title": "no check starts while another check still runs",
+        "green": true,
+        "severity": 0.9
+      },
+      {
         "title": "the clone its cgi script stands in is that scratch clone, not the repo",
         "green": true,
         "severity": 0.8
       },
       {
         "title": "the repo this suite runs in is as it was: its HEAD and its origin/master untouched",
-        "green": true,
-        "severity": 0.8
+        "green": false,
+        "severity": 0.9
       },
       {
         "title": "it leaves no temp folder behind",
@@ -84,26 +109,6 @@
         "title": "the app servers of the run node survive it: each the same process from before",
         "green": true,
         "severity": 0.8
-      },
-      {
-        "title": "its app's job says done, with that line's text",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "the clone then stands at the front of origin's master, the commit it did not hold",
-        "green": false,
-        "severity": 0.4
-      },
-      {
-        "title": "it ends on its own, neither hung nor crashed",
-        "green": false,
-        "severity": 0.8
-      },
-      {
-        "title": "it prints one line on its job's log, saying pullorigin: ok",
-        "green": false,
-        "severity": 0.7
       }
     ],
     "generalTests": [
@@ -114,7 +119,7 @@
       },
       {
         "name": "spirit/testicle/run/none/script.js",
-        "size": 11730,
+        "size": 11821,
         "tests": []
       },
       {
@@ -140,6 +145,16 @@
             "title": "the suite adds no name to the global object or to process but spirit",
             "green": true,
             "severity": 0.7
+          },
+          {
+            "title": "no check starts while another check still runs",
+            "green": true,
+            "severity": 0.9
+          },
+          {
+            "title": "no production module loads a file of a test folder",
+            "green": true,
+            "severity": 0.9
           }
         ]
       }
