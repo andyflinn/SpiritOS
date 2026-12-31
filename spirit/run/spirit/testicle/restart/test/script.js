@@ -151,7 +151,7 @@ function ask(what, holdMs, plant, from) {
   const ended = kid.done;
   return { got: got, ended: ended, kid: kid };
 }
-const within = function (p, ms) { return Promise.race([p, sleep(ms).then(function () { return 'waiting'; })]); };
+const within = function (p, ms) { let t = null; return Promise.race([p.then(function (v) { clearTimeout(t); return v; }), new Promise(function (r) { t = setTimeout(function () { r('waiting'); }, ms); })]); };
 function inChild(code, ms, env) {
   const kid = nodeChild(['-e', LOAD_H + '(async function () { ' + code + ' }());'], { cwd: RUN, env: Object.assign({}, process.env, env || {}) });
   kid.closeInput();
@@ -326,7 +326,7 @@ test.run('handed a node and a Chrome, scratchNode and providedPage start neither
   if (!HANDED.node || !HANDED.node.up || !HANDED.chrome || HANDED.chrome.error) return false;
   const code = LOAD_H + '(async function () { const n = await H.scratchNode({ shared: true, servers: ["spirit.app.testicle"] });' +
     ' const p = await H.providedPage(H.findChrome());' +
-    ' let served = false; for (let i = 0; i < 120 && !served; i++) { served = await fetch(n.base + "/spirit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ call: "spirit.verb", args: { branch: "spirit.app.testicle", which: "" } }) }).then(function (r) { return r.json(); }).then(function (b) { return !!b && Array.isArray(b.verbs) && b.verbs.length > 0; }, function () { return false; }); if (!served) await H.sleep(250); }' +
+    ' const served = await H.until(function () { return fetch(n.base + "/spirit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ call: "spirit.verb", args: { branch: "spirit.app.testicle", which: "" } }) }).then(function (r) { return r.json(); }).then(function (b) { return !!b && Array.isArray(b.verbs) && b.verbs.length > 0; }, function () { return false; }); }, 30000);' +
     ' const title = p && p.evaluate ? await p.evaluate("1 + 1") : null;' +
     ' console.log("@@" + JSON.stringify({ base: n.base, run: n.run || "", root: n.root || "", served: served, page: title === 2, port: p && p.port })); try { p.kid.kill(); } catch (e) {} process.exit(0); }());';
   const kid = nodeChild(['-e', code], { cwd: RUN, env: Object.assign({}, process.env, { SPIRIT_MOUNT_BASE: HANDED.node.base, SPIRIT_MOUNT_RUN: HANDED.node.run, SPIRIT_CHROME_PORT: String(HANDED.chrome.port) }) });
