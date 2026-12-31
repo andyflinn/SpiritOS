@@ -179,7 +179,6 @@ const SEEN = '(function () { var f = Array.prototype.slice.call(document.querySe
   'return JSON.stringify({ fields: f.length, loaded: loaded, login: !!L && ["state", "login", "logout"].every(function (k) { return typeof L[k] === "function"; }), shell: /\\bContacts\\b/.test(document.body.innerText) }); }())';
 
 const until = H.until;
-const sleep = H.sleep;
 const FL = {};
 test.run('a real node has a real face on a faceable relay, logged in', 0.2, async function () {
   FL.N = await H.providedNode();
