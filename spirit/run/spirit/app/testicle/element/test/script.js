@@ -11,7 +11,7 @@ const RUN = spirit.runRoot;
 const LABH = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const REPO = path.resolve(RUN, '..', '..');
 const test = SPIRIT.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, until, sleep, providedPage, findChrome, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, until, providedPage, findChrome, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const pageTurns = function () { return c.evaluate('new Promise(function (r) { setTimeout(function () { setTimeout(function () { r(true); }, 0); }, 0); })'); };
 const IOTA_ROUTE = 'spirit/app/testicle/element/test/iota';
 const IOTA_RELEASE = path.join(SPIRIT.requireScript('spirit/tempFolder/script.js').tempFolder(IOTA_ROUTE), 'release');
@@ -666,7 +666,8 @@ test.run('a test of eta.js is set passing, then failing, which is a flip', 0.2, 
   await mountFace();
   if (!face()) return false;
   const one = await call(N.base, 'spirit.app.testicle.testicle.result', { script: F3, suite: etaOwn, test: ETA_TEST, verified: true, severity: 0.2 });
-  await sleep(20);
+  const firstAt = Date.now();
+  await until(function () { return Date.now() > firstAt; }, 1000);
   flipSet = await call(N.base, 'spirit.app.testicle.testicle.result', { script: F3, suite: etaOwn, test: ETA_TEST, verified: false, severity: 0.2 });
   return (one.status === 200 && flipSet.status === 200) || false;
 });
