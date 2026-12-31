@@ -14,7 +14,7 @@ test.after(function () { try { fs.rmSync(tempFolder.path('spirit/test/faceHome')
 const auth = SPIRIT.requireScript('spirit/relayAuth/script.js');
 const seal = SPIRIT.requireScript('spirit/seal/script.js');
 const { createFaceHome } = SPIRIT.requireScript('spirit/contact/faceHome/script.js');
-const { providedNode, providedRelay, providedPage, findChrome, sleep, until, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedRelay, providedPage, findChrome, until, labCall } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const settle = async function () { for (let i = 0; i < 10; i++) await new Promise(function (r) { setImmediate(r); }); };
 
@@ -429,14 +429,8 @@ async function join(N, R) {
   return true;
 }
 async function setFace(N, R, name) {
-  const end = Date.now() + 20000;
   await until(function () { return home(N.base, 'spirit.contact.get', { key: R.relayKey }).then(function (g) { return !!(g.body && g.body.relay && g.body.relay.status === 200); }); }, 15000);
-  while (Date.now() < end) {
-    const f = await home(N.base, 'spirit.contact.face', { key: R.relayKey, name: name });
-    if (f.status === 200) return true;
-    await sleep(50);
-  }
-  return false;
+  return !!(await until(function () { return home(N.base, 'spirit.contact.face', { key: R.relayKey, name: name }).then(function (f) { return f.status === 200; }); }, 20000));
 }
 async function logIn(R, name) {
   let state = null;
