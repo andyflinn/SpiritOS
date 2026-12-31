@@ -429,7 +429,7 @@ async function attach(url) {
 function providedNode(o) {
   if (o && o.second === true) {
     return takeNode().then(function () { return worldDoor('node/second'); }).then(function (w) {
-      if (!w || !w.base) return { base: '', root: '', run: '', up: false, shared: true, error: 'no second node is provided: the world named none', release: function () { return Promise.resolve(); } };
+      if (!w || !w.base) return { base: '', root: '', run: '', up: false, shared: true, error: 'no second node is provided: ' + (w && w.why ? w.why : 'the world named none'), release: function () { return Promise.resolve(); } };
       return { base: w.base, root: w.root, run: w.run, port: Number(w.port), name: w.name, child: null, up: true, debug: true, shared: true, second: true, release: function () { return Promise.resolve(); } };
     });
   }
@@ -652,8 +652,17 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
       if (!key) { try { key = relayAuth().loadIdentity(x.run).publicKey; } catch (e) { key = ''; } }
       return { kind: kind, base: x.base, port: x.port, run: x.run, pid: x.child && x.child.pid ? x.child.pid : 0, relayKey: key, domain: 'localhost', mails: kind === 'face', owner: { publicKey: relayOwner.publicKey, privateKey: relayOwner.privateKey } };
     };
-    const both = await Promise.all([scratchNode({}), findChrome() ? browserJob.ensure().then(null, function () { return null; }) : Promise.resolve(null), bringRelays(), scratchNode({}).then(null, function () { return null; })]);
-    const node = both[0], chrome = both[1], second = both[3];
+    let secondWhy = '';
+    const both = await Promise.all([scratchNode({}), findChrome() ? browserJob.ensure().then(null, function () { return null; }) : Promise.resolve(null), bringRelays(), scratchNode({}).then(null, function (e) { secondWhy = String((e && e.message) || e).slice(0, 300); return null; })]);
+    const node = both[0], chrome = both[1];
+    let second = both[3];
+    let secondAsk = null;
+    const secondUp = async function () {
+      if (second && second.up && (await labCall(Number(second.port) || Number(new URL(second.base).port), 'spirit.branch')).status !== 0) return second;
+      if (second && !secondAsk) { try { if (second.release) await second.release(); } catch (e) {  } second = null; }
+      if (!secondAsk) secondAsk = scratchNode({}).then(function (n) { second = n; secondWhy = n && n.up ? '' : 'the second node did not come up'; return n; }, function (e) { secondWhy = String((e && e.message) || e).slice(0, 300); return null; }).then(function (n) { secondAsk = null; return n; });
+      return secondAsk;
+    };
     const out = { base: node && node.up ? node.base : '', run: node && node.up ? node.run : '', chromePort: chrome && chrome.port ? String(chrome.port) : '', ask: '' };
     let ended = false;
     const end = async function () {
@@ -735,7 +744,7 @@ if (spirit.requireScript('spirit/path/script.js').isStarted('spirit/testicle/hea
       return up;
     };
     const door = require('http').createServer(function (q, r) {
-      if (q.url === '/node/second') { r.end(JSON.stringify(second && second.up ? { base: second.base, run: second.run, root: second.root, port: second.port, name: second.name } : null)); return; }
+      if (q.url === '/node/second') { secondUp().then(function (x) { r.end(JSON.stringify(x && x.up ? { base: x.base, run: x.run, root: x.root, port: x.port, name: x.name } : { why: secondWhy || 'the second node did not come up' })); }); return; }
       const relayAsk = /^\/relay\/(info|mail|lend|back|lines)(?:\/(face|plain))?$/.exec(q.url);
       if (relayAsk && relayAsk[1] === 'lines') { relaysReady.then(function () { const x = relays[relayAsk[2] || 'face']; r.end(JSON.stringify(x && x.lines ? x.lines : [])); }); return; }
       if (q.url === '/relay/seat' && q.method === 'POST') {
