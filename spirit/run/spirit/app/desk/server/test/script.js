@@ -547,10 +547,10 @@ test.run('press.start-design with an empty id, on a desk with nothing open, star
 
 
 test.after(async function () {
-  W.pullKids.forEach(function (k) { try { k.kill(); } catch (e) {  } });
-  try { if (W.kid) W.kid.kill(); } catch (e) {  }
-  try { if (W.node) W.node.server.close(); } catch (e) {  }
-  await sleep(200);
+  const kids = W.pullKids.concat(W.kid ? [W.kid] : []);
+  kids.forEach(function (k) { try { k.kill(); } catch (e) {  } });
+  const closed = W.node ? new Promise(function (r) { try { W.node.server.close(function () { r(); }); } catch (e) { r(); } }) : Promise.resolve();
+  await Promise.all(kids.map(function (k) { return k.done; }).concat([closed]));
 });
 
 test.after(function () { try { require('fs').rmSync(tempFolder.path('spirit/app/desk/test/desk'), { recursive: true, force: true }); } catch (e) {  } });
