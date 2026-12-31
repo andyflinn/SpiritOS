@@ -6,7 +6,7 @@ const path = require('path');
 const RUN = spirit.runRoot;
 const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, sleep, labCall } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, labCall } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const CORE = [
   { branch: 'contact', path: 'api.js', run: 'spirit/contact/script.js' },
@@ -28,9 +28,7 @@ test.run('a scratch node comes up on a copy of the tree of its own', 0.2, async 
 }, { why: 'it starts a scratch node with the desk server' });
 test.after(async function () {
   const N = W.N || {};
-  try { if (N.child) N.child.kill(); } catch (e) {  }
-  await sleep(300);
-  try { if (N.root) S.requireScript('spirit/testicle/headLessChrome/script.js').freeTree(N); } catch (e) {  }
+  try { if (N.release) await N.release(); } catch (e) {  }
 });
 
 test.run('no branch the node lists holds a file system verb', 0.2, async function () {
