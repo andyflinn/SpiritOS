@@ -1,9 +1,8 @@
 'use strict';
 const SPIRIT = spirit;
-const { sleep, until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
+const { until } = SPIRIT.requireScript('spirit/testicle/headLessChrome/script.js');
 const LOADER_REL = 'spirit/script.js';
 const WAIT = 20000;
-const QUIET_POLL_MS = 20;
 const QUIET_LIMIT_MS = 2000;
 const WATCH = String.raw`(function () {
   var PR = document["spirit/testicle/test/browser/pageRules"] = {};
@@ -239,8 +238,7 @@ const WATCH = String.raw`(function () {
 //# sourceURL=spiritWatch.js`;
 function quietOf(page) {
   return async function () {
-    const t0 = Date.now();
-    while (Date.now() - t0 < QUIET_LIMIT_MS && await page.evaluate('(document["spirit/testicle/test/browser/pageRules"].watch && document["spirit/testicle/test/browser/pageRules"].watch.out) || 0')) await sleep(QUIET_POLL_MS);
+    await until(function () { return page.evaluate('(document["spirit/testicle/test/browser/pageRules"].watch && document["spirit/testicle/test/browser/pageRules"].watch.out) || 0').then(function (out) { return !out; }); }, QUIET_LIMIT_MS);
     await page.evaluate('new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(function () { r(true); }); }); })');
   };
 }

@@ -3,7 +3,7 @@
 
 const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
-const { providedNode, providedPage, findChrome, until, sleep, labCall } = S.requireScript('spirit/testicle/headLessChrome/script.js');
+const { providedNode, providedPage, findChrome, until, labCall } = S.requireScript('spirit/testicle/headLessChrome/script.js');
 
 const MODULE = 'spirit/provider/offer/script.js';
 const API = 'spirit/api/openaichat';

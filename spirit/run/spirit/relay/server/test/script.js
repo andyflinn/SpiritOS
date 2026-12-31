@@ -8,7 +8,7 @@ const LOADER = spirit;
 const test = LOADER.requireScript('spirit/testicle/testReport/script.js');
 const http = require('http');
 const net = require('net');
-const { sleep, until: when, providedRelay, providedNode, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
+const { until: when, providedRelay, providedNode, labCall } = LOADER.requireScript('spirit/testicle/headLessChrome/script.js');
 const limits = LOADER.requireScript('spirit/limits/script.js');
 const jobRun = LOADER.requireScript('spirit/job/run/script.js');
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
@@ -101,12 +101,9 @@ test.run('with a run://index.html in the relay\'s tree, a face serves it at /ind
   if (!SAME.R || !SAME.R.up || !SAME.R.members || !SAME.R.members.harbour || !SAME.R.run) return false;
   fs.writeFileSync(path.join(SAME.R.run, 'index.html'), INDEX);
   const H = SAME.R.members.harbour.host;
-  for (let i = 0; i < 200; i += 1) {
-    const r = await getOf(SAME.R.port, H, '/index.html');
-    if (r.status === 200 && r.body.toString('utf8') === INDEX) { indexed = await getOf(SAME.R.port, H, '/'); return true; }
-    await sleep(50);
-  }
-  return false;
+  if (!(await when(function () { return getOf(SAME.R.port, H, '/index.html').then(function (r) { return r.status === 200 && r.body.toString('utf8') === INDEX; }); }, 10000))) return false;
+  indexed = await getOf(SAME.R.port, H, '/');
+  return true;
 }, { why: 'it waits for the relay to see a file written into its tree' });
 test.run('with a run://index.html in the relay\'s tree, a face\'s "/" still serves face.html', 0.2, function () {
   return (!!indexed && indexed.status === 200 && indexed.body.equals(fs.readFileSync(path.join(RUN, 'spirit', 'shell', 'face.html')))) || false;
@@ -323,7 +320,7 @@ async function answered(headers, alone) {
     q.end(b);
   });
   let line = null;
-  for (let i = 0; i < 100 && !line; i++) { await sleep(20); line = (await R.lines()).slice(from).filter(function (l) { return /^event: face\n/.test(l.line); })[0]; }
+  await when(function () { return R.lines().then(function (all) { line = all.slice(from).filter(function (l) { return /^event: face\n/.test(l.line); })[0] || null; return !!line; }); }, 2000);
   const id = line ? (/"id":"([^"]+)"/.exec(line.line) || [])[1] : '';
   if (!id) return { viewer: 0, noCall: true };
   const sig = R.auth.sign(m.privateKey, R.auth.faceMessage(m.publicKey, R.relayKey, id));

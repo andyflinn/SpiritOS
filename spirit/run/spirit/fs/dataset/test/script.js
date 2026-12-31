@@ -51,7 +51,7 @@ function caller() {
   return kid;
 }
 const row = function (p) { return W.last && W.last.rows ? W.last.rows[p] : null; };
-const until = async function (fn, ms) { for (let i = 0; i < ms / 50; i++) { if (fn()) return true; await H.sleep(50); } return !!fn(); };
+const until = function (fn, ms) { return H.until(fn, ms); };
 
 test.run('spirit/fs/dataset/script.js exists', 0.2, function () {
   return fs.existsSync(path.join(RUN, 'spirit', 'fs', 'dataset', 'script.js')) || false;
@@ -138,7 +138,7 @@ test.run('a page on the node holds the whole servable tree in the spirit.fs bran
   await P.chrome.send('Page.navigate', { url: W.node.base + '/' });
   await H.until(function () { return P.chrome.evaluate('!!(window.spirit && window.spirit.readyPromise)'); }, 10000);
   await P.chrome.evaluate("window.spirit && window.spirit.readyPromise ? window.spirit.readyPromise.then(function () { return window.spirit.requireScript('spirit/fs/script.js'); }).then(function () { return true; }, function () { return true; }) : false");
-  for (let i = 0; i < 200; i++) { P.rows = await pageRows(); if (P.rows && P.rows.ready && P.rows.desk) break; await H.sleep(50); }
+  await H.until(async function () { P.rows = await pageRows(); return !!(P.rows && P.rows.ready && P.rows.desk); }, 10000);
   return (!!P.rows && P.rows.ready && P.rows.desk && P.rows.count > 100) || false;
 }, { why: 'it opens a page in Chrome and waits for the tree' });
 test.run('a page\'s dataset holds spirit/server/script.js, as everything that is on github', 0.2, function () {
