@@ -47,6 +47,7 @@ On the face relay testicle provides (spirit/testicle/headLessChrome/script.js `p
 - **A feed replaced by a newer one** goes, and the face's stream stays open: the newer feed still reaches it.
 - **The feed into the face goes** (as when the home node goes away): the relay ends the face's stream.
 - The face opens its stream again: the home node hears `face-open` once more, and a new feed reaches the face, no reload.
+- **A second page takes the face's stream**, of the same login or of another: the stream it replaces is told `taken` before it ends, so that page stops and offers to connect there, instead of reconnecting and taking it back.
 
 ## What its test must try to break: the face
 

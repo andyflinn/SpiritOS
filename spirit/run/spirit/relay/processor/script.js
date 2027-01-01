@@ -1804,7 +1804,7 @@ function createRelay(rootDir, deps) {
     if (before && before.sink !== sink) {
       if (before.source) { try { before.source.unpipe(before.sink); } catch (e) {  } }
       try {
-        if (before.sid !== s) before.sink.write(JSON.stringify({ event: 'taken', data: {} }) + '\n');
+        before.sink.write(JSON.stringify({ event: 'taken', data: {} }) + '\n');
         before.sink.end();
       } catch (e) {  }
     }
