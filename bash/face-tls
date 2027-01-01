@@ -40,7 +40,12 @@ $FACE_DOMAIN, *.$FACE_DOMAIN {
 	tls {
 		on_demand
 	}
-	encode gzip
+	encode {
+		gzip
+		match {
+			header Content-Type text/html* text/css* text/javascript* application/javascript* application/json* image/svg+xml*
+		}
+	}
 	reverse_proxy 127.0.0.1:$FACE_PORT
 }
 SITE
