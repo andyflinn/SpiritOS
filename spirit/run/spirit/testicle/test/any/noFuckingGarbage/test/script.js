@@ -105,7 +105,7 @@ test.run('a scratch tree is made of the tracked files and the planted scripts, i
   const listed = jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run/spirit/zzGarbage'], cwd: root }).split('\n').filter(Boolean);
   const planted = Object.keys(TREE_PLANT).filter(function (f) { return f.indexOf('spirit/zzGarbage/') === 0; });
   return (planted.length === 4 && listed.length === planted.length) || false;
-}, { why: 'it copies every tracked file into a scratch tree' });
+}, { setup: true, why: 'it copies every tracked file into a scratch tree' });
 
 test.run('the rule holds the check "every production script has its own test", at severity 0.2', 0.2, function () {
   const src = fs.readFileSync(RULE_FILE, 'utf8');

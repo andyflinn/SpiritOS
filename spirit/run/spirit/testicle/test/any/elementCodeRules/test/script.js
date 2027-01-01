@@ -76,7 +76,7 @@ test.run('a scratch tree is made of the tracked files and the planted scripts, i
   jobRun.output({ command: 'git', args: ['add', '--'].concat(Object.keys(TREE_PLANT).map(function (p) { return 'spirit/run/' + p; })), cwd: root });
   const listed = Object.keys(TREE_PLANT).filter(function (f) { return jobRun.output({ command: 'git', args: ['ls-files', '--', 'spirit/run/' + f], cwd: root }).trim() !== ''; });
   return listed.length === Object.keys(TREE_PLANT).length || false;
-}, { why: 'it copies every tracked file into a scratch tree' });
+}, { setup: true, why: 'it copies every tracked file into a scratch tree' });
 
 test.run('an element that writes and mounts a child on a branch, the child searching it, listens: the check is green', 0.2, async function () {
   if (!run) return false;
