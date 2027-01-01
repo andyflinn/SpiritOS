@@ -1065,7 +1065,7 @@
             while ((i = buf.indexOf(sep)) !== -1) {
               var u = buf.slice(0, i);
               buf = buf.slice(i + sep.length);
-              if (u) hand(u);
+              if (u) { if (t.ok) gap = 0; hand(u); }
             }
             pump();
           }).then(null, reject);
@@ -1084,8 +1084,8 @@
         if (t !== now) { try { if (r && r.body) r.body.cancel(); } catch (e) {  } return; }
         if (!r || !r.body || (!r.ok && !o.any)) throw refusal('no-stream', 'the stream was answered ' + (r && r.status));
         t.reader = r.body.getReader();
+        t.ok = !!r.ok;
         last = Date.now();
-        gap = 0;
         up = true;
         told = false;
         say('onUp', stood);
