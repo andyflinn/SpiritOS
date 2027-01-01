@@ -12,6 +12,8 @@ the same day as the nodes (no backward compatibility before alpha).
 
 ## Requirements
 
+- **No compression in front of the relay**: no Caddy config in the repo's bash/ (any file there that holds `reverse_proxy`) has an `encode` directive. gzip holds the face stream's small lines, its beats, back until more data comes, and the face then finds its stream silent and drops it.
+
 - **The same static rule as the node, and no list**: the static file serving logic is the exact same on the relay as on
   the node, and there is no relay list: no FACE_FILES. Each address asked is answered
   as the node answers it, the same status and the same bytes where it serves: `/spirit/script.js`, the seal, the boot,

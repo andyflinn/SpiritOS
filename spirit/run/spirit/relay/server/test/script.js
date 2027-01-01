@@ -828,3 +828,13 @@ test.run('no script keeps a column named publicLabel: no SQL names it, one label
   const hits = jobRun.runSync({ command: 'git', args: ['grep', '-l', '-E', '(CREATE|ALTER|INSERT|SELECT|UPDATE|INDEX).*\\bpublicLabel\\b|\\bpublicLabel[[:space:]]+(TEXT|INTEGER)', '--', 'spirit/', ':!*/test/*'], cwd: RUN });
   return (hits.exitCode === 1 && hits.stdout === '') || false;
 }, { why: 'it runs git grep over the scripts' });
+test.run('no Caddy config in the repo\'s bash/ compresses: no file there that holds reverse_proxy has an encode directive, so no gzip holds the face stream\'s beats back', 0.4, function () {
+  const bash = path.join(RUN, '..', '..', 'bash');
+  const files = [];
+  const walk = function (dir) { fs.readdirSync(dir, { withFileTypes: true }).forEach(function (d) { const f = path.join(dir, d.name); if (d.isDirectory()) walk(f); else if (d.isFile()) files.push(f); }); };
+  if (!fs.existsSync(bash)) return false;
+  walk(bash);
+  const caddy = files.filter(function (f) { return /\breverse_proxy\b/.test(fs.readFileSync(f, 'utf8')); });
+  const compressing = caddy.filter(function (f) { return /^\s*encode\b/m.test(fs.readFileSync(f, 'utf8')); });
+  return (caddy.length > 0 && compressing.length === 0) || false;
+});
