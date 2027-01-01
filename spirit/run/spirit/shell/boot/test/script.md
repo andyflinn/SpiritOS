@@ -41,6 +41,10 @@ its parts and the shell the node names. It loads no face apps of its own.
 - boot loads neither and names no icon table: a step's icon and a manifest's icon are drawn as the glyph they are.
 - Every app manifest names its icon as the glyph itself, never a key.
 
+## When the face is not connected
+
+- The red tag (`app-offline` in face.html) shows while the face is not connected and says why after `not connected: `: no bytes came for 5 s, the stream was ended from the other side, the error of a failed open, the relay refused the stream (with its words), or a call to the home node was answered 503 or 504. It hides on the next line the stream brings.
+
 ## What its test must try to break
 
 - A desktop, a link or a join step of boot's own.

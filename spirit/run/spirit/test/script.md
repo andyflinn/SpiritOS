@@ -240,7 +240,7 @@ publish events. spirit.js holds both members itself; binding the branch adds not
 The node's own stream (above) and a face's (shell/boot.js) are both read by it, and nowhere else. `o.open(signal)` answers
 the stream's response, or `o.url()` names its address and it is fetched here; `o.lines` reads lines (a face's), else
 server-sent events; `o.unit(text)` gets each in order, a promise waited for before the next; `o.any` reads the body
-whatever the status (a face's refusal is a line); `o.onUp(again)`, `o.onDown()`. After an end it opens again at once, then after gaps growing 1.5 times from 1 ms up to 1 s, until the stream is up again; the next end starts from at once again.
+whatever the status (a face's refusal is a line); `o.onUp(again)`, `o.onDown(why)`, why the stream went down in words (no bytes for 5 s, ended from the other side, the error of a failed open, asked for again). After an end it opens again at once, then after gaps growing 1.5 times from 1 ms up to 1 s, until the stream is up again; the next end starts from at once again.
 Every byte, a beat as well, stamps the time; after 5 s of nothing the stream is cancelled first, said down, and opened
 again at once. A unit that throws does not end the reading. **Answers** `{ stop(), again(ms) }`.
 

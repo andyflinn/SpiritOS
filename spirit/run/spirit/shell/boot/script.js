@@ -54,7 +54,8 @@
   var here = false;
 
   var stoodBefore = false;
-  function setConnected(up) {
+  function setConnected(up, why) {
+    if (offline && !up) offline.textContent = why ? 'not connected: ' + why : 'not connected';
     if (link.up === up) return;
     link.up = up;
     if (offline) offline.hidden = !!up;
@@ -112,7 +113,7 @@
         stopStream();
         setConnected(false);
         say('Your face is open on another device; connecting here ends it there.', { label: 'Connect here', run: connectHere });
-      } else if (got.status === 401) { window.location.reload(); } else setConnected(false);
+      } else if (got.status === 401) { window.location.reload(); } else setConnected(false, 'the relay refused the stream: ' + (got.error || got.status));
       return Promise.resolve();
     }
     setConnected(true);
@@ -137,7 +138,7 @@
           body: JSON.stringify({ call: 'spirit.relay.face.events', args: args }) });
       },
       unit: line,
-      onDown: function () { if (!streamStopped) setConnected(false); },
+      onDown: function (why) { if (!streamStopped) setConnected(false, why); },
     });
   }
 
@@ -174,7 +175,7 @@
 
   function start() {
     var home = !!state.home;
-    if (!home) spirit.faceLink.onDown(function () { setConnected(false); });
+    if (!home) spirit.faceLink.onDown(function (why) { setConnected(false, why); });
     var held = [];
     if (home) {
       setConnected(true);

@@ -1030,15 +1030,15 @@
     var retry = null;
     var gap = 0;
     var every = typeof root.setInterval === 'function' ? root.setInterval.bind(root) : (typeof setInterval === 'function' ? setInterval : null);
-    var check = every ? every(function () { if (!stopped && now && Date.now() - last >= SILENT_MS) end(now, 0); }, 1000) : null;
+    var check = every ? every(function () { if (!stopped && now && Date.now() - last >= SILENT_MS) end(now, 0, 'no bytes came for ' + SILENT_MS / 1000 + ' s'); }, 1000) : null;
     if (check && typeof check.unref === 'function') check.unref();
     function say(name, arg) { if (typeof o[name] === 'function') { try { o[name](arg); } catch (e) {  } } }
-    function end(t, wait) {
+    function end(t, wait, why) {
       if (t !== now) return;
       now = null;
       try { if (t.ctrl) t.ctrl.abort(); } catch (e) {  }
       if (t.reader) { try { t.reader.cancel().catch(function () {  }); } catch (e) {  } }
-      if (up || !told) { told = true; say('onDown'); }
+      if (up || !told) { told = true; say('onDown', why || 'the stream ended'); }
       up = false;
       if (stopped) return;
       var after = wait == null ? gap : wait;
@@ -1091,7 +1091,7 @@
         say('onUp', stood);
         stood = true;
         return units(t);
-      }).then(function () { end(t); }, function () { end(t); });
+      }).then(function () { end(t, null, 'the stream was ended from the other side'); }, function (e) { end(t, null, (e && e.message) || 'the stream failed'); });
     }
     open();
     return {
@@ -1103,7 +1103,7 @@
         now = null;
         if (t) { try { if (t.ctrl) t.ctrl.abort(); } catch (e) {  } if (t.reader) { try { t.reader.cancel().catch(function () {  }); } catch (e) {  } } }
       },
-      again: function (ms) { if (stopped) return; if (now) end(now, ms); else if (!retry) retry = setTimeout(function () { retry = null; open(); }, ms || 0); },
+      again: function (ms) { if (stopped) return; if (now) end(now, ms, 'the stream was asked for again'); else if (!retry) retry = setTimeout(function () { retry = null; open(); }, ms || 0); },
     };
   }
   self.readStream = readStream;
@@ -1393,7 +1393,7 @@
     }
     return next(0);
   }
-  function linkDown() { faceLink.downs.slice().forEach(function (fn) { try { fn(); } catch (e) {  } }); }
+  function linkDown(why) { faceLink.downs.slice().forEach(function (fn) { try { fn(why); } catch (e) {  } }); }
   function openAll(lines) {
     var head = null;
     var parts = [];
@@ -1419,7 +1419,7 @@
       ? SEAL.seal(faceLink.node.sealKey, faceLink.key.publicKey, faceLink.node.publicKey, JSON.stringify(request)).then(function (s) { s.k = faceLink.key.publicKey; return s; })
       : Promise.resolve(request);
     return sending.then(function (body) { return postCall(JSON.stringify(body)); }).then(function (r) {
-      if (r.status === 503 || r.status === 504) linkDown();
+      if (r.status === 503 || r.status === 504) linkDown('a call to the home node was answered ' + r.status);
       if (!faceLink.sealed || r.status !== 200) {
         return r.arrayBuffer().then(function (b) { return { status: r.status, type: r.headers.get('Content-Type') || '', bytes: new Uint8Array(b) }; });
       }
