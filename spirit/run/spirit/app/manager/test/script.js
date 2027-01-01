@@ -82,10 +82,11 @@ test.run('the provided node is up, its apps put back to no press: their node.jso
 }, { why: 'it waits for the app list to show no app switched on' });
 test.after(function () {
   if (!W.node || !W.node.root) return;
-  PLANTED.forEach(function (n) { try { fs.rmSync(scratchApp(n), { recursive: true, force: true }); } catch (e) {  } });
+  PLANTED.forEach(function (n) { try { fs.rmSync(scratchApp(n), { recursive: true, force: true }); fs.rmSync(path.join(appStateDir(), n), { recursive: true, force: true }); } catch (e) {  } });
   if (!W.kept) return;
   stateFiles().forEach(function (f) { try { fs.unlinkSync(f); } catch (e) {  } });
-  Object.keys(W.kept).forEach(function (f) { try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, W.kept[f]); } catch (e) {  } });
+  const planted = function (f) { return PLANTED.some(function (n) { return path.relative(path.join(appStateDir(), n), f).indexOf('..') !== 0; }); };
+  Object.keys(W.kept).filter(function (f) { return !planted(f); }).forEach(function (f) { try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, W.kept[f]); } catch (e) {  } });
 });
 
 const inTree = function (name) { const b = W.tree && W.tree.body; return !!b && Array.isArray(b.branches) && b.branches.indexOf(name) !== -1; };
