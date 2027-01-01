@@ -851,6 +851,7 @@ function ownersAuth(auth) {
   });
 }
 const BODY_STALL_MS = 500;
+const STREAM_UPLOADS = ['spirit.relay.face.answer', 'spirit.relay.face.feed'];
 function guardBody(req, res) {
   const length = Number(req.headers['content-length']) || 0;
   const chunked = /chunked/i.test(String(req.headers['transfer-encoding'] || ''));
@@ -871,7 +872,7 @@ function guardBody(req, res) {
 }
 
 const server = http.createServer((req, res) => {
-  guardBody(req, res);
+  if (STREAM_UPLOADS.indexOf(String(req.headers['x-spirit-call'] || '')) === -1) guardBody(req, res);
   const owners = isLoopbackAddress(req.socket.remoteAddress) && isValidHost(req.headers.host);
   const relays = !!relayAt && (!owners || !!req.headers['x-spirit-call'] || String(req.url || '').split('?')[0] === '/face/allowed');
   if (relays) { relayAt.handle(req, res); return; }
