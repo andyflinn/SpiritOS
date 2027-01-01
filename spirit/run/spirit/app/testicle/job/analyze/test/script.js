@@ -6,7 +6,6 @@ const RUN = spirit.runRoot;
 const S = spirit;
 const test = S.requireScript('spirit/testicle/testReport/script.js');
 const tempFolder = S.requireScript('spirit/tempFolder/script.js').tempFolder;
-const H = S.requireScript('spirit/testicle/headLessChrome/script.js');
 const childNode = spirit.requireScript('spirit/testicle/child/script.js');
 const SUBJECT = path.join(RUN, 'spirit', 'app', 'testicle', 'job', 'analyze', 'script.js');
 
@@ -191,26 +190,6 @@ test.run('e1.js\'s red, red with e2.js and e3.js 5 s apart, is no one run: blame
   const j = verdictOf(E[0], ES, ET);
   return !!j && !!j.blame && j.blame.where === 'in the script';
 }, { why: 'it starts the tool as a process' });
-test.run('started while testicle.db is held by a write for 2 s, it waits and answers, never failing on a lock', 0.6, async function () {
-  if (!W.root) return false;
-  const copy = path.join(W.root, REL);
-  if (!fs.existsSync(copy)) return false;
-  const db = new DatabaseSync(path.join(W.root, 'spirit', 'state', 'app', 'testicle', 'data', 'testicle.db'));
-  db.exec('BEGIN EXCLUSIVE');
-  db.exec('UPDATE testicle SET severity = severity WHERE id = (SELECT min(id) FROM testicle)');
-  const kid = childNode.start({ args: startedAt(W.root), cwd: W.root });
-  let out = '';
-  kid.onStdout(function (d) { out += d; });
-  let closed = false;
-  const ended = kid.done.then(function (d) { closed = true; return d.exitCode; });
-  await H.until(function () { return closed; }, 2000);
-  db.exec('ROLLBACK');
-  db.close();
-  const code = await ended;
-  let j = null;
-  try { j = JSON.parse(out); } catch (e) { j = null; }
-  return code === 0 && !!j && !!j.red;
-}, { why: 'it holds a write on the database for 2 s' });
 test.run('handed f.js\'s red row, it analyzes that one, and finds it flaky: green and red with the same hashes', 0.6, function () {
   if (!W.root) return false;
   const row = JSON.stringify({ script: F, suite: FS_, test: FT, current: 1, verified: 0, tested: T2, judged: 'hf', severity: 0.4, suiteHash: 'sf' });

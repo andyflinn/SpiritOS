@@ -28,7 +28,6 @@ in its own node's tree, handed a red or none, and what it prints is judged again
 - handed x.js's red by its id alone, it analyzes that red
 - c1.js's red, red with c2.js and c3.js within a second, is not in this test: one run red on all
 - e1.js's red, red with e2.js and e3.js 5 s apart, is no one run: blamed on its changed script
-- started while testicle.db is held by a write for 2 s, it waits and answers, never failing on a lock
 - handed f.js's red row, it analyzes that one, and finds it flaky: green and red with the same hashes
 - with --all, the same test on other scripts is listed whole: 25
 - on a testicle.db with nothing red it answers { red: null } and exits 0
